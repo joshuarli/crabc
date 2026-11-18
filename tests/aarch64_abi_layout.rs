@@ -25,14 +25,15 @@ fn public_aarch64_layout_matches_pinned_musl() {
     let custom_bin = test_support::TempArtifact::new("aarch64_abi_layout_custom");
     let oracle_bin = test_support::TempArtifact::new("aarch64_abi_layout_musl");
 
-    let mut custom = Command::new("musl-gcc");
+    let mut custom = Command::new("gcc");
     custom.args([
+        "-specs=/opt/musl-1.2.6/lib/musl-gcc.specs",
         "-std=c11",
         "-D_GNU_SOURCE",
         "-isystem",
         reference_include.to_str().unwrap(),
-        "-fPIE",
-        "-pie",
+        "-static",
+        "-no-pie",
         "-I",
         include.to_str().unwrap(),
         fixture.to_str().unwrap(),
@@ -47,14 +48,15 @@ fn public_aarch64_layout_matches_pinned_musl() {
         "crabc-header ABI probe compilation failed"
     );
 
-    let mut oracle = Command::new("musl-gcc");
+    let mut oracle = Command::new("gcc");
     oracle.args([
+        "-specs=/opt/musl-1.2.6/lib/musl-gcc.specs",
         "-std=c11",
         "-D_GNU_SOURCE",
         "-isystem",
         reference_include.to_str().unwrap(),
-        "-fPIE",
-        "-pie",
+        "-static",
+        "-no-pie",
         fixture.to_str().unwrap(),
         "-o",
         oracle_bin.to_str().unwrap(),
