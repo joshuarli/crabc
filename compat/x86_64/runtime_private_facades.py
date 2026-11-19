@@ -539,7 +539,7 @@ def validate_report(report_path: Path, *, expected_source: dict[str, object],
         try:
             product_evidence.validate_multi_object_link(
                 dynamic_product, object_paths, artifact, receipt, mode,
-                **({"product_format": ARM_FORMAT, "interpreter": INTERPRETER, "machine": "AArch64"}
+                **({"product_format": ARM_FORMAT, "interpreter": INTERPRETER, "machine": "AArch64", "attachment": False}
                    if ARCH == "aarch64" else {}),
             )
         except product_evidence.ProductEvidenceError as error:
