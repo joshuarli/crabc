@@ -13,7 +13,8 @@ ulimit -c 0
 
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly MOLD_PATH="$(python3 -B "$ROOT/compat/x86_64/native_rustc.py" mold)"
-readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
+eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
+readonly ORACLE_CC="$oracle"
 readonly PROBE="$ROOT/compat/x86_64/owned_process_control_probe.c"
 readonly CHROOT="$(command -v chroot)"
 readonly PROCESS_CONTROL_SYMBOLS='clone daemon fork vfork posix_spawn posix_spawnp posix_spawn_file_actions_init posix_spawn_file_actions_destroy posix_spawn_file_actions_addopen posix_spawn_file_actions_addclose posix_spawn_file_actions_adddup2 posix_spawn_file_actions_addchdir_np posix_spawn_file_actions_addfchdir_np execl execle execlp execv execve execvp execvpe fexecve nice setpgid setpgrp setsid wait wait3 wait4 waitid waitpid posix_spawnattr_destroy posix_spawnattr_getflags posix_spawnattr_getpgroup posix_spawnattr_getschedparam posix_spawnattr_getschedpolicy posix_spawnattr_getsigdefault posix_spawnattr_getsigmask posix_spawnattr_init posix_spawnattr_setflags posix_spawnattr_setpgroup posix_spawnattr_setschedparam posix_spawnattr_setschedpolicy posix_spawnattr_setsigdefault posix_spawnattr_setsigmask'
@@ -414,6 +415,7 @@ import sys
 source_root = Path(sys.argv[1])
 sys.path.insert(0, str(source_root / "compat/x86_64"))
 import owned_dynamic_receipt as receipt_contract
+from native_arch import native_arch
 
 root = Path(sys.argv[2]).resolve()
 consumer = Path(sys.argv[3]).resolve()
@@ -425,7 +427,7 @@ receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
 manifest = root / "share/crabc/manifest.json"
 expected_runtime = sorted("usr/lib/" + entry for entry in (
     "Scrt1.o" if mode == "pie" else "crt1.o",
-    "crabc-dynamic-attach.o", "crti.o", "libc.so", "libcrabc-builtins.a", "crtn.o",
+    *([] if native_arch()["arch"] == "aarch64" and mode == "pie" else ["crabc-dynamic-attach.o"]), "crti.o", "libc.so", "libcrabc-builtins.a", "crtn.o",
 ))
 if not isinstance(receipt, dict):
     raise SystemExit("process-control dynamic receipt is not an object")
@@ -433,7 +435,7 @@ def require(condition, message):
     if not condition:
         raise SystemExit("process-control dynamic receipt " + message)
 search = receipt_contract.validate(
-    receipt, format="crabc-x86-64-owned-dynamic-sysroot-v1", label="process-control dynamic receipt",
+    receipt, format=("crabc-aarch64-owned-dynamic-sysroot-v1" if native_arch()["arch"] == "aarch64" else "crabc-x86-64-owned-dynamic-sysroot-v1"), label="process-control dynamic receipt",
     fail=lambda message: require(False, message),
 )
 receipt_contract.require_runpath(
@@ -461,9 +463,9 @@ for record in records:
 header = Path(str(consumer) + ".header").read_text(encoding="utf-8")
 segments = Path(str(consumer) + ".segments").read_text(encoding="utf-8")
 dynamic = Path(str(consumer) + ".dynamic").read_text(encoding="utf-8")
-if ("DYN" if mode == "pie" else "EXEC") not in header or "Advanced Micro Devices X86-64" not in header:
+if ("DYN" if mode == "pie" else "EXEC") not in header or {"x86_64": "Advanced Micro Devices X86-64", "aarch64": "AArch64"}[native_arch()["arch"]] not in header:
     raise SystemExit("process-control consumer ELF type or machine drifted")
-if "Requesting program interpreter: /lib/ld-crabc-x86_64.so.1" not in segments:
+if f"Requesting program interpreter: /lib/ld-crabc-{native_arch()['arch']}.so.1" not in segments:
     raise SystemExit("process-control consumer interpreter drifted")
 if "Shared library: [libc.so]" not in dynamic or "/opt/musl-" in dynamic or "libc.so.6" in dynamic:
     raise SystemExit("process-control consumer dynamic dependency drifted")
@@ -537,7 +539,7 @@ for mode in pie non-pie; do
         cp "$consumer" "$root/consumer"
         if [ "$entry" = direct ]; then
             run_in_root "$root" "$work/$mode-$entry.stdout" \
-                /lib/ld-crabc-x86_64.so.1 /consumer
+                /lib/ld-crabc-${arch}.so.1 /consumer
         else
             run_in_root "$root" "$work/$mode-$entry.stdout" /consumer
         fi
