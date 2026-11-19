@@ -27,6 +27,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -48,6 +49,7 @@ from feature_archive_roster import (  # noqa: E402
     load_feature_archive_roster,
     partition_candidate_callables,
 )
+from native_arch import native_arch
 
 CONTRACT_PATH = ROOT / "compat" / "x86_64" / "header_callable_inventory.toml"
 SCHEMA = "crabc.x86_64-header-callable-inventory-report/v2"
@@ -75,6 +77,14 @@ LINUX_UAPI_MARKER = {
     "header_count": "935",
     "header_manifest_sha256": LINUX_UAPI_HEADER_MANIFEST_SHA256,
 }
+if native_arch()["arch"] == "aarch64":
+    MUSL_ORACLE_MARKER = {**MUSL_ORACLE_MARKER, "architecture": "aarch64"}
+    dockerfile = (ROOT / "docker/Dockerfile.aarch64").read_text(encoding="utf-8")
+    digest_match = re.search(r"^ARG LINUX_UAPI_HEADER_MANIFEST_SHA256=([0-9a-f]{64})$", dockerfile, re.MULTILINE)
+    if digest_match is None:
+        raise ValueError("arm64 Linux UAPI image pin is missing")
+    LINUX_UAPI_MARKER = {**LINUX_UAPI_MARKER, "architecture": "aarch64", "install_arch": "arm64",
+                         "header_count": "909", "header_manifest_sha256": digest_match.group(1)}
 
 
 class InventoryError(ValueError):
