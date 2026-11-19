@@ -166,6 +166,26 @@ class FinalElfInspectionTests(unittest.TestCase):
         self.assertEqual(facts["gnu_stack_flags"], [elf.PF_R | elf.PF_W])
         self.assertEqual((facts["relro_segments"], facts["tls"]), (1, None))
 
+    def test_aarch64_requires_native_machine_and_supported_relocations(self):
+        image = bytearray(build_image(relocations=(1027, 1025), plt=(1026,)))
+        struct.pack_into("<H", image, 18, 183)
+        path = self.write("arm-output", image)
+        facts = elf.inspect(path, architecture="aarch64")
+        self.assertEqual(facts["machine"], "EM_AARCH64")
+        self.assertEqual(facts["relocations"], {"R_AARCH64_GLOB_DAT": 1, "R_AARCH64_JUMP_SLOT": 1,
+                                                "R_AARCH64_RELATIVE": 1})
+        with self.assertRaises(elf.InspectionError):
+            elf.inspect(path)
+        struct.pack_into("<H", image, 18, elf.EM_X86_64)
+        with self.assertRaises(elf.InspectionError):
+            elf.inspect(self.write("wrong-machine", image), architecture="aarch64")
+        with self.assertRaises(elf.InspectionError):
+            elf.inspect(path, architecture="unknown")
+        image = bytearray(build_image(relocations=(999,), plt=()))
+        struct.pack_into("<H", image, 18, 183)
+        with self.assertRaisesRegex(elf.InspectionError, "unadmitted dynamic relocation"):
+            elf.inspect(self.write("wrong-relocation", image), architecture="aarch64")
+
     def test_shared_object_and_non_pie_executable_have_their_own_shape(self):
         shared = build_image(interpreter=None, soname="libplugin.so", flags_1=elf.DF_1_NOW, tls=True)
         facts = self.check(shared, expectation(mode="shared", soname="libplugin.so"))
