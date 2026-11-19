@@ -67,6 +67,7 @@ LIMITS = (
 )
 EXPECTED_PACKAGES = ("bitflags", "crabc-core", "crabc-rs")
 MEMORY_PRIMITIVES = frozenset({"memcpy", "memmove", "memset", "memcmp", "bcmp"})
+ARCH_HELPERS = {"x86_64": frozenset(), "aarch64": frozenset({"__aarch64_ldadd8_rel"})}
 FORBIDDEN_IMPORTS = frozenset({
     "dlopen", "dlsym", "dlclose", "dlerror", "dladdr", "dlinfo", "dl_iterate_phdr",
     "pthread_create", "pthread_join", "pthread_detach", "pthread_self", "pthread_cancel",
@@ -254,7 +255,7 @@ def admit_probe_symbols(probe: Probe, undefined: list[str], defined: list[str]) 
     forbidden = sorted(FORBIDDEN_IMPORTS.intersection(undefined))
     if forbidden:
         fail(f"{probe.example} imports public C ABI/errno symbols: {forbidden}")
-    unexpected = sorted(set(undefined) - {PRIVATE_RUNTIME} - MEMORY_PRIMITIVES - probe.fixture_imports)
+    unexpected = sorted(set(undefined) - {PRIVATE_RUNTIME} - MEMORY_PRIMITIVES - ARCH_HELPERS[ARCH] - probe.fixture_imports)
     if unexpected:
         fail(f"{probe.example} has undeclared imports: {unexpected}")
     missing_entries = sorted(probe.entries - set(defined))
