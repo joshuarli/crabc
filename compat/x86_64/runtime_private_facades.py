@@ -67,7 +67,9 @@ LIMITS = (
 )
 EXPECTED_PACKAGES = ("bitflags", "crabc-core", "crabc-rs")
 MEMORY_PRIMITIVES = frozenset({"memcpy", "memmove", "memset", "memcmp", "bcmp"})
-ARCH_HELPERS = {"x86_64": frozenset(), "aarch64": frozenset({"__aarch64_ldadd8_rel"})}
+ARCH_HELPERS = {"x86_64": frozenset(), "aarch64": frozenset({
+    "__aarch64_cas8_relax", "__aarch64_ldadd8_acq_rel", "__aarch64_ldadd8_rel",
+})}
 FORBIDDEN_IMPORTS = frozenset({
     "dlopen", "dlsym", "dlclose", "dlerror", "dladdr", "dlinfo", "dl_iterate_phdr",
     "pthread_create", "pthread_join", "pthread_detach", "pthread_self", "pthread_cancel",
