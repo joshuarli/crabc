@@ -852,6 +852,10 @@ def _validate_dynamic_product(root: Path) -> tuple[Path, dict[str, str]]:
 
 def _validate_static_link_mode(root: Path, linkage: str) -> None:
     _, manifest, _ = _product_manifest(root, "static", STATIC_PRODUCT_FORMAT)
+    if manifest.get("format") == "crabc-aarch64-owned-static-sysroot-v1":
+        if manifest.get("hardening_profile") == "hardened" and linkage != "static-pie":
+            _fail("static link mode differs from product profile")
+        return
     mode = "static-et-exec" if linkage == "static" else "static-pie"
     if mode not in {item["id"] for item in manifest["sealed_static_driver"]["modes"]}:
         _fail("static link mode differs from product profile")
@@ -965,14 +969,15 @@ def _check_linker(value: object, receipt: Path) -> str:
     return str(linker)
 
 
-def _static_link_plan(root: Path, linkage: str) -> list[str]:
+def _static_link_plan(root: Path, linkage: str, *, arm: bool = False) -> list[str]:
     mode = LINKAGES[linkage]
     library = root / "usr/lib"
     return [
         Path(native_build_tools.MOLD).name, "-static", *(["-pie"] if linkage == "static-pie" else []),
         "--no-dynamic-linker", "--no-undefined", "--eh-frame-hdr", "--gc-sections", "-z", "relro", "-z", "now",
         "-e", "_start", str(library / mode["crt"]), str(library / "crti.o"),
-        "<application-objects>", str(library / "libc.a"), str(library / "libcrabc-builtins.a"),
+        "<application-objects>", *(["--start-group"] if arm else []), str(library / "libc.a"), str(library / "libcrabc-builtins.a"),
+        *(["--end-group"] if arm else []),
         str(library / "crtn.o"), "-o", "<output>",
     ]
 
@@ -989,7 +994,7 @@ def _declared_static_inputs(contract: list[str], workload: str) -> tuple[set[str
     """
     inputs = contract[contract.index("_start") + 1:contract.index("-o")]
     direct = {workload if item == "<application-objects>" else item
-              for item in inputs if not item.endswith(".a")}
+              for item in inputs if not item.endswith(".a") and item not in {"--start-group", "--end-group"}}
     archives = [item for item in inputs if item.endswith(".a")]
     libc = next((item for item in archives if Path(item).name == "libc.a"), None)
     if libc is None:
@@ -1018,29 +1023,32 @@ def _check_static_trace_lines(lines: list[str], contract: list[str], workload: s
         _fail(f"{description} omits an owned input: {missing[0]}")
 
 
-def _validate_static_trace(trace: Path, root: Path, workload: Path, linkage: str) -> None:
+def _validate_static_trace(trace: Path, root: Path, workload: Path, linkage: str, *, arm: bool = False) -> None:
     try:
         lines = trace.read_text(encoding="utf-8").splitlines()
     except (OSError, UnicodeDecodeError) as error:
         raise ProductEvidenceError(f"static link trace is unreadable: {trace}") from error
-    _check_static_trace_lines(lines, _static_link_plan(root, linkage), str(workload), "static link trace")
+    _check_static_trace_lines(lines, _static_link_plan(root, linkage, arm=arm), str(workload), "static link trace")
 
 
 def _validate_static_receipt(
     root: Path, workload: Path, executable: Path, receipt: Path, linkage: str,
+    *, arm: bool = False,
 ) -> str:
     record = _json_object(receipt, "static link receipt")
     expected_keys = {"schema", "format", "target", "mode", "resolved_linker", "owned_link_contract", "input_receipts", "output", "map", "trace"}
     _require_keys(record, expected_keys, "static link receipt")
     mode = LINKAGES[linkage]
-    if (record["schema"], record["format"], record["target"]) != (1, STATIC_FORMAT, TARGET):
+    expected_format = "crabc-aarch64-sealed-static-driver-v1" if arm else STATIC_FORMAT
+    expected_target = "aarch64-unknown-linux-musl" if arm else TARGET
+    if (record["schema"], record["format"], record["target"]) != (1, expected_format, expected_target):
         _fail("static link receipt has the wrong sealed driver identity")
     if record["mode"] != {
         "id": mode["receipt_mode"], "elf_type": mode["elf_type"], "crt_object": mode["crt"], "interpreter": "absent",
     }:
         _fail("static link receipt mode differs from the requested linkage")
     _check_linker(record["resolved_linker"], receipt)
-    if record["owned_link_contract"] != _static_link_plan(root, linkage):
+    if record["owned_link_contract"] != _static_link_plan(root, linkage, arm=arm):
         _fail("static link receipt sealed link contract differs from the current product")
     inputs = record["input_receipts"]
     if not isinstance(inputs, list) or len(inputs) != 6:
@@ -1069,7 +1077,7 @@ def _validate_static_receipt(
     trace_path = _physical_regular(receipt.with_suffix(".trace"), "static link trace")
     _check_file_record(record["map"], receipt, map_path, "static link map")
     _check_file_record(record["trace"], receipt, trace_path, "static link trace")
-    _validate_static_trace(trace_path, root, workload, linkage)
+    _validate_static_trace(trace_path, root, workload, linkage, arm=arm)
     return _sha256(receipt)
 
 
@@ -1580,19 +1588,28 @@ def _validate_link(
         if len(workload_paths) != 1:
             _fail("static links require exactly one workload object")
         manifest, _ = _validate_static_product(root)
+        arm = _json_object(manifest, "static product manifest").get("format") == "crabc-aarch64-owned-static-sysroot-v1"
+        if arm:
+            machine = "AArch64"
         _validate_static_link_mode(root, linkage)
         receipt_hash = _validate_static_receipt(
-            root, workload_paths[0], executable_path, receipt_path, linkage
+            root, workload_paths[0], executable_path, receipt_path, linkage, arm=arm
         )
-        product_format = STATIC_PRODUCT_FORMAT
+        product_format = "crabc-aarch64-owned-static-sysroot-v1" if arm else STATIC_PRODUCT_FORMAT
     else:
         manifest, _ = _validate_dynamic_product(root)
+        arm = _json_object(manifest, "dynamic product manifest").get("format") == "crabc-aarch64-owned-dynamic-sysroot-v1"
+        if arm:
+            product_format = "crabc-aarch64-owned-dynamic-sysroot-v1"
+            interpreter = "/lib/ld-crabc-aarch64.so.1"
+            machine = "AArch64"
+            attachment = False
         profile = _dynamic_profile(root, linkage)
         receipt_hash = _validate_dynamic_receipt_for_workloads(
             root, workload_paths, executable_path, receipt_path, linkage, manifest,
             export_dynamic=export_dynamic, product_format=product_format, interpreter=interpreter, attachment=attachment,
         )
-        product_format = DYNAMIC_PRODUCT_FORMAT
+        product_format = "crabc-aarch64-owned-dynamic-sysroot-v1" if arm else DYNAMIC_PRODUCT_FORMAT
     _audit_elf(executable_path, linkage, (interpreter or profile.interpreter) if linkage in {"pie", "non-pie"} else INTERPRETER, machine)
     return {
         "linkage": linkage,
