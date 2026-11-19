@@ -1601,10 +1601,11 @@ def _validate_link(
         arm = _json_object(manifest, "dynamic product manifest").get("format") == "crabc-aarch64-owned-dynamic-sysroot-v1"
         if arm:
             product_format = "crabc-aarch64-owned-dynamic-sysroot-v1"
-            interpreter = "/lib/ld-crabc-aarch64.so.1"
             machine = "AArch64"
             attachment = False
         profile = _dynamic_profile(root, linkage)
+        if arm:
+            interpreter = profile.interpreter.replace("x86_64", "aarch64")
         receipt_hash = _validate_dynamic_receipt_for_workloads(
             root, workload_paths, executable_path, receipt_path, linkage, manifest,
             export_dynamic=export_dynamic, product_format=product_format, interpreter=interpreter, attachment=attachment,
