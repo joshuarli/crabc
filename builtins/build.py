@@ -744,6 +744,17 @@ def source_build_compiler_builtins(
     probe = write_source_build_probe(stage)
     flags = source_build_rustflags(stage, upstream)
     environment = source_build_environment(stage, flags)
+    # The pinned rust-src distribution includes the locked Cargo vendor tree.
+    # Use it directly so this build also works in the networkless ABI runner.
+    vendor = upstream.parent.parent / "vendor"
+    if not vendor.is_dir():
+        raise BuildError("pinned rust-src vendor tree is unavailable")
+    cargo_home = pathlib.Path(environment["CARGO_HOME"])
+    cargo_home.mkdir(parents=True, exist_ok=True)
+    (cargo_home / "config.toml").write_text(
+        '[source.crates-io]\nreplace-with = "rust-src"\n'
+        '[source.rust-src]\ndirectory = ' + json.dumps(str(vendor)) + '\n'
+        '[net]\noffline = true\n', encoding="utf-8")
     target_dir = pathlib.Path(environment["CARGO_TARGET_DIR"])
     pathlib.Path(environment["TMPDIR"]).mkdir(parents=True, exist_ok=True)
     command = [
