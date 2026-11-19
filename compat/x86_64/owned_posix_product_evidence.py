@@ -1543,6 +1543,7 @@ def validate_retained_link(root: Path, source_mount: str, product: Path, workloa
             checkout, source_mount, product_path, workload_path, executable_path, receipt_path, linkage, linker
         )
         product_format = STATIC_PRODUCT_FORMAT
+        arm = _json_object(manifest, "static product manifest").get("target") == "aarch64-unknown-linux-musl"
     else:
         manifest, _ = _validate_dynamic_product(product_path)
         profile = _dynamic_profile(product_path, linkage)
@@ -1560,9 +1561,8 @@ def validate_retained_link(root: Path, source_mount: str, product: Path, workloa
                 linker, export_dynamic=export_dynamic,
             )
         product_format = "crabc-aarch64-owned-dynamic-sysroot-v1" if arm else DYNAMIC_PRODUCT_FORMAT
-    arm = linkage in {"pie", "non-pie"} and arm
-    interpreter = (("/lib/ld-crabc-aarch64-hardened.so.1" if profile is NativeRuntimeProfile.HARDENED else "/lib/ld-crabc-aarch64.so.1")
-                   if arm else profile.interpreter if linkage in {"pie", "non-pie"} else INTERPRETER)
+    interpreter = ((("/lib/ld-crabc-aarch64-hardened.so.1" if profile is NativeRuntimeProfile.HARDENED else "/lib/ld-crabc-aarch64.so.1")
+                    if arm else profile.interpreter) if linkage in {"pie", "non-pie"} else INTERPRETER)
     _audit_retained_elf(executable_path, linkage, interpreter, arm=arm)
     return {
         "linkage": linkage,
@@ -1626,6 +1626,7 @@ def _validate_link(
             root, workload_paths[0], executable_path, receipt_path, linkage
         )
         product_format = STATIC_PRODUCT_FORMAT
+        arm = _json_object(manifest, "static product manifest").get("target") == "aarch64-unknown-linux-musl"
     else:
         manifest, _ = _validate_dynamic_product(root)
         profile = _dynamic_profile(root, linkage)
@@ -1641,9 +1642,8 @@ def _validate_link(
                 export_dynamic=export_dynamic,
             )
         product_format = "crabc-aarch64-owned-dynamic-sysroot-v1" if arm else DYNAMIC_PRODUCT_FORMAT
-    arm = linkage in {"pie", "non-pie"} and arm
-    interpreter = (("/lib/ld-crabc-aarch64-hardened.so.1" if profile is NativeRuntimeProfile.HARDENED else "/lib/ld-crabc-aarch64.so.1")
-                   if arm else profile.interpreter if linkage in {"pie", "non-pie"} else INTERPRETER)
+    interpreter = ((("/lib/ld-crabc-aarch64-hardened.so.1" if profile is NativeRuntimeProfile.HARDENED else "/lib/ld-crabc-aarch64.so.1")
+                    if arm else profile.interpreter) if linkage in {"pie", "non-pie"} else INTERPRETER)
     _audit_elf(executable_path, linkage, interpreter, arm=arm)
     return {
         "linkage": linkage,
