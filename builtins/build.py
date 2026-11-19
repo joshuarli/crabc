@@ -354,11 +354,14 @@ def audit_source() -> list[dict[str, str]]:
     rust_source = SOURCE.read_text(encoding="utf-8")
     if "#![no_std]" not in rust_source:
         raise BuildError("compiler helper source must remain no_std")
-    for token in FORBIDDEN_SOURCE_TOKENS:
-        if token in rust_source:
-            raise BuildError(f"forbidden source dependency or assembly facility: {token}")
+    complex_source = SOURCE.with_name("aarch64_complex.rs")
+    for source in (SOURCE, complex_source):
+        text = source.read_text(encoding="utf-8")
+        for token in FORBIDDEN_SOURCE_TOKENS:
+            if token in text:
+                raise BuildError(f"forbidden source dependency or assembly facility: {token}")
 
-    production_inputs = (ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "build.py", ROOT / "provenance.toml", SOURCE)
+    production_inputs = (ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "build.py", ROOT / "provenance.toml", SOURCE, complex_source)
     return [
         {"path": path.relative_to(ROOT).as_posix(), "sha256": sha256(path)}
         for path in production_inputs
