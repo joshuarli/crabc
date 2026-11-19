@@ -945,8 +945,9 @@ def _static_link_plan(root: Path, linkage: str) -> list[str]:
         Path(native_build_tools.MOLD).name, "-static", *(["-pie"] if linkage == "static-pie" else []),
         "--no-dynamic-linker", "--no-undefined", "--eh-frame-hdr", "--gc-sections", "-z", "relro", "-z", "now",
         "-e", "_start", str(library / mode["crt"]), str(library / "crti.o"),
-        "<application-objects>", str(library / "libc.a"), str(library / "libcrabc-builtins.a"),
-        str(library / "crtn.o"), "-o", "<output>",
+        "<application-objects>", *(["--start-group"] if ARCH == "aarch64" else []),
+        str(library / "libc.a"), str(library / "libcrabc-builtins.a"),
+        *(["--end-group"] if ARCH == "aarch64" else []), str(library / "crtn.o"), "-o", "<output>",
     ]
 
 
@@ -960,7 +961,8 @@ def _declared_static_inputs(contract: list[str], workload: str) -> tuple[set[str
     conditional. A Rust-only native-shadow `libc.a` references no helper, so
     a helper-free application extracts nothing from it.
     """
-    inputs = contract[contract.index("_start") + 1:contract.index("-o")]
+    inputs = [item for item in contract[contract.index("_start") + 1:contract.index("-o")]
+              if item not in {"--start-group", "--end-group"}]
     direct = {workload if item == "<application-objects>" else item
               for item in inputs if not item.endswith(".a")}
     archives = [item for item in inputs if item.endswith(".a")]
@@ -1363,8 +1365,10 @@ def _retained_static_plan(root: Path, source_mount: str, product: Path, linkage:
         "--no-dynamic-linker", "--no-undefined", "--eh-frame-hdr", "--gc-sections", "-z", "relro", "-z", "now",
         "-e", "_start", _retained_recorded(root, source_mount, library / mode["crt"], "static CRT"),
         _retained_recorded(root, source_mount, library / "crti.o", "static CRT"),
-        "<application-objects>", _retained_recorded(root, source_mount, library / "libc.a", "static libc"),
+        "<application-objects>", *(["--start-group"] if ARCH == "aarch64" else []),
+        _retained_recorded(root, source_mount, library / "libc.a", "static libc"),
         _retained_recorded(root, source_mount, library / "libcrabc-builtins.a", "static builtins"),
+        *(["--end-group"] if ARCH == "aarch64" else []),
         _retained_recorded(root, source_mount, library / "crtn.o", "static CRT"), "-o", "<output>",
     ]
 
