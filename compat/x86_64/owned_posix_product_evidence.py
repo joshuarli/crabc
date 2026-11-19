@@ -1141,13 +1141,14 @@ def _validate_dynamic_receipt(
 
 def _validate_dynamic_receipt_for_workloads(
     root: Path, workloads: tuple[Path, ...], executable: Path, receipt: Path, linkage: str, manifest: Path,
-    *, export_dynamic: bool = False,
+    *, export_dynamic: bool = False, product_format: str = DYNAMIC_PRODUCT_FORMAT,
+    interpreter: str | None = None,
 ) -> str:
     if type(workloads) is not tuple or not workloads or not all(isinstance(path, Path) for path in workloads):
         _fail("dynamic receipt workloads must be an ordered nonempty path tuple")
     record = _json_object(receipt, "dynamic link receipt")
     search = receipt_contract.validate(
-        record, format=DYNAMIC_PRODUCT_FORMAT, label="dynamic link receipt", fail=_fail
+        record, format=product_format, label="dynamic link receipt", fail=_fail
     )
     mode = LINKAGES[linkage]
     if record["mode"] != mode["receipt_mode"]:
@@ -1187,7 +1188,7 @@ def _validate_dynamic_receipt_for_workloads(
     linker = _check_linker(record["resolved_linker"], receipt)
     if record["link_command"] != _dynamic_link_command_for_workloads(
             root, workloads, executable, linkage, linker, export_dynamic=export_dynamic,
-            interpreter=_dynamic_profile(root, linkage).interpreter):
+            interpreter=interpreter or _dynamic_profile(root, linkage).interpreter):
         _fail("dynamic link command differs from the sealed product contract")
     _validate_dynamic_trace(record["link_trace"], root, workloads, linkage)
     return _sha256(receipt)
@@ -1211,14 +1212,15 @@ def _readelf(path: Path) -> dict[str, str]:
     return result
 
 
-def _audit_elf(executable: Path, linkage: str, interpreter: str = INTERPRETER) -> None:
+def _audit_elf(executable: Path, linkage: str, interpreter: str = INTERPRETER,
+               machine: str = "Advanced Micro Devices X86-64") -> None:
     inspection = _readelf(executable)
     if set(inspection) != {"header", "program", "dynamic"} or not all(isinstance(value, str) for value in inspection.values()):
         _fail("readelf inspection is incomplete")
     header, program, dynamic = inspection["header"], inspection["program"], inspection["dynamic"]
     mode = LINKAGES[linkage]
-    if re.search(r"^\s*Machine:\s+Advanced Micro Devices X86-64\s*$", header, re.MULTILINE) is None:
-        _fail("linked executable is not an x86-64 ELF")
+    if re.search(rf"^\s*Machine:\s+{re.escape(machine)}\s*$", header, re.MULTILINE) is None:
+        _fail(f"linked executable is not a {machine} ELF")
     if re.search(rf"^\s*Type:\s+{mode['readelf_type']}(?:\s|\()", header, re.MULTILINE) is None:
         _fail("linked executable ELF type differs from the requested linkage")
     if re.search(r"\bTEXTREL\b", dynamic):
@@ -1550,6 +1552,8 @@ def validate_link(
 
 def validate_multi_object_link(
     product: Path, workloads: tuple[Path, ...], executable: Path, receipt: Path, linkage: str,
+    *, product_format: str = DYNAMIC_PRODUCT_FORMAT, interpreter: str | None = None,
+    machine: str = "Advanced Micro Devices X86-64",
 ) -> dict[str, object]:
     """Validate one dynamic executable receipt with its exact ordered object tuple."""
 
@@ -1557,12 +1561,14 @@ def validate_multi_object_link(
         _fail("multi-object workload must be a nonempty tuple of paths")
     if linkage not in {"pie", "non-pie"}:
         _fail("multi-object linkage must be pie or non-pie")
-    return _validate_link(product, workloads, executable, receipt, linkage, export_dynamic=False)
+    return _validate_link(product, workloads, executable, receipt, linkage, export_dynamic=False,
+                          product_format=product_format, interpreter=interpreter, machine=machine)
 
 
 def _validate_link(
     product: Path, workloads: tuple[Path, ...], executable: Path, receipt: Path, linkage: str,
-    *, export_dynamic: bool,
+    *, export_dynamic: bool, product_format: str = DYNAMIC_PRODUCT_FORMAT,
+    interpreter: str | None = None, machine: str = "Advanced Micro Devices X86-64",
 ) -> dict[str, object]:
     root = _physical_directory(product, "owned product")
     workload_paths = tuple(_physical_regular(workload, "workload object") for workload in workloads)
@@ -1584,10 +1590,10 @@ def _validate_link(
         profile = _dynamic_profile(root, linkage)
         receipt_hash = _validate_dynamic_receipt_for_workloads(
             root, workload_paths, executable_path, receipt_path, linkage, manifest,
-            export_dynamic=export_dynamic,
+            export_dynamic=export_dynamic, product_format=product_format, interpreter=interpreter,
         )
         product_format = DYNAMIC_PRODUCT_FORMAT
-    _audit_elf(executable_path, linkage, profile.interpreter if linkage in {"pie", "non-pie"} else INTERPRETER)
+    _audit_elf(executable_path, linkage, (interpreter or profile.interpreter) if linkage in {"pie", "non-pie"} else INTERPRETER, machine)
     return {
         "linkage": linkage,
         "product": str(root),

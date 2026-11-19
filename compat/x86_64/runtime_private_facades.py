@@ -54,6 +54,7 @@ TARGET = native_arch()["target_triple"]
 INTERPRETER = f"/lib/ld-crabc-{ARCH}.so.1"
 SCHEMA = f"crabc.{ARCH}-runtime-private-facades/v2"
 WORK_ROOT = ROOT / ".work" / native_arch()["work_name"]
+ARM_FORMAT = "crabc-aarch64-owned-dynamic-sysroot-v1"
 PRIVATE_RUNTIME = "__crabc_runtime_v1"
 FEATURES = ("runtime-loader", "runtime-thread-alloc", "runtime-stdio")
 REPORT_FIELDS = {
@@ -502,8 +503,9 @@ def validate_report(report_path: Path, *, expected_source: dict[str, object],
             timer_evidence._validate_shared_receipt(
                 dynamic_product, dynamic_product / "share/crabc/manifest.json",
                 object_path, artifact, receipt,
+                **({"product_format": ARM_FORMAT} if ARCH == "aarch64" else {}),
             )
-            timer_evidence._validate_tls_elf(artifact)
+            timer_evidence._validate_tls_elf(artifact, **({"machine": "AArch64"} if ARCH == "aarch64" else {}))
         except timer_evidence.TimerEvidenceError as error:
             raise EvidenceError(f"RuntimeV1 DSO link receipt differs: {name}: {error}") from error
     executable_roles = {
@@ -537,6 +539,8 @@ def validate_report(report_path: Path, *, expected_source: dict[str, object],
         try:
             product_evidence.validate_multi_object_link(
                 dynamic_product, object_paths, artifact, receipt, mode,
+                **({"product_format": ARM_FORMAT, "interpreter": INTERPRETER, "machine": "AArch64"}
+                   if ARCH == "aarch64" else {}),
             )
         except product_evidence.ProductEvidenceError as error:
             raise EvidenceError(f"RuntimeV1 executable link receipt differs: {name}: {error}") from error
