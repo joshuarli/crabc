@@ -1185,7 +1185,8 @@ def _validate_aarch64_dynamic_receipt(
     _require_digest(record["manifest_sha256"], _sha256(manifest), "dynamic product manifest")
     library = product / "usr/lib"
     entry = library / str(mode["crt"])
-    runtime = [library / "crti.o", library / "libc.so", library / "crtn.o", entry]
+    attachment = [library / "crabc-dynamic-attach.o"] if linkage == "non-pie" else []
+    runtime = [library / "crti.o", library / "libc.so", library / "crtn.o", entry, *attachment]
     archive = library / "libcrabc-builtins.a"
     if record["owned_runtime_inputs"] != sorted(path.relative_to(product).as_posix() for path in [*runtime, archive]):
         _fail("dynamic link receipt owned runtime roster differs")
@@ -1205,7 +1206,8 @@ def _validate_aarch64_dynamic_receipt(
     if export_dynamic:
         command.append("--export-dynamic")
     command += ["-z", "dynamic-undefined-weak", "--dynamic-linker", interpreter, recorded(entry),
-                recorded(library / "crti.o"), *(recorded(path) for path in workloads), recorded(archive),
+                recorded(library / "crti.o"), *(recorded(path) for path in attachment),
+                *(recorded(path) for path in workloads), recorded(archive),
                 recorded(library / "libc.so"), recorded(library / "crtn.o"), "-o", recorded(executable)]
     if record["link_command"] != command:
         _fail("dynamic link command differs from the sealed product contract")
