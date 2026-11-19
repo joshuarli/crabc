@@ -31,15 +31,29 @@ SPEC.loader.exec_module(package)
 class OwnedStaticSysrootPackageTests(unittest.TestCase):
     def test_arm_manifest_binds_native_target_and_payload_hashes(self):
         arm = {"arch": "aarch64", "target_triple": "aarch64-unknown-linux-musl"}
-        required = tuple(path for path in package.REQUIRED_INSTALLED_PATHS if not path.endswith("Scrt1.o"))
+        required = package.REQUIRED_INSTALLED_PATHS
         manifest = {"schema": 1, "format": "crabc-aarch64-owned-static-sysroot-v1",
                     "target": arm["target_triple"], "source_sha256": "a" * 64,
                     "build_profile": "release", "symlinks": {},
-                    "files": {path: "b" * 64 for path in required}}
+                    "installed": {"headers": "usr/include", "crt_objects": list(package.REQUIRED_CRT_OBJECTS), "static_libc": "usr/lib/libc.a", "bounded_compiler_helpers": "usr/lib/libcrabc-builtins.a", "sealed_static_driver": "bin/crabc-cc", "files": {path: "b" * 64 for path in required}}, "package": {"format": "crabc-aarch64-owned-static-sysroot-package/v1", "archive_root": "crabc-aarch64-owned-static-sysroot"}, "sealed_static_driver": {"format": "crabc-aarch64-sealed-static-driver-v1", "path": "bin/crabc-cc"}}
         with mock.patch.object(package, "ARCH", arm), \
                 mock.patch.object(package, "REQUIRED_INSTALLED_PATHS", required), \
                 mock.patch.object(package.source_seal, "product_source_digest", return_value="a" * 64):
-            self.assertEqual(package.manifest_payload_hashes(manifest), manifest["files"])
+            self.assertEqual(package.manifest_payload_hashes(manifest), manifest["installed"]["files"])
+            del manifest["symlinks"]
+            self.assertEqual(package.manifest_payload_hashes(manifest), manifest["installed"]["files"])
+            manifest["symlinks"] = {"lib/alias": "target"}
+            with self.assertRaises(package.PackageError):
+                package.manifest_payload_hashes(manifest)
+            manifest.pop("symlinks")
+            manifest["package"]["archive_root"] = "wrong"
+            with self.assertRaises(package.PackageError):
+                package.manifest_payload_hashes(manifest)
+            manifest["package"]["archive_root"] = "crabc-aarch64-owned-static-sysroot"
+            manifest["sealed_static_driver"]["format"] = "wrong"
+            with self.assertRaises(package.PackageError):
+                package.manifest_payload_hashes(manifest)
+            manifest["sealed_static_driver"]["format"] = "crabc-aarch64-sealed-static-driver-v1"
             manifest["target"] = "x86_64-unknown-linux-musl"
             with self.assertRaises(package.PackageError):
                 package.manifest_payload_hashes(manifest)
@@ -91,9 +105,10 @@ class OwnedStaticSysrootPackageTests(unittest.TestCase):
             },
         }
         if package.ARCH["arch"] == "aarch64":
-            manifest = {"schema": 1, "format": "crabc-aarch64-owned-static-sysroot-v1",
-                        "target": package.ARCH["target_triple"], "source_sha256": manifest["source_sha256"],
-                        "build_profile": "release", "symlinks": {}, "files": payload}
+            manifest.update(schema=1, format="crabc-aarch64-owned-static-sysroot-v1",
+                            target=package.ARCH["target_triple"], build_profile="release")
+            manifest["package"] = {"format": "crabc-aarch64-owned-static-sysroot-package/v1", "archive_root": "crabc-aarch64-owned-static-sysroot"}
+            manifest["sealed_static_driver"]["format"] = "crabc-aarch64-sealed-static-driver-v1"
         manifest_path = root / "share" / "crabc" / "manifest.json"
         manifest_path.parent.mkdir(parents=True)
         manifest_path.write_text(
@@ -269,7 +284,7 @@ class OwnedStaticSysrootPackageTests(unittest.TestCase):
             (source / relative).write_bytes(payload)
             manifest_path = source / package.MANIFEST_RELATIVE_PATH
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            manifest_files = manifest["files"] if package.ARCH["arch"] == "aarch64" else manifest["installed"]["files"]
+            manifest_files = manifest["installed"]["files"]
             manifest_files[relative.as_posix()] = hashlib.sha256(payload).hexdigest()
             manifest_path.write_text(json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8")
             archive = workspace / "long-path.tar.xz"
