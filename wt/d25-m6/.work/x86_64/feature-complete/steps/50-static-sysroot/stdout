@@ -1,0 +1,4 @@
+owned-static consumer matrix: passed 28 jobs in 57.1s (workers=4); logs: /workspace/.work/x86_64/tmp/crabc-x86-64-owned-static-sysroot.Cuiy36/consumer-matrix-logs
+resolver fixture concurrent endpoint isolation and failure cleanup: PASS
+owned static product receipt: .work/x86_64/reports/owned-static-product/run.i1j6b903/receipt.json
+x86 owned static product: declared 72-path suite in ET_EXEC and static-PIE from installed and extracted trees: PASS

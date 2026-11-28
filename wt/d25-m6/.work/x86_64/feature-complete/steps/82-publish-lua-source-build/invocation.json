@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "qualification-manifest",
+    "--publish",
+    "consumer.source-build",
+    "lua-source-build",
+    ".work/x86_64/feature-complete/out/lua-admission/admission.json"
+  ]
+}

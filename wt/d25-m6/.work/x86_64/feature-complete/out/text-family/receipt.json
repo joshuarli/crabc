@@ -1,0 +1,1863 @@
+{
+  "capabilities": [
+    "numeric.parse-float-locale",
+    "math.elementary-long-double",
+    "math.elementary-fenv-sensitive",
+    "math.special",
+    "math.complex",
+    "locale.core",
+    "text.wide-multibyte",
+    "text.iconv",
+    "pattern.regex",
+    "pattern.wordexp",
+    "stdio.path-stream",
+    "stdio.fopen64-alias",
+    "stdio.stream-io",
+    "stdio.position-buffering",
+    "stdio.format-scan",
+    "time.clock-calendar"
+  ],
+  "component_complete": true,
+  "components": {
+    "calendar": {
+      "credits": [
+        "time.clock-calendar"
+      ],
+      "pairs": {
+        "extracted": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/extracted",
+              "snapshot_sha256": "feb6c5ddd6ac5cc28be879c3bc80a9e3dfd382331ef62a33ace968c3df8a230d"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-calendar-products.f23n2dnl/owned-calendar-products.json",
+            "sha256": "09075922b0a6b0c8c75347a1cc65fff4b61acdd00d81c776e008bf8b00f780ad",
+            "size": 277778
+          },
+          "rows": {
+            "calendar-clock-adjustment-safe": {
+              "role": "legacy-clock-control"
+            },
+            "calendar-getdate-global": {
+              "role": "getdate"
+            },
+            "calendar-posix-tz-format": {
+              "role": "calendar-differential"
+            },
+            "calendar-strptime": {
+              "role": "strptime"
+            },
+            "calendar-tzif-specification": {
+              "role": "tzif-specification"
+            }
+          }
+        },
+        "primary": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-calendar-products.uqebrjax/owned-calendar-products.json",
+            "sha256": "cb3f76613348abff26c428f4444163fb77d7fab0457c935f604e07c3522e2288",
+            "size": 277742
+          },
+          "rows": {
+            "calendar-clock-adjustment-safe": {
+              "role": "legacy-clock-control"
+            },
+            "calendar-getdate-global": {
+              "role": "getdate"
+            },
+            "calendar-posix-tz-format": {
+              "role": "calendar-differential"
+            },
+            "calendar-strptime": {
+              "role": "strptime"
+            },
+            "calendar-tzif-specification": {
+              "role": "tzif-specification"
+            }
+          }
+        },
+        "reproduction": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/second",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/reproduction",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-calendar-products.h5p909i4/owned-calendar-products.json",
+            "sha256": "d97de554d7627b91343c5dcf91ab78d96df0cfd0242225af07673703bce10772",
+            "size": 277744
+          },
+          "rows": {
+            "calendar-clock-adjustment-safe": {
+              "role": "legacy-clock-control"
+            },
+            "calendar-getdate-global": {
+              "role": "getdate"
+            },
+            "calendar-posix-tz-format": {
+              "role": "calendar-differential"
+            },
+            "calendar-strptime": {
+              "role": "strptime"
+            },
+            "calendar-tzif-specification": {
+              "role": "tzif-specification"
+            }
+          }
+        }
+      },
+      "scope": [
+        "time.clock-calendar"
+      ]
+    },
+    "locale": {
+      "credits": [],
+      "pairs": {
+        "extracted": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/extracted",
+              "snapshot_sha256": "feb6c5ddd6ac5cc28be879c3bc80a9e3dfd382331ef62a33ace968c3df8a230d"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-locale-products.SLsJ3r/owned-locale-products.json",
+            "sha256": "9a3076c402f52dd2bd35760af12f98c8cbdafc3188f6d21a427e1deaf0f11155",
+            "size": 32227
+          },
+          "rows": {}
+        },
+        "primary": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-locale-products.DRVTKz/owned-locale-products.json",
+            "sha256": "6d9d99c845ab9c104099eedc52788e91f3f3da303c54f13116399f1524628035",
+            "size": 32191
+          },
+          "rows": {}
+        },
+        "reproduction": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/second",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/reproduction",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-locale-products.iOTQgL/owned-locale-products.json",
+            "sha256": "6e0ea9c6adcca2244e830cd2a7afaac281aa15d0655de493814610ba917381ec",
+            "size": 32193
+          },
+          "rows": {}
+        }
+      },
+      "scope": [
+        "locale.core",
+        "text.wide-multibyte",
+        "text.iconv"
+      ]
+    },
+    "math": {
+      "credits": [
+        "math.elementary-long-double",
+        "math.elementary-fenv-sensitive",
+        "math.special",
+        "math.complex"
+      ],
+      "pairs": {
+        "extracted": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/extracted",
+              "snapshot_sha256": "feb6c5ddd6ac5cc28be879c3bc80a9e3dfd382331ef62a33ace968c3df8a230d"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-math-fenv-all-entry.De4Xqz/owned-math-fenv-all-entry.json",
+            "sha256": "156ef04ba9742483f0173d5e3727f01cb15e4e8fd47c9a379bb254acfbc9190d",
+            "size": 43556
+          },
+          "rows": {}
+        },
+        "primary": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-math-fenv-all-entry.gGANlx/owned-math-fenv-all-entry.json",
+            "sha256": "06e9532e0195ded1cc81b0f117a99c3c20fb6d0100f3ac645833f5c1d57a4221",
+            "size": 43519
+          },
+          "rows": {}
+        },
+        "reproduction": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/second",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/reproduction",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-math-fenv-all-entry.xDfC9u/owned-math-fenv-all-entry.json",
+            "sha256": "81dbe1123454f91b77a52ecb852eb5e3a2112e4cff4d8f7e8c0cfd0de6e26cf7",
+            "size": 43520
+          },
+          "rows": {}
+        }
+      },
+      "scope": [
+        "math.elementary-long-double",
+        "math.elementary-fenv-sensitive",
+        "math.special",
+        "math.complex"
+      ]
+    },
+    "numeric": {
+      "credits": [],
+      "pairs": {
+        "extracted": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/extracted",
+              "snapshot_sha256": "feb6c5ddd6ac5cc28be879c3bc80a9e3dfd382331ef62a33ace968c3df8a230d"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-numeric-calendar-products.STHG1Q/owned-numeric-calendar-products.json",
+            "sha256": "0f4907cc2ecfb5793d3127a2285d60fc7e49682bfbd52dd31e766f2dbf60cb98",
+            "size": 29748
+          },
+          "rows": {}
+        },
+        "primary": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-numeric-calendar-products.I3bLde/owned-numeric-calendar-products.json",
+            "sha256": "a2cc6688034d12da06941989b04d2ad4b3876011025d640c46cb60e2501ef6f6",
+            "size": 29712
+          },
+          "rows": {}
+        },
+        "reproduction": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/second",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/reproduction",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-numeric-calendar-products.4iXmrp/owned-numeric-calendar-products.json",
+            "sha256": "c0f1c2fc97ea3ac74846525f90c96793c8e70c15b64f7983f0afbb4e1360ea51",
+            "size": 29714
+          },
+          "rows": {}
+        }
+      },
+      "scope": [
+        "numeric.parse-integer",
+        "numeric.parse-float-locale",
+        "time.clock-calendar"
+      ]
+    },
+    "regex": {
+      "credits": [
+        "pattern.regex"
+      ],
+      "pairs": {
+        "extracted": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/extracted",
+              "snapshot_sha256": "feb6c5ddd6ac5cc28be879c3bc80a9e3dfd382331ef62a33ace968c3df8a230d"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-regex-products.eSjukd/owned-regex-products.json",
+            "sha256": "944a3a21fc87fc5a15d153f142d341c417f6b67f20c71b61d57a010fc886a9f7",
+            "size": 31515
+          },
+          "rows": {}
+        },
+        "primary": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-regex-products.00cggw/owned-regex-products.json",
+            "sha256": "f89242b4bbb502ed5f726010dfbc851ef489cd99ba6306fd0dd7c61e10342438",
+            "size": 31479
+          },
+          "rows": {}
+        },
+        "reproduction": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/second",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/reproduction",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-regex-products.9jnQxj/owned-regex-products.json",
+            "sha256": "485622294458743eeac46ddbbda497960034c9878b223775d0c8e509029a1f43",
+            "size": 31481
+          },
+          "rows": {}
+        }
+      },
+      "scope": [
+        "pattern.regex"
+      ]
+    },
+    "stdio": {
+      "credits": [],
+      "pairs": {
+        "extracted": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/extracted",
+              "snapshot_sha256": "feb6c5ddd6ac5cc28be879c3bc80a9e3dfd382331ef62a33ace968c3df8a230d"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-stdio-products.Yae0R6/owned-stdio-products.json",
+            "sha256": "399523b406c0b3b4b94e122409e69660f930e24cdfbea60cc49f5991975a4985",
+            "size": 47191
+          },
+          "rows": {
+            "stdio.fopen64-alias": {
+              "feature": "_LARGEFILE64_SOURCE=1",
+              "header_profiles": {
+                "c11-base": "hidden",
+                "c11-file-offset-bits-64": "hidden",
+                "c11-gnu": "hidden",
+                "c11-largefile-source": "hidden",
+                "c11-largefile64": "fopen",
+                "cxx17-base": "hidden",
+                "cxx17-file-offset-bits-64": "hidden",
+                "cxx17-gnu": "hidden",
+                "cxx17-largefile-source": "hidden",
+                "cxx17-largefile64": "fopen"
+              },
+              "macro": "fopen64",
+              "object_import": "fopen",
+              "pointer_equality": true,
+              "runtime_cells": [
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct",
+                "static",
+                "static-pie"
+              ],
+              "target": "fopen"
+            }
+          }
+        },
+        "primary": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-stdio-products.0ymr6g/owned-stdio-products.json",
+            "sha256": "328eb8e56804662e02583f52b694c1f5704bf0b4bec2146ff364bfc58b8b9eb4",
+            "size": 47155
+          },
+          "rows": {
+            "stdio.fopen64-alias": {
+              "feature": "_LARGEFILE64_SOURCE=1",
+              "header_profiles": {
+                "c11-base": "hidden",
+                "c11-file-offset-bits-64": "hidden",
+                "c11-gnu": "hidden",
+                "c11-largefile-source": "hidden",
+                "c11-largefile64": "fopen",
+                "cxx17-base": "hidden",
+                "cxx17-file-offset-bits-64": "hidden",
+                "cxx17-gnu": "hidden",
+                "cxx17-largefile-source": "hidden",
+                "cxx17-largefile64": "fopen"
+              },
+              "macro": "fopen64",
+              "object_import": "fopen",
+              "pointer_equality": true,
+              "runtime_cells": [
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct",
+                "static",
+                "static-pie"
+              ],
+              "target": "fopen"
+            }
+          }
+        },
+        "reproduction": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/second",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/reproduction",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-stdio-products.K6cyUD/owned-stdio-products.json",
+            "sha256": "a5ca5257ed655801d2c617c762916c9dfff76a57e8832b1c3c22052c392de23e",
+            "size": 47157
+          },
+          "rows": {
+            "stdio.fopen64-alias": {
+              "feature": "_LARGEFILE64_SOURCE=1",
+              "header_profiles": {
+                "c11-base": "hidden",
+                "c11-file-offset-bits-64": "hidden",
+                "c11-gnu": "hidden",
+                "c11-largefile-source": "hidden",
+                "c11-largefile64": "fopen",
+                "cxx17-base": "hidden",
+                "cxx17-file-offset-bits-64": "hidden",
+                "cxx17-gnu": "hidden",
+                "cxx17-largefile-source": "hidden",
+                "cxx17-largefile64": "fopen"
+              },
+              "macro": "fopen64",
+              "object_import": "fopen",
+              "pointer_equality": true,
+              "runtime_cells": [
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct",
+                "static",
+                "static-pie"
+              ],
+              "target": "fopen"
+            }
+          }
+        }
+      },
+      "scope": [
+        "stdio.path-stream",
+        "stdio.stream-io",
+        "stdio.position-buffering",
+        "stdio.format-scan",
+        "stdio.fopen64-alias"
+      ]
+    },
+    "stdio-engine": {
+      "credits": [
+        "stdio.path-stream",
+        "stdio.fopen64-alias",
+        "stdio.stream-io",
+        "stdio.position-buffering",
+        "stdio.format-scan"
+      ],
+      "pairs": {
+        "extracted": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/extracted",
+              "snapshot_sha256": "feb6c5ddd6ac5cc28be879c3bc80a9e3dfd382331ef62a33ace968c3df8a230d"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-stdio-file-engine.8BBoee/owned-stdio-file-engine.json",
+            "sha256": "d9bb473841455ebdd258c9df90e97d6f3d0236a24edc070e5b80e39de1790188",
+            "size": 223727
+          },
+          "rows": {
+            "stdio.buffering-lifecycle": {
+              "behavior": "file-pipe-terminal-buffering-flush-and-exit-order-transcripts",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_buffering_probe.c"
+            },
+            "stdio.engine-model": {
+              "behavior": "seeded-operation-sequences-results-indicators-and-backing-state",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_engine_model_probe.c"
+            },
+            "stdio.file-backends": {
+              "behavior": "descriptor-memory-cookie-and-ordinary-exit",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_backends_probe.c"
+            },
+            "stdio.file-extensions": {
+              "behavior": "stdio-ext-state-views-buffering-purge-and-unlocked-entries",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_extensions_probe.c"
+            },
+            "stdio.frozen-surface": {
+              "behavior": "frozen-symbol-surface-status-values-setvbuf-regions-and-exit-order",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_surface_probe.c"
+            },
+            "stdio.printf-float": {
+              "behavior": "float-format-rounding-fenv-and-four-destinations",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_static_printf_float_probe.c"
+            },
+            "stdio.process-streams": {
+              "behavior": "popen-pclose-system-and-failure-cleanup",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_process_probe.c"
+            },
+            "stdio.scanf": {
+              "behavior": "scan-grammar-lookahead-fenv-and-m-allocation",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_static_scanf_probe.c"
+            },
+            "stdio.wide-format": {
+              "behavior": "wide-format-scan-conversion-varargs-and-standard-streams",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_wide_format_probe.c"
+            },
+            "stdio.wide-stream": {
+              "behavior": "orientation-locale-decoding-and-wide-memstream",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_wide_stdio_probe.c"
+            }
+          }
+        },
+        "primary": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-stdio-file-engine.jVqbc3/owned-stdio-file-engine.json",
+            "sha256": "24ffe5eda905529f5bb07ca2858f3428a0fabe45adbfef33142e12ef973bee1e",
+            "size": 223691
+          },
+          "rows": {
+            "stdio.buffering-lifecycle": {
+              "behavior": "file-pipe-terminal-buffering-flush-and-exit-order-transcripts",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_buffering_probe.c"
+            },
+            "stdio.engine-model": {
+              "behavior": "seeded-operation-sequences-results-indicators-and-backing-state",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_engine_model_probe.c"
+            },
+            "stdio.file-backends": {
+              "behavior": "descriptor-memory-cookie-and-ordinary-exit",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_backends_probe.c"
+            },
+            "stdio.file-extensions": {
+              "behavior": "stdio-ext-state-views-buffering-purge-and-unlocked-entries",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_extensions_probe.c"
+            },
+            "stdio.frozen-surface": {
+              "behavior": "frozen-symbol-surface-status-values-setvbuf-regions-and-exit-order",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_surface_probe.c"
+            },
+            "stdio.printf-float": {
+              "behavior": "float-format-rounding-fenv-and-four-destinations",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_static_printf_float_probe.c"
+            },
+            "stdio.process-streams": {
+              "behavior": "popen-pclose-system-and-failure-cleanup",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_process_probe.c"
+            },
+            "stdio.scanf": {
+              "behavior": "scan-grammar-lookahead-fenv-and-m-allocation",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_static_scanf_probe.c"
+            },
+            "stdio.wide-format": {
+              "behavior": "wide-format-scan-conversion-varargs-and-standard-streams",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_wide_format_probe.c"
+            },
+            "stdio.wide-stream": {
+              "behavior": "orientation-locale-decoding-and-wide-memstream",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_wide_stdio_probe.c"
+            }
+          }
+        },
+        "reproduction": {
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/second",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/reproduction",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-stdio-file-engine.Qf8Lz4/owned-stdio-file-engine.json",
+            "sha256": "31911820517e247d1e80fc3c550b73c89e97067e3b236b3715a32b880e9e249d",
+            "size": 223693
+          },
+          "rows": {
+            "stdio.buffering-lifecycle": {
+              "behavior": "file-pipe-terminal-buffering-flush-and-exit-order-transcripts",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_buffering_probe.c"
+            },
+            "stdio.engine-model": {
+              "behavior": "seeded-operation-sequences-results-indicators-and-backing-state",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_engine_model_probe.c"
+            },
+            "stdio.file-backends": {
+              "behavior": "descriptor-memory-cookie-and-ordinary-exit",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_backends_probe.c"
+            },
+            "stdio.file-extensions": {
+              "behavior": "stdio-ext-state-views-buffering-purge-and-unlocked-entries",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_extensions_probe.c"
+            },
+            "stdio.frozen-surface": {
+              "behavior": "frozen-symbol-surface-status-values-setvbuf-regions-and-exit-order",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_surface_probe.c"
+            },
+            "stdio.printf-float": {
+              "behavior": "float-format-rounding-fenv-and-four-destinations",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_static_printf_float_probe.c"
+            },
+            "stdio.process-streams": {
+              "behavior": "popen-pclose-system-and-failure-cleanup",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_stdio_process_probe.c"
+            },
+            "stdio.scanf": {
+              "behavior": "scan-grammar-lookahead-fenv-and-m-allocation",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_static_scanf_probe.c"
+            },
+            "stdio.wide-format": {
+              "behavior": "wide-format-scan-conversion-varargs-and-standard-streams",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_wide_format_probe.c"
+            },
+            "stdio.wide-stream": {
+              "behavior": "orientation-locale-decoding-and-wide-memstream",
+              "runtime_cells": [
+                "static",
+                "static-pie",
+                "dynamic-pie-kernel",
+                "dynamic-pie-direct",
+                "dynamic-non-pie-kernel",
+                "dynamic-non-pie-direct"
+              ],
+              "source": "compat/x86_64/owned_wide_stdio_probe.c"
+            }
+          }
+        }
+      },
+      "scope": [
+        "stdio.file-backends",
+        "stdio.process-streams",
+        "stdio.wide-stream",
+        "stdio.wide-format",
+        "stdio.file-extensions",
+        "stdio.printf-float",
+        "stdio.scanf",
+        "stdio.frozen-surface",
+        "stdio.engine-model",
+        "stdio.buffering-lifecycle"
+      ]
+    },
+    "text-locale-numeric": {
+      "credits": [
+        "numeric.parse-float-locale",
+        "locale.core",
+        "text.wide-multibyte",
+        "text.iconv"
+      ],
+      "pairs": {
+        "extracted": {
+          "evidence_root": {
+            "entry_count": 8163,
+            "path": ".work/x86_64/tmp/owned-text-locale-numeric.aRUc9f",
+            "snapshot_sha256": "782bd6855192aab8548c78ed12e4b0f3cda0d1895888b9c32969eaf7c381f406"
+          },
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/extracted",
+              "snapshot_sha256": "feb6c5ddd6ac5cc28be879c3bc80a9e3dfd382331ef62a33ace968c3df8a230d"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "receipt": {
+            "path": ".work/x86_64/feature-complete/out/text-family/text-locale-numeric-receipt.json",
+            "sha256": "cc0fde749602073bf3622854071b765d8dbb06bdc063c2685c70da1e284ee2e2",
+            "size": 8338
+          },
+          "rows": {
+            "locale.core/alias-contract": {
+              "capability": "locale.core",
+              "id": "alias-contract",
+              "roles": [
+                "locale-alias-contract"
+              ]
+            },
+            "locale.core/ctype-locators": {
+              "capability": "locale.core",
+              "id": "ctype-locators",
+              "roles": [
+                "ctype-locators"
+              ]
+            },
+            "locale.core/differential-transcript": {
+              "capability": "locale.core",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "locale.core/error-strings": {
+              "capability": "locale.core",
+              "id": "error-strings",
+              "roles": [
+                "locale-error-strings"
+              ]
+            },
+            "locale.core/narrow-ctype-collation": {
+              "capability": "locale.core",
+              "id": "narrow-ctype-collation",
+              "roles": [
+                "locale-narrow"
+              ]
+            },
+            "locale.core/object-wide": {
+              "capability": "locale.core",
+              "id": "object-wide",
+              "roles": [
+                "locale-object-wide"
+              ]
+            },
+            "locale.core/strfmon": {
+              "capability": "locale.core",
+              "id": "strfmon",
+              "roles": [
+                "strfmon"
+              ]
+            },
+            "numeric.parse-float-locale/differential-transcript": {
+              "capability": "numeric.parse-float-locale",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "numeric.parse-float-locale/float-parse": {
+              "capability": "numeric.parse-float-locale",
+              "id": "float-parse",
+              "roles": [
+                "float-parse"
+              ]
+            },
+            "text.iconv/differential-transcript": {
+              "capability": "text.iconv",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "text.iconv/utf16-32-iconv": {
+              "capability": "text.iconv",
+              "id": "utf16-32-iconv",
+              "roles": [
+                "locale-wide-iconv"
+              ]
+            },
+            "text.wide-multibyte/differential-transcript": {
+              "capability": "text.wide-multibyte",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "text.wide-multibyte/locale-object-wide": {
+              "capability": "text.wide-multibyte",
+              "id": "locale-object-wide",
+              "roles": [
+                "locale-object-wide"
+              ]
+            },
+            "text.wide-multibyte/multibyte": {
+              "capability": "text.wide-multibyte",
+              "id": "multibyte",
+              "roles": [
+                "locale-multibyte"
+              ]
+            },
+            "text.wide-multibyte/uchar": {
+              "capability": "text.wide-multibyte",
+              "id": "uchar",
+              "roles": [
+                "uchar-stateful",
+                "c32rtomb"
+              ]
+            },
+            "text.wide-multibyte/wcswcs": {
+              "capability": "text.wide-multibyte",
+              "id": "wcswcs",
+              "roles": [
+                "wcswcs"
+              ]
+            },
+            "text.wide-multibyte/wide-character": {
+              "capability": "text.wide-multibyte",
+              "id": "wide-character",
+              "roles": [
+                "wide-character"
+              ]
+            },
+            "text.wide-multibyte/wide-conversion": {
+              "capability": "text.wide-multibyte",
+              "id": "wide-conversion",
+              "roles": [
+                "wide-conversion"
+              ]
+            },
+            "text.wide-multibyte/wide-stream": {
+              "capability": "text.wide-multibyte",
+              "id": "wide-stream",
+              "roles": [
+                "wide-stream-differential"
+              ]
+            }
+          }
+        },
+        "primary": {
+          "evidence_root": {
+            "entry_count": 8163,
+            "path": ".work/x86_64/tmp/owned-text-locale-numeric.2N7xK8",
+            "snapshot_sha256": "903495482e1f76b861b6b31ba963ca5a8009273b32690c93bacd154c8e1e5db0"
+          },
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "receipt": {
+            "path": ".work/x86_64/feature-complete/out/text-family/text-locale-numeric-receipt.json",
+            "sha256": "cc0fde749602073bf3622854071b765d8dbb06bdc063c2685c70da1e284ee2e2",
+            "size": 8338
+          },
+          "rows": {
+            "locale.core/alias-contract": {
+              "capability": "locale.core",
+              "id": "alias-contract",
+              "roles": [
+                "locale-alias-contract"
+              ]
+            },
+            "locale.core/ctype-locators": {
+              "capability": "locale.core",
+              "id": "ctype-locators",
+              "roles": [
+                "ctype-locators"
+              ]
+            },
+            "locale.core/differential-transcript": {
+              "capability": "locale.core",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "locale.core/error-strings": {
+              "capability": "locale.core",
+              "id": "error-strings",
+              "roles": [
+                "locale-error-strings"
+              ]
+            },
+            "locale.core/narrow-ctype-collation": {
+              "capability": "locale.core",
+              "id": "narrow-ctype-collation",
+              "roles": [
+                "locale-narrow"
+              ]
+            },
+            "locale.core/object-wide": {
+              "capability": "locale.core",
+              "id": "object-wide",
+              "roles": [
+                "locale-object-wide"
+              ]
+            },
+            "locale.core/strfmon": {
+              "capability": "locale.core",
+              "id": "strfmon",
+              "roles": [
+                "strfmon"
+              ]
+            },
+            "numeric.parse-float-locale/differential-transcript": {
+              "capability": "numeric.parse-float-locale",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "numeric.parse-float-locale/float-parse": {
+              "capability": "numeric.parse-float-locale",
+              "id": "float-parse",
+              "roles": [
+                "float-parse"
+              ]
+            },
+            "text.iconv/differential-transcript": {
+              "capability": "text.iconv",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "text.iconv/utf16-32-iconv": {
+              "capability": "text.iconv",
+              "id": "utf16-32-iconv",
+              "roles": [
+                "locale-wide-iconv"
+              ]
+            },
+            "text.wide-multibyte/differential-transcript": {
+              "capability": "text.wide-multibyte",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "text.wide-multibyte/locale-object-wide": {
+              "capability": "text.wide-multibyte",
+              "id": "locale-object-wide",
+              "roles": [
+                "locale-object-wide"
+              ]
+            },
+            "text.wide-multibyte/multibyte": {
+              "capability": "text.wide-multibyte",
+              "id": "multibyte",
+              "roles": [
+                "locale-multibyte"
+              ]
+            },
+            "text.wide-multibyte/uchar": {
+              "capability": "text.wide-multibyte",
+              "id": "uchar",
+              "roles": [
+                "uchar-stateful",
+                "c32rtomb"
+              ]
+            },
+            "text.wide-multibyte/wcswcs": {
+              "capability": "text.wide-multibyte",
+              "id": "wcswcs",
+              "roles": [
+                "wcswcs"
+              ]
+            },
+            "text.wide-multibyte/wide-character": {
+              "capability": "text.wide-multibyte",
+              "id": "wide-character",
+              "roles": [
+                "wide-character"
+              ]
+            },
+            "text.wide-multibyte/wide-conversion": {
+              "capability": "text.wide-multibyte",
+              "id": "wide-conversion",
+              "roles": [
+                "wide-conversion"
+              ]
+            },
+            "text.wide-multibyte/wide-stream": {
+              "capability": "text.wide-multibyte",
+              "id": "wide-stream",
+              "roles": [
+                "wide-stream-differential"
+              ]
+            }
+          }
+        },
+        "reproduction": {
+          "evidence_root": {
+            "entry_count": 8163,
+            "path": ".work/x86_64/tmp/owned-text-locale-numeric.gVWN3w",
+            "snapshot_sha256": "8e54489ee27f8df14bc02a016b8208b2e2249b6a6998bdfeaee8baac29bd6b81"
+          },
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/second",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/reproduction",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "receipt": {
+            "path": ".work/x86_64/feature-complete/out/text-family/text-locale-numeric-receipt.json",
+            "sha256": "cc0fde749602073bf3622854071b765d8dbb06bdc063c2685c70da1e284ee2e2",
+            "size": 8338
+          },
+          "rows": {
+            "locale.core/alias-contract": {
+              "capability": "locale.core",
+              "id": "alias-contract",
+              "roles": [
+                "locale-alias-contract"
+              ]
+            },
+            "locale.core/ctype-locators": {
+              "capability": "locale.core",
+              "id": "ctype-locators",
+              "roles": [
+                "ctype-locators"
+              ]
+            },
+            "locale.core/differential-transcript": {
+              "capability": "locale.core",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "locale.core/error-strings": {
+              "capability": "locale.core",
+              "id": "error-strings",
+              "roles": [
+                "locale-error-strings"
+              ]
+            },
+            "locale.core/narrow-ctype-collation": {
+              "capability": "locale.core",
+              "id": "narrow-ctype-collation",
+              "roles": [
+                "locale-narrow"
+              ]
+            },
+            "locale.core/object-wide": {
+              "capability": "locale.core",
+              "id": "object-wide",
+              "roles": [
+                "locale-object-wide"
+              ]
+            },
+            "locale.core/strfmon": {
+              "capability": "locale.core",
+              "id": "strfmon",
+              "roles": [
+                "strfmon"
+              ]
+            },
+            "numeric.parse-float-locale/differential-transcript": {
+              "capability": "numeric.parse-float-locale",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "numeric.parse-float-locale/float-parse": {
+              "capability": "numeric.parse-float-locale",
+              "id": "float-parse",
+              "roles": [
+                "float-parse"
+              ]
+            },
+            "text.iconv/differential-transcript": {
+              "capability": "text.iconv",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "text.iconv/utf16-32-iconv": {
+              "capability": "text.iconv",
+              "id": "utf16-32-iconv",
+              "roles": [
+                "locale-wide-iconv"
+              ]
+            },
+            "text.wide-multibyte/differential-transcript": {
+              "capability": "text.wide-multibyte",
+              "id": "differential-transcript",
+              "roles": [
+                "text-locale-differential"
+              ]
+            },
+            "text.wide-multibyte/locale-object-wide": {
+              "capability": "text.wide-multibyte",
+              "id": "locale-object-wide",
+              "roles": [
+                "locale-object-wide"
+              ]
+            },
+            "text.wide-multibyte/multibyte": {
+              "capability": "text.wide-multibyte",
+              "id": "multibyte",
+              "roles": [
+                "locale-multibyte"
+              ]
+            },
+            "text.wide-multibyte/uchar": {
+              "capability": "text.wide-multibyte",
+              "id": "uchar",
+              "roles": [
+                "uchar-stateful",
+                "c32rtomb"
+              ]
+            },
+            "text.wide-multibyte/wcswcs": {
+              "capability": "text.wide-multibyte",
+              "id": "wcswcs",
+              "roles": [
+                "wcswcs"
+              ]
+            },
+            "text.wide-multibyte/wide-character": {
+              "capability": "text.wide-multibyte",
+              "id": "wide-character",
+              "roles": [
+                "wide-character"
+              ]
+            },
+            "text.wide-multibyte/wide-conversion": {
+              "capability": "text.wide-multibyte",
+              "id": "wide-conversion",
+              "roles": [
+                "wide-conversion"
+              ]
+            },
+            "text.wide-multibyte/wide-stream": {
+              "capability": "text.wide-multibyte",
+              "id": "wide-stream",
+              "roles": [
+                "wide-stream-differential"
+              ]
+            }
+          }
+        }
+      },
+      "scope": [
+        "numeric.parse-float-locale",
+        "locale.core",
+        "text.wide-multibyte",
+        "text.iconv"
+      ]
+    },
+    "wordexp": {
+      "credits": [
+        "pattern.wordexp"
+      ],
+      "pairs": {
+        "extracted": {
+          "expected_inputs": {
+            "path": ".work/x86_64/tmp/owned-wordexp-products.a__v99x1/expected-native-inputs.json",
+            "sha256": "9f9afd104c9e4800c97ea231aa4471b152f3500922311bf7d69ade43d48254e2",
+            "size": 2060
+          },
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/extracted",
+              "snapshot_sha256": "feb6c5ddd6ac5cc28be879c3bc80a9e3dfd382331ef62a33ace968c3df8a230d"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-wordexp-products.btk9thw5/owned-wordexp-products.json",
+            "sha256": "f1ba13e0ebdde2a0d296eca24f7ef1bb24cc3310cd416355e2c00ad95ed7cf3a",
+            "size": 25877228
+          },
+          "rows": {}
+        },
+        "primary": {
+          "expected_inputs": {
+            "path": ".work/x86_64/tmp/owned-wordexp-products.v5ecod9u/expected-native-inputs.json",
+            "sha256": "9f9afd104c9e4800c97ea231aa4471b152f3500922311bf7d69ade43d48254e2",
+            "size": 2060
+          },
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-wordexp-products.vluzae3h/owned-wordexp-products.json",
+            "sha256": "6d6bb10b209d421744f07db72a7321217a2e0fbed16a2aa869963c28528cdb31",
+            "size": 25877012
+          },
+          "rows": {}
+        },
+        "reproduction": {
+          "expected_inputs": {
+            "path": ".work/x86_64/tmp/owned-wordexp-products.2rmv6j9v/expected-native-inputs.json",
+            "sha256": "9f9afd104c9e4800c97ea231aa4471b152f3500922311bf7d69ade43d48254e2",
+            "size": 2060
+          },
+          "modes": [
+            "static-et-exec",
+            "static-pie",
+            "dynamic-pie-kernel",
+            "dynamic-pie-direct",
+            "dynamic-non-pie-kernel",
+            "dynamic-non-pie-direct"
+          ],
+          "products": {
+            "dynamic": {
+              "entry_count": 1237,
+              "path": ".work/x86_64/feature-complete/out/dynamic/second",
+              "snapshot_sha256": "98351f2c740cab82e9b66804175a33d2901344b806ff488d4bf477dd07ba3aec"
+            },
+            "static": {
+              "entry_count": 1228,
+              "path": ".work/x86_64/feature-complete/out/static/products/reproduction",
+              "snapshot_sha256": "b443de708bdd07cc56ec70264f244bd3c6398df49ced19893597ac9163673087"
+            }
+          },
+          "report": {
+            "path": ".work/x86_64/tmp/owned-wordexp-products.wm79pqw3/owned-wordexp-products.json",
+            "sha256": "22e702d793e1f17e60dea9fb73e979c5dd7141d119d38fe060474c44f8238971",
+            "size": 25877024
+          },
+          "rows": {}
+        }
+      },
+      "scope": [
+        "pattern.wordexp"
+      ]
+    }
+  },
+  "family": "libc.text-math-locale-stdio",
+  "family_completion": true,
+  "inputs": {
+    "family_execution": {
+      "path": ".work/x86_64/feature-complete/out/posix-family/execution.json",
+      "sha256": "5dadc02e7462c7dff16c55cc5645e3e91e2d3060902fb821b37dd675d4aba524",
+      "size": 61059369
+    },
+    "pthread_family": {
+      "path": ".work/x86_64/feature-complete/out/pthread-family/receipt.json",
+      "sha256": "26f63cb8839d1045a6e39deb9889a681645fa53d005c159584fa02f1d7aa87ce",
+      "size": 209777
+    },
+    "request": {
+      "path": ".work/x86_64/feature-complete/out/text-family/request.json",
+      "sha256": "01a191d7e9ba5fe804bc6864a70940fa5423fccbbba6b4d60698f8fbf7bfb35d",
+      "size": 3387
+    },
+    "roster": {
+      "mode": 420,
+      "path": "compat/x86_64/text-math-locale-stdio-family.toml",
+      "sha256": "6900c5df089d42d15f6a6c21ba0cdf6af2ee791feced595952d0e78409301d71",
+      "size": 5984
+    },
+    "source_after": {
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "source_before": {
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    }
+  },
+  "promotion_ready": false,
+  "public_support": false,
+  "schema": "crabc.x86_64-owned-text-math-locale-stdio-family/v1",
+  "status": "installed-family-evidence-verified"
+}

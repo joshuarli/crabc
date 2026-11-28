@@ -1,0 +1,3302 @@
+{
+  "candidate-loader-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/dynamic-product/lib/ld-crabc-x86_64.so.1"
+    ],
+    "artifact_after": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/lib/ld-crabc-x86_64.so.1",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_before": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/lib/ld-crabc-x86_64.so.1",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_key": "candidate-loader",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-loader-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-loader-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-loader-header.stdout",
+      "sha256": "a24263a729486d1155270d93f3c09f95c6a74da7e5da96f72990737bc18466c9",
+      "size": 965
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "candidate-loader-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/dynamic-product/lib/ld-crabc-x86_64.so.1"
+    ],
+    "artifact_after": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/lib/ld-crabc-x86_64.so.1",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_before": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/lib/ld-crabc-x86_64.so.1",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_key": "candidate-loader",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-loader-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-loader-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-loader-sections.stdout",
+      "sha256": "3a689b4d540f3925a966e705711ef06f0bb897ec389953eaad922e444c8a45c2",
+      "size": 3994
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "candidate-loader-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/dynamic-product/lib/ld-crabc-x86_64.so.1"
+    ],
+    "artifact_after": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/lib/ld-crabc-x86_64.so.1",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_before": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/lib/ld-crabc-x86_64.so.1",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_key": "candidate-loader",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-loader-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-loader-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-loader-symbols.stdout",
+      "sha256": "8fbe1250385bf27ed100d0429aab6c2e329975fb3c751a5d38a462e8bec532a1",
+      "size": 1032741
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "candidate-shared-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/dynamic-product/usr/lib/libc.so"
+    ],
+    "artifact_after": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/usr/lib/libc.so",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_before": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/usr/lib/libc.so",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_key": "candidate-shared",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-shared-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-shared-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-shared-header.stdout",
+      "sha256": "a24263a729486d1155270d93f3c09f95c6a74da7e5da96f72990737bc18466c9",
+      "size": 965
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "candidate-shared-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/dynamic-product/usr/lib/libc.so"
+    ],
+    "artifact_after": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/usr/lib/libc.so",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_before": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/usr/lib/libc.so",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_key": "candidate-shared",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-shared-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-shared-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-shared-sections.stdout",
+      "sha256": "3a689b4d540f3925a966e705711ef06f0bb897ec389953eaad922e444c8a45c2",
+      "size": 3994
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "candidate-shared-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/dynamic-product/usr/lib/libc.so"
+    ],
+    "artifact_after": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/usr/lib/libc.so",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_before": {
+      "mode": 493,
+      "path": "/inputs/dynamic-product/usr/lib/libc.so",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276",
+      "size": 2198176
+    },
+    "artifact_key": "candidate-shared",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-shared-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-shared-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-shared-symbols.stdout",
+      "sha256": "8fbe1250385bf27ed100d0429aab6c2e329975fb3c751a5d38a462e8bec532a1",
+      "size": 1032741
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "candidate-static-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/static-product/usr/lib/libc.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libc.a",
+      "sha256": "6536a47f4e79bf41d0c9b3c0d32ab7f7fb725015fa6efa40338dba173766b199",
+      "size": 5713490
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libc.a",
+      "sha256": "6536a47f4e79bf41d0c9b3c0d32ab7f7fb725015fa6efa40338dba173766b199",
+      "size": 5713490
+    },
+    "artifact_key": "candidate-static",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-static-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-static-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-static-header.stdout",
+      "sha256": "185cde72797e0fb6b1b6bdaef3c0acc370a11f2e7940e181c4e8c8b52b701112",
+      "size": 2102630
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "candidate-static-members": {
+    "argv": [
+      "/usr/bin/ar",
+      "t",
+      "/inputs/static-product/usr/lib/libc.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libc.a",
+      "sha256": "6536a47f4e79bf41d0c9b3c0d32ab7f7fb725015fa6efa40338dba173766b199",
+      "size": 5713490
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libc.a",
+      "sha256": "6536a47f4e79bf41d0c9b3c0d32ab7f7fb725015fa6efa40338dba173766b199",
+      "size": 5713490
+    },
+    "artifact_key": "candidate-static",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-static-members",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-static-members.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-static-members.stdout",
+      "sha256": "f041a92cec36d49d8f717db4d8216ec763887d76f113a2dd5bff4fd1ff4f0ba1",
+      "size": 85928
+    },
+    "tool": "ar",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "size": 63712
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "size": 63712
+      }
+    }
+  },
+  "candidate-static-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/static-product/usr/lib/libc.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libc.a",
+      "sha256": "6536a47f4e79bf41d0c9b3c0d32ab7f7fb725015fa6efa40338dba173766b199",
+      "size": 5713490
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libc.a",
+      "sha256": "6536a47f4e79bf41d0c9b3c0d32ab7f7fb725015fa6efa40338dba173766b199",
+      "size": 5713490
+    },
+    "artifact_key": "candidate-static",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-static-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-static-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-static-sections.stdout",
+      "sha256": "8ff0cc28c552038633788c3df12c9cc2d93b6848580a835b1c1b606795e22f84",
+      "size": 3536164
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "candidate-static-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/static-product/usr/lib/libc.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libc.a",
+      "sha256": "6536a47f4e79bf41d0c9b3c0d32ab7f7fb725015fa6efa40338dba173766b199",
+      "size": 5713490
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libc.a",
+      "sha256": "6536a47f4e79bf41d0c9b3c0d32ab7f7fb725015fa6efa40338dba173766b199",
+      "size": 5713490
+    },
+    "artifact_key": "candidate-static",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "candidate-static-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/candidate-static-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/candidate-static-symbols.stdout",
+      "sha256": "2cf82ffd212afd31a4df878486eae062cdf38e88e0a17114221d1f8ae45839f6",
+      "size": 2460282
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-Scrt1.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/dynamic-product/usr/lib/Scrt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/Scrt1.o",
+      "sha256": "e49bf344cf1c647c37cc84855b795b5f6192409e0024f280a746ed10cb1aead6",
+      "size": 3624
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/Scrt1.o",
+      "sha256": "e49bf344cf1c647c37cc84855b795b5f6192409e0024f280a746ed10cb1aead6",
+      "size": 3624
+    },
+    "artifact_key": "dynamic-Scrt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-Scrt1.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-Scrt1.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-Scrt1.o-header.stdout",
+      "sha256": "634c927ad41c8d9515542235adf10f9e7d7762ddc3857da078582a82a7e7de67",
+      "size": 951
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-Scrt1.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/dynamic-product/usr/lib/Scrt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/Scrt1.o",
+      "sha256": "e49bf344cf1c647c37cc84855b795b5f6192409e0024f280a746ed10cb1aead6",
+      "size": 3624
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/Scrt1.o",
+      "sha256": "e49bf344cf1c647c37cc84855b795b5f6192409e0024f280a746ed10cb1aead6",
+      "size": 3624
+    },
+    "artifact_key": "dynamic-Scrt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-Scrt1.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-Scrt1.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-Scrt1.o-sections.stdout",
+      "sha256": "ddb4f4022f5c7c3a65f5260e72d66aefd8866f58ec604c00523e49ecad7da0c9",
+      "size": 2235
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-Scrt1.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/dynamic-product/usr/lib/Scrt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/Scrt1.o",
+      "sha256": "e49bf344cf1c647c37cc84855b795b5f6192409e0024f280a746ed10cb1aead6",
+      "size": 3624
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/Scrt1.o",
+      "sha256": "e49bf344cf1c647c37cc84855b795b5f6192409e0024f280a746ed10cb1aead6",
+      "size": 3624
+    },
+    "artifact_key": "dynamic-Scrt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-Scrt1.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-Scrt1.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-Scrt1.o-symbols.stdout",
+      "sha256": "b28cdd9932730481ac0a2a7e6a0e368f33ba1d010c58f947b1a5b86558b5634c",
+      "size": 2689
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-builtins-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_key": "dynamic-builtins",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-builtins-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-builtins-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-builtins-header.stdout",
+      "sha256": "a738df62d624ae8e746d1926fa9ce525a7561bc8f962b72e37ac9df4e836ad6b",
+      "size": 1029
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-builtins-members": {
+    "argv": [
+      "/usr/bin/ar",
+      "t",
+      "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_key": "dynamic-builtins",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-builtins-members",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-builtins-members.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-builtins-members.stdout",
+      "sha256": "b7b797849bea8c3c70af0e1f519a16e8ab0826aa115e6608f2f2e9509f9891a1",
+      "size": 17
+    },
+    "tool": "ar",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "size": 63712
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "size": 63712
+      }
+    }
+  },
+  "dynamic-builtins-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_key": "dynamic-builtins",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-builtins-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-builtins-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-builtins-sections.stdout",
+      "sha256": "902e5a83b168195b861d96ed4f911be620cdc56f2db4ba729806d9b945a4ddc1",
+      "size": 6845
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-builtins-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_key": "dynamic-builtins",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-builtins-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-builtins-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-builtins-symbols.stdout",
+      "sha256": "feea357659ebbf539d471082e7e7cf64d2da2d6622e7f9b36b570cf25e51ece2",
+      "size": 6401
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crabc-dynamic-attach.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/dynamic-product/usr/lib/crabc-dynamic-attach.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crabc-dynamic-attach.o",
+      "sha256": "b07e03458b47050dff42f8ab89f8c62759a760f7dffac85493f109f310c54b01",
+      "size": 4208
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crabc-dynamic-attach.o",
+      "sha256": "b07e03458b47050dff42f8ab89f8c62759a760f7dffac85493f109f310c54b01",
+      "size": 4208
+    },
+    "artifact_key": "dynamic-crabc-dynamic-attach.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crabc-dynamic-attach.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crabc-dynamic-attach.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crabc-dynamic-attach.o-header.stdout",
+      "sha256": "8ae4b56996eab0ea7ba0425112ed16ac521f29d17144a2f9cb9c622b124d0e7d",
+      "size": 952
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crabc-dynamic-attach.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/dynamic-product/usr/lib/crabc-dynamic-attach.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crabc-dynamic-attach.o",
+      "sha256": "b07e03458b47050dff42f8ab89f8c62759a760f7dffac85493f109f310c54b01",
+      "size": 4208
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crabc-dynamic-attach.o",
+      "sha256": "b07e03458b47050dff42f8ab89f8c62759a760f7dffac85493f109f310c54b01",
+      "size": 4208
+    },
+    "artifact_key": "dynamic-crabc-dynamic-attach.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crabc-dynamic-attach.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crabc-dynamic-attach.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crabc-dynamic-attach.o-sections.stdout",
+      "sha256": "fc4bae072c9794999e18b4d25f93f5c9ae3adc2f9dda9a92d9f80e317b37b56d",
+      "size": 2693
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crabc-dynamic-attach.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/dynamic-product/usr/lib/crabc-dynamic-attach.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crabc-dynamic-attach.o",
+      "sha256": "b07e03458b47050dff42f8ab89f8c62759a760f7dffac85493f109f310c54b01",
+      "size": 4208
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crabc-dynamic-attach.o",
+      "sha256": "b07e03458b47050dff42f8ab89f8c62759a760f7dffac85493f109f310c54b01",
+      "size": 4208
+    },
+    "artifact_key": "dynamic-crabc-dynamic-attach.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crabc-dynamic-attach.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crabc-dynamic-attach.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crabc-dynamic-attach.o-symbols.stdout",
+      "sha256": "c19bafe83fa0d51e462f187220691b71979218cc60a1035dc12ccb65d0ef0f88",
+      "size": 3246
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crt1.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/dynamic-product/usr/lib/crt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_key": "dynamic-crt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crt1.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crt1.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crt1.o-header.stdout",
+      "sha256": "2cd5184911b8989cfd92248ea1cb2a8aee1f7b33bd45bdb79266af47b2c3dcf0",
+      "size": 951
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crt1.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/dynamic-product/usr/lib/crt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_key": "dynamic-crt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crt1.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crt1.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crt1.o-sections.stdout",
+      "sha256": "3f0f4d958b62964b3fdd4609746c1cd1e002130703f6d4701a75c9e00662143b",
+      "size": 3773
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crt1.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/dynamic-product/usr/lib/crt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_key": "dynamic-crt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crt1.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crt1.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crt1.o-symbols.stdout",
+      "sha256": "d6f4f5dbe422fd86a8dfdfe223d12b225699f2e1e4b9b9b83c900e504c144e7b",
+      "size": 3438
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crti.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/dynamic-product/usr/lib/crti.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_key": "dynamic-crti.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crti.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crti.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crti.o-header.stdout",
+      "sha256": "29cf93ec4319da8c96c7c6a2532590cc2bab107248896d352e6b27aea0b199d9",
+      "size": 949
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crti.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/dynamic-product/usr/lib/crti.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_key": "dynamic-crti.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crti.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crti.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crti.o-sections.stdout",
+      "sha256": "2993e7ef308e8b9577d85f3c9661c97faff7a6e2e33ed205e8b7cdd1c5181a05",
+      "size": 1139
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crti.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/dynamic-product/usr/lib/crti.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_key": "dynamic-crti.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crti.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crti.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crti.o-symbols.stdout",
+      "sha256": "a36a6c09004f9c57c1aa8595c2b293e5a1a55cac31e63bf349abb83a909152ce",
+      "size": 398
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crtn.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/dynamic-product/usr/lib/crtn.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_key": "dynamic-crtn.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crtn.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crtn.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crtn.o-header.stdout",
+      "sha256": "91c85ec72708fdbbba6a07bfdc089aa2a3adf04c60570427651d914e29198175",
+      "size": 949
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crtn.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/dynamic-product/usr/lib/crtn.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_key": "dynamic-crtn.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crtn.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crtn.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crtn.o-sections.stdout",
+      "sha256": "f71dd52db40ca2d066ffb2af932467d6fc85961324002a022367963f67e141e9",
+      "size": 1139
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "dynamic-crtn.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/dynamic-product/usr/lib/crtn.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/dynamic-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_key": "dynamic-crtn.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "dynamic-crtn.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/dynamic-crtn.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/dynamic-crtn.o-symbols.stdout",
+      "sha256": "76dbdbb7274a403d47148d92d443b778f2ef9f4d08b657b88bc228128e7432f8",
+      "size": 268
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "reference-shared-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/opt/musl-1.2.6/lib/libc.so"
+    ],
+    "artifact_after": {
+      "mode": 493,
+      "path": "/opt/musl-1.2.6/lib/libc.so",
+      "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+      "size": 865560
+    },
+    "artifact_before": {
+      "mode": 493,
+      "path": "/opt/musl-1.2.6/lib/libc.so",
+      "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+      "size": 865560
+    },
+    "artifact_key": "reference-shared",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "reference-shared-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/reference-shared-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/reference-shared-header.stdout",
+      "sha256": "b5e7a9fc4a65cd4b8c831aa035c7c8a2c0dfe5dee84a59f5c7a40ea30016bb99",
+      "size": 963
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "reference-shared-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/opt/musl-1.2.6/lib/libc.so"
+    ],
+    "artifact_after": {
+      "mode": 493,
+      "path": "/opt/musl-1.2.6/lib/libc.so",
+      "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+      "size": 865560
+    },
+    "artifact_before": {
+      "mode": 493,
+      "path": "/opt/musl-1.2.6/lib/libc.so",
+      "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+      "size": 865560
+    },
+    "artifact_key": "reference-shared",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "reference-shared-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/reference-shared-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/reference-shared-sections.stdout",
+      "sha256": "aa7c0b9cb289be55e4b1a593833c832a851f4e0eec5334035a903dc8433a8fe6",
+      "size": 3281
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "reference-shared-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/opt/musl-1.2.6/lib/libc.so"
+    ],
+    "artifact_after": {
+      "mode": 493,
+      "path": "/opt/musl-1.2.6/lib/libc.so",
+      "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+      "size": 865560
+    },
+    "artifact_before": {
+      "mode": 493,
+      "path": "/opt/musl-1.2.6/lib/libc.so",
+      "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+      "size": 865560
+    },
+    "artifact_key": "reference-shared",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "reference-shared-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/reference-shared-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/reference-shared-symbols.stdout",
+      "sha256": "c7d3c73efa9ea7511394c080c0295abaab40914aeab165e69cb9bf70c64b35c5",
+      "size": 515558
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "reference-static-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/opt/musl-1.2.6/lib/libc.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/opt/musl-1.2.6/lib/libc.a",
+      "sha256": "9debbb7df9e6cd37f00eedfe059101d15ed12d191f559ccad6dc29398c580ffb",
+      "size": 2733172
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/opt/musl-1.2.6/lib/libc.a",
+      "sha256": "9debbb7df9e6cd37f00eedfe059101d15ed12d191f559ccad6dc29398c580ffb",
+      "size": 2733172
+    },
+    "artifact_key": "reference-static",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "reference-static-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/reference-static-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/reference-static-header.stdout",
+      "sha256": "47ff8b98c760d6f7909572058853e49b38e26395c709a20d9891ea2a98c66b39",
+      "size": 1347502
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "reference-static-members": {
+    "argv": [
+      "/usr/bin/ar",
+      "t",
+      "/opt/musl-1.2.6/lib/libc.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/opt/musl-1.2.6/lib/libc.a",
+      "sha256": "9debbb7df9e6cd37f00eedfe059101d15ed12d191f559ccad6dc29398c580ffb",
+      "size": 2733172
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/opt/musl-1.2.6/lib/libc.a",
+      "sha256": "9debbb7df9e6cd37f00eedfe059101d15ed12d191f559ccad6dc29398c580ffb",
+      "size": 2733172
+    },
+    "artifact_key": "reference-static",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "reference-static-members",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/reference-static-members.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/reference-static-members.stdout",
+      "sha256": "87f8913864c414ae22a6ac92d884c0bef998370dd85b29cd1c2d20ba271ef238",
+      "size": 17161
+    },
+    "tool": "ar",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "size": 63712
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "size": 63712
+      }
+    }
+  },
+  "reference-static-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/opt/musl-1.2.6/lib/libc.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/opt/musl-1.2.6/lib/libc.a",
+      "sha256": "9debbb7df9e6cd37f00eedfe059101d15ed12d191f559ccad6dc29398c580ffb",
+      "size": 2733172
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/opt/musl-1.2.6/lib/libc.a",
+      "sha256": "9debbb7df9e6cd37f00eedfe059101d15ed12d191f559ccad6dc29398c580ffb",
+      "size": 2733172
+    },
+    "artifact_key": "reference-static",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "reference-static-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/reference-static-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/reference-static-sections.stdout",
+      "sha256": "32d6d30e5a31abffff881d58255d37903890238615226fbb86bf2ed31de494db",
+      "size": 2219627
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "reference-static-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/opt/musl-1.2.6/lib/libc.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/opt/musl-1.2.6/lib/libc.a",
+      "sha256": "9debbb7df9e6cd37f00eedfe059101d15ed12d191f559ccad6dc29398c580ffb",
+      "size": 2733172
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/opt/musl-1.2.6/lib/libc.a",
+      "sha256": "9debbb7df9e6cd37f00eedfe059101d15ed12d191f559ccad6dc29398c580ffb",
+      "size": 2733172
+    },
+    "artifact_key": "reference-static",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "reference-static-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/reference-static-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/reference-static-symbols.stdout",
+      "sha256": "595a23c222f1d8d92dd6fe75c69698cd236fd23717ec8286b9187c79065eb233",
+      "size": 915236
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-Scrt1.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/static-product/usr/lib/Scrt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/Scrt1.o",
+      "sha256": "67dd4beac65d94aecf0505395853d352a941fdc89a8e05830c733b661ef1f1e1",
+      "size": 4848
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/Scrt1.o",
+      "sha256": "67dd4beac65d94aecf0505395853d352a941fdc89a8e05830c733b661ef1f1e1",
+      "size": 4848
+    },
+    "artifact_key": "static-Scrt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-Scrt1.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-Scrt1.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-Scrt1.o-header.stdout",
+      "sha256": "508b99c5e890a326ae8cbfe044b3761d1b604381cf36909ed4f8d8e23c360192",
+      "size": 951
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-Scrt1.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/static-product/usr/lib/Scrt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/Scrt1.o",
+      "sha256": "67dd4beac65d94aecf0505395853d352a941fdc89a8e05830c733b661ef1f1e1",
+      "size": 4848
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/Scrt1.o",
+      "sha256": "67dd4beac65d94aecf0505395853d352a941fdc89a8e05830c733b661ef1f1e1",
+      "size": 4848
+    },
+    "artifact_key": "static-Scrt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-Scrt1.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-Scrt1.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-Scrt1.o-sections.stdout",
+      "sha256": "14c29ffc87fc3aa5ab36ecf98a484d059d69f413558daaacd4b3d05c59c03331",
+      "size": 3036
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-Scrt1.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/static-product/usr/lib/Scrt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/Scrt1.o",
+      "sha256": "67dd4beac65d94aecf0505395853d352a941fdc89a8e05830c733b661ef1f1e1",
+      "size": 4848
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/Scrt1.o",
+      "sha256": "67dd4beac65d94aecf0505395853d352a941fdc89a8e05830c733b661ef1f1e1",
+      "size": 4848
+    },
+    "artifact_key": "static-Scrt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-Scrt1.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-Scrt1.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-Scrt1.o-symbols.stdout",
+      "sha256": "10d6e8b2d44139e4f02c3ff6c177302ee12ce6822aff5b3c4ffe063198adc58f",
+      "size": 3329
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-builtins-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/static-product/usr/lib/libcrabc-builtins.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_key": "static-builtins",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-builtins-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-builtins-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-builtins-header.stdout",
+      "sha256": "d76ac559c7506ca1611ce0fd70db75b85b38fa3bc56904320765e082dfc4bddd",
+      "size": 1028
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-builtins-members": {
+    "argv": [
+      "/usr/bin/ar",
+      "t",
+      "/inputs/static-product/usr/lib/libcrabc-builtins.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_key": "static-builtins",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-builtins-members",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-builtins-members.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-builtins-members.stdout",
+      "sha256": "b7b797849bea8c3c70af0e1f519a16e8ab0826aa115e6608f2f2e9509f9891a1",
+      "size": 17
+    },
+    "tool": "ar",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "size": 63712
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "size": 63712
+      }
+    }
+  },
+  "static-builtins-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/static-product/usr/lib/libcrabc-builtins.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_key": "static-builtins",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-builtins-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-builtins-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-builtins-sections.stdout",
+      "sha256": "febb459d04566359bdb7450db0f0afc76a308fb98fe95d290b548b0bc18c29de",
+      "size": 6844
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-builtins-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/static-product/usr/lib/libcrabc-builtins.a"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286",
+      "size": 24916
+    },
+    "artifact_key": "static-builtins",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-builtins-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-builtins-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-builtins-symbols.stdout",
+      "sha256": "e0de9f6f1821882dbf44786094cf5abe4cd1d0e2c76341a10e7eebeef6b5d881",
+      "size": 6400
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-crt1.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/static-product/usr/lib/crt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_key": "static-crt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-crt1.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-crt1.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-crt1.o-header.stdout",
+      "sha256": "2cd5184911b8989cfd92248ea1cb2a8aee1f7b33bd45bdb79266af47b2c3dcf0",
+      "size": 951
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-crt1.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/static-product/usr/lib/crt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_key": "static-crt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-crt1.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-crt1.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-crt1.o-sections.stdout",
+      "sha256": "3f0f4d958b62964b3fdd4609746c1cd1e002130703f6d4701a75c9e00662143b",
+      "size": 3773
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-crt1.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/static-product/usr/lib/crt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c",
+      "size": 5888
+    },
+    "artifact_key": "static-crt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-crt1.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-crt1.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-crt1.o-symbols.stdout",
+      "sha256": "d6f4f5dbe422fd86a8dfdfe223d12b225699f2e1e4b9b9b83c900e504c144e7b",
+      "size": 3438
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-crti.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/static-product/usr/lib/crti.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_key": "static-crti.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-crti.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-crti.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-crti.o-header.stdout",
+      "sha256": "29cf93ec4319da8c96c7c6a2532590cc2bab107248896d352e6b27aea0b199d9",
+      "size": 949
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-crti.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/static-product/usr/lib/crti.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_key": "static-crti.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-crti.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-crti.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-crti.o-sections.stdout",
+      "sha256": "2993e7ef308e8b9577d85f3c9661c97faff7a6e2e33ed205e8b7cdd1c5181a05",
+      "size": 1139
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-crti.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/static-product/usr/lib/crti.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633",
+      "size": 856
+    },
+    "artifact_key": "static-crti.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-crti.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-crti.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-crti.o-symbols.stdout",
+      "sha256": "a36a6c09004f9c57c1aa8595c2b293e5a1a55cac31e63bf349abb83a909152ce",
+      "size": 398
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-crtn.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/static-product/usr/lib/crtn.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_key": "static-crtn.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-crtn.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-crtn.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-crtn.o-header.stdout",
+      "sha256": "91c85ec72708fdbbba6a07bfdc089aa2a3adf04c60570427651d914e29198175",
+      "size": 949
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-crtn.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/static-product/usr/lib/crtn.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_key": "static-crtn.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-crtn.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-crtn.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-crtn.o-sections.stdout",
+      "sha256": "f71dd52db40ca2d066ffb2af932467d6fc85961324002a022367963f67e141e9",
+      "size": 1139
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-crtn.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/static-product/usr/lib/crtn.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a",
+      "size": 792
+    },
+    "artifact_key": "static-crtn.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-crtn.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-crtn.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-crtn.o-symbols.stdout",
+      "sha256": "76dbdbb7274a403d47148d92d443b778f2ef9f4d08b657b88bc228128e7432f8",
+      "size": 268
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-rcrt1.o-header": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-hW",
+      "/inputs/static-product/usr/lib/rcrt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/rcrt1.o",
+      "sha256": "551b8f15ad7507251a7da8187bf4f0f36d66d04d6e60e75db9d3db54ea2eae79",
+      "size": 6616
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/rcrt1.o",
+      "sha256": "551b8f15ad7507251a7da8187bf4f0f36d66d04d6e60e75db9d3db54ea2eae79",
+      "size": 6616
+    },
+    "artifact_key": "static-rcrt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-rcrt1.o-header",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-rcrt1.o-header.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-rcrt1.o-header.stdout",
+      "sha256": "8bee80d07e3180f447cd49988f677d171845f2b853615efba78179fdf9b488b3",
+      "size": 951
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-rcrt1.o-sections": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-SW",
+      "/inputs/static-product/usr/lib/rcrt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/rcrt1.o",
+      "sha256": "551b8f15ad7507251a7da8187bf4f0f36d66d04d6e60e75db9d3db54ea2eae79",
+      "size": 6616
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/rcrt1.o",
+      "sha256": "551b8f15ad7507251a7da8187bf4f0f36d66d04d6e60e75db9d3db54ea2eae79",
+      "size": 6616
+    },
+    "artifact_key": "static-rcrt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-rcrt1.o-sections",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-rcrt1.o-sections.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-rcrt1.o-sections.stdout",
+      "sha256": "dcc4401d7be617d4d3a402f41762a86efbdcd2179b4439511c59142843b7a347",
+      "size": 2381
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  },
+  "static-rcrt1.o-symbols": {
+    "argv": [
+      "/usr/bin/readelf",
+      "-sW",
+      "/inputs/static-product/usr/lib/rcrt1.o"
+    ],
+    "artifact_after": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/rcrt1.o",
+      "sha256": "551b8f15ad7507251a7da8187bf4f0f36d66d04d6e60e75db9d3db54ea2eae79",
+      "size": 6616
+    },
+    "artifact_before": {
+      "mode": 420,
+      "path": "/inputs/static-product/usr/lib/rcrt1.o",
+      "sha256": "551b8f15ad7507251a7da8187bf4f0f36d66d04d6e60e75db9d3db54ea2eae79",
+      "size": 6616
+    },
+    "artifact_key": "static-rcrt1.o",
+    "collector_execution_source": {
+      "clean": true,
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "cwd": "/workspace",
+    "environment": {
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/usr/bin:/bin"
+    },
+    "key": "static-rcrt1.o-symbols",
+    "returncode": 0,
+    "stderr": {
+      "mode": 384,
+      "path": "raw/static-rcrt1.o-symbols.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "stdout": {
+      "mode": 384,
+      "path": "raw/static-rcrt1.o-symbols.stdout",
+      "sha256": "4cb61d64fbf8ae8fb72efbad8c4e75ebbf369b95f369c0dae3794808753a6ec1",
+      "size": 2552
+    },
+    "tool": "readelf",
+    "tool_identity": {
+      "original": {
+        "mode": 493,
+        "path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      },
+      "retained": {
+        "mode": 384,
+        "path": "inputs/tools/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "size": 805680
+      }
+    }
+  }
+}

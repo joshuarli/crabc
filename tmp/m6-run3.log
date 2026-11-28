@@ -1,0 +1,2 @@
+qualification candidate qualification-chain: running
+x86 qualification candidate: INCOMPLETE (step qualification-chain failed with status 1; see .work/x86_64/feature-complete/steps/84-qualification-chain); summary: /home/josh/d/crabc/.work/wt/d25-m6/.work/x86_64/feature-complete/summary.json

@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "abi-behavior",
+    "bootstrap-primitives",
+    "--static-product",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    "--dynamic-product",
+    ".work/x86_64/feature-complete/out/dynamic/installed"
+  ]
+}

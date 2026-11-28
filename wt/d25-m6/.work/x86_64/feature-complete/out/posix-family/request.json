@@ -1,0 +1,6 @@
+{
+  "dynamic_qualification": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+  "schema": "crabc.x86_64-owned-posix-family-execution/v1",
+  "source_mount": "/workspace",
+  "static_preparation": ".work/x86_64/feature-complete/out/static/preparation.json"
+}

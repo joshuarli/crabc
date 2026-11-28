@@ -1,0 +1,4 @@
+{
+  "family_execution": ".work/x86_64/feature-complete/out/posix-family/execution.json",
+  "schema": "crabc.x86_64-owned-pthread-family/v1"
+}

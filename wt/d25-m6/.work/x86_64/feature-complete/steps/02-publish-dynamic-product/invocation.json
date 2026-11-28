@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "compat/x86_64/owned_dynamic_qualification.py",
+    "publish",
+    "--receipt",
+    ".work/x86_64/feature-complete/out/dynamic/qualification.json"
+  ]
+}

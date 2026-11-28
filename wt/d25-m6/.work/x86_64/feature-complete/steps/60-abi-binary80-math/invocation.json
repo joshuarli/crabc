@@ -1,0 +1,6 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "libc-math-long-double-completion"
+  ]
+}

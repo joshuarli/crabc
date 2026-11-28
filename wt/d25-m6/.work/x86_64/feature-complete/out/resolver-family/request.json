@@ -1,0 +1,32 @@
+{
+  "components": {
+    "classic-netdb": {
+      "report": ".work/x86_64/feature-complete/out/resolver-family/classic-netdb/classic-netdb-products.json"
+    },
+    "protocol-database-product": {
+      "report": ".work/x86_64/feature-complete/out/resolver-family/protocol-database/owned-protocol-database-products.json"
+    },
+    "resolver-alias-private-bodies": {
+      "base_inventory": ".work/x86_64/feature-complete/out/resolver-family/native-abi-inventory/report.json",
+      "dynamic_product": ".work/x86_64/feature-complete/out/dynamic/installed",
+      "elf_facts": ".work/x86_64/feature-complete/out/resolver-family/native-abi-elf-facts/report.json",
+      "product_report": ".work/x86_64/feature-complete/out/resolver-family/loader-debug/report.json",
+      "report": ".work/x86_64/feature-complete/out/resolver-family/alias/report.json",
+      "static_preparation": ".work/x86_64/feature-complete/out/static/preparation.json",
+      "static_product": ".work/x86_64/feature-complete/out/static/products/primary"
+    },
+    "resolver-cancellation": {
+      "dynamic_product": ".work/x86_64/feature-complete/out/dynamic/installed",
+      "static_product": ".work/x86_64/feature-complete/out/static/products/primary",
+      "work": ".work/x86_64/feature-complete/out/resolver-family/cancellation"
+    },
+    "resolver-family-cohort": {
+      "dynamic_qualification": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+      "static_preparation": ".work/x86_64/feature-complete/out/static/preparation.json"
+    },
+    "resolver-network-physical": {
+      "report": "compat/reports/resolver-network/x86_64/family-resolver-family-f686d01394ab83c6.json"
+    }
+  },
+  "schema": "crabc.x86_64-owned-resolver-family-request/v1"
+}

@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "public-data-ordinary-link",
+    "collect",
+    "--static-product",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    "--dynamic-product",
+    ".work/x86_64/feature-complete/out/dynamic/installed",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--output",
+    ".work/x86_64/public-data-ordinary-link/candidate-feature-complete"
+  ]
+}

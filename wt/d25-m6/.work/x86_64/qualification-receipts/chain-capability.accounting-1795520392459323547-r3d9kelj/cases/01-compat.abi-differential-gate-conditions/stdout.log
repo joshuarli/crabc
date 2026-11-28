@@ -1,0 +1,79 @@
+{
+  "conditions": [
+    {
+      "detail": "clean revision c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "id": "clean-committed-source",
+      "met": true
+    },
+    {
+      "detail": "every prerequisite family is foundation-verified",
+      "id": "prerequisite-families",
+      "met": true
+    },
+    {
+      "command": "./scripts/dev-x86_64.sh libc-static-c-abi-differential",
+      "detail": "x86 static C ABI differential bootstrap: PASS (libc.a; pinned musl 1.2.6)",
+      "id": "evidence[0]",
+      "ledger_state": "verified",
+      "met": true,
+      "reader": "execution",
+      "source": "compat/x86_64/run_libc_static_c_abi_differential.sh"
+    },
+    {
+      "command": "./scripts/dev-x86_64.sh native-abi-inventory collect --static-product STATIC_PRODUCT --dynamic-product DYNAMIC_PRODUCT --static-preparation STATIC_PREPARATION --output .work/x86_64/native-abi-inventory/REPORT",
+      "detail": "published abi-evidence set: native ABI inventory replays against the current products: 0 compatibility_differences, 0 data_size_differences, 14 extra, 1647 measurement_differences, 3 missing, 0 version_differences",
+      "id": "evidence[1]",
+      "ledger_state": "verified",
+      "met": true,
+      "reader": "publication",
+      "source": "abi-evidence"
+    },
+    {
+      "command": "./scripts/dev-x86_64.sh native-abi-elf-facts",
+      "detail": "published abi-evidence set: complete ELF facts replay for 17 placements",
+      "id": "evidence[2]",
+      "ledger_state": "verified",
+      "met": true,
+      "reader": "publication",
+      "source": "abi-evidence"
+    },
+    {
+      "command": "./scripts/dev-x86_64.sh native-abi-exports",
+      "detail": "published abi-evidence set: reviewed native x86 export delta matches the replayed inventory",
+      "id": "evidence[3]",
+      "ledger_state": "verified",
+      "met": true,
+      "reader": "publication",
+      "source": "abi-evidence"
+    },
+    {
+      "command": "./scripts/dev-x86_64.sh header-declaration-inventory",
+      "detail": "published abi-evidence set: compiler declaration and macro roster replays from retained evidence",
+      "id": "evidence[4]",
+      "ledger_state": "verified",
+      "met": true,
+      "reader": "publication",
+      "source": "abi-evidence"
+    },
+    {
+      "command": "./scripts/dev-x86_64.sh public-data-ordinary-link",
+      "detail": "published abi-evidence set: public-data ordinary links replay for the selected objects and modes",
+      "id": "evidence[5]",
+      "ledger_state": "verified",
+      "met": true,
+      "reader": "publication",
+      "source": "abi-evidence"
+    },
+    {
+      "detail": "source state is identical after every read",
+      "id": "source-unchanged",
+      "met": true
+    }
+  ],
+  "gate": "compat.abi-differential",
+  "native": true,
+  "passed": true,
+  "schema": "crabc.x86_64-qualification-gate-conditions/v1",
+  "unmet": []
+}
+x86 qualification gate compat.abi-differential: PASS

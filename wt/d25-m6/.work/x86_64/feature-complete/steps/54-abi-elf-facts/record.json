@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "native-abi-elf-facts",
+    "collect",
+    "--base-inventory",
+    ".work/x86_64/native-abi-inventory/candidate-feature-complete/report.json",
+    "--static-product",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    "--dynamic-product",
+    ".work/x86_64/feature-complete/out/dynamic/installed",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--output",
+    ".work/x86_64/feature-complete/out/abi-elf-facts"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/feature-complete/out/abi-elf-facts/report.json",
+      "sha256": "35ae3bd9560d531c97fbc33ce5460e5474b4ac7e54d053a07a2c88c1a4c93dad"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "abi-elf-facts"
+}

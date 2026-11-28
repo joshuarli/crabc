@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-math-fenv-all-entry",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+    ".work/x86_64/feature-complete/out/dynamic/extracted"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/tmp/owned-math-fenv-all-entry.De4Xqz/owned-math-fenv-all-entry.json",
+      "sha256": "156ef04ba9742483f0173d5e3727f01cb15e4e8fd47c9a379bb254acfbc9190d"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-extracted-math"
+}

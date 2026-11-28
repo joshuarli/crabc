@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "lua-source-build-admission",
+    "--static-report",
+    ".work/x86_64/feature-complete/out/lua-static/run-0nxwc_8u/report.json",
+    "--dynamic-report",
+    ".work/x86_64/feature-complete/out/lua-dynamic/run-oor0w5ob/report.json",
+    "--output",
+    ".work/x86_64/feature-complete/out/lua-admission"
+  ],
+  "outputs": {
+    "receipt": {
+      "path": ".work/x86_64/feature-complete/out/lua-admission/admission.json",
+      "sha256": "a9d995b9ec868ab090845c2f00d6ae0e944b2ee7c76e112cdb70d059954d7f55"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18"
+  },
+  "status": "complete",
+  "step": "lua-admission"
+}

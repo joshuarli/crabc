@@ -1,0 +1,3 @@
+owned text/locale/numeric component evidence: /workspace/.work/x86_64/tmp/owned-text-locale-numeric.2N7xK8
+owned text/locale/numeric component receipt: valid; bounded evidence remains non-promoting
+owned text/locale/numeric component: PASS (19 bounded Musl-parity rows; 3 non-credit source-specific candidate observations; selected normal imports rebound to physical static/dynamic providers; separate public-alias executable; static/static-PIE and dynamic PIE/non-PIE kernel/direct; no family completion) evidence: /workspace/.work/x86_64/tmp/owned-text-locale-numeric.2N7xK8

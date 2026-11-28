@@ -1,0 +1,179 @@
+test_aarch64_compiler_rt_members_are_excluded_only_for_aarch64 (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_aarch64_compiler_rt_members_are_excluded_only_for_aarch64) ... ok
+test_arm64_link_plan_names_the_installed_runtime_paths (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_arm64_link_plan_names_the_installed_runtime_paths) ... ok
+test_arm_static_driver_validates_crt_and_required_runtime_before_planning (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_arm_static_driver_validates_crt_and_required_runtime_before_planning) ... ok
+test_c_allocator_compiles_only_the_authenticated_pinned_source_and_project_headers (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_c_allocator_compiles_only_the_authenticated_pinned_source_and_project_headers) ... ok
+test_c_allocator_rejects_another_upstream_or_version (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_c_allocator_rejects_another_upstream_or_version) ... ok
+test_crt_profile_and_object_must_match_product (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_crt_profile_and_object_must_match_product) ... ok
+test_debug_profile_is_explicit_and_keeps_release_as_the_default (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_debug_profile_is_explicit_and_keeps_release_as_the_default) ... ok
+test_default_installation_stays_in_checkout_work_state (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_default_installation_stays_in_checkout_work_state) ... ok
+test_deterministic_environment_removes_ambient_target_search_and_tools (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_deterministic_environment_removes_ambient_target_search_and_tools) ... ok
+test_fixed_graph_dlfcn_import_stub_has_an_allocated_text_section (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_fixed_graph_dlfcn_import_stub_has_an_allocated_text_section)
+Static links must not place a callable weak-import stub in GNU-stack. ... ok
+test_hardened_static_product_selects_only_static_pie (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_hardened_static_product_selects_only_static_pie) ... ok
+test_installed_archive_appends_the_compiled_c_allocator_as_its_last_member (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_installed_archive_appends_the_compiled_c_allocator_as_its_last_member) ... ok
+test_installed_driver_rejects_a_mismatched_crt_receipt (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_installed_driver_rejects_a_mismatched_crt_receipt) ... ok
+test_installed_manifest_records_lifecycle_audit_selection (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_installed_manifest_records_lifecycle_audit_selection) ... ok
+test_libc_member_classification_fails_closed_on_foreign_runtime_input (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_libc_member_classification_fails_closed_on_foreign_runtime_input) ... ok
+test_libc_member_classification_rejects_path_like_archive_members (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_libc_member_classification_rejects_path_like_archive_members)
+Archive extraction must never receive a member path outside its private root. ... ok
+test_libc_member_classification_reserves_the_c_allocator_member_name (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_libc_member_classification_reserves_the_c_allocator_member_name) ... ok
+test_libc_member_classification_separates_owned_and_stock_runtime_members (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_libc_member_classification_separates_owned_and_stock_runtime_members) ... ok
+test_manifest_contract_names_installed_inputs_and_non_promotion_scope (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_manifest_contract_names_installed_inputs_and_non_promotion_scope) ... ok
+test_output_validation_rejects_symlink_and_traversal_before_replacement (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_output_validation_rejects_symlink_and_traversal_before_replacement) ... ok
+test_owned_mimalloc_lifecycle_profile_rejects_unpaired_or_duplicate_entries (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_owned_mimalloc_lifecycle_profile_rejects_unpaired_or_duplicate_entries)
+The producer may suppress C hooks only with one Rust replacement pair. ... ok
+test_pinned_producer_tools_ignore_ambient_paths_and_record_hashed_identities (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_pinned_producer_tools_ignore_ambient_paths_and_record_hashed_identities)
+The static producer may use only the fixed nightly installation. ... ok
+test_pinned_target_tool_rejects_a_symlink_outside_the_selected_sysroot (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_pinned_target_tool_rejects_a_symlink_outside_the_selected_sysroot)
+A nightly target-tool name may not resolve into an ambient directory. ... ok
+test_producer_state_rejects_symlink_escape_before_creating_directories (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_producer_state_rejects_symlink_escape_before_creating_directories) ... ok
+test_producer_state_stays_in_checkout_without_changing_pinned_tools (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_producer_state_stays_in_checkout_without_changing_pinned_tools) ... ok
+test_producer_tool_provenance_is_persisted_in_the_build_record (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_producer_tool_provenance_is_persisted_in_the_build_record) ... ok
+test_regular_tree_materialization_rejects_symlinks (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_regular_tree_materialization_rejects_symlinks) ... ok
+test_remove_owned_output_requires_exact_marker (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_remove_owned_output_requires_exact_marker) ... ok
+test_source_change_during_build_prevents_product_publication (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_source_change_during_build_prevents_product_publication) ... ok
+test_static_c_abi_root_uses_complete_complex_leaf_without_legacy_projection (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_c_abi_root_uses_complete_complex_leaf_without_legacy_projection)
+The installed libc build must not define cproj* from two x86 leaves. ... ok
+test_static_driver_admits_only_native_relocatable_application_objects_before_planning (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_admits_only_native_relocatable_application_objects_before_planning)
+A caller ``.o`` cannot make LLD reinterpret it as another input kind. ... ok
+test_static_driver_keeps_application_inputs_and_outputs_outside_the_installed_root (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_keeps_application_inputs_and_outputs_outside_the_installed_root)
+The sealed payload cannot be changed or impersonated by an application path. ... ok
+test_static_driver_keeps_warning_flags_but_rejects_phase_forwarding (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_keeps_warning_flags_but_rejects_phase_forwarding)
+``-Wp``/``-Wa`` are compiler authority, not ``-W`` diagnostics. ... ok
+test_static_driver_nested_receipt_paths_resolve_from_receipt_directory (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_nested_receipt_paths_resolve_from_receipt_directory)
+A nested receipt identifies the same files after the invocation ends. ... ok
+test_static_driver_plan_selects_only_owned_et_exec_or_static_pie_inputs (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_plan_selects_only_owned_et_exec_or_static_pie_inputs) ... ok
+test_static_driver_plans_both_static_modes_from_a_combined_sysroot (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_plans_both_static_modes_from_a_combined_sysroot) ... ok
+test_static_driver_receipt_is_link_only_and_cannot_inject_a_linker_flag (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_receipt_is_link_only_and_cannot_inject_a_linker_flag)
+The receipt sidecar is driver-owned audit output, never linker authority. ... ok
+test_static_driver_receipt_rejects_normalized_output_sidecar_aliases_before_linking (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_receipt_rejects_normalized_output_sidecar_aliases_before_linking)
+The output must stay pairwise disjoint from receipt/map/trace paths. ... ok
+test_static_driver_receipt_rejects_source_inputs_but_plain_links_keep_them (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_receipt_rejects_source_inputs_but_plain_links_keep_them)
+Receipts record only durable, caller-owned application objects. ... ok
+test_static_driver_receipt_trace_requires_exact_owned_and_admitted_inputs (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_receipt_trace_requires_exact_owned_and_admitted_inputs)
+A receipt cannot attest a link whose trace reached an ambient input. ... ok
+test_static_driver_rejects_a_manifest_hash_mismatch_before_printing_a_plan (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_rejects_a_manifest_hash_mismatch_before_printing_a_plan) ... ok
+test_static_driver_rejects_a_missing_or_malformed_source_seal_before_planning (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_rejects_a_missing_or_malformed_source_seal_before_planning) ... ok
+test_static_driver_rejects_ambient_runtime_injection_before_invocation (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_rejects_ambient_runtime_injection_before_invocation) ... ok
+test_static_driver_rejects_combined_sysroot_drift_before_planning (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_rejects_combined_sysroot_drift_before_planning)
+A self-consistent combined roster may not replace or move static payload. ... ok
+test_static_driver_rejects_normalized_output_input_aliases_before_work (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_rejects_normalized_output_input_aliases_before_work)
+A receipt cannot hash an object after its output path has replaced it. ... ok
+test_static_driver_rejects_undeclared_or_linked_installed_payload_before_planning (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_driver_rejects_undeclared_or_linked_installed_payload_before_planning)
+An installed include path is closed to the manifest's regular-file payload. ... ok
+test_static_native_dependencies_receive_the_initial_exec_tls_model (scripts.tests.test_build_x86_64_owned_sysroot.BuildX86OwnedSysrootTests.test_static_native_dependencies_receive_the_initial_exec_tls_model) ... ok
+test_archive_is_byte_reproducible_and_extraction_is_regular_only (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_archive_is_byte_reproducible_and_extraction_is_regular_only) ... ok
+test_archive_member_limits_reject_untrusted_metadata_before_materialization (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_archive_member_limits_reject_untrusted_metadata_before_materialization)
+Member count, individual size, and aggregate payload are bounded up front. ... ok
+test_archive_path_inside_source_is_rejected_before_package_mutation (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_archive_path_inside_source_is_rejected_before_package_mutation)
+The producer must not add its output to the manifest-bound source tree. ... ok
+test_archive_publication_never_replaces_a_destination_created_at_publish (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_archive_publication_never_replaces_a_destination_created_at_publish)
+A competitor's final pathname wins without receiving partial package bytes. ... ok
+test_arm_manifest_binds_native_target_and_payload_hashes (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_arm_manifest_binds_native_target_and_payload_hashes) ... ok
+test_extraction_publication_never_replaces_a_destination_created_at_publish (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_extraction_publication_never_replaces_a_destination_created_at_publish)
+A competing empty directory wins over the staged extracted tree. ... ok
+test_extraction_refuses_link_and_traversal_members (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_extraction_refuses_link_and_traversal_members) ... ok
+test_extraction_rejects_an_unbound_archive_without_leaving_a_partial_tree (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_extraction_rejects_an_unbound_archive_without_leaving_a_partial_tree) ... ok
+test_extraction_rejects_forged_member_modes (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_extraction_rejects_forged_member_modes) ... ok
+test_extraction_rejects_noncanonical_tar_encoding (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_extraction_rejects_noncanonical_tar_encoding) ... ok
+test_extraction_rejects_noncanonical_xz_wrapper (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_extraction_rejects_noncanonical_xz_wrapper) ... ok
+test_failed_archive_write_leaves_no_partial_requested_destination (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_failed_archive_write_leaves_no_partial_requested_destination)
+Only a fully written archive may become visible at the caller's pathname. ... ok
+test_packaging_refuses_a_symlinked_input_or_unsafe_member_name (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_packaging_refuses_a_symlinked_input_or_unsafe_member_name) ... ok
+test_packaging_rejects_an_unmanifested_or_tampered_source_tree (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_packaging_rejects_an_unmanifested_or_tampered_source_tree) ... ok
+test_packaging_rejects_archive_and_extraction_paths_through_ancestor_symlinks (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_packaging_rejects_archive_and_extraction_paths_through_ancestor_symlinks) ... ok
+test_rehashed_foreign_or_missing_source_seal_cannot_be_packaged_or_extracted (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_rehashed_foreign_or_missing_source_seal_cannot_be_packaged_or_extracted) ... ok
+test_static_scope_rejects_promoted_or_incomplete_claims (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_static_scope_rejects_promoted_or_incomplete_claims) ... ok
+test_writer_pax_long_path_remains_extractable (compat.x86_64.tests.test_owned_static_sysroot_package.OwnedStaticSysrootPackageTests.test_writer_pax_long_path_remains_extractable) ... ok
+setUpClass (compat.x86_64.tests.test_owned_static_consumer_matrix.InstalledStaticTlsConsumerTests) ... skipped 'requires an owned installed static sysroot in the pinned image'
+test_boolean_manifest_schema_is_rejected_before_a_job_starts (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_boolean_manifest_schema_is_rejected_before_a_job_starts) ... ok
+test_clean_leader_exit_with_a_descendant_fails_closed (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_clean_leader_exit_with_a_descendant_fails_closed) ... ok
+test_default_worker_count_and_cap_are_enforced (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_default_worker_count_and_cap_are_enforced) ... ok
+test_external_physical_state_root_is_rejected_before_a_job_starts (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_external_physical_state_root_is_rejected_before_a_job_starts) ... ok
+test_failure_is_aggregated_and_later_jobs_still_run (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_failure_is_aggregated_and_later_jobs_still_run) ... ok
+test_interrupt_cancels_all_active_job_groups_before_returning (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_interrupt_cancels_all_active_job_groups_before_returning) ... ok
+test_parallel_jobs_keep_logs_and_file_outputs_private (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_parallel_jobs_keep_logs_and_file_outputs_private) ... ok
+test_serial_comparison_is_an_explicit_four_worker_opt_in (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_serial_comparison_is_an_explicit_four_worker_opt_in) ... ok
+test_symlinked_log_directory_is_rejected_before_a_job_can_escape (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_symlinked_log_directory_is_rejected_before_a_job_can_escape) ... ok
+test_timeout_kills_the_whole_owned_process_group (compat.x86_64.tests.test_owned_static_consumer_matrix.OwnedStaticConsumerMatrixTests.test_timeout_kills_the_whole_owned_process_group) ... ok
+test_checked_in_contract_maps_every_obligation_to_executed_cases (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_checked_in_contract_maps_every_obligation_to_executed_cases) ... ok
+test_checked_in_status_cannot_claim_qualification (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_checked_in_status_cannot_claim_qualification) ... ok
+test_missing_or_stale_publication_does_not_qualify_the_product (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_missing_or_stale_publication_does_not_qualify_the_product) ... warning: untracked cache is disabled on this system or location
+ok
+test_obligations_must_name_known_cases_and_every_case_must_support_one (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_obligations_must_name_known_cases_and_every_case_must_support_one) ... ok
+test_reader_accepts_well_formed_cases_in_both_modes_and_products (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_reader_accepts_well_formed_cases_in_both_modes_and_products) ... ok
+test_reader_rejects_ambient_or_foreign_runtime_link_inputs (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_reader_rejects_ambient_or_foreign_runtime_link_inputs) ... ok
+test_reader_rejects_interpreter_executable_stack_and_nonrelative_relocations (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_reader_rejects_interpreter_executable_stack_and_nonrelative_relocations) ... ok
+test_reader_replays_retained_archive_against_the_primary_installed_tree (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_reader_replays_retained_archive_against_the_primary_installed_tree) ... ok
+test_receipt_requires_every_installed_static_manifest_to_match_live_source (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_receipt_requires_every_installed_static_manifest_to_match_live_source) ... ok
+test_static_pie_reserved_got_requires_relro_and_no_plt_relocations (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_static_pie_reserved_got_requires_relro_and_no_plt_relocations) ... ok
+test_suite_rejects_unlinked_probes_and_misrooted_or_duplicate_paths (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_suite_rejects_unlinked_probes_and_misrooted_or_duplicate_paths) ... ok
+test_tree_digest_rows_must_match_every_installed_manifest_byte_claim (compat.x86_64.tests.test_static_product_suite.StaticProductSuiteTests.test_tree_digest_rows_must_match_every_installed_manifest_byte_claim) ... ok
+
+----------------------------------------------------------------------
+Ran 87 tests in 10.849s
+
+OK (skipped=1)
+/workspace/compat/x86_64/owned_temp_objects_probe.c:3:9: warning: '_GNU_SOURCE' redefined
+    3 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_spawn_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_calendar_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_timezone_tzif_probe.c:2:9: warning: '_GNU_SOURCE' redefined
+    2 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_static_stdio_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_stdio_backends_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_stdio_process_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_static_printf_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_wide_stdio_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_wide_format_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_stdio_extensions_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/run_owned_static_sysroot.sh: line 885: 11272 Aborted                    ( ulimit -c 0; exec timeout 30 env -i "$binary" "$route" "$scratch/$route.file" > "$scratch/$route.stdout" 2> "$scratch/$route.stderr" )
+/workspace/compat/x86_64/run_owned_static_sysroot.sh: line 885: 11277 Aborted                    ( ulimit -c 0; exec timeout 30 env -i "$binary" "$route" "$scratch/$route.file" > "$scratch/$route.stdout" 2> "$scratch/$route.stderr" )
+Terminated                 ( ulimit -c 0; exec timeout 30 env -i "$binary" "$route" "$scratch/$route.file" > "$scratch/$route.stdout" 2> "$scratch/$route.stderr" )
+/workspace/compat/x86_64/owned_static_stdio_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_static_printf_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_static_printf_float_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/workspace/compat/x86_64/owned_static_scanf_probe.c:1:9: warning: '_GNU_SOURCE' redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition

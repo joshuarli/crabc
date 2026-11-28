@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "consumer-rust-std-lto",
+    "run",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--dynamic-qualification",
+    ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+    "--provider-vendor",
+    ".work/x86_64/rust-std-lto/provider-vendor",
+    "--dependency-vendor",
+    ".work/x86_64/rust-std-lto/dependency-vendor",
+    "--output",
+    ".work/x86_64/feature-complete/out/rust-std-lto"
+  ],
+  "outputs": {
+    "receipt": {
+      "path": ".work/x86_64/feature-complete/out/rust-std-lto/receipt.json",
+      "sha256": "604093a61571570a7efa1c0c7d99cddc43aba55ab427cb30465a880e570b4522"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18"
+  },
+  "status": "complete",
+  "step": "rust-std-lto"
+}

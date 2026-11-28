@@ -1,0 +1,107 @@
+{
+  "application_dsos": {
+    "libextracted.so": "0226f20874819cb6ea0ca3bc344b6aaac247df94476970f07de1686a3f630232"
+  },
+  "application_hash_style": "sysv",
+  "application_rpath": null,
+  "application_runpath": "/usr/lib",
+  "application_search_kind": "runpath",
+  "binding": "now",
+  "campaign_complete": false,
+  "format": "crabc-x86-64-owned-dynamic-sysroot-v1",
+  "input_receipts": [
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/libc.so",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crt1.o",
+      "sha256": "c75ea63d4832caff482a61e26c9f8b4076b4b525559cfb072664c1536eb6154c"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crabc-dynamic-attach.o",
+      "sha256": "b07e03458b47050dff42f8ab89f8c62759a760f7dffac85493f109f310c54b01"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/crabc-dynamic-link.jtx89m95/source-0.o",
+      "sha256": "9c0dd659d6b5e822c3c770e9f34c6a4d0f1d69258ea63e75dd96fdf7627398cb"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/libextracted.so",
+      "sha256": "0226f20874819cb6ea0ca3bc344b6aaac247df94476970f07de1686a3f630232"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286"
+    }
+  ],
+  "link_command": [
+    "/usr/bin/mold",
+    "--hash-style=sysv",
+    "--eh-frame-hdr",
+    "-z",
+    "relro",
+    "-z",
+    "now",
+    "-z",
+    "noexecstack",
+    "-z",
+    "text",
+    "--no-undefined",
+    "--allow-shlib-undefined",
+    "--enable-new-dtags",
+    "-rpath",
+    "/usr/lib",
+    "--exclude-libs=libcrabc-builtins.a",
+    "-z",
+    "dynamic-undefined-weak",
+    "--dynamic-linker",
+    "/lib/ld-crabc-x86_64.so.1",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crt1.o",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crabc-dynamic-attach.o",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crti.o",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/crabc-dynamic-link.jtx89m95/source-0.o",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/libcrabc-builtins.a",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/libextracted.so",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/libc.so",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crtn.o",
+    "-o",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/non-pie-extracted"
+  ],
+  "link_trace": [
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crt1.o",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crabc-dynamic-attach.o",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crti.o",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/crabc-dynamic-link.jtx89m95/source-0.o",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/libcrabc-builtins.a(crabc-builtins.o)",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/libextracted.so",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/libc.so",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/extracted/usr/lib/crtn.o"
+  ],
+  "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+  "mode": "exec",
+  "output_path": "/workspace/.work/x86_64/feature-complete/out/dynamic/non-pie-extracted",
+  "output_sha256": "7780bfd7244c74b6d867befce3c9b1fc9ddc8c9d3e3ac5a57c286f62a8ccc6c3",
+  "owned_runtime_inputs": [
+    "usr/lib/crabc-dynamic-attach.o",
+    "usr/lib/crt1.o",
+    "usr/lib/crti.o",
+    "usr/lib/crtn.o",
+    "usr/lib/libc.so",
+    "usr/lib/libcrabc-builtins.a"
+  ],
+  "resolved_linker": {
+    "path": "/usr/bin/mold",
+    "sha256": "3cfef61deb864534e48ec37ef22d613a43a8764454bcf852a1181fb588daec2f"
+  },
+  "runtime_imports": [],
+  "schema": 2
+}

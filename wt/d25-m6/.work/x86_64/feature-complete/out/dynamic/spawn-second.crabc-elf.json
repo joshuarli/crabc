@@ -1,0 +1,76 @@
+{
+  "declared": {
+    "binding": "now",
+    "hash_style": "sysv",
+    "interpreter": "/lib/ld-crabc-x86_64.so.1",
+    "mode": "pie",
+    "needed": [
+      "libc.so"
+    ],
+    "runtime_imports": [],
+    "search": {
+      "kind": "runpath",
+      "path": "/usr/lib"
+    },
+    "soname": null
+  },
+  "facts": {
+    "bind_now": true,
+    "defined_symbol_count": 4,
+    "eh_frame": true,
+    "eh_frame_hdr_segments": 1,
+    "elf_type": "ET_DYN",
+    "entry": 6499,
+    "flags_1_now": true,
+    "flags_1_pie": true,
+    "gnu_stack_flags": [
+      6
+    ],
+    "hash_tables": [
+      "sysv"
+    ],
+    "ifunc_symbols": [],
+    "interpreter": "/lib/ld-crabc-x86_64.so.1",
+    "load_segments": 4,
+    "machine": "EM_X86_64",
+    "needed": [
+      "libc.so"
+    ],
+    "relocations": {
+      "R_X86_64_GLOB_DAT": 3,
+      "R_X86_64_JUMP_SLOT": 5,
+      "R_X86_64_RELATIVE": 6
+    },
+    "relr_entries": 0,
+    "relro_segments": 1,
+    "rpath": null,
+    "runpath": "/usr/lib",
+    "schema": "crabc.x86_64-owned-dynamic-elf-inspection/v2",
+    "soname": null,
+    "static_tls": false,
+    "symbol_versioning": false,
+    "textrel": false,
+    "tls": null,
+    "undefined_symbols": [
+      "__libc_start_main",
+      "__stack_chk_fail",
+      "alarm",
+      "posix_spawnp",
+      "setenv",
+      "waitpid"
+    ],
+    "weak_undefined_symbols": [
+      "__crabc_x86_64_loader_tls_runtime_v1",
+      "__crabc_x86_64_owned_crt_handoff"
+    ],
+    "writable_executable_loads": 0
+  },
+  "format": "crabc-x86-64-owned-dynamic-sysroot-v1",
+  "link_map": {
+    "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/spawn-second.crabc-link.map",
+    "sha256": "be4bd459d2eef90e05223aa1c6bdab77262a2b284f7c1723d0f10e7fcccd0837"
+  },
+  "output_path": "/workspace/.work/x86_64/feature-complete/out/dynamic/spawn-second",
+  "output_sha256": "ee9ea495a831eb6285a467e56ff3ef5f4f5e9453165b04af27b5141a0420da69",
+  "schema": "crabc.x86_64-owned-dynamic-elf-inspection/v2"
+}

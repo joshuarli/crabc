@@ -1,0 +1,29 @@
+{
+  "core_image": "sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394",
+  "input_seals": {
+    "lua_source_build": {
+      "paths": {
+        "lua_source_build": {
+          "archive_seed": ".work/x86_64/lua-source-build-seed/lua-5.4.8.tar.gz"
+        }
+      },
+      "sha256": {
+        ".work/x86_64/lua-source-build-seed/lua-5.4.8.tar.gz": "401e771770bae251d28a5789f1ab31019a0c5a50845b14a5e2837f03bf6b6c89"
+      }
+    },
+    "rust_std_lto": {
+      "paths": {
+        "rust_std_lto": {
+          "dependency_vendor": ".work/x86_64/rust-std-lto/dependency-vendor",
+          "provider_vendor": ".work/x86_64/rust-std-lto/provider-vendor"
+        }
+      },
+      "sha256": {
+        ".work/x86_64/rust-std-lto/dependency-vendor": "74f555a6a0ac9b846bda1c0b4a1617c174a59c1bffe8ae854dcdc124f982f49b",
+        ".work/x86_64/rust-std-lto/provider-vendor": "86d22c9c1e8c349b8ee6088532cffb40ce05b4609b3f955afe3c176eef40b496"
+      }
+    }
+  },
+  "product_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+  "schema": "crabc.x86_64-qualification-candidate/v4"
+}

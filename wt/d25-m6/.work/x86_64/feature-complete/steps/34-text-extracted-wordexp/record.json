@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-wordexp",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+    ".work/x86_64/feature-complete/out/dynamic/extracted"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/tmp/owned-wordexp-products.btk9thw5/owned-wordexp-products.json",
+      "sha256": "f1ba13e0ebdde2a0d296eca24f7ef1bb24cc3310cd416355e2c00ad95ed7cf3a"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-extracted-wordexp"
+}

@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "abi-behavior",
+    "string-temporary-alias",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    ".work/x86_64/feature-complete/out/dynamic/installed"
+  ],
+  "outputs": {},
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "abi-feature-alias-temporary"
+}

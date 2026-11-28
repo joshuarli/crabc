@@ -1,0 +1,2183 @@
+{
+  "capabilities": {
+    "catalog.gettext": {
+      "admitted": true,
+      "components": [
+        "c-abi-compat",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "abi-only",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "bind_textdomain_codeset",
+          "bindtextdomain",
+          "catclose",
+          "catgets",
+          "catopen",
+          "dcgettext",
+          "dcngettext",
+          "dgettext",
+          "dngettext",
+          "gettext",
+          "ngettext",
+          "textdomain"
+        ]
+      },
+      "libc_test_units": [
+        "api/nl_types"
+      ]
+    },
+    "crypto.crypt": {
+      "admitted": true,
+      "components": [
+        "crypt-runtime",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "abi-only",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "crypt",
+          "crypt_r"
+        ]
+      },
+      "libc_test_units": [
+        "functional/crypt"
+      ]
+    },
+    "crypto.crypt-helpers": {
+      "admitted": true,
+      "components": [
+        "crypt-runtime",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "abi-only",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "__crypt_blowfish",
+          "__crypt_md5",
+          "__crypt_r",
+          "__crypt_sha256",
+          "__crypt_sha512"
+        ]
+      },
+      "libc_test_units": [
+        "functional/crypt"
+      ]
+    },
+    "error.reporting-termination": {
+      "admitted": true,
+      "components": [
+        "c-abi-compat",
+        "error-reporting",
+        "differential",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "abi-only",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "_Exit",
+          "_Fork",
+          "__assert_fail",
+          "__errno_location",
+          "__xpg_strerror_r",
+          "_exit",
+          "at_quick_exit",
+          "atexit",
+          "err",
+          "errx",
+          "exit",
+          "herror",
+          "hstrerror",
+          "perror",
+          "quick_exit",
+          "secure_getenv",
+          "strerror",
+          "strerror_r",
+          "strsignal",
+          "verr",
+          "verrx",
+          "vwarn",
+          "vwarnx",
+          "warn",
+          "warnx"
+        ]
+      },
+      "libc_test_units": [
+        "api/errno",
+        "api/assert"
+      ]
+    },
+    "legacy.misc": {
+      "admitted": true,
+      "components": [
+        "c-abi-compat",
+        "fmtmsg",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "abi-only",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "encrypt",
+          "fmtmsg",
+          "get_avphys_pages",
+          "get_nprocs",
+          "get_nprocs_conf",
+          "get_phys_pages",
+          "issetugid",
+          "setkey"
+        ]
+      },
+      "libc_test_units": [
+        "api/fmtmsg"
+      ]
+    },
+    "memory.allocator-basic": {
+      "admitted": true,
+      "components": [
+        "native-allocator-policy",
+        "allocator-override",
+        "native-allocator-dso",
+        "differential",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "scope-exception",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "aligned_alloc",
+          "calloc",
+          "free",
+          "malloc",
+          "memalign",
+          "posix_memalign",
+          "realloc",
+          "reallocarray",
+          "valloc"
+        ]
+      },
+      "libc_test_units": [
+        "regression/malloc-0",
+        "regression/malloc-oom",
+        "regression/malloc-brk-fail"
+      ]
+    },
+    "memory.allocator-observability": {
+      "admitted": true,
+      "components": [
+        "native-allocator-policy"
+      ],
+      "frozen": {
+        "classification": "scope-exception",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "malloc_usable_size"
+        ]
+      },
+      "libc_test_units": []
+    },
+    "numeric.qsort-helper": {
+      "admitted": true,
+      "components": [
+        "c-abi-compat",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "abi-only",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "__qsort_r"
+        ]
+      },
+      "libc_test_units": [
+        "functional/qsort"
+      ]
+    },
+    "process.globals": {
+      "admitted": true,
+      "components": [
+        "process-globals",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "abi-only",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "___environ",
+          "__daylight",
+          "__environ",
+          "__h_errno_location",
+          "__optpos",
+          "__optreset",
+          "__progname",
+          "__progname_full",
+          "__signgam",
+          "__timezone",
+          "__tzname",
+          "_environ",
+          "__posix_getopt",
+          "daylight",
+          "environ",
+          "getenv",
+          "getopt",
+          "getopt_long",
+          "getopt_long_only",
+          "h_errno",
+          "optarg",
+          "opterr",
+          "optind",
+          "optopt",
+          "optreset",
+          "program_invocation_name",
+          "program_invocation_short_name",
+          "putenv",
+          "signgam",
+          "timezone",
+          "tzname"
+        ]
+      },
+      "libc_test_units": [
+        "functional/env",
+        "regression/putenv-doublefree"
+      ]
+    },
+    "search.hash-table": {
+      "admitted": true,
+      "components": [
+        "c-abi-compat",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "rust-subsumed",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "hcreate",
+          "hcreate_r",
+          "hdestroy",
+          "hdestroy_r",
+          "hsearch",
+          "hsearch_r"
+        ]
+      },
+      "libc_test_units": [
+        "api/search",
+        "functional/search_hsearch"
+      ]
+    },
+    "search.tree-intrusive": {
+      "admitted": true,
+      "components": [
+        "c-abi-compat",
+        "libc-test"
+      ],
+      "frozen": {
+        "classification": "abi-only",
+        "kind": "semantic",
+        "status": "documented",
+        "symbols": [
+          "insque",
+          "remque",
+          "tdelete",
+          "tdestroy",
+          "tfind",
+          "tsearch",
+          "twalk"
+        ]
+      },
+      "libc_test_units": [
+        "api/search",
+        "functional/search_insque",
+        "functional/search_tsearch"
+      ]
+    }
+  },
+  "cohort": {
+    "products": {
+      "extracted": {
+        "dynamic": {
+          "manifest": {
+            "byte_length": 139258,
+            "mode": 420,
+            "path": ".work/x86_64/feature-complete/out/dynamic/extracted/share/crabc/manifest.json",
+            "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+          },
+          "path": ".work/x86_64/feature-complete/out/dynamic/extracted"
+        },
+        "static": {
+          "manifest": {
+            "byte_length": 146265,
+            "mode": 420,
+            "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot/share/crabc/manifest.json",
+            "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97"
+          },
+          "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot"
+        }
+      },
+      "primary": {
+        "dynamic": {
+          "manifest": {
+            "byte_length": 139258,
+            "mode": 420,
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+            "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+          },
+          "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+        },
+        "static": {
+          "manifest": {
+            "byte_length": 146265,
+            "mode": 420,
+            "path": ".work/x86_64/feature-complete/out/static/products/primary/share/crabc/manifest.json",
+            "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97"
+          },
+          "path": ".work/x86_64/feature-complete/out/static/products/primary"
+        }
+      },
+      "reproduction": {
+        "dynamic": {
+          "manifest": {
+            "byte_length": 139258,
+            "mode": 420,
+            "path": ".work/x86_64/feature-complete/out/dynamic/second/share/crabc/manifest.json",
+            "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+          },
+          "path": ".work/x86_64/feature-complete/out/dynamic/second"
+        },
+        "static": {
+          "manifest": {
+            "byte_length": 146265,
+            "mode": 420,
+            "path": ".work/x86_64/feature-complete/out/static/products/reproduction/share/crabc/manifest.json",
+            "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97"
+          },
+          "path": ".work/x86_64/feature-complete/out/static/products/reproduction"
+        }
+      }
+    },
+    "schema": "crabc.x86_64-owned-c-abi-compat-family-cohort/v1",
+    "source": {
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "dynamic_qualification": {
+        "byte_length": 47608,
+        "mode": 420,
+        "path": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+        "sha256": "69bb9892223cc0ec640b058a79e65d87d3150b2f3b70535874c4af24b5bf9fb6"
+      },
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "static_preparation": {
+        "byte_length": 835514,
+        "mode": 420,
+        "path": ".work/x86_64/feature-complete/out/static/preparation.json",
+        "sha256": "9ad6b79c9a894ec6b96d6a6cec8ff121f16ca638ef2e6cdd36527936b7c544fb"
+      }
+    }
+  },
+  "components": {
+    "allocator-override": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 1368,
+        "sha256": "ed1abf717068372423d214ebe5b6721cc856a940a1ba736493d54bed782c182d"
+      },
+      "capabilities": [
+        "memory.allocator-basic"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": {
+            "manifest": {
+              "byte_length": 146265,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary/share/crabc/manifest.json",
+              "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97"
+            },
+            "path": ".work/x86_64/feature-complete/out/static/products/primary"
+          }
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/allocator-override/invocation.json",
+          "sha256": "ae792bb7a4c3e4df3a3b721c7d18cf8394c47f3dc8b8ede65e21c452f441c490",
+          "size": 909
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/allocator-override/status",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/allocator-override/stderr",
+          "sha256": "04823347de28b48c3693fab41edd3b888d7037cb8ea13d06a0e1fd6f91c3625b",
+          "size": 6868
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/allocator-override/stdout",
+          "sha256": "392b42db2cb27838a46dba99603bf855f7091a8f194d2822ec499248adbd116b",
+          "size": 629
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/allocator-override/tmp/owned-allocator-override.PpbliO",
+      "products": "static-and-dynamic",
+      "reader": "runner",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/allocator-override/receipt.json",
+        "sha256": "5222e3d54653a12ecde408455bac650e28d5f2f1a23cb9e9841858dec28ab559",
+        "size": 2239
+      },
+      "result": {},
+      "runner": "compat/x86_64/run_owned_allocator_override.sh"
+    },
+    "c-abi-compat": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 8005,
+        "sha256": "bda001e7acd31fde3e839d19d81b686f7869f5813f4cb4c52138d7570804a6ba"
+      },
+      "capabilities": [
+        "catalog.gettext",
+        "error.reporting-termination",
+        "legacy.misc",
+        "numeric.qsort-helper",
+        "search.hash-table",
+        "search.tree-intrusive"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": {
+            "manifest": {
+              "byte_length": 146265,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary/share/crabc/manifest.json",
+              "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97"
+            },
+            "path": ".work/x86_64/feature-complete/out/static/products/primary"
+          }
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/c-abi-compat/invocation.json",
+          "sha256": "64f08b434fb4c87af74f674d17131350ac81b951ad8c319090a347c3b7aa06d9",
+          "size": 897
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/c-abi-compat/status",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/c-abi-compat/stderr",
+          "sha256": "92a20b808f5dacc7988327a38216ef5f4197df8b7c326886a981fd68ebbe11cc",
+          "size": 1351
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/c-abi-compat/stdout",
+          "sha256": "027b48ffeeda4d99cb40c65fd4b6698ea185f80471e42da1e4180f89a678a364",
+          "size": 744
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/c-abi-compat/tmp/owned-c-abi-compat.toCAjS",
+      "products": "static-and-dynamic",
+      "reader": "runner",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/c-abi-compat/receipt.json",
+        "sha256": "4676e02df6447713946106b8f73c52377d3a5d86fbf38c99baea8e859b803cd1",
+        "size": 2326
+      },
+      "result": {},
+      "runner": "compat/x86_64/run_owned_c_abi_compat.sh"
+    },
+    "crypt-runtime": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 7854,
+        "sha256": "69839dd2cbe4821deb1ad4121c7c2d0dfddabcf6d83848c7254c9853d51a30bd"
+      },
+      "capabilities": [
+        "crypto.crypt",
+        "crypto.crypt-helpers"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": {
+            "manifest": {
+              "byte_length": 146265,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary/share/crabc/manifest.json",
+              "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97"
+            },
+            "path": ".work/x86_64/feature-complete/out/static/products/primary"
+          }
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/crypt-runtime/invocation.json",
+          "sha256": "b5581cd720f711d852152ad050ff681a6772390548dbd86f67da5dc77a8e25fe",
+          "size": 899
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/crypt-runtime/status",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/crypt-runtime/stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/crypt-runtime/stdout",
+          "sha256": "d53071d6c01978c4b23d16e9d505b5e36f2ce6beeefb98cf2f8e7a00852c5b53",
+          "size": 1024
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/crypt-runtime/tmp/owned-crypt-runtime.IV9isC",
+      "products": "static-and-dynamic",
+      "reader": "crypt-profile",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/crypt-runtime/receipt.json",
+        "sha256": "0141ec70cba37d31698148701b1dc0bcc1d88857f2304a1119b82766350ac888",
+        "size": 13114
+      },
+      "result": {
+        "reader_schema": "crabc.x86_64-owned-crypt-profile/v1",
+        "receipt": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/crypt-runtime/tmp/owned-crypt-runtime.IV9isC/crypt-profile.json",
+          "sha256": "ee18608be4cbceb8dbae60b48be7c1dd3940c48b8624001d2ae2e972128b6a87",
+          "size": 2577773
+        },
+        "status": "profile-companion-verified",
+        "vectors": [
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"Xy01@#\\x01\\x02\\x80\\x7f\\xff\\r\\n\\x81\\t !\"",
+            "line": 15,
+            "oracle": "$1$abcd0123$9Qcg8DyviekV3tDGMZynJ1",
+            "ordinal": 1,
+            "setting": "$1$abcd0123$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"\"",
+            "line": 16,
+            "oracle": "$1$$qRPK7m23GJusamGpoGLby/",
+            "ordinal": 2,
+            "setting": "$1$$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"\"",
+            "line": 17,
+            "oracle": "$1$salt$UsdFqFVB.FsuinRDK5eE..",
+            "ordinal": 3,
+            "setting": "$1$salt$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"Aa@\\xaa 0123456789\"",
+            "line": 18,
+            "oracle": "$1$salt1234$.pylIeU8A8nhxsVrZNOP..",
+            "ordinal": 4,
+            "setting": "$1$salt1234$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"aaaaaaaaaaaaaaaaaaaa\"",
+            "line": 19,
+            "oracle": "$1$aaaaaaaa$zqksdEYCs/p2VrrMTPU0x0",
+            "ordinal": 5,
+            "setting": "$1$aaaaaaaaaaaaaaaaaaaa$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "upstream-match",
+            "key_literal": "\"\"",
+            "line": 21,
+            "oracle": "*",
+            "ordinal": 6,
+            "setting": "$2a$00$0123456789012345678901"
+          },
+          {
+            "candidate": "*",
+            "disposition": "upstream-match",
+            "key_literal": "\"\"",
+            "line": 23,
+            "oracle": "*",
+            "ordinal": 7,
+            "setting": "$2a$08$01234567890123456789"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"\"",
+            "line": 25,
+            "oracle": "$2a$04$012345678901234567890u8auMTJmy9uQv1pCMPSGmRjXec5nzCf6",
+            "ordinal": 8,
+            "setting": "$2a$04$0123456789012345678901"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"\\xff\\xff\\xff\\xa3\\x33\\x01\\x40\"",
+            "line": 27,
+            "oracle": "$2a$04$abcdefghijklmnopqrstuuEgxSMhZgdHqm5w1Iw6ZfXSn4If4J406",
+            "ordinal": 9,
+            "setting": "$2a$04$abcdefghijklmnopqrstuv"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"Aa@\\xaa 0123456789\"",
+            "line": 29,
+            "oracle": "$2a$04$abcdefghijklmnopqrstuu8J3SjO9LQpndv9O3HW/e0PB1xKk.PJu",
+            "ordinal": 10,
+            "setting": "$2a$04$abcdefghijklmnopqrstuv"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"\\xff\\xff\\xff\\xa3\\x33\\x01\\x40\"",
+            "line": 31,
+            "oracle": "$2x$04$abcdefghijklmnopqrstuubUAnPDiHn0JtKfNM4q6HN1ZsdaC1D8i",
+            "ordinal": 11,
+            "setting": "$2x$04$abcdefghijklmnopqrstuv"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"Aa@\\xaa 0123456789\"",
+            "line": 33,
+            "oracle": "$2x$04$abcdefghijklmnopqrstuuxYRr8W0rYwastFTc35iurVdXD9PtVhq",
+            "ordinal": 12,
+            "setting": "$2x$04$abcdefghijklmnopqrstuv"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"\\xff\\xff\\xff\\xa3\\x33\\x01\\x40\"",
+            "line": 35,
+            "oracle": "$2y$04$abcdefghijklmnopqrstuubUAnPDiHn0JtKfNM4q6HN1ZsdaC1D8i",
+            "ordinal": 13,
+            "setting": "$2y$04$abcdefghijklmnopqrstuv"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-legacy-format",
+            "key_literal": "\"Aa@\\xaa 0123456789\"",
+            "line": 37,
+            "oracle": "$2y$04$abcdefghijklmnopqrstuu8J3SjO9LQpndv9O3HW/e0PB1xKk.PJu",
+            "ordinal": 14,
+            "setting": "$2y$04$abcdefghijklmnopqrstuv"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-empty-salt",
+            "key_literal": "\"\"",
+            "line": 40,
+            "oracle": "$5$$3c2QQ0KjIU1OLtB29cl8Fplc2WN7X89bnoEjaR7tWu.",
+            "ordinal": 15,
+            "setting": "$5$$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-additional-field",
+            "key_literal": "\"Xy01@#\\x01\\x02\\x80\\x7f\\xff\\r\\n\\x81\\t !\"",
+            "line": 41,
+            "oracle": "$5$rounds=1234$abc0123456789$3VfDjPt05VHFn47C/ojFZ6KRPYrOjj1lLbH.dkF3bZ6",
+            "ordinal": 16,
+            "setting": "$5$rounds=1234$abc0123456789$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-additional-field",
+            "key_literal": "\"Aa@\\xaa 0123456789\"",
+            "line": 42,
+            "oracle": "$5$salt1234$1145V3OxW91Wl.LSS3pmBHvb2jV3ujiUhD7DgpoJtw9",
+            "ordinal": 17,
+            "setting": "$5$salt1234$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-empty-salt",
+            "key_literal": "\"a\"",
+            "line": 43,
+            "oracle": "$5$rounds=1000$$ZIwsx59lFMWVo3Yt6IxpZVn0IhpY8Yg4gxC21zUDBI4",
+            "ordinal": 18,
+            "setting": "$5$rounds=1$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-empty-salt",
+            "key_literal": "\"a\"",
+            "line": 44,
+            "oracle": "$5$rounds=1234$$i.IiuqtWmTzupHAZtfV/PB33Usz.MwGHq9BKFAEj.B3",
+            "ordinal": 19,
+            "setting": "$5$rounds=00001234$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-noncanonical-salt",
+            "key_literal": "\"Hello world!\"",
+            "line": 55,
+            "oracle": "$5$saltstring$5B8vYYiY.CVt1RlTTf8KbXBH3hsxY/GNooZaBBGWEc5",
+            "ordinal": 20,
+            "setting": "$5$saltstring"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-overlong-salt",
+            "key_literal": "\"This is just a test\"",
+            "line": 57,
+            "oracle": "$5$rounds=5000$toolongsaltstrin$Un/5jzAHMgOGZ5.mWJpuVolil07guHPvOW8mGRcvxa5",
+            "ordinal": 21,
+            "setting": "$5$rounds=5000$toolongsaltstring"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-overlong-salt",
+            "key_literal": "\"a very much longer text to encrypt.  This one even stretches over morethan one line.\"",
+            "line": 59,
+            "oracle": "$5$rounds=1400$anotherlongsalts$Rx.j8H.h8HjEDGomFU8bDkXm3XIUnzyxf12oP84Bnq1",
+            "ordinal": 22,
+            "setting": "$5$rounds=1400$anotherlongsaltstring"
+          },
+          {
+            "candidate": "$5$rounds=1000$roundstoolow$yfvwcWrQ8l/K0DAWyuPMDNHpIVlTQebY9l/gL972bIC",
+            "disposition": "upstream-match",
+            "key_literal": "\"the minimum number is still observed\"",
+            "line": 61,
+            "oracle": "$5$rounds=1000$roundstoolow$yfvwcWrQ8l/K0DAWyuPMDNHpIVlTQebY9l/gL972bIC",
+            "ordinal": 23,
+            "setting": "$5$rounds=10$roundstoolow"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-empty-salt",
+            "key_literal": "\"\"",
+            "line": 71,
+            "oracle": "$6$$/chiBau24cE26QQVW3IfIe68Xu5.JQ4E8Ie7lcRLwqxO5cxGuBhqF2HmTL.zWJ9zjChg3yJYFXeGBQ2y3Ba1d1",
+            "ordinal": 24,
+            "setting": "$6$$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-additional-field",
+            "key_literal": "\"Xy01@#\\x01\\x02\\x80\\x7f\\xff\\r\\n\\x81\\t !\"",
+            "line": 73,
+            "oracle": "$6$rounds=1234$abc0123456789$BCpt8zLrc/RcyuXmCDOE1ALqMXB2MH6n1g891HhFj8.w7LxGv.FTkqq6Vxc/km3Y0jE0j24jY5PIv/oOu6reg1",
+            "ordinal": 25,
+            "setting": "$6$rounds=1234$abc0123456789$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-additional-field",
+            "key_literal": "\"Aa@\\xaa 0123456789\"",
+            "line": 75,
+            "oracle": "$6$salt1234$44TYByJTJkEpcbmj8XzV6H7ltUN.7FUFFWKGeph85fMuAME8f1yQnXxqPbz6gfMq7tisOjTrxg3S2DDebWewt1",
+            "ordinal": 26,
+            "setting": "$6$salt1234$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-empty-salt",
+            "key_literal": "\"a\"",
+            "line": 77,
+            "oracle": "$6$rounds=1000$$hETGMQQ5sXu1md3PrmRCM4AxTgbNpYQaIhk4xQzvCiNfeogfCR9PZGSRXghUOxMAPFU2wuz/ZLafIHrHopO.60",
+            "ordinal": 27,
+            "setting": "$6$rounds=1$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-empty-salt",
+            "key_literal": "\"a\"",
+            "line": 79,
+            "oracle": "$6$rounds=1234$$.9spjeVb1fINMikxgAZEpur.ZQ/Gte./HuKWm2sAZ37eK3e1.ZdfRuatKdR/H..lKQfb2AB.RtHh7xKm.FE2J.",
+            "ordinal": 28,
+            "setting": "$6$rounds=00001234$"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-noncanonical-salt",
+            "key_literal": "\"Hello world!\"",
+            "line": 91,
+            "oracle": "$6$saltstring$svn8UoSVapNtMuq1ukKS4tPQd8iKwSMHWjl/O817G3uBnIFNjnQJuesI68u4OTLiBFdcbYEdFCoEOfaS35inz1",
+            "ordinal": 29,
+            "setting": "$6$saltstring"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-overlong-salt",
+            "key_literal": "\"This is just a test\"",
+            "line": 93,
+            "oracle": "$6$rounds=5000$toolongsaltstrin$lQ8jolhgVRVhY4b5pZKaysCLi0QBxGoNeKQzQ3glMhwllF7oGDZxUhx1yxdYcz/e1JSbq3y6JMxxl8audkUEm0",
+            "ordinal": 30,
+            "setting": "$6$rounds=5000$toolongsaltstring"
+          },
+          {
+            "candidate": "*",
+            "disposition": "unsupported-sha-overlong-salt",
+            "key_literal": "\"a very much longer text to encrypt.  This one even stretches over morethan one line.\"",
+            "line": 95,
+            "oracle": "$6$rounds=1400$anotherlongsalts$POfYwTEok97VWcjxIiSOjiykti.o/pQs.wPvMxQ6Fm7I6IoYN3CmLs66x9t0oSwbtEW7o7UmJEiDwGqd8p4ur1",
+            "ordinal": 31,
+            "setting": "$6$rounds=1400$anotherlongsaltstring"
+          },
+          {
+            "candidate": "$6$rounds=1000$roundstoolow$kUMsbe306n21p9R.FRkW3IGn.S9NPN0x50YhH1xhLsPuWGsUSklZt58jaTfF4ZEQpyUNGc0dqbpBYYBaHHrsX.",
+            "disposition": "upstream-match",
+            "key_literal": "\"the minimum number is still observed\"",
+            "line": 97,
+            "oracle": "$6$rounds=1000$roundstoolow$kUMsbe306n21p9R.FRkW3IGn.S9NPN0x50YhH1xhLsPuWGsUSklZt58jaTfF4ZEQpyUNGc0dqbpBYYBaHHrsX.",
+            "ordinal": 32,
+            "setting": "$6$rounds=10$roundstoolow"
+          }
+        ]
+      },
+      "runner": "compat/x86_64/run_owned_crypt_runtime.sh"
+    },
+    "differential": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 25123,
+        "sha256": "13f8af55731f3914fe080b5bff28066490d81986f85cbabf34a63c66dbcc8969"
+      },
+      "capabilities": [
+        "memory.allocator-basic",
+        "error.reporting-termination"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": null
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/differential/invocation.json",
+          "sha256": "86144f9f9cda0abada22e9502d0df34bd42c74a7eb92da0fffa42fc5bf4a621a",
+          "size": 797
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/differential/status",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/differential/stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/differential/stdout",
+          "sha256": "96cf950f6a2ebab3588890f96b4a0eb42072b307b261deeba394f2b7d1483ee9",
+          "size": 1813
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/differential/tmp/owned-differential.r0Lr5r",
+      "products": "dynamic",
+      "reader": "differential",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/differential/receipt.json",
+        "sha256": "d96fe12467ac97605d8d0b4b911a9681afb1746a1094104e7100670264f02324",
+        "size": 3081
+      },
+      "result": {
+        "cases": [
+          "allocator/non-pie-direct",
+          "allocator/non-pie-kernel",
+          "allocator/pie-direct",
+          "allocator/pie-kernel",
+          "fd-filesystem/non-pie-direct",
+          "fd-filesystem/non-pie-kernel",
+          "fd-filesystem/pie-direct",
+          "fd-filesystem/pie-kernel",
+          "foundational/non-pie-direct",
+          "foundational/non-pie-kernel",
+          "foundational/pie-direct",
+          "foundational/pie-kernel",
+          "stdio-fdopen/non-pie-direct",
+          "stdio-fdopen/non-pie-kernel",
+          "stdio-fdopen/pie-direct",
+          "stdio-fdopen/pie-kernel",
+          "string-memory/non-pie-direct",
+          "string-memory/non-pie-kernel",
+          "string-memory/pie-direct",
+          "string-memory/pie-kernel"
+        ],
+        "product": {
+          "manifest": {
+            "byte_length": 139258,
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+            "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+          },
+          "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+        },
+        "report": {
+          "byte_length": 27742,
+          "path": "summary.json",
+          "sha256": "075b4e1304d3f3befb365f89cee7c4ce1679afe649cbd53ba012e32c7a871ed4"
+        }
+      },
+      "runner": "compat/x86_64/run_owned_differential.sh"
+    },
+    "error-reporting": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 7632,
+        "sha256": "83a2dd4fcdd7f503a53e66cba2489a229d5daf0f3435e7ba23f04caabdad4842"
+      },
+      "capabilities": [
+        "error.reporting-termination"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": null
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/error-reporting/invocation.json",
+          "sha256": "ca85d800da25575bceefbfb0981df565a6860b4d513608a24ed813a22da62ca2",
+          "size": 803
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/error-reporting/status",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/error-reporting/stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/error-reporting/stdout",
+          "sha256": "e3365bb24ff2d927d4dbbccbbf29017bc7d12afe2cfe78568096ad15b1c2b457",
+          "size": 1254
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/error-reporting/tmp/owned-error-reporting.j3AZR3",
+      "products": "dynamic",
+      "reader": "runner",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/error-reporting/receipt.json",
+        "sha256": "f20bfe7ff30f4e588bb64818f3a5dcd025258a35818866be071360fa6708aec2",
+        "size": 1848
+      },
+      "result": {},
+      "runner": "compat/x86_64/run_owned_error_reporting.sh"
+    },
+    "fmtmsg": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 2615,
+        "sha256": "b5d0be02ae948af829d1f7de56946ae8386e585c65ec4f9deb77d04190fec058"
+      },
+      "capabilities": [
+        "legacy.misc"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": {
+            "manifest": {
+              "byte_length": 146265,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary/share/crabc/manifest.json",
+              "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97"
+            },
+            "path": ".work/x86_64/feature-complete/out/static/products/primary"
+          }
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/fmtmsg/invocation.json",
+          "sha256": "6e7c294ba03f2b671d443d79c036b274ab571897d4bbe8c0bf0d1349e2171f5e",
+          "size": 885
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/fmtmsg/status",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/fmtmsg/stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/fmtmsg/stdout",
+          "sha256": "7d9dd0612ab7b8f8bec5f7d705a1bddf3c4f440ec0f6f954d992f5f631b7bb23",
+          "size": 515
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/fmtmsg/tmp/owned-fmtmsg.pJ7EkY",
+      "products": "static-and-dynamic",
+      "reader": "runner",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/fmtmsg/receipt.json",
+        "sha256": "1732bbe15d2ac65ad1029114a8f68d2a22921a011e5064f4353d9a4670bde15e",
+        "size": 2141
+      },
+      "result": {},
+      "runner": "compat/x86_64/run_owned_fmtmsg.sh"
+    },
+    "libc-test": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 19907,
+        "sha256": "539aac440a8bc77ae7c523b833db776d0ed2ac6ad4c47af26869e81fdb60ac1f"
+      },
+      "capabilities": [
+        "catalog.gettext",
+        "crypto.crypt",
+        "crypto.crypt-helpers",
+        "error.reporting-termination",
+        "legacy.misc",
+        "memory.allocator-basic",
+        "numeric.qsort-helper",
+        "process.globals",
+        "search.hash-table",
+        "search.tree-intrusive"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": null
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/libc-test/invocation.json",
+          "sha256": "abf05f2a965f8a38dbc84f65b2644e5aba38da77815af6dac0805f210e7cd261",
+          "size": 791
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/libc-test/status",
+          "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/libc-test/stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/libc-test/stdout",
+          "sha256": "0c4c5202eb90a1b4f0d38a53bf3f82bc7cba81f3f7ea3aa58d96bdbc8488add9",
+          "size": 107
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/libc-test/tmp/owned-libc-test.CXhoYq",
+      "products": "dynamic",
+      "reader": "libc-test",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/libc-test/receipt.json",
+        "sha256": "695751c4de33a5b514719da5472bfd27e0b272a7deefdeb63129d0d955137930",
+        "size": 44956
+      },
+      "result": {
+        "campaign_status": "incomplete",
+        "counts": {
+          "passed": 428,
+          "runtime-failed": 6
+        },
+        "report": {
+          "byte_length": 16261439,
+          "path": "libc-test.json",
+          "sha256": "c4d335ec752b4c7cdf3e744d06be1c26a691a445231a27c2ccf8e6a57d23f40e"
+        },
+        "units": {
+          "api/assert": {
+            "kind": "api",
+            "object": {
+              "byte_length": 1552,
+              "path": "objects/candidate/api/assert.o",
+              "sha256": "ca494377324dde04e963040e901275a2184a684601813a8d2f1a8f5482c3e90d"
+            },
+            "status": "passed"
+          },
+          "api/errno": {
+            "kind": "api",
+            "object": {
+              "byte_length": 3784,
+              "path": "objects/candidate/api/errno.o",
+              "sha256": "60370ca584cc9da8d4f17765b9c792584759b55308a6ef99bdd4cc8f78d67929"
+            },
+            "status": "passed"
+          },
+          "api/fmtmsg": {
+            "kind": "api",
+            "object": {
+              "byte_length": 3232,
+              "path": "objects/candidate/api/fmtmsg.o",
+              "sha256": "b523e782f607218b4b4568673b28b034aad95e910d6a30e53dd7e1d8565e19b2"
+            },
+            "status": "passed"
+          },
+          "api/nl_types": {
+            "kind": "api",
+            "object": {
+              "byte_length": 4496,
+              "path": "objects/candidate/api/nl_types.o",
+              "sha256": "b468393a674a676db0997a827b76b17894913a6844d39a8f28bff495ae2b0fcf"
+            },
+            "status": "passed"
+          },
+          "api/search": {
+            "kind": "api",
+            "object": {
+              "byte_length": 7440,
+              "path": "objects/candidate/api/search.o",
+              "sha256": "d72564b6065f1dc7fb6e4bf17d7b94634c4d2cffb22aa46478282f29d66659c4"
+            },
+            "status": "passed"
+          },
+          "functional/crypt": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/crypt/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "L3dvcmtzcGFjZS8ud29yay94ODZfNjQvZmVhdHVyZS1jb21wbGV0ZS9vdXQvYy1hYmktY29tcGF0LWZhbWlseS9ydW5zL2xpYmMtdGVzdC90bXAvb3duZWQtbGliYy10ZXN0LkNYaG9ZcS9zb3VyY2UtcHJlcGFyZWQvc3JjL2Z1bmN0aW9uYWwvY3J5cHQuYzoxNTogY3J5cHQoIlh5MDFAI1x4MDFceDAyXHg4MFx4N2ZceGZmXHJcblx4ODFcdCAhIiwgIiQxJGFiY2QwMTIzJCIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkMSRhYmNkMDEyMyQ5UWNnOER5dmlla1YzdERHTVp5bkoxIgovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjE2OiBjcnlwdCgiIiwgIiQxJCQiKSBmYWlsZWQ6IGdvdCAiKiIgd2FudCAiJDEkJHFSUEs3bTIzR0p1c2FtR3BvR0xieS8iCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6MTc6IGNyeXB0KCIiLCAiJDEkc2FsdCQiKSBmYWlsZWQ6IGdvdCAiKiIgd2FudCAiJDEkc2FsdCRVc2RGcUZWQi5Gc3VpblJESzVlRS4uIgovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjE4OiBjcnlwdCgiQWFAXHhhYSAwMTIzNDU2Nzg5IiwgIiQxJHNhbHQxMjM0JCIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkMSRzYWx0MTIzNCQucHlsSWVVOEE4bmh4c1ZyWk5PUC4uIgovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjE5OiBjcnlwdCgiYWFhYWFhYWFhYWFhYWFhYWFhYWEiLCAiJDEkYWFhYWFhYWFhYWFhYWFhYWFhYWEkIikgZmFpbGVkOiBnb3QgIioiIHdhbnQgIiQxJGFhYWFhYWFhJHpxa3NkRVlDcy9wMlZyck1UUFUweDAiCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6MjU6IGNyeXB0KCIiLCAiJDJhJDA0JDAxMjM0NTY3ODkwMTIzNDU2Nzg5MDEiKSBmYWlsZWQ6IGdvdCAiKiIgd2FudCAiJDJhJDA0JDAxMjM0NTY3ODkwMTIzNDU2Nzg5MHU4YXVNVEpteTl1UXYxcENNUFNHbVJqWGVjNW56Q2Y2Igovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjI3OiBjcnlwdCgiXHhmZlx4ZmZceGZmXHhhM1x4MzNceDAxXHg0MCIsICIkMmEkMDQkYWJjZGVmZ2hpamtsbW5vcHFyc3R1diIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkMmEkMDQkYWJjZGVmZ2hpamtsbW5vcHFyc3R1dUVneFNNaFpnZEhxbTV3MUl3NlpmWFNuNElmNEo0MDYiCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6Mjk6IGNyeXB0KCJBYUBceGFhIDAxMjM0NTY3ODkiLCAiJDJhJDA0JGFiY2RlZmdoaWprbG1ub3BxcnN0dXYiKSBmYWlsZWQ6IGdvdCAiKiIgd2FudCAiJDJhJDA0JGFiY2RlZmdoaWprbG1ub3BxcnN0dXU4SjNTak85TFFwbmR2OU8zSFcvZTBQQjF4S2suUEp1Igovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjMxOiBjcnlwdCgiXHhmZlx4ZmZceGZmXHhhM1x4MzNceDAxXHg0MCIsICIkMngkMDQkYWJjZGVmZ2hpamtsbW5vcHFyc3R1diIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkMngkMDQkYWJjZGVmZ2hpamtsbW5vcHFyc3R1dWJVQW5QRGlIbjBKdEtmTk00cTZITjFac2RhQzFEOGkiCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6MzM6IGNyeXB0KCJBYUBceGFhIDAxMjM0NTY3ODkiLCAiJDJ4JDA0JGFiY2RlZmdoaWprbG1ub3BxcnN0dXYiKSBmYWlsZWQ6IGdvdCAiKiIgd2FudCAiJDJ4JDA0JGFiY2RlZmdoaWprbG1ub3BxcnN0dXV4WVJyOFcwcll3YXN0RlRjMzVpdXJWZFhEOVB0VmhxIgovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjM1OiBjcnlwdCgiXHhmZlx4ZmZceGZmXHhhM1x4MzNceDAxXHg0MCIsICIkMnkkMDQkYWJjZGVmZ2hpamtsbW5vcHFyc3R1diIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkMnkkMDQkYWJjZGVmZ2hpamtsbW5vcHFyc3R1dWJVQW5QRGlIbjBKdEtmTk00cTZITjFac2RhQzFEOGkiCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6Mzc6IGNyeXB0KCJBYUBceGFhIDAxMjM0NTY3ODkiLCAiJDJ5JDA0JGFiY2RlZmdoaWprbG1ub3BxcnN0dXYiKSBmYWlsZWQ6IGdvdCAiKiIgd2FudCAiJDJ5JDA0JGFiY2RlZmdoaWprbG1ub3BxcnN0dXU4SjNTak85TFFwbmR2OU8zSFcvZTBQQjF4S2suUEp1Igovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjQwOiBjcnlwdCgiIiwgIiQ1JCQiKSBmYWlsZWQ6IGdvdCAiKiIgd2FudCAiJDUkJDNjMlFRMEtqSVUxT0x0QjI5Y2w4RnBsYzJXTjdYODlibm9FamFSN3RXdS4iCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6NDE6IGNyeXB0KCJYeTAxQCNceDAxXHgwMlx4ODBceDdmXHhmZlxyXG5ceDgxXHQgISIsICIkNSRyb3VuZHM9MTIzNCRhYmMwMTIzNDU2Nzg5JCIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNSRyb3VuZHM9MTIzNCRhYmMwMTIzNDU2Nzg5JDNWZkRqUHQwNVZIRm40N0Mvb2pGWjZLUlBZck9qajFsTGJILmRrRjNiWjYiCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6NDI6IGNyeXB0KCJBYUBceGFhIDAxMjM0NTY3ODkiLCAiJDUkc2FsdDEyMzQkIikgZmFpbGVkOiBnb3QgIioiIHdhbnQgIiQ1JHNhbHQxMjM0JDExNDVWM094VzkxV2wuTFNTM3BtQkh2YjJqVjN1amlVaEQ3RGdwb0p0dzkiCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6NDM6IGNyeXB0KCJhIiwgIiQ1JHJvdW5kcz0xJCIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNSRyb3VuZHM9MTAwMCQkWkl3c3g1OWxGTVdWbzNZdDZJeHBaVm4wSWhwWThZZzRneEMyMXpVREJJNCIKL3dvcmtzcGFjZS8ud29yay94ODZfNjQvZmVhdHVyZS1jb21wbGV0ZS9vdXQvYy1hYmktY29tcGF0LWZhbWlseS9ydW5zL2xpYmMtdGVzdC90bXAvb3duZWQtbGliYy10ZXN0LkNYaG9ZcS9zb3VyY2UtcHJlcGFyZWQvc3JjL2Z1bmN0aW9uYWwvY3J5cHQuYzo0NDogY3J5cHQoImEiLCAiJDUkcm91bmRzPTAwMDAxMjM0JCIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNSRyb3VuZHM9MTIzNCQkaS5JaXVxdFdtVHp1cEhBWnRmVi9QQjMzVXN6Lk13R0hxOUJLRkFFai5CMyIKL3dvcmtzcGFjZS8ud29yay94ODZfNjQvZmVhdHVyZS1jb21wbGV0ZS9vdXQvYy1hYmktY29tcGF0LWZhbWlseS9ydW5zL2xpYmMtdGVzdC90bXAvb3duZWQtbGliYy10ZXN0LkNYaG9ZcS9zb3VyY2UtcHJlcGFyZWQvc3JjL2Z1bmN0aW9uYWwvY3J5cHQuYzo1NTogY3J5cHQoIkhlbGxvIHdvcmxkISIsICIkNSRzYWx0c3RyaW5nIikgZmFpbGVkOiBnb3QgIioiIHdhbnQgIiQ1JHNhbHRzdHJpbmckNUI4dllZaVkuQ1Z0MVJsVFRmOEtiWEJIM2hzeFkvR05vb1phQkJHV0VjNSIKL3dvcmtzcGFjZS8ud29yay94ODZfNjQvZmVhdHVyZS1jb21wbGV0ZS9vdXQvYy1hYmktY29tcGF0LWZhbWlseS9ydW5zL2xpYmMtdGVzdC90bXAvb3duZWQtbGliYy10ZXN0LkNYaG9ZcS9zb3VyY2UtcHJlcGFyZWQvc3JjL2Z1bmN0aW9uYWwvY3J5cHQuYzo1NzogY3J5cHQoIlRoaXMgaXMganVzdCBhIHRlc3QiLCAiJDUkcm91bmRzPTUwMDAkdG9vbG9uZ3NhbHRzdHJpbmciKSBmYWlsZWQ6IGdvdCAiKiIgd2FudCAiJDUkcm91bmRzPTUwMDAkdG9vbG9uZ3NhbHRzdHJpbiRVbi81anpBSE1nT0daNS5tV0pwdVZvbGlsMDdndUhQdk9XOG1HUmN2eGE1Igovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjU5OiBjcnlwdCgiYSB2ZXJ5IG11Y2ggbG9uZ2VyIHRleHQgdG8gZW5jcnlwdC4gIFRoaXMgb25lIGV2ZW4gc3RyZXRjaGVzIG92ZXIgbW9yZXRoYW4gb25lIGxpbmUuIiwgIiQ1JHJvdW5kcz0xNDAwJGFub3RoZXJsb25nc2FsdHN0cmluZyIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNSRyb3VuZHM9MTQwMCRhbm90aGVybG9uZ3NhbHRzJFJ4Lmo4SC5oOEhqRURHb21GVThiRGtYbTNYSVVuenl4ZjEyb1A4NEJucTEiCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6NzE6IGNyeXB0KCIiLCAiJDYkJCIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNiQkL2NoaUJhdTI0Y0UyNlFRVlczSWZJZTY4WHU1LkpRNEU4SWU3bGNSTHdxeE81Y3hHdUJocUYySG1UTC56V0o5empDaGczeUpZRlhlR0JRMnkzQmExZDEiCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6NzM6IGNyeXB0KCJYeTAxQCNceDAxXHgwMlx4ODBceDdmXHhmZlxyXG5ceDgxXHQgISIsICIkNiRyb3VuZHM9MTIzNCRhYmMwMTIzNDU2Nzg5JCIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNiRyb3VuZHM9MTIzNCRhYmMwMTIzNDU2Nzg5JEJDcHQ4ekxyYy9SY3l1WG1DRE9FMUFMcU1YQjJNSDZuMWc4OTFIaEZqOC53N0x4R3YuRlRrcXE2VnhjL2ttM1kwakUwajI0alk1UEl2L29PdTZyZWcxIgovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjc1OiBjcnlwdCgiQWFAXHhhYSAwMTIzNDU2Nzg5IiwgIiQ2JHNhbHQxMjM0JCIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNiRzYWx0MTIzNCQ0NFRZQnlKVEprRXBjYm1qOFh6VjZIN2x0VU4uN0ZVRkZXS0dlcGg4NWZNdUFNRThmMXlRblh4cVBiejZnZk1xN3Rpc09qVHJ4ZzNTMkREZWJXZXd0MSIKL3dvcmtzcGFjZS8ud29yay94ODZfNjQvZmVhdHVyZS1jb21wbGV0ZS9vdXQvYy1hYmktY29tcGF0LWZhbWlseS9ydW5zL2xpYmMtdGVzdC90bXAvb3duZWQtbGliYy10ZXN0LkNYaG9ZcS9zb3VyY2UtcHJlcGFyZWQvc3JjL2Z1bmN0aW9uYWwvY3J5cHQuYzo3NzogY3J5cHQoImEiLCAiJDYkcm91bmRzPTEkIikgZmFpbGVkOiBnb3QgIioiIHdhbnQgIiQ2JHJvdW5kcz0xMDAwJCRoRVRHTVFRNXNYdTFtZDNQcm1SQ000QXhUZ2JOcFlRYUloazR4UXp2Q2lOZmVvZ2ZDUjlQWkdTUlhnaFVPeE1BUEZVMnd1ei9aTGFmSUhySG9wTy42MCIKL3dvcmtzcGFjZS8ud29yay94ODZfNjQvZmVhdHVyZS1jb21wbGV0ZS9vdXQvYy1hYmktY29tcGF0LWZhbWlseS9ydW5zL2xpYmMtdGVzdC90bXAvb3duZWQtbGliYy10ZXN0LkNYaG9ZcS9zb3VyY2UtcHJlcGFyZWQvc3JjL2Z1bmN0aW9uYWwvY3J5cHQuYzo3OTogY3J5cHQoImEiLCAiJDYkcm91bmRzPTAwMDAxMjM0JCIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNiRyb3VuZHM9MTIzNCQkLjlzcGplVmIxZklOTWlreGdBWkVwdXIuWlEvR3RlLi9IdUtXbTJzQVozN2VLM2UxLlpkZlJ1YXRLZFIvSC4ubEtRZmIyQUIuUnRIaDd4S20uRkUySi4iCi93b3Jrc3BhY2UvLndvcmsveDg2XzY0L2ZlYXR1cmUtY29tcGxldGUvb3V0L2MtYWJpLWNvbXBhdC1mYW1pbHkvcnVucy9saWJjLXRlc3QvdG1wL293bmVkLWxpYmMtdGVzdC5DWGhvWXEvc291cmNlLXByZXBhcmVkL3NyYy9mdW5jdGlvbmFsL2NyeXB0LmM6OTE6IGNyeXB0KCJIZWxsbyB3b3JsZCEiLCAiJDYkc2FsdHN0cmluZyIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNiRzYWx0c3RyaW5nJHN2bjhVb1NWYXBOdE11cTF1a0tTNHRQUWQ4aUt3U01IV2psL084MTdHM3VCbklGTmpuUUp1ZXNJNjh1NE9UTGlCRmRjYllFZEZDb0VPZmFTMzVpbnoxIgovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjkzOiBjcnlwdCgiVGhpcyBpcyBqdXN0IGEgdGVzdCIsICIkNiRyb3VuZHM9NTAwMCR0b29sb25nc2FsdHN0cmluZyIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNiRyb3VuZHM9NTAwMCR0b29sb25nc2FsdHN0cmluJGxROGpvbGhnVlJWaFk0YjVwWktheXNDTGkwUUJ4R29OZUtRelEzZ2xNaHdsbEY3b0dEWnhVaHgxeXhkWWN6L2UxSlNicTN5NkpNeHhsOGF1ZGtVRW0wIgovd29ya3NwYWNlLy53b3JrL3g4Nl82NC9mZWF0dXJlLWNvbXBsZXRlL291dC9jLWFiaS1jb21wYXQtZmFtaWx5L3J1bnMvbGliYy10ZXN0L3RtcC9vd25lZC1saWJjLXRlc3QuQ1hob1lxL3NvdXJjZS1wcmVwYXJlZC9zcmMvZnVuY3Rpb25hbC9jcnlwdC5jOjk1OiBjcnlwdCgiYSB2ZXJ5IG11Y2ggbG9uZ2VyIHRleHQgdG8gZW5jcnlwdC4gIFRoaXMgb25lIGV2ZW4gc3RyZXRjaGVzIG92ZXIgbW9yZXRoYW4gb25lIGxpbmUuIiwgIiQ2JHJvdW5kcz0xNDAwJGFub3RoZXJsb25nc2FsdHN0cmluZyIpIGZhaWxlZDogZ290ICIqIiB3YW50ICIkNiRyb3VuZHM9MTQwMCRhbm90aGVybG9uZ3NhbHRzJFBPZll3VEVvazk3VldjanhJaVNPaml5a3RpLm8vcFFzLndQdk14UTZGbTdJNklvWU4zQ21MczY2eDl0MG9Td2J0RVc3bzdVbUpFaUR3R3FkOHA0dXIxIgpGQUlMIC9mdW5jdGlvbmFsL2NyeXB0IFtzdGF0dXMgMV0K",
+                "byte_length": 8355,
+                "path": "execution/functional/crypt/candidate.stdout",
+                "sha256": "fc1a96503b89cc95f4329394da3751df543a5a501da0ec7e12f2577f0dbb0375"
+              }
+            },
+            "disposition": {
+              "companion": {
+                "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/crypt-runtime/tmp/owned-crypt-runtime.IV9isC/crypt-profile.json",
+                "sha256": "ee18608be4cbceb8dbae60b48be7c1dd3940c48b8624001d2ae2e972128b6a87",
+                "size": 2577773
+              },
+              "differences": [
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"Xy01@#\\x01\\x02\\x80\\x7f\\xff\\r\\n\\x81\\t !\"",
+                  "line": 15,
+                  "oracle": "$1$abcd0123$9Qcg8DyviekV3tDGMZynJ1",
+                  "ordinal": 1,
+                  "setting": "$1$abcd0123$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"\"",
+                  "line": 16,
+                  "oracle": "$1$$qRPK7m23GJusamGpoGLby/",
+                  "ordinal": 2,
+                  "setting": "$1$$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"\"",
+                  "line": 17,
+                  "oracle": "$1$salt$UsdFqFVB.FsuinRDK5eE..",
+                  "ordinal": 3,
+                  "setting": "$1$salt$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"Aa@\\xaa 0123456789\"",
+                  "line": 18,
+                  "oracle": "$1$salt1234$.pylIeU8A8nhxsVrZNOP..",
+                  "ordinal": 4,
+                  "setting": "$1$salt1234$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"aaaaaaaaaaaaaaaaaaaa\"",
+                  "line": 19,
+                  "oracle": "$1$aaaaaaaa$zqksdEYCs/p2VrrMTPU0x0",
+                  "ordinal": 5,
+                  "setting": "$1$aaaaaaaaaaaaaaaaaaaa$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"\"",
+                  "line": 25,
+                  "oracle": "$2a$04$012345678901234567890u8auMTJmy9uQv1pCMPSGmRjXec5nzCf6",
+                  "ordinal": 8,
+                  "setting": "$2a$04$0123456789012345678901"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"\\xff\\xff\\xff\\xa3\\x33\\x01\\x40\"",
+                  "line": 27,
+                  "oracle": "$2a$04$abcdefghijklmnopqrstuuEgxSMhZgdHqm5w1Iw6ZfXSn4If4J406",
+                  "ordinal": 9,
+                  "setting": "$2a$04$abcdefghijklmnopqrstuv"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"Aa@\\xaa 0123456789\"",
+                  "line": 29,
+                  "oracle": "$2a$04$abcdefghijklmnopqrstuu8J3SjO9LQpndv9O3HW/e0PB1xKk.PJu",
+                  "ordinal": 10,
+                  "setting": "$2a$04$abcdefghijklmnopqrstuv"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"\\xff\\xff\\xff\\xa3\\x33\\x01\\x40\"",
+                  "line": 31,
+                  "oracle": "$2x$04$abcdefghijklmnopqrstuubUAnPDiHn0JtKfNM4q6HN1ZsdaC1D8i",
+                  "ordinal": 11,
+                  "setting": "$2x$04$abcdefghijklmnopqrstuv"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"Aa@\\xaa 0123456789\"",
+                  "line": 33,
+                  "oracle": "$2x$04$abcdefghijklmnopqrstuuxYRr8W0rYwastFTc35iurVdXD9PtVhq",
+                  "ordinal": 12,
+                  "setting": "$2x$04$abcdefghijklmnopqrstuv"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"\\xff\\xff\\xff\\xa3\\x33\\x01\\x40\"",
+                  "line": 35,
+                  "oracle": "$2y$04$abcdefghijklmnopqrstuubUAnPDiHn0JtKfNM4q6HN1ZsdaC1D8i",
+                  "ordinal": 13,
+                  "setting": "$2y$04$abcdefghijklmnopqrstuv"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-legacy-format",
+                  "key_literal": "\"Aa@\\xaa 0123456789\"",
+                  "line": 37,
+                  "oracle": "$2y$04$abcdefghijklmnopqrstuu8J3SjO9LQpndv9O3HW/e0PB1xKk.PJu",
+                  "ordinal": 14,
+                  "setting": "$2y$04$abcdefghijklmnopqrstuv"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-empty-salt",
+                  "key_literal": "\"\"",
+                  "line": 40,
+                  "oracle": "$5$$3c2QQ0KjIU1OLtB29cl8Fplc2WN7X89bnoEjaR7tWu.",
+                  "ordinal": 15,
+                  "setting": "$5$$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-additional-field",
+                  "key_literal": "\"Xy01@#\\x01\\x02\\x80\\x7f\\xff\\r\\n\\x81\\t !\"",
+                  "line": 41,
+                  "oracle": "$5$rounds=1234$abc0123456789$3VfDjPt05VHFn47C/ojFZ6KRPYrOjj1lLbH.dkF3bZ6",
+                  "ordinal": 16,
+                  "setting": "$5$rounds=1234$abc0123456789$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-additional-field",
+                  "key_literal": "\"Aa@\\xaa 0123456789\"",
+                  "line": 42,
+                  "oracle": "$5$salt1234$1145V3OxW91Wl.LSS3pmBHvb2jV3ujiUhD7DgpoJtw9",
+                  "ordinal": 17,
+                  "setting": "$5$salt1234$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-empty-salt",
+                  "key_literal": "\"a\"",
+                  "line": 43,
+                  "oracle": "$5$rounds=1000$$ZIwsx59lFMWVo3Yt6IxpZVn0IhpY8Yg4gxC21zUDBI4",
+                  "ordinal": 18,
+                  "setting": "$5$rounds=1$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-empty-salt",
+                  "key_literal": "\"a\"",
+                  "line": 44,
+                  "oracle": "$5$rounds=1234$$i.IiuqtWmTzupHAZtfV/PB33Usz.MwGHq9BKFAEj.B3",
+                  "ordinal": 19,
+                  "setting": "$5$rounds=00001234$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-noncanonical-salt",
+                  "key_literal": "\"Hello world!\"",
+                  "line": 55,
+                  "oracle": "$5$saltstring$5B8vYYiY.CVt1RlTTf8KbXBH3hsxY/GNooZaBBGWEc5",
+                  "ordinal": 20,
+                  "setting": "$5$saltstring"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-overlong-salt",
+                  "key_literal": "\"This is just a test\"",
+                  "line": 57,
+                  "oracle": "$5$rounds=5000$toolongsaltstrin$Un/5jzAHMgOGZ5.mWJpuVolil07guHPvOW8mGRcvxa5",
+                  "ordinal": 21,
+                  "setting": "$5$rounds=5000$toolongsaltstring"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-overlong-salt",
+                  "key_literal": "\"a very much longer text to encrypt.  This one even stretches over morethan one line.\"",
+                  "line": 59,
+                  "oracle": "$5$rounds=1400$anotherlongsalts$Rx.j8H.h8HjEDGomFU8bDkXm3XIUnzyxf12oP84Bnq1",
+                  "ordinal": 22,
+                  "setting": "$5$rounds=1400$anotherlongsaltstring"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-empty-salt",
+                  "key_literal": "\"\"",
+                  "line": 71,
+                  "oracle": "$6$$/chiBau24cE26QQVW3IfIe68Xu5.JQ4E8Ie7lcRLwqxO5cxGuBhqF2HmTL.zWJ9zjChg3yJYFXeGBQ2y3Ba1d1",
+                  "ordinal": 24,
+                  "setting": "$6$$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-additional-field",
+                  "key_literal": "\"Xy01@#\\x01\\x02\\x80\\x7f\\xff\\r\\n\\x81\\t !\"",
+                  "line": 73,
+                  "oracle": "$6$rounds=1234$abc0123456789$BCpt8zLrc/RcyuXmCDOE1ALqMXB2MH6n1g891HhFj8.w7LxGv.FTkqq6Vxc/km3Y0jE0j24jY5PIv/oOu6reg1",
+                  "ordinal": 25,
+                  "setting": "$6$rounds=1234$abc0123456789$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-additional-field",
+                  "key_literal": "\"Aa@\\xaa 0123456789\"",
+                  "line": 75,
+                  "oracle": "$6$salt1234$44TYByJTJkEpcbmj8XzV6H7ltUN.7FUFFWKGeph85fMuAME8f1yQnXxqPbz6gfMq7tisOjTrxg3S2DDebWewt1",
+                  "ordinal": 26,
+                  "setting": "$6$salt1234$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-empty-salt",
+                  "key_literal": "\"a\"",
+                  "line": 77,
+                  "oracle": "$6$rounds=1000$$hETGMQQ5sXu1md3PrmRCM4AxTgbNpYQaIhk4xQzvCiNfeogfCR9PZGSRXghUOxMAPFU2wuz/ZLafIHrHopO.60",
+                  "ordinal": 27,
+                  "setting": "$6$rounds=1$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-empty-salt",
+                  "key_literal": "\"a\"",
+                  "line": 79,
+                  "oracle": "$6$rounds=1234$$.9spjeVb1fINMikxgAZEpur.ZQ/Gte./HuKWm2sAZ37eK3e1.ZdfRuatKdR/H..lKQfb2AB.RtHh7xKm.FE2J.",
+                  "ordinal": 28,
+                  "setting": "$6$rounds=00001234$"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-noncanonical-salt",
+                  "key_literal": "\"Hello world!\"",
+                  "line": 91,
+                  "oracle": "$6$saltstring$svn8UoSVapNtMuq1ukKS4tPQd8iKwSMHWjl/O817G3uBnIFNjnQJuesI68u4OTLiBFdcbYEdFCoEOfaS35inz1",
+                  "ordinal": 29,
+                  "setting": "$6$saltstring"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-overlong-salt",
+                  "key_literal": "\"This is just a test\"",
+                  "line": 93,
+                  "oracle": "$6$rounds=5000$toolongsaltstrin$lQ8jolhgVRVhY4b5pZKaysCLi0QBxGoNeKQzQ3glMhwllF7oGDZxUhx1yxdYcz/e1JSbq3y6JMxxl8audkUEm0",
+                  "ordinal": 30,
+                  "setting": "$6$rounds=5000$toolongsaltstring"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "unsupported-sha-overlong-salt",
+                  "key_literal": "\"a very much longer text to encrypt.  This one even stretches over morethan one line.\"",
+                  "line": 95,
+                  "oracle": "$6$rounds=1400$anotherlongsalts$POfYwTEok97VWcjxIiSOjiykti.o/pQs.wPvMxQ6Fm7I6IoYN3CmLs66x9t0oSwbtEW7o7UmJEiDwGqd8p4ur1",
+                  "ordinal": 31,
+                  "setting": "$6$rounds=1400$anotherlongsaltstring"
+                }
+              ],
+              "matches": [
+                {
+                  "candidate": "*",
+                  "disposition": "upstream-match",
+                  "key_literal": "\"\"",
+                  "line": 21,
+                  "oracle": "*",
+                  "ordinal": 6,
+                  "setting": "$2a$00$0123456789012345678901"
+                },
+                {
+                  "candidate": "*",
+                  "disposition": "upstream-match",
+                  "key_literal": "\"\"",
+                  "line": 23,
+                  "oracle": "*",
+                  "ordinal": 7,
+                  "setting": "$2a$08$01234567890123456789"
+                },
+                {
+                  "candidate": "$5$rounds=1000$roundstoolow$yfvwcWrQ8l/K0DAWyuPMDNHpIVlTQebY9l/gL972bIC",
+                  "disposition": "upstream-match",
+                  "key_literal": "\"the minimum number is still observed\"",
+                  "line": 61,
+                  "oracle": "$5$rounds=1000$roundstoolow$yfvwcWrQ8l/K0DAWyuPMDNHpIVlTQebY9l/gL972bIC",
+                  "ordinal": 23,
+                  "setting": "$5$rounds=10$roundstoolow"
+                },
+                {
+                  "candidate": "$6$rounds=1000$roundstoolow$kUMsbe306n21p9R.FRkW3IGn.S9NPN0x50YhH1xhLsPuWGsUSklZt58jaTfF4ZEQpyUNGc0dqbpBYYBaHHrsX.",
+                  "disposition": "upstream-match",
+                  "key_literal": "\"the minimum number is still observed\"",
+                  "line": 97,
+                  "oracle": "$6$rounds=1000$roundstoolow$kUMsbe306n21p9R.FRkW3IGn.S9NPN0x50YhH1xhLsPuWGsUSklZt58jaTfF4ZEQpyUNGc0dqbpBYYBaHHrsX.",
+                  "ordinal": 32,
+                  "setting": "$6$rounds=10$roundstoolow"
+                }
+              ],
+              "profiles": {
+                "COMPATIBILITY-PROFILE.md": {
+                  "path": "COMPATIBILITY-PROFILE.md",
+                  "sha256": "5bf6c0c987b3a83df11ba7e2413620352296cc11e438e21d801501fd97e25aa3"
+                },
+                "compat/crabc-rs/crypt-profile.md": {
+                  "path": "compat/crabc-rs/crypt-profile.md",
+                  "sha256": "16d7e27ec39642b02258edc8a52bc1bf69cf446b132028bef9bba3ff1a58fe5b"
+                },
+                "compat/x86_64/atomic_addressable_abi_dynamic_main.c": {
+                  "path": "compat/x86_64/atomic_addressable_abi_dynamic_main.c",
+                  "sha256": "446ccaa99a9d1dea055af60c84448490309c7f8f2ed8794de89faa1ebaf4a34d"
+                },
+                "compat/x86_64/atomic_addressable_abi_probe.c": {
+                  "path": "compat/x86_64/atomic_addressable_abi_probe.c",
+                  "sha256": "518e9147afb9cebe191867b929f899f2f2038fa909384600234448b2704c111b"
+                },
+                "compat/x86_64/atomic_addressable_abi_probe.cpp": {
+                  "path": "compat/x86_64/atomic_addressable_abi_probe.cpp",
+                  "sha256": "c69871326398d073bd5de670431e61619bb7a2f62c4eed9b477adb6ec51eecc7"
+                },
+                "compat/x86_64/native-crypt-reference/COPYRIGHT": {
+                  "path": "compat/x86_64/native-crypt-reference/COPYRIGHT",
+                  "sha256": "41b8f2e2706012eb534f89e72ff547308cb81dcb9acf077c40a9058a7c06088d"
+                },
+                "compat/x86_64/native-crypt-reference/README.md": {
+                  "path": "compat/x86_64/native-crypt-reference/README.md",
+                  "sha256": "702f431f7c46c698c4abd48667cbb51886ec4376a8c87a0072408f42d473f07a"
+                },
+                "compat/x86_64/native-crypt-reference/crypt.c": {
+                  "path": "compat/x86_64/native-crypt-reference/crypt.c",
+                  "sha256": "d25b9d533b304f9bbae0c8eae8212196e431fdbeb18e805aebf667741235aafe"
+                },
+                "compat/x86_64/native-strptime-reference/COPYRIGHT": {
+                  "path": "compat/x86_64/native-strptime-reference/COPYRIGHT",
+                  "sha256": "41b8f2e2706012eb534f89e72ff547308cb81dcb9acf077c40a9058a7c06088d"
+                },
+                "compat/x86_64/native-strptime-reference/README.md": {
+                  "path": "compat/x86_64/native-strptime-reference/README.md",
+                  "sha256": "e88f94513aafdcec521cef2a71323a0d2333661396cc7b46d203b8e63e45681b"
+                },
+                "compat/x86_64/native-strptime-reference/strptime.c": {
+                  "path": "compat/x86_64/native-strptime-reference/strptime.c",
+                  "sha256": "af24cbeb224b18937c7396ce38710df72f7e35ba896dc5603de2119d16cffe8c"
+                },
+                "compat/x86_64/owned-atomic-addressable-profile.md": {
+                  "path": "compat/x86_64/owned-atomic-addressable-profile.md",
+                  "sha256": "5c9c715cddd6d25a693eaeb6b5285fb2ec23ad77507b5cd7993e4346787e2796"
+                },
+                "compat/x86_64/owned-posix-native-dispositions.md": {
+                  "path": "compat/x86_64/owned-posix-native-dispositions.md",
+                  "sha256": "260512a1b5b26213790e19924ee71d91963508ba25d871dd6a7f9a8f5327ff7d"
+                },
+                "compat/x86_64/owned_atomic_addressable_profile.py": {
+                  "path": "compat/x86_64/owned_atomic_addressable_profile.py",
+                  "sha256": "c6eb405f368ecd8433502e9872ac86b9e18bb9f55a17dc690b9811307f2806f5"
+                },
+                "compat/x86_64/owned_posix_native_dispositions.py": {
+                  "path": "compat/x86_64/owned_posix_native_dispositions.py",
+                  "sha256": "0747cd40e7aafbb942b390253d2c1d0eff05952f621bf836c3ecf8d507239702"
+                },
+                "compat/x86_64/owned_wordexp_upstream_policy.py": {
+                  "path": "compat/x86_64/owned_wordexp_upstream_policy.py",
+                  "sha256": "71a96351febb24d3ba447b1f68f0cb5a54bdb10ffaa7b46dffe5d31e032aee2c"
+                },
+                "compat/x86_64/owned_wordexp_upstream_policy_diagnostics.json": {
+                  "path": "compat/x86_64/owned_wordexp_upstream_policy_diagnostics.json",
+                  "sha256": "6f8d30f8dbdc4b9ec360252a5ead074984c323ad91138346971179850340e6b9"
+                },
+                "compat/x86_64/run_atomic_addressable_abi.sh": {
+                  "path": "compat/x86_64/run_atomic_addressable_abi.sh",
+                  "sha256": "255cf2c948e3231afa0a5139f52804ef64fc26a73948f20d92e450e6c3869bf7"
+                },
+                "compat/x86_64/run_owned_atomic_addressable_profile.sh": {
+                  "path": "compat/x86_64/run_owned_atomic_addressable_profile.sh",
+                  "sha256": "8264a3bcf8923f4522546f3fb939961d0d0fc6ed007d5f8f0ac115d99050613e"
+                }
+              },
+              "raw_passed": false,
+              "schema": "crabc.x86_64-owned-posix-native-dispositions/v1",
+              "source": {
+                "byte_length": 6010,
+                "path": "source-prepared/src/functional/crypt.c",
+                "sha256": "d25b9d533b304f9bbae0c8eae8212196e431fdbeb18e805aebf667741235aafe"
+              },
+              "status": "profile-qualified",
+              "unit": "functional/crypt"
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/crypt/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/crypt/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "profile-qualified"
+          },
+          "functional/env": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/env/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/env/candidate.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/env/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/env/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "passed"
+          },
+          "functional/qsort": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/qsort/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/qsort/candidate.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/qsort/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/qsort/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "passed"
+          },
+          "functional/search_hsearch": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_hsearch/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_hsearch/candidate.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_hsearch/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_hsearch/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "passed"
+          },
+          "functional/search_insque": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_insque/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_insque/candidate.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_insque/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_insque/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "passed"
+          },
+          "functional/search_tsearch": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_tsearch/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_tsearch/candidate.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_tsearch/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/functional/search_tsearch/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "passed"
+          },
+          "regression/malloc-0": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-0/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-0/candidate.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-0/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-0/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "passed"
+          },
+          "regression/malloc-brk-fail": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-brk-fail/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-brk-fail/candidate.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-brk-fail/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-brk-fail/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "passed"
+          },
+          "regression/malloc-oom": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-oom/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-oom/candidate.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-oom/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/malloc-oom/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "passed"
+          },
+          "regression/putenv-doublefree": {
+            "candidate": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/putenv-doublefree/candidate.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/putenv-doublefree/candidate.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "kind": "runtime",
+            "oracle": {
+              "execution_identity": null,
+              "stderr": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/putenv-doublefree/oracle.stderr",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              "stdout": {
+                "base64": "",
+                "byte_length": 0,
+                "path": "execution/regression/putenv-doublefree/oracle.stdout",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              }
+            },
+            "status": "passed"
+          }
+        }
+      },
+      "runner": "compat/x86_64/run_owned_libc_test.sh"
+    },
+    "native-allocator-dso": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 1290,
+        "sha256": "2892fd9ea5cab46b673d25c17967bc93653190b607cdee083943dd09af31d402"
+      },
+      "capabilities": [
+        "memory.allocator-basic"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": null
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-dso/invocation.json",
+          "sha256": "6be34e5885cae602b9f3e2dd8b79fc31851cef2603e6770688e89eeaf138b93b",
+          "size": 813
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-dso/status",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-dso/stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-dso/stdout",
+          "sha256": "50ff993b57d945ed51bd69396ba1de89509025027337c07b0638d6ccb8653de3",
+          "size": 624
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-dso/tmp/owned-native-allocator-dso.sHScDx",
+      "products": "dynamic",
+      "reader": "runner",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-dso/receipt.json",
+        "sha256": "b4d85cdf60dbd2a982eb35a15c6f5a05872e4e0f70363c019fd48cba295f4b23",
+        "size": 1877
+      },
+      "result": {},
+      "runner": "compat/x86_64/run_owned_native_allocator_dso.sh"
+    },
+    "native-allocator-policy": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 1401,
+        "sha256": "5eb435c2d183e42cd1b911dfcc1c10d875d28f23d1b3826314fb0bf315d65e3f"
+      },
+      "capabilities": [
+        "memory.allocator-basic",
+        "memory.allocator-observability"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": {
+            "manifest": {
+              "byte_length": 146265,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary/share/crabc/manifest.json",
+              "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97"
+            },
+            "path": ".work/x86_64/feature-complete/out/static/products/primary"
+          }
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-policy/invocation.json",
+          "sha256": "8aa536a9606d2e4808c07be617c5bb206bb71fae9292f80d1d83b535022f923b",
+          "size": 919
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-policy/status",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-policy/stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-policy/stdout",
+          "sha256": "52f44cf9643fe8a49471db3b942dd499facbde7381f65de8f9b99368d84bd389",
+          "size": 621
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-policy/tmp/owned-native-allocator-policy.DHDrUt",
+      "products": "static-and-dynamic",
+      "reader": "runner",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/native-allocator-policy/receipt.json",
+        "sha256": "9f84e7c8c17e86a636d9b543f628b2febad16bfc5dc6debd59053218ab8edc44",
+        "size": 2309
+      },
+      "result": {},
+      "runner": "compat/x86_64/run_owned_native_allocator_policy.sh"
+    },
+    "process-globals": {
+      "admitted": true,
+      "artifacts": {
+        "entries": 2611,
+        "sha256": "4e16ea1f1b7bc12a366e19eaa3e5145aefaa05d1ce6a1e4fa227a116916cd14d"
+      },
+      "capabilities": [
+        "process.globals"
+      ],
+      "cohort_binding": {
+        "pair": "primary",
+        "products": {
+          "dynamic": {
+            "manifest": {
+              "byte_length": 139258,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/dynamic/installed/share/crabc/manifest.json",
+              "sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4"
+            },
+            "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+          },
+          "static": {
+            "manifest": {
+              "byte_length": 146265,
+              "mode": 420,
+              "path": ".work/x86_64/feature-complete/out/static/products/primary/share/crabc/manifest.json",
+              "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97"
+            },
+            "path": ".work/x86_64/feature-complete/out/static/products/primary"
+          }
+        }
+      },
+      "execution": {
+        "invocation.json": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/process-globals/invocation.json",
+          "sha256": "0de3978a2df8bdcea3b7effd188d05c7677f6a1a7d78750b9c246f20f6650a62",
+          "size": 903
+        },
+        "status": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/process-globals/status",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "size": 2
+        },
+        "stderr": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/process-globals/stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0
+        },
+        "stdout": {
+          "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/process-globals/stdout",
+          "sha256": "27e0a5540580416e128ba5d6adc5467eaf857766815d5f10207a3c9c61e0588a",
+          "size": 693
+        }
+      },
+      "leaf": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/process-globals/tmp/owned-process-globals.oBuJwC",
+      "products": "static-and-dynamic",
+      "reader": "runner",
+      "receipt": {
+        "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/runs/process-globals/receipt.json",
+        "sha256": "ea09c4c4c372078d775bdbfd984f2ed810f21e30e974dfd8e394dc8836b0a6ff",
+        "size": 2208
+      },
+      "result": {},
+      "runner": "compat/x86_64/run_owned_process_globals.sh"
+    }
+  },
+  "contract": {
+    "byte_length": 5349,
+    "mode": 420,
+    "path": "compat/x86_64/c-abi-compat-family.toml",
+    "sha256": "849611b2b2f1d7ae4843a782ce6c445a702f4ba4610b14f713272998c7f0d3e4"
+  },
+  "family": "libc.c-abi-compat",
+  "family_complete": true,
+  "gaps": [],
+  "promotion_ready": false,
+  "public_support": false,
+  "request": {
+    "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/request.json",
+    "sha256": "9a29efb400525ca7fbf786ec3c2f8f689264dd4806af83742a079f3c06948945",
+    "size": 276
+  },
+  "schema": "crabc.x86_64-owned-c-abi-compat-family/v1",
+  "seals": {
+    "product-after.json": {
+      "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/product-after.json",
+      "sha256": "3b556236a07e40700afda0c5901a545642b34d78608b003addd2853c1ce1d05a",
+      "size": 655085
+    },
+    "product-before.json": {
+      "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/product-before.json",
+      "sha256": "3b556236a07e40700afda0c5901a545642b34d78608b003addd2853c1ce1d05a",
+      "size": 655085
+    },
+    "source-after.json": {
+      "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/source-after.json",
+      "sha256": "65d8c75203568b1f4097b638b5aa3789a7fdbfe6e13a946f144d1d1376984efa",
+      "size": 149
+    },
+    "source-before.json": {
+      "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/source-before.json",
+      "sha256": "65d8c75203568b1f4097b638b5aa3789a7fdbfe6e13a946f144d1d1376984efa",
+      "size": 149
+    }
+  }
+}

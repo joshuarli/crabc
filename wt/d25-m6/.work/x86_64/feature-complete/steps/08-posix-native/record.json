@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-posix-native",
+    "--family-execution",
+    ".work/x86_64/feature-complete/out/posix-family/execution.json",
+    "--crypt-profile",
+    ".work/x86_64/tmp/owned-crypt-runtime.usepkZ/crypt-profile.json",
+    "--atomic-addressable-profile",
+    ".work/x86_64/tmp/owned-atomic-addressable-profile.wnb814/evidence/atomic-addressable-profile.json",
+    "--wordexp-profile",
+    ".work/x86_64/tmp/owned-wordexp-products.vluzae3h/owned-wordexp-products.json",
+    "--wordexp-expected-native-inputs",
+    ".work/x86_64/tmp/owned-wordexp-products.v5ecod9u/expected-native-inputs.json",
+    "--output",
+    ".work/x86_64/feature-complete/out/posix-native"
+  ],
+  "outputs": {
+    "receipt": {
+      "path": ".work/x86_64/feature-complete/out/posix-native/native-execution.json",
+      "sha256": "e6fe3d51030f8ae8d8f466332274da286d3051d31c16c29489958869f5731c09"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "posix-native"
+}

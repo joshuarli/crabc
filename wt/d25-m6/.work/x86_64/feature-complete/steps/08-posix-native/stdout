@@ -1,0 +1,11 @@
+POSIX native differential: running
+POSIX native differential: PASS
+POSIX native os-test: running
+POSIX native os-test: PASS
+POSIX native signal-process: running
+POSIX native signal-process: PASS
+POSIX native pthread-stress: running
+POSIX native pthread-stress: PASS
+POSIX native libc-test: running
+POSIX native libc-test: PASS
+/workspace/.work/x86_64/feature-complete/out/posix-native/native-execution.json

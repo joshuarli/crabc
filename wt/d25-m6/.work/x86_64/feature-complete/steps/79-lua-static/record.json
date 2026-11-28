@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "lua-static-source-build",
+    "--cohort-checkout",
+    "/home/josh/d/crabc/.work/wt/d25-m6",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--installed-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    "--rebuilt-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/reproduction",
+    "--extracted-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+    "--archive-seed",
+    ".work/x86_64/lua-source-build-seed/lua-5.4.8.tar.gz",
+    "--work-root",
+    ".work/x86_64/feature-complete/out/lua-static",
+    "--timeout",
+    "300"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/feature-complete/out/lua-static/run-0nxwc_8u/report.json",
+      "sha256": "1a90893591a436104d9dde3bedab4a5451228afca76eab025e59dc3fc40823be"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18"
+  },
+  "status": "complete",
+  "step": "lua-static"
+}

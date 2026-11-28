@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-math-fenv-all-entry",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/reproduction",
+    ".work/x86_64/feature-complete/out/dynamic/second"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/tmp/owned-math-fenv-all-entry.xDfC9u/owned-math-fenv-all-entry.json",
+      "sha256": "81dbe1123454f91b77a52ecb852eb5e3a2112e4cff4d8f7e8c0cfd0de6e26cf7"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-reproduction-math"
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-c-abi-compat-family",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--dynamic-qualification",
+    ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+    "--output",
+    ".work/x86_64/feature-complete/out/c-abi-compat-family"
+  ],
+  "outputs": {
+    "assessment": {
+      "path": ".work/x86_64/feature-complete/out/c-abi-compat-family/assessment.json",
+      "sha256": "c7ea6007e3e1f3a64aca3ff2cc820677f1ffa2541bd1907240a7d2663c24a597"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "c-abi-compat-family"
+}

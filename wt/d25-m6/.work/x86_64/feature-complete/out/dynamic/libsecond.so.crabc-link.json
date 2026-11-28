@@ -1,0 +1,84 @@
+{
+  "application_dsos": {},
+  "application_hash_style": "sysv",
+  "application_rpath": null,
+  "application_runpath": "/usr/lib",
+  "application_search_kind": "runpath",
+  "binding": "now",
+  "campaign_complete": false,
+  "format": "crabc-x86-64-owned-dynamic-sysroot-v1",
+  "input_receipts": [
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/crti.o",
+      "sha256": "9bda34fda969c0b4cf0350de0189b8cd37b7c9379d8b3fbe3f8895edb8831633"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/libc.so",
+      "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/crtn.o",
+      "sha256": "9dea13a20c3124acf563554340037584f4fdf5c097e6569b924637754b3b062a"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/crabc-dynamic-link.tz3yrzrw/source-0.o",
+      "sha256": "8fe55dd57e23160b5e0f6c5147ed012ed04ad1b9f63dde261a09df380c3fbf12"
+    },
+    {
+      "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/libcrabc-builtins.a",
+      "sha256": "214bc43231e77a83e72223c692961f2bcbf905e16a6d78e4b1487d9e5d8f6286"
+    }
+  ],
+  "link_command": [
+    "/usr/bin/mold",
+    "-shared",
+    "--hash-style=sysv",
+    "--eh-frame-hdr",
+    "-z",
+    "relro",
+    "-z",
+    "now",
+    "-z",
+    "noexecstack",
+    "-z",
+    "text",
+    "--no-undefined",
+    "--allow-shlib-undefined",
+    "--enable-new-dtags",
+    "-rpath",
+    "/usr/lib",
+    "--exclude-libs=libcrabc-builtins.a",
+    "-soname",
+    "libsecond.so",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/crti.o",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/crabc-dynamic-link.tz3yrzrw/source-0.o",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/libcrabc-builtins.a",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/libc.so",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/crtn.o",
+    "-o",
+    "/workspace/.work/x86_64/feature-complete/out/dynamic/libsecond.so"
+  ],
+  "link_trace": [
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/crti.o",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/crabc-dynamic-link.tz3yrzrw/source-0.o",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/libcrabc-builtins.a(crabc-builtins.o)",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/libc.so",
+    "trace: /workspace/.work/x86_64/feature-complete/out/dynamic/second/usr/lib/crtn.o"
+  ],
+  "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+  "mode": "shared",
+  "output_path": "/workspace/.work/x86_64/feature-complete/out/dynamic/libsecond.so",
+  "output_sha256": "64c6b28db01bb82620b9d2dfe36fe24c05ef9c2b264e804e83d9f561b09e276a",
+  "owned_runtime_inputs": [
+    "usr/lib/crti.o",
+    "usr/lib/crtn.o",
+    "usr/lib/libc.so",
+    "usr/lib/libcrabc-builtins.a"
+  ],
+  "resolved_linker": {
+    "path": "/usr/bin/mold",
+    "sha256": "3cfef61deb864534e48ec37ef22d613a43a8764454bcf852a1181fb588daec2f"
+  },
+  "runtime_imports": [],
+  "schema": 2
+}

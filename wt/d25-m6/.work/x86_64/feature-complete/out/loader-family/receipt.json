@@ -1,0 +1,2311 @@
+{
+  "component_complete": true,
+  "coverage": {
+    "constructor-finalization": {
+      "behavior": "Main, dependency, and runtime-loaded constructor/destructor order, incomplete-constructor exit, retained dlclose mappings, reopen/NOLOAD/NODELETE state, and process-exit DSO finalization.",
+      "capability": "runtime.loader",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "constructor-exit": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/constructor-exit.json",
+              "sha256": "e5f711376f8b9728c2fea36a37b07935f895c6f6c9efad68fb21bce07c5f8d84",
+              "size": 5389
+            },
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-non-pie.json",
+              "sha256": "c6c7d30275a516293d1b26504b8e12db8fe1a6c461d477fd739eb8fc86b7ca21",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-pie.json",
+              "sha256": "313cdc3a1321ba399400c331500321bbc256eb8c4df4c762c9c234b9ddc71e43",
+              "size": 159479
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "constructor-exit": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/constructor-exit.json",
+              "sha256": "08527a6f180c38a4fcfa8f785bf67368bbb697dd7edec088a66e5b2ed6e24f0f",
+              "size": 5389
+            },
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-non-pie.json",
+              "sha256": "441137c1aacaa45f56111761caa2d9ad55acb0e98ca58c6ce1b910d62ac41de2",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-pie.json",
+              "sha256": "9902446d01cb7d683550f35c434396ce88f86b0afcf7bfb64c3157bc62fc509e",
+              "size": 159479
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "constructor-exit": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/constructor-exit.json",
+              "sha256": "891677b5f52782aaf735b589bdc3a05c3ad0c3a3283390ce0e093c4038d6b2cd",
+              "size": 5383
+            },
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-non-pie.json",
+              "sha256": "204eff745a362d5fb143a87d4d49c48dd2f8aadc14dc61d64ef83f3f7f6f4658",
+              "size": 159485
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-pie.json",
+              "sha256": "722916b98b9d012db8574ce7dbd3925689106b95d89d9c64ad91439de7fd294d",
+              "size": 159473
+            }
+          }
+        }
+      },
+      "package_cases": [],
+      "synthetic_cases": []
+    },
+    "dlfcn-basic": {
+      "behavior": "Selected dlopen, dlsym, dlclose, dlerror, and dladdr behavior for initial and runtime-loaded dependency closures in both installed modes.",
+      "capability": "loader.dlfcn-basic",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-non-pie.json",
+              "sha256": "c6c7d30275a516293d1b26504b8e12db8fe1a6c461d477fd739eb8fc86b7ca21",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-pie.json",
+              "sha256": "313cdc3a1321ba399400c331500321bbc256eb8c4df4c762c9c234b9ddc71e43",
+              "size": 159479
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/lazy-non-pie.json",
+              "sha256": "86d9d31d0ae3c6ff1502b96caf9aef97e68177180530324ecc463b1405454964",
+              "size": 7611
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/lazy-pie.json",
+              "sha256": "b18021d5e973f3d9e6639d50f7345b705ed699a5ff375cea2d87d1f2c86dd0d1",
+              "size": 7599
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-non-pie.json",
+              "sha256": "441137c1aacaa45f56111761caa2d9ad55acb0e98ca58c6ce1b910d62ac41de2",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-pie.json",
+              "sha256": "9902446d01cb7d683550f35c434396ce88f86b0afcf7bfb64c3157bc62fc509e",
+              "size": 159479
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/lazy-non-pie.json",
+              "sha256": "c62345cb4679ef511681f5042f8d148579cf58637734288ade7895f73e48d558",
+              "size": 7611
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/lazy-pie.json",
+              "sha256": "bb4f49b2f5e893f818563c9c9a8b196d48fd27c1d05a24a04cb4ca22ae755096",
+              "size": 7599
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-non-pie.json",
+              "sha256": "204eff745a362d5fb143a87d4d49c48dd2f8aadc14dc61d64ef83f3f7f6f4658",
+              "size": 159485
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-pie.json",
+              "sha256": "722916b98b9d012db8574ce7dbd3925689106b95d89d9c64ad91439de7fd294d",
+              "size": 159473
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/lazy-non-pie.json",
+              "sha256": "baf438c8f31539550ca106bb62fb4fb34f5e63858a397370e37b50ca2900e08a",
+              "size": 7605
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/lazy-pie.json",
+              "sha256": "5f5bc6f2c2994d6c7d7b0e546c22b541330437de9e3f7b4159f80e63328ceacd",
+              "size": 7593
+            }
+          }
+        }
+      },
+      "package_cases": [],
+      "synthetic_cases": []
+    },
+    "dlfcn-introspection": {
+      "behavior": "Selected dlinfo and dl_iterate_phdr observations over the retained installed object graph.",
+      "capability": "loader.dlfcn-introspection",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-non-pie.json",
+              "sha256": "c6c7d30275a516293d1b26504b8e12db8fe1a6c461d477fd739eb8fc86b7ca21",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-pie.json",
+              "sha256": "313cdc3a1321ba399400c331500321bbc256eb8c4df4c762c9c234b9ddc71e43",
+              "size": 159479
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-non-pie.json",
+              "sha256": "441137c1aacaa45f56111761caa2d9ad55acb0e98ca58c6ce1b910d62ac41de2",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-pie.json",
+              "sha256": "9902446d01cb7d683550f35c434396ce88f86b0afcf7bfb64c3157bc62fc509e",
+              "size": 159479
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-non-pie.json",
+              "sha256": "204eff745a362d5fb143a87d4d49c48dd2f8aadc14dc61d64ef83f3f7f6f4658",
+              "size": 159485
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-pie.json",
+              "sha256": "722916b98b9d012db8574ce7dbd3925689106b95d89d9c64ad91439de7fd294d",
+              "size": 159473
+            }
+          }
+        }
+      },
+      "package_cases": [],
+      "synthetic_cases": []
+    },
+    "entry-and-initial-graph": {
+      "behavior": "Interpreter process entry, main discovery, arbitrary initial DT_NEEDED traversal, repeated dependencies, and admitted cycles through both installed executable modes.",
+      "capability": "runtime.loader",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "cli": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/cli.json",
+              "sha256": "b54d2b832101909f068aefd97ebfb417505e12eb2e226ff149790cb86ffd0ffb",
+              "size": 3052639
+            },
+            "cycle": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/cycle.json",
+              "sha256": "28fa4abb68c3edff1897ff5e2b3a39bbc508d5b17b8af48a13a8ca967857d9e6",
+              "size": 258933
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "cli": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/cli.json",
+              "sha256": "d00698e436f514469ccf1cb8708e72b2e2675650dd226b38c5688ba551f0c43f",
+              "size": 3052639
+            },
+            "cycle": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/cycle.json",
+              "sha256": "262ed11c1ad619e750c739527dedb4e5c6618acf3b4c0599aea6e8aaaea19400",
+              "size": 258933
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "cli": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/cli.json",
+              "sha256": "805d1eaa27d4158a64d90a34e87af8c1e18b9f9af746059bf3eea34dc69d1f3e",
+              "size": 3052633
+            },
+            "cycle": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/cycle.json",
+              "sha256": "7b653d98f8cf01475944e9c9148f3b2e14e1026eb9a49161521fdaf90c55401d",
+              "size": 258927
+            }
+          }
+        }
+      },
+      "package_cases": [],
+      "synthetic_cases": []
+    },
+    "fork-callback-rollback": {
+      "behavior": "Locking and callback boundaries, admitted reentrancy, selected fork repair, concurrent once-only runtime construction, five pre-callback runtime-load rollback cases, and lazy relocation abandonment without retained scope, TLS, or GOT mutation.",
+      "capability": "runtime.private-facades",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "atfork-registry": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/atfork-registry.json",
+              "sha256": "9b29ffeabd715d23c66439c6ebc90e1c2331aaa6cf2f3db3cb7dc27aedfa43fb",
+              "size": 5700
+            },
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-non-pie.json",
+              "sha256": "c6c7d30275a516293d1b26504b8e12db8fe1a6c461d477fd739eb8fc86b7ca21",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-pie.json",
+              "sha256": "313cdc3a1321ba399400c331500321bbc256eb8c4df4c762c9c234b9ddc71e43",
+              "size": 159479
+            },
+            "fork": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/fork.json",
+              "sha256": "ba720b284ea084f7e4bfd0c073a5c6bf3cd5f602d47c770484010dd21feb95d0",
+              "size": 75785
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/lazy-non-pie.json",
+              "sha256": "86d9d31d0ae3c6ff1502b96caf9aef97e68177180530324ecc463b1405454964",
+              "size": 7611
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/lazy-pie.json",
+              "sha256": "b18021d5e973f3d9e6639d50f7345b705ed699a5ff375cea2d87d1f2c86dd0d1",
+              "size": 7599
+            },
+            "signal-handler-fork": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/signal-handler-fork.json",
+              "sha256": "767f40841417aa634601d32ca5628fba3f1c690545bd7cc0b079cd04ca8a5381",
+              "size": 273858
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "atfork-registry": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/atfork-registry.json",
+              "sha256": "aeb1c3df27a80ad128e6b0589b3ad761aae54e7a6ded9cfbbbf08a50e047f776",
+              "size": 5700
+            },
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-non-pie.json",
+              "sha256": "441137c1aacaa45f56111761caa2d9ad55acb0e98ca58c6ce1b910d62ac41de2",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-pie.json",
+              "sha256": "9902446d01cb7d683550f35c434396ce88f86b0afcf7bfb64c3157bc62fc509e",
+              "size": 159479
+            },
+            "fork": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/fork.json",
+              "sha256": "19913f611cbbe7510985e06c0246436d2c74c589205157013b49e0b4a5fe215b",
+              "size": 75785
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/lazy-non-pie.json",
+              "sha256": "c62345cb4679ef511681f5042f8d148579cf58637734288ade7895f73e48d558",
+              "size": 7611
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/lazy-pie.json",
+              "sha256": "bb4f49b2f5e893f818563c9c9a8b196d48fd27c1d05a24a04cb4ca22ae755096",
+              "size": 7599
+            },
+            "signal-handler-fork": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/signal-handler-fork.json",
+              "sha256": "83377cfbfb984b84bbb1bad481e1ae09a39db7a1f62919c44b5c6b7f1df73e39",
+              "size": 273858
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "atfork-registry": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/atfork-registry.json",
+              "sha256": "52c0dc118b88feb6567508df127fd7c57173e925e3504bed5355037dd0bf85ba",
+              "size": 5694
+            },
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-non-pie.json",
+              "sha256": "204eff745a362d5fb143a87d4d49c48dd2f8aadc14dc61d64ef83f3f7f6f4658",
+              "size": 159485
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-pie.json",
+              "sha256": "722916b98b9d012db8574ce7dbd3925689106b95d89d9c64ad91439de7fd294d",
+              "size": 159473
+            },
+            "fork": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/fork.json",
+              "sha256": "540611202e32fa1e4c0368e1b57c36b037d18b17a6bdf62278e70899e7f345ee",
+              "size": 75779
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/lazy-non-pie.json",
+              "sha256": "baf438c8f31539550ca106bb62fb4fb34f5e63858a397370e37b50ca2900e08a",
+              "size": 7605
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/lazy-pie.json",
+              "sha256": "5f5bc6f2c2994d6c7d7b0e546c22b541330437de9e3f7b4159f80e63328ceacd",
+              "size": 7593
+            },
+            "signal-handler-fork": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/signal-handler-fork.json",
+              "sha256": "037d301fb050d9421ed08a55963cc5d7b82944486e0d48216945458613534d97",
+              "size": 273852
+            }
+          }
+        }
+      },
+      "package_cases": [],
+      "synthetic_cases": []
+    },
+    "frozen-package-corpus": {
+      "behavior": "All 34 frozen real Alpine package invocations with byte-identical non-libc payloads, exact raw pinned-musl comparisons, and no ambient loader or libc fallback.",
+      "capability": "runtime.loader",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "package-corpus": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/package-corpus.json",
+              "sha256": "557e2d0700d7bbf46913039b2db3e4e1a7e5e9729ac0eaa72d288182cee79f47",
+              "size": 26786461
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "package-corpus": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/package-corpus.json",
+              "sha256": "6570a252eb38aca49d9ff2bd028c109c9bd968b24e05c94146a5e60d2a1e441a",
+              "size": 26786461
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "package-corpus": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/package-corpus.json",
+              "sha256": "bd2b57c4c8edd6e28a9c9803b477b3d3cb2b7c79c19638853566916d6b449a9a",
+              "size": 26786452
+            }
+          }
+        }
+      },
+      "package_cases": [
+        "tier-a-true",
+        "tier-a-echo",
+        "tier-a-cat",
+        "tier-a-mkdir",
+        "tier-a-cp",
+        "tier-a-mv",
+        "tier-a-rm",
+        "tier-a-printf",
+        "tier-a-env",
+        "tier-a-sleep",
+        "tier-b-grep",
+        "tier-b-grep-count",
+        "tier-b-sed",
+        "tier-b-sed-in-place",
+        "tier-b-file",
+        "tier-b-file-created-input",
+        "tier-b-tar",
+        "tier-b-tar-create",
+        "tier-b-gzip",
+        "tier-b-gzip-compress",
+        "tier-b-zstd",
+        "tier-b-zstd-compress",
+        "tier-b-sqlite",
+        "tier-b-sqlite-state",
+        "tier-c-curl",
+        "tier-c-curl-file",
+        "tier-c-openssl",
+        "tier-c-openssl-digest",
+        "tier-c-ssh-version",
+        "tier-c-ssh-config",
+        "tier-d-git",
+        "tier-d-git-init",
+        "tier-d-python",
+        "tier-d-python-file-state"
+      ],
+      "synthetic_cases": []
+    },
+    "relocation-symbol-scope-relr": {
+      "behavior": "Selected RELA and RELR relocation processing, weak/global/GNU-unique/protected scope, interpreter aliases, and declared lazy versus NOW binding across both installed executable modes; the synthetic catalog retains the remaining selected relocation encodings.",
+      "capability": "runtime.loader",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "elf-scope-alias": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/elf-scope-alias.json",
+              "sha256": "12da6433f2f37c860e3c2f154d712a1b8fd72882677b7fd34be11a47ccf11ae6",
+              "size": 282939
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/lazy-non-pie.json",
+              "sha256": "86d9d31d0ae3c6ff1502b96caf9aef97e68177180530324ecc463b1405454964",
+              "size": 7611
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/lazy-pie.json",
+              "sha256": "b18021d5e973f3d9e6639d50f7345b705ed699a5ff375cea2d87d1f2c86dd0d1",
+              "size": 7599
+            },
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/loader-synthetic.json",
+              "sha256": "4c81b906c77b6d21a16058b3d0c3bdc50e85c74e35f44e78752cdd38e59424b6",
+              "size": 6007583
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "elf-scope-alias": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/elf-scope-alias.json",
+              "sha256": "41fa68dbf099e8eab737b95d854e6ff77fb6e38520b2a68bb3cd2a7ab8d38288",
+              "size": 282939
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/lazy-non-pie.json",
+              "sha256": "c62345cb4679ef511681f5042f8d148579cf58637734288ade7895f73e48d558",
+              "size": 7611
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/lazy-pie.json",
+              "sha256": "bb4f49b2f5e893f818563c9c9a8b196d48fd27c1d05a24a04cb4ca22ae755096",
+              "size": 7599
+            },
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/loader-synthetic.json",
+              "sha256": "69af20ee2703376b9782dc0c4e746ed690c65bba6198b23abaad0cad8651cfb0",
+              "size": 6007583
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "elf-scope-alias": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/elf-scope-alias.json",
+              "sha256": "498b822569c1f4393ec5495a4c98c7999ed240fc0184d1bf28e69ac878441a9e",
+              "size": 282933
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/lazy-non-pie.json",
+              "sha256": "baf438c8f31539550ca106bb62fb4fb34f5e63858a397370e37b50ca2900e08a",
+              "size": 7605
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/lazy-pie.json",
+              "sha256": "5f5bc6f2c2994d6c7d7b0e546c22b541330437de9e3f7b4159f80e63328ceacd",
+              "size": 7593
+            },
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/loader-synthetic.json",
+              "sha256": "9248d27cdd21444520803a8f193c577c31a9c35bd343b16486581c45f4b825b0",
+              "size": 6007574
+            }
+          }
+        }
+      },
+      "package_cases": [],
+      "synthetic_cases": []
+    },
+    "runtime-v1-tls-thread": {
+      "behavior": "Loader-owned graph state and RuntimeV1 publication; initial and initial-exec TLS for admitted initial modules, runtime general-dynamic TLS/DTV growth, worker integration, errno, and DSO-boundary pthread/signal interaction. The runtime-load runner retains the selected new initial-exec rejection differential; it does not claim runtime initial-exec admission.",
+      "capability": "runtime.private-facades",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "cycle": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/cycle.json",
+              "sha256": "28fa4abb68c3edff1897ff5e2b3a39bbc508d5b17b8af48a13a8ca967857d9e6",
+              "size": 258933
+            },
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-non-pie.json",
+              "sha256": "c6c7d30275a516293d1b26504b8e12db8fe1a6c461d477fd739eb8fc86b7ca21",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/dlopen-pie.json",
+              "sha256": "313cdc3a1321ba399400c331500321bbc256eb8c4df4c762c9c234b9ddc71e43",
+              "size": 159479
+            },
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/loader-synthetic.json",
+              "sha256": "4c81b906c77b6d21a16058b3d0c3bdc50e85c74e35f44e78752cdd38e59424b6",
+              "size": 6007583
+            },
+            "pthread-exit": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/pthread-exit.json",
+              "sha256": "cd922c2c53b83360ff2082cce78c1950f18ff68e008394e23a23573080d2843f",
+              "size": 14047
+            },
+            "pthread-signal": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/pthread-signal.json",
+              "sha256": "41aace4c258e20c4a26bf502b89583a5a01e91d9e1a246f16965718c87689b29",
+              "size": 6890
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "cycle": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/cycle.json",
+              "sha256": "262ed11c1ad619e750c739527dedb4e5c6618acf3b4c0599aea6e8aaaea19400",
+              "size": 258933
+            },
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-non-pie.json",
+              "sha256": "441137c1aacaa45f56111761caa2d9ad55acb0e98ca58c6ce1b910d62ac41de2",
+              "size": 159491
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/dlopen-pie.json",
+              "sha256": "9902446d01cb7d683550f35c434396ce88f86b0afcf7bfb64c3157bc62fc509e",
+              "size": 159479
+            },
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/loader-synthetic.json",
+              "sha256": "69af20ee2703376b9782dc0c4e746ed690c65bba6198b23abaad0cad8651cfb0",
+              "size": 6007583
+            },
+            "pthread-exit": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/pthread-exit.json",
+              "sha256": "787442cb3d632cf22459ee5ffa4832916bfbd0ca6c8bc412924706ad3dced3b2",
+              "size": 14047
+            },
+            "pthread-signal": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/pthread-signal.json",
+              "sha256": "8dabbcf520db48659e50cfd712ec5829570aa579569de5595cf291f3f7a5bdac",
+              "size": 6890
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "cycle": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/cycle.json",
+              "sha256": "7b653d98f8cf01475944e9c9148f3b2e14e1026eb9a49161521fdaf90c55401d",
+              "size": 258927
+            },
+            "dlopen-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-non-pie.json",
+              "sha256": "204eff745a362d5fb143a87d4d49c48dd2f8aadc14dc61d64ef83f3f7f6f4658",
+              "size": 159485
+            },
+            "dlopen-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/dlopen-pie.json",
+              "sha256": "722916b98b9d012db8574ce7dbd3925689106b95d89d9c64ad91439de7fd294d",
+              "size": 159473
+            },
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/loader-synthetic.json",
+              "sha256": "9248d27cdd21444520803a8f193c577c31a9c35bd343b16486581c45f4b825b0",
+              "size": 6007574
+            },
+            "pthread-exit": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/pthread-exit.json",
+              "sha256": "5526a521a7d5d7b24ff10670122e40beae9a46aeafd2a58a48f570e135b412e4",
+              "size": 14041
+            },
+            "pthread-signal": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/pthread-signal.json",
+              "sha256": "f48e91b7f373f6d15f303bf163937400064a8fbbc6bd93e2433f9b2af6f2056a",
+              "size": 6884
+            }
+          }
+        }
+      },
+      "package_cases": [],
+      "synthetic_cases": []
+    },
+    "search-mapping-protection": {
+      "behavior": "Selected search and RUNPATH/RPATH policy, in-file late program-header admission, load bias, mapped-segment protections, explicit lazy GOT/RELRO restoration, and fail-closed command-path rejection. The current synthetic catalog also retains its selected mapping/protection cases.",
+      "capability": "runtime.loader",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "cli": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/cli.json",
+              "sha256": "b54d2b832101909f068aefd97ebfb417505e12eb2e226ff149790cb86ffd0ffb",
+              "size": 3052639
+            },
+            "elf-scope-alias": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/elf-scope-alias.json",
+              "sha256": "12da6433f2f37c860e3c2f154d712a1b8fd72882677b7fd34be11a47ccf11ae6",
+              "size": 282939
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/lazy-non-pie.json",
+              "sha256": "86d9d31d0ae3c6ff1502b96caf9aef97e68177180530324ecc463b1405454964",
+              "size": 7611
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/lazy-pie.json",
+              "sha256": "b18021d5e973f3d9e6639d50f7345b705ed699a5ff375cea2d87d1f2c86dd0d1",
+              "size": 7599
+            },
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/loader-synthetic.json",
+              "sha256": "4c81b906c77b6d21a16058b3d0c3bdc50e85c74e35f44e78752cdd38e59424b6",
+              "size": 6007583
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "cli": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/cli.json",
+              "sha256": "d00698e436f514469ccf1cb8708e72b2e2675650dd226b38c5688ba551f0c43f",
+              "size": 3052639
+            },
+            "elf-scope-alias": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/elf-scope-alias.json",
+              "sha256": "41fa68dbf099e8eab737b95d854e6ff77fb6e38520b2a68bb3cd2a7ab8d38288",
+              "size": 282939
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/lazy-non-pie.json",
+              "sha256": "c62345cb4679ef511681f5042f8d148579cf58637734288ade7895f73e48d558",
+              "size": 7611
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/lazy-pie.json",
+              "sha256": "bb4f49b2f5e893f818563c9c9a8b196d48fd27c1d05a24a04cb4ca22ae755096",
+              "size": 7599
+            },
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/loader-synthetic.json",
+              "sha256": "69af20ee2703376b9782dc0c4e746ed690c65bba6198b23abaad0cad8651cfb0",
+              "size": 6007583
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "cli": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/cli.json",
+              "sha256": "805d1eaa27d4158a64d90a34e87af8c1e18b9f9af746059bf3eea34dc69d1f3e",
+              "size": 3052633
+            },
+            "elf-scope-alias": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/elf-scope-alias.json",
+              "sha256": "498b822569c1f4393ec5495a4c98c7999ed240fc0184d1bf28e69ac878441a9e",
+              "size": 282933
+            },
+            "lazy-non-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/lazy-non-pie.json",
+              "sha256": "baf438c8f31539550ca106bb62fb4fb34f5e63858a397370e37b50ca2900e08a",
+              "size": 7605
+            },
+            "lazy-pie": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/lazy-pie.json",
+              "sha256": "5f5bc6f2c2994d6c7d7b0e546c22b541330437de9e3f7b4159f80e63328ceacd",
+              "size": 7593
+            },
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/loader-synthetic.json",
+              "sha256": "9248d27cdd21444520803a8f193c577c31a9c35bd343b16486581c45f4b825b0",
+              "size": 6007574
+            }
+          }
+        }
+      },
+      "package_cases": [],
+      "synthetic_cases": []
+    },
+    "synthetic-loader-catalog": {
+      "behavior": "All 21 frozen malformed/adversarial synthetic loader workloads, including exact pinned-musl observations, retained ELF evidence, kernel and direct entry, and source/product/oracle seals.",
+      "capability": "runtime.loader",
+      "cells": {
+        "extracted": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+              "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/extracted",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/extracted/loader-synthetic.json",
+              "sha256": "4c81b906c77b6d21a16058b3d0c3bdc50e85c74e35f44e78752cdd38e59424b6",
+              "size": 6007583
+            }
+          }
+        },
+        "installed": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+              "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+              "size": 56288
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/installed",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/installed/loader-synthetic.json",
+              "sha256": "69af20ee2703376b9782dc0c4e746ed690c65bba6198b23abaad0cad8651cfb0",
+              "size": 6007583
+            }
+          }
+        },
+        "second": {
+          "inventory": {
+            "oracle_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+              "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+              "size": 1070
+            },
+            "readelf_capture": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+              "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+              "size": 223
+            },
+            "receipt": {
+              "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+              "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+              "size": 56225
+            }
+          },
+          "product": {
+            "libc": {
+              "mode": 493,
+              "path": "usr/lib/libc.so",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader": {
+              "mode": 493,
+              "path": "lib/ld-crabc-x86_64.so.1",
+              "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+            },
+            "loader_alias": {
+              "path": "lib/ld-musl-x86_64.so.1",
+              "target": "ld-crabc-x86_64.so.1"
+            },
+            "loader_provenance": {
+              "mode": 420,
+              "path": "share/crabc/loader.provenance.json",
+              "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+            },
+            "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+            "root": ".work/x86_64/feature-complete/out/dynamic/second",
+            "state": {
+              "mode": 420,
+              "path": "share/crabc/dynamic-product-state.json",
+              "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+            }
+          },
+          "qualification_cases": {
+            "loader-synthetic": {
+              "path": ".work/x86_64/feature-complete/out/dynamic/qualification-cases/second/loader-synthetic.json",
+              "sha256": "9248d27cdd21444520803a8f193c577c31a9c35bd343b16486581c45f4b825b0",
+              "size": 6007574
+            }
+          }
+        }
+      },
+      "package_cases": [],
+      "synthetic_cases": [
+        "nested-needed",
+        "nested-dlopen",
+        "search-path",
+        "dso-origin",
+        "initial-tls",
+        "dlerror",
+        "hash-formats",
+        "hash-many",
+        "relro",
+        "auxv",
+        "legacy-lifecycle",
+        "lookup-scope",
+        "visibility",
+        "constructor-order",
+        "main-handle",
+        "lifecycle",
+        "preload",
+        "aslr",
+        "dynamic-tls",
+        "relocations",
+        "weak-strong"
+      ]
+    }
+  },
+  "family": "ldso.dynamic-runtime",
+  "family_completion": false,
+  "inputs": {
+    "after": {
+      "inventories": {
+        "extracted": {
+          "oracle_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+            "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+            "size": 1070
+          },
+          "readelf_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+            "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+            "size": 223
+          },
+          "receipt": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+            "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+            "size": 56288
+          }
+        },
+        "installed": {
+          "oracle_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+            "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+            "size": 1070
+          },
+          "readelf_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+            "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+            "size": 223
+          },
+          "receipt": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+            "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+            "size": 56288
+          }
+        },
+        "second": {
+          "oracle_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+            "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+            "size": 1070
+          },
+          "readelf_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+            "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+            "size": 223
+          },
+          "receipt": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+            "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+            "size": 56225
+          }
+        }
+      },
+      "qualification": {
+        "path": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+        "sha256": "69bb9892223cc0ec640b058a79e65d87d3150b2f3b70535874c4af24b5bf9fb6",
+        "size": 47608
+      }
+    },
+    "before": {
+      "inventories": {
+        "extracted": {
+          "oracle_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+            "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+            "size": 1070
+          },
+          "readelf_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+            "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+            "size": 223
+          },
+          "receipt": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json",
+            "sha256": "8af4a535b221016c7a5b87ebd59773d92c6d5c162153f8fcb5f8516a0f65d41c",
+            "size": 56288
+          }
+        },
+        "installed": {
+          "oracle_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+            "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+            "size": 1070
+          },
+          "readelf_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+            "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+            "size": 223
+          },
+          "receipt": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+            "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f",
+            "size": 56288
+          }
+        },
+        "second": {
+          "oracle_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+            "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d",
+            "size": 1070
+          },
+          "readelf_capture": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+            "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f",
+            "size": 223
+          },
+          "receipt": {
+            "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json",
+            "sha256": "4610160b3906289d59d8a7eedfb4c24fe3613b7114c6161bc40134ce472c000a",
+            "size": 56225
+          }
+        }
+      },
+      "qualification": {
+        "path": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+        "sha256": "69bb9892223cc0ec640b058a79e65d87d3150b2f3b70535874c4af24b5bf9fb6",
+        "size": 47608
+      }
+    }
+  },
+  "oracle": {
+    "compiler_wrapper_sha256": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+    "files": {
+      "compiler_wrapper": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+      "runtime": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+      "source_manifest": "8e1ee9aa77fe5e4f26045f7e80f92a04968a7b043ca7ffd6def17e9242b8d3c3",
+      "specs": "48e3d1726765d6a50f288548901838fdff534d76862a91080ac23bf140172ca4",
+      "specs_manifest": "0880542e6f9da0f99e0b1e15a7dfee6eea2829a826527c07fa5938e9c5088e98"
+    },
+    "pins_sha256": "69f56b738bb2218b5ea36eff5feff1b58880fd09c75cff25969a47fb055e66d9",
+    "runtime_sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+    "version": "musl-1.2.6"
+  },
+  "promotion_ready": false,
+  "public_support": false,
+  "request": {
+    "after": {
+      "path": ".work/x86_64/feature-complete/out/loader-family/request.json",
+      "sha256": "65bf7c3a011a1d0c229c118adb74b518dda91d2a024812ff5fff464e7d89b884",
+      "size": 1207
+    },
+    "before": {
+      "path": ".work/x86_64/feature-complete/out/loader-family/request.json",
+      "sha256": "65bf7c3a011a1d0c229c118adb74b518dda91d2a024812ff5fff464e7d89b884",
+      "size": 1207
+    }
+  },
+  "roster": {
+    "path": "compat/x86_64/loader-family.toml",
+    "sha256": "03b45841322b8964ed4c1709154a7bb4581e64adb8d85431dd745f2a54ee3d80",
+    "size": 5582
+  },
+  "schema": "crabc.x86_64-owned-loader-family/v1",
+  "source": {
+    "after": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "before": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2"
+  },
+  "status": "installed-loader-component-verified",
+  "tools": {
+    "after": {
+      "mode": 493,
+      "path": "/usr/bin/readelf",
+      "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1"
+    },
+    "before": {
+      "mode": 493,
+      "path": "/usr/bin/readelf",
+      "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1"
+    }
+  }
+}

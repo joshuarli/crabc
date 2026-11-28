@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "compat/x86_64/owned_posix_native_execution.py",
+    "admit",
+    "--native-execution",
+    ".work/x86_64/feature-complete/out/posix-native/native-execution.json",
+    "--output",
+    ".work/x86_64/feature-complete/out/posix-admission"
+  ]
+}

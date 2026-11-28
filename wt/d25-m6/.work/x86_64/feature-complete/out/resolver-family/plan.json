@@ -1,0 +1,56 @@
+{
+  "dynamic_qualification": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+  "family": "libc.resolver",
+  "layout": {
+    "alias": ".work/x86_64/feature-complete/out/resolver-family/alias",
+    "alias_report": ".work/x86_64/feature-complete/out/resolver-family/alias/report.json",
+    "assessment": ".work/x86_64/feature-complete/out/resolver-family/assessment.json",
+    "cancellation_work": ".work/x86_64/feature-complete/out/resolver-family/cancellation",
+    "classic_report": ".work/x86_64/feature-complete/out/resolver-family/classic-netdb/classic-netdb-products.json",
+    "classic_work": ".work/x86_64/feature-complete/out/resolver-family/classic-netdb",
+    "elf_facts": ".work/x86_64/feature-complete/out/resolver-family/native-abi-elf-facts",
+    "elf_facts_report": ".work/x86_64/feature-complete/out/resolver-family/native-abi-elf-facts/report.json",
+    "inventory": ".work/x86_64/feature-complete/out/resolver-family/native-abi-inventory",
+    "inventory_report": ".work/x86_64/feature-complete/out/resolver-family/native-abi-inventory/report.json",
+    "loader_debug": ".work/x86_64/feature-complete/out/resolver-family/loader-debug",
+    "loader_debug_report": ".work/x86_64/feature-complete/out/resolver-family/loader-debug/report.json",
+    "network_report": "compat/reports/resolver-network/x86_64/family-resolver-family-f686d01394ab83c6.json",
+    "network_work_root": ".work/x86_64/feature-complete/out/resolver-family/network",
+    "plan": ".work/x86_64/feature-complete/out/resolver-family/plan.json",
+    "protocol_report": ".work/x86_64/feature-complete/out/resolver-family/protocol-database/owned-protocol-database-products.json",
+    "protocol_work": ".work/x86_64/feature-complete/out/resolver-family/protocol-database",
+    "request": ".work/x86_64/feature-complete/out/resolver-family/request.json"
+  },
+  "products": {
+    "extracted": {
+      "dynamic": ".work/x86_64/feature-complete/out/dynamic/extracted",
+      "static": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot"
+    },
+    "primary": {
+      "dynamic": ".work/x86_64/feature-complete/out/dynamic/installed",
+      "static": ".work/x86_64/feature-complete/out/static/products/primary"
+    },
+    "reproduction": {
+      "dynamic": ".work/x86_64/feature-complete/out/dynamic/second",
+      "static": ".work/x86_64/feature-complete/out/static/products/reproduction"
+    }
+  },
+  "schema": "crabc.x86_64-owned-resolver-family-plan/v1",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "dynamic_qualification": {
+      "byte_length": 47608,
+      "mode": 420,
+      "path": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+      "sha256": "69bb9892223cc0ec640b058a79e65d87d3150b2f3b70535874c4af24b5bf9fb6"
+    },
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+    "static_preparation": {
+      "byte_length": 835514,
+      "mode": 420,
+      "path": ".work/x86_64/feature-complete/out/static/preparation.json",
+      "sha256": "9ad6b79c9a894ec6b96d6a6cec8ff121f16ca638ef2e6cdd36527936b7c544fb"
+    }
+  },
+  "static_preparation": ".work/x86_64/feature-complete/out/static/preparation.json"
+}

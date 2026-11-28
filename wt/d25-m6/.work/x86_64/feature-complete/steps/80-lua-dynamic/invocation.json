@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "lua-dynamic-source-build",
+    "--cohort-checkout",
+    "/home/josh/d/crabc/.work/wt/d25-m6",
+    "--cohort-receipt",
+    ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+    "--installed-sysroot",
+    ".work/x86_64/feature-complete/out/dynamic/installed",
+    "--extracted-sysroot",
+    ".work/x86_64/feature-complete/out/dynamic/extracted",
+    "--archive-seed",
+    ".work/x86_64/lua-source-build-seed/lua-5.4.8.tar.gz",
+    "--work-root",
+    ".work/x86_64/feature-complete/out/lua-dynamic",
+    "--timeout",
+    "300"
+  ]
+}

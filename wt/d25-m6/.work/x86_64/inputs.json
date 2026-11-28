@@ -1,0 +1,9 @@
+{
+  "lua_source_build": {
+    "archive_seed": ".work/x86_64/lua-source-build-seed/lua-5.4.8.tar.gz"
+  },
+  "rust_std_lto": {
+    "dependency_vendor": ".work/x86_64/rust-std-lto/dependency-vendor",
+    "provider_vendor": ".work/x86_64/rust-std-lto/provider-vendor"
+  }
+}

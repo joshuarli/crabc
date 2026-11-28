@@ -1,0 +1,2 @@
+owned errno/h_errno storage lifecycle evidence: /workspace/.work/x86_64/tmp/owned-errno-storage-lifecycle.1YEhIY
+owned errno/h_errno storage lifecycle: PASS; evidence: /workspace/.work/x86_64/tmp/owned-errno-storage-lifecycle.1YEhIY

@@ -1,0 +1,34 @@
+{
+  "conditions": [
+    {
+      "detail": "clean revision c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "id": "clean-committed-source",
+      "met": true
+    },
+    {
+      "detail": "every prerequisite family is foundation-verified",
+      "id": "prerequisite-families",
+      "met": true
+    },
+    {
+      "command": "./scripts/dev-x86_64.sh owned-resolver-network",
+      "detail": "published resolver-network physical receipt: two arms, twelve candidate modes",
+      "id": "evidence[0]",
+      "ledger_state": "verified",
+      "met": true,
+      "reader": "publication",
+      "source": "resolver-network"
+    },
+    {
+      "detail": "source state is identical after every read",
+      "id": "source-unchanged",
+      "met": true
+    }
+  ],
+  "gate": "compat.resolver-network",
+  "native": true,
+  "passed": true,
+  "schema": "crabc.x86_64-qualification-gate-conditions/v1",
+  "unmet": []
+}
+x86 qualification gate compat.resolver-network: PASS

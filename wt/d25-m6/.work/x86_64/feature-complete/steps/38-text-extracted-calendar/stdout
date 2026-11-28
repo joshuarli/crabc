@@ -1,0 +1,5 @@
+owned calendar TZif archives: /home/josh/d/crabc/.work/wt/d25-m6/.work/x86_64/calendar-tzif-input-2025b/download
+owned calendar component launcher: /workspace/.work/x86_64/tmp/owned-calendar-component.YZtA96
+owned calendar TZif input: PASS (fixed IANA 2025b; input: /workspace/.work/x86_64/tmp/owned-calendar-component.YZtA96/tzif-input)
+owned calendar products evidence: /workspace/.work/x86_64/tmp/owned-calendar-products.f23n2dnl
+owned calendar products: PASS (bounded full-six installed clock/calendar component; evidence: /workspace/.work/x86_64/tmp/owned-calendar-products.f23n2dnl)

@@ -1,0 +1,3 @@
+owned string/temporary alias contract evidence: /workspace/.work/x86_64/tmp/owned-string-temporary-alias-contract.ljL6E3
+owned string/temporary alias contract: PASS (pinned musl archive/shared aliases, static/static-PIE and dynamic PIE/non-PIE kernel/direct weak overrides, source-local strong-provider calls, fixed temporary-file transcripts); evidence:
+/workspace/.work/x86_64/tmp/owned-string-temporary-alias-contract.ljL6E3

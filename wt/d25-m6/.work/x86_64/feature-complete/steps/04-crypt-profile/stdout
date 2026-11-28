@@ -1,0 +1,8 @@
+owned crypt runtime evidence: /workspace/.work/x86_64/tmp/owned-crypt-runtime.usepkZ
+owned crypt runtime static: PASS
+owned crypt runtime static-pie: PASS
+owned crypt runtime dynamic-pie: PASS
+owned crypt runtime dynamic-non-pie: PASS
+/workspace/.work/x86_64/tmp/owned-crypt-runtime.usepkZ/edge/receipt.json
+/workspace/.work/x86_64/tmp/owned-crypt-runtime.usepkZ/crypt-profile.json
+owned crypt runtime: PASS (one installed-header ABI fixture object and one 32-vector observer object; pinned musl plus supplied/build static/static-PIE and dynamic PIE/non-PIE kernel/direct; canonical SHA-256/SHA-512, public/private aliases, weak crypt_r, caller/shared-buffer overlap, null and excluded MD5/bcrypt/malformed rejection); evidence: /workspace/.work/x86_64/tmp/owned-crypt-runtime.usepkZ

@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-loader-family",
+    "--work",
+    ".work/x86_64/feature-complete/out/loader-family"
+  ]
+}

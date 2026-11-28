@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "qualification-manifest",
+    "--publish",
+    "compat.loader-corpus",
+    "loader-family",
+    ".work/x86_64/feature-complete/out/loader-family/receipt.json"
+  ]
+}

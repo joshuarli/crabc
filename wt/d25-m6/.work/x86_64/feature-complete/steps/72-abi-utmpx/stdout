@@ -1,0 +1,2 @@
+owned utmpx evidence: /workspace/.work/x86_64/tmp/owned-utmpx.17DKq8
+owned utmpx: PASS (one installed-header object through pinned musl; provided static/static-PIE plus provided dynamic PIE/non-PIE kernel/direct; seven strong providers, nine weak same-address aliases, C/C++ declarations, null/unreadable ignored inputs, ENOTSUP name results, unchanged errno and caller input, record rotation, concurrent calls and descriptor lifecycle, raw status/stdout/stderr and sealed link identities retained); evidence: /workspace/.work/x86_64/tmp/owned-utmpx.17DKq8

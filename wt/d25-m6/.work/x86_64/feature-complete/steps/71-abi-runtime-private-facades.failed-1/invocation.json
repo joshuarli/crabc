@@ -1,0 +1,7 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "runtime-private-facades",
+    ".work/x86_64/feature-complete/out/dynamic/installed"
+  ]
+}

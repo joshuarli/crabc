@@ -1,0 +1,7 @@
+{
+  "gate": "compat.posix-process",
+  "publication": "posix-native",
+  "receipt": ".work/x86_64/feature-complete/out/posix-native/native-execution.json",
+  "receipt_sha256": "e6fe3d51030f8ae8d8f466332274da286d3051d31c16c29489958869f5731c09",
+  "schema": "crabc.x86_64-qualification-evidence-publication/v1"
+}

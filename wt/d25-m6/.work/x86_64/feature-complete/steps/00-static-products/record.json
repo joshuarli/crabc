@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-posix-static-products",
+    ".work/x86_64/feature-complete/out/static"
+  ],
+  "outputs": {
+    "preparation": {
+      "path": ".work/x86_64/feature-complete/out/static/preparation.json",
+      "sha256": "9ad6b79c9a894ec6b96d6a6cec8ff121f16ca638ef2e6cdd36527936b7c544fb"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "static-products"
+}

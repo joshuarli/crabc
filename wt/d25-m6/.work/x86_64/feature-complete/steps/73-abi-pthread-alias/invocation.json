@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "abi-behavior",
+    "pthread-alias",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    ".work/x86_64/feature-complete/out/dynamic/installed"
+  ]
+}

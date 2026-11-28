@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "compat/x86_64/owned_posix_native_execution.py",
+    "admit",
+    "--native-execution",
+    ".work/x86_64/feature-complete/out/posix-native/native-execution.json",
+    "--output",
+    ".work/x86_64/feature-complete/out/posix-admission"
+  ],
+  "outputs": {
+    "receipt": {
+      "path": ".work/x86_64/feature-complete/out/posix-admission/family-admission.json",
+      "sha256": "024c8295a649d20304103855b5e0b0bae6ef1184c3ed574d0e77dc85b7e9d921"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "posix-admission"
+}

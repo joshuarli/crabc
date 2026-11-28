@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-stdio-file-engine",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    ".work/x86_64/feature-complete/out/dynamic/installed"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/tmp/owned-stdio-file-engine.jVqbc3/owned-stdio-file-engine.json",
+      "sha256": "24ffe5eda905529f5bb07ca2858f3428a0fabe45adbfef33142e12ef973bee1e"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-primary-stdio-engine"
+}

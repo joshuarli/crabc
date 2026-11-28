@@ -1,0 +1,1710 @@
+{
+  "candidate_features": [
+    {
+      "description": "Cargo's dep-info selects the bounded x86 loader closure for the installed artifact.",
+      "name": "compiler_selected_loader_closure",
+      "runtime_test_executed": false,
+      "selected_sources": [
+        {
+          "mode": 420,
+          "path": "ldso/src/lib.rs",
+          "sha256": "68ebc44782b170f26f820e5d84c05ba14889a0cf352e6d2895d03792d2700db3"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_conventional_startup_v1.rs",
+          "sha256": "0f0729e4f0cc041df7a939bd0fdaa0b887f6f2d2ffd0901c78cabf4285b02365"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_debugger.rs",
+          "sha256": "1ece501ca779ac841ee43c64a3a2b7a5176bfe50fbe5ac01d4b67283b52bbfa7"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_deferred_relocations.rs",
+          "sha256": "ca791f5022aeb0f9a385ae0afb49928609dfb0d1104264f06b432581b54e7ce6"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_direct_entry.rs",
+          "sha256": "1ae666becaa7c243b780c084ecf6ffddd9fe33ca39d1d4e28e3fc411332fc4cc"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_general_initial_graph.rs",
+          "sha256": "536420a3555625d6d4dc2c677880d466353f995087235cf3f633d1750841405c"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_general_initial_lifecycle.rs",
+          "sha256": "075c1187e8fb19bee2d7bead7e2a79ecc51a2985e0320c209f2e260550d98502"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_general_initial_loader_state.rs",
+          "sha256": "d9b09c45e7e09a4130d3a045540e073dd5b0153549bd0bb0c8f9e3b5cfc1d1bc"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_general_initial_tls_state.rs",
+          "sha256": "b11d5ce40b6785368b1c6742e2ab7450011d242c054eb1eb1ea7c208e9c3e8cb"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_general_relocation.rs",
+          "sha256": "8c5fb4e34a4c40eec2d25bf6779453c3d688d2d1b3e6c65ac3caec04196678bf"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_initial_graph.rs",
+          "sha256": "759f71b756a291a39df8e4890b9abfe0224006f753f80038a96250b250f13767"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_initial_graph_state.rs",
+          "sha256": "4b1b14196a0cdc9e1b095bfc9faba6449b44288c9409b4aa0634cd1ddf22b6f5"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_initial_tls_registry.rs",
+          "sha256": "fc48ba88e604cbdefd471b3bb8e388250c5ad8673941b33dfd469231cbfcc90a"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_initial_worker_tls.rs",
+          "sha256": "075cb98d0f872ede1bd3cf982ec7ba6d9df3fbf4f097dd1d0f7002b9ab85e0e7"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_library_search.rs",
+          "sha256": "34cc6768c22ca9e2b1f36bf888b6d55777f0e13511082883bc9ceea5b4759845"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_runtime_lock.rs",
+          "sha256": "df1d32d5c9e390fd20a76df04abf566097053d7c646cedfeac01d32ae31b3d73"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_runtime_memory.rs",
+          "sha256": "599c8a17c3552297ea24e7a9ebb2bed364e39f332622c2b42a1ae779320cfb9a"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_runtime_registry.rs",
+          "sha256": "23721cac3b9cc557a9e38493fb2fe97604564a813750c3835d523cc6788aff65"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_runtime_tls_view.rs",
+          "sha256": "e714080e298049bb3b75508216b2ffb1a04293aecab05cf94cf839889e27d902"
+        }
+      ],
+      "targets": [
+        {
+          "mode": 420,
+          "path": "ldso/src/lib.rs",
+          "sha256": "68ebc44782b170f26f820e5d84c05ba14889a0cf352e6d2895d03792d2700db3"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "description": "The installed loader selects conventional startup, direct entry, and owned library search sources.",
+      "name": "installed_conventional_startup",
+      "runtime_test_executed": false,
+      "selected_sources": [
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_conventional_startup_v1.rs",
+          "sha256": "0f0729e4f0cc041df7a939bd0fdaa0b887f6f2d2ffd0901c78cabf4285b02365"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_direct_entry.rs",
+          "sha256": "1ae666becaa7c243b780c084ecf6ffddd9fe33ca39d1d4e28e3fc411332fc4cc"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_library_search.rs",
+          "sha256": "34cc6768c22ca9e2b1f36bf888b6d55777f0e13511082883bc9ceea5b4759845"
+        }
+      ],
+      "targets": [
+        {
+          "mode": 493,
+          "path": "compat/x86_64/run_owned_loader_synthetic.sh",
+          "sha256": "0cfc0531ca602c2afcdbe0d0d577005cbd37e882112dd2087045da190a17234a"
+        }
+      ],
+      "verified": false
+    },
+    {
+      "description": "The installed source closure selects registry, lock, memory, and worker-TLS runtime state.",
+      "name": "runtime_object_registry",
+      "runtime_test_executed": false,
+      "selected_sources": [
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_runtime_registry.rs",
+          "sha256": "23721cac3b9cc557a9e38493fb2fe97604564a813750c3835d523cc6788aff65"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_runtime_lock.rs",
+          "sha256": "df1d32d5c9e390fd20a76df04abf566097053d7c646cedfeac01d32ae31b3d73"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_runtime_memory.rs",
+          "sha256": "599c8a17c3552297ea24e7a9ebb2bed364e39f332622c2b42a1ae779320cfb9a"
+        },
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_initial_worker_tls.rs",
+          "sha256": "075cb98d0f872ede1bd3cf982ec7ba6d9df3fbf4f097dd1d0f7002b9ab85e0e7"
+        }
+      ],
+      "targets": [
+        {
+          "mode": 420,
+          "path": "ldso/src/x86_64_runtime_registry_tests.rs",
+          "sha256": "7c58a57e92bd2912494d6642cb1f887b159f9c2cd9e42b580f97cc95a0b4fe6a"
+        },
+        {
+          "mode": 493,
+          "path": "compat/x86_64/run_owned_loader_synthetic.sh",
+          "sha256": "0cfc0531ca602c2afcdbe0d0d577005cbd37e882112dd2087045da190a17234a"
+        }
+      ],
+      "verified": false
+    }
+  ],
+  "candidate_shapes": {
+    "libc": {
+      "dynamic": {
+        "declared_entries": 20,
+        "observed_entries": 20,
+        "tag_names": [
+          "SONAME",
+          "RELA",
+          "RELASZ",
+          "RELAENT",
+          "RELR",
+          "RELRSZ",
+          "RELRENT",
+          "PLTGOT",
+          "SYMTAB",
+          "SYMENT",
+          "STRTAB",
+          "STRSZ",
+          "FINI_ARRAY",
+          "FINI_ARRAYSZ",
+          "INIT",
+          "FINI",
+          "HASH",
+          "FLAGS",
+          "FLAGS_1",
+          "NULL"
+        ],
+        "tags": [
+          {
+            "tag": "SONAME",
+            "tag_value": "0x000000000000000e",
+            "value": "Library soname: [libc.so]"
+          },
+          {
+            "tag": "RELA",
+            "tag_value": "0x0000000000000007",
+            "value": "0x11660"
+          },
+          {
+            "tag": "RELASZ",
+            "tag_value": "0x0000000000000008",
+            "value": "840 (bytes)"
+          },
+          {
+            "tag": "RELAENT",
+            "tag_value": "0x0000000000000009",
+            "value": "24 (bytes)"
+          },
+          {
+            "tag": "RELR",
+            "tag_value": "0x0000000000000024",
+            "value": "0x365d8"
+          },
+          {
+            "tag": "RELRSZ",
+            "tag_value": "0x0000000000000023",
+            "value": "352 (bytes)"
+          },
+          {
+            "tag": "RELRENT",
+            "tag_value": "0x0000000000000025",
+            "value": "8 (bytes)"
+          },
+          {
+            "tag": "PLTGOT",
+            "tag_value": "0x0000000000000003",
+            "value": "0x172710"
+          },
+          {
+            "tag": "SYMTAB",
+            "tag_value": "0x0000000000000006",
+            "value": "0x3668"
+          },
+          {
+            "tag": "SYMENT",
+            "tag_value": "0x000000000000000b",
+            "value": "24 (bytes)"
+          },
+          {
+            "tag": "STRTAB",
+            "tag_value": "0x0000000000000005",
+            "value": "0xd238"
+          },
+          {
+            "tag": "STRSZ",
+            "tag_value": "0x000000000000000a",
+            "value": "17443 (bytes)"
+          },
+          {
+            "tag": "FINI_ARRAY",
+            "tag_value": "0x000000000000001a",
+            "value": "0x172708"
+          },
+          {
+            "tag": "FINI_ARRAYSZ",
+            "tag_value": "0x000000000000001c",
+            "value": "8 (bytes)"
+          },
+          {
+            "tag": "INIT",
+            "tag_value": "0x000000000000000c",
+            "value": "0x75bda"
+          },
+          {
+            "tag": "FINI",
+            "tag_value": "0x000000000000000d",
+            "value": "0x75bd9"
+          },
+          {
+            "tag": "HASH",
+            "tag_value": "0x0000000000000004",
+            "value": "0x270"
+          },
+          {
+            "tag": "FLAGS",
+            "tag_value": "0x000000000000001e",
+            "value": "BIND_NOW STATIC_TLS"
+          },
+          {
+            "tag": "FLAGS_1",
+            "tag_value": "0x000000006ffffffb",
+            "value": "Flags: NOW"
+          },
+          {
+            "tag": "NULL",
+            "tag_value": "0x0000000000000000",
+            "value": "0x0"
+          }
+        ]
+      },
+      "dynamic_symbols": {
+        "public_defined": 1661,
+        "tables": {
+          ".dynsym": 1662
+        }
+      },
+      "header": {
+        "class": "ELF64",
+        "data": "2's complement, little endian",
+        "entry_point": "0x153cf3",
+        "machine": "Advanced Micro Devices X86-64",
+        "os_abi": "UNIX - System V",
+        "program_header_count": "10",
+        "program_header_entry_size": "56 (bytes)",
+        "program_header_offset": "64 (bytes into file)",
+        "section_header_count": "40",
+        "type": "DYN (Shared object file)",
+        "version": "1 (current)"
+      },
+      "program_header_types": {
+        "DYNAMIC": 1,
+        "GNU_EH_FRAME": 1,
+        "GNU_RELRO": 1,
+        "GNU_STACK": 1,
+        "LOAD": 4,
+        "PHDR": 1,
+        "TLS": 1
+      },
+      "program_headers": {
+        "declared_entries": 10,
+        "entries": [
+          {
+            "alignment": "0x8",
+            "file_size": "0x000230",
+            "flags": "R",
+            "memory_size": "0x000230",
+            "offset": "0x000040",
+            "physical_address": "0x0000000000000040",
+            "type": "PHDR",
+            "virtual_address": "0x0000000000000040"
+          },
+          {
+            "alignment": "0x1000",
+            "file_size": "0x05d774",
+            "flags": "R",
+            "memory_size": "0x05d774",
+            "offset": "0x000000",
+            "physical_address": "0x0000000000000000",
+            "type": "LOAD",
+            "virtual_address": "0x0000000000000000"
+          },
+          {
+            "alignment": "0x1000",
+            "file_size": "0x10e145",
+            "flags": "RE",
+            "memory_size": "0x10e145",
+            "offset": "0x05d780",
+            "physical_address": "0x000000000005e780",
+            "type": "LOAD",
+            "virtual_address": "0x000000000005e780"
+          },
+          {
+            "alignment": "0x1000",
+            "file_size": "0x005890",
+            "flags": "RW",
+            "memory_size": "0x006738",
+            "offset": "0x16b8c8",
+            "physical_address": "0x000000000016d8c8",
+            "type": "LOAD",
+            "virtual_address": "0x000000000016d8c8"
+          },
+          {
+            "alignment": "0x1000",
+            "file_size": "0x001870",
+            "flags": "RW",
+            "memory_size": "0x024178",
+            "offset": "0x171180",
+            "physical_address": "0x0000000000174180",
+            "type": "LOAD",
+            "virtual_address": "0x0000000000174180"
+          },
+          {
+            "alignment": "0x8",
+            "file_size": "0x000250",
+            "flags": "R",
+            "memory_size": "0x0002c8",
+            "offset": "0x16b8c8",
+            "physical_address": "0x000000000016d8c8",
+            "type": "TLS",
+            "virtual_address": "0x000000000016d8c8"
+          },
+          {
+            "alignment": "0x8",
+            "file_size": "0x000190",
+            "flags": "RW",
+            "memory_size": "0x000190",
+            "offset": "0x170578",
+            "physical_address": "0x0000000000172578",
+            "type": "DYNAMIC",
+            "virtual_address": "0x0000000000172578"
+          },
+          {
+            "alignment": "0x4",
+            "file_size": "0x0066dc",
+            "flags": "R",
+            "memory_size": "0x0066dc",
+            "offset": "0x02fefc",
+            "physical_address": "0x000000000002fefc",
+            "type": "GNU_EH_FRAME",
+            "virtual_address": "0x000000000002fefc"
+          },
+          {
+            "alignment": "0x1",
+            "file_size": "0x000000",
+            "flags": "RW",
+            "memory_size": "0x000000",
+            "offset": "0x000000",
+            "physical_address": "0x0000000000000000",
+            "type": "GNU_STACK",
+            "virtual_address": "0x0000000000000000"
+          },
+          {
+            "alignment": "0x1",
+            "file_size": "0x005890",
+            "flags": "R",
+            "memory_size": "0x006738",
+            "offset": "0x16b8c8",
+            "physical_address": "0x000000000016d8c8",
+            "type": "GNU_RELRO",
+            "virtual_address": "0x000000000016d8c8"
+          }
+        ],
+        "observed_entries": 10
+      },
+      "relocations": {
+        "entries": 1123,
+        "sections": [
+          {
+            "declared_entries": 35,
+            "name": ".rela.dyn",
+            "observed_entries": 35,
+            "types": {
+              "R_X86_64_GLOB_DAT": 25,
+              "R_X86_64_TPOFF64": 10
+            }
+          },
+          {
+            "declared_entries": 44,
+            "encoded_entries": 44,
+            "expanded_offsets": 1088,
+            "name": ".relr.dyn",
+            "observed_entries": 1088,
+            "types": {}
+          }
+        ],
+        "types": {
+          "R_X86_64_GLOB_DAT": 25,
+          "R_X86_64_TPOFF64": 10
+        }
+      }
+    },
+    "loader": {
+      "dynamic": {
+        "declared_entries": 20,
+        "observed_entries": 20,
+        "tag_names": [
+          "SONAME",
+          "RELA",
+          "RELASZ",
+          "RELAENT",
+          "RELR",
+          "RELRSZ",
+          "RELRENT",
+          "PLTGOT",
+          "SYMTAB",
+          "SYMENT",
+          "STRTAB",
+          "STRSZ",
+          "FINI_ARRAY",
+          "FINI_ARRAYSZ",
+          "INIT",
+          "FINI",
+          "HASH",
+          "FLAGS",
+          "FLAGS_1",
+          "NULL"
+        ],
+        "tags": [
+          {
+            "tag": "SONAME",
+            "tag_value": "0x000000000000000e",
+            "value": "Library soname: [libc.so]"
+          },
+          {
+            "tag": "RELA",
+            "tag_value": "0x0000000000000007",
+            "value": "0x11660"
+          },
+          {
+            "tag": "RELASZ",
+            "tag_value": "0x0000000000000008",
+            "value": "840 (bytes)"
+          },
+          {
+            "tag": "RELAENT",
+            "tag_value": "0x0000000000000009",
+            "value": "24 (bytes)"
+          },
+          {
+            "tag": "RELR",
+            "tag_value": "0x0000000000000024",
+            "value": "0x365d8"
+          },
+          {
+            "tag": "RELRSZ",
+            "tag_value": "0x0000000000000023",
+            "value": "352 (bytes)"
+          },
+          {
+            "tag": "RELRENT",
+            "tag_value": "0x0000000000000025",
+            "value": "8 (bytes)"
+          },
+          {
+            "tag": "PLTGOT",
+            "tag_value": "0x0000000000000003",
+            "value": "0x172710"
+          },
+          {
+            "tag": "SYMTAB",
+            "tag_value": "0x0000000000000006",
+            "value": "0x3668"
+          },
+          {
+            "tag": "SYMENT",
+            "tag_value": "0x000000000000000b",
+            "value": "24 (bytes)"
+          },
+          {
+            "tag": "STRTAB",
+            "tag_value": "0x0000000000000005",
+            "value": "0xd238"
+          },
+          {
+            "tag": "STRSZ",
+            "tag_value": "0x000000000000000a",
+            "value": "17443 (bytes)"
+          },
+          {
+            "tag": "FINI_ARRAY",
+            "tag_value": "0x000000000000001a",
+            "value": "0x172708"
+          },
+          {
+            "tag": "FINI_ARRAYSZ",
+            "tag_value": "0x000000000000001c",
+            "value": "8 (bytes)"
+          },
+          {
+            "tag": "INIT",
+            "tag_value": "0x000000000000000c",
+            "value": "0x75bda"
+          },
+          {
+            "tag": "FINI",
+            "tag_value": "0x000000000000000d",
+            "value": "0x75bd9"
+          },
+          {
+            "tag": "HASH",
+            "tag_value": "0x0000000000000004",
+            "value": "0x270"
+          },
+          {
+            "tag": "FLAGS",
+            "tag_value": "0x000000000000001e",
+            "value": "BIND_NOW STATIC_TLS"
+          },
+          {
+            "tag": "FLAGS_1",
+            "tag_value": "0x000000006ffffffb",
+            "value": "Flags: NOW"
+          },
+          {
+            "tag": "NULL",
+            "tag_value": "0x0000000000000000",
+            "value": "0x0"
+          }
+        ]
+      },
+      "dynamic_symbols": {
+        "public_defined": 1661,
+        "tables": {
+          ".dynsym": 1662
+        }
+      },
+      "header": {
+        "class": "ELF64",
+        "data": "2's complement, little endian",
+        "entry_point": "0x153cf3",
+        "machine": "Advanced Micro Devices X86-64",
+        "os_abi": "UNIX - System V",
+        "program_header_count": "10",
+        "program_header_entry_size": "56 (bytes)",
+        "program_header_offset": "64 (bytes into file)",
+        "section_header_count": "40",
+        "type": "DYN (Shared object file)",
+        "version": "1 (current)"
+      },
+      "program_header_types": {
+        "DYNAMIC": 1,
+        "GNU_EH_FRAME": 1,
+        "GNU_RELRO": 1,
+        "GNU_STACK": 1,
+        "LOAD": 4,
+        "PHDR": 1,
+        "TLS": 1
+      },
+      "program_headers": {
+        "declared_entries": 10,
+        "entries": [
+          {
+            "alignment": "0x8",
+            "file_size": "0x000230",
+            "flags": "R",
+            "memory_size": "0x000230",
+            "offset": "0x000040",
+            "physical_address": "0x0000000000000040",
+            "type": "PHDR",
+            "virtual_address": "0x0000000000000040"
+          },
+          {
+            "alignment": "0x1000",
+            "file_size": "0x05d774",
+            "flags": "R",
+            "memory_size": "0x05d774",
+            "offset": "0x000000",
+            "physical_address": "0x0000000000000000",
+            "type": "LOAD",
+            "virtual_address": "0x0000000000000000"
+          },
+          {
+            "alignment": "0x1000",
+            "file_size": "0x10e145",
+            "flags": "RE",
+            "memory_size": "0x10e145",
+            "offset": "0x05d780",
+            "physical_address": "0x000000000005e780",
+            "type": "LOAD",
+            "virtual_address": "0x000000000005e780"
+          },
+          {
+            "alignment": "0x1000",
+            "file_size": "0x005890",
+            "flags": "RW",
+            "memory_size": "0x006738",
+            "offset": "0x16b8c8",
+            "physical_address": "0x000000000016d8c8",
+            "type": "LOAD",
+            "virtual_address": "0x000000000016d8c8"
+          },
+          {
+            "alignment": "0x1000",
+            "file_size": "0x001870",
+            "flags": "RW",
+            "memory_size": "0x024178",
+            "offset": "0x171180",
+            "physical_address": "0x0000000000174180",
+            "type": "LOAD",
+            "virtual_address": "0x0000000000174180"
+          },
+          {
+            "alignment": "0x8",
+            "file_size": "0x000250",
+            "flags": "R",
+            "memory_size": "0x0002c8",
+            "offset": "0x16b8c8",
+            "physical_address": "0x000000000016d8c8",
+            "type": "TLS",
+            "virtual_address": "0x000000000016d8c8"
+          },
+          {
+            "alignment": "0x8",
+            "file_size": "0x000190",
+            "flags": "RW",
+            "memory_size": "0x000190",
+            "offset": "0x170578",
+            "physical_address": "0x0000000000172578",
+            "type": "DYNAMIC",
+            "virtual_address": "0x0000000000172578"
+          },
+          {
+            "alignment": "0x4",
+            "file_size": "0x0066dc",
+            "flags": "R",
+            "memory_size": "0x0066dc",
+            "offset": "0x02fefc",
+            "physical_address": "0x000000000002fefc",
+            "type": "GNU_EH_FRAME",
+            "virtual_address": "0x000000000002fefc"
+          },
+          {
+            "alignment": "0x1",
+            "file_size": "0x000000",
+            "flags": "RW",
+            "memory_size": "0x000000",
+            "offset": "0x000000",
+            "physical_address": "0x0000000000000000",
+            "type": "GNU_STACK",
+            "virtual_address": "0x0000000000000000"
+          },
+          {
+            "alignment": "0x1",
+            "file_size": "0x005890",
+            "flags": "R",
+            "memory_size": "0x006738",
+            "offset": "0x16b8c8",
+            "physical_address": "0x000000000016d8c8",
+            "type": "GNU_RELRO",
+            "virtual_address": "0x000000000016d8c8"
+          }
+        ],
+        "observed_entries": 10
+      },
+      "relocations": {
+        "entries": 1123,
+        "sections": [
+          {
+            "declared_entries": 35,
+            "name": ".rela.dyn",
+            "observed_entries": 35,
+            "types": {
+              "R_X86_64_GLOB_DAT": 25,
+              "R_X86_64_TPOFF64": 10
+            }
+          },
+          {
+            "declared_entries": 44,
+            "encoded_entries": 44,
+            "expanded_offsets": 1088,
+            "name": ".relr.dyn",
+            "observed_entries": 1088,
+            "types": {}
+          }
+        ],
+        "types": {
+          "R_X86_64_GLOB_DAT": 25,
+          "R_X86_64_TPOFF64": 10
+        }
+      }
+    }
+  },
+  "capture": {
+    "after": {
+      "oracle": {
+        "identity": {
+          "loader_alias": {
+            "mode": 493,
+            "path": "lib/ld-musl-x86_64.so.1",
+            "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+            "target": "/opt/musl-1.2.6/lib/libc.so"
+          },
+          "oracle": {
+            "compiler_wrapper_sha256": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+            "files": {
+              "compiler_wrapper": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+              "runtime": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+              "source_manifest": "8e1ee9aa77fe5e4f26045f7e80f92a04968a7b043ca7ffd6def17e9242b8d3c3",
+              "specs": "48e3d1726765d6a50f288548901838fdff534d76862a91080ac23bf140172ca4",
+              "specs_manifest": "0880542e6f9da0f99e0b1e15a7dfee6eea2829a826527c07fa5938e9c5088e98"
+            },
+            "pins_sha256": "69f56b738bb2218b5ea36eff5feff1b58880fd09c75cff25969a47fb055e66d9",
+            "runtime_sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+            "version": "musl-1.2.6"
+          },
+          "schema": "crabc.x86_64-owned-loader-inventory-oracle-capture/v1"
+        },
+        "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+        "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d"
+      },
+      "product": {
+        "libc": {
+          "mode": 493,
+          "path": "usr/lib/libc.so",
+          "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+        },
+        "loader": {
+          "mode": 493,
+          "path": "lib/ld-crabc-x86_64.so.1",
+          "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+        },
+        "loader_alias": {
+          "path": "lib/ld-musl-x86_64.so.1",
+          "target": "ld-crabc-x86_64.so.1"
+        },
+        "loader_provenance": {
+          "mode": 420,
+          "path": "share/crabc/loader.provenance.json",
+          "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+        },
+        "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+        "root": ".work/x86_64/feature-complete/out/dynamic/second",
+        "state": {
+          "mode": 420,
+          "path": "share/crabc/dynamic-product-state.json",
+          "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+        }
+      },
+      "readelf": {
+        "identity": {
+          "readelf": {
+            "mode": 493,
+            "path": "/usr/bin/readelf",
+            "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1"
+          },
+          "schema": "crabc.x86_64-owned-loader-inventory-readelf-capture/v1"
+        },
+        "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+        "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f"
+      },
+      "source": {
+        "compiler_dependencies": [
+          {
+            "mode": 420,
+            "path": "ldso/src/lib.rs",
+            "sha256": "68ebc44782b170f26f820e5d84c05ba14889a0cf352e6d2895d03792d2700db3"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_conventional_startup_v1.rs",
+            "sha256": "0f0729e4f0cc041df7a939bd0fdaa0b887f6f2d2ffd0901c78cabf4285b02365"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_debugger.rs",
+            "sha256": "1ece501ca779ac841ee43c64a3a2b7a5176bfe50fbe5ac01d4b67283b52bbfa7"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_deferred_relocations.rs",
+            "sha256": "ca791f5022aeb0f9a385ae0afb49928609dfb0d1104264f06b432581b54e7ce6"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_direct_entry.rs",
+            "sha256": "1ae666becaa7c243b780c084ecf6ffddd9fe33ca39d1d4e28e3fc411332fc4cc"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_initial_graph.rs",
+            "sha256": "536420a3555625d6d4dc2c677880d466353f995087235cf3f633d1750841405c"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_initial_lifecycle.rs",
+            "sha256": "075c1187e8fb19bee2d7bead7e2a79ecc51a2985e0320c209f2e260550d98502"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_initial_loader_state.rs",
+            "sha256": "d9b09c45e7e09a4130d3a045540e073dd5b0153549bd0bb0c8f9e3b5cfc1d1bc"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_initial_tls_state.rs",
+            "sha256": "b11d5ce40b6785368b1c6742e2ab7450011d242c054eb1eb1ea7c208e9c3e8cb"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_relocation.rs",
+            "sha256": "8c5fb4e34a4c40eec2d25bf6779453c3d688d2d1b3e6c65ac3caec04196678bf"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_initial_graph.rs",
+            "sha256": "759f71b756a291a39df8e4890b9abfe0224006f753f80038a96250b250f13767"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_initial_graph_state.rs",
+            "sha256": "4b1b14196a0cdc9e1b095bfc9faba6449b44288c9409b4aa0634cd1ddf22b6f5"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_initial_tls_registry.rs",
+            "sha256": "fc48ba88e604cbdefd471b3bb8e388250c5ad8673941b33dfd469231cbfcc90a"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_initial_worker_tls.rs",
+            "sha256": "075cb98d0f872ede1bd3cf982ec7ba6d9df3fbf4f097dd1d0f7002b9ab85e0e7"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_library_search.rs",
+            "sha256": "34cc6768c22ca9e2b1f36bf888b6d55777f0e13511082883bc9ceea5b4759845"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_runtime_lock.rs",
+            "sha256": "df1d32d5c9e390fd20a76df04abf566097053d7c646cedfeac01d32ae31b3d73"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_runtime_memory.rs",
+            "sha256": "599c8a17c3552297ea24e7a9ebb2bed364e39f332622c2b42a1ae779320cfb9a"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_runtime_registry.rs",
+            "sha256": "23721cac3b9cc557a9e38493fb2fe97604564a813750c3835d523cc6788aff65"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_runtime_tls_view.rs",
+            "sha256": "e714080e298049bb3b75508216b2ffb1a04293aecab05cf94cf839889e27d902"
+          }
+        ],
+        "configuration": [
+          {
+            "mode": 493,
+            "path": "scripts/build_x86_64_owned_dynamic_sysroot.py",
+            "sha256": "c89be9322c1dfc88b8a0167e09e9fc05955054a00ab33fc9b814b883e5596fe7"
+          },
+          {
+            "mode": 420,
+            "path": "scripts/build_x86_64_owned_sysroot.py",
+            "sha256": "0dda2835b1ac87462fc072564011ac8ef0c648756a2022ad9afe102561f12cf1"
+          },
+          {
+            "mode": 420,
+            "path": "Cargo.toml",
+            "sha256": "d206726d71e28910d6d87489440e338a73eeba152c5cf6c61373b76c2f112367"
+          },
+          {
+            "mode": 420,
+            "path": "Cargo.lock",
+            "sha256": "d1579d7b7d2a14bedd3a9f1d826ec2f9d432a8dcd6f223e2e0bf2528867e5914"
+          },
+          {
+            "mode": 420,
+            "path": "rust-toolchain.toml",
+            "sha256": "d5de00d33305b610cb4317ad45c1a5ecc26c1e82589c481b2f91f6cbc6e654b5"
+          },
+          {
+            "mode": 420,
+            "path": ".cargo/config.toml",
+            "sha256": "7ca52d2f37724207f08e294d99cd2c291abff4130ca8994a84cac9a6b88ececf"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/Cargo.toml",
+            "sha256": "b1514e4940e23f9b392f77e544d0b69d8537a6f7569ac1fff9b741e23ccba992"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/build.rs",
+            "sha256": "a5b1f5c8c911eb931683e5f6348fefe356496a2771cef0c17238770c9ddc1522"
+          },
+          {
+            "mode": 493,
+            "path": "compat/x86_64/dynamic_product_contract.py",
+            "sha256": "2562e0e4d560ad59fa8a2cc049ab8bcf3b84641d0fd085662ebd50b973c540ca"
+          }
+        ],
+        "loader_provenance_sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def",
+        "source_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2"
+      }
+    },
+    "before": {
+      "oracle": {
+        "identity": {
+          "loader_alias": {
+            "mode": 493,
+            "path": "lib/ld-musl-x86_64.so.1",
+            "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+            "target": "/opt/musl-1.2.6/lib/libc.so"
+          },
+          "oracle": {
+            "compiler_wrapper_sha256": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+            "files": {
+              "compiler_wrapper": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+              "runtime": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+              "source_manifest": "8e1ee9aa77fe5e4f26045f7e80f92a04968a7b043ca7ffd6def17e9242b8d3c3",
+              "specs": "48e3d1726765d6a50f288548901838fdff534d76862a91080ac23bf140172ca4",
+              "specs_manifest": "0880542e6f9da0f99e0b1e15a7dfee6eea2829a826527c07fa5938e9c5088e98"
+            },
+            "pins_sha256": "69f56b738bb2218b5ea36eff5feff1b58880fd09c75cff25969a47fb055e66d9",
+            "runtime_sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+            "version": "musl-1.2.6"
+          },
+          "schema": "crabc.x86_64-owned-loader-inventory-oracle-capture/v1"
+        },
+        "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+        "sha256": "3106820347eb44cda117bcaa323b74a2c1409636794ee95fef41a474df91c45d"
+      },
+      "product": {
+        "libc": {
+          "mode": 493,
+          "path": "usr/lib/libc.so",
+          "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+        },
+        "loader": {
+          "mode": 493,
+          "path": "lib/ld-crabc-x86_64.so.1",
+          "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+        },
+        "loader_alias": {
+          "path": "lib/ld-musl-x86_64.so.1",
+          "target": "ld-crabc-x86_64.so.1"
+        },
+        "loader_provenance": {
+          "mode": 420,
+          "path": "share/crabc/loader.provenance.json",
+          "sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def"
+        },
+        "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+        "root": ".work/x86_64/feature-complete/out/dynamic/second",
+        "state": {
+          "mode": 420,
+          "path": "share/crabc/dynamic-product-state.json",
+          "sha256": "7a5cc04b1e5f09aa826474fd189644c16e41e0c69219e747c0fbdc567b75f3ba"
+        }
+      },
+      "readelf": {
+        "identity": {
+          "readelf": {
+            "mode": 493,
+            "path": "/usr/bin/readelf",
+            "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1"
+          },
+          "schema": "crabc.x86_64-owned-loader-inventory-readelf-capture/v1"
+        },
+        "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+        "sha256": "ea4f793d8bf9513c9ce0e84a6c0eb0c2bde85620eaee9b8fe3d30cb6352cdb1f"
+      },
+      "source": {
+        "compiler_dependencies": [
+          {
+            "mode": 420,
+            "path": "ldso/src/lib.rs",
+            "sha256": "68ebc44782b170f26f820e5d84c05ba14889a0cf352e6d2895d03792d2700db3"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_conventional_startup_v1.rs",
+            "sha256": "0f0729e4f0cc041df7a939bd0fdaa0b887f6f2d2ffd0901c78cabf4285b02365"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_debugger.rs",
+            "sha256": "1ece501ca779ac841ee43c64a3a2b7a5176bfe50fbe5ac01d4b67283b52bbfa7"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_deferred_relocations.rs",
+            "sha256": "ca791f5022aeb0f9a385ae0afb49928609dfb0d1104264f06b432581b54e7ce6"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_direct_entry.rs",
+            "sha256": "1ae666becaa7c243b780c084ecf6ffddd9fe33ca39d1d4e28e3fc411332fc4cc"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_initial_graph.rs",
+            "sha256": "536420a3555625d6d4dc2c677880d466353f995087235cf3f633d1750841405c"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_initial_lifecycle.rs",
+            "sha256": "075c1187e8fb19bee2d7bead7e2a79ecc51a2985e0320c209f2e260550d98502"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_initial_loader_state.rs",
+            "sha256": "d9b09c45e7e09a4130d3a045540e073dd5b0153549bd0bb0c8f9e3b5cfc1d1bc"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_initial_tls_state.rs",
+            "sha256": "b11d5ce40b6785368b1c6742e2ab7450011d242c054eb1eb1ea7c208e9c3e8cb"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_general_relocation.rs",
+            "sha256": "8c5fb4e34a4c40eec2d25bf6779453c3d688d2d1b3e6c65ac3caec04196678bf"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_initial_graph.rs",
+            "sha256": "759f71b756a291a39df8e4890b9abfe0224006f753f80038a96250b250f13767"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_initial_graph_state.rs",
+            "sha256": "4b1b14196a0cdc9e1b095bfc9faba6449b44288c9409b4aa0634cd1ddf22b6f5"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_initial_tls_registry.rs",
+            "sha256": "fc48ba88e604cbdefd471b3bb8e388250c5ad8673941b33dfd469231cbfcc90a"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_initial_worker_tls.rs",
+            "sha256": "075cb98d0f872ede1bd3cf982ec7ba6d9df3fbf4f097dd1d0f7002b9ab85e0e7"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_library_search.rs",
+            "sha256": "34cc6768c22ca9e2b1f36bf888b6d55777f0e13511082883bc9ceea5b4759845"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_runtime_lock.rs",
+            "sha256": "df1d32d5c9e390fd20a76df04abf566097053d7c646cedfeac01d32ae31b3d73"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_runtime_memory.rs",
+            "sha256": "599c8a17c3552297ea24e7a9ebb2bed364e39f332622c2b42a1ae779320cfb9a"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_runtime_registry.rs",
+            "sha256": "23721cac3b9cc557a9e38493fb2fe97604564a813750c3835d523cc6788aff65"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/src/x86_64_runtime_tls_view.rs",
+            "sha256": "e714080e298049bb3b75508216b2ffb1a04293aecab05cf94cf839889e27d902"
+          }
+        ],
+        "configuration": [
+          {
+            "mode": 493,
+            "path": "scripts/build_x86_64_owned_dynamic_sysroot.py",
+            "sha256": "c89be9322c1dfc88b8a0167e09e9fc05955054a00ab33fc9b814b883e5596fe7"
+          },
+          {
+            "mode": 420,
+            "path": "scripts/build_x86_64_owned_sysroot.py",
+            "sha256": "0dda2835b1ac87462fc072564011ac8ef0c648756a2022ad9afe102561f12cf1"
+          },
+          {
+            "mode": 420,
+            "path": "Cargo.toml",
+            "sha256": "d206726d71e28910d6d87489440e338a73eeba152c5cf6c61373b76c2f112367"
+          },
+          {
+            "mode": 420,
+            "path": "Cargo.lock",
+            "sha256": "d1579d7b7d2a14bedd3a9f1d826ec2f9d432a8dcd6f223e2e0bf2528867e5914"
+          },
+          {
+            "mode": 420,
+            "path": "rust-toolchain.toml",
+            "sha256": "d5de00d33305b610cb4317ad45c1a5ecc26c1e82589c481b2f91f6cbc6e654b5"
+          },
+          {
+            "mode": 420,
+            "path": ".cargo/config.toml",
+            "sha256": "7ca52d2f37724207f08e294d99cd2c291abff4130ca8994a84cac9a6b88ececf"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/Cargo.toml",
+            "sha256": "b1514e4940e23f9b392f77e544d0b69d8537a6f7569ac1fff9b741e23ccba992"
+          },
+          {
+            "mode": 420,
+            "path": "ldso/build.rs",
+            "sha256": "a5b1f5c8c911eb931683e5f6348fefe356496a2771cef0c17238770c9ddc1522"
+          },
+          {
+            "mode": 493,
+            "path": "compat/x86_64/dynamic_product_contract.py",
+            "sha256": "2562e0e4d560ad59fa8a2cc049ab8bcf3b84641d0fd085662ebd50b973c540ca"
+          }
+        ],
+        "loader_provenance_sha256": "1166dd2bbb3fe0e8226670c88fc24a33a65796321d3aa24d21d44a9da30d9def",
+        "source_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2"
+      }
+    }
+  },
+  "component": "native-x86-loader-inventory",
+  "inventory_complete": true,
+  "oracle_shape": {
+    "dynamic": {
+      "declared_entries": 18,
+      "observed_entries": 18,
+      "tag_names": [
+        "RELA",
+        "RELASZ",
+        "RELAENT",
+        "JMPREL",
+        "PLTRELSZ",
+        "PLTREL",
+        "PLTGOT",
+        "SYMTAB",
+        "SYMENT",
+        "STRTAB",
+        "STRSZ",
+        "INIT",
+        "FINI",
+        "HASH",
+        "GNU_HASH",
+        "FLAGS",
+        "FLAGS_1",
+        "NULL"
+      ],
+      "tags": [
+        {
+          "tag": "RELA",
+          "tag_value": "0x0000000000000007",
+          "value": "0x141c0"
+        },
+        {
+          "tag": "RELASZ",
+          "tag_value": "0x0000000000000008",
+          "value": "2424 (bytes)"
+        },
+        {
+          "tag": "RELAENT",
+          "tag_value": "0x0000000000000009",
+          "value": "24 (bytes)"
+        },
+        {
+          "tag": "JMPREL",
+          "tag_value": "0x0000000000000017",
+          "value": "0x14b38"
+        },
+        {
+          "tag": "PLTRELSZ",
+          "tag_value": "0x0000000000000002",
+          "value": "144 (bytes)"
+        },
+        {
+          "tag": "PLTREL",
+          "tag_value": "0x0000000000000014",
+          "value": "RELA"
+        },
+        {
+          "tag": "PLTGOT",
+          "tag_value": "0x0000000000000003",
+          "value": "0xa4d28"
+        },
+        {
+          "tag": "SYMTAB",
+          "tag_value": "0x0000000000000006",
+          "value": "0x63b8"
+        },
+        {
+          "tag": "SYMENT",
+          "tag_value": "0x000000000000000b",
+          "value": "24 (bytes)"
+        },
+        {
+          "tag": "STRTAB",
+          "tag_value": "0x0000000000000005",
+          "value": "0xfe80"
+        },
+        {
+          "tag": "STRSZ",
+          "tag_value": "0x000000000000000a",
+          "value": "17210 (bytes)"
+        },
+        {
+          "tag": "INIT",
+          "tag_value": "0x000000000000000c",
+          "value": "0x5346e"
+        },
+        {
+          "tag": "FINI",
+          "tag_value": "0x000000000000000d",
+          "value": "0x53e82"
+        },
+        {
+          "tag": "HASH",
+          "tag_value": "0x0000000000000004",
+          "value": "0x2fc"
+        },
+        {
+          "tag": "GNU_HASH",
+          "tag_value": "0x000000006ffffef5",
+          "value": "0x36a0"
+        },
+        {
+          "tag": "FLAGS",
+          "tag_value": "0x000000000000001e",
+          "value": "BIND_NOW"
+        },
+        {
+          "tag": "FLAGS_1",
+          "tag_value": "0x000000006ffffffb",
+          "value": "Flags: NOW"
+        },
+        {
+          "tag": "NULL",
+          "tag_value": "0x0000000000000000",
+          "value": "0x0"
+        }
+      ]
+    },
+    "dynamic_symbols": {
+      "public_defined": 1650,
+      "tables": {
+        ".dynsym": 1651
+      }
+    },
+    "header": {
+      "class": "ELF64",
+      "data": "2's complement, little endian",
+      "entry_point": "0x9e13c",
+      "machine": "Advanced Micro Devices X86-64",
+      "os_abi": "UNIX - System V",
+      "program_header_count": "11",
+      "program_header_entry_size": "56 (bytes)",
+      "program_header_offset": "64 (bytes into file)",
+      "section_header_count": "32",
+      "type": "DYN (Shared object file)",
+      "version": "1 (current)"
+    },
+    "program_header_types": {
+      "DYNAMIC": 1,
+      "GNU_EH_FRAME": 1,
+      "GNU_PROPERTY": 1,
+      "GNU_RELRO": 1,
+      "GNU_STACK": 1,
+      "LOAD": 4,
+      "NOTE": 1,
+      "PHDR": 1
+    },
+    "program_headers": {
+      "declared_entries": 11,
+      "entries": [
+        {
+          "alignment": "0x8",
+          "file_size": "0x000268",
+          "flags": "R",
+          "memory_size": "0x000268",
+          "offset": "0x000040",
+          "physical_address": "0x0000000000000040",
+          "type": "PHDR",
+          "virtual_address": "0x0000000000000040"
+        },
+        {
+          "alignment": "0x8",
+          "file_size": "0x000054",
+          "flags": "R",
+          "memory_size": "0x000054",
+          "offset": "0x0002a8",
+          "physical_address": "0x00000000000002a8",
+          "type": "NOTE",
+          "virtual_address": "0x00000000000002a8"
+        },
+        {
+          "alignment": "0x1000",
+          "file_size": "0x04a604",
+          "flags": "R",
+          "memory_size": "0x04a604",
+          "offset": "0x000000",
+          "physical_address": "0x0000000000000000",
+          "type": "LOAD",
+          "virtual_address": "0x0000000000000000"
+        },
+        {
+          "alignment": "0x1000",
+          "file_size": "0x0582aa",
+          "flags": "RE",
+          "memory_size": "0x0582aa",
+          "offset": "0x04a610",
+          "physical_address": "0x000000000004b610",
+          "type": "LOAD",
+          "virtual_address": "0x000000000004b610"
+        },
+        {
+          "alignment": "0x1000",
+          "file_size": "0x000550",
+          "flags": "RW",
+          "memory_size": "0x000740",
+          "offset": "0x0a28c0",
+          "physical_address": "0x00000000000a48c0",
+          "type": "LOAD",
+          "virtual_address": "0x00000000000a48c0"
+        },
+        {
+          "alignment": "0x1000",
+          "file_size": "0x000418",
+          "flags": "RW",
+          "memory_size": "0x003150",
+          "offset": "0x0a2e20",
+          "physical_address": "0x00000000000a5e20",
+          "type": "LOAD",
+          "virtual_address": "0x00000000000a5e20"
+        },
+        {
+          "alignment": "0x8",
+          "file_size": "0x000170",
+          "flags": "RW",
+          "memory_size": "0x000170",
+          "offset": "0x0a2bb8",
+          "physical_address": "0x00000000000a4bb8",
+          "type": "DYNAMIC",
+          "virtual_address": "0x00000000000a4bb8"
+        },
+        {
+          "alignment": "0x4",
+          "file_size": "0x000024",
+          "flags": "R",
+          "memory_size": "0x000024",
+          "offset": "0x014c2c",
+          "physical_address": "0x0000000000014c2c",
+          "type": "GNU_EH_FRAME",
+          "virtual_address": "0x0000000000014c2c"
+        },
+        {
+          "alignment": "0x8",
+          "file_size": "0x000030",
+          "flags": "R",
+          "memory_size": "0x000030",
+          "offset": "0x0002a8",
+          "physical_address": "0x00000000000002a8",
+          "type": "GNU_PROPERTY",
+          "virtual_address": "0x00000000000002a8"
+        },
+        {
+          "alignment": "0x1",
+          "file_size": "0x000000",
+          "flags": "RW",
+          "memory_size": "0x000000",
+          "offset": "0x000000",
+          "physical_address": "0x0000000000000000",
+          "type": "GNU_STACK",
+          "virtual_address": "0x0000000000000000"
+        },
+        {
+          "alignment": "0x1",
+          "file_size": "0x000550",
+          "flags": "R",
+          "memory_size": "0x000740",
+          "offset": "0x0a28c0",
+          "physical_address": "0x00000000000a48c0",
+          "type": "GNU_RELRO",
+          "virtual_address": "0x00000000000a48c0"
+        }
+      ],
+      "observed_entries": 11
+    },
+    "relocations": {
+      "entries": 107,
+      "sections": [
+        {
+          "declared_entries": 101,
+          "name": ".rela.dyn",
+          "observed_entries": 101,
+          "types": {
+            "R_X86_64_GLOB_DAT": 16,
+            "R_X86_64_RELATIVE": 85
+          }
+        },
+        {
+          "declared_entries": 6,
+          "name": ".rela.plt",
+          "observed_entries": 6,
+          "types": {
+            "R_X86_64_JUMP_SLOT": 6
+          }
+        }
+      ],
+      "types": {
+        "R_X86_64_GLOB_DAT": 16,
+        "R_X86_64_JUMP_SLOT": 6,
+        "R_X86_64_RELATIVE": 85
+      }
+    }
+  },
+  "raw_readelf": [
+    {
+      "arguments": [
+        "-hW"
+      ],
+      "byte_length": 963,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/musl-loader.header.txt",
+      "sha256": "b5e7a9fc4a65cd4b8c831aa035c7c8a2c0dfe5dee84a59f5c7a40ea30016bb99",
+      "stream": "header",
+      "subject": "musl-loader",
+      "subject_binding": {
+        "path": "lib/ld-musl-x86_64.so.1",
+        "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4"
+      }
+    },
+    {
+      "arguments": [
+        "-lW"
+      ],
+      "byte_length": 1824,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/musl-loader.program_headers.txt",
+      "sha256": "0a1cebd5ade9c005fba13fb5ab7d6d20a7d4faeac4282637b59505115fcb55c7",
+      "stream": "program_headers",
+      "subject": "musl-loader",
+      "subject_binding": {
+        "path": "lib/ld-musl-x86_64.so.1",
+        "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4"
+      }
+    },
+    {
+      "arguments": [
+        "-dW"
+      ],
+      "byte_length": 1004,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/musl-loader.dynamic.txt",
+      "sha256": "978bbf4e5462ee9d46d6aa6bf5d013e4edbde281df71e5338ae726bf60f996e4",
+      "stream": "dynamic",
+      "subject": "musl-loader",
+      "subject_binding": {
+        "path": "lib/ld-musl-x86_64.so.1",
+        "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4"
+      }
+    },
+    {
+      "arguments": [
+        "-rW"
+      ],
+      "byte_length": 9339,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/musl-loader.relocations.txt",
+      "sha256": "f4f0aac87685d2ea11f2c01319cda13ccaaf80486e7de1cbe46d88f5e827a357",
+      "stream": "relocations",
+      "subject": "musl-loader",
+      "subject_binding": {
+        "path": "lib/ld-musl-x86_64.so.1",
+        "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4"
+      }
+    },
+    {
+      "arguments": [
+        "--dyn-syms",
+        "--wide"
+      ],
+      "byte_length": 114734,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/musl-loader.dynamic_symbols.txt",
+      "sha256": "2e534e4cb9063d27a634fc574ccd62f7736509fe6488a5258922d08ae0fcf18b",
+      "stream": "dynamic_symbols",
+      "subject": "musl-loader",
+      "subject_binding": {
+        "path": "lib/ld-musl-x86_64.so.1",
+        "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4"
+      }
+    },
+    {
+      "arguments": [
+        "-hW"
+      ],
+      "byte_length": 965,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-loader.header.txt",
+      "sha256": "a24263a729486d1155270d93f3c09f95c6a74da7e5da96f72990737bc18466c9",
+      "stream": "header",
+      "subject": "candidate-loader",
+      "subject_binding": {
+        "path": "lib/ld-crabc-x86_64.so.1",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    },
+    {
+      "arguments": [
+        "-lW"
+      ],
+      "byte_length": 1703,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-loader.program_headers.txt",
+      "sha256": "13a4a5e5985641c44d5fbc06a8387c5114bce21460d3b94e33382efb52be5de4",
+      "stream": "program_headers",
+      "subject": "candidate-loader",
+      "subject_binding": {
+        "path": "lib/ld-crabc-x86_64.so.1",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    },
+    {
+      "arguments": [
+        "-dW"
+      ],
+      "byte_length": 1141,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-loader.dynamic.txt",
+      "sha256": "ce177cfbc5ef5cfb1bc5bece9e9dbd364f8baf49e8f87795bccd3122a1ac84a3",
+      "stream": "dynamic",
+      "subject": "candidate-loader",
+      "subject_binding": {
+        "path": "lib/ld-crabc-x86_64.so.1",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    },
+    {
+      "arguments": [
+        "-rW"
+      ],
+      "byte_length": 107539,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-loader.relocations.txt",
+      "sha256": "c4f4aa6e667302eecfe193c17ef82c03164be8972126d7b60ea31a0f3647097c",
+      "stream": "relocations",
+      "subject": "candidate-loader",
+      "subject_binding": {
+        "path": "lib/ld-crabc-x86_64.so.1",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    },
+    {
+      "arguments": [
+        "--dyn-syms",
+        "--wide"
+      ],
+      "byte_length": 115608,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-loader.dynamic_symbols.txt",
+      "sha256": "0d2f84538d1af8f0182f0309c6db7be1ce28a61660bc4d237de01b18efad2e2d",
+      "stream": "dynamic_symbols",
+      "subject": "candidate-loader",
+      "subject_binding": {
+        "path": "lib/ld-crabc-x86_64.so.1",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    },
+    {
+      "arguments": [
+        "-hW"
+      ],
+      "byte_length": 965,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-libc.header.txt",
+      "sha256": "a24263a729486d1155270d93f3c09f95c6a74da7e5da96f72990737bc18466c9",
+      "stream": "header",
+      "subject": "candidate-libc",
+      "subject_binding": {
+        "path": "usr/lib/libc.so",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    },
+    {
+      "arguments": [
+        "-lW"
+      ],
+      "byte_length": 1703,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-libc.program_headers.txt",
+      "sha256": "13a4a5e5985641c44d5fbc06a8387c5114bce21460d3b94e33382efb52be5de4",
+      "stream": "program_headers",
+      "subject": "candidate-libc",
+      "subject_binding": {
+        "path": "usr/lib/libc.so",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    },
+    {
+      "arguments": [
+        "-dW"
+      ],
+      "byte_length": 1141,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-libc.dynamic.txt",
+      "sha256": "ce177cfbc5ef5cfb1bc5bece9e9dbd364f8baf49e8f87795bccd3122a1ac84a3",
+      "stream": "dynamic",
+      "subject": "candidate-libc",
+      "subject_binding": {
+        "path": "usr/lib/libc.so",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    },
+    {
+      "arguments": [
+        "-rW"
+      ],
+      "byte_length": 107539,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-libc.relocations.txt",
+      "sha256": "c4f4aa6e667302eecfe193c17ef82c03164be8972126d7b60ea31a0f3647097c",
+      "stream": "relocations",
+      "subject": "candidate-libc",
+      "subject_binding": {
+        "path": "usr/lib/libc.so",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    },
+    {
+      "arguments": [
+        "--dyn-syms",
+        "--wide"
+      ],
+      "byte_length": 115608,
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/second.json.raw/candidate-libc.dynamic_symbols.txt",
+      "sha256": "0d2f84538d1af8f0182f0309c6db7be1ce28a61660bc4d237de01b18efad2e2d",
+      "stream": "dynamic_symbols",
+      "subject": "candidate-libc",
+      "subject_binding": {
+        "path": "usr/lib/libc.so",
+        "sha256": "1624cbed856b46aa36f203dc802bfc72fa233e8009febf39f30ec26b4d09d276"
+      }
+    }
+  ],
+  "runtime_test_executed": false,
+  "runtime_verified": false,
+  "schema": "crabc.x86_64-owned-loader-inventory/v1"
+}

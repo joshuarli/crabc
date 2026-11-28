@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "lua-static-source-build",
+    "--cohort-checkout",
+    "/home/josh/d/crabc/.work/wt/d25-m6",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--installed-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    "--rebuilt-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/reproduction",
+    "--extracted-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+    "--archive-seed",
+    ".work/x86_64/lua-source-build-seed/lua-5.4.8.tar.gz",
+    "--work-root",
+    ".work/x86_64/feature-complete/out/lua-static",
+    "--timeout",
+    "300"
+  ]
+}

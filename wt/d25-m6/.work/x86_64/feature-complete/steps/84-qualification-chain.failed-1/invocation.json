@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "qualification-manifest",
+    "--profile",
+    "correctness"
+  ]
+}

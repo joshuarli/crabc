@@ -1,0 +1,2 @@
+owned syscall alias contract evidence: /workspace/.work/x86_64/tmp/owned-syscall-alias-contract.dHnb8E
+owned syscall alias contract: PASS (pinned musl archive/shared aliases, static/static-PIE and shared PIE/non-PIE public overrides, source-shaped internal call paths); evidence: /workspace/.work/x86_64/tmp/owned-syscall-alias-contract.dHnb8E

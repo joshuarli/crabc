@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-loader-inventory",
+    ".work/x86_64/feature-complete/out/dynamic/extracted",
+    ".work/x86_64/feature-complete/out/loader-inventory/extracted.json"
+  ]
+}

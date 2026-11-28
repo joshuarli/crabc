@@ -1,0 +1,7 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-posix-static-products",
+    ".work/x86_64/feature-complete/out/static"
+  ]
+}

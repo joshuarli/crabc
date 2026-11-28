@@ -1,0 +1,2 @@
+receipt: /workspace/.work/x86_64/feature-complete/out/rust-std-lto/receipt.json
+x86 consumer.rust-std-lto: PASS (rust-std, rust-std-dependent, lto, lto-native-facade, unwind; installed/extracted owned products)

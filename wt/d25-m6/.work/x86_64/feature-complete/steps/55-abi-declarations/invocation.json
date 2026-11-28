@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "header-declaration-inventory",
+    "collect",
+    "--output",
+    ".work/x86_64/header-declaration-inventory/candidate-feature-complete",
+    "--workers",
+    "8"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "gate": "compat.resolver-network",
+  "publication": "resolver-network",
+  "receipt": ".work/x86_64/feature-complete/out/resolver-family/network/run-g45vip3n/report.json",
+  "receipt_sha256": "9d11db898a8f8ca0c387b8ca980c4efb9fd199bdac6080899eaed2d2cc165516",
+  "schema": "crabc.x86_64-qualification-evidence-publication/v1"
+}

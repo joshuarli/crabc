@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-wordexp-expected-inputs",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/reproduction",
+    ".work/x86_64/feature-complete/out/dynamic/second"
+  ],
+  "outputs": {
+    "seal": {
+      "path": ".work/x86_64/tmp/owned-wordexp-products.2rmv6j9v/expected-native-inputs.json",
+      "sha256": "9f9afd104c9e4800c97ea231aa4471b152f3500922311bf7d69ade43d48254e2"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-reproduction-wordexp-inputs"
+}

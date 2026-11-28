@@ -1,0 +1,123 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded zeroize v1.9.0
+  Downloaded loom v0.7.2
+  Downloaded rand_pcg v0.10.2
+  Downloaded crypto-common v0.2.2
+  Downloaded windows-result v0.4.1
+  Downloaded password-hash v0.6.1
+  Downloaded rand_core v0.10.1
+  Downloaded scoped-tls v1.0.1
+  Downloaded lazy_static v1.5.0
+  Downloaded inout v0.2.2
+  Downloaded rand_xoshiro v0.8.1
+  Downloaded matchers v0.2.0
+  Downloaded tracing-log v0.2.0
+  Downloaded valuable v0.1.1
+  Downloaded sha-crypt v0.6.0
+  Downloaded thread_local v1.1.10
+  Downloaded windows-link v0.2.1
+  Downloaded mcf v0.6.0
+  Downloaded cpufeatures v0.3.0
+  Downloaded block-buffer v0.12.1
+  Downloaded cfg-if v1.0.4
+  Downloaded base64ct v1.8.3
+  Downloaded digest v0.11.3
+  Downloaded cmov v0.5.4
+  Downloaded pin-project-lite v0.2.17
+  Downloaded shlex v2.0.1
+  Downloaded rustversion v1.0.23
+  Downloaded find-msvc-tools v0.1.11
+  Downloaded chacha20 v0.10.1
+  Downloaded smallvec v1.15.2
+  Downloaded ctutils v0.4.8
+  Downloaded sha2 v0.11.0
+  Downloaded generator v0.8.9
+  Downloaded cipher v0.5.2
+  Downloaded once_cell v1.21.4
+  Downloaded tracing-core v0.1.36
+  Downloaded log v0.4.34
+  Downloaded hybrid-array v0.4.14
+  Downloaded nu-ansi-term v0.50.3
+  Downloaded bitflags v2.13.2
+  Downloaded sharded-slab v0.1.7
+  Downloaded memchr v2.8.3
+  Downloaded typenum v1.20.1
+  Downloaded cc v1.4.3
+  Downloaded tracing-subscriber v0.3.23
+  Downloaded aho-corasick v1.1.5
+  Downloaded regex-syntax v0.8.11
+  Downloaded tracing v0.1.44
+  Downloaded regex-automata v0.4.18
+  Downloaded libc v0.2.191
+  Downloaded windows-sys v0.61.2
+   Vendoring aho-corasick v1.1.5 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/aho-corasick-1.1.5) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/aho-corasick-1.1.5
+   Vendoring base64ct v1.8.3 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/base64ct-1.8.3) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/base64ct-1.8.3
+   Vendoring bitflags v2.13.2 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bitflags-2.13.2) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/bitflags-2.13.2
+   Vendoring block-buffer v0.12.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/block-buffer-0.12.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/block-buffer-0.12.1
+   Vendoring cc v1.4.3 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cc-1.4.3) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/cc-1.4.3
+   Vendoring cfg-if v1.0.4 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cfg-if-1.0.4) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/cfg-if-1.0.4
+   Vendoring chacha20 v0.10.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/chacha20-0.10.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/chacha20-0.10.1
+   Vendoring cipher v0.5.2 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cipher-0.5.2) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/cipher-0.5.2
+   Vendoring cmov v0.5.4 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmov-0.5.4) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/cmov-0.5.4
+   Vendoring cpufeatures v0.3.0 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cpufeatures-0.3.0) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/cpufeatures-0.3.0
+   Vendoring crypto-common v0.2.2 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crypto-common-0.2.2) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/crypto-common-0.2.2
+   Vendoring ctutils v0.4.8 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ctutils-0.4.8) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/ctutils-0.4.8
+   Vendoring digest v0.11.3 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/digest-0.11.3) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/digest-0.11.3
+   Vendoring find-msvc-tools v0.1.11 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/find-msvc-tools-0.1.11) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/find-msvc-tools-0.1.11
+   Vendoring generator v0.8.9 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/generator-0.8.9) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/generator-0.8.9
+   Vendoring hybrid-array v0.4.14 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/hybrid-array-0.4.14) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/hybrid-array-0.4.14
+   Vendoring inout v0.2.2 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/inout-0.2.2) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/inout-0.2.2
+   Vendoring lazy_static v1.5.0 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/lazy_static-1.5.0) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/lazy_static-1.5.0
+   Vendoring libc v0.2.191 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libc-0.2.191) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/libc-0.2.191
+   Vendoring log v0.4.34 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.34) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/log-0.4.34
+   Vendoring loom v0.7.2 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/loom-0.7.2) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/loom-0.7.2
+   Vendoring matchers v0.2.0 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/matchers-0.2.0) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/matchers-0.2.0
+   Vendoring mcf v0.6.0 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/mcf-0.6.0) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/mcf-0.6.0
+   Vendoring memchr v2.8.3 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/memchr-2.8.3
+   Vendoring nu-ansi-term v0.50.3 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nu-ansi-term-0.50.3) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/nu-ansi-term-0.50.3
+   Vendoring once_cell v1.21.4 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/once_cell-1.21.4) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/once_cell-1.21.4
+   Vendoring password-hash v0.6.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/password-hash-0.6.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/password-hash-0.6.1
+   Vendoring pin-project-lite v0.2.17 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pin-project-lite-0.2.17) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/pin-project-lite-0.2.17
+   Vendoring rand_core v0.10.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rand_core-0.10.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/rand_core-0.10.1
+   Vendoring rand_pcg v0.10.2 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rand_pcg-0.10.2) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/rand_pcg-0.10.2
+   Vendoring rand_xoshiro v0.8.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rand_xoshiro-0.8.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/rand_xoshiro-0.8.1
+   Vendoring regex-automata v0.4.18 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.18) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/regex-automata-0.4.18
+   Vendoring regex-syntax v0.8.11 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-syntax-0.8.11) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/regex-syntax-0.8.11
+   Vendoring rustversion v1.0.23 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustversion-1.0.23) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/rustversion-1.0.23
+   Vendoring scoped-tls v1.0.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scoped-tls-1.0.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/scoped-tls-1.0.1
+   Vendoring sha-crypt v0.6.0 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha-crypt-0.6.0) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/sha-crypt-0.6.0
+   Vendoring sha2 v0.11.0 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sha2-0.11.0) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/sha2-0.11.0
+   Vendoring sharded-slab v0.1.7 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sharded-slab-0.1.7) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/sharded-slab-0.1.7
+   Vendoring shlex v2.0.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shlex-2.0.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/shlex-2.0.1
+   Vendoring smallvec v1.15.2 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.15.2) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/smallvec-1.15.2
+   Vendoring thread_local v1.1.10 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thread_local-1.1.10) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/thread_local-1.1.10
+   Vendoring tracing v0.1.44 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tracing-0.1.44) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/tracing-0.1.44
+   Vendoring tracing-core v0.1.36 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tracing-core-0.1.36) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/tracing-core-0.1.36
+   Vendoring tracing-log v0.2.0 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tracing-log-0.2.0) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/tracing-log-0.2.0
+   Vendoring tracing-subscriber v0.3.23 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tracing-subscriber-0.3.23) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/tracing-subscriber-0.3.23
+   Vendoring typenum v1.20.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/typenum-1.20.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/typenum-1.20.1
+   Vendoring valuable v0.1.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/valuable-0.1.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/valuable-0.1.1
+   Vendoring windows-link v0.2.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/windows-link-0.2.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/windows-link-0.2.1
+   Vendoring windows-result v0.4.1 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/windows-result-0.4.1) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/windows-result-0.4.1
+   Vendoring windows-sys v0.61.2 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/windows-sys-0.61.2) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/windows-sys-0.61.2
+   Vendoring zeroize v1.9.0 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/zeroize-1.9.0) to /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor/zeroize-1.9.0
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
+Cloning into '/home/josh/d/crabc/.work/wt/d25-m6/.work/x86_64/source-oracles/.os-test-5e9456d510612f83b6ec8b1a0c06d6b1303a2512.clone-hb5_9gus/checkout'...
+done.
+HEAD is now at 5e9456d Use env to locate shell in shebangs
+Cloning into '/home/josh/d/crabc/.work/wt/d25-m6/.work/x86_64/source-oracles/.laputa-libc-test-68edb8bd73dab8147ee54c8bec638f4d2b3cff37.clone-l5to67n_/checkout'...
+done.
+HEAD is now at 68edb8b math: fmaf underflow tests
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded unwinding v0.2.10
+  Downloaded gimli v0.34.0
+  Downloaded libc v0.2.186
+   Vendoring gimli v0.34.0 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/gimli-0.34.0) to /workspace/.work/x86_64/rust-std-lto/provider-vendor/gimli-0.34.0
+   Vendoring libc v0.2.186 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libc-0.2.186) to /workspace/.work/x86_64/rust-std-lto/provider-vendor/libc-0.2.186
+   Vendoring unwinding v0.2.10 (/workspace/.work/x86_64/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/unwinding-0.2.10) to /workspace/.work/x86_64/rust-std-lto/provider-vendor/unwinding-0.2.10
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
+x86 corpus input: PASS (59 pinned archives: 59 download; index snapshot 7f5600db5225e8136cd9b821a91eeeb78836d978dac48dba166dd435aa0410a0 from download); input: .work/x86_64/owned-package-corpus-input

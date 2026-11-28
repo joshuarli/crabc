@@ -1,0 +1,3 @@
+owned numeric calendar products evidence: /workspace/.work/x86_64/tmp/owned-numeric-calendar-products.STHG1Q
+owned numeric calendar component receipt: valid; bounded component evidence remains non-promoting
+owned numeric calendar products: PASS (one selected-header object; pinned musl, static/static-PIE, dynamic PIE/non-PIE kernel/direct; selected numeric conversion and clock/calendar behavior only); evidence: /workspace/.work/x86_64/tmp/owned-numeric-calendar-products.STHG1Q

@@ -1,0 +1,2 @@
+locale alias contract evidence: /workspace/.work/x86_64/tmp/locale-alias-contract.4nyxpP
+locale alias contract: PASS (one installed-header object; static ET_EXEC/static-PIE and dynamic PIE/non-PIE kernel/direct links; public overrides and retained internal calls); evidence: /workspace/.work/x86_64/tmp/locale-alias-contract.4nyxpP

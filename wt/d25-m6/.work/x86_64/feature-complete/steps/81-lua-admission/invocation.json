@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "lua-source-build-admission",
+    "--static-report",
+    ".work/x86_64/feature-complete/out/lua-static/run-0nxwc_8u/report.json",
+    "--dynamic-report",
+    ".work/x86_64/feature-complete/out/lua-dynamic/run-oor0w5ob/report.json",
+    "--output",
+    ".work/x86_64/feature-complete/out/lua-admission"
+  ]
+}

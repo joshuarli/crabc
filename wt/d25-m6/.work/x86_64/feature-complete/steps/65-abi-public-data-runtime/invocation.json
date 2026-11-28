@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "abi-behavior",
+    "public-data-runtime",
+    "collect",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--static-product",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    "--dynamic-product",
+    ".work/x86_64/feature-complete/out/dynamic/installed",
+    "--header-report",
+    ".work/x86_64/header-declaration-inventory/candidate-feature-complete/report.json",
+    "--ordinary-link-report",
+    ".work/x86_64/public-data-ordinary-link/candidate-feature-complete/report.json",
+    "--output",
+    ".work/x86_64/feature-complete/out/abi-behavior/public-data-runtime"
+  ]
+}

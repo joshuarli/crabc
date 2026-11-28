@@ -1,0 +1,1067 @@
+{
+  "campaign_complete": false,
+  "family": "libc.posix-runtime",
+  "family_completion": true,
+  "inputs": {
+    "family_execution": {
+      "path": ".work/x86_64/feature-complete/out/posix-family/execution.json",
+      "sha256": "5dadc02e7462c7dff16c55cc5645e3e91e2d3060902fb821b37dd675d4aba524",
+      "size": 61059369
+    },
+    "native_execution": {
+      "path": ".work/x86_64/feature-complete/out/posix-native/native-execution.json",
+      "sha256": "e6fe3d51030f8ae8d8f466332274da286d3051d31c16c29489958869f5731c09",
+      "size": 146287072
+    },
+    "source": {
+      "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+    },
+    "source_files": {
+      "compat/x86_64/owned-posix-native-execution.md": {
+        "path": "compat/x86_64/owned-posix-native-execution.md",
+        "sha256": "be7708383d8690cd4d1b5b4047991de0e94e4a129a89cfd8e69dd24e1e14448c"
+      },
+      "compat/x86_64/owned-posix-runtime-catalog.toml": {
+        "path": "compat/x86_64/owned-posix-runtime-catalog.toml",
+        "sha256": "e3f877a573b0c0e4f1397457f9bfef88cad488c1704a74d354bcdbc4503a2efb"
+      },
+      "compat/x86_64/owned-posix-runtime.md": {
+        "path": "compat/x86_64/owned-posix-runtime.md",
+        "sha256": "13af312aa21c8582550028eaf01294fa18dd19cef1043ba4f80b6162b48e9f34"
+      },
+      "compat/x86_64/owned_posix_family_execution.py": {
+        "path": "compat/x86_64/owned_posix_family_execution.py",
+        "sha256": "9d8bb0aa86c5963f8c78f40c02f3e613f09e7bfd2b81cd5586940cbed00f3d4b"
+      },
+      "compat/x86_64/owned_posix_family_workloads.py": {
+        "path": "compat/x86_64/owned_posix_family_workloads.py",
+        "sha256": "6771d4e405556f5cd789b18cd6aa9f3a2cce21a940c771a0a3ad1d52d341951e"
+      },
+      "compat/x86_64/owned_posix_native_execution.py": {
+        "path": "compat/x86_64/owned_posix_native_execution.py",
+        "sha256": "2a65f8dedffc6f46bde63861861c89ea7a571f85534a7fdc82d07a37f9c9648d"
+      },
+      "compat/x86_64/owned_posix_runtime_catalog.py": {
+        "path": "compat/x86_64/owned_posix_runtime_catalog.py",
+        "sha256": "a60b42d82461aaad75dc6dc276c57f6d5b4c78f0a42b3f2dd855e0bf880340a3"
+      },
+      "compat/x86_64/parity.toml": {
+        "path": "compat/x86_64/parity.toml",
+        "sha256": "0f380a78e9ceeb22a31c77c528f9fc1e458d609586426918a68f1ee35c0b8ea9"
+      },
+      "compat/x86_64/validate_parity_ledger.py": {
+        "path": "compat/x86_64/validate_parity_ledger.py",
+        "sha256": "c291e1644f72645aefe5360e3331c0f8ebe205ad7364a9f507480f82cb884eea"
+      }
+    }
+  },
+  "native_aggregate_complete": true,
+  "promotion_ready": false,
+  "proof": {
+    "capability_count": 9,
+    "capability_symbols": {
+      "filesystem.directory": [
+        "alphasort",
+        "ftw",
+        "nftw",
+        "readdir_r",
+        "scandir",
+        "telldir",
+        "versionsort"
+      ],
+      "filesystem.extensions": [
+        "mktemp",
+        "name_to_handle_at",
+        "open_by_handle_at",
+        "tempnam",
+        "tmpnam"
+      ],
+      "filesystem.lchmod-unsupported": [
+        "lchmod"
+      ],
+      "filesystem.stat-compat": [
+        "__fxstat",
+        "__fxstatat",
+        "__lxstat",
+        "__xstat"
+      ],
+      "process.control": [
+        "clone",
+        "daemon",
+        "execl",
+        "execle",
+        "execlp",
+        "execv",
+        "execve",
+        "execvp",
+        "execvpe",
+        "fexecve",
+        "fork",
+        "nice",
+        "posix_spawn",
+        "posix_spawn_file_actions_addchdir_np",
+        "posix_spawn_file_actions_addclose",
+        "posix_spawn_file_actions_adddup2",
+        "posix_spawn_file_actions_addfchdir_np",
+        "posix_spawn_file_actions_addopen",
+        "posix_spawn_file_actions_destroy",
+        "posix_spawn_file_actions_init",
+        "posix_spawnattr_destroy",
+        "posix_spawnattr_getflags",
+        "posix_spawnattr_getpgroup",
+        "posix_spawnattr_getschedparam",
+        "posix_spawnattr_getschedpolicy",
+        "posix_spawnattr_getsigdefault",
+        "posix_spawnattr_getsigmask",
+        "posix_spawnattr_init",
+        "posix_spawnattr_setflags",
+        "posix_spawnattr_setpgroup",
+        "posix_spawnattr_setschedparam",
+        "posix_spawnattr_setschedpolicy",
+        "posix_spawnattr_setsigdefault",
+        "posix_spawnattr_setsigmask",
+        "posix_spawnp",
+        "setpgid",
+        "setpgrp",
+        "setsid",
+        "vfork",
+        "wait",
+        "wait3",
+        "wait4",
+        "waitid",
+        "waitpid"
+      ],
+      "process.credentials": [
+        "setegid",
+        "seteuid",
+        "setgid",
+        "setgroups",
+        "setregid",
+        "setresgid",
+        "setresuid",
+        "setreuid",
+        "setuid"
+      ],
+      "process.environment-mutation": [
+        "clearenv",
+        "setenv",
+        "unsetenv"
+      ],
+      "process.signal": [
+        "__libc_current_sigrtmax",
+        "__libc_current_sigrtmin",
+        "__sysv_signal",
+        "bsd_signal",
+        "kill",
+        "killpg",
+        "psiginfo",
+        "psignal",
+        "raise",
+        "sigaction",
+        "sigaddset",
+        "sigaltstack",
+        "sigandset",
+        "sigdelset",
+        "sigemptyset",
+        "sigfillset",
+        "sighold",
+        "sigignore",
+        "siginterrupt",
+        "sigisemptyset",
+        "sigismember",
+        "sigorset",
+        "sigpause",
+        "sigpending",
+        "sigprocmask",
+        "sigqueue",
+        "sigrelse",
+        "sigset",
+        "signal",
+        "signalfd",
+        "sigsuspend",
+        "sigtimedwait",
+        "sigwait",
+        "sigwaitinfo"
+      ],
+      "system.kernel-admin": [
+        "__sched_cpucount",
+        "acct",
+        "capget",
+        "capset",
+        "closelog",
+        "confstr",
+        "delete_module",
+        "fanotify_init",
+        "fanotify_mark",
+        "fpathconf",
+        "getdtablesize",
+        "gethostid",
+        "init_module",
+        "klogctl",
+        "membarrier",
+        "openlog",
+        "pathconf",
+        "personality",
+        "pivot_root",
+        "prctl",
+        "process_vm_readv",
+        "process_vm_writev",
+        "ptrace",
+        "quotactl",
+        "reboot",
+        "sched_getparam",
+        "sched_getscheduler",
+        "sched_setparam",
+        "sched_setscheduler",
+        "setdomainname",
+        "sethostname",
+        "setlogmask",
+        "setns",
+        "swapoff",
+        "swapon",
+        "syscall",
+        "sysconf",
+        "syslog",
+        "system",
+        "ulimit",
+        "unshare",
+        "vsyslog"
+      ]
+    },
+    "catalog": {
+      "path": "compat/x86_64/owned-posix-runtime-catalog.toml",
+      "sha256": "e3f877a573b0c0e4f1397457f9bfef88cad488c1704a74d354bcdbc4503a2efb"
+    },
+    "catalog_schema": "crabc.x86_64-owned-posix-runtime-catalog/v1",
+    "closure_workloads": [
+      "control-residual",
+      "credentials-profile",
+      "environment-lifecycle",
+      "global-state-composition",
+      "kernel-residual",
+      "legacy-filesystem",
+      "signal-full"
+    ],
+    "dynamic_cells": [
+      "installed:pie:kernel",
+      "installed:pie:direct",
+      "installed:non-pie:kernel",
+      "installed:non-pie:direct",
+      "second:pie:kernel",
+      "second:pie:direct",
+      "second:non-pie:kernel",
+      "second:non-pie:direct",
+      "extracted:pie:kernel",
+      "extracted:pie:direct",
+      "extracted:non-pie:kernel",
+      "extracted:non-pie:direct"
+    ],
+    "dynamic_spelling_cell_count": 1788,
+    "ledger_dependencies": {
+      "direct_dependencies": [
+        {
+          "id": "oracle.musl-toolchain",
+          "status": "foundation-verified"
+        },
+        {
+          "id": "libc.headers-layouts",
+          "status": "foundation-verified"
+        },
+        {
+          "id": "libc.raw-syscall",
+          "status": "foundation-verified"
+        }
+      ],
+      "ledger": {
+        "path": "compat/x86_64/parity.toml",
+        "sha256": "0f380a78e9ceeb22a31c77c528f9fc1e458d609586426918a68f1ee35c0b8ea9"
+      }
+    },
+    "native_components": [
+      "differential",
+      "os-test",
+      "signal-process",
+      "pthread-stress",
+      "libc-test"
+    ],
+    "native_io_cancellation_cells": 18,
+    "static_cells": [
+      "primary:et-exec",
+      "primary:pie",
+      "reproduction:et-exec",
+      "reproduction:pie",
+      "extracted:et-exec",
+      "extracted:pie"
+    ],
+    "static_spelling_cell_count": 894,
+    "symbol_count": 149,
+    "symbol_workloads": {
+      "__fxstat": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "__fxstatat": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "__libc_current_sigrtmax": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "__libc_current_sigrtmin": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "__lxstat": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "__sched_cpucount": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "__sysv_signal": {
+        "dynamic": "signal-helpers",
+        "dynamic_case": "signal-helpers",
+        "static": "signal-helpers"
+      },
+      "__xstat": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "acct": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "alphasort": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "bsd_signal": {
+        "dynamic": "signal-helpers",
+        "dynamic_case": "signal-helpers",
+        "static": "signal-helpers"
+      },
+      "capget": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "capset": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "clearenv": {
+        "dynamic": "environment-lifecycle",
+        "dynamic_case": "environment-lifecycle",
+        "static": "environment-lifecycle"
+      },
+      "clone": {
+        "dynamic": "process-trio",
+        "dynamic_case": "process-trio",
+        "static": "process-trio"
+      },
+      "closelog": {
+        "dynamic": "syslog",
+        "dynamic_case": "syslog",
+        "static": "syslog"
+      },
+      "confstr": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "daemon": {
+        "dynamic": "process-trio",
+        "dynamic_case": "process-trio",
+        "static": "process-trio"
+      },
+      "delete_module": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "execl": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "execle": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "execlp": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "execv": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "execve": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "execvp": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "execvpe": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "fanotify_init": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "fanotify_mark": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "fexecve": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "fork": {
+        "dynamic": "fork",
+        "dynamic_case": "fork",
+        "static": "static-fork"
+      },
+      "fpathconf": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "ftw": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "getdtablesize": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "gethostid": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "init_module": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "kill": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "killpg": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "klogctl": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "lchmod": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "membarrier": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "mktemp": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "name_to_handle_at": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "nftw": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "nice": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "open_by_handle_at": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "openlog": {
+        "dynamic": "syslog",
+        "dynamic_case": "syslog",
+        "static": "syslog"
+      },
+      "pathconf": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "personality": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "pivot_root": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "posix_spawn": {
+        "dynamic": "spawn",
+        "dynamic_case": "spawn",
+        "static": "spawn"
+      },
+      "posix_spawn_file_actions_addchdir_np": {
+        "dynamic": "spawn",
+        "dynamic_case": "spawn",
+        "static": "spawn"
+      },
+      "posix_spawn_file_actions_addclose": {
+        "dynamic": "spawn",
+        "dynamic_case": "spawn",
+        "static": "spawn"
+      },
+      "posix_spawn_file_actions_adddup2": {
+        "dynamic": "spawn",
+        "dynamic_case": "spawn",
+        "static": "spawn"
+      },
+      "posix_spawn_file_actions_addfchdir_np": {
+        "dynamic": "spawn",
+        "dynamic_case": "spawn",
+        "static": "spawn"
+      },
+      "posix_spawn_file_actions_addopen": {
+        "dynamic": "spawn",
+        "dynamic_case": "spawn",
+        "static": "spawn"
+      },
+      "posix_spawn_file_actions_destroy": {
+        "dynamic": "spawn",
+        "dynamic_case": "spawn",
+        "static": "spawn"
+      },
+      "posix_spawn_file_actions_init": {
+        "dynamic": "spawn",
+        "dynamic_case": "spawn",
+        "static": "spawn"
+      },
+      "posix_spawnattr_destroy": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_getflags": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_getpgroup": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_getschedparam": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_getschedpolicy": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_getsigdefault": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_getsigmask": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_init": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_setflags": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_setpgroup": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_setschedparam": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_setschedpolicy": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_setsigdefault": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnattr_setsigmask": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "posix_spawnp": {
+        "dynamic": "spawn",
+        "dynamic_case": "spawn",
+        "static": "spawn"
+      },
+      "prctl": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "process_vm_readv": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "process_vm_writev": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "psiginfo": {
+        "dynamic": "signal-helpers",
+        "dynamic_case": "signal-helpers",
+        "static": "signal-helpers"
+      },
+      "psignal": {
+        "dynamic": "signal-helpers",
+        "dynamic_case": "signal-helpers",
+        "static": "signal-helpers"
+      },
+      "ptrace": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "quotactl": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "raise": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "readdir_r": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "reboot": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "scandir": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "sched_getparam": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "sched_getscheduler": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "sched_setparam": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "sched_setscheduler": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "setdomainname": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "setegid": {
+        "dynamic": "credentials-profile",
+        "dynamic_case": "credentials-profile",
+        "static": "credentials-profile"
+      },
+      "setenv": {
+        "dynamic": "environment-lifecycle",
+        "dynamic_case": "environment-lifecycle",
+        "static": "environment-lifecycle"
+      },
+      "seteuid": {
+        "dynamic": "credentials-profile",
+        "dynamic_case": "credentials-profile",
+        "static": "credentials-profile"
+      },
+      "setgid": {
+        "dynamic": "credentials-profile",
+        "dynamic_case": "credentials-profile",
+        "static": "credentials-profile"
+      },
+      "setgroups": {
+        "dynamic": "credentials-profile",
+        "dynamic_case": "credentials-profile",
+        "static": "credentials-profile"
+      },
+      "sethostname": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "setlogmask": {
+        "dynamic": "syslog",
+        "dynamic_case": "syslog",
+        "static": "syslog"
+      },
+      "setns": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "setpgid": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "setpgrp": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "setregid": {
+        "dynamic": "credentials-profile",
+        "dynamic_case": "credentials-profile",
+        "static": "credentials-profile"
+      },
+      "setresgid": {
+        "dynamic": "credentials-profile",
+        "dynamic_case": "credentials-profile",
+        "static": "credentials-profile"
+      },
+      "setresuid": {
+        "dynamic": "credentials-profile",
+        "dynamic_case": "credentials-profile",
+        "static": "credentials-profile"
+      },
+      "setreuid": {
+        "dynamic": "credentials-profile",
+        "dynamic_case": "credentials-profile",
+        "static": "credentials-profile"
+      },
+      "setsid": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "setuid": {
+        "dynamic": "credentials-profile",
+        "dynamic_case": "credentials-profile",
+        "static": "credentials-profile"
+      },
+      "sigaction": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigaddset": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigaltstack": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigandset": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigdelset": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigemptyset": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigfillset": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sighold": {
+        "dynamic": "signal-helpers",
+        "dynamic_case": "signal-helpers",
+        "static": "signal-helpers"
+      },
+      "sigignore": {
+        "dynamic": "signal-helpers",
+        "dynamic_case": "signal-helpers",
+        "static": "signal-helpers"
+      },
+      "siginterrupt": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigisemptyset": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigismember": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "signal": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "signalfd": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigorset": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigpause": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigpending": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigprocmask": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigqueue": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigrelse": {
+        "dynamic": "signal-helpers",
+        "dynamic_case": "signal-helpers",
+        "static": "signal-helpers"
+      },
+      "sigset": {
+        "dynamic": "signal-helpers",
+        "dynamic_case": "signal-helpers",
+        "static": "signal-helpers"
+      },
+      "sigsuspend": {
+        "dynamic": "signal-full",
+        "dynamic_case": "signal-full",
+        "static": "signal-full"
+      },
+      "sigtimedwait": {
+        "dynamic": "io-cancellation",
+        "dynamic_case": "io-cancellation",
+        "static": "io-cancellation"
+      },
+      "sigwait": {
+        "dynamic": "io-cancellation",
+        "dynamic_case": "io-cancellation",
+        "static": "io-cancellation"
+      },
+      "sigwaitinfo": {
+        "dynamic": "io-cancellation",
+        "dynamic_case": "io-cancellation",
+        "static": "io-cancellation"
+      },
+      "swapoff": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "swapon": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "syscall": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "sysconf": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "syslog": {
+        "dynamic": "syslog",
+        "dynamic_case": "syslog",
+        "static": "syslog"
+      },
+      "system": {
+        "dynamic": "system-cancellation",
+        "dynamic_case": "system-cancellation",
+        "static": "system-cancellation"
+      },
+      "telldir": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "tempnam": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "tmpnam": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "ulimit": {
+        "dynamic": "kernel-residual",
+        "dynamic_case": "kernel-residual",
+        "static": "kernel-residual"
+      },
+      "unsetenv": {
+        "dynamic": "environment-lifecycle",
+        "dynamic_case": "environment-lifecycle",
+        "static": "environment-lifecycle"
+      },
+      "unshare": {
+        "dynamic": "linux-control",
+        "dynamic_case": "linux-control",
+        "static": "linux-control"
+      },
+      "versionsort": {
+        "dynamic": "legacy-filesystem",
+        "dynamic_case": "posix-filesystem",
+        "static": "legacy-filesystem"
+      },
+      "vfork": {
+        "dynamic": "process-trio",
+        "dynamic_case": "process-trio",
+        "static": "process-trio"
+      },
+      "vsyslog": {
+        "dynamic": "syslog",
+        "dynamic_case": "syslog",
+        "static": "syslog"
+      },
+      "wait": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "wait3": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "wait4": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "waitid": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      },
+      "waitpid": {
+        "dynamic": "control-residual",
+        "dynamic_case": "process-control",
+        "static": "control-residual"
+      }
+    }
+  },
+  "public_support": false,
+  "request": {
+    "path": ".work/x86_64/feature-complete/out/posix-admission/request.json",
+    "sha256": "a248b9541160bcc7cade54c0b4e577c106c5292521144dec913f2e327794dad7",
+    "size": 158
+  },
+  "schema": "crabc.x86_64-owned-posix-runtime-admission/v1",
+  "source_seals": {
+    "after": {
+      "path": ".work/x86_64/feature-complete/out/posix-admission/source-after.json",
+      "sha256": "65d8c75203568b1f4097b638b5aa3789a7fdbfe6e13a946f144d1d1376984efa",
+      "size": 149
+    },
+    "before": {
+      "path": ".work/x86_64/feature-complete/out/posix-admission/source-before.json",
+      "sha256": "65d8c75203568b1f4097b638b5aa3789a7fdbfe6e13a946f144d1d1376984efa",
+      "size": 149
+    }
+  },
+  "status": "family-admission-verified"
+}

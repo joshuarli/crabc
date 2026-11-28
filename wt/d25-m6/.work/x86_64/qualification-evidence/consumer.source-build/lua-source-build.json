@@ -1,0 +1,7 @@
+{
+  "gate": "consumer.source-build",
+  "publication": "lua-source-build",
+  "receipt": ".work/x86_64/feature-complete/out/lua-admission/admission.json",
+  "receipt_sha256": "a9d995b9ec868ab090845c2f00d6ae0e944b2ee7c76e112cdb70d059954d7f55",
+  "schema": "crabc.x86_64-qualification-evidence-publication/v1"
+}

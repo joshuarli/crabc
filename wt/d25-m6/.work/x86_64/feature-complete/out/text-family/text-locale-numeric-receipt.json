@@ -1,0 +1,269 @@
+{
+  "cell_count": 18,
+  "family_completion": false,
+  "inputs": {
+    "dynamic_qualification": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+    "evidence": {
+      "dynamic_products": {
+        "extracted": {
+          "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+          "path": ".work/x86_64/feature-complete/out/dynamic/extracted"
+        },
+        "primary": {
+          "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+          "path": ".work/x86_64/feature-complete/out/dynamic/installed"
+        },
+        "reproduction": {
+          "manifest_sha256": "c96193f03449578f29834a0710b7b124048ce9b9bdb7d30a3a845d377a8127b4",
+          "path": ".work/x86_64/feature-complete/out/dynamic/second"
+        }
+      },
+      "dynamic_qualification": {
+        "path": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+        "sha256": "69bb9892223cc0ec640b058a79e65d87d3150b2f3b70535874c4af24b5bf9fb6",
+        "size": 47608
+      },
+      "dynamic_work": ".work/x86_64/feature-complete/out/dynamic",
+      "oracle": {
+        "compiler_wrapper_sha256": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+        "files": {
+          "compiler_wrapper": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+          "runtime": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+          "source_manifest": "8e1ee9aa77fe5e4f26045f7e80f92a04968a7b043ca7ffd6def17e9242b8d3c3",
+          "specs": "48e3d1726765d6a50f288548901838fdff534d76862a91080ac23bf140172ca4",
+          "specs_manifest": "0880542e6f9da0f99e0b1e15a7dfee6eea2829a826527c07fa5938e9c5088e98"
+        },
+        "pins_sha256": "69f56b738bb2218b5ea36eff5feff1b58880fd09c75cff25969a47fb055e66d9",
+        "runtime_sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+        "version": "musl-1.2.6"
+      },
+      "source": {
+        "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+        "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+      },
+      "static_preparation": {
+        "path": ".work/x86_64/feature-complete/out/static/preparation.json",
+        "sha256": "9ad6b79c9a894ec6b96d6a6cec8ff121f16ca638ef2e6cdd36527936b7c544fb",
+        "size": 835514
+      },
+      "static_products": {
+        "extracted": {
+          "path": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot/share/crabc/manifest.json",
+          "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97",
+          "size": 146265
+        },
+        "primary": {
+          "path": ".work/x86_64/feature-complete/out/static/products/primary/share/crabc/manifest.json",
+          "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97",
+          "size": 146265
+        },
+        "reproduction": {
+          "path": ".work/x86_64/feature-complete/out/static/products/reproduction/share/crabc/manifest.json",
+          "sha256": "22950ab17b5056b96aa0534ad9ab1c563beaad19000531b016465fe577898e97",
+          "size": 146265
+        }
+      }
+    },
+    "static_preparation": ".work/x86_64/feature-complete/out/static/preparation.json"
+  },
+  "pair_evidence_roots": {
+    "extracted": ".work/x86_64/tmp/owned-text-locale-numeric.aRUc9f",
+    "primary": ".work/x86_64/tmp/owned-text-locale-numeric.2N7xK8",
+    "reproduction": ".work/x86_64/tmp/owned-text-locale-numeric.gVWN3w"
+  },
+  "pairs": {
+    "extracted": {
+      "execution_cells": [
+        "static-run",
+        "static-pie-run",
+        "dynamic-pie-kernel",
+        "dynamic-pie-direct",
+        "dynamic-non-pie-kernel",
+        "dynamic-non-pie-direct"
+      ],
+      "report": ".work/x86_64/tmp/owned-text-locale-numeric.aRUc9f/owned-text-locale-numeric.json",
+      "report_sha256": "86a5d98f5b5e51d76c7a62d138bb1cc096ad7f978e14d24c488507fc0e1f1711"
+    },
+    "primary": {
+      "execution_cells": [
+        "static-run",
+        "static-pie-run",
+        "dynamic-pie-kernel",
+        "dynamic-pie-direct",
+        "dynamic-non-pie-kernel",
+        "dynamic-non-pie-direct"
+      ],
+      "report": ".work/x86_64/tmp/owned-text-locale-numeric.2N7xK8/owned-text-locale-numeric.json",
+      "report_sha256": "6e744d18f044f4011ea2a2e4566606dbd26bacffa44eebf71c9be2eb2add3c40"
+    },
+    "reproduction": {
+      "execution_cells": [
+        "static-run",
+        "static-pie-run",
+        "dynamic-pie-kernel",
+        "dynamic-pie-direct",
+        "dynamic-non-pie-kernel",
+        "dynamic-non-pie-direct"
+      ],
+      "report": ".work/x86_64/tmp/owned-text-locale-numeric.gVWN3w/owned-text-locale-numeric.json",
+      "report_sha256": "e936c50a11a6c08fc78740b59c4b2d18d518fc81efb9eae592d2e55598f0515a"
+    }
+  },
+  "products": {
+    "extracted": {
+      "dynamic": ".work/x86_64/feature-complete/out/dynamic/extracted",
+      "static": ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot"
+    },
+    "primary": {
+      "dynamic": ".work/x86_64/feature-complete/out/dynamic/installed",
+      "static": ".work/x86_64/feature-complete/out/static/products/primary"
+    },
+    "reproduction": {
+      "dynamic": ".work/x86_64/feature-complete/out/dynamic/second",
+      "static": ".work/x86_64/feature-complete/out/static/products/reproduction"
+    }
+  },
+  "promotion_ready": false,
+  "public_support": false,
+  "rows": [
+    {
+      "capability": "numeric.parse-float-locale",
+      "id": "float-parse",
+      "roles": [
+        "float-parse"
+      ]
+    },
+    {
+      "capability": "locale.core",
+      "id": "ctype-locators",
+      "roles": [
+        "ctype-locators"
+      ]
+    },
+    {
+      "capability": "locale.core",
+      "id": "narrow-ctype-collation",
+      "roles": [
+        "locale-narrow"
+      ]
+    },
+    {
+      "capability": "locale.core",
+      "id": "object-wide",
+      "roles": [
+        "locale-object-wide"
+      ]
+    },
+    {
+      "capability": "locale.core",
+      "id": "alias-contract",
+      "roles": [
+        "locale-alias-contract"
+      ]
+    },
+    {
+      "capability": "locale.core",
+      "id": "strfmon",
+      "roles": [
+        "strfmon"
+      ]
+    },
+    {
+      "capability": "text.wide-multibyte",
+      "id": "locale-object-wide",
+      "roles": [
+        "locale-object-wide"
+      ]
+    },
+    {
+      "capability": "text.wide-multibyte",
+      "id": "multibyte",
+      "roles": [
+        "locale-multibyte"
+      ]
+    },
+    {
+      "capability": "text.wide-multibyte",
+      "id": "wide-character",
+      "roles": [
+        "wide-character"
+      ]
+    },
+    {
+      "capability": "text.wide-multibyte",
+      "id": "wide-conversion",
+      "roles": [
+        "wide-conversion"
+      ]
+    },
+    {
+      "capability": "text.iconv",
+      "id": "utf16-32-iconv",
+      "roles": [
+        "locale-wide-iconv"
+      ]
+    },
+    {
+      "capability": "numeric.parse-float-locale",
+      "id": "differential-transcript",
+      "roles": [
+        "text-locale-differential"
+      ]
+    },
+    {
+      "capability": "locale.core",
+      "id": "error-strings",
+      "roles": [
+        "locale-error-strings"
+      ]
+    },
+    {
+      "capability": "locale.core",
+      "id": "differential-transcript",
+      "roles": [
+        "text-locale-differential"
+      ]
+    },
+    {
+      "capability": "text.wide-multibyte",
+      "id": "uchar",
+      "roles": [
+        "uchar-stateful",
+        "c32rtomb"
+      ]
+    },
+    {
+      "capability": "text.wide-multibyte",
+      "id": "wcswcs",
+      "roles": [
+        "wcswcs"
+      ]
+    },
+    {
+      "capability": "text.wide-multibyte",
+      "id": "differential-transcript",
+      "roles": [
+        "text-locale-differential"
+      ]
+    },
+    {
+      "capability": "text.wide-multibyte",
+      "id": "wide-stream",
+      "roles": [
+        "wide-stream-differential"
+      ]
+    },
+    {
+      "capability": "text.iconv",
+      "id": "differential-transcript",
+      "roles": [
+        "text-locale-differential"
+      ]
+    }
+  ],
+  "schema": "crabc.x86_64-owned-text-locale-numeric-receipt/v1",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  }
+}

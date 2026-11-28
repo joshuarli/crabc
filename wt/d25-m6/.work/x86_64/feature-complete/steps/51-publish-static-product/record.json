@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "compat/x86_64/static_product_contract.py",
+    "publish",
+    "--receipt",
+    ".work/x86_64/reports/owned-static-product/run.i1j6b903/receipt.json"
+  ],
+  "outputs": {
+    "publication": {
+      "path": ".work/x86_64/owned-static-qualification.json",
+      "sha256": "8b971cf4ec7c34dcbb5c7c7c9b2921712d3cb0830290c7cf5619982508c591d4"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "publish-static-product"
+}

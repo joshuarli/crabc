@@ -1,0 +1,7 @@
+{
+  "gate": "compat.abi-differential",
+  "publication": "abi-evidence",
+  "receipt": ".work/x86_64/abi-differential/candidate-feature-complete/abi-evidence.json",
+  "receipt_sha256": "c17224245459c9cdf5c7c39a69fb46058b9b95f7e17bc9af2f5018dc7553ca56",
+  "schema": "crabc.x86_64-qualification-evidence-publication/v1"
+}

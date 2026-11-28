@@ -1,0 +1,1419 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.x86_64
+#1 transferring dockerfile: 9.63kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/alpine@sha256:020dfcbaaf4cc1078bf2d9c7ba31a8466e334061dcd2f248001d68f79e52c000
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/alpine:3.24.1@sha256:79ff19e9084a00eece421b2523fb93e22d730e2c0e525905de047e848e56d95f
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 281B done
+#4 DONE 0.0s
+
+#5 [musl-clang 1/5] FROM docker.io/library/alpine@sha256:020dfcbaaf4cc1078bf2d9c7ba31a8466e334061dcd2f248001d68f79e52c000
+#5 resolve docker.io/library/alpine@sha256:020dfcbaaf4cc1078bf2d9c7ba31a8466e334061dcd2f248001d68f79e52c000 0.0s done
+#5 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 11.51kB 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-1  1/16] FROM docker.io/library/alpine:3.24.1@sha256:79ff19e9084a00eece421b2523fb93e22d730e2c0e525905de047e848e56d95f
+#7 resolve docker.io/library/alpine:3.24.1@sha256:79ff19e9084a00eece421b2523fb93e22d730e2c0e525905de047e848e56d95f done
+#7 sha256:55afa1ecc21d2bb5e5045f32dafee56272ffd89860bac26f6c32123439af26a4 3.15MB / 3.85MB 0.2s
+#7 sha256:55afa1ecc21d2bb5e5045f32dafee56272ffd89860bac26f6c32123439af26a4 3.85MB / 3.85MB 0.2s done
+#7 extracting sha256:55afa1ecc21d2bb5e5045f32dafee56272ffd89860bac26f6c32123439af26a4 0.1s done
+#7 DONE 0.3s
+
+#8 [stage-1  2/16] COPY rust-toolchain.toml /tmp/rust-toolchain.toml
+#8 DONE 0.1s
+
+#9 [musl-clang 2/5] RUN apk add --no-cache clang binutils make python3 curl git
+#9 0.966 ( 1/42) Upgrading musl (1.2.6-r2 -> 1.2.6-r6)
+#9 0.997 ( 2/42) Installing libgcc (15.2.0-r9)
+#9 1.029 ( 3/42) Installing jansson (2.15.1-r0)
+#9 1.065 ( 4/42) Installing libstdc++ (15.2.0-r9)
+#9 1.111 ( 5/42) Installing zstd-libs (1.5.7-r2)
+#9 1.148 ( 6/42) Installing binutils (2.45.1-r1)
+#9 1.239 ( 7/42) Installing clang23-headers (23.1.5-r0)
+#9 1.303 ( 8/42) Installing libffi (3.8.0-r0)
+#9 1.345 ( 9/42) Installing xz-libs (5.8.4-r0)
+#9 1.389 (10/42) Installing libxml2 (2.13.9-r3)
+#9 1.445 (11/42) Installing llvm23-libs (23.1.5-r0)
+#9 2.740 (12/42) Installing clang23-libs (23.1.5-r0)
+#9 3.693 (13/42) Installing fortify-headers (3.0.2-r0)
+#9 3.716 (14/42) Installing libgcc-static (15.2.0-r9)
+#9 3.786 (15/42) Installing libstdc++-dev (15.2.0-r9)
+#9 3.905 (16/42) Installing llvm23-linker-tools (23.1.5-r0)
+#9 3.930 (17/42) Installing musl-dev (1.2.6-r6)
+#9 4.013 (18/42) Installing clang23 (23.1.5-r0)
+#9 4.051 (19/42) Installing brotli-libs (1.2.1-r0)
+#9 4.082 (20/42) Installing c-ares (1.34.9-r0)
+#9 4.107 (21/42) Installing libunistring (1.4.2-r0)
+#9 4.144 (22/42) Installing libidn2 (2.3.8-r0)
+#9 4.170 (23/42) Installing nghttp2-libs (1.71.0-r0)
+#9 4.194 (24/42) Installing libpsl (0.21.5-r3)
+#9 4.220 (25/42) Installing libcurl (8.23.0-r0)
+#9 4.252 (26/42) Installing curl (8.23.0-r0)
+#9 4.279 (27/42) Installing libexpat (2.10.0-r0)
+#9 4.304 (28/42) Installing pcre2 (10.49-r0)
+#9 4.334 (29/42) Installing git (2.56.1-r0)
+#9 4.459 (30/42) Installing git-init-template (2.56.1-r0)
+#9 4.491 (31/42) Installing make (4.4.1-r4)
+#9 4.517 (32/42) Installing libbz2 (1.0.8-r6)
+#9 4.543 (33/42) Installing mpdecimal (4.0.1-r0)
+#9 4.580 (34/42) Installing ncurses-terminfo-base (6.6_p20261114-r0)
+#9 4.605 (35/42) Installing libncursesw (6.6_p20261114-r0)
+#9 4.635 (36/42) Installing libpanelw (6.6_p20261114-r0)
+#9 4.658 (37/42) Installing readline (8.3.3-r1)
+#9 4.685 (38/42) Installing sqlite-libs (3.54.1-r0)
+#9 4.726 (39/42) Installing python3 (3.14.10-r1)
+#9 4.922 (40/42) Installing python3-pycache-pyc0 (3.14.10-r1)
+#9 5.038 (41/42) Installing pyc (3.14.10-r1)
+#9 5.038 (42/42) Installing python3-pyc (3.14.10-r1)
+#9 5.038 Executing busybox-1.38.0-r4.trigger
+#9 5.052 OK: 399.3 MiB in 57 packages
+#9 DONE 5.3s
+
+#10 [stage-1  3/16] RUN test "$(uname -m)" = "x86_64"     && apk add --no-cache         bash         binutils         build-base         clang         ca-certificates         coreutils         curl         git         perf         python3         mold         rsync         rustup         strace         tar         xz     && RUST_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' /tmp/rust-toolchain.toml)"     && test -n "${RUST_TOOLCHAIN}"     && rustup-init -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}"     && rustup target add "x86_64-unknown-linux-musl"     && rustup component add rust-src llvm-tools
+#10 0.386 ( 1/88) Upgrading musl (1.2.6-r2 -> 1.2.6-r3)
+#10 0.428 ( 2/88) Installing ncurses-terminfo-base (6.6_p20260516-r0)
+#10 0.434 ( 3/88) Installing libncursesw (6.6_p20260516-r0)
+#10 0.442 ( 4/88) Installing readline (8.3.3-r1)
+#10 0.450 ( 5/88) Installing bash (5.3.9-r1)
+#10 0.462   Executing bash-5.3.9-r1.post-install
+#10 0.464 ( 6/88) Installing libgcc (15.2.0-r5)
+#10 0.472 ( 7/88) Installing jansson (2.15.0-r0)
+#10 0.478 ( 8/88) Installing libstdc++ (15.2.0-r5)
+#10 0.493 ( 9/88) Installing zstd-libs (1.5.7-r2)
+#10 0.503 (10/88) Installing binutils (2.45.1-r1)
+#10 0.556 (11/88) Installing libmagic (5.47-r2)
+#10 0.574 (12/88) Installing file (5.47-r2)
+#10 0.580 (13/88) Installing libgcc-static (15.2.0-r5)
+#10 0.608 (14/88) Installing libgomp (15.2.0-r5)
+#10 0.618 (15/88) Installing libatomic (15.2.0-r5)
+#10 0.623 (16/88) Installing gmp (6.3.0-r4)
+#10 0.633 (17/88) Installing isl26 (0.26-r2)
+#10 0.651 (18/88) Installing mpfr4 (4.2.2-r0)
+#10 0.661 (19/88) Installing mpc1 (1.3.1-r1)
+#10 0.667 (20/88) Installing gcc (15.2.0-r5)
+#10 1.314 (21/88) Installing libstdc++-dev (15.2.0-r5)
+#10 1.385 (22/88) Installing musl-dev (1.2.6-r3)
+#10 1.435 (23/88) Installing g++ (15.2.0-r5)
+#10 1.704 (24/88) Installing make (4.4.1-r4)
+#10 1.720 (25/88) Installing fortify-headers (3.0.1-r2)
+#10 1.726 (26/88) Installing patch (2.8.1-r0)
+#10 1.731 (27/88) Installing build-base (0.5-r4)
+#10 1.731 (28/88) Installing ca-certificates (20261020-r0)
+#10 1.743 (29/88) Installing clang22-headers (22.1.3-r2)
+#10 1.784 (30/88) Installing libffi (3.5.2-r1)
+#10 1.794 (31/88) Installing xz-libs (5.8.4-r0)
+#10 1.800 (32/88) Installing libxml2 (2.13.9-r2)
+#10 1.817 (33/88) Installing llvm22-libs (22.1.3-r1)
+#10 2.782 (34/88) Installing clang22-libs (22.1.3-r2)
+#10 3.271 (35/88) Installing llvm22-linker-tools (22.1.3-r1)
+#10 3.278 (36/88) Installing clang22 (22.1.3-r2)
+#10 3.294 (37/88) Installing coreutils-env (9.11-r0)
+#10 3.298 (38/88) Installing coreutils-fmt (9.11-r0)
+#10 3.303 (39/88) Installing coreutils-sha512sum (9.11-r0)
+#10 3.308 (40/88) Installing acl-libs (2.3.2-r1)
+#10 3.314 (41/88) Installing libattr (2.5.2-r2)
+#10 3.319 (42/88) Installing skalibs-libs (2.15.0.0-r0)
+#10 3.325 (43/88) Installing utmps-libs (0.1.3.3-r0)
+#10 3.330 (44/88) Installing coreutils (9.11-r0)
+#10 3.344 (45/88) Installing brotli-libs (1.2.1-r0)
+#10 3.395 (46/88) Installing c-ares (1.34.9-r0)
+#10 3.402 (47/88) Installing libunistring (1.4.2-r0)
+#10 3.415 (48/88) Installing libidn2 (2.3.8-r0)
+#10 3.423 (49/88) Installing nghttp2-libs (1.70.0-r0)
+#10 3.428 (50/88) Installing libpsl (0.21.5-r3)
+#10 3.433 (51/88) Installing libcurl (8.23.0-r0)
+#10 3.443 (52/88) Installing curl (8.23.0-r0)
+#10 3.449 (53/88) Installing libexpat (2.10.0-r0)
+#10 3.455 (54/88) Installing pcre2 (10.49-r0)
+#10 3.464 (55/88) Installing git (2.54.1-r0)
+#10 3.514 (56/88) Installing git-init-template (2.54.1-r0)
+#10 3.519 (57/88) Installing mimalloc2 (2.2.7-r0)
+#10 3.526 (58/88) Installing eudev-libs (3.2.14-r6)
+#10 3.532 (59/88) Installing hwloc (2.12.2-r0)
+#10 3.540 (60/88) Installing onetbb (2022.3.0-r1)
+#10 3.553 (61/88) Installing mold (2.39.1-r0)
+#10 3.915 (62/88) Installing libtraceevent (1.9.0-r0)
+#10 3.924 (63/88) Installing libtraceevent-plugins (1.9.0-r0)
+#10 3.931 (64/88) Installing libelf (0.195-r0)
+#10 3.936 (65/88) Installing libbz2 (1.0.8-r6)
+#10 3.941 (66/88) Installing musl-fts (1.2.7-r7)
+#10 3.946 (67/88) Installing libdw (0.195-r0)
+#10 3.956 (68/88) Installing json-c (0.18-r1)
+#10 3.961 (69/88) Installing libdebuginfod (0.195-r0)
+#10 3.968 (70/88) Installing numactl (2.0.19-r0)
+#10 3.973 (71/88) Installing gdbm (1.26-r0)
+#10 3.978 (72/88) Installing mpdecimal (4.0.1-r0)
+#10 3.985 (73/88) Installing libpanelw (6.6_p20260516-r0)
+#10 3.991 (74/88) Installing sqlite-libs (3.53.4-r0)
+#10 4.007 (75/88) Installing python3 (3.14.10-r1)
+#10 4.120 (76/88) Installing python3-pycache-pyc0 (3.14.10-r1)
+#10 4.181 (77/88) Installing pyc (3.14.10-r1)
+#10 4.181 (78/88) Installing python3-pyc (3.14.10-r1)
+#10 4.181 (79/88) Installing slang (2.3.3-r3)
+#10 4.204 (80/88) Installing perf (7.1.5-r0)
+#10 4.242 (81/88) Installing lz4-libs (1.10.0-r1)
+#10 4.249 (82/88) Installing popt (1.19-r4)
+#10 4.254 (83/88) Installing libxxhash (0.8.3-r1)
+#10 4.261 (84/88) Installing rsync (3.5.2-r1)
+#10 4.311 (85/88) Installing rustup (1.29.3-r0)
+#10 4.342 (86/88) Installing strace (6.19-r1)
+#10 4.354 (87/88) Installing tar (1.35-r5)
+#10 4.363 (88/88) Installing xz (5.8.4-r0)
+#10 4.370 Executing busybox-1.37.0-r31.trigger
+#10 4.373 Executing ca-certificates-20261020-r0.trigger
+#10 4.385 OK: 662.5 MiB in 103 packages
+#10 4.418 info: profile set to minimal
+#10 4.418 info: default host tuple is x86_64-unknown-linux-musl
+#10 4.418 info: syncing channel updates for nightly-2026-09-15-x86_64-unknown-linux-musl
+#10 4.573 info: latest update on 2026-09-15 for version 1.100.0-nightly (574ff7d98 2026-09-14)
+#10 4.573 info: downloading 3 components
+#10 ...
+
+#11 [musl-clang 3/5] COPY compat/upstreams.toml /tmp/upstreams.toml
+#11 DONE 0.0s
+
+#12 [musl-clang 4/5] COPY compat/x86_64/musl_oracle.py /tmp/musl_oracle.py
+#12 DONE 0.0s
+
+#13 [musl-clang 5/5] RUN set -eu     && MUSL_VERSION="$(python3 -B /tmp/musl_oracle.py --pins /tmp/upstreams.toml version)"     && python3 -B /tmp/musl_oracle.py --pins /tmp/upstreams.toml acquire "/tmp/musl-${MUSL_VERSION}"     && test "$(clang --version | sed -n 's/.*clang version \([0-9]*\)\..*/\1/p' | head -1)" = "23"     && cd "/tmp/musl-${MUSL_VERSION}"     && CC=clang ./configure --prefix="/opt/musl-clang-${MUSL_VERSION}" --syslibdir="/opt/musl-clang-${MUSL_VERSION}/lib"     && make -s -j"$(getconf _NPROCESSORS_ONLN)"     && make -s install     && cp config.mak "/opt/musl-clang-${MUSL_VERSION}/config.mak"     && clang --version | head -1 > "/opt/musl-clang-${MUSL_VERSION}/.clang-version"     && test -f "/opt/musl-clang-${MUSL_VERSION}/lib/libc.so"     && test -f "/opt/musl-clang-${MUSL_VERSION}/lib/ld-musl-x86_64.so.1"     && test "$(readlink -f "/opt/musl-clang-${MUSL_VERSION}/lib/ld-musl-x86_64.so.1")" = "/opt/musl-clang-${MUSL_VERSION}/lib/libc.so"     && rm -rf /tmp/musl.tar.gz "/tmp/musl-${MUSL_VERSION}"
+#13 0.268   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+#13 0.268                                  Dload  Upload  Total   Spent   Left   Speed
+#13 0.268   0      0   0      0   0      0      0      0                              0100  1.03M   0  1.03M   0      0  2.35M      0                              0100  1.03M   0  1.03M   0      0  2.35M      0                              0100  1.03M   0  1.03M   0      0  2.35M      0                              0
+#13 0.852 checking for C compiler... clang
+#13 0.852 checking whether C compiler works... yes
+#13 0.869 checking whether compiler accepts -Werror=unknown-warning-option... yes
+#13 0.889 checking whether compiler accepts -Werror=unused-command-line-argument... yes
+#13 0.908 checking whether compiler accepts -Werror=ignored-optimization-argument... yes
+#13 0.930 checking whether linker accepts -Werror=unknown-warning-option... yes
+#13 0.970 checking whether linker accepts -Werror=unused-command-line-argument... yes
+#13 1.004 checking for C compiler family... clang
+#13 1.023 checking for toolchain wrapper to build... none
+#13 1.041 checking target system type... x86_64-alpine-linux-musl
+#13 1.055 checking whether compiler accepts -std=c99... yes
+#13 1.070 checking whether compiler accepts -nostdinc... yes
+#13 1.089 checking whether compiler accepts -ffreestanding... yes
+#13 1.104 checking whether compiler accepts -fexcess-precision=standard... yes
+#13 1.121 checking whether compiler accepts -frounding-math... yes
+#13 1.137 checking whether compiler accepts -fno-strict-aliasing... yes
+#13 1.154 checking whether compiler needs attribute((may_alias)) suppression... no
+#13 1.176 checking whether compiler accepts -Wa,--noexecstack... yes
+#13 1.192 checking whether compiler accepts -fno-stack-protector... yes
+#13 1.210 checking whether compiler accepts -fno-tree-loop-distribute-patterns... no
+#13 1.225 checking whether we should preprocess assembly to add debugging information... no
+#13 1.225 checking for optimization settings... using defaults
+#13 1.225 checking whether compiler accepts -O2... yes
+#13 1.241 checking whether compiler accepts -fno-align-jumps... no
+#13 1.258 checking whether compiler accepts -fno-align-functions... yes
+#13 1.274 checking whether compiler accepts -fno-align-loops... no
+#13 1.289 checking whether compiler accepts -fno-align-labels... no
+#13 1.301 checking whether compiler accepts -fira-region=one... no
+#13 1.315 checking whether compiler accepts -fira-hoist-pressure... no
+#13 1.331 checking whether compiler accepts -freorder-blocks-algorithm=simple... no
+#13 1.348 checking whether compiler accepts -fno-reorder-blocks... no
+#13 1.362 checking whether compiler accepts -fno-prefetch-loop-arrays... no
+#13 1.377 checking whether compiler accepts -fno-tree-ch... no
+#13 1.391 components to be optimized for speed: internal malloc string
+#13 1.391 checking whether compiler accepts -pipe... yes
+#13 1.406 checking whether compiler accepts -fomit-frame-pointer... yes
+#13 1.423 checking whether compiler accepts -fno-unwind-tables... yes
+#13 1.439 checking whether compiler accepts -fno-asynchronous-unwind-tables... yes
+#13 1.456 checking whether compiler accepts -ffunction-sections... yes
+#13 1.473 checking whether compiler accepts -fdata-sections... yes
+#13 1.490 checking whether compiler accepts -w... yes
+#13 1.506 checking whether compiler accepts -Wno-pointer-to-int-cast... yes
+#13 1.523 checking whether compiler accepts -Werror=implicit-function-declaration... yes
+#13 1.538 checking whether compiler accepts -Werror=implicit-int... yes
+#13 1.553 checking whether compiler accepts -Werror=pointer-sign... yes
+#13 1.568 checking whether compiler accepts -Werror=pointer-arith... yes
+#13 1.584 checking whether compiler accepts -Werror=int-conversion... yes
+#13 1.598 checking whether compiler accepts -Werror=incompatible-pointer-types... yes
+#13 1.615 checking whether compiler accepts -Werror=discarded-qualifiers... no
+#13 1.630 checking whether compiler accepts -Werror=discarded-array-qualifiers... no
+#13 1.648 checking whether compiler accepts -Qunused-arguments... yes
+#13 1.663 checking whether compiler accepts -Waddress... yes
+#13 1.679 checking whether compiler accepts -Warray-bounds... yes
+#13 1.694 checking whether compiler accepts -Wchar-subscripts... yes
+#13 1.709 checking whether compiler accepts -Wduplicate-decl-specifier... yes
+#13 1.725 checking whether compiler accepts -Winit-self... yes
+#13 1.740 checking whether compiler accepts -Wreturn-type... yes
+#13 1.757 checking whether compiler accepts -Wsequence-point... yes
+#13 1.776 checking whether compiler accepts -Wstrict-aliasing... yes
+#13 1.793 checking whether compiler accepts -Wunused-function... yes
+#13 1.809 checking whether compiler accepts -Wunused-label... yes
+#13 1.827 checking whether compiler accepts -Wunused-variable... yes
+#13 1.846 checking preprocessor condition __PIC__... true
+#13 1.862 checking whether linker accepts -Wl,--sort-section,alignment... yes
+#13 1.955 checking whether linker accepts -Wl,--sort-common... yes
+#13 1.989 checking whether linker accepts -Wl,--gc-sections... yes
+#13 2.021 checking whether linker accepts -Wl,--hash-style=both... yes
+#13 2.049 checking whether linker accepts -Wl,--no-undefined... yes
+#13 2.079 checking whether linker accepts -Wl,--exclude-libs=ALL... yes
+#13 2.108 checking whether linker accepts -Wl,--dynamic-list=./dynamic.list... yes
+#13 2.140 checking whether linker accepts -lgcc... yes
+#13 2.172 checking whether linker accepts -lgcc_eh... no
+#13 2.202 using compiler runtime libraries: -lgcc
+#13 2.202 checking preprocessor condition __ILP32__... false
+#13 2.218 checking whether compiler's long double definition matches float.h... yes
+#13 2.235 checking preprocessor condition __FAST_MATH__... false
+#13 2.249 creating config.mak... done
+#13 DONE 6.3s
+
+#10 [stage-1  3/16] RUN test "$(uname -m)" = "x86_64"     && apk add --no-cache         bash         binutils         build-base         clang         ca-certificates         coreutils         curl         git         perf         python3         mold         rsync         rustup         strace         tar         xz     && RUST_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' /tmp/rust-toolchain.toml)"     && test -n "${RUST_TOOLCHAIN}"     && rustup-init -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}"     && rustup target add "x86_64-unknown-linux-musl"     && rustup component add rust-src llvm-tools
+#10 14.36 info: default toolchain set to nightly-2026-09-15-x86_64-unknown-linux-musl
+#10 14.36 
+#10 14.40   nightly-2026-09-15-x86_64-unknown-linux-musl installed - rustc 1.100.0-nightly (574ff7d98 2026-09-14)
+#10 14.40 
+#10 14.40 
+#10 14.40 Rust is installed now. Great!
+#10 14.40 
+#10 14.40 To get started you may need to restart your current shell.
+#10 14.40 This would reload your PATH environment variable to include
+#10 14.40 Cargo's bin directory (/opt/cargo/bin).
+#10 14.40 
+#10 14.40 To configure your current shell, you need to source the
+#10 14.40 corresponding env file under /opt/cargo.
+#10 14.40 
+#10 14.40 Consider running the right command for your shell (note the leading DOT):
+#10 14.40 . "/opt/cargo/env" # For sh/ash/dash/pdksh
+#10 14.40 cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-musl
+#10 14.40 CC_x86_64-unknown-linux-musl = None
+#10 14.40 cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_musl
+#10 14.40 CC_x86_64_unknown_linux_musl = None
+#10 14.40 cargo:rerun-if-env-changed=HOST_CC
+#10 14.40 HOST_CC = None
+#10 14.40 cargo:rerun-if-env-changed=CC
+#10 14.40 CC = None
+#10 14.40 cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+#10 14.44 cargo:rerun-if-env-changed=CPATH
+#10 14.44 cargo:rerun-if-env-changed=C_INCLUDE_PATH
+#10 14.44 cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+#10 14.44 cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+#10 14.44 cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+#10 14.44 cargo:rerun-if-env-changed=COMPILER_PATH
+#10 14.44 cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+#10 14.44 cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+#10 14.44 cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+#10 14.44 CRATE_CC_NO_DEFAULTS = None
+#10 14.44 cargo:rerun-if-env-changed=CFLAGS
+#10 14.44 CFLAGS = None
+#10 14.44 cargo:rerun-if-env-changed=HOST_CFLAGS
+#10 14.44 HOST_CFLAGS = None
+#10 14.44 cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_musl
+#10 14.44 CFLAGS_x86_64_unknown_linux_musl = None
+#10 14.44 cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-musl
+#10 14.44 CFLAGS_x86_64-unknown-linux-musl = None
+#10 14.49 info: component rust-std is up to date
+#10 14.57 info: downloading 2 components
+#10 DONE 21.3s
+
+#14 [stage-1  4/16] COPY compat/upstreams.toml /tmp/upstreams.toml
+#14 DONE 0.0s
+
+#15 [stage-1  5/16] COPY docker/install-native-build-tools.py /tmp/install-native-build-tools.py
+#15 DONE 0.0s
+
+#16 [stage-1  6/16] COPY docker/x86_64-mold-gcc /usr/local/bin/crabc-x86_64-mold-gcc
+#16 DONE 0.0s
+
+#17 [stage-1  7/16] RUN python3 -B /tmp/install-native-build-tools.py     && chmod 0755 /usr/local/bin/crabc-x86_64-mold-gcc
+#17 0.883 mold 2.39.1 (compatible with GNU ld)
+#17 DONE 0.9s
+
+#18 [stage-1  8/16] COPY compat/x86_64/musl_oracle.py /tmp/musl_oracle.py
+#18 DONE 0.0s
+
+#19 [stage-1  9/16] RUN set -eu     && MUSL_VERSION="$(python3 -B /tmp/musl_oracle.py --pins /tmp/upstreams.toml version)"     && python3 -B /tmp/musl_oracle.py --pins /tmp/upstreams.toml acquire "/tmp/musl-${MUSL_VERSION}"     && cd "/tmp/musl-${MUSL_VERSION}"     && CC=/usr/local/bin/crabc-x86_64-mold-gcc ./configure         --prefix="/opt/musl-${MUSL_VERSION}"         --syslibdir="/opt/musl-${MUSL_VERSION}/lib"     && make -s -j"$(getconf _NPROCESSORS_ONLN)"     && make -s install     && sh tools/musl-gcc.specs.sh         "/opt/musl-${MUSL_VERSION}/include"         "/opt/musl-${MUSL_VERSION}/lib"         "/opt/musl-${MUSL_VERSION}/lib/ld-musl-x86_64.so.1"         > "/opt/musl-${MUSL_VERSION}/lib/musl-gcc.specs"     && test -f "/opt/musl-${MUSL_VERSION}/lib/libc.so"     && test -f "/opt/musl-${MUSL_VERSION}/lib/ld-musl-x86_64.so.1"     && test "$(readlink -f "/opt/musl-${MUSL_VERSION}/lib/ld-musl-x86_64.so.1")" =         "/opt/musl-${MUSL_VERSION}/lib/libc.so"     && cp /usr/lib/libssp_nonshared.a "/opt/musl-${MUSL_VERSION}/lib/"     && cp .crabc-oracle "/opt/musl-${MUSL_VERSION}/.crabc-oracle"     && sha256sum "/opt/musl-${MUSL_VERSION}/lib/musl-gcc.specs"         > "/opt/musl-${MUSL_VERSION}/.crabc-musl-gcc-specs.sha256"     && rm -rf /tmp/musl.tar.gz "/tmp/musl-${MUSL_VERSION}"
+#19 0.261   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+#19 0.261                                  Dload  Upload  Total   Spent   Left   Speed
+#19 0.261   0      0   0      0   0      0      0      0                              0100  1.03M   0  1.03M   0      0  1.52M      0                              0100  1.03M   0  1.03M   0      0  1.52M      0                              0100  1.03M   0  1.03M   0      0  1.52M      0                              0
+#19 1.070 checking for C compiler... /usr/local/bin/crabc-x86_64-mold-gcc
+#19 1.070 checking whether C compiler works... yes
+#19 1.111 checking whether compiler accepts -Werror=unknown-warning-option... no
+#19 1.122 checking whether compiler accepts -Werror=unused-command-line-argument... no
+#19 1.135 checking whether compiler accepts -Werror=ignored-optimization-argument... no
+#19 1.147 checking whether linker accepts -Werror=unknown-warning-option... no
+#19 1.159 checking whether linker accepts -Werror=unused-command-line-argument... no
+#19 1.171 checking for C compiler family... gcc
+#19 1.171 checking for toolchain wrapper to build... none
+#19 1.179 checking target system type... x86_64-alpine-linux-musl
+#19 1.180 checking whether compiler accepts -std=c99... yes
+#19 1.185 checking whether compiler accepts -nostdinc... yes
+#19 1.190 checking whether compiler accepts -ffreestanding... yes
+#19 1.195 checking whether compiler accepts -fexcess-precision=standard... yes
+#19 1.200 checking whether compiler accepts -frounding-math... yes
+#19 1.205 checking whether compiler accepts -fno-strict-aliasing... yes
+#19 1.209 checking whether compiler needs attribute((may_alias)) suppression... no
+#19 1.215 checking whether compiler accepts -Wa,--noexecstack... yes
+#19 1.221 checking whether compiler accepts -fno-stack-protector... yes
+#19 1.226 checking whether compiler accepts -fno-tree-loop-distribute-patterns... yes
+#19 1.230 checking whether we should preprocess assembly to add debugging information... no
+#19 1.230 checking for optimization settings... using defaults
+#19 1.230 checking whether compiler accepts -O2... yes
+#19 1.235 checking whether compiler accepts -fno-align-jumps... yes
+#19 1.240 checking whether compiler accepts -fno-align-functions... yes
+#19 1.245 checking whether compiler accepts -fno-align-loops... yes
+#19 1.251 checking whether compiler accepts -fno-align-labels... yes
+#19 1.256 checking whether compiler accepts -fira-region=one... yes
+#19 1.262 checking whether compiler accepts -fira-hoist-pressure... yes
+#19 1.266 checking whether compiler accepts -freorder-blocks-algorithm=simple... yes
+#19 1.271 checking whether compiler accepts -fno-prefetch-loop-arrays... yes
+#19 1.276 checking whether compiler accepts -fno-tree-ch... yes
+#19 1.282 components to be optimized for speed: internal malloc string
+#19 1.282 checking whether compiler accepts -pipe... yes
+#19 1.286 checking whether compiler accepts -fomit-frame-pointer... yes
+#19 1.291 checking whether compiler accepts -fno-unwind-tables... yes
+#19 1.296 checking whether compiler accepts -fno-asynchronous-unwind-tables... yes
+#19 1.302 checking whether compiler accepts -ffunction-sections... yes
+#19 1.307 checking whether compiler accepts -fdata-sections... yes
+#19 1.311 checking whether compiler accepts -Wno-pointer-to-int-cast... yes
+#19 1.317 checking whether compiler accepts -Werror=implicit-function-declaration... yes
+#19 1.322 checking whether compiler accepts -Werror=implicit-int... yes
+#19 1.328 checking whether compiler accepts -Werror=pointer-sign... yes
+#19 1.333 checking whether compiler accepts -Werror=pointer-arith... yes
+#19 1.339 checking whether compiler accepts -Werror=int-conversion... yes
+#19 1.344 checking whether compiler accepts -Werror=incompatible-pointer-types... yes
+#19 1.349 checking whether compiler accepts -Werror=discarded-qualifiers... yes
+#19 1.355 checking whether compiler accepts -Werror=discarded-array-qualifiers... yes
+#19 1.360 checking whether compiler accepts -Waddress... yes
+#19 1.364 checking whether compiler accepts -Warray-bounds... yes
+#19 1.369 checking whether compiler accepts -Wchar-subscripts... yes
+#19 1.375 checking whether compiler accepts -Wduplicate-decl-specifier... yes
+#19 1.380 checking whether compiler accepts -Winit-self... yes
+#19 1.386 checking whether compiler accepts -Wreturn-type... yes
+#19 1.390 checking whether compiler accepts -Wsequence-point... yes
+#19 1.395 checking whether compiler accepts -Wstrict-aliasing... yes
+#19 1.401 checking whether compiler accepts -Wunused-function... yes
+#19 1.406 checking whether compiler accepts -Wunused-label... yes
+#19 1.411 checking whether compiler accepts -Wunused-variable... yes
+#19 1.416 checking preprocessor condition __PIC__... true
+#19 1.420 checking whether linker accepts -Wl,--sort-section,alignment... yes
+#19 1.436 checking whether linker accepts -Wl,--sort-common... yes
+#19 1.444 checking whether linker accepts -Wl,--gc-sections... yes
+#19 1.453 checking whether linker accepts -Wl,--hash-style=both... yes
+#19 1.463 checking whether linker accepts -Wl,--no-undefined... yes
+#19 1.472 checking whether linker accepts -Wl,--exclude-libs=ALL... yes
+#19 1.481 checking whether linker accepts -Wl,--dynamic-list=./dynamic.list... yes
+#19 1.490 checking whether linker accepts -lgcc... yes
+#19 1.501 checking whether linker accepts -lgcc_eh... yes
+#19 1.511 using compiler runtime libraries: -lgcc -lgcc_eh
+#19 1.511 checking preprocessor condition __ILP32__... false
+#19 1.516 checking whether compiler's long double definition matches float.h... yes
+#19 1.522 checking preprocessor condition __FAST_MATH__... false
+#19 1.527 creating config.mak... done
+#19 3.084 src/unistd/getcwd.c: In function 'getcwd':
+#19 3.084 src/unistd/getcwd.c:25:1: warning: function may return address of local variable [-Wreturn-local-addr]
+#19 3.084    25 | }
+#19 3.084       | ^
+#19 3.084 src/unistd/getcwd.c:9:14: note: declared here
+#19 3.084     9 |         char tmp[buf ? 1 : PATH_MAX];
+#19 3.084       |              ^~~
+#19 DONE 5.4s
+
+#20 [stage-1 10/16] COPY --from=musl-clang /opt/musl-clang-1.2.6 /opt/musl-clang-1.2.6
+#20 DONE 0.0s
+
+#21 [stage-1 11/16] COPY docker/x86_64-musl-oracle-gcc /usr/local/bin/crabc-x86_64-musl-gcc
+#21 DONE 0.0s
+
+#22 [stage-1 12/16] RUN chmod 0755 /usr/local/bin/crabc-x86_64-musl-gcc
+#22 DONE 0.1s
+
+#23 [stage-1 13/16] RUN set -eu     && mkdir -p /usr/local/share     && {         printf '%s\n' 'format=crabc-x86_64-performance-image-tools/v2';         for tool in /usr/local/bin/crabc-x86_64-musl-gcc /usr/bin/readelf /usr/bin/strace             /opt/musl-1.2.6/lib/ld-musl-x86_64.so.1 /opt/musl-1.2.6/lib/libc.so; do             printf '%s %s\n' "${tool}" "$(sha256sum "${tool}" | awk '{print $1}')";         done;     } > /usr/local/share/crabc-x86_64-performance-image-tools.manifest     && chmod 0444 /usr/local/share/crabc-x86_64-performance-image-tools.manifest
+#23 DONE 0.2s
+
+#24 [stage-1 14/16] RUN set -eu     && linux_uapi_root="/opt/linux-5.10-uapi"     && curl --fail --location --http1.1 --continue-at - --retry 5         --retry-all-errors --retry-delay 2 --output /tmp/linux-uapi.tar.xz         "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.10.tar.xz"     && echo "dcdf99e43e98330d925016985bfbc7b83c66d367b714b2de0cbbfcbf83d8ca43  /tmp/linux-uapi.tar.xz" | sha256sum -c -     && tar -C /tmp -xJf /tmp/linux-uapi.tar.xz     && make -C "/tmp/linux-5.10" ARCH=x86 headers_install         INSTALL_HDR_PATH="${linux_uapi_root}"     && test -f "${linux_uapi_root}/include/linux/kd.h"     && test -f "${linux_uapi_root}/include/linux/soundcard.h"     && test -f "${linux_uapi_root}/include/linux/vt.h"     && (cd "${linux_uapi_root}/include"         && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)         > "${linux_uapi_root}/.crabc-linux-uapi.headers.sha256"     && rm -rf /tmp/linux-uapi.tar.xz "/tmp/linux-5.10"
+#24 0.188   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+#24 0.188                                  Dload  Upload  Total   Spent   Left   Speed
+#24 0.188   0      0   0      0   0      0      0      0                              0  8 111.2M   8  9.00M   0      0  7.64M      0   00:14   00:01   00:13  7.85M 15 111.2M  15 17.00M   0      0  7.74M      0   00:14   00:02   00:12  7.85M 26 111.2M  26 29.00M   0      0  8.93M      0   00:12   00:03   00:09  9.02M 35 111.2M  35 40.00M   0      0  9.34M      0   00:11   00:04   00:07  9.41M 48 111.2M  48 54.00M   0      0 10.09M      0   00:11   00:05   00:06 10.15M 60 111.2M  60 67.54M   0      0 10.63M      0   00:10   00:06   00:04 11.31M 69 111.2M  69 77.00M   0      0 10.45M      0   00:10   00:07   00:03 11.61M 78 111.2M  78 87.00M   0      0 10.39M      0   00:10   00:08   00:02 11.32M 90 111.2M  90 101.0M   0      0 10.65M      0   00:10   00:09   00:01 11.73M100 111.2M 100 111.2M   0      0 10.82M      0   00:10   00:10         11.73M100 111.2M 100 111.2M   0      0 10.82M      0   00:10   00:10         11.73M100 111.2M 100 111.2M   0      0 10.82M      0   00:10   00:10         11.73M
+#24 10.49 /tmp/linux-uapi.tar.xz: OK
+#24 11.96   HOSTCC  scripts/basic/fixdep
+#24 12.04   HOSTCC  scripts/unifdef
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/bpf_perf_event.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/errno.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/fcntl.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/ioctl.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/ioctls.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/ipcbuf.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/param.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/poll.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/resource.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/socket.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/sockios.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/termbits.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/termios.h
+#24 12.29   WRAP    arch/x86/include/generated/uapi/asm/types.h
+#24 12.30   SYSTBL  arch/x86/include/generated/asm/syscalls_32.h
+#24 12.59   SYSHDR  arch/x86/include/generated/uapi/asm/unistd_32.h
+#24 12.59   SYSHDR  arch/x86/include/generated/uapi/asm/unistd_64.h
+#24 12.60   SYSHDR  arch/x86/include/generated/uapi/asm/unistd_x32.h
+#24 12.61   HOSTCC  arch/x86/tools/relocs_32.o
+#24 12.75   HOSTCC  arch/x86/tools/relocs_64.o
+#24 12.88   HOSTCC  arch/x86/tools/relocs_common.o
+#24 12.91   HOSTLD  arch/x86/tools/relocs
+#24 12.92   UPD     include/generated/uapi/linux/version.h
+#24 12.93   HDRINST usr/include/asm-generic/socket.h
+#24 12.94   HDRINST usr/include/asm-generic/ipcbuf.h
+#24 12.94   HDRINST usr/include/asm-generic/fcntl.h
+#24 12.95   HDRINST usr/include/asm-generic/sembuf.h
+#24 12.95   HDRINST usr/include/asm-generic/setup.h
+#24 12.96   HDRINST usr/include/asm-generic/termbits.h
+#24 12.96   HDRINST usr/include/asm-generic/param.h
+#24 12.96   HDRINST usr/include/asm-generic/termios.h
+#24 12.97   HDRINST usr/include/asm-generic/unistd.h
+#24 12.98   HDRINST usr/include/asm-generic/mman.h
+#24 12.98   HDRINST usr/include/asm-generic/statfs.h
+#24 12.98   HDRINST usr/include/asm-generic/ioctl.h
+#24 12.99   HDRINST usr/include/asm-generic/mman-common.h
+#24 12.99   HDRINST usr/include/asm-generic/siginfo.h
+#24 13.00   HDRINST usr/include/asm-generic/stat.h
+#24 13.00   HDRINST usr/include/asm-generic/kvm_para.h
+#24 13.00   HDRINST usr/include/asm-generic/sockios.h
+#24 13.00   HDRINST usr/include/asm-generic/swab.h
+#24 13.01   HDRINST usr/include/asm-generic/hugetlb_encode.h
+#24 13.01   HDRINST usr/include/asm-generic/auxvec.h
+#24 13.01   HDRINST usr/include/asm-generic/signal-defs.h
+#24 13.02   HDRINST usr/include/asm-generic/errno-base.h
+#24 13.02   HDRINST usr/include/asm-generic/poll.h
+#24 13.02   HDRINST usr/include/asm-generic/int-ll64.h
+#24 13.02   HDRINST usr/include/asm-generic/ucontext.h
+#24 13.03   HDRINST usr/include/asm-generic/errno.h
+#24 13.03   HDRINST usr/include/asm-generic/posix_types.h
+#24 13.03   HDRINST usr/include/asm-generic/ioctls.h
+#24 13.04   HDRINST usr/include/asm-generic/bitsperlong.h
+#24 13.04   HDRINST usr/include/asm-generic/shmbuf.h
+#24 13.04   HDRINST usr/include/asm-generic/bpf_perf_event.h
+#24 13.05   HDRINST usr/include/asm-generic/types.h
+#24 13.05   HDRINST usr/include/asm-generic/int-l64.h
+#24 13.05   HDRINST usr/include/asm-generic/signal.h
+#24 13.06   HDRINST usr/include/asm-generic/resource.h
+#24 13.06   HDRINST usr/include/asm-generic/msgbuf.h
+#24 13.06   HDRINST usr/include/drm/drm_fourcc.h
+#24 13.08   HDRINST usr/include/drm/v3d_drm.h
+#24 13.08   HDRINST usr/include/drm/radeon_drm.h
+#24 13.09   HDRINST usr/include/drm/via_drm.h
+#24 13.10   HDRINST usr/include/drm/sis_drm.h
+#24 13.10   HDRINST usr/include/drm/etnaviv_drm.h
+#24 13.11   HDRINST usr/include/drm/vgem_drm.h
+#24 13.11   HDRINST usr/include/drm/i810_drm.h
+#24 13.12   HDRINST usr/include/drm/mga_drm.h
+#24 13.12   HDRINST usr/include/drm/r128_drm.h
+#24 13.13   HDRINST usr/include/drm/drm.h
+#24 13.14   HDRINST usr/include/drm/amdgpu_drm.h
+#24 13.16   HDRINST usr/include/drm/savage_drm.h
+#24 13.16   HDRINST usr/include/drm/tegra_drm.h
+#24 13.17   HDRINST usr/include/drm/virtgpu_drm.h
+#24 13.18   HDRINST usr/include/drm/i915_drm.h
+#24 13.20   HDRINST usr/include/drm/vmwgfx_drm.h
+#24 13.21   HDRINST usr/include/drm/armada_drm.h
+#24 13.21   HDRINST usr/include/drm/omap_drm.h
+#24 13.22   HDRINST usr/include/drm/vc4_drm.h
+#24 13.22   HDRINST usr/include/drm/panfrost_drm.h
+#24 13.23   HDRINST usr/include/drm/msm_drm.h
+#24 13.23   HDRINST usr/include/drm/exynos_drm.h
+#24 13.24   HDRINST usr/include/drm/nouveau_drm.h
+#24 13.25   HDRINST usr/include/drm/drm_sarea.h
+#24 13.25   HDRINST usr/include/drm/qxl_drm.h
+#24 13.25   HDRINST usr/include/drm/drm_mode.h
+#24 13.26   HDRINST usr/include/drm/lima_drm.h
+#24 13.27   HDRINST usr/include/linux/raid/md_u.h
+#24 13.27   HDRINST usr/include/linux/raid/md_p.h
+#24 13.28   HDRINST usr/include/linux/pr.h
+#24 13.28   HDRINST usr/include/linux/netfilter_ipv6.h
+#24 13.29   HDRINST usr/include/linux/socket.h
+#24 13.29   HDRINST usr/include/linux/dns_resolver.h
+#24 13.29   HDRINST usr/include/linux/blkzoned.h
+#24 13.30   HDRINST usr/include/linux/hsi/hsi_char.h
+#24 13.30   HDRINST usr/include/linux/hsi/cs-protocol.h
+#24 13.30   HDRINST usr/include/linux/netlink.h
+#24 13.31   HDRINST usr/include/linux/serial_core.h
+#24 13.32   HDRINST usr/include/linux/tiocl.h
+#24 13.32   HDRINST usr/include/linux/kernelcapi.h
+#24 13.32   HDRINST usr/include/linux/gtp.h
+#24 13.32   HDRINST usr/include/linux/if_frad.h
+#24 13.33   HDRINST usr/include/linux/seccomp.h
+#24 13.33   HDRINST usr/include/linux/mempolicy.h
+#24 13.34   HDRINST usr/include/linux/byteorder/big_endian.h
+#24 13.34   HDRINST usr/include/linux/byteorder/little_endian.h
+#24 13.34   HDRINST usr/include/linux/mount.h
+#24 13.35   HDRINST usr/include/linux/lp.h
+#24 13.35   HDRINST usr/include/linux/fcntl.h
+#24 13.35   HDRINST usr/include/linux/lirc.h
+#24 13.36   HDRINST usr/include/linux/matroxfb.h
+#24 13.36   HDRINST usr/include/linux/ipc.h
+#24 13.37   HDRINST usr/include/linux/hdlc/ioctl.h
+#24 13.37   HDRINST usr/include/linux/cec.h
+#24 13.38   HDRINST usr/include/linux/qrtr.h
+#24 13.39   HDRINST usr/include/linux/ipsec.h
+#24 13.39   HDRINST usr/include/linux/nexthop.h
+#24 13.39   HDRINST usr/include/linux/fdreg.h
+#24 13.40   HDRINST usr/include/linux/cn_proc.h
+#24 13.40   HDRINST usr/include/linux/virtio_scsi.h
+#24 13.40   HDRINST usr/include/linux/vhost.h
+#24 13.41   HDRINST usr/include/linux/ppp-comp.h
+#24 13.41   HDRINST usr/include/linux/virtio_crypto.h
+#24 13.42   HDRINST usr/include/linux/utime.h
+#24 13.42   HDRINST usr/include/linux/keyboard.h
+#24 13.43   HDRINST usr/include/linux/atm_idt77105.h
+#24 13.43   HDRINST usr/include/linux/if_arp.h
+#24 13.44   HDRINST usr/include/linux/vtpm_proxy.h
+#24 13.44   HDRINST usr/include/linux/acct.h
+#24 13.44   HDRINST usr/include/linux/um_timetravel.h
+#24 13.45   HDRINST usr/include/linux/if_arcnet.h
+#24 13.45   HDRINST usr/include/linux/inet_diag.h
+#24 13.46   HDRINST usr/include/linux/dma-heap.h
+#24 13.46   HDRINST usr/include/linux/erspan.h
+#24 13.46   HDRINST usr/include/linux/mpls.h
+#24 13.46   HDRINST usr/include/linux/radeonfb.h
+#24 13.47   HDRINST usr/include/linux/if_fc.h
+#24 13.47   HDRINST usr/include/linux/cciss_ioctl.h
+#24 13.47   HDRINST usr/include/linux/tty.h
+#24 13.48   HDRINST usr/include/linux/bpqether.h
+#24 13.48   HDRINST usr/include/linux/mei.h
+#24 13.48   HDRINST usr/include/linux/snmp.h
+#24 13.49   HDRINST usr/include/linux/connector.h
+#24 13.49   HDRINST usr/include/linux/ndctl.h
+#24 13.50   HDRINST usr/include/linux/watch_queue.h
+#24 13.50   HDRINST usr/include/linux/falloc.h
+#24 13.50   HDRINST usr/include/linux/if_pppox.h
+#24 13.51   HDRINST usr/include/linux/pktcdvd.h
+#24 13.52   HDRINST usr/include/linux/serial_reg.h
+#24 13.52   HDRINST usr/include/linux/fs.h
+#24 13.53   HDRINST usr/include/linux/vm_sockets.h
+#24 13.54   HDRINST usr/include/linux/mdio.h
+#24 13.54   HDRINST usr/include/linux/dlm.h
+#24 13.55   HDRINST usr/include/linux/if_macsec.h
+#24 13.55   HDRINST usr/include/linux/aspeed-p2a-ctrl.h
+#24 13.55   HDRINST usr/include/linux/if_team.h
+#24 13.56   HDRINST usr/include/linux/firewire-constants.h
+#24 13.56   HDRINST usr/include/linux/smiapp.h
+#24 13.56   HDRINST usr/include/linux/hdlc.h
+#24 13.57   HDRINST usr/include/linux/netfilter_bridge/ebt_ip6.h
+#24 13.57   HDRINST usr/include/linux/netfilter_bridge/ebt_arp.h
+#24 13.57   HDRINST usr/include/linux/netfilter_bridge/ebt_limit.h
+#24 13.57   HDRINST usr/include/linux/netfilter_bridge/ebt_stp.h
+#24 13.58   HDRINST usr/include/linux/netfilter_bridge/ebt_arpreply.h
+#24 13.58   HDRINST usr/include/linux/netfilter_bridge/ebt_pkttype.h
+#24 13.58   HDRINST usr/include/linux/netfilter_bridge/ebt_802_3.h
+#24 13.58   HDRINST usr/include/linux/netfilter_bridge/ebt_nflog.h
+#24 13.59   HDRINST usr/include/linux/netfilter_bridge/ebt_ip.h
+#24 13.59   HDRINST usr/include/linux/netfilter_bridge/ebt_among.h
+#24 13.59   HDRINST usr/include/linux/netfilter_bridge/ebt_mark_t.h
+#24 13.60   HDRINST usr/include/linux/netfilter_bridge/ebt_nat.h
+#24 13.60   HDRINST usr/include/linux/netfilter_bridge/ebtables.h
+#24 13.60   HDRINST usr/include/linux/netfilter_bridge/ebt_log.h
+#24 13.61   HDRINST usr/include/linux/netfilter_bridge/ebt_redirect.h
+#24 13.61   HDRINST usr/include/linux/netfilter_bridge/ebt_mark_m.h
+#24 13.61   HDRINST usr/include/linux/netfilter_bridge/ebt_vlan.h
+#24 13.61   HDRINST usr/include/linux/suspend_ioctls.h
+#24 13.62   HDRINST usr/include/linux/nilfs2_ondisk.h
+#24 13.63   HDRINST usr/include/linux/android/binder.h
+#24 13.63   HDRINST usr/include/linux/android/binderfs.h
+#24 13.64   HDRINST usr/include/linux/bpfilter.h
+#24 13.64   HDRINST usr/include/linux/msg.h
+#24 13.64   HDRINST usr/include/linux/sock_diag.h
+#24 13.64   HDRINST usr/include/linux/mpls_iptunnel.h
+#24 13.65   HDRINST usr/include/linux/pci.h
+#24 13.65   HDRINST usr/include/linux/coresight-stm.h
+#24 13.65   HDRINST usr/include/linux/vfio_ccw.h
+#24 13.66   HDRINST usr/include/linux/if_ppp.h
+#24 13.66   HDRINST usr/include/linux/input.h
+#24 13.67   HDRINST usr/include/linux/mqueue.h
+#24 13.67   HDRINST usr/include/linux/virtio_mem.h
+#24 13.67   HDRINST usr/include/linux/scif_ioctl.h
+#24 13.68   HDRINST usr/include/linux/sysinfo.h
+#24 13.68   HDRINST usr/include/linux/fb.h
+#24 13.69   HDRINST usr/include/linux/if.h
+#24 13.69   HDRINST usr/include/linux/llc.h
+#24 13.70   HDRINST usr/include/linux/openvswitch.h
+#24 13.71   HDRINST usr/include/linux/gen_stats.h
+#24 13.71   HDRINST usr/include/linux/fou.h
+#24 13.72   HDRINST usr/include/linux/map_to_7segment.h
+#24 13.72   HDRINST usr/include/linux/devlink.h
+#24 13.73   HDRINST usr/include/linux/xilinx-v4l2-controls.h
+#24 13.73   HDRINST usr/include/linux/chio.h
+#24 13.74   HDRINST usr/include/linux/soundcard.h
+#24 13.75   HDRINST usr/include/linux/netfilter_arp/arp_tables.h
+#24 13.76   HDRINST usr/include/linux/netfilter_arp/arpt_mangle.h
+#24 13.76   HDRINST usr/include/linux/filter.h
+#24 13.76   HDRINST usr/include/linux/virtio_net.h
+#24 13.77   HDRINST usr/include/linux/nfs2.h
+#24 13.77   HDRINST usr/include/linux/param.h
+#24 13.78   HDRINST usr/include/linux/termios.h
+#24 13.78   HDRINST usr/include/linux/dcbnl.h
+#24 13.79   HDRINST usr/include/linux/nfs_fs.h
+#24 13.79   HDRINST usr/include/linux/serio.h
+#24 13.79   HDRINST usr/include/linux/wimax.h
+#24 13.80   HDRINST usr/include/linux/adb.h
+#24 13.80   HDRINST usr/include/linux/efs_fs_sb.h
+#24 13.81   HDRINST usr/include/linux/ppdev.h
+#24 13.81   HDRINST usr/include/linux/if_plip.h
+#24 13.81   HDRINST usr/include/linux/veth.h
+#24 13.81   HDRINST usr/include/linux/v4l2-mediabus.h
+#24 13.82   HDRINST usr/include/linux/virtio_fs.h
+#24 13.82   HDRINST usr/include/linux/max2175.h
+#24 13.82   HDRINST usr/include/linux/vbox_err.h
+#24 13.83   HDRINST usr/include/linux/virtio_vsock.h
+#24 13.83   HDRINST usr/include/linux/atmarp.h
+#24 13.84   HDRINST usr/include/linux/pps.h
+#24 13.84   HDRINST usr/include/linux/aio_abi.h
+#24 13.84   HDRINST usr/include/linux/i2o-dev.h
+#24 13.85   HDRINST usr/include/linux/magic.h
+#24 13.85   HDRINST usr/include/linux/coff.h
+#24 13.86   HDRINST usr/include/linux/unistd.h
+#24 13.86   HDRINST usr/include/linux/fd.h
+#24 13.87   HDRINST usr/include/linux/hidraw.h
+#24 13.87   HDRINST usr/include/linux/rpmsg.h
+#24 13.87   HDRINST usr/include/linux/ipmi_msgdefs.h
+#24 13.88   HDRINST usr/include/linux/keyctl.h
+#24 13.88   HDRINST usr/include/linux/xfrm.h
+#24 13.89   HDRINST usr/include/linux/mman.h
+#24 13.89   HDRINST usr/include/linux/wmi.h
+#24 13.89   HDRINST usr/include/linux/vmcore.h
+#24 13.90   HDRINST usr/include/linux/virtio_balloon.h
+#24 13.90   HDRINST usr/include/linux/ip6_tunnel.h
+#24 13.90   HDRINST usr/include/linux/zorro.h
+#24 13.91   HDRINST usr/include/linux/virtio_pci.h
+#24 13.91   HDRINST usr/include/linux/x25.h
+#24 13.92   HDRINST usr/include/linux/mroute.h
+#24 13.92   HDRINST usr/include/linux/ioctl.h
+#24 13.92   HDRINST usr/include/linux/nl80211.h
+#24 13.98   HDRINST usr/include/linux/omapfb.h
+#24 13.99   HDRINST usr/include/linux/watchdog.h
+#24 13.99   HDRINST usr/include/linux/wireless.h
+#24 14.01   HDRINST usr/include/linux/loop.h
+#24 14.01   HDRINST usr/include/linux/vfio.h
+#24 14.03   HDRINST usr/include/linux/fsverity.h
+#24 14.03   HDRINST usr/include/linux/if_pppol2tp.h
+#24 14.03   HDRINST usr/include/linux/if_tunnel.h
+#24 14.04   HDRINST usr/include/linux/hpet.h
+#24 14.04   HDRINST usr/include/linux/atm_zatm.h
+#24 14.04   HDRINST usr/include/linux/kexec.h
+#24 14.05   HDRINST usr/include/linux/cifs/cifs_mount.h
+#24 14.05   HDRINST usr/include/linux/tipc.h
+#24 14.05   HDRINST usr/include/linux/string.h
+#24 14.06   HDRINST usr/include/linux/const.h
+#24 14.06   HDRINST usr/include/linux/blkpg.h
+#24 14.06   HDRINST usr/include/linux/if_ether.h
+#24 14.07   HDRINST usr/include/linux/unix_diag.h
+#24 14.07   HDRINST usr/include/linux/if_slip.h
+#24 14.07   HDRINST usr/include/linux/fscrypt.h
+#24 14.08   HDRINST usr/include/linux/virtio_ring.h
+#24 14.08   HDRINST usr/include/linux/ultrasound.h
+#24 14.09   HDRINST usr/include/linux/nilfs2_api.h
+#24 14.09   HDRINST usr/include/linux/iso_fs.h
+#24 14.10   HDRINST usr/include/linux/kcmp.h
+#24 14.10   HDRINST usr/include/linux/blktrace_api.h
+#24 14.10   HDRINST usr/include/linux/fuse.h
+#24 14.11   HDRINST usr/include/linux/rpl_iptunnel.h
+#24 14.12   HDRINST usr/include/linux/iio/events.h
+#24 14.12   HDRINST usr/include/linux/iio/types.h
+#24 14.12   HDRINST usr/include/linux/baycom.h
+#24 14.12   HDRINST usr/include/linux/times.h
+#24 14.13   HDRINST usr/include/linux/atm_he.h
+#24 14.13   HDRINST usr/include/linux/psp-sev.h
+#24 14.13   HDRINST usr/include/linux/reboot.h
+#24 14.14   HDRINST usr/include/linux/cgroupstats.h
+#24 14.14   HDRINST usr/include/linux/kcov.h
+#24 14.14   HDRINST usr/include/linux/major.h
+#24 14.15   HDRINST usr/include/linux/atm.h
+#24 14.15   HDRINST usr/include/linux/netfilter_ipv4/ipt_ecn.h
+#24 14.15   HDRINST usr/include/linux/netfilter_ipv4/ipt_TTL.h
+#24 14.16   HDRINST usr/include/linux/netfilter_ipv4/ipt_ah.h
+#24 14.16   HDRINST usr/include/linux/netfilter_ipv4/ipt_LOG.h
+#24 14.16   HDRINST usr/include/linux/netfilter_ipv4/ipt_CLUSTERIP.h
+#24 14.17   HDRINST usr/include/linux/netfilter_ipv4/ip_tables.h
+#24 14.17   HDRINST usr/include/linux/netfilter_ipv4/ipt_ttl.h
+#24 14.17   HDRINST usr/include/linux/netfilter_ipv4/ipt_REJECT.h
+#24 14.18   HDRINST usr/include/linux/netfilter_ipv4/ipt_ECN.h
+#24 14.18   HDRINST usr/include/linux/bcm933xx_hcs.h
+#24 14.18   HDRINST usr/include/linux/pkt_cls.h
+#24 14.19   HDRINST usr/include/linux/am437x-vpfe.h
+#24 14.19   HDRINST usr/include/linux/if_alg.h
+#24 14.20   HDRINST usr/include/linux/sound.h
+#24 14.20   HDRINST usr/include/linux/netfilter_arp.h
+#24 14.20   HDRINST usr/include/linux/genwqe/genwqe_card.h
+#24 14.21   HDRINST usr/include/linux/rpl.h
+#24 14.21   HDRINST usr/include/linux/route.h
+#24 14.22   HDRINST usr/include/linux/ila.h
+#24 14.22   HDRINST usr/include/linux/userfaultfd.h
+#24 14.22   HDRINST usr/include/linux/bcache.h
+#24 14.23   HDRINST usr/include/linux/target_core_user.h
+#24 14.23   HDRINST usr/include/linux/lwtunnel.h
+#24 14.24   HDRINST usr/include/linux/cyclades.h
+#24 14.24   HDRINST usr/include/linux/virtio_rng.h
+#24 14.25   HDRINST usr/include/linux/igmp.h
+#24 14.25   HDRINST usr/include/linux/input-event-codes.h
+#24 14.26   HDRINST usr/include/linux/cycx_cfm.h
+#24 14.27   HDRINST usr/include/linux/stat.h
+#24 14.27   HDRINST usr/include/linux/if_eql.h
+#24 14.27   HDRINST usr/include/linux/stm.h
+#24 14.28   HDRINST usr/include/linux/if_cablemodem.h
+#24 14.28   HDRINST usr/include/linux/libc-compat.h
+#24 14.28   HDRINST usr/include/linux/raw.h
+#24 14.29   HDRINST usr/include/linux/scc.h
+#24 14.29   HDRINST usr/include/linux/psample.h
+#24 14.29   HDRINST usr/include/linux/vsockmon.h
+#24 14.30   HDRINST usr/include/linux/kcm.h
+#24 14.30   HDRINST usr/include/linux/dvb/dmx.h
+#24 14.31   HDRINST usr/include/linux/dvb/frontend.h
+#24 14.32   HDRINST usr/include/linux/dvb/audio.h
+#24 14.32   HDRINST usr/include/linux/dvb/net.h
+#24 14.32   HDRINST usr/include/linux/dvb/version.h
+#24 14.33   HDRINST usr/include/linux/dvb/ca.h
+#24 14.33   HDRINST usr/include/linux/dvb/video.h
+#24 14.34   HDRINST usr/include/linux/dvb/osd.h
+#24 14.34   HDRINST usr/include/linux/if_addrlabel.h
+#24 14.34   HDRINST usr/include/linux/dn.h
+#24 14.35   HDRINST usr/include/linux/hyperv.h
+#24 14.35   HDRINST usr/include/linux/gameport.h
+#24 14.36   HDRINST usr/include/linux/rio_mport_cdev.h
+#24 14.36   HDRINST usr/include/linux/time.h
+#24 14.37   HDRINST usr/include/linux/tee.h
+#24 14.37   HDRINST usr/include/linux/nfs4.h
+#24 14.38   HDRINST usr/include/linux/auto_fs.h
+#24 14.38   HDRINST usr/include/linux/virtio_mmio.h
+#24 14.39   HDRINST usr/include/linux/nfs_idmap.h
+#24 14.39   HDRINST usr/include/linux/parport.h
+#24 14.39   HDRINST usr/include/linux/un.h
+#24 14.39   HDRINST usr/include/linux/bt-bmc.h
+#24 14.40   HDRINST usr/include/linux/if_xdp.h
+#24 14.40   HDRINST usr/include/linux/pidfd.h
+#24 14.40   HDRINST usr/include/linux/netfilter_decnet.h
+#24 14.41   HDRINST usr/include/linux/media-bus-format.h
+#24 14.41   HDRINST usr/include/linux/netfilter/xt_nfacct.h
+#24 14.41   HDRINST usr/include/linux/netfilter/xt_realm.h
+#24 14.42   HDRINST usr/include/linux/netfilter/nfnetlink_queue.h
+#24 14.42   HDRINST usr/include/linux/netfilter/xt_NFLOG.h
+#24 14.42   HDRINST usr/include/linux/netfilter/xt_CONNSECMARK.h
+#24 14.42   HDRINST usr/include/linux/netfilter/xt_tcpmss.h
+#24 14.43   HDRINST usr/include/linux/netfilter/nf_synproxy.h
+#24 14.43   HDRINST usr/include/linux/netfilter/xt_set.h
+#24 14.43   HDRINST usr/include/linux/netfilter/nfnetlink_log.h
+#24 14.44   HDRINST usr/include/linux/netfilter/xt_ecn.h
+#24 14.44   HDRINST usr/include/linux/netfilter/xt_esp.h
+#24 14.44   HDRINST usr/include/linux/netfilter/xt_TCPOPTSTRIP.h
+#24 14.44   HDRINST usr/include/linux/netfilter/xt_SYNPROXY.h
+#24 14.45   HDRINST usr/include/linux/netfilter/xt_mac.h
+#24 14.45   HDRINST usr/include/linux/netfilter/xt_ipcomp.h
+#24 14.45   HDRINST usr/include/linux/netfilter/xt_socket.h
+#24 14.45   HDRINST usr/include/linux/netfilter/xt_bpf.h
+#24 14.46   HDRINST usr/include/linux/netfilter/xt_recent.h
+#24 14.46   HDRINST usr/include/linux/netfilter/xt_cluster.h
+#24 14.46   HDRINST usr/include/linux/netfilter/xt_TPROXY.h
+#24 14.46   HDRINST usr/include/linux/netfilter/xt_rateest.h
+#24 14.47   HDRINST usr/include/linux/netfilter/xt_u32.h
+#24 14.47   HDRINST usr/include/linux/netfilter/xt_ipvs.h
+#24 14.47   HDRINST usr/include/linux/netfilter/xt_state.h
+#24 14.47   HDRINST usr/include/linux/netfilter/nf_nat.h
+#24 14.48   HDRINST usr/include/linux/netfilter/xt_string.h
+#24 14.48   HDRINST usr/include/linux/netfilter/xt_AUDIT.h
+#24 14.48   HDRINST usr/include/linux/netfilter/nf_conntrack_common.h
+#24 14.49   HDRINST usr/include/linux/netfilter/xt_multiport.h
+#24 14.49   HDRINST usr/include/linux/netfilter/xt_dscp.h
+#24 14.49   HDRINST usr/include/linux/netfilter/xt_connlimit.h
+#24 14.49   HDRINST usr/include/linux/netfilter/xt_CLASSIFY.h
+#24 14.50   HDRINST usr/include/linux/netfilter/xt_tcpudp.h
+#24 14.50   HDRINST usr/include/linux/netfilter/nf_conntrack_sctp.h
+#24 14.50   HDRINST usr/include/linux/netfilter/xt_helper.h
+#24 14.51   HDRINST usr/include/linux/netfilter/xt_TCPMSS.h
+#24 14.51   HDRINST usr/include/linux/netfilter/xt_policy.h
+#24 14.51   HDRINST usr/include/linux/netfilter/xt_LED.h
+#24 14.51   HDRINST usr/include/linux/netfilter/xt_owner.h
+#24 14.52   HDRINST usr/include/linux/netfilter/xt_CHECKSUM.h
+#24 14.52   HDRINST usr/include/linux/netfilter/nfnetlink_acct.h
+#24 14.52   HDRINST usr/include/linux/netfilter/xt_TEE.h
+#24 14.52   HDRINST usr/include/linux/netfilter/xt_connmark.h
+#24 14.53   HDRINST usr/include/linux/netfilter/xt_cgroup.h
+#24 14.53   HDRINST usr/include/linux/netfilter/xt_statistic.h
+#24 14.53   HDRINST usr/include/linux/netfilter/xt_physdev.h
+#24 14.53   HDRINST usr/include/linux/netfilter/xt_NFQUEUE.h
+#24 14.54   HDRINST usr/include/linux/netfilter/xt_time.h
+#24 14.54   HDRINST usr/include/linux/netfilter/xt_MARK.h
+#24 14.54   HDRINST usr/include/linux/netfilter/xt_RATEEST.h
+#24 14.55   HDRINST usr/include/linux/netfilter/nfnetlink.h
+#24 14.55   HDRINST usr/include/linux/netfilter/xt_comment.h
+#24 14.55   HDRINST usr/include/linux/netfilter/nf_conntrack_ftp.h
+#24 14.55   HDRINST usr/include/linux/netfilter/xt_HMARK.h
+#24 14.56   HDRINST usr/include/linux/netfilter/xt_pkttype.h
+#24 14.56   HDRINST usr/include/linux/netfilter/xt_connlabel.h
+#24 14.56   HDRINST usr/include/linux/netfilter/nfnetlink_osf.h
+#24 14.57   HDRINST usr/include/linux/netfilter/xt_dccp.h
+#24 14.57   HDRINST usr/include/linux/netfilter/xt_l2tp.h
+#24 14.57   HDRINST usr/include/linux/netfilter/ipset/ip_set.h
+#24 14.58   HDRINST usr/include/linux/netfilter/ipset/ip_set_bitmap.h
+#24 14.58   HDRINST usr/include/linux/netfilter/ipset/ip_set_list.h
+#24 14.58   HDRINST usr/include/linux/netfilter/ipset/ip_set_hash.h
+#24 14.58   HDRINST usr/include/linux/netfilter/xt_devgroup.h
+#24 14.59   HDRINST usr/include/linux/netfilter/xt_CONNMARK.h
+#24 14.59   HDRINST usr/include/linux/netfilter/xt_conntrack.h
+#24 14.59   HDRINST usr/include/linux/netfilter/x_tables.h
+#24 14.60   HDRINST usr/include/linux/netfilter/nf_tables_compat.h
+#24 14.60   HDRINST usr/include/linux/netfilter/nf_conntrack_tcp.h
+#24 14.60   HDRINST usr/include/linux/netfilter/xt_iprange.h
+#24 14.61   HDRINST usr/include/linux/netfilter/xt_mark.h
+#24 14.61   HDRINST usr/include/linux/netfilter/nfnetlink_cttimeout.h
+#24 14.61   HDRINST usr/include/linux/netfilter/xt_DSCP.h
+#24 14.62   HDRINST usr/include/linux/netfilter/xt_cpu.h
+#24 14.62   HDRINST usr/include/linux/netfilter/nfnetlink_conntrack.h
+#24 14.62   HDRINST usr/include/linux/netfilter/xt_quota.h
+#24 14.63   HDRINST usr/include/linux/netfilter/xt_limit.h
+#24 14.63   HDRINST usr/include/linux/netfilter/xt_SECMARK.h
+#24 14.63   HDRINST usr/include/linux/netfilter/nf_tables.h
+#24 14.65   HDRINST usr/include/linux/netfilter/xt_rpfilter.h
+#24 14.65   HDRINST usr/include/linux/netfilter/xt_sctp.h
+#24 14.65   HDRINST usr/include/linux/netfilter/nf_log.h
+#24 14.66   HDRINST usr/include/linux/netfilter/xt_hashlimit.h
+#24 14.66   HDRINST usr/include/linux/netfilter/xt_LOG.h
+#24 14.66   HDRINST usr/include/linux/netfilter/xt_length.h
+#24 14.67   HDRINST usr/include/linux/netfilter/nfnetlink_compat.h
+#24 14.67   HDRINST usr/include/linux/netfilter/xt_connbytes.h
+#24 14.67   HDRINST usr/include/linux/netfilter/nfnetlink_cthelper.h
+#24 14.67   HDRINST usr/include/linux/netfilter/nf_conntrack_tuple_common.h
+#24 14.68   HDRINST usr/include/linux/netfilter/xt_osf.h
+#24 14.68   HDRINST usr/include/linux/netfilter/xt_CT.h
+#24 14.68   HDRINST usr/include/linux/netfilter/xt_IDLETIMER.h
+#24 14.69   HDRINST usr/include/linux/netfilter/xt_addrtype.h
+#24 14.69   HDRINST usr/include/linux/vbox_vmmdev_types.h
+#24 14.70   HDRINST usr/include/linux/ipv6_route.h
+#24 14.70   HDRINST usr/include/linux/quota.h
+#24 14.71   HDRINST usr/include/linux/kvm_para.h
+#24 14.71   HDRINST usr/include/linux/atmsvc.h
+#24 14.71   HDRINST usr/include/linux/uleds.h
+#24 14.71   HDRINST usr/include/linux/fsmap.h
+#24 14.72   HDRINST usr/include/linux/uio.h
+#24 14.72   HDRINST usr/include/linux/seg6.h
+#24 14.72   HDRINST usr/include/linux/patchkey.h
+#24 14.73   HDRINST usr/include/linux/sched/types.h
+#24 14.73   HDRINST usr/include/linux/securebits.h
+#24 14.73   HDRINST usr/include/linux/usbip.h
+#24 14.74   HDRINST usr/include/linux/sockios.h
+#24 14.74   HDRINST usr/include/linux/nfs3.h
+#24 14.74   HDRINST usr/include/linux/utsname.h
+#24 14.75   HDRINST usr/include/linux/caif/if_caif.h
+#24 14.75   HDRINST usr/include/linux/caif/caif_socket.h
+#24 14.75   HDRINST usr/include/linux/nfs_mount.h
+#24 14.76   HDRINST usr/include/linux/rds.h
+#24 14.76   HDRINST usr/include/linux/nbd-netlink.h
+#24 14.77   HDRINST usr/include/linux/idxd.h
+#24 14.77   HDRINST usr/include/linux/swab.h
+#24 14.78   HDRINST usr/include/linux/bpf_common.h
+#24 14.78   HDRINST usr/include/linux/if_hippi.h
+#24 14.78   HDRINST usr/include/linux/n_r3964.h
+#24 14.79   HDRINST usr/include/linux/cm4000_cs.h
+#24 14.79   HDRINST usr/include/linux/hiddev.h
+#24 14.80   HDRINST usr/include/linux/atm_nicstar.h
+#24 14.80   HDRINST usr/include/linux/coda.h
+#24 14.81   HDRINST usr/include/linux/tipc_netlink.h
+#24 14.81   HDRINST usr/include/linux/edd.h
+#24 14.82   HDRINST usr/include/linux/elf-fdpic.h
+#24 14.82   HDRINST usr/include/linux/rxrpc.h
+#24 14.82   HDRINST usr/include/linux/fpga-dfl.h
+#24 14.83   HDRINST usr/include/linux/sctp.h
+#24 14.84   HDRINST usr/include/linux/ipmi_bmc.h
+#24 14.85   HDRINST usr/include/linux/wimax/i2400m.h
+#24 14.85   HDRINST usr/include/linux/vm_sockets_diag.h
+#24 14.86   HDRINST usr/include/linux/io_uring.h
+#24 14.86   HDRINST usr/include/linux/bsg.h
+#24 14.86   HDRINST usr/include/linux/net.h
+#24 14.87   HDRINST usr/include/linux/thermal.h
+#24 14.87   HDRINST usr/include/linux/omap3isp.h
+#24 14.88   HDRINST usr/include/linux/memfd.h
+#24 14.88   HDRINST usr/include/linux/auxvec.h
+#24 14.89   HDRINST usr/include/linux/nfsd/export.h
+#24 14.89   HDRINST usr/include/linux/nfsd/cld.h
+#24 14.89   HDRINST usr/include/linux/nfsd/debug.h
+#24 14.90   HDRINST usr/include/linux/nfsd/nfsfh.h
+#24 14.90   HDRINST usr/include/linux/nfsd/stats.h
+#24 14.90   HDRINST usr/include/linux/inotify.h
+#24 14.90   HDRINST usr/include/linux/netfilter_bridge.h
+#24 14.91   HDRINST usr/include/linux/kvm.h
+#24 14.93   HDRINST usr/include/linux/if_addr.h
+#24 14.93   HDRINST usr/include/linux/can/netlink.h
+#24 14.93   HDRINST usr/include/linux/can/gw.h
+#24 14.94   HDRINST usr/include/linux/can/error.h
+#24 14.94   HDRINST usr/include/linux/can/vxcan.h
+#24 14.94   HDRINST usr/include/linux/can/raw.h
+#24 14.95   HDRINST usr/include/linux/can/j1939.h
+#24 14.95   HDRINST usr/include/linux/can/isotp.h
+#24 14.96   HDRINST usr/include/linux/can/bcm.h
+#24 14.96   HDRINST usr/include/linux/dqblk_xfs.h
+#24 14.96   HDRINST usr/include/linux/dma-buf.h
+#24 14.97   HDRINST usr/include/linux/virtio_pmem.h
+#24 14.97   HDRINST usr/include/linux/pmu.h
+#24 14.97   HDRINST usr/include/linux/errqueue.h
+#24 14.98   HDRINST usr/include/linux/if_ltalk.h
+#24 14.98   HDRINST usr/include/linux/reiserfs_fs.h
+#24 14.98   HDRINST usr/include/linux/icmp.h
+#24 14.99   HDRINST usr/include/linux/tcp.h
+#24 14.99   HDRINST usr/include/linux/atmmpc.h
+#24 15.00   HDRINST usr/include/linux/fsi.h
+#24 15.00   HDRINST usr/include/linux/v4l2-controls.h
+#24 15.02   HDRINST usr/include/linux/arm_sdei.h
+#24 15.02   HDRINST usr/include/linux/seg6_local.h
+#24 15.02   HDRINST usr/include/linux/elf-em.h
+#24 15.03   HDRINST usr/include/linux/virtio_console.h
+#24 15.03   HDRINST usr/include/linux/poll.h
+#24 15.03   HDRINST usr/include/linux/tls.h
+#24 15.04   HDRINST usr/include/linux/pfkeyv2.h
+#24 15.04   HDRINST usr/include/linux/if_link.h
+#24 15.05   HDRINST usr/include/linux/auto_fs4.h
+#24 15.06   HDRINST usr/include/linux/pcitest.h
+#24 15.06   HDRINST usr/include/linux/nfs4_mount.h
+#24 15.06   HDRINST usr/include/linux/bpf.h
+#24 15.11   HDRINST usr/include/linux/posix_acl_xattr.h
+#24 15.11   HDRINST usr/include/linux/nitro_enclaves.h
+#24 15.12   HDRINST usr/include/linux/jffs2.h
+#24 15.12   HDRINST usr/include/linux/limits.h
+#24 15.12   HDRINST usr/include/linux/nubus.h
+#24 15.13   HDRINST usr/include/linux/uuid.h
+#24 15.14   HDRINST usr/include/linux/prctl.h
+#24 15.14   HDRINST usr/include/linux/mmc/ioctl.h
+#24 15.14   HDRINST usr/include/linux/switchtec_ioctl.h
+#24 15.15   HDRINST usr/include/linux/fadvise.h
+#24 15.15   HDRINST usr/include/linux/vhost_types.h
+#24 15.15   HDRINST usr/include/linux/module.h
+#24 15.15   HDRINST usr/include/linux/timerfd.h
+#24 15.16   HDRINST usr/include/linux/if_bridge.h
+#24 15.16   HDRINST usr/include/linux/taskstats.h
+#24 15.17   HDRINST usr/include/linux/if_fddi.h
+#24 15.17   HDRINST usr/include/linux/psci.h
+#24 15.18   HDRINST usr/include/linux/tc_ematch/tc_em_nbyte.h
+#24 15.18   HDRINST usr/include/linux/tc_ematch/tc_em_text.h
+#24 15.18   HDRINST usr/include/linux/tc_ematch/tc_em_cmp.h
+#24 15.18   HDRINST usr/include/linux/tc_ematch/tc_em_meta.h
+#24 15.19   HDRINST usr/include/linux/tc_ematch/tc_em_ipt.h
+#24 15.19   HDRINST usr/include/linux/ptp_clock.h
+#24 15.20   HDRINST usr/include/linux/ife.h
+#24 15.20   HDRINST usr/include/linux/kernel.h
+#24 15.20   HDRINST usr/include/linux/i8k.h
+#24 15.20   HDRINST usr/include/linux/cciss_defs.h
+#24 15.21   HDRINST usr/include/linux/capability.h
+#24 15.21   HDRINST usr/include/linux/vboxguest.h
+#24 15.22   HDRINST usr/include/linux/affs_hardblocks.h
+#24 15.22   HDRINST usr/include/linux/batadv_packet.h
+#24 15.23   HDRINST usr/include/linux/hdlcdrv.h
+#24 15.23   HDRINST usr/include/linux/tipc_config.h
+#24 15.24   HDRINST usr/include/linux/ax25.h
+#24 15.24   HDRINST usr/include/linux/lightnvm.h
+#24 15.25   HDRINST usr/include/linux/usbdevice_fs.h
+#24 15.25   HDRINST usr/include/linux/nfsacl.h
+#24 15.26   HDRINST usr/include/linux/errno.h
+#24 15.26   HDRINST usr/include/linux/uinput.h
+#24 15.26   HDRINST usr/include/linux/udf_fs_i.h
+#24 15.27   HDRINST usr/include/linux/nfc.h
+#24 15.27   HDRINST usr/include/linux/atalk.h
+#24 15.27   HDRINST usr/include/linux/cryptouser.h
+#24 15.28   HDRINST usr/include/linux/if_x25.h
+#24 15.28   HDRINST usr/include/linux/cramfs_fs.h
+#24 15.29   HDRINST usr/include/linux/sem.h
+#24 15.29   HDRINST usr/include/linux/posix_types.h
+#24 15.29   HDRINST usr/include/linux/kd.h
+#24 15.30   HDRINST usr/include/linux/netfilter.h
+#24 15.30   HDRINST usr/include/linux/rtnetlink.h
+#24 15.31   HDRINST usr/include/linux/openat2.h
+#24 15.31   HDRINST usr/include/linux/nfs.h
+#24 15.31   HDRINST usr/include/linux/seg6_iptunnel.h
+#24 15.32   HDRINST usr/include/linux/atmioc.h
+#24 15.32   HDRINST usr/include/linux/sync_file.h
+#24 15.32   HDRINST usr/include/linux/mmtimer.h
+#24 15.33   HDRINST usr/include/linux/vt.h
+#24 15.33   HDRINST usr/include/linux/gfs2_ondisk.h
+#24 15.34   HDRINST usr/include/linux/futex.h
+#24 15.34   HDRINST usr/include/linux/qnxtypes.h
+#24 15.34   HDRINST usr/include/linux/firewire-cdev.h
+#24 15.36   HDRINST usr/include/linux/rio_cm_cdev.h
+#24 15.36   HDRINST usr/include/linux/kdev_t.h
+#24 15.36   HDRINST usr/include/linux/close_range.h
+#24 15.37   HDRINST usr/include/linux/capi.h
+#24 15.37   HDRINST usr/include/linux/ivtv.h
+#24 15.37   HDRINST usr/include/linux/timex.h
+#24 15.38   HDRINST usr/include/linux/meye.h
+#24 15.38   HDRINST usr/include/linux/dm-ioctl.h
+#24 15.39   HDRINST usr/include/linux/seg6_genl.h
+#24 15.39   HDRINST usr/include/linux/hdreg.h
+#24 15.40   HDRINST usr/include/linux/cec-funcs.h
+#24 15.42   HDRINST usr/include/linux/dlmconstants.h
+#24 15.42   HDRINST usr/include/linux/time_types.h
+#24 15.42   HDRINST usr/include/linux/signalfd.h
+#24 15.43   HDRINST usr/include/linux/vfio_zdev.h
+#24 15.43   HDRINST usr/include/linux/uhid.h
+#24 15.44   HDRINST usr/include/linux/oom.h
+#24 15.44   HDRINST usr/include/linux/rfkill.h
+#24 15.44   HDRINST usr/include/linux/netfilter_ipv6/ip6t_ah.h
+#24 15.44   HDRINST usr/include/linux/netfilter_ipv6/ip6t_ipv6header.h
+#24 15.45   HDRINST usr/include/linux/netfilter_ipv6/ip6t_srh.h
+#24 15.45   HDRINST usr/include/linux/netfilter_ipv6/ip6t_LOG.h
+#24 15.45   HDRINST usr/include/linux/netfilter_ipv6/ip6t_REJECT.h
+#24 15.46   HDRINST usr/include/linux/netfilter_ipv6/ip6t_opts.h
+#24 15.46   HDRINST usr/include/linux/netfilter_ipv6/ip6_tables.h
+#24 15.46   HDRINST usr/include/linux/netfilter_ipv6/ip6t_NPT.h
+#24 15.47   HDRINST usr/include/linux/netfilter_ipv6/ip6t_frag.h
+#24 15.47   HDRINST usr/include/linux/netfilter_ipv6/ip6t_hl.h
+#24 15.47   HDRINST usr/include/linux/netfilter_ipv6/ip6t_HL.h
+#24 15.47   HDRINST usr/include/linux/netfilter_ipv6/ip6t_mh.h
+#24 15.48   HDRINST usr/include/linux/netfilter_ipv6/ip6t_rt.h
+#24 15.48   HDRINST usr/include/linux/fib_rules.h
+#24 15.48   HDRINST usr/include/linux/if_packet.h
+#24 15.49   HDRINST usr/include/linux/virtio_ids.h
+#24 15.49   HDRINST usr/include/linux/phonet.h
+#24 15.49   HDRINST usr/include/linux/toshiba.h
+#24 15.50   HDRINST usr/include/linux/l2tp.h
+#24 15.50   HDRINST usr/include/linux/ip.h
+#24 15.51   HDRINST usr/include/linux/isst_if.h
+#24 15.51   HDRINST usr/include/linux/mtio.h
+#24 15.52   HDRINST usr/include/linux/net_namespace.h
+#24 15.52   HDRINST usr/include/linux/tcp_metrics.h
+#24 15.52   HDRINST usr/include/linux/dlm_plock.h
+#24 15.52   HDRINST usr/include/linux/net_tstamp.h
+#24 15.53   HDRINST usr/include/linux/apm_bios.h
+#24 15.53   HDRINST usr/include/linux/genetlink.h
+#24 15.54   HDRINST usr/include/linux/smc.h
+#24 15.54   HDRINST usr/include/linux/pg.h
+#24 15.54   HDRINST usr/include/linux/nsfs.h
+#24 15.55   HDRINST usr/include/linux/wait.h
+#24 15.55   HDRINST usr/include/linux/netfilter_ipv4.h
+#24 15.55   HDRINST usr/include/linux/atmclip.h
+#24 15.55   HDRINST usr/include/linux/isdn/capicmd.h
+#24 15.56   HDRINST usr/include/linux/ethtool_netlink.h
+#24 15.57   HDRINST usr/include/linux/atmppp.h
+#24 15.57   HDRINST usr/include/linux/tipc_sockets_diag.h
+#24 15.57   HDRINST usr/include/linux/perf_event.h
+#24 15.58   HDRINST usr/include/linux/screen_info.h
+#24 15.59   HDRINST usr/include/linux/sdla.h
+#24 15.59   HDRINST usr/include/linux/virtio_iommu.h
+#24 15.59   HDRINST usr/include/linux/i2c-dev.h
+#24 15.60   HDRINST usr/include/linux/virtio_blk.h
+#24 15.60   HDRINST usr/include/linux/hid.h
+#24 15.61   HDRINST usr/include/linux/kfd_ioctl.h
+#24 15.61   HDRINST usr/include/linux/in6.h
+#24 15.62   HDRINST usr/include/linux/virtio_input.h
+#24 15.62   HDRINST usr/include/linux/nvram.h
+#24 15.63   HDRINST usr/include/linux/uvcvideo.h
+#24 15.63   HDRINST usr/include/linux/if_vlan.h
+#24 15.63   HDRINST usr/include/linux/joystick.h
+#24 15.64   HDRINST usr/include/linux/personality.h
+#24 15.65   HDRINST usr/include/linux/atmlec.h
+#24 15.65   HDRINST usr/include/linux/in_route.h
+#24 15.65   HDRINST usr/include/linux/fsl_hypervisor.h
+#24 15.66   HDRINST usr/include/linux/packet_diag.h
+#24 15.66   HDRINST usr/include/linux/ivtvfb.h
+#24 15.66   HDRINST usr/include/linux/videodev2.h
+#24 15.69   HDRINST usr/include/linux/if_bonding.h
+#24 15.70   HDRINST usr/include/linux/smc_diag.h
+#24 15.70   HDRINST usr/include/linux/msdos_fs.h
+#24 15.71   HDRINST usr/include/linux/btrfs_tree.h
+#24 15.72   HDRINST usr/include/linux/btrfs.h
+#24 15.73   HDRINST usr/include/linux/a.out.h
+#24 15.74   HDRINST usr/include/linux/hsr_netlink.h
+#24 15.74   HDRINST usr/include/linux/ethtool.h
+#24 15.76   HDRINST usr/include/linux/usb/audio.h
+#24 15.77   HDRINST usr/include/linux/usb/ch9.h
+#24 15.78   HDRINST usr/include/linux/usb/g_printer.h
+#24 15.79   HDRINST usr/include/linux/usb/cdc.h
+#24 15.79   HDRINST usr/include/linux/usb/raw_gadget.h
+#24 15.80   HDRINST usr/include/linux/usb/tmc.h
+#24 15.80   HDRINST usr/include/linux/usb/midi.h
+#24 15.81   HDRINST usr/include/linux/usb/gadgetfs.h
+#24 15.81   HDRINST usr/include/linux/usb/functionfs.h
+#24 15.82   HDRINST usr/include/linux/usb/g_uvc.h
+#24 15.82   HDRINST usr/include/linux/usb/video.h
+#24 15.83   HDRINST usr/include/linux/usb/charger.h
+#24 15.83   HDRINST usr/include/linux/usb/cdc-wdm.h
+#24 15.83   HDRINST usr/include/linux/usb/ch11.h
+#24 15.84   HDRINST usr/include/linux/batman_adv.h
+#24 15.85   HDRINST usr/include/linux/auto_dev-ioctl.h
+#24 15.85   HDRINST usr/include/linux/tty_flags.h
+#24 15.86   HDRINST usr/include/linux/qemu_fw_cfg.h
+#24 15.86   HDRINST usr/include/linux/cuda.h
+#24 15.86   HDRINST usr/include/linux/iommu.h
+#24 15.87   HDRINST usr/include/linux/userio.h
+#24 15.87   HDRINST usr/include/linux/ipmi.h
+#24 15.88   HDRINST usr/include/linux/virtio_gpu.h
+#24 15.89   HDRINST usr/include/linux/serial.h
+#24 15.89   HDRINST usr/include/linux/bfs_fs.h
+#24 15.89   HDRINST usr/include/linux/if_tun.h
+#24 15.90   HDRINST usr/include/linux/ip_vs.h
+#24 15.91   HDRINST usr/include/linux/v4l2-subdev.h
+#24 15.91   HDRINST usr/include/linux/net_dropmon.h
+#24 15.91   HDRINST usr/include/linux/atmdev.h
+#24 15.92   HDRINST usr/include/linux/dccp.h
+#24 15.93   HDRINST usr/include/linux/mroute6.h
+#24 15.93   HDRINST usr/include/linux/v4l2-common.h
+#24 15.94   HDRINST usr/include/linux/atm_tcp.h
+#24 15.94   HDRINST usr/include/linux/seg6_hmac.h
+#24 15.94   HDRINST usr/include/linux/bpf_perf_event.h
+#24 15.94   HDRINST usr/include/linux/sunrpc/debug.h
+#24 15.95   HDRINST usr/include/linux/qnx4_fs.h
+#24 15.95   HDRINST usr/include/linux/hw_breakpoint.h
+#24 15.96   HDRINST usr/include/linux/virtio_types.h
+#24 15.96   HDRINST usr/include/linux/binfmts.h
+#24 15.96   HDRINST usr/include/linux/ptrace.h
+#24 15.97   HDRINST usr/include/linux/netdevice.h
+#24 15.97   HDRINST usr/include/linux/types.h
+#24 15.97   HDRINST usr/include/linux/audit.h
+#24 15.98   HDRINST usr/include/linux/rseq.h
+#24 15.99   HDRINST usr/include/linux/mii.h
+#24 15.99   HDRINST usr/include/linux/atmsap.h
+#24 16.00   HDRINST usr/include/linux/eventpoll.h
+#24 16.00   HDRINST usr/include/linux/random.h
+#24 16.01   HDRINST usr/include/linux/pkt_sched.h
+#24 16.02   HDRINST usr/include/linux/phantom.h
+#24 16.02   HDRINST usr/include/linux/shm.h
+#24 16.03   HDRINST usr/include/linux/zorro_ids.h
+#24 16.04   HDRINST usr/include/linux/remoteproc_cdev.h
+#24 16.04   HDRINST usr/include/linux/icmpv6.h
+#24 16.05   HDRINST usr/include/linux/netlink_diag.h
+#24 16.05   HDRINST usr/include/linux/membarrier.h
+#24 16.06   HDRINST usr/include/linux/irqnr.h
+#24 16.06   HDRINST usr/include/linux/aspeed-lpc-ctrl.h
+#24 16.06   HDRINST usr/include/linux/ppp_defs.h
+#24 16.07   HDRINST usr/include/linux/atmbr2684.h
+#24 16.07   HDRINST usr/include/linux/selinux_netlink.h
+#24 16.07   HDRINST usr/include/linux/wireguard.h
+#24 16.08   HDRINST usr/include/linux/media.h
+#24 16.08   HDRINST usr/include/linux/agpgart.h
+#24 16.09   HDRINST usr/include/linux/arcfb.h
+#24 16.09   HDRINST usr/include/linux/sonet.h
+#24 16.09   HDRINST usr/include/linux/fiemap.h
+#24 16.10   HDRINST usr/include/linux/elf.h
+#24 16.10   HDRINST usr/include/linux/mrp_bridge.h
+#24 16.11   HDRINST usr/include/linux/udmabuf.h
+#24 16.11   HDRINST usr/include/linux/i2c.h
+#24 16.12   HDRINST usr/include/linux/spi/spidev.h
+#24 16.12   HDRINST usr/include/linux/if_phonet.h
+#24 16.12   HDRINST usr/include/linux/nbd.h
+#24 16.13   HDRINST usr/include/linux/posix_acl.h
+#24 16.13   HDRINST usr/include/linux/sysctl.h
+#24 16.14   HDRINST usr/include/linux/ncsi.h
+#24 16.15   HDRINST usr/include/linux/synclink.h
+#24 16.15   HDRINST usr/include/linux/stddef.h
+#24 16.15   HDRINST usr/include/linux/atmapi.h
+#24 16.16   HDRINST usr/include/linux/tc_act/tc_ife.h
+#24 16.16   HDRINST usr/include/linux/tc_act/tc_csum.h
+#24 16.16   HDRINST usr/include/linux/tc_act/tc_pedit.h
+#24 16.16   HDRINST usr/include/linux/tc_act/tc_vlan.h
+#24 16.17   HDRINST usr/include/linux/tc_act/tc_mirred.h
+#24 16.17   HDRINST usr/include/linux/tc_act/tc_sample.h
+#24 16.17   HDRINST usr/include/linux/tc_act/tc_ct.h
+#24 16.18   HDRINST usr/include/linux/tc_act/tc_mpls.h
+#24 16.18   HDRINST usr/include/linux/tc_act/tc_nat.h
+#24 16.18   HDRINST usr/include/linux/tc_act/tc_bpf.h
+#24 16.18   HDRINST usr/include/linux/tc_act/tc_ctinfo.h
+#24 16.19   HDRINST usr/include/linux/tc_act/tc_gate.h
+#24 16.19   HDRINST usr/include/linux/tc_act/tc_skbmod.h
+#24 16.19   HDRINST usr/include/linux/tc_act/tc_skbedit.h
+#24 16.20   HDRINST usr/include/linux/tc_act/tc_tunnel_key.h
+#24 16.20   HDRINST usr/include/linux/tc_act/tc_ipt.h
+#24 16.20   HDRINST usr/include/linux/tc_act/tc_connmark.h
+#24 16.20   HDRINST usr/include/linux/tc_act/tc_gact.h
+#24 16.21   HDRINST usr/include/linux/tc_act/tc_defact.h
+#24 16.21   HDRINST usr/include/linux/netconf.h
+#24 16.21   HDRINST usr/include/linux/ipv6.h
+#24 16.22   HDRINST usr/include/linux/signal.h
+#24 16.22   HDRINST usr/include/linux/virtio_config.h
+#24 16.22   HDRINST usr/include/linux/hash_info.h
+#24 16.23   HDRINST usr/include/linux/cdrom.h
+#24 16.24   HDRINST usr/include/linux/fanotify.h
+#24 16.24   HDRINST usr/include/linux/can.h
+#24 16.25   HDRINST usr/include/linux/netrom.h
+#24 16.25   HDRINST usr/include/linux/in.h
+#24 16.26   HDRINST usr/include/linux/rose.h
+#24 16.26   HDRINST usr/include/linux/sonypi.h
+#24 16.27   HDRINST usr/include/linux/dlm_netlink.h
+#24 16.27   HDRINST usr/include/linux/gpio.h
+#24 16.28   HDRINST usr/include/linux/minix_fs.h
+#24 16.28   HDRINST usr/include/linux/xdp_diag.h
+#24 16.29   HDRINST usr/include/linux/v4l2-dv-timings.h
+#24 16.30   HDRINST usr/include/linux/reiserfs_xattr.h
+#24 16.30   HDRINST usr/include/linux/dlm_device.h
+#24 16.30   HDRINST usr/include/linux/ppp-ioctl.h
+#24 16.31   HDRINST usr/include/linux/resource.h
+#24 16.31   HDRINST usr/include/linux/kernel-page-flags.h
+#24 16.32   HDRINST usr/include/linux/rtc.h
+#24 16.32   HDRINST usr/include/linux/virtio_9p.h
+#24 16.32   HDRINST usr/include/linux/udp.h
+#24 16.33   HDRINST usr/include/linux/if_infiniband.h
+#24 16.33   HDRINST usr/include/linux/romfs_fs.h
+#24 16.33   HDRINST usr/include/linux/adfs_fs.h
+#24 16.34   HDRINST usr/include/linux/neighbour.h
+#24 16.34   HDRINST usr/include/linux/atm_eni.h
+#24 16.34   HDRINST usr/include/linux/pci_regs.h
+#24 16.36   HDRINST usr/include/linux/nvme_ioctl.h
+#24 16.36   HDRINST usr/include/linux/ipx.h
+#24 16.37   HDRINST usr/include/linux/sed-opal.h
+#24 16.37   HDRINST usr/include/linux/btf.h
+#24 16.38   HDRINST usr/include/linux/mptcp.h
+#24 16.38   HDRINST usr/include/linux/gsmmux.h
+#24 16.38   HDRINST usr/include/linux/dm-log-userspace.h
+#24 16.39   HDRINST usr/include/linux/xattr.h
+#24 16.39   HDRINST usr/include/linux/sched.h
+#24 16.40   HDRINST usr/include/misc/pvpanic.h
+#24 16.40   HDRINST usr/include/misc/uacce/uacce.h
+#24 16.40   HDRINST usr/include/misc/uacce/hisi_qm.h
+#24 16.41   HDRINST usr/include/misc/ocxl.h
+#24 16.41   HDRINST usr/include/misc/fastrpc.h
+#24 16.41   HDRINST usr/include/misc/xilinx_sdfec.h
+#24 16.42   HDRINST usr/include/misc/habanalabs.h
+#24 16.43   HDRINST usr/include/misc/cxl.h
+#24 16.43   HDRINST usr/include/mtd/mtd-user.h
+#24 16.44   HDRINST usr/include/mtd/nftl-user.h
+#24 16.44   HDRINST usr/include/mtd/ubi-user.h
+#24 16.45   HDRINST usr/include/mtd/mtd-abi.h
+#24 16.45   HDRINST usr/include/mtd/inftl-user.h
+#24 16.46   HDRINST usr/include/rdma/mlx5_user_ioctl_verbs.h
+#24 16.46   HDRINST usr/include/rdma/ib_user_ioctl_verbs.h
+#24 16.46   HDRINST usr/include/rdma/bnxt_re-abi.h
+#24 16.47   HDRINST usr/include/rdma/mthca-abi.h
+#24 16.47   HDRINST usr/include/rdma/hns-abi.h
+#24 16.48   HDRINST usr/include/rdma/i40iw-abi.h
+#24 16.48   HDRINST usr/include/rdma/cxgb4-abi.h
+#24 16.48   HDRINST usr/include/rdma/ocrdma-abi.h
+#24 16.49   HDRINST usr/include/rdma/ib_user_mad.h
+#24 16.49   HDRINST usr/include/rdma/rdma_user_cm.h
+#24 16.50   HDRINST usr/include/rdma/qedr-abi.h
+#24 16.50   HDRINST usr/include/rdma/mlx5_user_ioctl_cmds.h
+#24 16.51   HDRINST usr/include/rdma/vmw_pvrdma-abi.h
+#24 16.51   HDRINST usr/include/rdma/rdma_user_ioctl.h
+#24 16.52   HDRINST usr/include/rdma/rdma_user_ioctl_cmds.h
+#24 16.52   HDRINST usr/include/rdma/efa-abi.h
+#24 16.52   HDRINST usr/include/rdma/ib_user_verbs.h
+#24 16.54   HDRINST usr/include/rdma/ib_user_ioctl_cmds.h
+#24 16.54   HDRINST usr/include/rdma/siw-abi.h
+#24 16.54   HDRINST usr/include/rdma/mlx5-abi.h
+#24 16.55   HDRINST usr/include/rdma/rvt-abi.h
+#24 16.55   HDRINST usr/include/rdma/rdma_netlink.h
+#24 16.56   HDRINST usr/include/rdma/hfi/hfi1_ioctl.h
+#24 16.57   HDRINST usr/include/rdma/hfi/hfi1_user.h
+#24 16.57   HDRINST usr/include/rdma/ib_user_sa.h
+#24 16.58   HDRINST usr/include/rdma/mlx4-abi.h
+#24 16.58   HDRINST usr/include/rdma/rdma_user_rxe.h
+#24 16.58   HDRINST usr/include/scsi/fc/fc_els.h
+#24 16.60   HDRINST usr/include/scsi/fc/fc_gs.h
+#24 16.60   HDRINST usr/include/scsi/fc/fc_ns.h
+#24 16.60   HDRINST usr/include/scsi/fc/fc_fs.h
+#24 16.61   HDRINST usr/include/scsi/scsi_netlink_fc.h
+#24 16.61   HDRINST usr/include/scsi/cxlflash_ioctl.h
+#24 16.62   HDRINST usr/include/scsi/scsi_bsg_ufs.h
+#24 16.62   HDRINST usr/include/scsi/scsi_netlink.h
+#24 16.63   HDRINST usr/include/scsi/scsi_bsg_fc.h
+#24 16.63   HDRINST usr/include/sound/asound_fm.h
+#24 16.64   HDRINST usr/include/sound/asound.h
+#24 16.65   HDRINST usr/include/sound/tlv.h
+#24 16.66   HDRINST usr/include/sound/emu10k1.h
+#24 16.66   HDRINST usr/include/sound/compress_offload.h
+#24 16.67   HDRINST usr/include/sound/hdsp.h
+#24 16.67   HDRINST usr/include/sound/asoc.h
+#24 16.68   HDRINST usr/include/sound/snd_sst_tokens.h
+#24 16.69   HDRINST usr/include/sound/sfnt_info.h
+#24 16.69   HDRINST usr/include/sound/compress_params.h
+#24 16.70   HDRINST usr/include/sound/hdspm.h
+#24 16.70   HDRINST usr/include/sound/skl-tplg-interface.h
+#24 16.71   HDRINST usr/include/sound/sb16_csp.h
+#24 16.71   HDRINST usr/include/sound/asequencer.h
+#24 16.72   HDRINST usr/include/sound/sof/fw.h
+#24 16.72   HDRINST usr/include/sound/sof/tokens.h
+#24 16.73   HDRINST usr/include/sound/sof/header.h
+#24 16.73   HDRINST usr/include/sound/sof/abi.h
+#24 16.73   HDRINST usr/include/sound/firewire.h
+#24 16.74   HDRINST usr/include/sound/usb_stream.h
+#24 16.74   HDRINST usr/include/video/uvesafb.h
+#24 16.74   HDRINST usr/include/video/sisfb.h
+#24 16.75   HDRINST usr/include/video/edid.h
+#24 16.75   HDRINST usr/include/xen/gntdev.h
+#24 16.76   HDRINST usr/include/xen/privcmd.h
+#24 16.76   HDRINST usr/include/xen/gntalloc.h
+#24 16.76   HDRINST usr/include/xen/evtchn.h
+#24 16.77   HDRINST usr/include/linux/version.h
+#24 16.77   HDRINST usr/include/asm/vsyscall.h
+#24 16.77   HDRINST usr/include/asm/sembuf.h
+#24 16.78   HDRINST usr/include/asm/setup.h
+#24 16.78   HDRINST usr/include/asm/posix_types_32.h
+#24 16.78   HDRINST usr/include/asm/sigcontext.h
+#24 16.79   HDRINST usr/include/asm/ptrace-abi.h
+#24 16.79   HDRINST usr/include/asm/unistd.h
+#24 16.79   HDRINST usr/include/asm/mman.h
+#24 16.80   HDRINST usr/include/asm/posix_types_x32.h
+#24 16.80   HDRINST usr/include/asm/statfs.h
+#24 16.81   HDRINST usr/include/asm/mce.h
+#24 16.81   HDRINST usr/include/asm/byteorder.h
+#24 16.81   HDRINST usr/include/asm/vmx.h
+#24 16.82   HDRINST usr/include/asm/svm.h
+#24 16.82   HDRINST usr/include/asm/siginfo.h
+#24 16.82   HDRINST usr/include/asm/msr.h
+#24 16.83   HDRINST usr/include/asm/stat.h
+#24 16.83   HDRINST usr/include/asm/ldt.h
+#24 16.83   HDRINST usr/include/asm/kvm_para.h
+#24 16.84   HDRINST usr/include/asm/swab.h
+#24 16.84   HDRINST usr/include/asm/hwcap2.h
+#24 16.84   HDRINST usr/include/asm/posix_types_64.h
+#24 16.85   HDRINST usr/include/asm/auxvec.h
+#24 16.85   HDRINST usr/include/asm/perf_regs.h
+#24 16.86   HDRINST usr/include/asm/kvm.h
+#24 16.86   HDRINST usr/include/asm/kvm_perf.h
+#24 16.87   HDRINST usr/include/asm/vm86.h
+#24 16.87   HDRINST usr/include/asm/prctl.h
+#24 16.87   HDRINST usr/include/asm/ucontext.h
+#24 16.87   HDRINST usr/include/asm/debugreg.h
+#24 16.88   HDRINST usr/include/asm/e820.h
+#24 16.88   HDRINST usr/include/asm/posix_types.h
+#24 16.88   HDRINST usr/include/asm/sigcontext32.h
+#24 16.89   HDRINST usr/include/asm/bitsperlong.h
+#24 16.89   HDRINST usr/include/asm/ist.h
+#24 16.89   HDRINST usr/include/asm/mtrr.h
+#24 16.90   HDRINST usr/include/asm/a.out.h
+#24 16.90   HDRINST usr/include/asm/shmbuf.h
+#24 16.90   HDRINST usr/include/asm/bootparam.h
+#24 16.91   HDRINST usr/include/asm/hw_breakpoint.h
+#24 16.91   HDRINST usr/include/asm/ptrace.h
+#24 16.91   HDRINST usr/include/asm/processor-flags.h
+#24 16.92   HDRINST usr/include/asm/signal.h
+#24 16.92   HDRINST usr/include/asm/boot.h
+#24 16.92   HDRINST usr/include/asm/msgbuf.h
+#24 16.93   HDRINST usr/include/asm/socket.h
+#24 16.93   HDRINST usr/include/asm/ipcbuf.h
+#24 16.93   HDRINST usr/include/asm/fcntl.h
+#24 16.93   HDRINST usr/include/asm/termbits.h
+#24 16.94   HDRINST usr/include/asm/unistd_64.h
+#24 16.94   HDRINST usr/include/asm/unistd_32.h
+#24 16.95   HDRINST usr/include/asm/param.h
+#24 16.95   HDRINST usr/include/asm/termios.h
+#24 16.95   HDRINST usr/include/asm/ioctl.h
+#24 16.96   HDRINST usr/include/asm/sockios.h
+#24 16.96   HDRINST usr/include/asm/unistd_x32.h
+#24 16.96   HDRINST usr/include/asm/poll.h
+#24 16.97   HDRINST usr/include/asm/errno.h
+#24 16.97   HDRINST usr/include/asm/ioctls.h
+#24 16.97   HDRINST usr/include/asm/bpf_perf_event.h
+#24 16.97   HDRINST usr/include/asm/types.h
+#24 16.98   HDRINST usr/include/asm/resource.h
+#24 16.98   INSTALL /opt/linux-5.10-uapi/include
+#24 DONE 17.6s
+
+#25 [stage-1 15/16] RUN set -eu     && linux_uapi_root="/opt/linux-5.10-uapi"     && observed_header_count="$(wc -l < "${linux_uapi_root}/.crabc-linux-uapi.headers.sha256" | tr -d '[:space:]')"     && test "${observed_header_count}" = "935"     && echo "00cdc98ceb35926f68dc57dc0d84a989a6df4f60f84b1ae5981b54bb1088eb0e  ${linux_uapi_root}/.crabc-linux-uapi.headers.sha256" | sha256sum -c -     && printf '%s\n'         'format=crabc-linux-uapi-v1'         "version=5.10"         "source_sha256=dcdf99e43e98330d925016985bfbc7b83c66d367b714b2de0cbbfcbf83d8ca43"         'architecture=x86_64'         'install_arch=x86'         "header_count=935"         "header_manifest_sha256=00cdc98ceb35926f68dc57dc0d84a989a6df4f60f84b1ae5981b54bb1088eb0e"         > "${linux_uapi_root}/.crabc-linux-uapi"
+#25 0.165 /opt/linux-5.10-uapi/.crabc-linux-uapi.headers.sha256: OK
+#25 DONE 0.2s
+
+#26 [stage-1 16/16] WORKDIR /workspace
+#26 DONE 0.0s
+
+#27 exporting to image
+#27 exporting layers
+#27 exporting layers 18.5s done
+#27 exporting manifest sha256:ca6e046a92860bc706a46ef76083fee7b4b22af76fc95b0acd0511c476a9bc39 done
+#27 exporting config sha256:10e927482fa016675d0aebeafe7aeceaec89c19f42f665a40ee6302481b32127 done
+#27 exporting attestation manifest sha256:bbff4c8413303e293fa495b93a1c0d35d71782f3c155d5b14a24529056f77df7 done
+#27 exporting manifest list sha256:6610b2866d1794275adae0c08b17c0b4dcedcfa8d55009541df641aefe76efa5 done
+#27 naming to docker.io/library/crabc-core-evidence:x86_64 done
+#27 unpacking to docker.io/library/crabc-core-evidence:x86_64
+#27 unpacking to docker.io/library/crabc-core-evidence:x86_64 7.0s done
+#27 DONE 25.6s

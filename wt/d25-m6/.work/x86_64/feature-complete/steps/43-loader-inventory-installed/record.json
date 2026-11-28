@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-loader-inventory",
+    ".work/x86_64/feature-complete/out/dynamic/installed",
+    ".work/x86_64/feature-complete/out/loader-inventory/installed.json"
+  ],
+  "outputs": {
+    "inventory": {
+      "path": ".work/x86_64/feature-complete/out/loader-inventory/installed.json",
+      "sha256": "49f29be8302b95417569f93d7667eaf1f494dea4724f918113df740cc1a1f06f"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "loader-inventory-installed"
+}

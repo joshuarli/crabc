@@ -1,0 +1,1335 @@
+{
+  "attachments": [
+    {
+      "family": "libc.posix-runtime",
+      "receipt": ".work/x86_64/feature-complete/out/posix-admission/family-admission.json",
+      "row_receipt": ".work/x86_64/feature-complete/out/posix-admission/family-admission.json",
+      "state": "attached",
+      "step": "posix-admission"
+    },
+    {
+      "family": "libc.pthread-tls",
+      "receipt": ".work/x86_64/feature-complete/out/pthread-family/receipt.json",
+      "row_receipt": ".work/x86_64/feature-complete/out/pthread-family/receipt.json",
+      "state": "attached",
+      "step": "pthread-family"
+    },
+    {
+      "family": "libc.resolver",
+      "receipt": ".work/x86_64/feature-complete/out/resolver-family/assessment.json",
+      "row_receipt": ".work/x86_64/feature-complete/out/resolver-family/assessment.json",
+      "state": "attached",
+      "step": "resolver-family"
+    },
+    {
+      "family": "libc.c-abi-compat",
+      "receipt": ".work/x86_64/feature-complete/out/c-abi-compat-family/assessment.json",
+      "row_receipt": ".work/x86_64/feature-complete/out/c-abi-compat-family/assessment.json",
+      "state": "attached",
+      "step": "c-abi-compat-family"
+    }
+  ],
+  "dry_run": true,
+  "preflight_blockers": [],
+  "profile": "correctness",
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "steps": [
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-posix-static-products",
+        ".work/x86_64/feature-complete/out/static"
+      ],
+      "family": "cohort",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/static/preparation.json"
+      ],
+      "step": "static-products"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "materialized-dynamic-sysroot",
+        "--work",
+        ".work/x86_64/feature-complete/out/dynamic"
+      ],
+      "family": "cohort",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/dynamic/qualification.json"
+      ],
+      "step": "dynamic-products"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "compat/x86_64/owned_dynamic_qualification.py",
+        "publish",
+        "--receipt",
+        "<dynamic-products:qualification>"
+      ],
+      "family": "cohort",
+      "outputs": [
+        ".work/x86_64/owned-dynamic-qualification.json"
+      ],
+      "step": "publish-dynamic-product"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-posix-family",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--dynamic-qualification",
+        "<dynamic-products:qualification>",
+        "--output",
+        ".work/x86_64/feature-complete/out/posix-family"
+      ],
+      "family": "libc.posix-runtime",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/posix-family/execution.json"
+      ],
+      "step": "posix-family"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-crypt-runtime",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.posix-runtime",
+      "outputs": [
+        "printed crypt-profile.json"
+      ],
+      "step": "crypt-profile"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-atomic-addressable-profile",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.posix-runtime",
+      "outputs": [
+        "printed atomic-addressable-profile.json"
+      ],
+      "step": "atomic-profile"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-wordexp",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.posix-runtime",
+      "outputs": [
+        "printed owned-wordexp-products.json"
+      ],
+      "step": "wordexp-profile"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-wordexp-expected-inputs",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.posix-runtime",
+      "outputs": [
+        "printed expected-native-inputs.json"
+      ],
+      "step": "wordexp-inputs"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-posix-native",
+        "--family-execution",
+        "<posix-family:execution>",
+        "--crypt-profile",
+        "<crypt-profile:profile>",
+        "--atomic-addressable-profile",
+        "<atomic-profile:profile>",
+        "--wordexp-profile",
+        "<wordexp-profile:report>",
+        "--wordexp-expected-native-inputs",
+        "<wordexp-inputs:seal>",
+        "--output",
+        ".work/x86_64/feature-complete/out/posix-native"
+      ],
+      "family": "libc.posix-runtime",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/posix-native/native-execution.json"
+      ],
+      "step": "posix-native"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "qualification-manifest",
+        "--publish",
+        "compat.posix-process",
+        "posix-native",
+        "<posix-native:receipt>"
+      ],
+      "family": "compat.posix-process",
+      "outputs": [],
+      "step": "publish-posix-native"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "compat/x86_64/owned_posix_native_execution.py",
+        "admit",
+        "--native-execution",
+        "<posix-native:receipt>",
+        "--output",
+        ".work/x86_64/feature-complete/out/posix-admission"
+      ],
+      "family": "libc.posix-runtime",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/posix-admission/family-admission.json"
+      ],
+      "step": "posix-admission"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-pthread-family",
+        "--family-execution",
+        "<posix-family:execution>",
+        "--output",
+        ".work/x86_64/feature-complete/out/pthread-family"
+      ],
+      "family": "libc.pthread-tls",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/pthread-family/receipt.json"
+      ],
+      "step": "pthread-family"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-locale",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-locale-products.json"
+      ],
+      "step": "text-primary-locale"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-numeric-calendar",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-numeric-calendar-products.json"
+      ],
+      "step": "text-primary-numeric"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-text-locale-numeric-component",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-text-locale-numeric.json"
+      ],
+      "step": "text-primary-text-locale-numeric"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-math-fenv-all-entry",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-math-fenv-all-entry.json"
+      ],
+      "step": "text-primary-math"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-stdio",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-stdio-products.json"
+      ],
+      "step": "text-primary-stdio"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-stdio-file-engine",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-stdio-file-engine.json"
+      ],
+      "step": "text-primary-stdio-engine"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-regex",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-regex-products.json"
+      ],
+      "step": "text-primary-regex"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-calendar-component",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-calendar-products.json"
+      ],
+      "step": "text-primary-calendar"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-locale",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-locale-products.json"
+      ],
+      "step": "text-reproduction-locale"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-numeric-calendar",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-numeric-calendar-products.json"
+      ],
+      "step": "text-reproduction-numeric"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-text-locale-numeric-component",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-text-locale-numeric.json"
+      ],
+      "step": "text-reproduction-text-locale-numeric"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-math-fenv-all-entry",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-math-fenv-all-entry.json"
+      ],
+      "step": "text-reproduction-math"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-wordexp",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-wordexp-products.json"
+      ],
+      "step": "text-reproduction-wordexp"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-stdio",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-stdio-products.json"
+      ],
+      "step": "text-reproduction-stdio"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-stdio-file-engine",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-stdio-file-engine.json"
+      ],
+      "step": "text-reproduction-stdio-engine"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-regex",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-regex-products.json"
+      ],
+      "step": "text-reproduction-regex"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-calendar-component",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-calendar-products.json"
+      ],
+      "step": "text-reproduction-calendar"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-wordexp-expected-inputs",
+        "--static-sysroot",
+        "<static-products:reproduction>",
+        "<dynamic-products:second>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed expected-native-inputs.json"
+      ],
+      "step": "text-reproduction-wordexp-inputs"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-locale",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-locale-products.json"
+      ],
+      "step": "text-extracted-locale"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-numeric-calendar",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-numeric-calendar-products.json"
+      ],
+      "step": "text-extracted-numeric"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-text-locale-numeric-component",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-text-locale-numeric.json"
+      ],
+      "step": "text-extracted-text-locale-numeric"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-math-fenv-all-entry",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-math-fenv-all-entry.json"
+      ],
+      "step": "text-extracted-math"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-wordexp",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-wordexp-products.json"
+      ],
+      "step": "text-extracted-wordexp"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-stdio",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-stdio-products.json"
+      ],
+      "step": "text-extracted-stdio"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-stdio-file-engine",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-stdio-file-engine.json"
+      ],
+      "step": "text-extracted-stdio-engine"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-regex",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-regex-products.json"
+      ],
+      "step": "text-extracted-regex"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-calendar-component",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed owned-calendar-products.json"
+      ],
+      "step": "text-extracted-calendar"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-wordexp-expected-inputs",
+        "--static-sysroot",
+        "<static-products:extracted>",
+        "<dynamic-products:extracted>"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        "printed expected-native-inputs.json"
+      ],
+      "step": "text-extracted-wordexp-inputs"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-text-math-locale-stdio-family",
+        "assemble",
+        "--family-execution",
+        "<posix-family:execution>",
+        "--pthread-family",
+        "<pthread-family:receipt>",
+        "--report",
+        "locale:primary=<text-primary-locale:report>",
+        "--report",
+        "numeric:primary=<text-primary-numeric:report>",
+        "--report",
+        "text-locale-numeric:primary=<text-primary-text-locale-numeric:report>",
+        "--report",
+        "math:primary=<text-primary-math:report>",
+        "--report",
+        "wordexp:primary=<wordexp-profile:report>",
+        "--report",
+        "stdio:primary=<text-primary-stdio:report>",
+        "--report",
+        "stdio-engine:primary=<text-primary-stdio-engine:report>",
+        "--report",
+        "regex:primary=<text-primary-regex:report>",
+        "--report",
+        "calendar:primary=<text-primary-calendar:report>",
+        "--wordexp-expected-input",
+        "primary=<wordexp-inputs:seal>",
+        "--report",
+        "locale:reproduction=<text-reproduction-locale:report>",
+        "--report",
+        "numeric:reproduction=<text-reproduction-numeric:report>",
+        "--report",
+        "text-locale-numeric:reproduction=<text-reproduction-text-locale-numeric:report>",
+        "--report",
+        "math:reproduction=<text-reproduction-math:report>",
+        "--report",
+        "wordexp:reproduction=<text-reproduction-wordexp:report>",
+        "--report",
+        "stdio:reproduction=<text-reproduction-stdio:report>",
+        "--report",
+        "stdio-engine:reproduction=<text-reproduction-stdio-engine:report>",
+        "--report",
+        "regex:reproduction=<text-reproduction-regex:report>",
+        "--report",
+        "calendar:reproduction=<text-reproduction-calendar:report>",
+        "--wordexp-expected-input",
+        "reproduction=<text-reproduction-wordexp-inputs:seal>",
+        "--report",
+        "locale:extracted=<text-extracted-locale:report>",
+        "--report",
+        "numeric:extracted=<text-extracted-numeric:report>",
+        "--report",
+        "text-locale-numeric:extracted=<text-extracted-text-locale-numeric:report>",
+        "--report",
+        "math:extracted=<text-extracted-math:report>",
+        "--report",
+        "wordexp:extracted=<text-extracted-wordexp:report>",
+        "--report",
+        "stdio:extracted=<text-extracted-stdio:report>",
+        "--report",
+        "stdio-engine:extracted=<text-extracted-stdio-engine:report>",
+        "--report",
+        "regex:extracted=<text-extracted-regex:report>",
+        "--report",
+        "calendar:extracted=<text-extracted-calendar:report>",
+        "--wordexp-expected-input",
+        "extracted=<text-extracted-wordexp-inputs:seal>",
+        "--output",
+        ".work/x86_64/feature-complete/out/text-family"
+      ],
+      "family": "libc.text-math-locale-stdio",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/text-family/receipt.json"
+      ],
+      "step": "text-family"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-resolver-family",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--dynamic-qualification",
+        "<dynamic-products:qualification>",
+        "--output",
+        ".work/x86_64/feature-complete/out/resolver-family"
+      ],
+      "family": "libc.resolver",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/resolver-family/assessment.json",
+        ".work/x86_64/feature-complete/out/resolver-family/network/run-*/report.json"
+      ],
+      "step": "resolver-family"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-c-abi-compat-family",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--dynamic-qualification",
+        "<dynamic-products:qualification>",
+        "--output",
+        ".work/x86_64/feature-complete/out/c-abi-compat-family"
+      ],
+      "family": "libc.c-abi-compat",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/c-abi-compat-family/assessment.json"
+      ],
+      "step": "c-abi-compat-family"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-loader-inventory",
+        "<dynamic-products:installed>",
+        ".work/x86_64/feature-complete/out/loader-inventory/installed.json"
+      ],
+      "family": "ldso.dynamic-runtime",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/loader-inventory/installed.json"
+      ],
+      "step": "loader-inventory-installed"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-loader-inventory",
+        "<dynamic-products:second>",
+        ".work/x86_64/feature-complete/out/loader-inventory/second.json"
+      ],
+      "family": "ldso.dynamic-runtime",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/loader-inventory/second.json"
+      ],
+      "step": "loader-inventory-second"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-loader-inventory",
+        "<dynamic-products:extracted>",
+        ".work/x86_64/feature-complete/out/loader-inventory/extracted.json"
+      ],
+      "family": "ldso.dynamic-runtime",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/loader-inventory/extracted.json"
+      ],
+      "step": "loader-inventory-extracted"
+    },
+    {
+      "argv": [
+        "internal",
+        "loader-request"
+      ],
+      "family": "ldso.dynamic-runtime",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/loader-family/request.json"
+      ],
+      "step": "loader-request"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-loader-family",
+        "--work",
+        ".work/x86_64/feature-complete/out/loader-family"
+      ],
+      "family": "ldso.dynamic-runtime",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/loader-family/receipt.json"
+      ],
+      "step": "loader-family"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "qualification-manifest",
+        "--publish",
+        "compat.loader-corpus",
+        "loader-family",
+        "<loader-family:receipt>"
+      ],
+      "family": "compat.loader-corpus",
+      "outputs": [],
+      "step": "publish-loader-family"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-crt-dynamic-startup",
+        "<dynamic-products:installed>"
+      ],
+      "family": "crt.dynamic-startup",
+      "outputs": [],
+      "step": "crt-dynamic-startup"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-static-sysroot"
+      ],
+      "family": "sysroot.static-tls",
+      "outputs": [
+        "printed receipt.json"
+      ],
+      "step": "static-sysroot"
+    },
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "compat/x86_64/static_product_contract.py",
+        "publish",
+        "--receipt",
+        "<static-sysroot:receipt>"
+      ],
+      "family": "sysroot.static-tls",
+      "outputs": [
+        ".work/x86_64/owned-static-qualification.json"
+      ],
+      "step": "publish-static-product"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-combined-sysroot"
+      ],
+      "family": "sysroot.owned-artifact",
+      "outputs": [],
+      "step": "combined-sysroot"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "native-abi-inventory",
+        "collect",
+        "--static-product",
+        "<static-products:primary>",
+        "--dynamic-product",
+        "<dynamic-products:installed>",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--output",
+        ".work/x86_64/native-abi-inventory/candidate-feature-complete"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [
+        ".work/x86_64/native-abi-inventory/candidate-feature-complete/report.json"
+      ],
+      "step": "abi-inventory"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "native-abi-elf-facts",
+        "collect",
+        "--base-inventory",
+        "<abi-inventory:report>",
+        "--static-product",
+        "<static-products:primary>",
+        "--dynamic-product",
+        "<dynamic-products:installed>",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--output",
+        ".work/x86_64/feature-complete/out/abi-elf-facts"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/abi-elf-facts/report.json"
+      ],
+      "step": "abi-elf-facts"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "header-declaration-inventory",
+        "collect",
+        "--output",
+        ".work/x86_64/header-declaration-inventory/candidate-feature-complete",
+        "--workers",
+        "8"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [
+        ".work/x86_64/header-declaration-inventory/candidate-feature-complete/report.json"
+      ],
+      "step": "abi-declarations"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "public-data-ordinary-link",
+        "collect",
+        "--static-product",
+        "<static-products:primary>",
+        "--dynamic-product",
+        "<dynamic-products:installed>",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--output",
+        ".work/x86_64/public-data-ordinary-link/candidate-feature-complete"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [
+        ".work/x86_64/public-data-ordinary-link/candidate-feature-complete/report.json"
+      ],
+      "step": "abi-public-data"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-differential-evidence",
+        "assemble",
+        "--static-product",
+        "<static-products:primary>",
+        "--dynamic-product",
+        "<dynamic-products:installed>",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--native-abi-inventory",
+        "<abi-inventory:report>",
+        "--native-abi-elf-facts",
+        "<abi-elf-facts:report>",
+        "--header-declaration-inventory",
+        "<abi-declarations:report>",
+        "--public-data-ordinary-link",
+        "<abi-public-data:report>",
+        "--output",
+        ".work/x86_64/abi-differential/candidate-feature-complete"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [
+        ".work/x86_64/abi-differential/candidate-feature-complete/abi-evidence.json"
+      ],
+      "step": "abi-evidence"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "qualification-manifest",
+        "--publish",
+        "compat.abi-differential",
+        "abi-evidence",
+        "<abi-evidence:receipt>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "publish-abi-evidence"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "bootstrap-primitives",
+        "--static-product",
+        "<static-products:primary>",
+        "--dynamic-product",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-bootstrap-primitives"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "libc-math-long-double-completion"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-binary80-math"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "compiler-helper-aggregate",
+        ".work/x86_64/feature-complete/out/abi-behavior/compiler-helper"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-compiler-helper-aggregate"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "errno-storage",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-errno-storage"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-bsd-random",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-bsd-random"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "pthread-timed",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-pthread-timed-feature"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "public-data-runtime",
+        "collect",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--static-product",
+        "<static-products:primary>",
+        "--dynamic-product",
+        "<dynamic-products:installed>",
+        "--header-report",
+        "<abi-declarations:report>",
+        "--ordinary-link-report",
+        "<abi-public-data:report>",
+        "--output",
+        ".work/x86_64/feature-complete/out/abi-behavior/public-data-runtime"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-public-data-runtime"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-passwd",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-feature-alias-passwd"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-process-control",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-feature-alias-exec"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "string-temporary-alias",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-feature-alias-temporary"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "signal-legacy-aliases"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-feature-alias-signal"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "sethostent"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-feature-alias-netdb"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "runtime-private-facades",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-runtime-private-facades"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "owned-utmpx",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-utmpx"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "pthread-alias",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-pthread-alias"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "stdio-alias",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-stdio-alias"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "syscall-alias",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-syscall-alias"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "abi-behavior",
+        "locale-alias",
+        "--static-sysroot",
+        "<static-products:primary>",
+        "<dynamic-products:installed>"
+      ],
+      "family": "compat.abi-differential",
+      "outputs": [],
+      "step": "abi-locale-alias"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "consumer-rust-std-lto",
+        "run",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--dynamic-qualification",
+        "<dynamic-products:qualification>",
+        "--provider-vendor",
+        ".work/x86_64/rust-std-lto/provider-vendor",
+        "--dependency-vendor",
+        ".work/x86_64/rust-std-lto/dependency-vendor",
+        "--output",
+        ".work/x86_64/feature-complete/out/rust-std-lto"
+      ],
+      "family": "consumer.rust-std-lto",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/rust-std-lto/receipt.json"
+      ],
+      "step": "rust-std-lto"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "qualification-manifest",
+        "--publish",
+        "consumer.rust-std-lto",
+        "rust-std-lto",
+        "<rust-std-lto:receipt>"
+      ],
+      "family": "consumer.rust-std-lto",
+      "outputs": [],
+      "step": "publish-rust-std-lto"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "lua-static-source-build",
+        "--cohort-checkout",
+        "/home/josh/d/crabc/.work/wt/d25-m6",
+        "--static-preparation",
+        "<static-products:preparation>",
+        "--installed-sysroot",
+        "<static-products:primary>",
+        "--rebuilt-sysroot",
+        "<static-products:reproduction>",
+        "--extracted-sysroot",
+        "<static-products:extracted>",
+        "--archive-seed",
+        ".work/x86_64/lua-source-build-seed/lua-5.4.8.tar.gz",
+        "--work-root",
+        ".work/x86_64/feature-complete/out/lua-static",
+        "--timeout",
+        "300"
+      ],
+      "family": "consumer.source-build",
+      "outputs": [
+        "printed report.json"
+      ],
+      "step": "lua-static"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "lua-dynamic-source-build",
+        "--cohort-checkout",
+        "/home/josh/d/crabc/.work/wt/d25-m6",
+        "--cohort-receipt",
+        "<dynamic-products:qualification>",
+        "--installed-sysroot",
+        "<dynamic-products:installed>",
+        "--extracted-sysroot",
+        "<dynamic-products:extracted>",
+        "--archive-seed",
+        ".work/x86_64/lua-source-build-seed/lua-5.4.8.tar.gz",
+        "--work-root",
+        ".work/x86_64/feature-complete/out/lua-dynamic",
+        "--timeout",
+        "300"
+      ],
+      "family": "consumer.source-build",
+      "outputs": [
+        "printed report.json"
+      ],
+      "step": "lua-dynamic"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "lua-source-build-admission",
+        "--static-report",
+        "<lua-static:report>",
+        "--dynamic-report",
+        "<lua-dynamic:report>",
+        "--output",
+        ".work/x86_64/feature-complete/out/lua-admission"
+      ],
+      "family": "consumer.source-build",
+      "outputs": [
+        ".work/x86_64/feature-complete/out/lua-admission/admission.json"
+      ],
+      "step": "lua-admission"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "qualification-manifest",
+        "--publish",
+        "consumer.source-build",
+        "lua-source-build",
+        "<lua-admission:receipt>"
+      ],
+      "family": "consumer.source-build",
+      "outputs": [],
+      "step": "publish-lua-source-build"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "qualification-manifest",
+        "--publish",
+        "compat.resolver-network",
+        "resolver-network",
+        "<resolver-family:network>"
+      ],
+      "family": "compat.resolver-network",
+      "outputs": [],
+      "step": "publish-resolver-network"
+    },
+    {
+      "argv": [
+        "./scripts/dev-x86_64.sh",
+        "qualification-manifest",
+        "--profile",
+        "correctness"
+      ],
+      "family": "qualification",
+      "outputs": [
+        "printed receipt.json"
+      ],
+      "step": "qualification-chain"
+    },
+    {
+      "argv": [
+        "python3",
+        "compat/x86_64/validate_parity_ledger.py",
+        "--require-receipts"
+      ],
+      "family": "capability.accounting",
+      "outputs": [],
+      "step": "parity-ledger"
+    }
+  ],
+  "work": ".work/x86_64/feature-complete"
+}

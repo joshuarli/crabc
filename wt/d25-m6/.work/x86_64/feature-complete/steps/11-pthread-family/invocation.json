@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-pthread-family",
+    "--family-execution",
+    ".work/x86_64/feature-complete/out/posix-family/execution.json",
+    "--output",
+    ".work/x86_64/feature-complete/out/pthread-family"
+  ]
+}

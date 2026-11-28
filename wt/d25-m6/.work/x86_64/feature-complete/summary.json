@@ -1,0 +1,845 @@
+{
+  "attachments": [
+    {
+      "family": "libc.posix-runtime",
+      "receipt": ".work/x86_64/feature-complete/out/posix-admission/family-admission.json",
+      "row_receipt": ".work/x86_64/feature-complete/out/posix-admission/family-admission.json",
+      "state": "attached",
+      "step": "posix-admission"
+    },
+    {
+      "family": "libc.pthread-tls",
+      "receipt": ".work/x86_64/feature-complete/out/pthread-family/receipt.json",
+      "row_receipt": ".work/x86_64/feature-complete/out/pthread-family/receipt.json",
+      "state": "attached",
+      "step": "pthread-family"
+    },
+    {
+      "family": "libc.resolver",
+      "receipt": ".work/x86_64/feature-complete/out/resolver-family/assessment.json",
+      "row_receipt": ".work/x86_64/feature-complete/out/resolver-family/assessment.json",
+      "state": "attached",
+      "step": "resolver-family"
+    },
+    {
+      "family": "libc.c-abi-compat",
+      "receipt": ".work/x86_64/feature-complete/out/c-abi-compat-family/assessment.json",
+      "row_receipt": ".work/x86_64/feature-complete/out/c-abi-compat-family/assessment.json",
+      "state": "attached",
+      "step": "c-abi-compat-family"
+    }
+  ],
+  "complete": false,
+  "error": "step qualification-chain failed with status 1; see .work/x86_64/feature-complete/steps/84-qualification-chain",
+  "fresh": false,
+  "not_run": [
+    "parity-ledger"
+  ],
+  "preflight_blockers": [],
+  "profile": "correctness",
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "33534c46b87577ffb50d1e57af518cf181fcb864"
+  },
+  "steps": [
+    {
+      "family": "cohort",
+      "outputs": {
+        "preparation": ".work/x86_64/feature-complete/out/static/preparation.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "static-products"
+    },
+    {
+      "family": "cohort",
+      "outputs": {
+        "qualification": ".work/x86_64/feature-complete/out/dynamic/qualification.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "dynamic-products"
+    },
+    {
+      "family": "cohort",
+      "outputs": {
+        "publication": ".work/x86_64/owned-dynamic-qualification.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "publish-dynamic-product"
+    },
+    {
+      "family": "libc.posix-runtime",
+      "outputs": {
+        "execution": ".work/x86_64/feature-complete/out/posix-family/execution.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "posix-family"
+    },
+    {
+      "family": "libc.posix-runtime",
+      "outputs": {
+        "profile": ".work/x86_64/tmp/owned-crypt-runtime.usepkZ/crypt-profile.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "crypt-profile"
+    },
+    {
+      "family": "libc.posix-runtime",
+      "outputs": {
+        "profile": ".work/x86_64/tmp/owned-atomic-addressable-profile.wnb814/evidence/atomic-addressable-profile.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "atomic-profile"
+    },
+    {
+      "family": "libc.posix-runtime",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-wordexp-products.vluzae3h/owned-wordexp-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "wordexp-profile"
+    },
+    {
+      "family": "libc.posix-runtime",
+      "outputs": {
+        "seal": ".work/x86_64/tmp/owned-wordexp-products.v5ecod9u/expected-native-inputs.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "wordexp-inputs"
+    },
+    {
+      "family": "libc.posix-runtime",
+      "outputs": {
+        "receipt": ".work/x86_64/feature-complete/out/posix-native/native-execution.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "posix-native"
+    },
+    {
+      "family": "compat.posix-process",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "publish-posix-native"
+    },
+    {
+      "family": "libc.posix-runtime",
+      "outputs": {
+        "receipt": ".work/x86_64/feature-complete/out/posix-admission/family-admission.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "posix-admission"
+    },
+    {
+      "family": "libc.pthread-tls",
+      "outputs": {
+        "receipt": ".work/x86_64/feature-complete/out/pthread-family/receipt.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "pthread-family"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-locale-products.DRVTKz/owned-locale-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-primary-locale"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-numeric-calendar-products.I3bLde/owned-numeric-calendar-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-primary-numeric"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-text-locale-numeric.2N7xK8/owned-text-locale-numeric.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-primary-text-locale-numeric"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-math-fenv-all-entry.gGANlx/owned-math-fenv-all-entry.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-primary-math"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-stdio-products.0ymr6g/owned-stdio-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-primary-stdio"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-stdio-file-engine.jVqbc3/owned-stdio-file-engine.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-primary-stdio-engine"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-regex-products.00cggw/owned-regex-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-primary-regex"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-calendar-products.uqebrjax/owned-calendar-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-primary-calendar"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-locale-products.iOTQgL/owned-locale-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-locale"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-numeric-calendar-products.4iXmrp/owned-numeric-calendar-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-numeric"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-text-locale-numeric.gVWN3w/owned-text-locale-numeric.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-text-locale-numeric"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-math-fenv-all-entry.xDfC9u/owned-math-fenv-all-entry.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-math"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-wordexp-products.wm79pqw3/owned-wordexp-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-wordexp"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-stdio-products.K6cyUD/owned-stdio-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-stdio"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-stdio-file-engine.Qf8Lz4/owned-stdio-file-engine.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-stdio-engine"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-regex-products.9jnQxj/owned-regex-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-regex"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-calendar-products.h5p909i4/owned-calendar-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-calendar"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "seal": ".work/x86_64/tmp/owned-wordexp-products.2rmv6j9v/expected-native-inputs.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-reproduction-wordexp-inputs"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-locale-products.SLsJ3r/owned-locale-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-locale"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-numeric-calendar-products.STHG1Q/owned-numeric-calendar-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-numeric"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-text-locale-numeric.aRUc9f/owned-text-locale-numeric.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-text-locale-numeric"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-math-fenv-all-entry.De4Xqz/owned-math-fenv-all-entry.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-math"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-wordexp-products.btk9thw5/owned-wordexp-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-wordexp"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-stdio-products.Yae0R6/owned-stdio-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-stdio"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-stdio-file-engine.8BBoee/owned-stdio-file-engine.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-stdio-engine"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-regex-products.eSjukd/owned-regex-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-regex"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "report": ".work/x86_64/tmp/owned-calendar-products.f23n2dnl/owned-calendar-products.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-calendar"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "seal": ".work/x86_64/tmp/owned-wordexp-products.a__v99x1/expected-native-inputs.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-extracted-wordexp-inputs"
+    },
+    {
+      "family": "libc.text-math-locale-stdio",
+      "outputs": {
+        "receipt": ".work/x86_64/feature-complete/out/text-family/receipt.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "text-family"
+    },
+    {
+      "family": "libc.resolver",
+      "outputs": {
+        "assessment": ".work/x86_64/feature-complete/out/resolver-family/assessment.json",
+        "network": ".work/x86_64/feature-complete/out/resolver-family/network/run-g45vip3n/report.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "resolver-family"
+    },
+    {
+      "family": "libc.c-abi-compat",
+      "outputs": {
+        "assessment": ".work/x86_64/feature-complete/out/c-abi-compat-family/assessment.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "c-abi-compat-family"
+    },
+    {
+      "family": "ldso.dynamic-runtime",
+      "outputs": {
+        "inventory": ".work/x86_64/feature-complete/out/loader-inventory/installed.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "loader-inventory-installed"
+    },
+    {
+      "family": "ldso.dynamic-runtime",
+      "outputs": {
+        "inventory": ".work/x86_64/feature-complete/out/loader-inventory/second.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "loader-inventory-second"
+    },
+    {
+      "family": "ldso.dynamic-runtime",
+      "outputs": {
+        "inventory": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "loader-inventory-extracted"
+    },
+    {
+      "family": "ldso.dynamic-runtime",
+      "outputs": {
+        "request": ".work/x86_64/feature-complete/out/loader-family/request.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "loader-request"
+    },
+    {
+      "family": "ldso.dynamic-runtime",
+      "outputs": {
+        "receipt": ".work/x86_64/feature-complete/out/loader-family/receipt.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "loader-family"
+    },
+    {
+      "family": "compat.loader-corpus",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "publish-loader-family"
+    },
+    {
+      "family": "crt.dynamic-startup",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "crt-dynamic-startup"
+    },
+    {
+      "family": "sysroot.static-tls",
+      "outputs": {
+        "receipt": ".work/x86_64/reports/owned-static-product/run.i1j6b903/receipt.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "static-sysroot"
+    },
+    {
+      "family": "sysroot.static-tls",
+      "outputs": {
+        "publication": ".work/x86_64/owned-static-qualification.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "publish-static-product"
+    },
+    {
+      "family": "sysroot.owned-artifact",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "combined-sysroot"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {
+        "report": ".work/x86_64/native-abi-inventory/candidate-feature-complete/report.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-inventory"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {
+        "report": ".work/x86_64/feature-complete/out/abi-elf-facts/report.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-elf-facts"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {
+        "report": ".work/x86_64/header-declaration-inventory/candidate-feature-complete/report.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-declarations"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {
+        "report": ".work/x86_64/public-data-ordinary-link/candidate-feature-complete/report.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-public-data"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {
+        "receipt": ".work/x86_64/abi-differential/candidate-feature-complete/abi-evidence.json"
+      },
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-evidence"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "publish-abi-evidence"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-bootstrap-primitives"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-binary80-math"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-compiler-helper-aggregate"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-errno-storage"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-bsd-random"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-pthread-timed-feature"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-public-data-runtime"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-feature-alias-passwd"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-feature-alias-exec"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-feature-alias-temporary"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-feature-alias-signal"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6",
+      "status": "complete",
+      "step": "abi-feature-alias-netdb"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "abi-runtime-private-facades"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "abi-utmpx"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "abi-pthread-alias"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "abi-stdio-alias"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "abi-syscall-alias"
+    },
+    {
+      "family": "compat.abi-differential",
+      "outputs": {},
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "abi-locale-alias"
+    },
+    {
+      "family": "consumer.rust-std-lto",
+      "outputs": {
+        "receipt": ".work/x86_64/feature-complete/out/rust-std-lto/receipt.json"
+      },
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "rust-std-lto"
+    },
+    {
+      "family": "consumer.rust-std-lto",
+      "outputs": {},
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "publish-rust-std-lto"
+    },
+    {
+      "family": "consumer.source-build",
+      "outputs": {
+        "report": ".work/x86_64/feature-complete/out/lua-static/run-0nxwc_8u/report.json"
+      },
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "lua-static"
+    },
+    {
+      "family": "consumer.source-build",
+      "outputs": {
+        "report": ".work/x86_64/feature-complete/out/lua-dynamic/run-oor0w5ob/report.json"
+      },
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "lua-dynamic"
+    },
+    {
+      "family": "consumer.source-build",
+      "outputs": {
+        "receipt": ".work/x86_64/feature-complete/out/lua-admission/admission.json"
+      },
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "lua-admission"
+    },
+    {
+      "family": "consumer.source-build",
+      "outputs": {},
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "publish-lua-source-build"
+    },
+    {
+      "family": "compat.resolver-network",
+      "outputs": {},
+      "resumed": true,
+      "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "status": "complete",
+      "step": "publish-resolver-network"
+    },
+    {
+      "exit_status": 1,
+      "family": "qualification",
+      "log": ".work/x86_64/feature-complete/steps/84-qualification-chain",
+      "status": "failed",
+      "step": "qualification-chain"
+    }
+  ],
+  "through": null,
+  "work": ".work/x86_64/feature-complete"
+}

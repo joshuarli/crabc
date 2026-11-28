@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "qualification-manifest",
+    "--publish",
+    "compat.abi-differential",
+    "abi-evidence",
+    ".work/x86_64/abi-differential/candidate-feature-complete/abi-evidence.json"
+  ]
+}

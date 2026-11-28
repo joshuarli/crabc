@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "qualification-manifest",
+    "--publish",
+    "compat.posix-process",
+    "posix-native",
+    ".work/x86_64/feature-complete/out/posix-native/native-execution.json"
+  ]
+}

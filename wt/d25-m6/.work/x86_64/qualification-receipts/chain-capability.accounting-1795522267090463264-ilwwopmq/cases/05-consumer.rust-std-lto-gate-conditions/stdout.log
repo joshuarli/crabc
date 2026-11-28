@@ -1,0 +1,36 @@
+{
+  "conditions": [
+    {
+      "detail": "clean revision 33534c46b87577ffb50d1e57af518cf181fcb864",
+      "id": "clean-committed-source",
+      "met": true
+    },
+    {
+      "detail": "every prerequisite family is foundation-verified",
+      "id": "prerequisite-families",
+      "met": true
+    },
+    {
+      "command": "./scripts/dev-x86_64.sh consumer-rust-std-lto run --static-preparation PREP.json --dynamic-qualification QUAL.json --provider-vendor VENDOR --dependency-vendor VENDOR --output NEW_DIR",
+      "detail": "GateError: consumer gate product cohort changed",
+      "id": "evidence[0]",
+      "ledger_state": "verified",
+      "met": false,
+      "reader": "publication",
+      "source": "rust-std-lto"
+    },
+    {
+      "detail": "source state is identical after every read",
+      "id": "source-unchanged",
+      "met": true
+    }
+  ],
+  "gate": "consumer.rust-std-lto",
+  "native": true,
+  "passed": false,
+  "schema": "crabc.x86_64-qualification-gate-conditions/v1",
+  "unmet": [
+    "evidence[0]"
+  ]
+}
+x86 qualification gate consumer.rust-std-lto: UNMET (evidence[0])

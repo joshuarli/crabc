@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "abi-behavior",
+    "compiler-helper-aggregate",
+    ".work/x86_64/feature-complete/out/abi-behavior/compiler-helper"
+  ]
+}

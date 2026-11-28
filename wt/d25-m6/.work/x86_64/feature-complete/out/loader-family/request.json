@@ -1,0 +1,21 @@
+{
+  "inventories": {
+    "extracted": {
+      "oracle_capture": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/oracle-capture.json",
+      "readelf_capture": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json.inputs/readelf-capture.json",
+      "receipt": ".work/x86_64/feature-complete/out/loader-inventory/extracted.json"
+    },
+    "installed": {
+      "oracle_capture": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/oracle-capture.json",
+      "readelf_capture": ".work/x86_64/feature-complete/out/loader-inventory/installed.json.inputs/readelf-capture.json",
+      "receipt": ".work/x86_64/feature-complete/out/loader-inventory/installed.json"
+    },
+    "second": {
+      "oracle_capture": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/oracle-capture.json",
+      "readelf_capture": ".work/x86_64/feature-complete/out/loader-inventory/second.json.inputs/readelf-capture.json",
+      "receipt": ".work/x86_64/feature-complete/out/loader-inventory/second.json"
+    }
+  },
+  "qualification": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+  "schema": "crabc.x86_64-owned-loader-family/v1"
+}

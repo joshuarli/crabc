@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-text-locale-numeric-component",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/extracted/crabc-x86_64-owned-static-sysroot",
+    ".work/x86_64/feature-complete/out/dynamic/extracted"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/tmp/owned-text-locale-numeric.aRUc9f/owned-text-locale-numeric.json",
+      "sha256": "86a5d98f5b5e51d76c7a62d138bb1cc096ad7f978e14d24c488507fc0e1f1711"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-extracted-text-locale-numeric"
+}

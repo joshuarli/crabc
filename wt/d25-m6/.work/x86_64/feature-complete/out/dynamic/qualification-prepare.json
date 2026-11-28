@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "installed-driver",
+    "owned-crt",
+    "owned-loader-source",
+    "pinned-musl-oracle"
+  ],
+  "exit_status": 0,
+  "log": ".work/x86_64/feature-complete/out/dynamic/qualification-prepare.log",
+  "log_sha256": "7a54bed8b07f3c9ae914b709bdc3caa72919a88d2117bb87405662a02b338100",
+  "oracle": {
+    "compiler_wrapper_sha256": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+    "files": {
+      "compiler_wrapper": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e",
+      "runtime": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+      "source_manifest": "8e1ee9aa77fe5e4f26045f7e80f92a04968a7b043ca7ffd6def17e9242b8d3c3",
+      "specs": "48e3d1726765d6a50f288548901838fdff534d76862a91080ac23bf140172ca4",
+      "specs_manifest": "0880542e6f9da0f99e0b1e15a7dfee6eea2829a826527c07fa5938e9c5088e98"
+    },
+    "pins_sha256": "69f56b738bb2218b5ea36eff5feff1b58880fd09c75cff25969a47fb055e66d9",
+    "runtime_sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4",
+    "version": "musl-1.2.6"
+  },
+  "schema": "crabc.x86_64-owned-dynamic-qualification/v1",
+  "source_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2"
+}

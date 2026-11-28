@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-stdio",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/reproduction",
+    ".work/x86_64/feature-complete/out/dynamic/second"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/tmp/owned-stdio-products.K6cyUD/owned-stdio-products.json",
+      "sha256": "a5ca5257ed655801d2c617c762916c9dfff76a57e8832b1c3c22052c392de23e"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-reproduction-stdio"
+}

@@ -1,0 +1,18 @@
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	﻿2026-11-23T17:56:23.3227068Z ##[group]Run echo 'Bounded smoke: the owned-rand runner on installed static and dynamic products only. It is not the seven-gate milestone.'
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:23.3348494Z ^[[36;1mecho 'Bounded smoke: the owned-rand runner on installed static and dynamic products only. It is not the seven-gate milestone.'^[[0m
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:23.3349317Z ^[[36;1m./scripts/dev-x86_64.sh owned-rand^[[0m
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:23.3378547Z shell: /usr/bin/bash -euo pipefail {0}
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:23.3378985Z ##[endgroup]
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:23.3422982Z Bounded smoke: the owned-rand runner on installed static and dynamic products only. It is not the seven-gate milestone.
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:28.4464064Z owned rand evidence: /workspace/.work/x86_64/tmp/owned-rand.kjSDx1
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4714243Z owned dynamic sysroot: command failed (101): /opt/cargo/bin/rustup run nightly-2026-11-09 cargo tree --locked --offline -p crabc-libc --target x86_64-unknown-linux-musl --no-default-features --features x86-owned-dynamic-runtime --edges normal,build --prefix none --format {p}
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4716335Z stdout:
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4716572Z 
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4716754Z stderr:
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4717278Z error: no matching package named `base64ct` found
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4717980Z location searched: crates.io index
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4718700Z required by package `crabc-libc v0.3.0 (/workspace/libc)`
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4719753Z note: offline mode (via `--offline`) can sometimes cause surprising resolution failures
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4721180Z help: if this error is too confusing you may wish to retry without `--offline`
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.4721826Z 
+test	Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)	2026-11-23T17:56:29.5663676Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,71 @@
+{
+  "declared": {
+    "binding": "now",
+    "hash_style": "sysv",
+    "interpreter": null,
+    "mode": "shared",
+    "needed": [
+      "libc.so"
+    ],
+    "runtime_imports": [],
+    "search": {
+      "kind": "runpath",
+      "path": "/usr/lib"
+    },
+    "soname": "libinstalled.so"
+  },
+  "facts": {
+    "bind_now": true,
+    "defined_symbol_count": 4,
+    "eh_frame": true,
+    "eh_frame_hdr_segments": 1,
+    "elf_type": "ET_DYN",
+    "entry": 0,
+    "flags_1_now": true,
+    "flags_1_pie": false,
+    "gnu_stack_flags": [
+      6
+    ],
+    "hash_tables": [
+      "sysv"
+    ],
+    "ifunc_symbols": [],
+    "interpreter": null,
+    "load_segments": 4,
+    "machine": "EM_X86_64",
+    "needed": [
+      "libc.so"
+    ],
+    "relocations": {
+      "R_X86_64_DTPMOD64": 2,
+      "R_X86_64_JUMP_SLOT": 1
+    },
+    "relr_entries": 0,
+    "relro_segments": 1,
+    "rpath": null,
+    "runpath": "/usr/lib",
+    "schema": "crabc.x86_64-owned-dynamic-elf-inspection/v2",
+    "soname": "libinstalled.so",
+    "static_tls": false,
+    "symbol_versioning": false,
+    "textrel": false,
+    "tls": {
+      "align": 4096,
+      "filesz": 4,
+      "memsz": 137
+    },
+    "undefined_symbols": [
+      "__tls_get_addr"
+    ],
+    "weak_undefined_symbols": [],
+    "writable_executable_loads": 0
+  },
+  "format": "crabc-x86-64-owned-dynamic-sysroot-v1",
+  "link_map": {
+    "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/libinstalled.so.crabc-link.map",
+    "sha256": "acaaf8617e1770b60fd37e9cc51e952688aaa70e99135dfcaa7aeab6b64a87ff"
+  },
+  "output_path": "/workspace/.work/x86_64/feature-complete/out/dynamic/libinstalled.so",
+  "output_sha256": "a45ad282463ea19e44675b56e782e8f0def7a38d26e06baaf19132fbce10f64f",
+  "schema": "crabc.x86_64-owned-dynamic-elf-inspection/v2"
+}

@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "abi-differential-evidence",
+    "assemble",
+    "--static-product",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    "--dynamic-product",
+    ".work/x86_64/feature-complete/out/dynamic/installed",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--native-abi-inventory",
+    ".work/x86_64/native-abi-inventory/candidate-feature-complete/report.json",
+    "--native-abi-elf-facts",
+    ".work/x86_64/feature-complete/out/abi-elf-facts/report.json",
+    "--header-declaration-inventory",
+    ".work/x86_64/header-declaration-inventory/candidate-feature-complete/report.json",
+    "--public-data-ordinary-link",
+    ".work/x86_64/public-data-ordinary-link/candidate-feature-complete/report.json",
+    "--output",
+    ".work/x86_64/abi-differential/candidate-feature-complete"
+  ],
+  "outputs": {
+    "receipt": {
+      "path": ".work/x86_64/abi-differential/candidate-feature-complete/abi-evidence.json",
+      "sha256": "c17224245459c9cdf5c7c39a69fb46058b9b95f7e17bc9af2f5018dc7553ca56"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "abi-evidence"
+}

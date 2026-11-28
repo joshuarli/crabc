@@ -1,0 +1,4 @@
+{
+  "native_execution": ".work/x86_64/feature-complete/out/posix-native/native-execution.json",
+  "schema": "crabc.x86_64-owned-posix-runtime-admission/v1"
+}

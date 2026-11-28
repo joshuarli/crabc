@@ -1,0 +1,2 @@
+owned pthread alias contract evidence: /workspace/.work/x86_64/tmp/owned-pthread-alias-contract.hUeZnk
+owned pthread alias contract: PASS (pinned musl and matching candidate static/static-PIE and dynamic PIE/non-PIE kernel/direct execution matrix); evidence: /workspace/.work/x86_64/tmp/owned-pthread-alias-contract.hUeZnk

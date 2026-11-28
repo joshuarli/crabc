@@ -1,0 +1,2 @@
+owned stdio alias contract evidence: /workspace/.work/x86_64/tmp/owned-stdio-alias-contract.extdaV
+owned stdio alias contract: PASS (pinned musl archive/shared aliases, static/static-PIE and dynamic PIE/non-PIE public overrides, deterministic cookie lock observations, protected shared collision/lookup/callability); evidence: /workspace/.work/x86_64/tmp/owned-stdio-alias-contract.extdaV

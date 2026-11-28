@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "qualification-manifest",
+    "--publish",
+    "consumer.rust-std-lto",
+    "rust-std-lto",
+    ".work/x86_64/feature-complete/out/rust-std-lto/receipt.json"
+  ],
+  "outputs": {},
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18"
+  },
+  "status": "complete",
+  "step": "publish-rust-std-lto"
+}

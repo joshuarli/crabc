@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "native-abi-inventory",
+    "collect",
+    "--static-product",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    "--dynamic-product",
+    ".work/x86_64/feature-complete/out/dynamic/installed",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--output",
+    ".work/x86_64/native-abi-inventory/candidate-feature-complete"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/native-abi-inventory/candidate-feature-complete/report.json",
+      "sha256": "b4655c1639bec50d48f8b40fbbbcd3f9c386edf588ede1132c5bc150139655f9"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "abi-inventory"
+}

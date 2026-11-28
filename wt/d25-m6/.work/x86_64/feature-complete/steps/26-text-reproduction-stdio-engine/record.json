@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-stdio-file-engine",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/reproduction",
+    ".work/x86_64/feature-complete/out/dynamic/second"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/tmp/owned-stdio-file-engine.Qf8Lz4/owned-stdio-file-engine.json",
+      "sha256": "31911820517e247d1e80fc3c550b73c89e97067e3b236b3715a32b880e9e249d"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-reproduction-stdio-engine"
+}

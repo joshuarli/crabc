@@ -1,0 +1,7 @@
+{
+  "gate": "consumer.rust-std-lto",
+  "publication": "rust-std-lto",
+  "receipt": ".work/x86_64/feature-complete/out/rust-std-lto/receipt.json",
+  "receipt_sha256": "604093a61571570a7efa1c0c7d99cddc43aba55ab427cb30465a880e570b4522",
+  "schema": "crabc.x86_64-qualification-evidence-publication/v1"
+}

@@ -1,0 +1,9 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-stdio-file-engine",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/reproduction",
+    ".work/x86_64/feature-complete/out/dynamic/second"
+  ]
+}

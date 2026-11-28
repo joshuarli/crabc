@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    "compat/x86_64/static_product_contract.py",
+    "publish",
+    "--receipt",
+    ".work/x86_64/reports/owned-static-product/run.i1j6b903/receipt.json"
+  ]
+}

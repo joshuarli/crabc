@@ -1,0 +1,7 @@
+{
+  "gate": "compat.loader-corpus",
+  "publication": "loader-family",
+  "receipt": ".work/x86_64/feature-complete/out/loader-family/receipt.json",
+  "receipt_sha256": "6fd8510f3b6aea1786c5c80d4efd2114ec76cda74bdcc2453394f486bc168e0b",
+  "schema": "crabc.x86_64-qualification-evidence-publication/v1"
+}

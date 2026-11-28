@@ -1,0 +1,3 @@
+owned regex products evidence: /workspace/.work/x86_64/tmp/owned-regex-products.9jnQxj
+owned regex component receipt: valid; bounded component evidence remains non-promoting
+owned regex products: PASS (one selected-header object; pinned musl, static/static-PIE, dynamic PIE/non-PIE kernel/direct; selected installed regex interface and behavior only); evidence: /workspace/.work/x86_64/tmp/owned-regex-products.9jnQxj

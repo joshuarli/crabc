@@ -1,0 +1,6 @@
+{
+  "receipt": ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+  "receipt_sha256": "69bb9892223cc0ec640b058a79e65d87d3150b2f3b70535874c4af24b5bf9fb6",
+  "schema": "crabc.x86_64-owned-dynamic-qualification/v1",
+  "source_revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+}

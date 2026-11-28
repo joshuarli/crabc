@@ -1,0 +1,795 @@
+{
+  "active_gate_ids": [
+    "compat.abi-differential",
+    "compat.posix-process",
+    "compat.resolver-network",
+    "compat.loader-corpus",
+    "consumer.rust-std-lto",
+    "consumer.source-build",
+    "capability.accounting"
+  ],
+  "cases": [
+    {
+      "command": [
+        "python3",
+        "compat/x86_64/run_qualification_gate.py",
+        "compat.abi-differential"
+      ],
+      "duration_ns": 84466951083,
+      "error": null,
+      "exit_status": 0,
+      "expected_stdout_line": "x86 qualification gate compat.abi-differential: PASS",
+      "finished_at_unix_ns": 1795522351557665755,
+      "gate": "compat.abi-differential",
+      "id": "gate-conditions",
+      "order": 1,
+      "outcome": "passed",
+      "runner_sha256": "6ff8cee82b1470b93b212da65bc32cebee403ad0b19d5e617bb2710120174e58",
+      "started_at_unix_ns": 1795522267090714672,
+      "stderr": {
+        "path": "cases/01-compat.abi-differential-gate-conditions/stderr.log",
+        "sha256": "a2410190ef071933a14a0b5e61dd08bd2d37c7e034f291a06a1fc816bedfd667"
+      },
+      "stdout": {
+        "path": "cases/01-compat.abi-differential-gate-conditions/stdout.log",
+        "sha256": "5cb066472f7b668ec9cc97b7f21562a43cd6ef8912a79356d1820da787610eed"
+      },
+      "timeout_seconds": 7200
+    },
+    {
+      "command": [
+        "python3",
+        "compat/x86_64/run_qualification_gate.py",
+        "compat.posix-process"
+      ],
+      "duration_ns": 215145147736,
+      "error": null,
+      "exit_status": 0,
+      "expected_stdout_line": "x86 qualification gate compat.posix-process: PASS",
+      "finished_at_unix_ns": 1795522566710915434,
+      "gate": "compat.posix-process",
+      "id": "gate-conditions",
+      "order": 2,
+      "outcome": "passed",
+      "runner_sha256": "6ff8cee82b1470b93b212da65bc32cebee403ad0b19d5e617bb2710120174e58",
+      "started_at_unix_ns": 1795522351565767698,
+      "stderr": {
+        "path": "cases/02-compat.posix-process-gate-conditions/stderr.log",
+        "sha256": "7eef6badcf618dbc96dedc67a83c8d346cfcd0d8987b9896aed851b2da93cea9"
+      },
+      "stdout": {
+        "path": "cases/02-compat.posix-process-gate-conditions/stdout.log",
+        "sha256": "97119faed158d7ecf07d04b42e18f9e1534e16c991da18f302f72998c944b837"
+      },
+      "timeout_seconds": 7200
+    },
+    {
+      "command": [
+        "python3",
+        "compat/x86_64/run_qualification_gate.py",
+        "compat.resolver-network"
+      ],
+      "duration_ns": 6328647538,
+      "error": null,
+      "exit_status": 0,
+      "expected_stdout_line": "x86 qualification gate compat.resolver-network: PASS",
+      "finished_at_unix_ns": 1795522573053690528,
+      "gate": "compat.resolver-network",
+      "id": "gate-conditions",
+      "order": 3,
+      "outcome": "passed",
+      "runner_sha256": "6ff8cee82b1470b93b212da65bc32cebee403ad0b19d5e617bb2710120174e58",
+      "started_at_unix_ns": 1795522566725042990,
+      "stderr": {
+        "path": "cases/03-compat.resolver-network-gate-conditions/stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "path": "cases/03-compat.resolver-network-gate-conditions/stdout.log",
+        "sha256": "a20eb504be0013b5a79d4875784a4919f45636320c93ada3ac3c7c864c42e3da"
+      },
+      "timeout_seconds": 7200
+    },
+    {
+      "command": [
+        "python3",
+        "compat/x86_64/qualify_loader_corpus.py"
+      ],
+      "duration_ns": 383616291696,
+      "error": null,
+      "exit_status": 0,
+      "expected_stdout_line": "x86 compat.loader-corpus loader/corpus roster: PASS (non-promoting)",
+      "finished_at_unix_ns": 1795522956683493147,
+      "gate": "compat.loader-corpus",
+      "id": "loader-corpus-frozen-roster",
+      "order": 4,
+      "outcome": "passed",
+      "runner_sha256": "041f22426ca330b26d33d2ac29c5a7c5b36b561c73c60f971f60b384b65cb38e",
+      "started_at_unix_ns": 1795522573067201451,
+      "stderr": {
+        "path": "cases/04-compat.loader-corpus-loader-corpus-frozen-roster/stderr.log",
+        "sha256": "7eef6badcf618dbc96dedc67a83c8d346cfcd0d8987b9896aed851b2da93cea9"
+      },
+      "stdout": {
+        "path": "cases/04-compat.loader-corpus-loader-corpus-frozen-roster/stdout.log",
+        "sha256": "fcece5160c9c215dda94c2c848e02d1f27f122fb7dbcfc67c90bccea82a04a0b"
+      },
+      "timeout_seconds": 7200
+    },
+    {
+      "command": [
+        "python3",
+        "compat/x86_64/run_qualification_gate.py",
+        "consumer.rust-std-lto"
+      ],
+      "duration_ns": 53028025955,
+      "error": "exited 1 without its single final completion marker",
+      "exit_status": 1,
+      "expected_stdout_line": "x86 qualification gate consumer.rust-std-lto: PASS",
+      "finished_at_unix_ns": 1795523009725035957,
+      "gate": "consumer.rust-std-lto",
+      "id": "gate-conditions",
+      "order": 5,
+      "outcome": "failed",
+      "runner_sha256": "6ff8cee82b1470b93b212da65bc32cebee403ad0b19d5e617bb2710120174e58",
+      "started_at_unix_ns": 1795522956697010002,
+      "stderr": {
+        "path": "cases/05-consumer.rust-std-lto-gate-conditions/stderr.log",
+        "sha256": "a5cce02498548c41abb9dcf0071b0568af2d1699b11dd30352997f39b8095350"
+      },
+      "stdout": {
+        "path": "cases/05-consumer.rust-std-lto-gate-conditions/stdout.log",
+        "sha256": "61bc263274757abffe7805a7f3231cf72b6ac04b16eb367c85d4928bf81d9731"
+      },
+      "timeout_seconds": 7200
+    }
+  ],
+  "complete_chain": false,
+  "complete_profile": false,
+  "contract_sha256": "b425e801b7b01e97404ecbafe9229acdb4c8ac31e98c9c29af24501930e17517",
+  "deferred_gate_ids": [
+    "performance.release"
+  ],
+  "duration_ns": 742647735385,
+  "error": "consumer.rust-std-lto/gate-conditions did not pass: exited 1 without its single final completion marker",
+  "finished_at_unix_ns": 1795523009738329959,
+  "gates": [
+    {
+      "case_manifest": "compat/x86_64/qualification-gates/compat.abi-differential.json",
+      "case_manifest_sha256": "f1e9bf76d250ab377d8365ca02858e11c2eab9611fba2e462de856200f487763",
+      "id": "compat.abi-differential"
+    },
+    {
+      "case_manifest": "compat/x86_64/qualification-gates/compat.posix-process.json",
+      "case_manifest_sha256": "9cd3b1e3ca9b1cb96f10dd680a28f20ee9b707fe8470dfc7148e951bd94dbeeb",
+      "id": "compat.posix-process"
+    },
+    {
+      "case_manifest": "compat/x86_64/qualification-gates/compat.resolver-network.json",
+      "case_manifest_sha256": "d92e2191a0b2beb769279c41dd5949e67922b9f6fefa31d128f89b51e10523e8",
+      "id": "compat.resolver-network"
+    },
+    {
+      "case_manifest": "compat/x86_64/qualification_loader_corpus.json",
+      "case_manifest_sha256": "ca8aa13a03e75d0da44d127f14231356b15551639bd5e26b9dcc1df43961966d",
+      "id": "compat.loader-corpus"
+    },
+    {
+      "case_manifest": "compat/x86_64/qualification-gates/consumer.rust-std-lto.json",
+      "case_manifest_sha256": "3726fd44b9ba0a5d5d207f73acc52a2b2bd9b28ee06618bd2e7f6d276a070101",
+      "id": "consumer.rust-std-lto"
+    },
+    {
+      "case_manifest": "compat/x86_64/qualification_source_build.json",
+      "case_manifest_sha256": "95da0a9317f55c3676189e4bbe6076a7747d82a2f42c870bdf0cb5ba8c01708b",
+      "id": "consumer.source-build"
+    },
+    {
+      "case_manifest": "compat/x86_64/qualification-gates/capability.accounting.json",
+      "case_manifest_sha256": "12b612b04c59c14a231358b9dd00d60a02c249c1bf0c45846c429fa38b5c9d5c",
+      "id": "capability.accounting"
+    }
+  ],
+  "inputs_after": {
+    "environment": {
+      "CARGO_HOME": "/workspace/.work/x86_64/cargo",
+      "CRABC_WORK_DIR": "/workspace/.work/x86_64",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONSAFEPATH": "1",
+      "RUSTUP_HOME": "/opt/rustup",
+      "TMPDIR": "/workspace/.work/x86_64/tmp",
+      "TZ": "UTC"
+    },
+    "gcc_builtin_include": {
+      "path": "/usr/lib/gcc/x86_64-alpine-linux-musl/15.2.0/include",
+      "sha256": "d41a332681c8f0e185602509070a23e3b7b5ee91d02dcc894872cad0e5c498d3"
+    },
+    "runtime": {
+      "compiler_wrapper": {
+        "path": "/usr/local/bin/crabc-x86_64-musl-gcc",
+        "resolved_path": "/usr/local/bin/crabc-x86_64-musl-gcc",
+        "sha256": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e"
+      },
+      "headers": {
+        "path": "/opt/musl-1.2.6/include",
+        "sha256": "6a12b72af8dc9701f1d04018ced2fa9c3f40e7a3cdb53ff86c875565c0ad9d43"
+      },
+      "libc": {
+        "path": "/opt/musl-1.2.6/lib/libc.so",
+        "resolved_path": "/opt/musl-1.2.6/lib/libc.so",
+        "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4"
+      },
+      "loader": {
+        "path": "/opt/musl-1.2.6/lib/ld-musl-x86_64.so.1",
+        "resolved_path": "/opt/musl-1.2.6/lib/libc.so",
+        "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4"
+      },
+      "source_manifest": {
+        "path": "/opt/musl-1.2.6/.crabc-oracle",
+        "resolved_path": "/opt/musl-1.2.6/.crabc-oracle",
+        "sha256": "8e1ee9aa77fe5e4f26045f7e80f92a04968a7b043ca7ffd6def17e9242b8d3c3"
+      },
+      "specs": {
+        "path": "/opt/musl-1.2.6/lib/musl-gcc.specs",
+        "resolved_path": "/opt/musl-1.2.6/lib/musl-gcc.specs",
+        "sha256": "48e3d1726765d6a50f288548901838fdff534d76862a91080ac23bf140172ca4"
+      },
+      "specs_manifest": {
+        "path": "/opt/musl-1.2.6/.crabc-musl-gcc-specs.sha256",
+        "resolved_path": "/opt/musl-1.2.6/.crabc-musl-gcc-specs.sha256",
+        "sha256": "0880542e6f9da0f99e0b1e15a7dfee6eea2829a826527c07fa5938e9c5088e98"
+      }
+    },
+    "rust_toolchain": {
+      "cargo": {
+        "path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl/bin/cargo",
+        "resolved_path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl/bin/cargo",
+        "sha256": "581047db3fcbc3729c5749c5862428518612ff10ee2198f4da105fd4163f6f55"
+      },
+      "rustc": {
+        "path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl/bin/rustc",
+        "resolved_path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl/bin/rustc",
+        "sha256": "5fcbc97a7f522e5fc88dfe5d9071139a13b1ac027b0d87cfe48dafd514660d31"
+      },
+      "sysroot": {
+        "path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl",
+        "sha256": "03a7506dd5284c8b89ab2272ac4e6fe9c4b141e0311200ef8c4bec0b6932c905"
+      }
+    },
+    "tool_directories": [
+      {
+        "path": "/opt/cargo/bin",
+        "resolved_path": "/opt/cargo/bin",
+        "sha256": "f84483801e8d76b32756e650d19e1f39a44af55452567f789c58d0765bb4b746"
+      },
+      {
+        "path": "/usr/local/sbin",
+        "state": "absent"
+      },
+      {
+        "path": "/usr/local/bin",
+        "resolved_path": "/usr/local/bin",
+        "sha256": "48d2ff41c2f0ca96babfbdaf5c68f343c0782c379a40fb27bf1df6bf141de8c5"
+      },
+      {
+        "path": "/usr/sbin",
+        "resolved_path": "/usr/sbin",
+        "sha256": "b9f90a7494f47003413feaac4a930a40d9570ff73f4ba5e3776baf868a581697"
+      },
+      {
+        "path": "/usr/bin",
+        "resolved_path": "/usr/bin",
+        "sha256": "f925a595bcab30298b0671b3bd50db7cafe727ff01ba464630a1d706bf290271"
+      },
+      {
+        "path": "/sbin",
+        "resolved_path": "/sbin",
+        "sha256": "9fbbb0d719a70b7d23f8dc2fdb1e23823edcbfe98de5f7c9b45bc9bda15c7ab6"
+      },
+      {
+        "path": "/bin",
+        "resolved_path": "/bin",
+        "sha256": "2e9262a39fc0d9dc17e635e0149a377925b65497fffd7add635b4d256d40cf17"
+      }
+    ],
+    "tools": [
+      {
+        "command": "python3",
+        "path": "/usr/bin/python3",
+        "resolved_path": "/usr/bin/python3.14",
+        "sha256": "7293b0d6edcbf0177ab26148b64c6c4c99568ddee57654596faba0e3c36828e8",
+        "version": {
+          "command": [
+            "/usr/bin/python3",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "Python 3.14.10\n"
+        }
+      },
+      {
+        "command": "bash",
+        "path": "/bin/bash",
+        "resolved_path": "/bin/bash",
+        "sha256": "4f1116dffe86666baf79f8d253da19779ce425153018424c85c15daaee6767c7",
+        "version": {
+          "command": [
+            "/bin/bash",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU bash, version 5.3.9(1)-release (x86_64-alpine-linux-musl)\nCopyright (C) 2025 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n"
+        }
+      },
+      {
+        "command": "cargo",
+        "path": "/opt/cargo/bin/cargo",
+        "resolved_path": "/usr/bin/rustup-init",
+        "sha256": "11896a2af73452330cd79c75f115301b31f2452eb87702fd08858573e26724ce",
+        "version": {
+          "command": [
+            "/opt/cargo/bin/cargo",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "cargo 1.102.0-nightly (c07ac2c4d 2026-11-06)\n"
+        }
+      },
+      {
+        "command": "rustc",
+        "path": "/opt/cargo/bin/rustc",
+        "resolved_path": "/usr/bin/rustup-init",
+        "sha256": "11896a2af73452330cd79c75f115301b31f2452eb87702fd08858573e26724ce",
+        "version": {
+          "command": [
+            "/opt/cargo/bin/rustc",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "rustc 1.102.0-nightly (5b7b37aef 2026-11-08)\n"
+        }
+      },
+      {
+        "command": "rustup",
+        "path": "/opt/cargo/bin/rustup",
+        "resolved_path": "/usr/bin/rustup-init",
+        "sha256": "11896a2af73452330cd79c75f115301b31f2452eb87702fd08858573e26724ce",
+        "version": {
+          "command": [
+            "/opt/cargo/bin/rustup",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "info: This is the version for the rustup toolchain manager, not the rustc compiler.\ninfo: the currently active `rustc` version is `rustc 1.102.0-nightly (5b7b37aef 2026-11-08)`\n",
+          "stdout": "rustup 1.29.3 (2026-11-05)\n"
+        }
+      },
+      {
+        "command": "gcc",
+        "path": "/usr/bin/gcc",
+        "resolved_path": "/usr/bin/gcc",
+        "sha256": "d44e2fec81dd67b0be9608ea49eb995dd182f906b53025c3ecb1dbc036e33e8a",
+        "version": {
+          "command": [
+            "/usr/bin/gcc",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "gcc (Alpine 15.2.0) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+        }
+      },
+      {
+        "command": "ar",
+        "path": "/usr/bin/ar",
+        "resolved_path": "/usr/bin/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "version": {
+          "command": [
+            "/usr/bin/ar",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU ar (GNU Binutils) 2.45.1\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      },
+      {
+        "command": "nm",
+        "path": "/usr/bin/nm",
+        "resolved_path": "/usr/bin/nm",
+        "sha256": "06cb32af7c7082bb9ad65c8440dd465bb74d4c06e5e7f071cac027d7ea5e192b",
+        "version": {
+          "command": [
+            "/usr/bin/nm",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU nm (GNU Binutils) 2.45.1\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      },
+      {
+        "command": "objdump",
+        "path": "/usr/bin/objdump",
+        "resolved_path": "/usr/bin/objdump",
+        "sha256": "93f0744a7322f8639da05387281b39e68efe5254bba9c284dc6762310f7340a4",
+        "version": {
+          "command": [
+            "/usr/bin/objdump",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU objdump (GNU Binutils) 2.45.1\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      },
+      {
+        "command": "readelf",
+        "path": "/usr/bin/readelf",
+        "resolved_path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "version": {
+          "command": [
+            "/usr/bin/readelf",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU readelf (GNU Binutils) 2.45.1\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      },
+      {
+        "command": "sha256sum",
+        "path": "/usr/bin/sha256sum",
+        "resolved_path": "/bin/coreutils",
+        "sha256": "b741c1ac63a4fc1666b1030f81f9981dfeb1b6132f69591081f46bf254db2755",
+        "version": {
+          "command": [
+            "/usr/bin/sha256sum",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "sha256sum (GNU coreutils) 9.11\nCopyright (C) 2026 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Padraig Brady and Q. Frank Xia.\n"
+        }
+      },
+      {
+        "command": "timeout",
+        "path": "/usr/bin/timeout",
+        "resolved_path": "/bin/coreutils",
+        "sha256": "b741c1ac63a4fc1666b1030f81f9981dfeb1b6132f69591081f46bf254db2755",
+        "version": {
+          "command": [
+            "/usr/bin/timeout",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "timeout (GNU coreutils) 9.11\nCopyright (C) 2026 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Padraig Brady.\n"
+        }
+      }
+    ]
+  },
+  "inputs_before": {
+    "environment": {
+      "CARGO_HOME": "/workspace/.work/x86_64/cargo",
+      "CRABC_WORK_DIR": "/workspace/.work/x86_64",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PATH": "/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONSAFEPATH": "1",
+      "RUSTUP_HOME": "/opt/rustup",
+      "TMPDIR": "/workspace/.work/x86_64/tmp",
+      "TZ": "UTC"
+    },
+    "gcc_builtin_include": {
+      "path": "/usr/lib/gcc/x86_64-alpine-linux-musl/15.2.0/include",
+      "sha256": "d41a332681c8f0e185602509070a23e3b7b5ee91d02dcc894872cad0e5c498d3"
+    },
+    "runtime": {
+      "compiler_wrapper": {
+        "path": "/usr/local/bin/crabc-x86_64-musl-gcc",
+        "resolved_path": "/usr/local/bin/crabc-x86_64-musl-gcc",
+        "sha256": "c315b4af3c8786dc0e17aa611a688cfca6cf5d0791d33c9248f6d4f626dc920e"
+      },
+      "headers": {
+        "path": "/opt/musl-1.2.6/include",
+        "sha256": "6a12b72af8dc9701f1d04018ced2fa9c3f40e7a3cdb53ff86c875565c0ad9d43"
+      },
+      "libc": {
+        "path": "/opt/musl-1.2.6/lib/libc.so",
+        "resolved_path": "/opt/musl-1.2.6/lib/libc.so",
+        "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4"
+      },
+      "loader": {
+        "path": "/opt/musl-1.2.6/lib/ld-musl-x86_64.so.1",
+        "resolved_path": "/opt/musl-1.2.6/lib/libc.so",
+        "sha256": "3473304994689e34a2467283047f5fe19b3012e15e2f1c00fced51a55c97b2f4"
+      },
+      "source_manifest": {
+        "path": "/opt/musl-1.2.6/.crabc-oracle",
+        "resolved_path": "/opt/musl-1.2.6/.crabc-oracle",
+        "sha256": "8e1ee9aa77fe5e4f26045f7e80f92a04968a7b043ca7ffd6def17e9242b8d3c3"
+      },
+      "specs": {
+        "path": "/opt/musl-1.2.6/lib/musl-gcc.specs",
+        "resolved_path": "/opt/musl-1.2.6/lib/musl-gcc.specs",
+        "sha256": "48e3d1726765d6a50f288548901838fdff534d76862a91080ac23bf140172ca4"
+      },
+      "specs_manifest": {
+        "path": "/opt/musl-1.2.6/.crabc-musl-gcc-specs.sha256",
+        "resolved_path": "/opt/musl-1.2.6/.crabc-musl-gcc-specs.sha256",
+        "sha256": "0880542e6f9da0f99e0b1e15a7dfee6eea2829a826527c07fa5938e9c5088e98"
+      }
+    },
+    "rust_toolchain": {
+      "cargo": {
+        "path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl/bin/cargo",
+        "resolved_path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl/bin/cargo",
+        "sha256": "581047db3fcbc3729c5749c5862428518612ff10ee2198f4da105fd4163f6f55"
+      },
+      "rustc": {
+        "path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl/bin/rustc",
+        "resolved_path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl/bin/rustc",
+        "sha256": "5fcbc97a7f522e5fc88dfe5d9071139a13b1ac027b0d87cfe48dafd514660d31"
+      },
+      "sysroot": {
+        "path": "/opt/rustup/toolchains/nightly-2026-11-09-x86_64-unknown-linux-musl",
+        "sha256": "03a7506dd5284c8b89ab2272ac4e6fe9c4b141e0311200ef8c4bec0b6932c905"
+      }
+    },
+    "tool_directories": [
+      {
+        "path": "/opt/cargo/bin",
+        "resolved_path": "/opt/cargo/bin",
+        "sha256": "f84483801e8d76b32756e650d19e1f39a44af55452567f789c58d0765bb4b746"
+      },
+      {
+        "path": "/usr/local/sbin",
+        "state": "absent"
+      },
+      {
+        "path": "/usr/local/bin",
+        "resolved_path": "/usr/local/bin",
+        "sha256": "48d2ff41c2f0ca96babfbdaf5c68f343c0782c379a40fb27bf1df6bf141de8c5"
+      },
+      {
+        "path": "/usr/sbin",
+        "resolved_path": "/usr/sbin",
+        "sha256": "b9f90a7494f47003413feaac4a930a40d9570ff73f4ba5e3776baf868a581697"
+      },
+      {
+        "path": "/usr/bin",
+        "resolved_path": "/usr/bin",
+        "sha256": "f925a595bcab30298b0671b3bd50db7cafe727ff01ba464630a1d706bf290271"
+      },
+      {
+        "path": "/sbin",
+        "resolved_path": "/sbin",
+        "sha256": "9fbbb0d719a70b7d23f8dc2fdb1e23823edcbfe98de5f7c9b45bc9bda15c7ab6"
+      },
+      {
+        "path": "/bin",
+        "resolved_path": "/bin",
+        "sha256": "2e9262a39fc0d9dc17e635e0149a377925b65497fffd7add635b4d256d40cf17"
+      }
+    ],
+    "tools": [
+      {
+        "command": "python3",
+        "path": "/usr/bin/python3",
+        "resolved_path": "/usr/bin/python3.14",
+        "sha256": "7293b0d6edcbf0177ab26148b64c6c4c99568ddee57654596faba0e3c36828e8",
+        "version": {
+          "command": [
+            "/usr/bin/python3",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "Python 3.14.10\n"
+        }
+      },
+      {
+        "command": "bash",
+        "path": "/bin/bash",
+        "resolved_path": "/bin/bash",
+        "sha256": "4f1116dffe86666baf79f8d253da19779ce425153018424c85c15daaee6767c7",
+        "version": {
+          "command": [
+            "/bin/bash",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU bash, version 5.3.9(1)-release (x86_64-alpine-linux-musl)\nCopyright (C) 2025 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n"
+        }
+      },
+      {
+        "command": "cargo",
+        "path": "/opt/cargo/bin/cargo",
+        "resolved_path": "/usr/bin/rustup-init",
+        "sha256": "11896a2af73452330cd79c75f115301b31f2452eb87702fd08858573e26724ce",
+        "version": {
+          "command": [
+            "/opt/cargo/bin/cargo",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "cargo 1.102.0-nightly (c07ac2c4d 2026-11-06)\n"
+        }
+      },
+      {
+        "command": "rustc",
+        "path": "/opt/cargo/bin/rustc",
+        "resolved_path": "/usr/bin/rustup-init",
+        "sha256": "11896a2af73452330cd79c75f115301b31f2452eb87702fd08858573e26724ce",
+        "version": {
+          "command": [
+            "/opt/cargo/bin/rustc",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "rustc 1.102.0-nightly (5b7b37aef 2026-11-08)\n"
+        }
+      },
+      {
+        "command": "rustup",
+        "path": "/opt/cargo/bin/rustup",
+        "resolved_path": "/usr/bin/rustup-init",
+        "sha256": "11896a2af73452330cd79c75f115301b31f2452eb87702fd08858573e26724ce",
+        "version": {
+          "command": [
+            "/opt/cargo/bin/rustup",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "info: This is the version for the rustup toolchain manager, not the rustc compiler.\ninfo: the currently active `rustc` version is `rustc 1.102.0-nightly (5b7b37aef 2026-11-08)`\n",
+          "stdout": "rustup 1.29.3 (2026-11-05)\n"
+        }
+      },
+      {
+        "command": "gcc",
+        "path": "/usr/bin/gcc",
+        "resolved_path": "/usr/bin/gcc",
+        "sha256": "d44e2fec81dd67b0be9608ea49eb995dd182f906b53025c3ecb1dbc036e33e8a",
+        "version": {
+          "command": [
+            "/usr/bin/gcc",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "gcc (Alpine 15.2.0) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+        }
+      },
+      {
+        "command": "ar",
+        "path": "/usr/bin/ar",
+        "resolved_path": "/usr/bin/ar",
+        "sha256": "b7989aadd8b335bbd7d53f95f1838c75cbb9475a89e7277b9ce1ced3f821a252",
+        "version": {
+          "command": [
+            "/usr/bin/ar",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU ar (GNU Binutils) 2.45.1\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      },
+      {
+        "command": "nm",
+        "path": "/usr/bin/nm",
+        "resolved_path": "/usr/bin/nm",
+        "sha256": "06cb32af7c7082bb9ad65c8440dd465bb74d4c06e5e7f071cac027d7ea5e192b",
+        "version": {
+          "command": [
+            "/usr/bin/nm",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU nm (GNU Binutils) 2.45.1\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      },
+      {
+        "command": "objdump",
+        "path": "/usr/bin/objdump",
+        "resolved_path": "/usr/bin/objdump",
+        "sha256": "93f0744a7322f8639da05387281b39e68efe5254bba9c284dc6762310f7340a4",
+        "version": {
+          "command": [
+            "/usr/bin/objdump",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU objdump (GNU Binutils) 2.45.1\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      },
+      {
+        "command": "readelf",
+        "path": "/usr/bin/readelf",
+        "resolved_path": "/usr/bin/readelf",
+        "sha256": "49e72abc29652bbd9453b38b748461cf21aeab07ebf7214740d4d8d8ed943eb1",
+        "version": {
+          "command": [
+            "/usr/bin/readelf",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "GNU readelf (GNU Binutils) 2.45.1\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n"
+        }
+      },
+      {
+        "command": "sha256sum",
+        "path": "/usr/bin/sha256sum",
+        "resolved_path": "/bin/coreutils",
+        "sha256": "b741c1ac63a4fc1666b1030f81f9981dfeb1b6132f69591081f46bf254db2755",
+        "version": {
+          "command": [
+            "/usr/bin/sha256sum",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "sha256sum (GNU coreutils) 9.11\nCopyright (C) 2026 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Padraig Brady and Q. Frank Xia.\n"
+        }
+      },
+      {
+        "command": "timeout",
+        "path": "/usr/bin/timeout",
+        "resolved_path": "/bin/coreutils",
+        "sha256": "b741c1ac63a4fc1666b1030f81f9981dfeb1b6132f69591081f46bf254db2755",
+        "version": {
+          "command": [
+            "/usr/bin/timeout",
+            "--version"
+          ],
+          "exit_status": 0,
+          "stderr": "",
+          "stdout": "timeout (GNU coreutils) 9.11\nCopyright (C) 2026 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Padraig Brady.\n"
+        }
+      }
+    ]
+  },
+  "kind": "ordered-chain",
+  "outcome": "failed",
+  "qualification_profile": "correctness",
+  "qualified_gates": [
+    "compat.abi-differential",
+    "compat.posix-process",
+    "compat.resolver-network",
+    "compat.loader-corpus"
+  ],
+  "schema": "crabc.x86_64-qualification-receipt/v1",
+  "source_after": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "33534c46b87577ffb50d1e57af518cf181fcb864"
+  },
+  "source_before": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "33534c46b87577ffb50d1e57af518cf181fcb864"
+  },
+  "started_at_unix_ns": 1795522267090594574,
+  "target": {
+    "endianness": "little",
+    "machine": "x86_64",
+    "system": "Linux",
+    "triple": "x86_64-unknown-linux-musl"
+  },
+  "through": "capability.accounting"
+}

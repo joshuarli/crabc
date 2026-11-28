@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-numeric-calendar",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/reproduction",
+    ".work/x86_64/feature-complete/out/dynamic/second"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/tmp/owned-numeric-calendar-products.4iXmrp/owned-numeric-calendar-products.json",
+      "sha256": "c0f1c2fc97ea3ac74846525f90c96793c8e70c15b64f7983f0afbb4e1360ea51"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-reproduction-numeric"
+}

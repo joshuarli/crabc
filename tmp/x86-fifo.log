@@ -1,0 +1,19 @@
+control[musl] RESULT scenario=getset verdict=completed exit=0 phase=done owner_ops=373102909 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1039
+crabc[installed] RESULT scenario=getset verdict=completed exit=0 phase=done owner_ops=72444711 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1229
+control[musl] RESULT scenario=getset verdict=completed exit=0 phase=done owner_ops=360349146 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1037
+crabc[installed] RESULT scenario=getset verdict=completed exit=0 phase=done owner_ops=177065942 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=2900
+control[musl] RESULT scenario=getset verdict=completed exit=0 phase=done owner_ops=375050038 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1039
+crabc[installed] RESULT scenario=getset verdict=completed exit=0 phase=done owner_ops=172416505 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=2890
+control[musl] RESULT scenario=delete verdict=completed exit=0 phase=done owner_ops=8815753 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1040
+crabc[installed] RESULT scenario=delete verdict=completed exit=0 phase=done owner_ops=25484739 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1047
+control[musl] RESULT scenario=delete verdict=completed exit=0 phase=done owner_ops=8778552 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1038
+crabc[installed] RESULT scenario=delete verdict=completed exit=0 phase=done owner_ops=24730904 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1047
+control[musl] RESULT scenario=delete verdict=completed exit=0 phase=done owner_ops=8522020 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1042
+crabc[installed] RESULT scenario=delete verdict=completed exit=0 phase=done owner_ops=25508207 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1047
+control[musl] RESULT scenario=registry verdict=completed exit=0 phase=done owner_ops=398418819 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1037
+crabc[installed] RESULT scenario=registry verdict=completed exit=0 phase=done owner_ops=31827259 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1041
+control[musl] RESULT scenario=registry verdict=completed exit=0 phase=done owner_ops=416104970 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1037
+crabc[installed] RESULT scenario=registry verdict=completed exit=0 phase=done owner_ops=32679959 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1048
+control[musl] RESULT scenario=registry verdict=completed exit=0 phase=done owner_ops=408399264 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1042
+crabc[installed] RESULT scenario=registry verdict=completed exit=0 phase=done owner_ops=31281081 waiter_rounds=4000 waiter_ops=256000 fifo_cpu=31 watchdog_cpu=0 elapsed_ms=1049
+tsd fifo progress: PASS

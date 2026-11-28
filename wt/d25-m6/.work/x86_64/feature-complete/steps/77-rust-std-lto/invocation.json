@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "consumer-rust-std-lto",
+    "run",
+    "--static-preparation",
+    ".work/x86_64/feature-complete/out/static/preparation.json",
+    "--dynamic-qualification",
+    ".work/x86_64/feature-complete/out/dynamic/qualification.json",
+    "--provider-vendor",
+    ".work/x86_64/rust-std-lto/provider-vendor",
+    "--dependency-vendor",
+    ".work/x86_64/rust-std-lto/dependency-vendor",
+    "--output",
+    ".work/x86_64/feature-complete/out/rust-std-lto"
+  ]
+}

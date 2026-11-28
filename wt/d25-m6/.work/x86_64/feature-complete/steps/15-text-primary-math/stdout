@@ -1,0 +1,2 @@
+owned math/fenv all-entry evidence: /workspace/.work/x86_64/tmp/owned-math-fenv-all-entry.gGANlx
+owned math/fenv all-entry: PASS (206 selected C ABI entries; pinned musl; static/static-PIE; dynamic PIE/non-PIE kernel/direct; bounded installed-product component only) evidence: /workspace/.work/x86_64/tmp/owned-math-fenv-all-entry.gGANlx

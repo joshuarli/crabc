@@ -1,0 +1,6 @@
+{
+  "receipt": ".work/x86_64/reports/owned-static-product/run.i1j6b903/receipt.json",
+  "receipt_sha256": "f3172852025006a3ccca285b892633d5a504f18e9e3e6f630297454315735d8f",
+  "schema": "crabc.x86_64-owned-static-qualification/v1",
+  "source_revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+}

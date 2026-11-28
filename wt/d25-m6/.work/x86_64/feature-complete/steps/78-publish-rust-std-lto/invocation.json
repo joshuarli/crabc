@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "qualification-manifest",
+    "--publish",
+    "consumer.rust-std-lto",
+    "rust-std-lto",
+    ".work/x86_64/feature-complete/out/rust-std-lto/receipt.json"
+  ]
+}

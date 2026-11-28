@@ -1,0 +1,2 @@
+owned process-control: PASS (one installed object; musl/static/static-PIE/dynamic PIE/non-PIE kernel/direct; all 44 frozen names: fork/clone/vfork/daemon, posix_spawn/p with every file action, exec aliases, Linux-5.10 fexecve direct execveat ENOSYS distinction, child-contained nice/session mutations, deterministic waits, and complete spawnattr roundtrips)
+owned process-control evidence: /workspace/.work/x86_64/tmp/owned-process-control.24YVzY

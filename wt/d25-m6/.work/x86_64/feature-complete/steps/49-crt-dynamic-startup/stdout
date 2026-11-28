@@ -1,0 +1,2 @@
+x86 pinned musl 1.2.6 snapshot oracle toolchain: PASS (x86_64-alpine-linux-musl)
+owned dynamic CRT startup: PASS (52 musl-differential cells, PIE and non-PIE link interface); evidence: /workspace/.work/x86_64/tmp/owned-crt-dynamic-startup.0px_trpb

@@ -1,0 +1,41 @@
+{
+  "conditions": [
+    {
+      "detail": "clean revision c976d3d6a05154f5fc7edbbc4cf5b2cd89c99d18",
+      "id": "clean-committed-source",
+      "met": true
+    },
+    {
+      "detail": "every prerequisite family is foundation-verified",
+      "id": "prerequisite-families",
+      "met": true
+    },
+    {
+      "command": "python3 compat/x86_64/validate_parity_ledger.py",
+      "detail": "LedgerError: resolver family assessment rejected: resolver family assessment source binding differs: current resolver source Git object is unavailable",
+      "id": "evidence[0]",
+      "ledger_state": "verified",
+      "met": false,
+      "reader": "ledger",
+      "source": "compat/x86_64/validate_parity_ledger.py"
+    },
+    {
+      "detail": "all 223 frozen capabilities are implemented-foundation",
+      "id": "capability-completion",
+      "met": true
+    },
+    {
+      "detail": "source state is identical after every read",
+      "id": "source-unchanged",
+      "met": true
+    }
+  ],
+  "gate": "capability.accounting",
+  "native": true,
+  "passed": false,
+  "schema": "crabc.x86_64-qualification-gate-conditions/v1",
+  "unmet": [
+    "evidence[0]"
+  ]
+}
+x86 qualification gate capability.accounting: UNMET (evidence[0])

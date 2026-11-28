@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "./scripts/dev-x86_64.sh",
+    "owned-regex",
+    "--static-sysroot",
+    ".work/x86_64/feature-complete/out/static/products/primary",
+    ".work/x86_64/feature-complete/out/dynamic/installed"
+  ],
+  "outputs": {
+    "report": {
+      "path": ".work/x86_64/tmp/owned-regex-products.00cggw/owned-regex-products.json",
+      "sha256": "f89242b4bbb502ed5f726010dfbc851ef489cd99ba6306fd0dd7c61e10342438"
+    }
+  },
+  "schema": "crabc.x86_64-qualification-candidate/v4",
+  "source": {
+    "content_sha256": "dea3c1bcc732d259b2f7d21e7cc63577321d13334f16656c94706fa16d5cd2f2",
+    "revision": "84a8b07b3772edf98a5c88da4ee1b781bb3bfba6"
+  },
+  "status": "complete",
+  "step": "text-primary-regex"
+}

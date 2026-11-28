@@ -1,0 +1,103 @@
+{
+  "declared": {
+    "binding": "now",
+    "hash_style": "sysv",
+    "interpreter": "/lib/ld-crabc-x86_64.so.1",
+    "mode": "pie",
+    "needed": [
+      "libextracted.so",
+      "libc.so"
+    ],
+    "runtime_imports": [],
+    "search": {
+      "kind": "runpath",
+      "path": "/usr/lib"
+    },
+    "soname": null
+  },
+  "facts": {
+    "bind_now": true,
+    "defined_symbol_count": 7,
+    "eh_frame": true,
+    "eh_frame_hdr_segments": 1,
+    "elf_type": "ET_DYN",
+    "entry": 8323,
+    "flags_1_now": true,
+    "flags_1_pie": true,
+    "gnu_stack_flags": [
+      6
+    ],
+    "hash_tables": [
+      "sysv"
+    ],
+    "ifunc_symbols": [],
+    "interpreter": "/lib/ld-crabc-x86_64.so.1",
+    "load_segments": 4,
+    "machine": "EM_X86_64",
+    "needed": [
+      "libextracted.so",
+      "libc.so"
+    ],
+    "relocations": {
+      "R_X86_64_COPY": 2,
+      "R_X86_64_GLOB_DAT": 3,
+      "R_X86_64_JUMP_SLOT": 25,
+      "R_X86_64_RELATIVE": 6
+    },
+    "relr_entries": 0,
+    "relro_segments": 1,
+    "rpath": null,
+    "runpath": "/usr/lib",
+    "schema": "crabc.x86_64-owned-dynamic-elf-inspection/v2",
+    "soname": null,
+    "static_tls": false,
+    "symbol_versioning": false,
+    "textrel": false,
+    "tls": {
+      "align": 4,
+      "filesz": 4,
+      "memsz": 4
+    },
+    "undefined_symbols": [
+      "__errno_location",
+      "__libc_start_main",
+      "__stack_chk_fail",
+      "atexit",
+      "calloc",
+      "dl_iterate_phdr",
+      "dladdr",
+      "dynamic_dependency_value",
+      "dynamic_dependency_worker",
+      "fclose",
+      "fprintf",
+      "fread",
+      "free",
+      "fseek",
+      "fwrite",
+      "getenv",
+      "malloc",
+      "memset",
+      "pthread_create",
+      "pthread_join",
+      "puts",
+      "realloc",
+      "setenv",
+      "strcmp",
+      "sysconf",
+      "tmpfile"
+    ],
+    "weak_undefined_symbols": [
+      "__crabc_x86_64_loader_tls_runtime_v1",
+      "__crabc_x86_64_owned_crt_handoff"
+    ],
+    "writable_executable_loads": 0
+  },
+  "format": "crabc-x86-64-owned-dynamic-sysroot-v1",
+  "link_map": {
+    "path": "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted-consumer.crabc-link.map",
+    "sha256": "25eb8cdd4595bc2214bb194e9f044bc3ed1fbbe3196bade167b3ded3da053550"
+  },
+  "output_path": "/workspace/.work/x86_64/feature-complete/out/dynamic/extracted-consumer",
+  "output_sha256": "0cb20d74f4f83b874237ad68454ccdd56bfa4c45c41fce5d241f103901c0aabe",
+  "schema": "crabc.x86_64-owned-dynamic-elf-inspection/v2"
+}
