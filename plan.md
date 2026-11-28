@@ -20,11 +20,22 @@ direction; pre-merge sequencing in CRAB-8 and earlier Status no longer blocks.
 **M6 candidate `84a8b07b3`** (started
 2026-11-24 ~07:20 UTC). It is main `529358665` plus the provisional
 declaration; both dry-runs had 86 steps and no preflight blockers.
-x86: `threadripper:~/d/crabc/.work/wt/d25-m6`, `--work .work/x86_64/feature-complete`.
 arm: that run was on another arm host and is not used in this phase; the Mac's
-`crabc` machine had no M6 checkout on 2026-11-27. Both use `--profile correctness
---inputs .work/<arch>/inputs.json`; logs are `../../tmp/m6-run.log` beside each
-checkout. Do not write to either checkout while they run.
+`crabc` machine had no M6 checkout on 2026-11-27.
+x86 ran on threadripper and is not accepted. It kept product digest
+`dea3c1bc…` and resumed across `origin/lane/d25-m6-candidate` (`84a8b07b3`),
+`-candidate2` (`c976d3d6a`) and `-candidate3` (`33534c46b`). Step 71 failed
+first (fixed by `70ee00219`), then step 84 at `capability.accounting` (fixed by
+`858a98552`), then step 84 at `consumer.rust-std-lto` with `GateError: consumer
+gate product cohort changed`. The cohort that
+`owned_posix_family_execution.input_products` records includes
+`source_seal.seal()`, Git revision and all, and `consumer_rust_std_lto.py`
+compares the whole cohort. The recorded and recomputed cohorts differed only in
+`/evidence/source/revision`. This CRAB-21-class reader defect is still on main (CRAB-25).
+It rejects a same-product resume after a harness-only commit; a fresh run at one
+SHA does not reach it. The summary has `complete: false` and `fresh: false`.
+Main's product digest is now `c65ca3f7…`, so the next x86 candidate needs a new
+cohort. The run records are on `archive/crabc-x86-scratch`.
 
 On 2026-11-27 arm was re-pinned back to
 `sha256:7b7cd03d19a2e65ea35addb5358bcb849dd935e8cb717581e42233356d40d683`, the
@@ -79,6 +90,42 @@ Arm64 sequence:
    AArch64 inputs to absorb drift.
 8. M6 at one SHA on both hosts, then M7. The x86 run needs this Linux host or
    another native x86-64 host.
+
+x86 sequence, on a native x86-64 Linux host. Threadripper's `.work/` was
+deleted on 2026-11-28. Resuming needs only `origin` and the external inputs
+named here.
+
+1. Clone `git@github.com:joshuarli/crabc.git`. On Ubuntu 24.04,
+   `scripts/setup-dev` covers steps 2 to 4.
+2. Run `docker image inspect sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394`.
+   Threadripper's Docker tags it `crabc-core-evidence:pinned-x86_64`, and
+   `~/crabc-x86-image/image.tar` there is its OCI archive
+   (sha256 `c8df84c2…`) for `docker load`. If it is missing, `./scripts/dev-x86_64.sh image` rebuilds
+   it from `docker/image/sources.lock.json`. 147 inputs come from the
+   `core-image-inputs` release mirror. The eight Rust `nightly-2026-11-09`
+   archives come only from `static.rust-lang.org`. Only one build, on
+   2026-11-22, has produced this ID. A different ID is a re-pin of a frozen
+   input: stop and ask the owner.
+3. Alpine `v3.24/main` has dropped five pinned corpus archives. Restore them
+   from the mirror by digest; `fetch_x86.py` rechecks every pin:
+   `python3 -B -c 'import tomllib,urllib.request,pathlib;d=pathlib.Path("compat/corpus/.cache/apks");d.mkdir(parents=True,exist_ok=True);[urllib.request.urlretrieve("https://github.com/joshuarli/crabc/releases/download/core-image-inputs/"+h,d/n) for n,h in tomllib.load(open("compat/corpus/manifest-x86_64.toml","rb"))["archive_roster"].items() if n in {"libffi-3.5.2-r1.apk","pyc-3.14.10-r1.apk","python3-pyc-3.14.10-r1.apk","python3-pycache-pyc0-3.14.10-r1.apk","zstd-libs-1.5.7-r2.apk"}]'`.
+   The other 54 still download from Alpine; 11 of those are not mirrored.
+4. `git worktree add .work/wt/<name> -b <branch> origin/main`, then run
+   `scripts/lanes/prepare-worktree.sh` inside it. It fetches and vendors the
+   locked Cargo closures. It seeds `os-test@5e9456d5`, `libc-test@68edb8bd`,
+   the Lua 5.4.8 archive, the Rust std/LTO vendors, the package corpus with a
+   fresh signed index, and `.work/x86_64/inputs.json`.
+5. Run the x86-only proofs recorded as pending above. Then build the M6
+   candidate: main plus a regenerated provisional declaration (F2 closeout
+   step 5). Its first check is
+   `./scripts/dev-x86_64.sh qualification-candidate --work .work/x86_64/feature-complete --profile correctness --inputs .work/x86_64/inputs.json --dry-run`.
+
+Recoverable from git: the M6 x86 checkout,
+`git worktree add --detach .work/wt/d25-m6 origin/lane/d25-m6-candidate3`, and
+the toolchain-bump snapshot that built the x86 image,
+`git worktree add --detach .work/wt/rust-1100 6161b069d`. Neither keeps its
+physical outputs; rerun to recreate them. Restore the small run records with
+`mkdir -p .work && git archive origin/archive/crabc-x86-scratch | tar -x -C .work`.
 
 Scratch: passing dynamic cases now keep digests and receipts instead of their
 execution roots, cutting a run from about 15 GiB to about 4.3 GiB. Failed cases
@@ -544,9 +591,8 @@ They do not change these boundaries:
   `proof/*`, `recovery/*` and `review/*` branches are not automatically adopted.
   Never merge parked allocator branches. New scoped lanes use reviewed current
   main; inspect existing work before any reuse.
-- Preserve `.work/retained/`, `.work/allocator-x86_64/`, `.work/x86_64/kache`
-  and `.work/tmp/pow-discriminator-*`. `git worktree list` is authoritative;
-  never delete unique source, failed evidence or unresolved ignored files.
+- `git worktree list` is authoritative; never delete unique source, failed
+  evidence or unresolved ignored files.
 
 ## Needs environment
 
