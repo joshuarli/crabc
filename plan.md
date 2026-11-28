@@ -237,7 +237,17 @@ with any product-source change on both arches (x86 refreshed 407 by hand in
 ignores `_R` names; the shared-library export check still gates every dynamic
 export. Candidate 4, the first on ctrs, runs at `3976806d0` in the devbox
 clone's `.work/wt/arm-cand4` (log `.work/wt/arm-cand4-run.log`; dry run 86
-steps, no preflight blockers).
+steps, no preflight blockers). Its `dynamic-products` step exposed four ctrs
+guest gaps, each fixed in ctrs with a `tests/kernel-features.sh` check: a seed
+missed by hand-copying (use `prepare-worktree.sh`), `/proc/<pid>/task/<tid>/children`
+(`170f165`), and `process_vm_readv`, `PR_GET_TID_ADDRESS`, kcmp, userfaultfd,
+dnotify and loop devices (`0a2aff8`). The fourth run failed one case once:
+the pinned musl `aio` submit-handoff probe exited 26 (an attempt child ended
+neither 90 nor 91, so its `alarm(2)` likely fired) in the `extracted` tree only.
+It passed in the other two trees and in 160 reruns (100 idle, 60 under 24 CPU
+hogs). Suspected cause: a VM stall from host memory pressure while five VMs ran
+(9 GB of Mac swap in use). The idle OrbStack machine was stopped and the step
+resumed. A recurrence needs root-causing before acceptance.
 
 Allocator M2 on AArch64: all eight components run natively with no C/Rust
 mismatch; bitmaps and recursion are complete (`f9d27ec12`). `0dbeffd7e` closed
