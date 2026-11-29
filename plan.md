@@ -247,7 +247,12 @@ neither 90 nor 91, so its `alarm(2)` likely fired) in the `extracted` tree only.
 It passed in the other two trees and in 160 reruns (100 idle, 60 under 24 CPU
 hogs). Suspected cause: a VM stall from host memory pressure while five VMs ran
 (9 GB of Mac swap in use). The idle OrbStack machine was stopped and the step
-resumed. A recurrence needs root-causing before acceptance.
+resumed. A recurrence needs root-causing before acceptance. The fifth run passed
+76 steps, including the aio case, and stopped at `rust-std-lto`: all 13 gates
+failed because the pinned nightly passes `-mfix-cortex-a53-843419` on every
+aarch64 gnu-cc link, which the owned Rust link refused (`cd162175f` admits
+it). That file is product source, so candidate 4 restarted on fresh work at
+`cd162175f`, on an engine rebuilt at ctrs `e40865c` (wire protocol 10).
 
 Allocator M2 on AArch64: all eight components run natively with no C/Rust
 mismatch; bitmaps and recursion are complete (`f9d27ec12`). `0dbeffd7e` closed
