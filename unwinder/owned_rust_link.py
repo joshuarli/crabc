@@ -52,8 +52,9 @@ CANONICAL_FLAGS = frozenset({
     "-Wl,--eh-frame-hdr", "-Wl,-z,noexecstack", "-Wl,--gc-sections",
     "-Wl,-z,relro,-z,now", "-Wl,-O1", "-Wl,--strip-debug",
 })
-if ARCH == "aarch64":
-    CANONICAL_FLAGS = CANONICAL_FLAGS | {"-Wl,--fix-cortex-a53-843419"}
+# The pinned rustc passes this compiler-driver option on every aarch64
+# gnu-cc link for the Cortex-A53 erratum 843419.
+CORTEX_A53_843419 = "-mfix-cortex-a53-843419"
 METADATA_MEMBERS = frozenset({"lib.rmeta", "lib.rmeta-link"})
 RUST_CDYLIB_EXPORTS = (
     "crabc_owned_cleanup_dso",
@@ -494,7 +495,7 @@ def parse_arguments(
             no_undefined_version = True
         elif argument in NATIVE_REQUESTS:
             native_requests.append(argument)
-        elif argument in CANONICAL_FLAGS:
+        elif argument in CANONICAL_FLAGS or (ARCH == "aarch64" and argument == CORTEX_A53_843419):
             pass
         elif argument.endswith(".rlib"):
             archive = confined(argument, archive_roots, archive_description)
@@ -937,7 +938,7 @@ def parse_cargo_arguments(
             if declared_dsos[argument] in dsos:
                 raise LinkError(f"duplicate application DSO request: {argument}")
             dsos.append(declared_dsos[argument])
-        elif argument in CANONICAL_FLAGS:
+        elif argument in CANONICAL_FLAGS or (ARCH == "aarch64" and argument == CORTEX_A53_843419):
             pass
         elif argument.endswith(".rlib"):
             # A build-std graph admits no stock target archive at all.
@@ -1075,7 +1076,7 @@ def link_cargo(arguments: list[str]) -> None:
         linker=linker, root=root, mode=mode, provider=selected_provider, objects=link_objects,
         archives=[*link_archives, *dsos], output=output, export_dynamic=False, rust_mode=str(rust_mode),
     )
-    if ARCH == "aarch64" and "-Wl,--fix-cortex-a53-843419" in arguments:
+    if ARCH == "aarch64" and CORTEX_A53_843419 in arguments:
         command.insert(1, "--fix-cortex-a53-843419")
     trace = run(command)
     runtime = _product_inputs(root, mode, static_pie=rust_mode == "static-pie")
@@ -1236,7 +1237,7 @@ def link(arguments: list[str]) -> None:
         output=output, export_dynamic=bool(parsed["export_dynamic"]), rust_mode=rust_mode,
         version_script=version_script, no_undefined_version=bool(parsed["no_undefined_version"]),
     )
-    if ARCH == "aarch64" and "-Wl,--fix-cortex-a53-843419" in arguments:
+    if ARCH == "aarch64" and CORTEX_A53_843419 in arguments:
         command.insert(1, "--fix-cortex-a53-843419")
     trace = run(command)
     runtime = _product_inputs(root, mode, static_pie=rust_mode == "static-pie")

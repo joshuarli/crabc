@@ -165,6 +165,13 @@ class OwnedRustLinkContract(unittest.TestCase):
         self.assertNotIn(parsed["compiler_builtins"], parsed["archives"])
         self.assertEqual(parsed["native_requests"], ["-lgcc_s", "-lc"])
 
+    def test_arm64_admits_rustcs_cortex_a53_erratum_option(self):
+        arguments = ["-mfix-cortex-a53-843419", *self.arguments()]
+        with patch.object(linker, "ARCH", "aarch64"):
+            self.assertEqual(self.parse(arguments)["rust_mode"], "pie")
+        with patch.object(linker, "ARCH", "x86_64"), self.assertRaisesRegex(linker.LinkError, "unrecognized"):
+            self.parse(arguments)
+
     def test_missing_stock_unwind_archive_fails_closed(self):
         arguments = [item for item in self.arguments() if "libunwind-" not in item]
         with self.assertRaisesRegex(linker.LinkError, "stock Rust libunwind"):
@@ -698,6 +705,13 @@ class CargoConsumerLinkContract(unittest.TestCase):
         with patch.object(linker, "ARCH", "x86_64"):
             with self.assertRaises(linker.LinkError):
                 self.parse(rustc_static)
+
+    def test_arm64_cargo_link_admits_rustcs_cortex_a53_erratum_option(self):
+        arguments = ["-mfix-cortex-a53-843419", *self.arguments()]
+        with patch.object(linker, "ARCH", "aarch64"):
+            self.assertEqual(self.parse(arguments)["rust_mode"], "pie")
+        with patch.object(linker, "ARCH", "x86_64"), self.assertRaisesRegex(linker.LinkError, "unrecognized"):
+            self.parse(arguments)
 
     def test_arm64_cargo_object_requires_relocatable_elf(self):
         obj = Path(self.temporary.name) / "input.o"
