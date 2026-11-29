@@ -7161,7 +7161,7 @@ def require_text_math_locale_stdio_family_admission(
     try:
         import owned_text_math_locale_stdio_family as text_family
 
-        admission = text_family.admission_facts(ROOT, receipt_path)
+        admission = text_family.admission_facts(ROOT, native_receipt_path(receipt_path))
     except (RuntimeError, OSError, ValueError, TypeError) as error:
         raise LedgerError(f"text family receipt rejected: {error}") from error
     require_posix_cohort_admission("text family", admission, posix_admission)
@@ -7229,7 +7229,7 @@ def require_c_abi_compat_family_admission(
     try:
         import owned_c_abi_compat_family as c_abi_family
 
-        admission = c_abi_family.admission_facts(ROOT, receipt_path)
+        admission = c_abi_family.admission_facts(ROOT, native_receipt_path(receipt_path))
     except (RuntimeError, OSError, ValueError, TypeError) as error:
         raise LedgerError(f"c-abi-compat family assessment rejected: {error}") from error
     require_posix_cohort_admission("c-abi-compat family", admission, posix_admission)
