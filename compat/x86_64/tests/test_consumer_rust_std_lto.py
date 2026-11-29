@@ -23,6 +23,7 @@ GATE = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = GATE
 SPEC.loader.exec_module(GATE)
 import owned_dynamic_qualification as DYNAMIC_QUALIFICATION
+import source_seal as SOURCE_SEAL
 WORK = ROOT / ".work/x86_64/consumer-rust-std-lto-tests"
 
 
@@ -151,7 +152,8 @@ class DebugRouteTests(unittest.TestCase):
             receipt.update(schema=1, format='crabc-owned-rust-cargo-link/v1', target=GATE.TARGET,
                            mode='dynamic', rust_requested_mode='pie', product={'root': '/selected/dynamic'},
                            resolved_linker=linker, application_inputs=[], application_dsos=[],
-                           provider_archive=None, lto_materialization=None, command=[], resolved_input_trace=[],
+                           provider_archive=None, lto_materialization=None,
+                           command=['--fix-cortex-a53-843419'] if GATE.ARCH == 'aarch64' else [], resolved_input_trace=[],
                            output={'path': str(output), 'sha256': GATE.hashlib.sha256(b'linked').hexdigest()})
             context = SimpleNamespace(toolchain={'native_compiler_tools': {}}, products={
                 'development': {'static': {'root': '/selected/static'}, 'dynamic': {'root': '/selected/dynamic'}}})
@@ -510,6 +512,7 @@ class ReceiptReaderTests(unittest.TestCase):
         qualification.QualificationError = DYNAMIC_QUALIFICATION.QualificationError
         seal = mock.MagicMock()
         seal.product_source_digest.return_value = "a" * 64
+        seal.same_evidence.side_effect = SOURCE_SEAL.same_evidence
         self.patches = [
             mock.patch.object(GATE, "_oracle_static_inputs", return_value=self.oracle_inputs),
             mock.patch.dict(sys.modules, {"owned_dynamic_qualification": qualification, "source_seal": seal}),
@@ -677,6 +680,19 @@ class ReceiptReaderTests(unittest.TestCase):
         with mock.patch.object(GATE, "cohort_products", return_value=({"request": {}, "evidence": {}}, {})):
             with self.assertRaisesRegex(GATE.GateError, "cohort changed"):
                 self.validate(self.record)
+
+    def test_cohort_resumes_across_a_harness_only_commit(self) -> None:
+        seal = {"revision": "1" * 40, "content_sha256": "c" * 64}
+        record = {**self.record, "cohort": {**self.cohort, "evidence": {"source": seal}}}
+        for revision, content, accepted in (("2" * 40, "c" * 64, True), ("2" * 40, "d" * 64, False)):
+            recomputed = {**self.cohort, "evidence": {"source": {"revision": revision, "content_sha256": content}}}
+            with self.subTest(content=content), \
+                    mock.patch.object(GATE, "cohort_products", return_value=(recomputed, self.product_paths)):
+                if accepted:
+                    self.assertTrue(self.validate(record)["passed"])
+                else:
+                    with self.assertRaisesRegex(GATE.GateError, "cohort changed"):
+                        self.validate(record)
 
     def test_removed_physical_cohort_fails_as_a_gate_error(self) -> None:
         qualification = self.receipt.parent / "qualification.json"

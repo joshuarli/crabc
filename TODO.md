@@ -38,15 +38,6 @@ Next: 26
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### CRAB-25 · P2 · Same-product resume fails because the recorded cohort includes the Git revision
-
-- **Area:** qualification · consumer gates
-- **Where:** compat/x86_64/consumer_rust_std_lto.py:1372; owned_posix_family_execution input_products (source_seal.seal()); plan.md M6 x86 record; archive/crabc-x86-scratch
-- **Problem:** The x86 M6 candidate resumed on a harness-only commit with the same product digest and failed step 84 with GateError: consumer gate product cohort changed. The recorded and recomputed cohorts differed only in /evidence/source/revision, because input_products records the whole source seal and the consumer gate compares it whole. Same class as the earlier CRAB-21 reader defect; it blocks the documented harness-only resume.
-- **Recommendation:** Compare the cohort by product source digest and product identities, not the revision, in every consumer gate that reads input_products; add a test that resumes across a harness-only commit.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-23 · P4 · Validators and the parity ledger read plan.md, blocking its move into the roadmap
 
 - **Area:** Qualification harness tests

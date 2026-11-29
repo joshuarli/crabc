@@ -1369,7 +1369,7 @@ def validate_receipt(root: Path, path: Path) -> dict[str, Any]:
                                                ROOT / request["dynamic_qualification"])
     except qualification.QualificationError as error:
         raise GateError(f"consumer gate cohort evidence is unavailable or changed: {error}") from error
-    require(cohort == record["cohort"], "consumer gate product cohort changed")
+    require(source_seal.same_evidence(record["cohort"], cohort), "consumer gate product cohort changed")
     retained = record.get("retained_files")
     require(isinstance(retained, dict) and retained, "consumer gate receipt retains no evidence")
     for file_path, digest in retained.items():
