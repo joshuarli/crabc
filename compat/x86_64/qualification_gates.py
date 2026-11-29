@@ -572,7 +572,10 @@ def _read_rust_std_lto(evaluation: Evaluation) -> str:
 
 
 STATIC_C_ABI_DIFFERENTIAL_RUNNER = "compat/x86_64/run_libc_static_c_abi_differential.sh"
-STATIC_C_ABI_DIFFERENTIAL_MARKER = b"x86 static C ABI differential bootstrap: PASS (libc.a; pinned musl 1.2.6)"
+STATIC_C_ABI_DIFFERENTIAL_MARKER = (
+    ("x86" if manifest._NATIVE["arch"] == "x86_64" else manifest._NATIVE["arch"])
+    + " static C ABI differential bootstrap: PASS (libc.a; pinned musl 1.2.6)"
+).encode()
 EXECUTION_TIMEOUT_SECONDS = 3600
 
 

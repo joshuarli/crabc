@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deterministic private x86 selected-static-C-ABI musl differential bootstrap.
+# Deterministic private native selected-static-C-ABI musl differential bootstrap.
 #
 # The caller supplies the candidate archive explicitly. This runner compiles
 # the same bounded C workload once against pinned musl headers/runtime and
@@ -10,16 +10,22 @@
 set -euo pipefail
 
 readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
+eval "$(python3 -B "$ROOT_DIR/compat/x86_64/native_arch.py")"
+readonly arch_label="$([ "$arch" = x86_64 ] && printf x86 || printf %s "$arch")"
+readonly ORACLE_CC="$oracle"
 readonly MUSL_ROOT=/opt/musl-1.2.6
 readonly FIXTURE="$ROOT_DIR/compat/x86_64/static_c_abi_differential_memfd_probe.c"
-readonly START="$ROOT_DIR/compat/x86_64/static_c_abi_differential_start.S"
+if [ "$arch" = aarch64 ]; then
+    readonly START="$ROOT_DIR/compat/x86_64/static_c_abi_differential_start_aarch64.S"
+else
+    readonly START="$ROOT_DIR/compat/x86_64/static_c_abi_differential_start.S"
+fi
 readonly PROBE_SYMBOL=crabc_x86_64_static_c_abi_differential_probe
 readonly EXPECTED_OUTPUT=$'memfd.success=1\nmemfd.stale_errno=1\nmemfd.invalid_flags_errno=22\nmemfd.bad_pointer_errno=14\n'
 readonly EXECUTION_TIMEOUT=10s
 
 fail() {
-    printf 'ERROR: x86 static C ABI differential: %s\n' "$*" >&2
+    printf 'ERROR: %s static C ABI differential: %s\n' "$arch_label" "$*" >&2
     exit 1
 }
 
@@ -28,12 +34,8 @@ usage() {
     exit 2
 }
 
-require_native_linux_x86_64() {
+require_native_linux() {
     [ "$(uname -s)" = Linux ] || fail "requires native Linux"
-    case "$(uname -m)" in
-        x86_64|amd64) ;;
-        *) fail "refuses emulation on $(uname -m)" ;;
-    esac
 }
 
 require_tool() {
@@ -68,7 +70,7 @@ done
 [ -n "$archive" ] || usage
 [ -f "$archive" ] || fail "candidate archive is not a file: $archive"
 
-require_native_linux_x86_64
+require_native_linux
 for tool in cmp diff gcc mktemp readelf timeout tr; do
     require_tool "$tool"
 done
@@ -150,5 +152,5 @@ cmp -s "$reference_normalized" "$candidate_normalized" || {
     fail "pinned-musl and candidate observables differ"
 }
 
-printf 'x86 static C ABI differential bootstrap: PASS (%s; pinned musl 1.2.6)\n' \
+printf '%s static C ABI differential bootstrap: PASS (%s; pinned musl 1.2.6)\n' "$arch_label" \
     "$(basename "$archive")"
