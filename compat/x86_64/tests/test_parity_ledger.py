@@ -23,6 +23,19 @@ ledger = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = ledger
 SPEC.loader.exec_module(ledger)
 UNPATCHED_LOAD_TOML = ledger.load_toml
+import native_arch as NATIVE_ARCH  # noqa: E402
+ORIGINAL_NATIVE_ARCH = NATIVE_ARCH.native_arch
+
+
+class NativeReceiptPathTests(unittest.TestCase):
+    def test_x86_work_receipts_resolve_below_the_native_work_root(self) -> None:
+        receipt = Path(".work/x86_64/feature-complete/out/posix-admission/family-admission.json")
+        for machine in ("x86_64", "aarch64"):
+            with self.subTest(machine=machine), \
+                    mock.patch.object(NATIVE_ARCH, "native_arch", lambda m=machine: ORIGINAL_NATIVE_ARCH(m)):
+                self.assertEqual(ledger.native_receipt_path(receipt),
+                                 Path(".work", machine, "feature-complete/out/posix-admission/family-admission.json"))
+        self.assertEqual(ledger.native_receipt_path(Path(".work/other/x.json")), Path(".work/other/x.json"))
 
 
 class CompletionScopeTests(unittest.TestCase):
@@ -155,6 +168,12 @@ class PublicSupportDeclarationTests(unittest.TestCase):
 
 
 class X86ParityLedgerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        # Ledger rows and these fixtures name `.work/x86_64`; read them as an x86 host does.
+        patcher = mock.patch.object(NATIVE_ARCH, "native_arch", lambda: ORIGINAL_NATIVE_ARCH("x86_64"))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_verified_family_receipts_are_opt_in_to_the_ledger_check(self) -> None:
         data = self.data()
         family = self.family(data, "libc.posix-runtime")
