@@ -2381,6 +2381,20 @@ _verified_artifact_cache: ContextVar[
 _require_receipts: ContextVar[bool] = ContextVar("x86_require_receipts", default=True)
 
 
+def native_receipt_path(receipt_path: Path) -> Path:
+    """A ledger receipt path below this host's native work root.
+
+    Ledger rows name `.work/x86_64/...`; on an AArch64 host the same receipt
+    lives below `.work/aarch64/`, the harness's native work directory.
+    """
+    from native_arch import native_arch  # pylint: disable=import-outside-toplevel
+
+    parts = receipt_path.parts
+    if parts[:2] == (".work", "x86_64"):
+        return Path(".work", native_arch()["work_name"], *parts[2:])
+    return receipt_path
+
+
 def _receipts_required() -> bool:
     """Whether this ledger pass must replay source-bound family receipts."""
     return _require_receipts.get()
@@ -6825,7 +6839,7 @@ def require_posix_runtime_family_admission(family: Mapping[str, Any]) -> Mapping
     receipt_path = Path(receipt_value)
     require(not receipt_path.is_absolute() and ".." not in receipt_path.parts,
             "POSIX family admission receipt must be checkout-relative")
-    physical = ROOT / receipt_path
+    physical = ROOT / native_receipt_path(receipt_path)
     if not _receipts_required():
         return {}
     require(physical.is_file() and not physical.is_symlink() and physical.resolve() == physical
@@ -6925,7 +6939,7 @@ def require_pthread_runtime_family_admission(
     receipt_path = Path(receipt_value)
     require(not receipt_path.is_absolute() and ".." not in receipt_path.parts,
             "pthread/TLS component receipt must be checkout-relative")
-    physical = ROOT / receipt_path
+    physical = ROOT / native_receipt_path(receipt_path)
     if not _receipts_required():
         return {}
     require(physical.is_file() and not physical.is_symlink() and physical.resolve() == physical
@@ -7028,7 +7042,7 @@ def require_resolver_family_admission(
     receipt_path = Path(receipt_value)
     require(not receipt_path.is_absolute() and ".." not in receipt_path.parts,
             "resolver family assessment must be checkout-relative")
-    physical = ROOT / receipt_path
+    physical = ROOT / native_receipt_path(receipt_path)
     if not _receipts_required():
         return {}
     require(physical.is_file() and not physical.is_symlink() and physical.resolve() == physical
@@ -7138,7 +7152,7 @@ def require_text_math_locale_stdio_family_admission(
     receipt_path = Path(receipt_value)
     require(not receipt_path.is_absolute() and ".." not in receipt_path.parts,
             "text family receipt must be checkout-relative")
-    physical = ROOT / receipt_path
+    physical = ROOT / native_receipt_path(receipt_path)
     if not _receipts_required():
         return {}
     require(physical.is_file() and not physical.is_symlink() and physical.resolve() == physical
@@ -7206,7 +7220,7 @@ def require_c_abi_compat_family_admission(
     receipt_path = Path(receipt_value)
     require(not receipt_path.is_absolute() and ".." not in receipt_path.parts,
             "c-abi-compat family assessment must be checkout-relative")
-    physical = ROOT / receipt_path
+    physical = ROOT / native_receipt_path(receipt_path)
     if not _receipts_required():
         return {}
     require(physical.is_file() and not physical.is_symlink() and physical.resolve() == physical
