@@ -495,9 +495,7 @@ def _plan(profile: str = "correctness") -> tuple[Step, ...]:
     steps.append(Step("qualification-chain", "qualification",
                       lambda c: _d("qualification-manifest", "--profile", profile),
                       (Output("receipt", printed="receipt.json"),)))
-    steps.append(Step("parity-ledger", "capability.accounting",
-                      lambda c: ["python3", "compat/x86_64/validate_parity_ledger.py",
-                                 "--require-receipts"]))
+    steps.append(Step("parity-ledger", "capability.accounting", lambda c: _d("parity-ledger")))
     return tuple(_with_publications(steps))
 
 

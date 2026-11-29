@@ -300,7 +300,12 @@ requirements; it does not inherit a performance pass from the feature waiver.
 8. Consumers: `rust-std-lto`, `publish-rust-std-lto`, `lua-static`,
    `lua-dynamic`, `lua-admission`, `publish-lua-source-build`.
 9. Full profile only: `performance-release`, `publish-performance-release`.
-10. `publish-resolver-network`, `qualification-chain`, `parity-ledger`.
+10. `publish-resolver-network`, `qualification-chain`, `parity-ledger`
+    (`./scripts/dev-x86_64.sh parity-ledger`, which replays every
+    foundation-verified family receipt in the pinned image; those receipts
+    record image-only tool and oracle paths such as the pinned musl
+    compiler, so the host `validate_parity_ledger.py` checks ledger
+    structure only).
 
 `python3 -B -c 'import qualification_candidate as q; print([s.id for s in
 q.plan(profile="correctness")])'` run from `compat/x86_64/` prints the

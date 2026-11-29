@@ -147,7 +147,6 @@ class PlanTests(unittest.TestCase):
         report = candidate.dry_run(ROOT, work, {})
         self.assertFalse(work.exists())
         by_step = {step["step"]: step for step in report["steps"]}
-        self.assertEqual(by_step["parity-ledger"]["argv"][-1], "--require-receipts")
         self.assertIn("<static-products:preparation>", by_step["posix-family"]["argv"])
         self.assertIn("--report", by_step["text-family"]["argv"])
         self.assertIn("<input:rust_std_lto.provider_vendor>", by_step["rust-std-lto"]["argv"])
@@ -155,6 +154,46 @@ class PlanTests(unittest.TestCase):
         prefix = candidate.dry_run(ROOT, work, {}, "posix-admission")
         self.assertEqual(prefix["steps"][-1]["step"], "posix-admission")
         self.assertFalse(any("rust_std_lto" in blocker for blocker in prefix["preflight_blockers"]))
+
+    def test_parity_ledger_replays_receipts_in_the_pinned_native_image(self) -> None:
+        context = candidate.Context(ROOT, ROOT / ".work/x86_64/candidate-ledger-test", {}, dry_run=True)
+        argv = next(step for step in candidate.plan() if step.id == "parity-ledger").argv(context)
+        self.assertEqual(argv[0], candidate.DISPATCHER, "receipt replay reads image-only tool and oracle paths")
+        host = native_arch.native_arch()
+        scratch = ROOT / ".work" / host["work_name"] / "tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+            directory = Path(temporary)
+            log = directory / "docker.jsonl"
+            fakes = {
+                "docker": (
+                    f"#!{sys.executable}\n"
+                    "import json, os, sys\n"
+                    "args = sys.argv[1:]\n"
+                    "with open(os.environ['LEDGER_DOCKER_LOG'], 'a') as log:\n"
+                    "    log.write(json.dumps(args) + '\\n')\n"
+                    "if args[:2] == ['image', 'inspect'] and '--format' in args:\n"
+                    "    form = args[args.index('--format') + 1]\n"
+                    f"    print(args[-1] if form == '{{{{.Id}}}}' else {host['platform']!r})\n"
+                ),
+                "uname": f'#!/bin/sh\n[ "$*" = -s ] && echo Linux && exit 0\nexec {shutil.which("uname")} "$@"\n',
+            }
+            for name, text in fakes.items():
+                (directory / name).write_text(text, encoding="utf-8")
+                (directory / name).chmod(0o755)
+            environment = {key: value for key, value in os.environ.items() if not key.startswith("CRABC_")}
+            environment.update(PATH=str(directory) + os.pathsep + os.environ["PATH"], LEDGER_DOCKER_LOG=str(log),
+                               CRABC_X86_64_WORK_DIR=str(directory))
+            result = subprocess.run(argv, cwd=ROOT, env=environment, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            runs = [call for call in map(json.loads, log.read_text(encoding="utf-8").splitlines()) if call[0] == "run"]
+        self.assertEqual(len(runs), 1, runs)
+        run = runs[0]
+        self.assertIn(host["image"], run)
+        self.assertEqual(run[run.index("--platform") + 1], host["platform"])
+        mounts = [run[index + 1] for index, item in enumerate(run) if item == "--volume"]
+        self.assertIn(f"{ROOT}:/workspace", mounts)
+        self.assertEqual(run[-3:], ["python3", "/workspace/compat/x86_64/validate_parity_ledger.py", "--require-receipts"])
 
     def test_lua_consumers_receive_the_existing_cohort_and_explicit_reports(self) -> None:
         work = ROOT / ".work/x86_64/candidate-lua-cohort-test"
