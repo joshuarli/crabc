@@ -203,6 +203,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   hardened-runtime DYNAMIC_SYSROOT  build and exercise current-source hardened release products
   qualification-manifest [--profile correctness|full] [--through GATE|--status|--publish GATE PUBLICATION RECEIPT|--validate-receipt PATH [--json]|--private-admission]  execute the ordered qualification chain (or a prefix) into a source-bound receipt, report gate conditions, or select gate evidence in the native container
   promotion-closure --qualification-receipt PATH  reread current complete qualification and native-default products
+  parity-ledger  validate the parity ledger and replay every foundation-verified family receipt in the native container
   campaign-promotion-check [--qualification-receipt PATH]  run the final promotion gate when it is ready
   campaign-all [--qualification-receipt PATH]  run the complete native x86 campaign gate sequence
   qualification-candidate --work DIR [--profile correctness|full] [--inputs FILE] [--through STEP] [--dry-run]  build one cohort, run family aggregates and selected gate producers; defaults to correctness with performance deferred until feature completion; restartable on revisions with the same product source
@@ -6454,7 +6455,7 @@ case "$command" in
     owned-dynamic-io-cancellation) ;;
     owned-posix-timers|owned-pthread-scheduling|owned-pthread-cpuclock|owned-message-queues|owned-named-ipc|owned-fcntl|owned-static-dl-iterate-phdr|owned-pthread-getattr|owned-pthread-join-cancel|owned-pthread-cond-cancel|owned-pthread-cond-timed|owned-pthread-mutex) ;;
     owned-pthread-lifecycle) ;;
-    qualification-manifest|promotion-closure) ;;
+    qualification-manifest|promotion-closure|parity-ledger) ;;
     owned-static-sysroot|owned-posix-static-products|owned-posix-family|owned-posix-native|owned-pthread-family|owned-pthread-family-composition) ;;
     lua-static-source-build) ;;
     lua-dynamic-source-build) ;;
@@ -8357,6 +8358,11 @@ PY
         promotion_receipt="$(translate_owned_posix_product "$2" receipt-file)" || exit 2
         ensure_image
         run_in_promotion_reader_container python3 /workspace/compat/x86_64/campaign_promotion_closure.py --qualification-receipt "$promotion_receipt"
+        ;;
+    parity-ledger)
+        [ "$#" -eq 0 ] || fail "parity-ledger takes no arguments"
+        ensure_image
+        run_in_container python3 /workspace/compat/x86_64/validate_parity_ledger.py --require-receipts
         ;;
     qualification-manifest)
         qualification_gate_known() {
