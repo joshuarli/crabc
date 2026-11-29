@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 26
+Next: 27
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -36,6 +36,15 @@ Next: 26
 - **Problem:** The original TSD and worker-registry spins could livelock under SCHED_FIFO; `3b7e26327` and `dc8b2094b` replaced them with futex-backed locks. Signal reentry previously deadlocked in both main and worker handlers (6/6 each on AArch64). Current-thread get/set now use the owned thread's atomic slots without either lock. On native AArch64, six trials each of `signal`, `signal-worker`, `delete`, and `registry` completed, including signal-handler get/set concurrent with key creation/deletion. The dynamic reproducer remains unrun. The separate `getset` setup stall is not specific to crabc: under the same pinned-image watchdog, SCHED_FIFO priorities and CPU affinity, the pinned-musl control also stayed in setup with zero waiter rounds until RLIMIT_RTTIME killed it; its owner had already executed billions of operations. A crabc trial showed the same state. Both implementations can also complete in this environment. The observation does not establish the underlying VM scheduling cause or rule out other crabc defects.
 - **Recommendation:** D25 M4 owns the remaining progress question. Investigate the shared native arm64 VM scheduling stall or repeat the test on another native arm64 host; retain the control and limits. Run the dynamic reproducer. Contention cost alone stays deferred.
 - **Fix with:** lifecycle-concurrency
+- **Effort:** M
+
+### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
+
+- **Area:** compat · qualification
+- **Where:** scripts/dev-x86_64.sh promotion-closure; POSIX admission evidence under .work/<arch>/tmp
+- **Problem:** POSIX admission receipts name artifacts under .work/<arch>/tmp (for example tmp/owned-crypt-runtime.*/profile-request.json). promotion-closure runs the ledger in a read-only container whose private tmp hides them, so its replay fails (missing or unreadable artifact), and any tmp cleanup would invalidate a retained candidate. Found while fixing step 85 (db31816bd).
+- **Recommendation:** Have the producers keep admission inputs below the run work root instead of tmp, then make promotion-closure replay them; add a test that replays receipts with tmp empty.
+- **Fix with:** root-cause
 - **Effort:** M
 
 ### CRAB-23 · P4 · Validators and the parity ledger read plan.md, blocking its move into the roadmap

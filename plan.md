@@ -269,7 +269,13 @@ unmapped `.work/x86_64` path to their admission readers (`24ab6c549`). Merged
 as `cb88207ac`, the ledger validator passes natively on the retained evidence;
 a resume then passed the six other chain gates, and capability accounting
 rejected the POSIX admission receipt as changed. A fresh run started at
-`cb88207ac` on 2026-11-29.
+`cb88207ac` on 2026-11-29. It passed steps 0–84, the whole qualification chain
+included, and failed step 85: `parity-ledger` replayed receipts on the host,
+where the Lua report's pinned oracle compiler path does not exist. Step 85
+now replays them in the pinned image through the dispatcher (`db31816bd`),
+proved on that run's evidence in the image (26 families pass). Step 85
+repeats step 84's gate check but stays, so the 86-step rule is unchanged. A
+fresh run started at `61f6b56fa` on 2026-11-29.
 
 Allocator M2 on AArch64: all eight components run natively with no C/Rust
 mismatch; bitmaps and recursion are complete (`f9d27ec12`). `0dbeffd7e` closed
