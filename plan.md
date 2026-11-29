@@ -262,7 +262,14 @@ work root (`f1fa87aa3`). POSIX, resolver, loader, rust-std-lto and
 source-build gates passed on resume. Capability accounting then rejected
 family evidence bound to the pre-declaration ledger, as designed, so a fresh
 run started on `candidate/arm-cand4` at `4ecbfaf51`. Lua evidence is bound to
-the revision, so any harness commit reruns its four steps.
+the revision, so any harness commit reruns its four steps. That fresh run passed
+83 steps and stopped at capability accounting, which rejected the c-abi-compat
+assessment: the c-abi-compat and text family readers still passed the
+unmapped `.work/x86_64` path to their admission readers (`24ab6c549`). Merged
+as `cb88207ac`, the ledger validator passes natively on the retained evidence;
+a resume then passed the six other chain gates, and capability accounting
+rejected the POSIX admission receipt as changed. A fresh run started at
+`cb88207ac` on 2026-11-29.
 
 Allocator M2 on AArch64: all eight components run natively with no C/Rust
 mismatch; bitmaps and recursion are complete (`f9d27ec12`). `0dbeffd7e` closed
