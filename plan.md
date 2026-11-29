@@ -253,6 +253,16 @@ failed because the pinned nightly passes `-mfix-cortex-a53-843419` on every
 aarch64 gnu-cc link, which the owned Rust link refused (`cd162175f` admits
 it). That file is product source, so candidate 4 restarted on fresh work at
 `cd162175f`, on an engine rebuilt at ctrs `e40865c` (wire protocol 10).
+Its resumes then cleared step 84 gate by gate: the static C ABI differential
+now runs natively on aarch64 (`1fa0d953d`); the candidate branch
+`candidate/arm-cand4` carries the provisional chain declaration (`bca2cc46f`,
+pattern `5be77042f`); rust-std-lto compares its cohort by product, not
+revision (`bcafae7c6`, CRAB-25); ledger receipts resolve below the native
+work root (`f1fa87aa3`). POSIX, resolver, loader, rust-std-lto and
+source-build gates passed on resume. Capability accounting then rejected
+family evidence bound to the pre-declaration ledger, as designed, so a fresh
+run started on `candidate/arm-cand4` at `4ecbfaf51`. Lua evidence is bound to
+the revision, so any harness commit reruns its four steps.
 
 Allocator M2 on AArch64: all eight components run natively with no C/Rust
 mismatch; bitmaps and recursion are complete (`f9d27ec12`). `0dbeffd7e` closed

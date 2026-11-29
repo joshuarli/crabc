@@ -8671,6 +8671,36 @@ class X86ParityLedgerTests(unittest.TestCase):
             self.assertIs(admitted, facts)
             admission_facts.assert_called_once_with(root, Path(".work/x86_64/resolver-family/assessment.json"))
 
+    def test_family_assessments_are_read_below_the_native_work_root(self) -> None:
+        data = self.data()
+        c_abi, posix = self._admitted_c_abi_compat(data)
+        text = self.family(data, "libc.text-math-locale-stdio")
+        text["status"] = "foundation-verified"
+        for entry in text["native_evidence"]:
+            entry["state"] = "verified"
+        next(entry for entry in text["native_evidence"]
+             if entry["command"] == ledger.TEXT_MATH_LOCALE_STDIO_FAMILY_COMMAND)["receipt"] = (
+            ".work/x86_64/text-family/receipt.json")
+        readers = (
+            (c_abi, ledger.require_c_abi_compat_family_admission, "owned_c_abi_compat_family",
+             ".work/aarch64/resolver-family/assessment.json"),
+            (text, ledger.require_text_math_locale_stdio_family_admission,
+             "owned_text_math_locale_stdio_family", ".work/aarch64/text-family/receipt.json"),
+        )
+        for family, require, module, native in readers:
+            with self.subTest(module=module), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                posix_admission, facts = self._resolver_admission_fixture(root)
+                (root / native).parent.mkdir(parents=True, exist_ok=True)
+                (root / native).write_text("{}", encoding="utf-8")
+                with mock.patch.object(ledger, "ROOT", root), mock.patch.object(
+                    NATIVE_ARCH, "native_arch", lambda: ORIGINAL_NATIVE_ARCH("aarch64"),
+                ), mock.patch.object(ledger, "require_posix_cohort_admission"), mock.patch.object(
+                    importlib.import_module(module), "admission_facts", return_value=facts,
+                ) as admission_facts:
+                    self.assertIs(require(family, posix, posix_admission), facts)
+                admission_facts.assert_called_once_with(root, Path(native))
+
     def test_c_abi_compat_family_admission_rejects_other_cohort_or_incomplete_evidence(self) -> None:
         family, posix = self._admitted_c_abi_compat(self.data())
         c_abi_family = importlib.import_module("owned_c_abi_compat_family")
