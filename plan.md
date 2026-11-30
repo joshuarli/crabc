@@ -275,7 +275,23 @@ where the Lua report's pinned oracle compiler path does not exist. Step 85
 now replays them in the pinned image through the dispatcher (`db31816bd`),
 proved on that run's evidence in the image (26 families pass). Step 85
 repeats step 84's gate check but stays, so the 86-step rule is unchanged. A
-fresh run started at `61f6b56fa` on 2026-11-29.
+fresh run started at `61f6b56fa` on 2026-11-29; one resume at that revision
+replaced a capability-accounting gate timeout under host load.
+
+**AArch64 M6 result, 2026-11-30: complete.** `candidate/arm-cand4` at
+`61f6b56faaa6843c4baab9c5b8eb4b9915141042` (product content sha256
+`0cbf0956…79f1ef9`) finished all 86 steps with `complete: true` and
+`fresh: true`, profile `correctness`, no preflight blockers. The
+qualification chain passed all seven active gates (abi-differential,
+posix-process, resolver-network, loader-corpus, rust-std-lto, source-build,
+capability.accounting); `performance.release` is deferred under D23, so the
+chain reports `complete_profile: true`, `complete_chain: false`. Evidence is
+in the devbox clone `crabc:/work/crabc/.work/wt/arm-cand4`: summary
+`.work/aarch64/feature-complete/summary.json`, chain receipt
+`.work/aarch64/qualification-receipts/chain-capability.accounting-1795996593825193046-hlmkeq6n/receipt.json`.
+This is the AArch64 half of M6 only. Under D25 F2 is accepted when the native
+x86-64 candidate at this same SHA also completes fresh; that run belongs to the
+x86 phase. Keep `candidate/arm-cand4` (pushed) fixed for it.
 
 Allocator M2 on AArch64: all eight components run natively with no C/Rust
 mismatch; bitmaps and recursion are complete (`f9d27ec12`). `0dbeffd7e` closed
