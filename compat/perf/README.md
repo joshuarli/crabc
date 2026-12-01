@@ -230,12 +230,16 @@ and N3. The bound compares the paired N2−N1 instruction increments. N3
 retains the linearity check, and exact syscall parity still requires separate
 trace evidence.
 
-Each native attempt also collects startup instruction trials against the
-matched reference. The collector replays their build inputs, staged roots,
-wrapper calibration and raw counters, and requires all three attempts to
-pass the instruction bound. It reports every other row's missing matched-LLVM
-instruction evidence as a release blocker. Existing attempts without these
-trials remain nonqualifying.
+Each native attempt also collects startup and constructor/destructor instruction
+trials against the matched reference. The collector replays their build inputs, staged roots,
+wrapper calibration and raw counters. It also replays the three-iteration
+instruction trials for the workload's synchronous syscall, allocator and
+in-memory string and memory loops. Startup's release ratio uses the highest
+candidate trial minus the lowest candidate wrapper count, divided by the
+lowest reference trial minus the highest reference wrapper count; all
+corrected counts must be positive. All three attempts must pass the unchanged
+instruction bound. Missing instruction evidence for other rows remains a
+release blocker. Existing attempts without these trials remain nonqualifying.
 
 The counted supervisor writes its result with a fixed-cost decimal encoder.
 Its rusage formatting therefore retires the same instruction count whether a

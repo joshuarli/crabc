@@ -51,7 +51,7 @@ class InstructionTrialTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(dir=WORK_ROOT)
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name)
-        self.command = ["perf", "stat", "-x,", "-e", "instructions:u",
+        self.command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
                         "/workspace/launcher", "/workspace/musl", "/workspace/stdout",
                         "/workspace/stderr", "/workspace/result.json", "1000", "/app/bin/workload", "startup", "1"]
         self.write_command(self.command)
@@ -76,6 +76,13 @@ class InstructionTrialTests(unittest.TestCase):
 
     def test_replay_uses_the_raw_instruction_count(self) -> None:
         self.assertEqual(evidence.replay_instruction_trial(self.directory, self.command, b"ok\n"), 1234567)
+
+    def test_startup_upper_charges_wrapper_variation_against_the_candidate(self) -> None:
+        values = {"ref_runs": [1100, 1100, 1100], "cand_runs": [1201, 1201, 1201],
+                  "wrapper_runs": {"musl": [99, 100, 101], "crabc": [99, 100, 101]}}
+        self.assertGreater(evidence.startup_instruction_upper(values), 1.10)
+        values["wrapper_runs"]["musl"] = [1100, 1100, 1100]
+        self.assertIsNone(evidence.startup_instruction_upper(values))
 
     def test_matched_reference_requires_the_pinned_image_artifacts_and_compiler(self) -> None:
         record = {"artifacts": dict(evidence.MATCHED_REFERENCE_ARTIFACTS),
@@ -134,7 +141,7 @@ class InstructionTrialTests(unittest.TestCase):
             for name in ("stdout", "stderr", "result.json", "perf.stderr"):
                 shutil.copyfile(self.directory / name, trial / name)
             record = lambda path: evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(path))
-            command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
+            command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
                        *(record(trial / name) for name in ("stdout", "stderr", "result.json")),
                        "1000", "/app/bin/workload", "startup", "1"]
             (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
@@ -173,7 +180,7 @@ class InstructionTrialTests(unittest.TestCase):
                     (trial / "stdout").write_bytes(stdout)
                     (trial / "stderr").write_bytes(b"")
                     (trial / "perf.stderr").write_text(f"{counter},,instructions:u,1000,100.00,,,\n")
-                    command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
+                    command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
                                *(record(trial / item) for item in ("stdout", "stderr", "result.json")),
                                "1000", binary, *arguments]
                     (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
@@ -211,7 +218,7 @@ class InstructionTrialTests(unittest.TestCase):
                     (trial / "stderr").write_bytes(b"")
                     counter = 100 + n * (10 if name == "musl" else 11)
                     (trial / "perf.stderr").write_text(f"{counter},,instructions:u,1000,100.00,,,\n")
-                    command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
+                    command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
                                *(record(trial / item) for item in ("stdout", "stderr", "result.json")),
                                "1000", "/app/bin/workload", *arguments]
                     (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
@@ -239,7 +246,7 @@ class InstructionTrialTests(unittest.TestCase):
             (trial / "stdout").write_bytes(b"ok\n")
             (trial / "stderr").write_bytes(b"")
             (trial / "perf.stderr").write_text(f"{1000 + index},,instructions:u,1000,100.00,,,\n")
-            command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lanes[name]),
+            command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u", record(launcher), record(lanes[name]),
                        *(record(trial / item) for item in ("stdout", "stderr", "result.json")),
                        "1000", "/app/bin/workload", "stress"]
             (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
@@ -253,9 +260,14 @@ class InstructionTrialTests(unittest.TestCase):
 
 class StartupAttemptReplayTests(unittest.TestCase):
     def test_attempt_replays_startup_and_rejects_substituted_runtime(self) -> None:
+        for row_name, artifact in (("startup", "workload"), ("startup_constructor_destructor", "constructor")):
+            with self.subTest(row=row_name):
+                self.check_attempt(row_name, artifact)
+
+    def check_attempt(self, row_name: str, artifact: str) -> None:
         with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary:
             attempt_dir = Path(temporary)
-            work = attempt_dir / "instructions"
+            work = attempt_dir / ("instructions" if row_name == "startup" else "instructions-constructor")
             build = work / "build"
             build.mkdir(parents=True)
             launcher = attempt_dir / "launcher"
@@ -266,7 +278,7 @@ class StartupAttemptReplayTests(unittest.TestCase):
             nop.write_bytes(b"nop executable")
             candidate = attempt_dir / "candidate"
             candidate.write_bytes(b"candidate executable")
-            matched = build / "musl/bin/workload"
+            matched = build / "musl/bin" / artifact
             matched.parent.mkdir(parents=True)
             matched.write_bytes(b"matched executable")
             obj = attempt_dir / "workload.o"
@@ -284,7 +296,7 @@ class StartupAttemptReplayTests(unittest.TestCase):
             for name, lane in lanes.items():
                 (lane / "app/bin").mkdir(parents=True)
                 shutil.copyfile(nop, lane / "app/bin/counts-nop")
-                shutil.copyfile(matched if name == "musl" else candidate, lane / "app/bin/workload")
+                shutil.copyfile(matched if name == "musl" else candidate, lane / "app/bin" / artifact)
                 (lane / "lib").mkdir()
                 (lane / "usr/lib").mkdir(parents=True)
                 fixture = lane / evidence.IO_FIXTURE_FILE.lstrip("/")
@@ -306,7 +318,7 @@ class StartupAttemptReplayTests(unittest.TestCase):
             for name, lane in lanes.items():
                 for directory, binary, args, stdout, count in (
                     (work / f"counts-nop-{name}", "/app/bin/counts-nop", [], b"", 100),
-                    (work / f"counts/startup/{name}-perf", "/app/bin/workload", ["startup", "1"], b"ok\n", 1100),
+                    (work / f"counts/{row_name}/{name}-perf", f"/app/bin/{artifact}", [row_name, "1"], b"ok\n", 1100),
                 ):
                     for index in range(3):
                         trial = directory / f"trial-{index}"
@@ -315,8 +327,8 @@ class StartupAttemptReplayTests(unittest.TestCase):
                         (trial / "stderr").write_bytes(b"")
                         (trial / "result.json").write_text(json.dumps(result))
                         (trial / "perf.stderr").write_text(f"{count},,instructions:u,1000,100.00,,,\n")
-                        command = ["perf", "stat", "-x,", "-e", "instructions:u",
-                                   identity(launcher)["path"], identity(lane / "app/bin/workload")["path"].removesuffix("/app/bin/workload"),
+                        command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                   identity(launcher)["path"], identity(lane / "app/bin" / artifact)["path"].removesuffix(f"/app/bin/{artifact}"),
                                    *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
                                    "1000", binary, *args]
                         (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
@@ -327,21 +339,22 @@ class StartupAttemptReplayTests(unittest.TestCase):
             roots = {name: {"root": evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(lane)),
                             "inventory": evidence.inventory_tree(lane)} for name, lane in lanes.items()}
             instructions = evidence.replay_startup_instructions(
-                ROOT, launcher, lanes, work / "counts/startup", {name: work / f"counts-nop-{name}" for name in lanes},
-                "1000", {name: ("/app/bin/workload", ["startup", "1"]) for name in lanes}, b"ok\n")
+                ROOT, launcher, lanes, work / "counts" / row_name, {name: work / f"counts-nop-{name}" for name in lanes},
+                "1000", {name: (f"/app/bin/{artifact}", [row_name, "1"]) for name in lanes}, b"ok\n")
             record = {
                 "status": "complete", "reference": reference, "timeout_ms": "1000",
                 "link": {"output": identity(matched), "command": evidence.matched_musl_link_command(
-                    evidence.MATCHED_MUSL_ROOT, "workload", False, flags, [], [identity(obj)["path"]], [], identity(matched)["path"]), "raw": {}},
+                    evidence.MATCHED_MUSL_ROOT, artifact, False, flags, [], [identity(obj)["path"]], [], identity(matched)["path"]), "raw": {}},
                 "nop_source": identity(source), "nop_binary": identity(nop),
                 "nop_compile": {"command": [evidence.FIXED_MUSL_COMPILER, "-O2", "-static", "-nostdlib", "-fno-pic",
                                             identity(source)["path"], "-o", identity(nop)["path"]],
                                 "stdout": identity(raw), "stderr": identity(raw)},
                 "roots": roots, "instructions": instructions,
             }
-            attempt = {"measurement": {"instruction_startup": record}, "attempt": {"docker_image_id": evidence.MATCHED_REFERENCE_IMAGE},
-                       "build": {"objects": {"workload": {"object": identity(obj)}},
-                                 "links": {"workload": {"candidate": {"output": identity(candidate)}}},
+            field = "instruction_startup" if row_name == "startup" else "instruction_constructor"
+            attempt = {"measurement": {field: record}, "attempt": {"docker_image_id": evidence.MATCHED_REFERENCE_IMAGE},
+                       "build": {"objects": {artifact: {"object": identity(obj)}},
+                                 "links": {artifact: {"candidate": {"output": identity(candidate)}}},
                                  "harness": {"timing_launcher": {"output": identity(launcher)}}},
                        "product": {"before": {"payload": {"usr/lib/libc.so": identity(product),
                                                           "lib/ld-crabc-x86_64.so.1": identity(product_loader)}}},
@@ -350,12 +363,12 @@ class StartupAttemptReplayTests(unittest.TestCase):
             work_dir = evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(attempt_dir))
             with patch.object(evidence, "MATCHED_REFERENCE_ARTIFACTS", artifacts), \
                  patch.object(evidence, "_verify_readelf_record"):
-                checked = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                checked = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)
                 self.assertEqual(checked["status"], "pass")
                 runner = __import__("run_x86_64")
                 state = SimpleNamespace(root=ROOT, work=attempt_dir, product=attempt_dir,
-                                        musl_cc=Path(evidence.FIXED_MUSL_COMPILER), objects={"workload": object()},
-                                        candidate={"workload": object()}, timing_launcher=SimpleNamespace(output=launcher))
+                                        musl_cc=Path(evidence.FIXED_MUSL_COMPILER), objects={artifact: object()},
+                                        candidate={artifact: object()}, timing_launcher=SimpleNamespace(output=launcher))
                 provider = SimpleNamespace(output=matched, command=record["link"]["command"], raw={})
 
                 def calibrate(built: object, *_args: object) -> dict[str, int]:
@@ -371,18 +384,108 @@ class StartupAttemptReplayTests(unittest.TestCase):
                      patch.object(runner, "counts_calibrate_wrapper", side_effect=calibrate), \
                      patch.object(runner, "counts_trial"), \
                      patch.object(runner, "normalize_retained_tree"), \
-                     patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
-                     patch.object(runner, "virtual_arguments", return_value=["startup", "1"]):
-                    produced = runner.collect_startup_instructions(state, Mock(), 1.0, evidence.MATCHED_REFERENCE_IMAGE)
-                attempt["measurement"]["instruction_startup"] = produced
-                self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)["status"], "pass")
+                     patch.object(runner, "virtual_binary", return_value=f"/app/bin/{artifact}"), \
+                     patch.object(runner, "virtual_arguments", return_value=[row_name, "1"]):
+                    produced = runner.collect_startup_instructions(
+                        state, SimpleNamespace(name=row_name, timed_artifact=artifact), 1.0, evidence.MATCHED_REFERENCE_IMAGE)
+                attempt["measurement"][field] = produced
+                self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)["status"], "pass")
+                with patch.object(evidence, "_x86_module", return_value=SimpleNamespace(CORE_IMAGE_ID="sha256:" + "0" * 64)):
+                    with self.assertRaisesRegex(evidence.EvidenceError, "current core image pin"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)
+                if row_name == "startup":
+                    loop_dir = work / "counts/getpid"
+                    for name, lane in lanes.items():
+                        targets = [(n, loop_dir / f"{name}-n{n}-perf") for n in (200000, 400000, 600000)]
+                        if name == "musl":
+                            targets.append((200000, loop_dir / "probe"))
+                        for n, output in targets:
+                            for index in range(3):
+                                trial = output / f"trial-{index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text(f"{100 + n * (10 if name == 'musl' else 11)},,instructions:u,1000,100.00,,,\n")
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", "/app/bin/workload", "getpid", str(n)]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                    loop_row = next(item for item in runner.performance_rows(ROOT) if item.name == "getpid")
+                    lane_records = {name: SimpleNamespace(root=path) for name, path in lanes.items()}
+                    with patch.object(runner, "counts_trial", return_value=[2_000_100] * 3), \
+                         patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                         patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: ["getpid", str(item.iterations)]):
+                        loop = runner.collect_loop_instructions(ROOT, state.timing_launcher, lane_records, loop_row,
+                                                                loop_dir, 1.0, {"musl": 100, "crabc": 100})
+                    produced["loops"] = {"getpid": loop}
+                    attempt["measurement"]["selected_workloads"] = ["startup", "getpid"]
+                    checked = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    self.assertEqual(checked["loops"]["getpid"]["status"], "pass")
+                    loop["n1"] += 1
+                    with self.assertRaisesRegex(evidence.EvidenceError, "probe size differs"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    loop["n1"] -= 1
+                    matrix_name = "memcpy_64_unaligned"
+                    matrix_dir = work / "counts" / matrix_name
+                    for name, lane in lanes.items():
+                        targets = [(n, matrix_dir / f"{name}-n{n}-perf") for n in (2000000, 4000000, 6000000)]
+                        if name == "musl":
+                            targets.append((2000000, matrix_dir / "probe"))
+                        for n, output in targets:
+                            for index in range(3):
+                                trial = output / f"trial-{index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text(f"{100 + n * (10 if name == 'musl' else 11)},,instructions:u,1000,100.00,,,\n")
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", "/app/bin/workload", "memcpy_matrix", str(n), "64", "1", "3"]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                    matrix_row = next(item for item in runner.performance_rows(ROOT) if item.name == matrix_name)
+                    with patch.object(runner, "counts_trial", return_value=[20_000_100] * 3), \
+                         patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                         patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: ["memcpy_matrix", str(item.iterations), "64", "1", "3"]):
+                        produced["loops"][matrix_name] = runner.collect_loop_instructions(
+                            ROOT, state.timing_launcher, lane_records, matrix_row, matrix_dir, 1.0, {"musl": 100, "crabc": 100})
+                    attempt["measurement"]["selected_workloads"].append(matrix_name)
+                    self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)["loops"][matrix_name]["status"], "pass")
+                    matrix_command = matrix_dir / "musl-n2000000-perf/trial-0/perf.command.json"
+                    saved_command = matrix_command.read_text()
+                    matrix_command.write_text(saved_command.replace('"64"', '"65"'))
+                    with self.assertRaisesRegex(evidence.EvidenceError, "selected command"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    matrix_command.write_text(saved_command)
                 attempt["tools"]["before"]["host"]["environment"]["CRABC_PERF_CONTAINER_POLICY"] = evidence.PERFORMANCE_CONTAINER_POLICY
                 with self.assertRaisesRegex(evidence.EvidenceError, "instruction container authority"):
-                    evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)
                 attempt["tools"]["before"]["host"]["environment"]["CRABC_PERF_CONTAINER_POLICY"] = evidence.INSTRUCTION_CONTAINER_POLICY
+                wrapper_counter = work / "counts-nop-musl/trial-0/perf.stderr"
+                saved_wrapper = wrapper_counter.read_bytes()
+                wrapper_counter.write_text("101,,instructions:u,1000,100.00,,,\n")
+                saved_instructions = produced["instructions"]
+                produced["instructions"] = evidence.replay_startup_instructions(
+                    ROOT, launcher, lanes, work / "counts" / row_name,
+                    {name: work / f"counts-nop-{name}" for name in lanes}, "1000",
+                    {name: (f"/app/bin/{artifact}", [row_name, "1"]) for name in lanes}, b"ok\n")
+                bounded = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)
+                self.assertEqual(bounded["status"], "pass")
+                self.assertGreater(bounded["instructions"]["ratio_insn"], produced["instructions"]["ratio_insn"])
+                wrapper_counter.write_bytes(saved_wrapper)
+                produced["instructions"] = saved_instructions
+                counter = work / "counts" / row_name / "crabc-perf/trial-0/perf.stderr"
+                saved_counter = counter.read_bytes()
+                counter.write_text("1200,,instructions:u,1000,100.00,,,\n")
+                with self.assertRaisesRegex(evidence.EvidenceError, "startup instructions differ"):
+                    evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)
+                counter.write_bytes(saved_counter)
                 (lanes["musl"] / "lib/libc.so").write_bytes(b"substituted runtime")
                 with self.assertRaises(evidence.EvidenceError):
-                    evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)
 
 
 class ObjectCompileClosureTests(unittest.TestCase):
@@ -1812,10 +1915,10 @@ class CollectorCompositionTests(unittest.TestCase):
                     "2 of 2 rows lack passing matched-LLVM instruction evidence: startup, getpid",
                     release["blockers"],
                 )
-                with patch.object(evidence, "replay_attempt_startup_instructions", side_effect=lambda _root, _attempt, _work, index: {
+                with patch.object(evidence, "replay_attempt_startup_instructions", side_effect=lambda _root, _attempt, _work, index, *, row_name: {
                     "status": "pass", "reference_label": "matched-llvm-23",
                     "instructions": {"ratio_insn": 1.0 + index / 100},
-                }):
+                } if row_name == "startup" else None):
                     measured, measured_release, _host = evidence.replay_collection(ROOT, report)
                 self.assertEqual(measured["rows"]["startup"]["instructions"]["ratio_insn"], 1.03)
                 self.assertIn("1 of 2 rows lack passing matched-LLVM instruction evidence: getpid",

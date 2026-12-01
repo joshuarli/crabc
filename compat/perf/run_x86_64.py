@@ -3608,11 +3608,20 @@ def run_attempt(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
         }
         try:
             startup = next(row for row in selected if row.name == "startup")
+            loop_names = set(evidence.collector_loop_rows(root))
             report["measurement"]["instruction_startup"] = collect_startup_instructions(
                 state, startup, args.timeout, report["attempt"]["docker_image_id"],
+                loop_rows=[row for row in selected if row.name in loop_names],
             )
         except (StopIteration, AdapterError, evidence.EvidenceError, OSError) as error:
             report["measurement"]["instruction_startup"] = {"status": "unavailable", "reason": str(error)}
+        try:
+            constructor = next(row for row in selected if row.name == "startup_constructor_destructor")
+            report["measurement"]["instruction_constructor"] = collect_startup_instructions(
+                state, constructor, args.timeout, report["attempt"]["docker_image_id"],
+            )
+        except (StopIteration, AdapterError, evidence.EvidenceError, OSError) as error:
+            report["measurement"]["instruction_constructor"] = {"status": "unavailable", "reason": str(error)}
         report["source"]["after"] = evidence.seal_files(source_paths)
         report["source"]["source_sha256_after"] = native_source_digest(root)
         report["product"]["after"] = record_product(root, product)
@@ -3772,7 +3781,7 @@ def check(args: argparse.Namespace) -> evidence.CheckedReport:
 COUNTS_KIND = KIND + "-counts"
 COUNTS_MIN_REF_LOOP_INSNS = evidence.MIN_REFERENCE_LOOP_INSTRUCTIONS
 COUNTS_DETERMINISM_TOLERANCE = evidence.INSTRUCTION_DETERMINISM_TOLERANCE
-COUNTS_LINEARITY_TOLERANCE = 0.005
+COUNTS_LINEARITY_TOLERANCE = evidence.INSTRUCTION_LINEARITY_TOLERANCE
 COUNTS_PERF_REPEATS = 3
 COUNTS_FIXED_N_STRESS_ROWS = frozenset({"loader_dynamic_tls_growth"})
 COUNTS_PAIRED_THREAD_ROWS = frozenset({
@@ -3853,32 +3862,45 @@ def capture_matched_reference(image_id: str) -> dict[str, Any]:
 
 def collect_startup_instructions(
     attempt: BuildState, row: performance_profile.PerformanceRow, timeout: float, image_id: str,
+    *, loop_rows: Sequence[performance_profile.PerformanceRow] = (),
 ) -> dict[str, Any]:
     reference = capture_matched_reference(image_id)
-    work = attempt.work / "instructions"
+    require(row.name in {"startup", "startup_constructor_destructor"}, "startup instruction row differs")
+    artifact = row.timed_artifact
+    work = attempt.work / ("instructions" if row.name == "startup" else "instructions-constructor")
     work.mkdir()
     state = BuildState(root=attempt.root, work=work, product=attempt.product, musl_cc=attempt.musl_cc,
-                       raw_root=work / "raw", objects={"workload": attempt.objects["workload"]},
-                       candidate={"workload": attempt.candidate["workload"]}, timing_launcher=attempt.timing_launcher)
-    provider = musl_link(state, "workload", [state.objects["workload"]], shared=False,
+                       raw_root=work / "raw", objects={artifact: attempt.objects[artifact]},
+                       candidate={artifact: attempt.candidate[artifact]}, timing_launcher=attempt.timing_launcher)
+    provider = musl_link(state, artifact, [state.objects[artifact]], shared=False,
                          musl_root=Path(evidence.MATCHED_MUSL_ROOT))
-    assert_provider_dynamic(provider, state.root, ["libc.so"], "matched musl workload")
+    assert_provider_dynamic(provider, state.root, ["libc.so"], f"matched musl {artifact}")
     lanes = {name: stage_lane(work, state, name=name, selected=[row], product=state.product,
                               musl_root=Path(evidence.MATCHED_MUSL_ROOT)) for name in ("musl", "crabc")}
     launcher = state.timing_launcher
     require(launcher is not None, "instruction timing launcher is absent")
-    counts_calibrate_wrapper(state, launcher, lanes, timeout)
+    wrapper = counts_calibrate_wrapper(state, launcher, lanes, timeout)
     for name, lane in lanes.items():
         counts_trial("perf", state.root, launcher, lane.root, virtual_binary(row, lane), virtual_arguments(row, lane),
-                     work / "counts/startup" / f"{name}-perf", timeout)
-        normalize_retained_tree(state.root, work / "counts/startup" / f"{name}-perf")
+                     work / "counts" / row.name / f"{name}-perf", timeout)
+        normalize_retained_tree(state.root, work / "counts" / row.name / f"{name}-perf")
         normalize_retained_tree(state.root, lane.root)
     result = evidence.replay_startup_instructions(
-        state.root, launcher.output, {name: lane.root for name, lane in lanes.items()}, work / "counts/startup",
+        state.root, launcher.output, {name: lane.root for name, lane in lanes.items()}, work / "counts" / row.name,
         {name: work / f"counts-nop-{name}" for name in lanes}, timeout_milliseconds(timeout),
         {name: (virtual_binary(row, lane), virtual_arguments(row, lane)) for name, lane in lanes.items()},
         EXPECTED_STDOUT,
     )
+    loops = {}
+    loop_names = set(evidence.collector_loop_rows(state.root)) if loop_rows else set()
+    for loop_row in loop_rows:
+        require(row.name == "startup" and loop_row.name in loop_names,
+                "instruction loop roster differs")
+        try:
+            loops[loop_row.name] = collect_loop_instructions(state.root, launcher, lanes, loop_row,
+                                                              work / "counts" / loop_row.name, timeout, wrapper)
+        except (AdapterError, evidence.EvidenceError, OSError) as error:
+            loops[loop_row.name] = {"status": "unavailable", "reason": str(error)}
     require(capture_matched_reference(image_id) == reference, "matched reference changed during startup trials")
     return {
         "status": "complete", "reference": reference, "timeout_ms": timeout_milliseconds(timeout),
@@ -3888,8 +3910,31 @@ def collect_startup_instructions(
         "nop_compile": state.counts_nop_compile,
         "roots": {name: {"root": recorded_path(state.root, lane.root), "inventory": evidence.inventory_tree(lane.root)}
                   for name, lane in lanes.items()},
-        "instructions": result,
+        "instructions": result, "loops": loops,
     }
+
+
+def collect_loop_instructions(
+    root: Path, launcher: TimingLauncher, lanes: Mapping[str, Lane], row: performance_profile.PerformanceRow,
+    directory: Path, timeout: float, wrapper: Mapping[str, int],
+) -> dict[str, Any]:
+    probe = counts_trial("perf", root, launcher, lanes["musl"].root, virtual_binary(row, lanes["musl"]),
+                         virtual_arguments(row, lanes["musl"]), directory / "probe", timeout)
+    n1 = scale_counts_n1(row.iterations, sum(probe) // len(probe), wrapper["musl"])
+    invocations = [counts_scaled_row(row, n1 * factor) for factor in (1, 2, 3)]
+    for name, lane in lanes.items():
+        for item in invocations:
+            output = directory / f"{name}-n{item.iterations}-perf"
+            counts_trial("perf", root, launcher, lane.root, virtual_binary(item, lane), virtual_arguments(item, lane),
+                         output, timeout)
+    normalize_retained_tree(root, directory)
+    instructions = evidence.replay_loop_instructions(
+        root, launcher.output, {name: lane.root for name, lane in lanes.items()}, directory,
+        timeout_milliseconds(timeout),
+        {name: [(item.iterations, virtual_binary(item, lane), virtual_arguments(item, lane))
+                for item in invocations] for name, lane in lanes.items()}, EXPECTED_STDOUT,
+    )
+    return {"status": "complete", "n1": n1, "instructions": instructions}
 
 
 def counts_per_op(value_hi: float, value_lo: float, n_hi: int, n_lo: int) -> float:
@@ -4155,7 +4200,7 @@ def counts_trial(
         for index in range(repeats):
             trial = outdir / f"trial-{index}"
             with start_peer(trial / "peer") if start_peer is not None else nullcontext():
-                command = ["perf", "stat", "-x,", "-e", "instructions:u",
+                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
                            *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)]
                 run_counts_tool(command, root, timeout, tool, trial)
         return evidence.replay_instruction_trials(
@@ -4414,15 +4459,6 @@ def measure_counts_startup(
     judgement = judge_allocator_syscalls(syscalls["musl"]["calls"], syscalls["crabc"]["entries"])
     ratio = startup["crabc"] / startup["musl"] if startup["musl"] > 0 else None
     deterministic = all(counts_runs_agree(t) for t in insn.values())
-    status = classify_counts_row(
-        has_counts=True, deterministic=deterministic,
-        linear=True, matched=matched,
-        ref_sys_perop=judgement["reference"]["total"], cand_sys_perop=judgement["judged"]["total"],
-        ref_sys_whole=judgement["reference"]["total"], cand_sys_whole=judgement["judged"]["total"],
-        ratio_insn=ratio, allocator_attributed="allocator" in row.name,
-        syscall_excess=judgement["excess"])
-    if stress_diagnostic and status == "pass":
-        status = "nondeterministic"
     instructions: dict[str, Any] = {"ref_runs": insn["musl"], "cand_runs": insn["crabc"],
                                     "startup": {"ref": startup["musl"], "cand": startup["crabc"],
                                                 "wrapper": dict(wrapper)},
@@ -4434,7 +4470,18 @@ def measure_counts_startup(
             {name: work / f"counts-nop-{name}" for name in lanes}, timeout_milliseconds(timeout),
             invocation, EXPECTED_STDOUT,
         )
-        require(replayed == instructions, "startup instruction results differ from raw trials")
+        require({key: value for key, value in replayed.items() if key != "wrapper_runs"} == instructions,
+                "startup instruction results differ from raw trials")
+        instructions["wrapper_runs"] = replayed["wrapper_runs"]
+    status = classify_counts_row(
+        has_counts=True, deterministic=deterministic,
+        linear=True, matched=matched,
+        ref_sys_perop=judgement["reference"]["total"], cand_sys_perop=judgement["judged"]["total"],
+        ref_sys_whole=judgement["reference"]["total"], cand_sys_whole=judgement["judged"]["total"],
+        ratio_insn=ratio, allocator_attributed="allocator" in row.name,
+        syscall_excess=judgement["excess"])
+    if stress_diagnostic and status == "pass":
+        status = "nondeterministic"
     record = {
         "args": virtual_arguments(row, lanes["musl"]),
         "n": {"n1": row.iterations, "n2": row.iterations, "n3": row.iterations},
