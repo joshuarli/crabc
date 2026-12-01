@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pinned-musl legacy timers and safe clock-adjustment evidence for owned x86 products.
+# Pinned-musl legacy timers and safe clock-adjustment evidence for native products.
 set -euo pipefail
 ulimit -c 0
 
@@ -82,7 +82,7 @@ assert_dynamic_providers() {
 }
 
 if [ -z "$provided_dynamic" ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/dynamic-product" >"$work/dynamic-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --architecture "$arch" --output "$work/dynamic-product" >"$work/dynamic-build.json"
     provided_dynamic="$work/dynamic-product"
 fi
 
@@ -92,7 +92,7 @@ fi
 run_cases oracle "$work/oracle"
 
 if [ "$#" -eq 0 ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --output "$work/static-product" >"$work/static-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --architecture "$arch" --output "$work/static-product" >"$work/static-build.json"
     assert_static_providers "$work/static-product/usr/lib/libc.a" "$work/static-symbols.txt"
     for mode in static static-pie; do
         "$work/static-product/bin/crabc-cc" "-$mode" "$work/workload.o" -o "$work/consumer-$mode"
