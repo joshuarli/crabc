@@ -237,7 +237,8 @@ instruction trials for synchronous syscall, allocator, clock and in-memory
 string and memory loops, including the cache-spanning fixtures, in the workload
 and supplemental binaries. Scheduling-dependent worker, synchronization and
 network loops use 31 seeded pairs and the one-sided 95% upper ratio; every
-network observation replays its private peer and resolver files. Startup's release ratio uses the highest
+network observation replays its private peer and resolver files. Startup and
+the fixed live-allocation one-shot use the highest
 candidate trial minus the lowest candidate wrapper count, divided by the
 lowest reference trial minus the highest reference wrapper count; all
 corrected counts must be positive. All three attempts must pass the unchanged

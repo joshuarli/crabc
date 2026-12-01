@@ -70,6 +70,7 @@ COLLECTOR_PAIRED_ROWS = frozenset({
     "allocator_worker_local_4k", "allocator_worker_local_64",
     "pthread_create_join_tls", "pthread_mutex_cond_ping_pong",
 })
+COLLECTOR_ONESHOT_ROWS = frozenset({"allocator_live_32m"})
 COLLECTOR_LOOP_MODES = frozenset({
     "clock_gettime", "gettimeofday", "getpid", "open_close", "fd_file_4k", "stdio_file_4k", "pthread_mutex_uncontended",
     "allocator_64", "allocator_4k", "memcpy_16k", "memset_16k", "strlen_16k", "memchr_16k",
@@ -2030,6 +2031,14 @@ def startup_instruction_upper(instructions: Mapping[str, Any]) -> float | None:
     return cand / ref
 
 
+def startup_instruction_result(instructions: Mapping[str, Any], label: str) -> dict[str, Any]:
+    deterministic = all((max(values) - min(values)) / (sum(values) / len(values)) <= INSTRUCTION_DETERMINISM_TOLERANCE
+                        for values in (instructions["ref_runs"], instructions["cand_runs"]))
+    ratio = startup_instruction_upper(instructions)
+    status = "pass" if deterministic and ratio is not None and 0 < ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
+    return {"status": status, "reference_label": label, "instructions": {"ratio_insn": ratio}}
+
+
 def replay_loop_instructions(
     checkout: Path, launcher: Path, lanes: Mapping[str, Path], directory: Path, timeout_ms: str,
     invocations: Mapping[str, Sequence[tuple[int, str, Sequence[str]]]], expected_stdout: bytes,
@@ -3695,7 +3704,7 @@ def replay_attempt_startup_instructions(
         artifact, directory = group, f"instructions-{group}"
         canonical = canonical_workload_invocations(checkout)
         selected = attempt["measurement"].get("selected_workloads", [])
-        group_rows = [name for name in selected if name in collector_loop_rows(checkout)
+        group_rows = [name for name in selected if (name in collector_loop_rows(checkout) or name in COLLECTOR_ONESHOT_ROWS)
                       and canonical[name]["binary"] == f"/app/bin/{group}"]
         require(group_rows, "supplemental instruction group has no rows")
         row_name = group_rows[0]
@@ -3712,6 +3721,8 @@ def replay_attempt_startup_instructions(
     fields = {"status", "reference", "timeout_ms", "link", "nop_source", "nop_binary", "nop_compile", "roots", "instructions"}
     if "loops" in record:
         fields.add("loops")
+    if "one_shots" in record:
+        fields.add("one_shots")
     require(set(record) == fields and record["status"] == "complete",
             f"attempt {index} startup instruction fields differ")
     require(attempt["tools"]["before"]["host"]["environment"].get("CRABC_PERF_CONTAINER_POLICY")
@@ -3833,17 +3844,14 @@ def replay_attempt_startup_instructions(
         for name in lanes:
             replay_instruction_trials(checkout, launcher, lanes[name], work / f"counts-nop-{name}",
                                       record["timeout_ms"], "/app/bin/counts-nop", [], b"", 3)
-        ratio, status = None, "fail"
+        startup_result = {"status": "fail", "reference_label": label, "instructions": {"ratio_insn": None}}
     else:
         replayed = replay_startup_instructions(
             checkout, launcher, lanes, work / "counts" / row_name, {name: work / f"counts-nop-{name}" for name in lanes},
             record["timeout_ms"], invocations, b"ok\n",
         )
         require(replayed == record["instructions"], "startup instructions differ from raw trials")
-        deterministic = all((max(values) - min(values)) / (sum(values) / len(values)) <= INSTRUCTION_DETERMINISM_TOLERANCE
-                            for values in (replayed["ref_runs"], replayed["cand_runs"]))
-        ratio = startup_instruction_upper(replayed)
-        status = "pass" if deterministic and ratio is not None and 0 < ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
+        startup_result = startup_instruction_result(replayed, label)
     checked_loops: dict[str, dict[str, Any]] = {}
     if "loops" in record:
         loops = record["loops"]
@@ -3924,7 +3932,28 @@ def replay_attempt_startup_instructions(
             loop_ratio = values["ratio_insn"]
             loop_status = "pass" if stable and linear and loop_ratio is not None and 0 < loop_ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
             checked_loops[name] = {"status": loop_status, "reference_label": label, "instructions": {"ratio_insn": loop_ratio}}
-    return {"status": status, "reference_label": label, "instructions": {"ratio_insn": ratio}, "loops": checked_loops}
+    checked_one_shots: dict[str, dict[str, Any]] = {}
+    if "one_shots" in record:
+        selected = attempt["measurement"].get("selected_workloads", [])
+        expected = {name for name in selected if name in COLLECTOR_ONESHOT_ROWS
+                    and canonical[name]["binary"] == f"/app/bin/{artifact}"}
+        one_shots = record["one_shots"]
+        require(isinstance(one_shots, dict) and set(one_shots) == expected, "instruction one-shot roster differs")
+        for name, shot in one_shots.items():
+            require(isinstance(shot, dict), f"{name} instruction record differs")
+            if shot.get("status") == "unavailable":
+                require(set(shot) == {"status", "reason"} and isinstance(shot["reason"], str),
+                        f"{name} unavailable instruction record differs")
+                continue
+            require(set(shot) == {"status", "instructions"} and shot["status"] == "complete",
+                    f"{name} instruction fields differ")
+            invocation = canonical[name]
+            values = replay_startup_instructions(
+                checkout, launcher, lanes, work / "counts" / name, {lane: work / f"counts-nop-{lane}" for lane in lanes},
+                record["timeout_ms"], {lane: (invocation["binary"], invocation["arguments"]) for lane in lanes}, b"ok\n")
+            require(values == shot["instructions"], f"{name} one-shot instructions differ from raw trials")
+            checked_one_shots[name] = startup_instruction_result(values, label)
+    return {**startup_result, "loops": checked_loops, "one_shots": checked_one_shots}
 
 
 def _replay_attempt(
@@ -3972,6 +4001,8 @@ def _replay_attempt(
         if instruction is not None:
             for loop_name, loop in instruction.pop("loops", {}).items():
                 scorecard[loop_name]["instruction"] = loop
+            for shot_name, shot in instruction.pop("one_shots", {}).items():
+                scorecard[shot_name]["instruction"] = shot
             scorecard[name]["instruction"] = instruction
     groups = attempt["measurement"].get("instruction_groups", {})
     require(isinstance(groups, dict) and set(groups) <= COLLECTOR_SUPPLEMENTAL_ARTIFACTS,
@@ -3979,7 +4010,8 @@ def _replay_attempt(
     if "instruction_groups" in attempt["measurement"]:
         canonical = canonical_workload_invocations(checkout)
         expected_groups = {canonical[name]["binary"].removeprefix("/app/bin/")
-                           for name in attempt["measurement"]["selected_workloads"] if name in collector_loop_rows(checkout)}
+                           for name in attempt["measurement"]["selected_workloads"]
+                           if name in collector_loop_rows(checkout) or name in COLLECTOR_ONESHOT_ROWS}
         require(set(groups) == expected_groups & COLLECTOR_SUPPLEMENTAL_ARTIFACTS,
                 "supplemental instruction group roster is incomplete")
     for group in sorted(groups):
@@ -3987,6 +4019,8 @@ def _replay_attempt(
         if instruction is not None:
             for loop_name, loop in instruction["loops"].items():
                 scorecard[loop_name]["instruction"] = loop
+            for shot_name, shot in instruction["one_shots"].items():
+                scorecard[shot_name]["instruction"] = shot
     return product_path, scorecard
 
 
@@ -4140,7 +4174,7 @@ def replay_collection(
     require(seen_indices == {1, 2, 3}, "collector omitted an attempt index")
     require(len(image_ids) == 1, "collector attempts used different Docker images")
     scorecard = {"budget": budget, **collector_scorecard(scorecards)}
-    for name in ("startup", "startup_constructor_destructor", *collector_loop_rows(checkout)):
+    for name in ("startup", "startup_constructor_destructor", *collector_loop_rows(checkout), *sorted(COLLECTOR_ONESHOT_ROWS)):
         if name not in scorecard["rows"]:
             continue
         instruction_attempts = [item[name].get("instruction") for item in scorecards]

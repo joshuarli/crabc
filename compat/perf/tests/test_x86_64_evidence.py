@@ -523,6 +523,34 @@ class StartupAttemptReplayTests(unittest.TestCase):
                             ROOT, state.timing_launcher, lane_records, group_row, group_dir, 1.0, {"musl": 100, "crabc": 100})
                     self.assertEqual(evidence.replay_attempt_startup_instructions(
                         ROOT, attempt, work_dir, 1, group=group)["loops"][row_name]["status"], "pass")
+                    shot_name = "allocator_live_32m"
+                    shot_dir = work / "counts" / shot_name
+                    shot_args = evidence.canonical_workload_invocations(ROOT)[shot_name]["arguments"]
+                    for name, lane in lanes.items():
+                        for index in range(3):
+                            trial = shot_dir / f"{name}-perf" / f"trial-{index}"
+                            trial.mkdir(parents=True)
+                            (trial / "stdout").write_bytes(b"ok\n")
+                            (trial / "stderr").write_bytes(b"")
+                            (trial / "result.json").write_text(json.dumps(result))
+                            (trial / "perf.stderr").write_text("1100,,instructions:u,1000,100.00,,,\n")
+                            command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                       identity(launcher)["path"], roots[name]["root"],
+                                       *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                       "1000", f"/app/bin/{artifact}", *shot_args]
+                            (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                    shot_values = evidence.replay_startup_instructions(
+                        ROOT, launcher, lanes, shot_dir, {name: work / f"counts-nop-{name}" for name in lanes},
+                        "1000", {name: (f"/app/bin/{artifact}", shot_args) for name in lanes}, b"ok\n")
+                    produced["one_shots"][shot_name] = {"status": "complete", "instructions": copy.deepcopy(shot_values)}
+                    attempt["measurement"]["selected_workloads"].append(shot_name)
+                    self.assertEqual(evidence.replay_attempt_startup_instructions(
+                        ROOT, attempt, work_dir, 1, group=group)["one_shots"][shot_name]["status"], "pass")
+                    produced["one_shots"][shot_name]["instructions"]["ratio_insn"] = 0.5
+                    with self.assertRaisesRegex(evidence.EvidenceError, "one-shot instructions differ"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, group=group)
+                    del produced["one_shots"][shot_name]
+                    attempt["measurement"]["selected_workloads"].remove(shot_name)
                 with patch.object(evidence, "_x86_module", return_value=SimpleNamespace(CORE_IMAGE_ID="sha256:" + "0" * 64)):
                     with self.assertRaisesRegex(evidence.EvidenceError, "current core image pin"):
                         evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)

@@ -3624,12 +3624,15 @@ def run_attempt(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             report["measurement"]["instruction_constructor"] = {"status": "unavailable", "reason": str(error)}
         groups = {}
         for artifact in sorted(evidence.COLLECTOR_SUPPLEMENTAL_ARTIFACTS):
-            rows = [row for row in selected if row.timed_artifact == artifact and row.name in loop_names]
+            rows = [row for row in selected if row.timed_artifact == artifact
+                    and (row.name in loop_names or row.name in evidence.COLLECTOR_ONESHOT_ROWS)]
             if not rows:
                 continue
             try:
                 groups[artifact] = collect_startup_instructions(
-                    state, rows[0], args.timeout, report["attempt"]["docker_image_id"], loop_rows=rows,
+                    state, rows[0], args.timeout, report["attempt"]["docker_image_id"],
+                    loop_rows=[row for row in rows if row.name in loop_names],
+                    one_shot_rows=[row for row in rows if row.name in evidence.COLLECTOR_ONESHOT_ROWS],
                     host=report["tools"]["before"]["host"],
                 )
             except (AdapterError, evidence.EvidenceError, peers.PeerError, OSError) as error:
@@ -3872,7 +3875,8 @@ def capture_matched_reference(image_id: str) -> dict[str, Any]:
 
 def collect_startup_instructions(
     attempt: BuildState, row: performance_profile.PerformanceRow, timeout: float, image_id: str,
-    *, loop_rows: Sequence[performance_profile.PerformanceRow] = (), host: Mapping[str, Any] | None = None,
+    *, loop_rows: Sequence[performance_profile.PerformanceRow] = (),
+    one_shot_rows: Sequence[performance_profile.PerformanceRow] = (), host: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     reference = capture_matched_reference(image_id)
     require(row.name in {"startup", "startup_constructor_destructor"}
@@ -3920,6 +3924,28 @@ def collect_startup_instructions(
             if row_uses_private_peer(loop_row):
                 raise
             loops[loop_row.name] = {"status": "unavailable", "reason": str(error)}
+    one_shots = {}
+    for item in one_shot_rows:
+        require(item.timed_artifact == artifact and item.name in evidence.COLLECTOR_ONESHOT_ROWS,
+                "instruction one-shot roster differs")
+        if item.name == row.name:
+            one_shots[item.name] = {"status": "complete", "instructions": result}
+            continue
+        try:
+            for name, lane in lanes.items():
+                output = work / "counts" / item.name / f"{name}-perf"
+                counts_trial("perf", state.root, launcher, lane.root, virtual_binary(item, lane), virtual_arguments(item, lane),
+                             output, timeout)
+                normalize_retained_tree(state.root, output)
+            values = evidence.replay_startup_instructions(
+                state.root, launcher.output, {name: lane.root for name, lane in lanes.items()}, work / "counts" / item.name,
+                {name: work / f"counts-nop-{name}" for name in lanes}, timeout_milliseconds(timeout),
+                {name: (virtual_binary(item, lane), virtual_arguments(item, lane)) for name, lane in lanes.items()},
+                EXPECTED_STDOUT,
+            )
+            one_shots[item.name] = {"status": "complete", "instructions": values}
+        except (AdapterError, evidence.EvidenceError, OSError) as error:
+            one_shots[item.name] = {"status": "unavailable", "reason": str(error)}
     for lane in lanes.values():
         normalize_retained_tree(state.root, lane.root)
     require(capture_matched_reference(image_id) == reference, "matched reference changed during startup trials")
@@ -3931,7 +3957,7 @@ def collect_startup_instructions(
         "nop_compile": state.counts_nop_compile,
         "roots": {name: {"root": recorded_path(state.root, lane.root), "inventory": evidence.inventory_tree(lane.root)}
                   for name, lane in lanes.items()},
-        "instructions": result, "loops": loops,
+        "instructions": result, "loops": loops, "one_shots": one_shots,
     }
 
 
