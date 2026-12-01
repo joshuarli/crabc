@@ -613,6 +613,19 @@ def build(output: Path, *, allocator_backend: str = common.DEFAULT_ALLOCATOR_BAC
         raise common.BuildError(str(error)) from error
 
 
+def release_libc_command(cargo: list[str], features: list[str], stage: Path, allocator_cfg: str) -> list[str]:
+    return [*cargo, "rustc", "--locked", "-p", "crabc-libc", "--lib", "--release", "--no-default-features",
+         "--features", ",".join(features), "--target", common.TARGET,
+         "--target-dir", str(stage / "cargo"), *common.TARGET_TLS_CONFIG,
+         "--", "--cfg", "crabc_owned_static_sysroot",
+         "--cfg", allocator_cfg,
+         "-C", "relocation-model=pic", "-C", "panic=abort", "-Ztls-model=initial-exec",
+         # C requires distinct functions to have distinct addresses; rustc's
+         # identical-function merging would alias exports musl keeps apart.
+         "-Zmerge-functions=disabled",
+         "--remap-path-prefix", f"{ROOT}=/crabc"]
+
+
 def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = common.DEFAULT_ALLOCATOR_BACKEND, lifecycle_test_audit: bool = False, profile: str = "release", hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY) -> None:
     """Build the complete candidate privately; only build() may publish it.
 
@@ -650,16 +663,7 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     if lifecycle_test_audit:
         features.append("x86-owned-allocator-lifecycle-test-audit")
     dependency_graph = common.allocator_dependency_graph(cargo, ",".join(features), allocator_backend, environment)
-    libc_command = [*cargo, "rustc", "--locked", "-p", "crabc-libc", "--lib", "--release", "--no-default-features",
-         "--features", ",".join(features), "--target", common.TARGET,
-         "--target-dir", str(stage / "cargo"), *common.TARGET_TLS_CONFIG,
-         "--", "--cfg", "crabc_owned_static_sysroot",
-         "--cfg", common.MIMALLOC_LIFECYCLE_RUST_CFG,
-         "-C", "relocation-model=pic", "-C", "panic=abort", "-Ztls-model=initial-exec",
-         # C requires distinct functions to have distinct addresses; rustc's
-         # identical-function merging would alias exports musl keeps apart.
-         "-Zmerge-functions=disabled",
-         "--remap-path-prefix", f"{ROOT}=/crabc"]
+    libc_command = release_libc_command(cargo, features, stage, common.MIMALLOC_LIFECYCLE_RUST_CFG)
     # The linkage feature selects the general dlfcn bridge. The historical
     # static cfg remains for other shared source-owner visibility choices.
     run(libc_command, environment=environment)

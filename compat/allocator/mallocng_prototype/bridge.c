@@ -32,7 +32,7 @@ HIDDEN void __crabc_mallocng_initialize(const uintptr_t *auxv)
     __malloc_donate(bootstrap, bootstrap + sizeof bootstrap);
 }
 
-void *malloc(size_t n)
+__attribute__((weak)) void *malloc(size_t n)
 {
     int saved = errno;
     void *p = __crabc_mallocng_malloc_core(n);
@@ -82,7 +82,7 @@ void *memalign(size_t align, size_t size) { return aligned_alloc(align, size); }
 void *valloc(size_t size) { return aligned_alloc(4096, size); }
 int posix_memalign(void **result, size_t align, size_t size)
 {
-    if (align < sizeof(void *)) return EINVAL;
+    if (!result || align < sizeof(void *)) return EINVAL;
     void *p = aligned_alloc(align, size);
     if (!p) return errno;
     *result = p;
