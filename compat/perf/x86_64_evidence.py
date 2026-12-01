@@ -3667,6 +3667,8 @@ def replay_attempt_startup_instructions(
             f"attempt {index} startup instruction fields differ")
     require(attempt["tools"]["before"]["host"]["environment"].get("CRABC_PERF_CONTAINER_POLICY")
             == INSTRUCTION_CONTAINER_POLICY, f"attempt {index} instruction container authority differs")
+    require(_x86_module(checkout, "core_image").CORE_IMAGE_ID == MATCHED_REFERENCE_IMAGE,
+            "matched reference is not keyed to the current core image pin")
     label = verify_matched_reference(record["reference"], attempt["attempt"]["docker_image_id"])
     work = translate_source_path(checkout, SOURCE_MOUNT, work_dir) / directory
     source = retained_file_identity(checkout, SOURCE_MOUNT, record["nop_source"], "startup nop source")

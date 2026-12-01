@@ -390,6 +390,9 @@ class StartupAttemptReplayTests(unittest.TestCase):
                         state, SimpleNamespace(name=row_name, timed_artifact=artifact), 1.0, evidence.MATCHED_REFERENCE_IMAGE)
                 attempt["measurement"][field] = produced
                 self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)["status"], "pass")
+                with patch.object(evidence, "_x86_module", return_value=SimpleNamespace(CORE_IMAGE_ID="sha256:" + "0" * 64)):
+                    with self.assertRaisesRegex(evidence.EvidenceError, "current core image pin"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)
                 if row_name == "startup":
                     loop_dir = work / "counts/getpid"
                     for name, lane in lanes.items():
