@@ -3608,9 +3608,10 @@ def run_attempt(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
         }
         try:
             startup = next(row for row in selected if row.name == "startup")
+            loop_names = set(evidence.collector_loop_rows(root))
             report["measurement"]["instruction_startup"] = collect_startup_instructions(
                 state, startup, args.timeout, report["attempt"]["docker_image_id"],
-                loop_rows=[row for row in selected if row.name in evidence.COLLECTOR_LOOP_ROWS],
+                loop_rows=[row for row in selected if row.name in loop_names],
             )
         except (StopIteration, AdapterError, evidence.EvidenceError, OSError) as error:
             report["measurement"]["instruction_startup"] = {"status": "unavailable", "reason": str(error)}
@@ -3891,8 +3892,9 @@ def collect_startup_instructions(
         EXPECTED_STDOUT,
     )
     loops = {}
+    loop_names = set(evidence.collector_loop_rows(state.root)) if loop_rows else set()
     for loop_row in loop_rows:
-        require(row.name == "startup" and loop_row.name in evidence.COLLECTOR_LOOP_ROWS,
+        require(row.name == "startup" and loop_row.name in loop_names,
                 "instruction loop roster differs")
         try:
             loops[loop_row.name] = collect_loop_instructions(state.root, launcher, lanes, loop_row,
@@ -4471,7 +4473,6 @@ def measure_counts_startup(
         require({key: value for key, value in replayed.items() if key != "wrapper_runs"} == instructions,
                 "startup instruction results differ from raw trials")
         instructions["wrapper_runs"] = replayed["wrapper_runs"]
-        deterministic = deterministic and all(counts_runs_agree(values) for values in replayed["wrapper_runs"].values())
     status = classify_counts_row(
         has_counts=True, deterministic=deterministic,
         linear=True, matched=matched,

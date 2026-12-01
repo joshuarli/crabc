@@ -233,10 +233,13 @@ trace evidence.
 Each native attempt also collects startup and constructor/destructor instruction
 trials against the matched reference. The collector replays their build inputs, staged roots,
 wrapper calibration and raw counters. It also replays the three-iteration
-instruction trials for `clock_gettime`, `gettimeofday` and `getpid`. All three
-attempts must pass the instruction bound. Every other row's missing
-matched-LLVM instruction evidence remains a release blocker. Existing attempts
-without these trials remain nonqualifying.
+instruction trials for the workload's synchronous syscall, allocator and
+in-memory string and memory loops. Startup's release ratio uses the highest
+candidate trial minus the lowest candidate wrapper count, divided by the
+lowest reference trial minus the highest reference wrapper count; all
+corrected counts must be positive. All three attempts must pass the unchanged
+instruction bound. Missing instruction evidence for other rows remains a
+release blocker. Existing attempts without these trials remain nonqualifying.
 
 The counted supervisor writes its result with a fixed-cost decimal encoder.
 Its rusage formatting therefore retires the same instruction count whether a

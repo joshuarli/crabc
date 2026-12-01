@@ -65,7 +65,12 @@ INSTRUCTION_LIMIT_RATIO = 1.10
 MIN_REFERENCE_LOOP_INSTRUCTIONS = 1_000_000
 INSTRUCTION_DETERMINISM_TOLERANCE = 0.0001
 INSTRUCTION_LINEARITY_TOLERANCE = 0.005
-COLLECTOR_LOOP_ROWS = ("clock_gettime", "gettimeofday", "getpid")
+COLLECTOR_LOOP_MODES = frozenset({
+    "clock_gettime", "gettimeofday", "getpid", "open_close", "pthread_mutex_uncontended",
+    "allocator_64", "allocator_4k", "memcpy_16k", "memset_16k", "strlen_16k", "memchr_16k",
+    "strstr_4k", "memmem_4k", "memcpy_matrix", "memset_matrix", "strlen_matrix", "memchr_matrix",
+    "strstr_matrix", "memmem_matrix",
+})
 # One attempt budget is one immutable process roster.  ``full`` is the release
 # statistical protocol; ``implementation-smoke`` runs the identical 114-row
 # build, timing, syscall, live-probe, and observer/cgroup route with one paired
@@ -1420,6 +1425,12 @@ def canonical_workload_invocations(checkout: Path) -> dict[str, dict[str, Any]]:
     return result
 
 
+def collector_loop_rows(checkout: Path) -> tuple[str, ...]:
+    return tuple(name for name, invocation in canonical_workload_invocations(checkout).items()
+                 if invocation["binary"] == "/app/bin/workload" and invocation["iterations_per_process"] > 1
+                 and invocation["arguments"][0] in COLLECTOR_LOOP_MODES)
+
+
 def canonical_memory_observer_invocations(checkout: Path) -> dict[str, dict[str, Any]]:
     """Return the separate non-timed observer envelope for every row."""
 
@@ -1973,6 +1984,15 @@ def replay_startup_instructions(
         "ratio_insn": candidate / reference if reference > 0 else None,
         "delta_insn": candidate - reference,
     }
+
+
+def startup_instruction_upper(instructions: Mapping[str, Any]) -> float | None:
+    ref = min(instructions["ref_runs"]) - max(instructions["wrapper_runs"]["musl"])
+    candidate_min = min(instructions["cand_runs"]) - max(instructions["wrapper_runs"]["crabc"])
+    cand = max(instructions["cand_runs"]) - min(instructions["wrapper_runs"]["crabc"])
+    if ref <= 0 or candidate_min <= 0:
+        return None
+    return cand / ref
 
 
 def replay_loop_instructions(
@@ -3729,15 +3749,14 @@ def replay_attempt_startup_instructions(
     )
     require(replayed == record["instructions"], "startup instructions differ from raw trials")
     deterministic = all((max(values) - min(values)) / (sum(values) / len(values)) <= INSTRUCTION_DETERMINISM_TOLERANCE
-                        for values in (replayed["ref_runs"], replayed["cand_runs"],
-                                       *replayed["wrapper_runs"].values()))
-    ratio = replayed["ratio_insn"]
+                        for values in (replayed["ref_runs"], replayed["cand_runs"]))
+    ratio = startup_instruction_upper(replayed)
     status = "pass" if deterministic and ratio is not None and 0 < ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
     checked_loops: dict[str, dict[str, Any]] = {}
     if "loops" in record:
         loops = record["loops"]
         selected = attempt["measurement"].get("selected_workloads", [])
-        expected = [name for name in selected if name in COLLECTOR_LOOP_ROWS] if row_name == "startup" else []
+        expected = [name for name in selected if name in collector_loop_rows(checkout)] if row_name == "startup" else []
         require(isinstance(loops, dict) and set(loops) == set(expected), "instruction loop roster differs")
         canonical = canonical_workload_invocations(checkout)
         for name, loop in loops.items():
@@ -3969,7 +3988,7 @@ def replay_collection(
     require(seen_indices == {1, 2, 3}, "collector omitted an attempt index")
     require(len(image_ids) == 1, "collector attempts used different Docker images")
     scorecard = {"budget": budget, **collector_scorecard(scorecards)}
-    for name in ("startup", "startup_constructor_destructor", *COLLECTOR_LOOP_ROWS):
+    for name in ("startup", "startup_constructor_destructor", *collector_loop_rows(checkout)):
         if name not in scorecard["rows"]:
             continue
         instruction_attempts = [item[name].get("instruction") for item in scorecards]
