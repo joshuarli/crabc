@@ -53,10 +53,26 @@ fixtures, access refusals, CRAB-5/CRAB-6 observations) remain preserved; denied
 actions were never retried and no hold is claimed fixed. Performance
 qualification is deferred, not passed, and public x86 promotion is not claimed.
 
-Next phase, proposed and not started: one real downstream consumer through the
-installed sysroot, then F3 measured performance and memory work with the
-existing harness and an explicit `--profile full`. Do not start either here;
-this campaign is accepted and stops.
+Next phase (authorized 2026-12-01): the downstream consumer is accepted and F3
+has started its rebaseline; see the post-F2 paragraph below. F2 itself stops
+here.
+
+**Post-F2 next phase (authorized 2026-12-01).** Downstream consumer accepted:
+zlib 1.3.1's `example` and `minigzip` build through the installed static
+sysroot on the accepted product (product source sha256 `9a45af5c…7ab573a2`;
+archive sha256 `9a93b2b7…b72df23`; round trip `2312394b…3a415e9`) and pass;
+the retained report is `.work/x86_64/downstream-consumer/run-1/report.json` in
+the consumer checkout. The runner and its four archive-boundary tests are on
+main. F3 has started only its rebaseline: the native fixture profile pins the
+current Cargo configuration (`eacb05ac4`, `8ae3f253b`) and the pinned
+Rustybench/Rustix inputs are prepared. The perf-c implementation smoke passes
+execution for all 114 rows but 38 rows fail its CPU gate, led by
+memmem/strstr (1.85–1.96x), strlen (1.32–1.38x), `dlsym_1024` (1.31x),
+`dlopen_graph` (1.26x) and startup (1.21x). No full-budget perf-c attempt,
+`perf-native --mode full` report or `performance.release` gate has run. The
+shared x86 host is saturated by an unrelated build (load above 30), so F3 stays
+open until a quiet host and the retained-cost repairs exist. No performance,
+promotion or public-support claim is made.
 
 **M6 candidate `84a8b07b3`** (started
 2026-11-24 ~07:20 UTC). It is main `529358665` plus the provisional
