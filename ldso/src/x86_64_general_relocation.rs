@@ -90,6 +90,7 @@ struct Definition {
 
 enum SymbolLookup { Defined(Definition), UndefinedWeak, MissingStrong }
 
+#[derive(Copy, Clone)]
 pub(super) enum RuntimeSymbol { Address(u64), Tls { module: usize, offset: usize } }
 
 /// Read-only dlsym lookup over an explicitly ordered scope. Binding, type,

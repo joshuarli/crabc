@@ -1195,6 +1195,76 @@ unsafe fn dependency_scope<'a>(registry: &RuntimeRegistry, root: *mut RuntimeObj
     unsafe { (*root).dependency_scope.as_ref() }.map(LoaderBuffer::as_slice)
 }
 
+/// One-entry process cache for repeated `dlsym` of the same symbol.
+///
+/// A published object's symbol table and dependency scope never change and
+/// `dlclose` retains its mappings, so a non-global handle's resolved symbol
+/// stays exact for the process lifetime. Repeated lookups otherwise rewalk
+/// the loader lock, registry and hash chain, which dominates a hot loop over
+/// one symbol in a large DSO. Global and `RTLD_NEXT` lookups depend on the
+/// current loaded set and caller and are never cached.
+const DLSYM_CACHE_NAME_LIMIT: usize = 64;
+
+#[derive(Copy, Clone)]
+enum CachedRuntimeSymbol {
+    Empty,
+    Address(usize),
+    Tls { module: usize, offset: usize },
+}
+
+struct DlsymCache {
+    handle: usize,
+    length: usize,
+    name: [u8; DLSYM_CACHE_NAME_LIMIT],
+    result: CachedRuntimeSymbol,
+}
+
+struct DlsymCacheCell(UnsafeCell<DlsymCache>);
+// SAFETY: every access holds the runtime guard.
+unsafe impl Sync for DlsymCacheCell {}
+static DLSYM_CACHE: DlsymCacheCell = DlsymCacheCell(UnsafeCell::new(DlsymCache {
+    handle: 0,
+    length: 0,
+    name: [0; DLSYM_CACHE_NAME_LIMIT],
+    result: CachedRuntimeSymbol::Empty,
+}));
+
+/// Return the cached non-global lookup, if it names this exact handle and name.
+///
+/// # Safety
+///
+/// The caller holds the runtime guard.
+unsafe fn cached_runtime_symbol(handle: *mut c_void, name: &[u8]) -> Option<RuntimeSymbol> {
+    let cache = unsafe { &*DLSYM_CACHE.0.get() };
+    if name.len() > DLSYM_CACHE_NAME_LIMIT || cache.handle != handle.addr() || cache.length != name.len() {
+        return None;
+    }
+    if cache.name[..name.len()] != *name { return None; }
+    Some(match cache.result {
+        CachedRuntimeSymbol::Address(address) => RuntimeSymbol::Address(address as u64),
+        CachedRuntimeSymbol::Tls { module, offset } => RuntimeSymbol::Tls { module, offset },
+        CachedRuntimeSymbol::Empty => return None,
+    })
+}
+
+/// Retain one successful non-global lookup for the next identical call.
+///
+/// # Safety
+///
+/// The caller holds the runtime guard and `symbol` was just resolved for this
+/// published `handle`.
+unsafe fn remember_runtime_symbol(handle: *mut c_void, name: &[u8], symbol: RuntimeSymbol) {
+    if name.len() > DLSYM_CACHE_NAME_LIMIT { return; }
+    let cache = unsafe { &mut *DLSYM_CACHE.0.get() };
+    cache.handle = handle.addr();
+    cache.length = name.len();
+    cache.name[..name.len()].copy_from_slice(name);
+    cache.result = match symbol {
+        RuntimeSymbol::Address(address) => CachedRuntimeSymbol::Address(address as usize),
+        RuntimeSymbol::Tls { module, offset } => CachedRuntimeSymbol::Tls { module, offset },
+    };
+}
+
 #[export_name = "__crabc_x86_64_runtime_symbol"]
 pub unsafe extern "C" fn runtime_symbol(handle: *mut c_void, name: *const u8, caller: usize, error: *mut i32) -> *mut c_void {
     if error.is_null() || name.is_null() { return core::ptr::null_mut(); }
@@ -1210,7 +1280,11 @@ pub unsafe extern "C" fn runtime_symbol(handle: *mut c_void, name: *const u8, ca
     let result = (|| -> Result<_, i32> {
         let _guard = RuntimeGuard::acquire();
         let registry = unsafe { &*REGISTRY.0.get() };
-        let found = if handle.is_null() || handle.cast::<RuntimeObject>() == registry.head || handle as usize == usize::MAX {
+        let global = handle.is_null() || handle.cast::<RuntimeObject>() == registry.head || handle as usize == usize::MAX;
+        if !global {
+            if let Some(cached) = unsafe { cached_runtime_symbol(handle, name) } { return Ok(cached); }
+        }
+        let found = if global {
             let mut first = registry.symbols_head;
             if handle as usize == usize::MAX {
                 let mut owner = registry.head;
@@ -1236,7 +1310,11 @@ pub unsafe extern "C" fn runtime_symbol(handle: *mut c_void, name: *const u8, ca
             let scope = unsafe { dependency_scope(registry, root) }.ok_or(12)?;
             unsafe { x86_64_general_relocation::find_runtime_symbol(scope.iter().map(|&node| (*node).object()), name) }
         };
-        found.ok_or(ERROR_SYMBOL)
+        let found = found.ok_or(ERROR_SYMBOL)?;
+        if !global {
+            unsafe { remember_runtime_symbol(handle, name, found) };
+        }
+        Ok(found)
     })();
     match result {
         Ok(x86_64_general_relocation::RuntimeSymbol::Address(address)) => address as *mut c_void,
