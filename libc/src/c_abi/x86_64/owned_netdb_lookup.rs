@@ -36,7 +36,8 @@ pub(super) unsafe fn bytes<'a>(p: *const c_char) -> &'a [u8] {
 pub(super) fn whitespace(c: u8) -> bool { c == b' ' || c.wrapping_sub(b'\t') < 5 }
 pub(super) fn line_bytes(line: &[u8]) -> &[u8] { &line[..line.iter().position(|&c| c == 0).unwrap_or(line.len())] }
 fn strip_comment(line: &mut [u8]) {
-    if let Some(i) = line.iter().position(|&c| c == b'#') {
+    if let Some(i) = line.iter().position(|&c| c == 0 || c == b'#') {
+        if line[i] == 0 { return; }
         line[i] = b'\n'; if i+1 < line.len() { line[i+1] = 0; }
     }
 }
@@ -92,8 +93,8 @@ unsafe fn hosts(out: &mut [Address;MAX_ADDRS], canon: &mut [u8;256], name: &[u8]
         while !stdio_standard::fgets(line.as_mut_ptr().cast(), 512, file).is_null() && count < MAX_ADDRS {
             strip_comment(&mut line);
             let data = line_bytes(&line);
-            if !(1..data.len()).any(|p| data[p..].starts_with(name)
-                && whitespace(data[p-1]) && data.get(p+name.len()).is_some_and(|&c| whitespace(c))) { continue; }
+            if !(1..data.len()).any(|p| whitespace(data[p-1])
+                && data[p..].starts_with(name) && data.get(p+name.len()).is_some_and(|&c| whitespace(c))) { continue; }
             let end = data.iter().position(|&c| whitespace(c)).unwrap_or(data.len());
             line[end] = 0;
             match numeric(&mut out[count], line.as_ptr().cast(), family) {
@@ -136,8 +137,8 @@ pub(super) unsafe fn services(out: &mut [Service;2], name: *const c_char, mut pr
         while !stdio_standard::fgets(line.as_mut_ptr().cast(), 128, file).is_null() && count < 2 {
             strip_comment(&mut line);
             let data = line_bytes(&line);
-            if !(0..data.len()).any(|p| data[p..].starts_with(requested)
-                && (p == 0 || whitespace(data[p-1]))
+            if !(0..data.len()).any(|p| (p == 0 || whitespace(data[p-1]))
+                && data[p..].starts_with(requested)
                 && data.get(p+requested.len()).is_none_or(|&c| whitespace(c))) { continue; }
             let p = data.iter().position(|&c| whitespace(c)).unwrap_or(data.len());
             let start = line.as_ptr().add(p).cast();
@@ -160,14 +161,14 @@ pub(super) unsafe fn configuration() -> Result<Config,c_int> {
     let result = unsafe { stdio_standard::with_readonly_file(c"/etc/resolv.conf".as_ptr(), 248, |file| {
         let mut line = [0u8;256];
         while !stdio_standard::fgets(line.as_mut_ptr().cast(), 256, file).is_null() {
-            if !line_bytes(&line).contains(&b'\n') && stdio_standard::feof(file) == 0 {
+            let data = line_bytes(&line);
+            if !data.contains(&b'\n') && stdio_standard::feof(file) == 0 {
                 loop { let c = stdio_standard::fgetc(file); if c == -1 || c == 10 { break; } }
                 continue;
             }
-            let data = line_bytes(&line);
             if data.starts_with(b"options") && data.get(7).is_some_and(|&c| whitespace(c)) {
                 for (key, cap) in [(b"ndots:".as_slice(),15), (b"attempts:".as_slice(),10), (b"timeout:".as_slice(),60)] {
-                    if let Some(p) = data.windows(key.len()).position(|s| s == key) {
+                    if let Some(p) = data.windows(key.len()).position(|window| window[0] == key[0] && window == key) {
                         let p = p+key.len();
                         if !data.get(p).is_some_and(|c| c.is_ascii_digit() || key == b"timeout:" && *c == b'.') { continue; }
                         let start = line.as_ptr().add(p).cast(); let mut end = ptr::null_mut();
