@@ -158,13 +158,8 @@ static_archive_member! { close_source {
         // validates it and owns the close lifetime transition.
         #[cfg(crabc_x86_owned_runtime)]
         let result = unsafe {
-            crate::x86_64_static_c_abi::pthread_cancel::syscall_cp(
-                raw_syscall::SYS_CLOSE, i64::from(file_descriptor),
-                0,
-                0,
-                0,
-                0,
-                0,
+            crate::x86_64_static_c_abi::pthread_cancel::syscall_cp_args(
+                raw_syscall::SYS_CLOSE, [i64::from(file_descriptor)],
             )
         };
         #[cfg(not(crabc_x86_owned_runtime))]

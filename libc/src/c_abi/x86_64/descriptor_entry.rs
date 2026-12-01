@@ -82,14 +82,13 @@ static_archive_member! { open_source {
         let result = unsafe {
             #[cfg(crabc_x86_owned_runtime)]
             {
-                crate::x86_64_static_c_abi::pthread_cancel::syscall_cp(
+                crate::x86_64_static_c_abi::pthread_cancel::syscall_cp_args(
                     raw_syscall::SYS_OPEN,
-                    path as usize as i64,
-                    i64::from(flags | O_LARGEFILE),
-                    mode,
-                    0,
-                    0,
-                    0,
+                    [
+                        path as usize as i64,
+                        i64::from(flags | O_LARGEFILE),
+                        mode,
+                    ],
                 )
             }
             #[cfg(not(crabc_x86_owned_runtime))]
@@ -131,14 +130,14 @@ static_archive_member! { open_source {
         let result = unsafe {
             #[cfg(crabc_x86_owned_runtime)]
             {
-                crate::x86_64_static_c_abi::pthread_cancel::syscall_cp(
+                crate::x86_64_static_c_abi::pthread_cancel::syscall_cp_args(
                     raw_syscall::SYS_OPENAT,
-                    -100,
-                    path as usize as i64,
-                    i64::from(flags | O_LARGEFILE),
-                    mode,
-                    0,
-                    0,
+                    [
+                        -100,
+                        path as usize as i64,
+                        i64::from(flags | O_LARGEFILE),
+                        mode,
+                    ],
                 )
             }
             #[cfg(not(crabc_x86_owned_runtime))]
@@ -207,14 +206,14 @@ static_archive_member! { openat_source {
         let result = unsafe {
             #[cfg(crabc_x86_owned_runtime)]
             {
-                crate::x86_64_static_c_abi::pthread_cancel::syscall_cp(
+                crate::x86_64_static_c_abi::pthread_cancel::syscall_cp_args(
                     raw_syscall::SYS_OPENAT,
-                    i64::from(directory_descriptor),
-                    path as usize as i64,
-                    i64::from(flags | O_LARGEFILE),
-                    mode,
-                    0,
-                    0,
+                    [
+                        i64::from(directory_descriptor),
+                        path as usize as i64,
+                        i64::from(flags | O_LARGEFILE),
+                        mode,
+                    ],
                 )
             }
             #[cfg(not(crabc_x86_owned_runtime))]

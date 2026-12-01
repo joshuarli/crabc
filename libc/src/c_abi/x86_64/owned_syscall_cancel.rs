@@ -88,6 +88,8 @@ unsafe extern "C" {
 // delivery; enabled/asynchronous cancellation follows the existing owned
 // pthread-exit cleanup and TSD transaction without unwinding Rust stack frames.
 #[no_mangle]
+#[cold]
+#[inline(never)]
 unsafe extern "C" fn __crabc_x86_cancel() -> i64 {
     let Some(state) = current_pthread_slot() else { return -ECANCELED; };
     if state.state.load(Ordering::Acquire) == PTHREAD_CANCEL_ENABLE
@@ -98,12 +100,17 @@ unsafe extern "C" fn __crabc_x86_cancel() -> i64 {
     -ECANCELED
 }
 
-/// Execute a six-argument Linux syscall at the source cancellation boundary.
+/// Execute a Linux syscall with up to six argument words at a cancellation point.
 /// # Safety
-/// The syscall's pointer/range/lifetime and Linux argument requirements hold;
-/// the current task has an initialized owned TCB and holds no non-cancel-safe
-/// runtime resource without its source cleanup or disabled-cancellation scope.
-pub(super) unsafe fn syscall_cp(number: i64, a: i64, b: i64, c: i64, d: i64, e: i64, f: i64) -> i64 {
+/// Supply valid words for the selected syscall. Pointer arguments must cover
+/// the kernel's requested access for its duration. The task must have an
+/// initialized owned TCB and disable cancellation or install a cleanup
+/// handler while holding a non-cancel-safe resource.
+pub(in super::super) unsafe fn syscall_cp_args<const N: usize>(number: i64, arguments: [i64; N]) -> i64 {
+    const { assert!(N <= 6) };
+    let mut words = [0; 6];
+    words[..N].copy_from_slice(&arguments);
+    let [a, b, c, d, e, f] = words;
     unsafe {
         let Some(state) = current_pthread_slot() else {
             return raw_syscall::syscall6(number,a,b,c,d,e,f);

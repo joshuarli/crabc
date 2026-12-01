@@ -50,6 +50,9 @@ use super::pthread_create_join;
 #[path = "owned_syscall_cancel.rs"]
 mod owned_syscall_cancel;
 
+#[cfg(crabc_x86_owned_runtime)]
+pub(super) use owned_syscall_cancel::syscall_cp_args;
+
 /// Source cancellation-point syscall used only by owned public descriptor APIs.
 /// # Safety
 /// The syscall pointer, lifetime and argument requirements hold. A caller must
@@ -57,7 +60,8 @@ mod owned_syscall_cancel;
 #[cfg(crabc_x86_owned_runtime)]
 #[inline(always)]
 pub(super) unsafe fn syscall_cp(number: i64, a: i64, b: i64, c: i64, d: i64, e: i64, f: i64) -> i64 {
-    unsafe { owned_syscall_cancel::syscall_cp(number,a,b,c,d,e,f) }
+    // SAFETY: The caller supplies the syscall's six argument words.
+    unsafe { syscall_cp_args(number, [a, b, c, d, e, f]) }
 }
 
 const EINVAL: c_int = 22;
