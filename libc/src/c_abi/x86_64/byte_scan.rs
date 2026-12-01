@@ -89,9 +89,11 @@ unsafe fn find_byte_or_nul_scan<const NUL_ONLY: bool>(string: *const u8, target:
     }
     // Each following vector starts just after a vector with no terminator,
     // so its first byte is a string byte.
+    let after_first_vectors = vector.wrapping_add(3 * VECTOR);
+    let first_block = after_first_vectors.wrapping_add(after_first_vectors.align_offset(BLOCK));
     loop {
         vector = vector.wrapping_add(VECTOR);
-        if vector as usize % BLOCK == 0 {
+        if vector == first_block {
             break;
         }
         // SAFETY: see above.
