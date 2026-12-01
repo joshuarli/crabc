@@ -18,8 +18,8 @@
 //! results but use shorter x86-64-baseline (SSE2, no CPU dispatch) forms:
 //!
 //! - `memcpy` copies short ranges with overlapping register loads and stores,
-//!   uses up to four overlapping 16-byte blocks through 64 bytes, and copies
-//!   larger ranges with one forward `rep movsb`.
+//!   uses up to four overlapping 16-byte blocks through 64 bytes, and uses
+//!   aligned forward string moves for larger ranges.
 //! - `memmove` performs every copy of at most 64 bytes with all loads before
 //!   any store, reaches `memcpy` for disjoint large ranges, takes
 //!   musl's forward `__memcpy_fwd` for forward overlap, and copies backwards
@@ -111,9 +111,24 @@ memcpy:
 .Lcrabc_x86_memcpy_done:
     ret
 .Lcrabc_x86_memcpy_large:
-    /* More than 64 bytes of non-overlapping ranges: the CPU's string engine
-       copies the whole range in one direction, with no destination-alignment
-       head or separately stored tail. */
+    test dil, 7
+    jz .Lcrabc_x86_memcpy_aligned
+    mov r8, qword ptr [rsi]
+    mov r9, qword ptr [rsi + rdx - 8]
+    lea r10, [rdi + rdx - 8]
+    mov rcx, rdi
+    neg rcx
+    and ecx, 7
+    mov qword ptr [rdi], r8
+    add rdi, rcx
+    add rsi, rcx
+    sub rdx, rcx
+    mov rcx, rdx
+    shr rcx, 3
+    rep movsq
+    mov qword ptr [r10], r9
+    ret
+.Lcrabc_x86_memcpy_aligned:
     mov rcx, rdx
     rep movsb
     ret

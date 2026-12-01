@@ -83,13 +83,16 @@ executed 114 rows with contended load snapshots. A separate pinned-image
 `perf-c counts` run confirmed excess startup instructions and one extra
 `gettid` at ordinary exit. The follow-up installed build stayed above the
 1.10x instruction limit for startup (2.07x), constructor/destructor startup
-(2.11x), the load graph (1.73x), and dynamic TLS growth (2.76x). Reproduce on
+(2.11x), the load graph (1.73x), and dynamic TLS growth (2.77x). Reproduce on
 Lisa with `perf-c counts`, the lane's installed dynamic sysroot, a fresh work
 directory and `--row startup --row startup_constructor_destructor --row
 dlopen_graph --row loader_dynamic_tls_growth`. The earlier [instruction
 attribution](docs/evidence/x86-d16-relocation-transaction.md) documents the
 limited savings available in loader relocation under the selected hardening
-and the initialization cost of the selected allocator on TLS growth.
+and the initialization cost of the selected allocator on TLS growth. The
+first `pthread_create` on the initial task initializes pinned C mimalloc
+before publishing a worker, so it cannot move that work off the measured path
+without changing lifecycle or moving the work into startup.
 Release qualification and public support remain open.
 
 **M6 candidate `84a8b07b3`** (started
