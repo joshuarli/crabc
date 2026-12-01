@@ -1,5 +1,10 @@
 extern crate std;
 use super::*;
+
+unsafe fn preflight_object(scope: &SymbolScope<'_>, objects: &[Object], owner: usize) -> Option<()> {
+    // SAFETY: The fixture supplies its own readable mappings and scope.
+    unsafe { preflight_object_words(scope, objects, owner, false, |_| Some(())) }
+}
 use core::ops::{Deref, DerefMut};
 use super::super::x86_64_initial_graph_state::{ObjectAdmission, ObjectIdentity};
 
@@ -697,6 +702,17 @@ fn interpreter_relative_relocations_preserve_bootstrap_state() {
     assert_eq!(image.data[2], 0xbeef);
 }
 
+unsafe fn relocate_runtime(
+    objects: &[Object], indices: &[usize], first_new: usize, static_tls_count: usize,
+) -> Option<deferred::PendingRelocations> {
+    // SAFETY: These fixtures own their new mappings and use no dynamic TLS descriptors.
+    unsafe { deferred::relocate_new(
+        objects, indices, first_new, static_tls_count, false,
+        #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+        &mut [],
+    ) }
+}
+
 #[test]
 fn runtime_relocation_scope_grows_past_initial_capacity_and_never_rewrites_retained_objects() {
     let mut images: self::std::vec::Vec<Image> = (0..40).map(|_| Image::new()).collect();
@@ -706,7 +722,7 @@ fn runtime_relocation_scope_grows_past_initial_capacity_and_never_rewrites_retai
     }
     let objects: self::std::vec::Vec<Object> = images.iter().enumerate().map(|(index, image)| image.object(index != 0)).collect();
     let order: self::std::vec::Vec<usize> = (0..objects.len()).collect();
-    assert!(unsafe { relocate_runtime_objects(&objects, &order, 32, 0) }.is_some());
+    assert!(unsafe { relocate_runtime(&objects, &order, 32, 0) }.is_some());
     for (index, image) in images.iter().enumerate() {
         assert_eq!(image.data[0], if index < 32 { 0xfeed } else { image.data.as_ptr() as u64 });
     }
@@ -729,17 +745,17 @@ fn runtime_new_tls_supports_gd_but_rejects_ie_before_any_new_object_write() {
     objects[0].tls_offset_below_tp = 16;
     objects[2].tls_module_id = 2;
     objects[2].tls_memsz = 32;
-    assert!(unsafe { relocate_runtime_objects(&objects, &[0, 1, 2], 1, 1) }.is_none());
+    assert!(unsafe { relocate_runtime(&objects, &[0, 1, 2], 1, 1) }.is_none());
     assert_eq!(main.data[0], 0xfeed);
     assert_eq!(first.data[0], 0xbeef);
     assert_eq!(provider.data[0], 0xcafe);
     provider.relocations[0][1] = R_X86_64_DTPMOD64 as u64;
-    assert!(unsafe { relocate_runtime_objects(&objects, &[0, 1, 2], 1, 1) }.is_some());
+    assert!(unsafe { relocate_runtime(&objects, &[0, 1, 2], 1, 1) }.is_some());
     assert_eq!(provider.data[0], 2);
     assert_eq!(main.data[0], 0xfeed);
     provider.relocations[0][1] = R_X86_64_DTPOFF64 as u64;
     provider.relocations[0][2] = 31;
-    assert!(unsafe { relocate_runtime_objects(&objects, &[0, 1, 2], 2, 1) }.is_some());
+    assert!(unsafe { relocate_runtime(&objects, &[0, 1, 2], 2, 1) }.is_some());
     assert_eq!(provider.data[0], 31);
 }
 
@@ -1411,8 +1427,7 @@ fn tlsdesc_static_checks_both_words_and_returns_tp_offset() {
     let scope = SymbolScope { indices: &[0], module_count: 1, static_tls_count: 1, initial: true };
     // SAFETY: The fixture owns its ELF metadata, writable target and TLS coordinates.
     unsafe {
-        preflight_object(&scope, &[object], 0).unwrap();
-        apply_word_relocations(&scope, &[object], 0).unwrap();
+        relocate_initial_graph(&graph(1), &[object]).unwrap();
         let descriptor = (object.base as usize + IMAGE_DATA) as *const usize;
         let resolver: unsafe extern "C" fn(*const usize) -> usize = core::mem::transmute(*descriptor);
         assert_eq!(resolver(descriptor), 36);
@@ -1430,10 +1445,13 @@ fn runtime_tlsdesc_uses_dynamic_descriptor() {
     object.tls_module_id = 1;
     object.tls_memsz = 16;
     let objects = [EMPTY_OBJECT, object];
-    let records = unsafe { relocate_runtime_objects(&objects, &[0, 1], 1, 0) }.unwrap();
+    let mut record = [0; 2];
+    let mut descriptors = [core::ptr::null_mut(), &raw mut record];
+    // SAFETY: The fixture retains the one descriptor record and owns the new mapping.
+    unsafe { deferred::relocate_new(&objects, &[0, 1], 1, 0, false, &mut descriptors) }.unwrap();
     assert_eq!(image.data[0], tlsdesc_dynamic as *const () as u64);
-    assert_eq!(image.data[1], records.as_slice().as_ptr() as u64);
-    assert_eq!(records.as_slice()[0], [1, 4]);
+    assert_eq!(image.data[1], &record as *const [usize; 2] as u64);
+    assert_eq!(record, [1, 4]);
 }
 
 #[cfg(target_arch = "aarch64")]
