@@ -80,11 +80,17 @@ in the pinned image. F3 still needs a current correctness receipt, a complete
 three-attempt C roster, a full native-facade report, and the eight-gate full
 candidate. On Lisa, the one-sample implementation smoke at `9980c8a19`
 executed 114 rows with contended load snapshots. A separate pinned-image
-`perf-c counts` run with `--row startup --row startup_constructor_destructor
---row dlopen_graph --row dlsym_1024` confirmed excess startup instructions
-and one extra `gettid` at ordinary exit. Reproduce with a fresh work directory
-and that revision's installed dynamic sysroot. Release qualification and
-public support remain open.
+`perf-c counts` run confirmed excess startup instructions and one extra
+`gettid` at ordinary exit. The follow-up installed build stayed above the
+1.10x instruction limit for startup (2.07x), constructor/destructor startup
+(2.11x), the load graph (1.73x), and dynamic TLS growth (2.76x). Reproduce on
+Lisa with `perf-c counts`, the lane's installed dynamic sysroot, a fresh work
+directory and `--row startup --row startup_constructor_destructor --row
+dlopen_graph --row loader_dynamic_tls_growth`. The earlier [instruction
+attribution](docs/evidence/x86-d16-relocation-transaction.md) documents the
+limited savings available in loader relocation under the selected hardening
+and the initialization cost of the selected allocator on TLS growth.
+Release qualification and public support remain open.
 
 **M6 candidate `84a8b07b3`** (started
 2026-11-24 ~07:20 UTC). It is main `529358665` plus the provisional
