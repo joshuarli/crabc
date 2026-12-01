@@ -19,6 +19,7 @@ use core::{ffi::{c_char, c_int}, ptr};
 use super::{c_status, errno, inet_address, integer_parse, interface_discovery,
     locale_multibyte, pthread_cancel, raw_syscall, stdio_standard};
 use crabc_core::resolver::{self, ExchangeConfig, ExchangeError, NameServer, DnsResponse};
+use crabc_core::time::KernelTimespec;
 
 pub(super) const MAX_ADDRS: usize = 48;
 pub(super) const V4_PREFIX: [u8; 12] = [0,0,0,0,0,0,0,0,0,0,255,255];
@@ -196,10 +197,16 @@ pub(super) unsafe fn configuration() -> Result<Config,c_int> {
     Ok(conf)
 }
 
+fn initial_query_id() -> u16 {
+    const CLOCK_REALTIME: c_int = 0;
+    let mut time = KernelTimespec { tv_sec: 0, tv_nsec: 0 };
+    // SAFETY: time is a writable Linux timespec for the duration of the clock read.
+    unsafe { super::clock_gettime::__clock_gettime(CLOCK_REALTIME, ptr::from_mut(&mut time).cast()) };
+    (time.tv_nsec + time.tv_nsec / 65536) as u16
+}
+
 pub(super) unsafe fn query(config: &Config, name: &[u8], kind: u16, answer: &mut [u8]) -> Result<(usize,u16), c_int> {
-    let mut time = [0i64;2];
-    unsafe { c_status(raw_syscall::syscall2(raw_syscall::SYS_CLOCK_GETTIME, 0, time.as_mut_ptr() as i64)); }
-    let id = (time[1] + time[1]/65536) as u16;
+    let id = initial_query_id();
     let mut wire = [0u8;280];
     let length = resolver::encode_query(name, kind, id, &mut wire).map_err(|_| 0)?;
     let request = super::owned_resolver_batch::BatchRequest::new(&wire[..length], id, answer);
@@ -217,9 +224,7 @@ pub(super) unsafe fn query(config: &Config, name: &[u8], kind: u16, answer: &mut
 
 unsafe fn dns(out: &mut [Address;MAX_ADDRS], canon: &mut [u8;256], name: &[u8], family: c_int, conf: &Config) -> c_int {
     let mut replies = [[0u8;4800];2]; let mut lengths = [0;2]; let mut ids = [0;2]; let mut kinds = [0;2]; let mut wires = [[0u8;280];2]; let mut wire_lengths = [0;2]; let mut nq = 0;
-    let mut time = [0i64;2];
-    unsafe { c_status(raw_syscall::syscall2(raw_syscall::SYS_CLOCK_GETTIME, 0, time.as_mut_ptr() as i64)); }
-    let initial_id = (time[1] + time[1]/65536) as u16;
+    let initial_id = initial_query_id();
     for (excluded, kind) in [(10,1), (2,28)] {
         if family == excluded { continue; }
         kinds[nq] = kind;
