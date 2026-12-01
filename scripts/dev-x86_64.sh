@@ -3931,17 +3931,21 @@ require_native_c_performance_image() {
 }
 
 run_in_native_c_performance_container() {
+    local mode="$1"
+    shift
     prepare_work_dir
     require_native_c_performance_image
     local image_id
     image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve native C-performance image identity"
-    # The counts route reads instructions:u counters, which need PERFMON;
-    # run/collect keep the existing capability set.
+    local container_policy=cgroupns=private,network=none,SYS_CHROOT,SYS_ADMIN,SYS_PTRACE,seccomp=unconfined
     local perfmon_cap=()
-    if [ "${NATIVE_C_PERFMON:-}" = 1 ]; then
-        perfmon_cap=(--cap-add=PERFMON)
-    fi
+    case "$mode" in
+        run|counts)
+            perfmon_cap=(--cap-add=PERFMON)
+            container_policy="$container_policy,PERFMON"
+            ;;
+    esac
     docker run --rm --init \
         --env RUSTC_WRAPPER=/usr/local/bin/kache \
         --env "$LINKER_ENV" --env "TARGET_TRIPLE=$TARGET_TRIPLE" --env "ARCH=$ARCH" \
@@ -3964,7 +3968,7 @@ run_in_native_c_performance_container() {
         --env GIT_CONFIG_KEY_0=safe.directory \
         --env GIT_CONFIG_VALUE_0=/workspace \
         --env CRABC_PERF_DOCKER_IMAGE_ID="$image_id" \
-        --env CRABC_PERF_CONTAINER_POLICY=cgroupns=private,network=none,SYS_CHROOT,SYS_ADMIN,SYS_PTRACE,seccomp=unconfined \
+        --env "CRABC_PERF_CONTAINER_POLICY=$container_policy" \
         --volume "$ROOT_DIR:/workspace" \
         --volume "$TMP_DIR:/tmp" --volume "$WORK_DIR:/workspace/.work/$ARCH" \
         --volume "$TARGET_VOLUME:/workspace/target" \
@@ -6855,23 +6859,16 @@ case "$command" in
             # stays outside Docker and asks for no host compiler, musl, or
             # binutils installation.
             python3 -B "$ROOT_DIR/compat/perf/run_x86_64.py" check "$@"
-        elif [ "$1" = counts ]; then
-            shift
-            require_native_c_performance_image
-            ensure_image
-            # Counts read instructions:u counters, which are denied without
-            # PERFMON; no other perf-c mode gains the capability.
-            NATIVE_C_PERFMON=1 run_in_native_c_performance_container python3 -B /workspace/compat/perf/run_x86_64.py counts "$@"
         else
             require_native_c_performance_image
             ensure_image
-            run_in_native_c_performance_container python3 -B /workspace/compat/perf/run_x86_64.py "$@"
+            run_in_native_c_performance_container "$1" python3 -B /workspace/compat/perf/run_x86_64.py "$@"
         fi
         ;;
     perf-c-test)
         require_native_c_performance_image
         ensure_image
-        run_in_native_c_performance_container bash -ceu '
+        run_in_native_c_performance_container test bash -ceu '
             work="$(mktemp -d /workspace/.work/$ARCH/native-c-performance-adapter-test.XXXXXX)"
             log="$work/command.log"
             if ! {
@@ -6902,7 +6899,7 @@ case "$command" in
     perf-c-memory-smoke)
         require_native_c_performance_image
         ensure_image
-        run_in_native_c_performance_container \
+        run_in_native_c_performance_container memory-smoke \
             python3 -B /workspace/compat/perf/tests/run_x86_64_memory_collector_smoke.py \
             --dynamic-product "$1" --work "$2"
         ;;

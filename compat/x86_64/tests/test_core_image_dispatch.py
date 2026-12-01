@@ -191,6 +191,20 @@ class CoreImageDispatchTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(any(call[0] in ("run", "build") for call in self.calls()))
 
+    def test_only_measurement_modes_request_performance_counters(self) -> None:
+        product = self.work / "dynamic-product"
+        product.mkdir()
+        for mode in ("plan", "run", "counts"):
+            with self.subTest(mode=mode):
+                result = self.invoke("scripts/dev-x86_64.sh", "perf-c", mode,
+                                     "--dynamic-product", str(product),
+                                     "--work-dir", str(self.work / mode))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                run, = (call for call in self.calls() if call[0] == "run")
+                policy, = (value for value in run if value.startswith("CRABC_PERF_CONTAINER_POLICY="))
+                self.assertEqual("--cap-add=PERFMON" in run, mode != "plan")
+                self.assertEqual(policy.endswith(",PERFMON"), mode != "plan")
+
     def test_rust_check_respects_explicit_image_for_custom_command(self) -> None:
         custom = "local-core:custom"
         self.environment["CRABC_X86_64_CORE_IMAGE"] = custom
