@@ -66,6 +66,9 @@ def build_allocator(archive: Path, work: Path) -> Path:
     bridge = work / "bridge.o"
     subprocess.run([cc, *flags, "-c", str(GLUE / "bridge.c"), "-o", str(bridge)], check=True)
     objects.append(bridge)
+    donor = work / "donate_gaps.o"
+    subprocess.run([cc, *flags, "-c", str(GLUE / "donate_gaps.c"), "-o", str(donor)], check=True)
+    objects.append(donor)
     output = work / "mallocng.o"
     subprocess.run(["/usr/bin/mold", "-r", "-o", str(output), *(str(obj) for obj in objects)], check=True)
     return output
