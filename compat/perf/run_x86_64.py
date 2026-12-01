@@ -4155,7 +4155,7 @@ def counts_trial(
         for index in range(repeats):
             trial = outdir / f"trial-{index}"
             with start_peer(trial / "peer") if start_peer is not None else nullcontext():
-                command = ["perf", "stat", "-x,", "-e", "instructions:u",
+                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
                            *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)]
                 run_counts_tool(command, root, timeout, tool, trial)
         return evidence.replay_instruction_trials(

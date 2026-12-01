@@ -83,6 +83,7 @@ ROSTER_KIND = "crabc-native-x86_64-c-performance-roster"
 FIXED_MUSL_COMPILER = "/usr/local/bin/crabc-x86_64-musl-gcc"
 FIXED_READELF = "/usr/bin/readelf"
 FIXED_STRACE = "/usr/bin/strace"
+FIXED_PERF = "/usr/bin/perf"
 FIXED_MUSL_LOADER = "/opt/musl-1.2.6/lib/ld-musl-x86_64.so.1"
 FIXED_MUSL_LIBC = "/opt/musl-1.2.6/lib/libc.so"
 MATCHED_MUSL_ROOT = "/opt/musl-clang-1.2.6"
@@ -98,6 +99,7 @@ MATCHED_REFERENCE_ARTIFACTS = {
     "/usr/bin/ld": "48c952c44302d407c9f8e2944fc2f9291785875494e8fdc5e63b67ad032504af",
     "/usr/x86_64-alpine-linux-musl/bin/ld": "48c952c44302d407c9f8e2944fc2f9291785875494e8fdc5e63b67ad032504af",
     "/etc/clang22/x86_64-alpine-linux-musl.cfg": "6a1e7d1036055f2197d9269f8b7487bb6c169716665ada03036b57a313b55276",
+    FIXED_PERF: "275d57c44e37281b837b1a7a23cde6cea6c5ceb0473cc0f8c58f1fa458179045",
 }
 MATCHED_REFERENCE_RUSTC = (
     "rustc 1.102.0-nightly (5b7b37aef 2026-11-08)\n"
@@ -1931,7 +1933,7 @@ def replay_instruction_trials(
                        for name in ("stdout", "stderr", "result.json")]
         except OSError as error:
             raise EvidenceError(f"instruction trial {index} is incomplete") from error
-        command = ["perf", "stat", "-x,", "-e", "instructions:u", launcher_record, lane_record,
+        command = [FIXED_PERF, "stat", "-x,", "-e", "instructions:u", launcher_record, lane_record,
                    *streams, timeout_ms, binary, *arguments]
         observations.append(replay_instruction_trial(trial, command, expected_stdout))
     return observations

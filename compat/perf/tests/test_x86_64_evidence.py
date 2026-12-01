@@ -51,7 +51,7 @@ class InstructionTrialTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(dir=WORK_ROOT)
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name)
-        self.command = ["perf", "stat", "-x,", "-e", "instructions:u",
+        self.command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
                         "/workspace/launcher", "/workspace/musl", "/workspace/stdout",
                         "/workspace/stderr", "/workspace/result.json", "1000", "/app/bin/workload", "startup", "1"]
         self.write_command(self.command)
@@ -134,7 +134,7 @@ class InstructionTrialTests(unittest.TestCase):
             for name in ("stdout", "stderr", "result.json", "perf.stderr"):
                 shutil.copyfile(self.directory / name, trial / name)
             record = lambda path: evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(path))
-            command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
+            command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
                        *(record(trial / name) for name in ("stdout", "stderr", "result.json")),
                        "1000", "/app/bin/workload", "startup", "1"]
             (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
@@ -173,7 +173,7 @@ class InstructionTrialTests(unittest.TestCase):
                     (trial / "stdout").write_bytes(stdout)
                     (trial / "stderr").write_bytes(b"")
                     (trial / "perf.stderr").write_text(f"{counter},,instructions:u,1000,100.00,,,\n")
-                    command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
+                    command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
                                *(record(trial / item) for item in ("stdout", "stderr", "result.json")),
                                "1000", binary, *arguments]
                     (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
@@ -211,7 +211,7 @@ class InstructionTrialTests(unittest.TestCase):
                     (trial / "stderr").write_bytes(b"")
                     counter = 100 + n * (10 if name == "musl" else 11)
                     (trial / "perf.stderr").write_text(f"{counter},,instructions:u,1000,100.00,,,\n")
-                    command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
+                    command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
                                *(record(trial / item) for item in ("stdout", "stderr", "result.json")),
                                "1000", "/app/bin/workload", *arguments]
                     (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
@@ -239,7 +239,7 @@ class InstructionTrialTests(unittest.TestCase):
             (trial / "stdout").write_bytes(b"ok\n")
             (trial / "stderr").write_bytes(b"")
             (trial / "perf.stderr").write_text(f"{1000 + index},,instructions:u,1000,100.00,,,\n")
-            command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lanes[name]),
+            command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u", record(launcher), record(lanes[name]),
                        *(record(trial / item) for item in ("stdout", "stderr", "result.json")),
                        "1000", "/app/bin/workload", "stress"]
             (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
@@ -315,7 +315,7 @@ class StartupAttemptReplayTests(unittest.TestCase):
                         (trial / "stderr").write_bytes(b"")
                         (trial / "result.json").write_text(json.dumps(result))
                         (trial / "perf.stderr").write_text(f"{count},,instructions:u,1000,100.00,,,\n")
-                        command = ["perf", "stat", "-x,", "-e", "instructions:u",
+                        command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
                                    identity(launcher)["path"], identity(lane / "app/bin/workload")["path"].removesuffix("/app/bin/workload"),
                                    *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
                                    "1000", binary, *args]
@@ -380,6 +380,12 @@ class StartupAttemptReplayTests(unittest.TestCase):
                 with self.assertRaisesRegex(evidence.EvidenceError, "instruction container authority"):
                     evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
                 attempt["tools"]["before"]["host"]["environment"]["CRABC_PERF_CONTAINER_POLICY"] = evidence.INSTRUCTION_CONTAINER_POLICY
+                counter = work / "counts/startup/crabc-perf/trial-0/perf.stderr"
+                saved_counter = counter.read_bytes()
+                counter.write_text("1200,,instructions:u,1000,100.00,,,\n")
+                with self.assertRaisesRegex(evidence.EvidenceError, "startup instructions differ"):
+                    evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                counter.write_bytes(saved_counter)
                 (lanes["musl"] / "lib/libc.so").write_bytes(b"substituted runtime")
                 with self.assertRaises(evidence.EvidenceError):
                     evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
