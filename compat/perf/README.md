@@ -338,10 +338,15 @@ and whole-process syscall totals must also be at most `R` candidate calls
 fallback, or unclassified per-syscall difference. The raw trace reader
 recognizes the pinned reference's two successful `brk` calls and its
 anonymous `PROT_NONE` guard mapping before the marked region when the
-candidate omits that exact reservation. It retains the original scope totals
-and still checks all error counts. Other differences require their own
-classification. Three consecutive clean Docker invocations must pass one
-immutable roster on an uncontended host.
+candidate omits that exact reservation. For the three `dlsym` rows and
+`dlopen_graph`, it also recognizes musl's `open` and successful
+`fcntl(F_SETFD, FD_CLOEXEC)` paired with the candidate's
+`openat(AT_FDCWD, ..., O_RDONLY|O_CLOEXEC)`. Both traces must acquire
+the expected libraries in the same order and close each descriptor.
+The reader retains both scope totals and checks all error counts.
+Replay an earlier report with the source revision recorded in that report.
+Three consecutive clean Docker invocations must pass one immutable roster
+on an uncontended host.
 
 The aggregate fields live at `scorecard.rows[ROW].memory.pss_kib` and
 `scorecard.rows[ROW].memory.memory_peak_bytes`. Each contains
