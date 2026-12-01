@@ -36,6 +36,21 @@ keeps upstream's case-insensitive environment scan and its original ordering;
 the internal accessor supplies an empty vector in secure execution and the
 live `environ` variable otherwise. The upstream source remains unchanged.
 
+### First allocation in a dynamic executable
+
+The native musl loader gives its allocator unused fragments of writable
+load pages during startup. Its mallocng implementation can reuse that space
+for small allocations and obtains its secret from the kernel's `AT_RANDOM`
+auxiliary vector. See `reclaim_gaps` in `ldso/dynlink.c` and
+`src/malloc/mallocng/donate.c` at the `[musl_native]` pin.
+
+The public mimalloc v3.5.0 arena API accepts aligned regions of at least
+32 MiB. Its page map and first submap need separate storage, and heap
+initialization obtains entropy. A caller-supplied arena therefore cannot
+reproduce the loader's sub-page donation scheme. Eager initialization moves
+some calls before the first allocation and still counts toward the
+whole-process limit. The measured native settings are in the [roadmap](../roadmap.md#status).
+
 ## Scope and fidelity rules
 
 - Active target: native Linux/x86-64, little-endian, kernel 5.10 or newer. The
