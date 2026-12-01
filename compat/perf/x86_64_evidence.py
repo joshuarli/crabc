@@ -72,7 +72,8 @@ COLLECTOR_PAIRED_ROWS = frozenset({
 })
 COLLECTOR_ONESHOT_ROWS = frozenset({"allocator_live_32m"})
 COLLECTOR_LOOP_MODES = frozenset({
-    "clock_gettime", "gettimeofday", "getpid", "open_close", "fd_file_4k", "stdio_file_4k", "pthread_mutex_uncontended",
+    "clock_gettime", "gettimeofday", "getpid", "open_close", "fd_file_4k", "stdio_file_4k", "stdio_format_parse",
+    "pthread_mutex_uncontended",
     "allocator_64", "allocator_4k", "memcpy_16k", "memset_16k", "strlen_16k", "memchr_16k",
     "strstr_4k", "memmem_4k", "memcpy_matrix", "memset_matrix", "strlen_matrix", "memchr_matrix",
     "strstr_matrix", "memmem_matrix", "span_matrix",
@@ -1465,6 +1466,16 @@ def span_fixture_digest(size: int, offset: int, *, destination: bool = False) ->
             remaining -= length
         digest.update(b"needle\0" + b"a" * 15)
     return digest.hexdigest()
+
+
+def format_parse_final_bytes(iterations: int) -> bytes:
+    require(type(iterations) is int and iterations > 0, "format fixture iterations differ")
+    index = iterations - 1
+    signed = index % 1024 - 257
+    unsigned = (index * 7 + 100) & 0xffffffff
+    hexadecimal = (index + 0xf0) & 0xffffffff
+    word = "bravo" if index & 1 else "alpha"
+    return f"{signed} {unsigned} {hexadecimal:x} {word} tail".encode("ascii")
 
 
 def canonical_memory_observer_invocations(checkout: Path) -> dict[str, dict[str, Any]]:
@@ -3809,6 +3820,16 @@ def replay_attempt_startup_instructions(
             require(entries.get(path, {}).get("kind") == "file" and entries[path].get("sha256") == digest
                     and entries[path].get("bytes") == size,
                     f"startup span input {path} differs")
+        format_path = FORMAT_PARSE_FILE.lstrip("/")
+        format_loop = record.get("loops", {}).get("stdio_format_parse") if row_name == "startup" else None
+        has_format_file = format_loop is not None and format_path in entries
+        if isinstance(format_loop, dict) and format_loop.get("status") == "complete":
+            n1 = format_loop.get("n1")
+            require(type(n1) is int and n1 > 0, "format instruction iterations differ")
+            content = format_parse_final_bytes(3 * n1)
+            require(has_format_file and entries[format_path].get("kind") == "file"
+                    and entries[format_path].get("sha256") == hashlib.sha256(content).hexdigest()
+                    and entries[format_path].get("bytes") == len(content), "format instruction output differs")
         if name == "crabc":
             _verify_staged_runtime_inventory(root_record["inventory"], name, attempt["product"]["before"],
                                              attempt["tools"]["before"], index=index)
@@ -3831,6 +3852,8 @@ def replay_attempt_startup_instructions(
                               "lib/libc.so", "lib/ld-musl-x86_64.so.1", "usr/lib/libc.so"}
             expected_links = {"opt/musl-clang-1.2.6/lib/libc.so", "opt/musl-clang-1.2.6/lib/ld-musl-x86_64.so.1"}
         expected_files |= set(span_files) | set(resolver_files)
+        if has_format_file:
+            expected_files.add(format_path)
         require({path for path, item in entries.items() if item["kind"] == "file"} == expected_files
                 and {path for path, item in entries.items() if item["kind"] == "symlink"} == expected_links,
                 f"startup {name} staged file roster differs")

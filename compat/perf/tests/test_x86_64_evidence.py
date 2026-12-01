@@ -93,6 +93,11 @@ class InstructionTrialTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(bytes(3 + 32 + 16)).hexdigest(),
                          evidence.span_fixture_digest(32, 0, destination=True))
 
+    def test_format_fixture_final_bytes_follow_the_last_iteration(self) -> None:
+        self.assertEqual(evidence.format_parse_final_bytes(1), b"-257 100 f0 alpha tail")
+        self.assertEqual(evidence.format_parse_final_bytes(2), b"-256 107 f1 bravo tail")
+        self.assertEqual(evidence.format_parse_final_bytes(2**32 + 1), b"-257 100 f0 alpha tail")
+
     def test_matched_reference_requires_the_pinned_image_artifacts_and_compiler(self) -> None:
         record = {"artifacts": dict(evidence.MATCHED_REFERENCE_ARTIFACTS),
                   "clang_version": "Alpine clang version 23.1.5\n",
@@ -654,6 +659,43 @@ class StartupAttemptReplayTests(unittest.TestCase):
                     with self.assertRaisesRegex(evidence.EvidenceError, "inventory changed"):
                         evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
                     fixture.write_bytes(saved_fixture)
+                    format_name = "stdio_format_parse"
+                    format_dir = work / "counts" / format_name
+                    for name, lane in lanes.items():
+                        (lane / evidence.FORMAT_PARSE_FILE.lstrip("/")).write_bytes(evidence.format_parse_final_bytes(3000))
+                        roots[name]["inventory"] = evidence.inventory_tree(lane)
+                        produced["roots"][name]["inventory"] = roots[name]["inventory"]
+                        targets = [(n, format_dir / f"{name}-n{n}-perf") for n in (1000, 2000, 3000)]
+                        if name == "musl":
+                            targets.append((1000, format_dir / "probe"))
+                        for n, output in targets:
+                            for index in range(3):
+                                trial = output / f"trial-{index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text(f"{100 + n * (1000 if name == 'musl' else 1100)},,instructions:u,1000,100.00,,,\n")
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", "/app/bin/workload", format_name, str(n), evidence.FORMAT_PARSE_FILE]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                    format_row = next(item for item in runner.performance_rows(ROOT) if item.name == format_name)
+                    with patch.object(runner, "counts_trial", return_value=[1_000_100] * 3), \
+                         patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                         patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: [format_name, str(item.iterations), evidence.FORMAT_PARSE_FILE]):
+                        produced["loops"][format_name] = runner.collect_loop_instructions(
+                            ROOT, state.timing_launcher, lane_records, format_row, format_dir, 1.0, {"musl": 100, "crabc": 100})
+                    attempt["measurement"]["selected_workloads"].append(format_name)
+                    self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)["loops"][format_name]["status"], "pass")
+                    output_path = lanes["musl"] / evidence.FORMAT_PARSE_FILE.lstrip("/")
+                    output_path.write_bytes(b"substituted")
+                    produced["roots"]["musl"]["inventory"] = evidence.inventory_tree(lanes["musl"])
+                    with self.assertRaisesRegex(evidence.EvidenceError, "format instruction output differs"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    output_path.write_bytes(evidence.format_parse_final_bytes(3000))
+                    produced["roots"]["musl"]["inventory"] = evidence.inventory_tree(lanes["musl"])
                     paired_name = "pthread_mutex_cond_ping_pong"
                     paired_dir = work / "counts" / paired_name
                     contract = evidence._performance_contract(str(ROOT.resolve()))
