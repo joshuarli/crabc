@@ -63,16 +63,28 @@ sysroot on the accepted product (product source sha256 `9a45af5c…7ab573a2`;
 archive sha256 `9a93b2b7…b72df23`; round trip `2312394b…3a415e9`) and pass;
 the retained report is `.work/x86_64/downstream-consumer/run-1/report.json` in
 the consumer checkout. The runner and its four archive-boundary tests are on
-main. F3 has started only its rebaseline: the native fixture profile pins the
+main. The F3 rebaseline updated the native fixture profile to pin the
 current Cargo configuration (`eacb05ac4`, `8ae3f253b`) and the pinned
 Rustybench/Rustix inputs are prepared. The perf-c implementation smoke passes
 execution for all 114 rows but 38 rows fail its CPU gate, led by
 memmem/strstr (1.85–1.96x), strlen (1.32–1.38x), `dlsym_1024` (1.31x),
-`dlopen_graph` (1.26x) and startup (1.21x). No full-budget perf-c attempt,
-`perf-native --mode full` report or `performance.release` gate has run. The
-shared x86 host is saturated by an unrelated build (load above 30), so F3 stays
-open until a quiet host and the retained-cost repairs exist. No performance,
-promotion or public-support claim is made.
+`dlopen_graph` (1.26x) and startup (1.21x). The first full-budget C attempt
+on Threadripper refused admission under the
+host-load policy. Lisa is now the designated x86 measurement host.
+
+The F3 runtime lane is `lane/f3-opt`. Lisa's installed dynamic build passed
+the pinned-musl `strstr` differential, including guard pages and early
+matches. The native facade smoke and `./scripts/dev-x86_64.sh perf-native-test`
+passed on Threadripper after the reader was aligned with the toolchain already
+in the pinned image. F3 still needs a current correctness receipt, a complete
+three-attempt C roster, a full native-facade report, and the eight-gate full
+candidate. On Lisa, the one-sample implementation smoke at `9980c8a19`
+executed 114 rows with contended load snapshots. A separate pinned-image
+`perf-c counts` run with `--row startup --row startup_constructor_destructor
+--row dlopen_graph --row dlsym_1024` confirmed excess startup instructions
+and one extra `gettid` at ordinary exit. Reproduce with a fresh work directory
+and that revision's installed dynamic sysroot. Release qualification and
+public support remain open.
 
 **M6 candidate `84a8b07b3`** (started
 2026-11-24 ~07:20 UTC). It is main `529358665` plus the provisional
