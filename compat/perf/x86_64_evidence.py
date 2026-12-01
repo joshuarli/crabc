@@ -71,6 +71,8 @@ COLLECTOR_PAIRED_ROWS = frozenset({
     "pthread_create_join_tls", "pthread_mutex_cond_ping_pong",
 })
 COLLECTOR_ONESHOT_ROWS = frozenset({"allocator_live_32m"})
+COLLECTOR_WORKLOAD_ONESHOT_ROWS = frozenset({"startup_dependency_graph", "dlopen_graph"})
+COLLECTOR_FIXED_PAIRED_ROWS = frozenset({"loader_dynamic_tls_growth"})
 COLLECTOR_LOOP_MODES = frozenset({
     "clock_gettime", "gettimeofday", "getpid", "open_close", "fd_file_4k", "stdio_file_4k", "stdio_format_parse",
     "pthread_mutex_uncontended",
@@ -3736,6 +3738,8 @@ def replay_attempt_startup_instructions(
         fields.add("one_shots")
     if "additional_links" in record:
         fields.add("additional_links")
+    if "fixed_pairs" in record:
+        fields.add("fixed_pairs")
     require(set(record) == fields and record["status"] == "complete",
             f"attempt {index} startup instruction fields differ")
     require(attempt["tools"]["before"]["host"]["environment"].get("CRABC_PERF_CONTAINER_POLICY")
@@ -3776,17 +3780,36 @@ def replay_attempt_startup_instructions(
         selected = attempt["measurement"].get("selected_workloads", [])
         expected_dsos = {f"libsymbols_{name.removeprefix('dlsym_')}.so" for name in selected
                          if row_name == "startup" and name in {"dlsym_1", "dlsym_128", "dlsym_1024"}}
+        if row_name == "startup" and set(selected) & COLLECTOR_WORKLOAD_ONESHOT_ROWS:
+            expected_dsos |= GRAPH_DSO_NAMES
+            if "startup_dependency_graph" in selected:
+                expected_dsos.add("graph")
+        if row_name == "startup" and set(selected) & COLLECTOR_FIXED_PAIRED_ROWS:
+            expected_dsos |= {f"libbench_tls_growth_{index}.so" for index in range(8)}
         require(set(extra_links) == expected_dsos, "additional instruction link roster differs")
     for name, extra in extra_links.items():
         require(isinstance(extra, dict) and set(extra) == {"output", "command", "raw"},
                 "additional instruction link differs")
         output = retained_file_identity(checkout, SOURCE_MOUNT, extra["output"], "additional instruction link output")
-        require(output == work / "build/musl/lib" / name, "additional instruction link path differs")
+        require(output == work / ("build/musl/lib" if name.endswith(".so") else "build/musl/bin") / name,
+                "additional instruction link path differs")
         object_record = attempt["build"]["objects"][_expected_link_object(name)]["object"]
+        direct_names = [needed for needed in GRAPH_NEEDED.get(name, []) if needed != "libc.so"]
+        closure_names: list[str] = []
+        if name == "libbench_graph_root.so":
+            closure_names = ["libbench_graph_leaf_left.so", "libbench_graph_leaf_right.so"]
+        elif name == "graph":
+            closure_names = ["libbench_graph_leaf_left.so", "libbench_graph_leaf_right.so",
+                             "libbench_graph_mid_left.so", "libbench_graph_mid_right.so"]
+        link_flags = [*flags, *(f"-Wl,-rpath-link,{directory}" for directory in sorted({
+            str(Path(extra_links[item]["output"]["path"]).parent) for item in closure_names
+        }))]
         require(extra["command"] == matched_musl_link_command(
-            MATCHED_MUSL_ROOT, name, True, flags, [], [object_record["path"]], [], extra["output"]["path"]),
+            MATCHED_MUSL_ROOT, name, name.endswith(".so"), link_flags, [], [object_record["path"]],
+            [extra_links[item]["output"]["path"] for item in direct_names], extra["output"]["path"]),
             "additional instruction link command differs")
-        _verify_readelf_record(checkout, extra["raw"], extra["output"], provider="musl", name=name, index=index)
+        _verify_readelf_record(checkout, extra["raw"], extra["output"], provider="musl", name=name, index=index,
+                               musl_interpreter=f"{MATCHED_MUSL_ROOT}/lib/ld-musl-x86_64.so.1")
     roots = record["roots"]
     require(isinstance(roots, dict) and set(roots) == {"musl", "crabc"}, "startup instruction roots differ")
     selected = attempt["measurement"].get("selected_workloads", [])
@@ -3822,12 +3845,14 @@ def replay_attempt_startup_instructions(
                     f"startup {name} staged {path} differs")
         for dso, extra in extra_links.items():
             dso_identity = extra["output"] if name == "musl" else attempt["build"]["links"][dso]["candidate"]["output"]
-            item = entries.get(f"app/lib/{dso}")
+            staged_path = f"app/lib/{dso}" if dso.endswith(".so") else f"app/bin/{dso}"
+            item = entries.get(staged_path)
             require(isinstance(item, dict) and item.get("kind") == "file"
                     and all(item.get(key) == dso_identity[key] for key in ("sha256", "bytes", "mode")),
                     f"startup {name} staged {dso} differs")
         require({path for path in entries if path.startswith("app/bin/") or path.startswith("app/lib/")}
-                == {f"app/bin/{artifact}", "app/bin/counts-nop", *(f"app/lib/{dso}" for dso in extra_links)},
+                == {f"app/bin/{artifact}", "app/bin/counts-nop",
+                    *(f"app/lib/{item}" if item.endswith(".so") else f"app/bin/{item}" for item in extra_links)},
                 "startup application roster differs")
         fixture = IO_FIXTURE_FILE.lstrip("/")
         require(entries.get(fixture, {}).get("sha256") == hashlib.sha256(bytes(range(256)) * 16).hexdigest(),
@@ -3877,7 +3902,8 @@ def replay_attempt_startup_instructions(
             expected_files = {f"app/bin/{artifact}", "app/bin/counts-nop", fixture,
                               "lib/libc.so", "lib/ld-musl-x86_64.so.1", "usr/lib/libc.so"}
             expected_links = {"opt/musl-clang-1.2.6/lib/libc.so", "opt/musl-clang-1.2.6/lib/ld-musl-x86_64.so.1"}
-        expected_files |= set(span_files) | set(resolver_files) | {f"app/lib/{dso}" for dso in extra_links}
+        expected_files |= set(span_files) | set(resolver_files) | {
+            f"app/lib/{item}" if item.endswith(".so") else f"app/bin/{item}" for item in extra_links}
         if has_format_file:
             expected_files.add(format_path)
         require({path for path, item in entries.items() if item["kind"] == "file"} == expected_files
@@ -3984,8 +4010,9 @@ def replay_attempt_startup_instructions(
     checked_one_shots: dict[str, dict[str, Any]] = {}
     if "one_shots" in record:
         selected = attempt["measurement"].get("selected_workloads", [])
-        expected = {name for name in selected if name in COLLECTOR_ONESHOT_ROWS
-                    and canonical[name]["binary"] == f"/app/bin/{artifact}"}
+        expected = {name for name in selected if (
+            (name in COLLECTOR_ONESHOT_ROWS and canonical[name]["binary"] == f"/app/bin/{artifact}")
+            or (row_name == "startup" and name in COLLECTOR_WORKLOAD_ONESHOT_ROWS))}
         one_shots = record["one_shots"]
         require(isinstance(one_shots, dict) and set(one_shots) == expected, "instruction one-shot roster differs")
         for name, shot in one_shots.items():
@@ -4002,7 +4029,44 @@ def replay_attempt_startup_instructions(
                 record["timeout_ms"], {lane: (invocation["binary"], invocation["arguments"]) for lane in lanes}, b"ok\n")
             require(values == shot["instructions"], f"{name} one-shot instructions differ from raw trials")
             checked_one_shots[name] = startup_instruction_result(values, label)
-    return {**startup_result, "loops": checked_loops, "one_shots": checked_one_shots}
+    checked_fixed: dict[str, dict[str, Any]] = {}
+    if "fixed_pairs" in record:
+        expected = set(selected) & COLLECTOR_FIXED_PAIRED_ROWS if row_name == "startup" else set()
+        fixed_pairs = record["fixed_pairs"]
+        require(isinstance(fixed_pairs, dict) and set(fixed_pairs) == expected, "fixed paired instruction roster differs")
+        for name, fixed in fixed_pairs.items():
+            require(isinstance(fixed, dict), f"{name} fixed instruction record differs")
+            if fixed.get("status") == "unavailable":
+                require(set(fixed) == {"status", "reason"} and isinstance(fixed["reason"], str),
+                        f"{name} unavailable fixed instruction record differs")
+                continue
+            require(set(fixed) == {"status", "instructions"} and fixed["status"] == "complete",
+                    f"{name} fixed instruction fields differ")
+            invocation = canonical[name]
+            require(invocation["iterations_per_process"] == 8, f"{name} fixed instruction iterations differ")
+            fixed_invocations = {lane: [(None, invocation["binary"], invocation["arguments"])] for lane in lanes}
+            values = replay_paired_instruction_trials(
+                checkout, launcher, lanes, work / "counts" / name / "paired", record["timeout_ms"],
+                fixed_invocations, b"ok\n", INSTRUCTION_SAMPLE_SEED,
+            )
+            plan = contract.paired_sample_plan(FULL_SAMPLE_COUNT, INSTRUCTION_SAMPLE_SEED)
+            expected_values = {"ref_runs": values["musl"][0], "cand_runs": values["crabc"][0],
+                               "sample_plan": [{"lane": lane, "sample_index": sample} for lane, sample in plan]}
+            require(fixed["instructions"] == expected_values, f"{name} fixed instructions differ from raw trials")
+            wrappers = {"musl": max(replayed["wrapper_runs"]["musl"]),
+                        "crabc": min(replayed["wrapper_runs"]["crabc"])}
+            corrected = {lane: [value - wrappers[lane] for value in values[lane][0]] for lane in lanes}
+            candidate_floor = min(values["crabc"][0]) - max(replayed["wrapper_runs"]["crabc"])
+            if candidate_floor > 0 and all(value > 0 for samples in corrected.values() for value in samples):
+                bound = contract.bootstrap_cpu_ratio(corrected["musl"], corrected["crabc"],
+                                                     seed=INSTRUCTION_SAMPLE_SEED, resamples=CPU_RESAMPLES)
+                fixed_ratio = bound["one_sided_95_upper"]
+            else:
+                fixed_ratio = None
+            fixed_status = "pass" if fixed_ratio is not None and 0 < fixed_ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
+            checked_fixed[name] = {"status": fixed_status, "reference_label": label,
+                                   "instructions": {"ratio_insn": fixed_ratio}}
+    return {**startup_result, "loops": checked_loops, "one_shots": checked_one_shots, "fixed_pairs": checked_fixed}
 
 
 def _replay_attempt(
@@ -4052,6 +4116,8 @@ def _replay_attempt(
                 scorecard[loop_name]["instruction"] = loop
             for shot_name, shot in instruction.pop("one_shots", {}).items():
                 scorecard[shot_name]["instruction"] = shot
+            for fixed_name, fixed in instruction.pop("fixed_pairs", {}).items():
+                scorecard[fixed_name]["instruction"] = fixed
             scorecard[name]["instruction"] = instruction
     groups = attempt["measurement"].get("instruction_groups", {})
     require(isinstance(groups, dict) and set(groups) <= COLLECTOR_SUPPLEMENTAL_ARTIFACTS,
@@ -4070,6 +4136,8 @@ def _replay_attempt(
                 scorecard[loop_name]["instruction"] = loop
             for shot_name, shot in instruction["one_shots"].items():
                 scorecard[shot_name]["instruction"] = shot
+            for fixed_name, fixed in instruction["fixed_pairs"].items():
+                scorecard[fixed_name]["instruction"] = fixed
     return product_path, scorecard
 
 
@@ -4223,7 +4291,9 @@ def replay_collection(
     require(seen_indices == {1, 2, 3}, "collector omitted an attempt index")
     require(len(image_ids) == 1, "collector attempts used different Docker images")
     scorecard = {"budget": budget, **collector_scorecard(scorecards)}
-    for name in ("startup", "startup_constructor_destructor", *collector_loop_rows(checkout), *sorted(COLLECTOR_ONESHOT_ROWS)):
+    for name in ("startup", "startup_constructor_destructor", *collector_loop_rows(checkout),
+                 *sorted(COLLECTOR_ONESHOT_ROWS), *sorted(COLLECTOR_WORKLOAD_ONESHOT_ROWS),
+                 *sorted(COLLECTOR_FIXED_PAIRED_ROWS)):
         if name not in scorecard["rows"]:
             continue
         instruction_attempts = [item[name].get("instruction") for item in scorecards]

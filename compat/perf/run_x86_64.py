@@ -3612,6 +3612,8 @@ def run_attempt(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             report["measurement"]["instruction_startup"] = collect_startup_instructions(
                 state, startup, args.timeout, report["attempt"]["docker_image_id"],
                 loop_rows=[row for row in selected if row.name in loop_names and row.timed_artifact == "workload"],
+                one_shot_rows=[row for row in selected if row.name in evidence.COLLECTOR_WORKLOAD_ONESHOT_ROWS],
+                fixed_paired_rows=[row for row in selected if row.name in evidence.COLLECTOR_FIXED_PAIRED_ROWS],
             )
         except (StopIteration, AdapterError, evidence.EvidenceError, OSError) as error:
             report["measurement"]["instruction_startup"] = {"status": "unavailable", "reason": str(error)}
@@ -3876,7 +3878,8 @@ def capture_matched_reference(image_id: str) -> dict[str, Any]:
 def collect_startup_instructions(
     attempt: BuildState, row: performance_profile.PerformanceRow, timeout: float, image_id: str,
     *, loop_rows: Sequence[performance_profile.PerformanceRow] = (),
-    one_shot_rows: Sequence[performance_profile.PerformanceRow] = (), host: Mapping[str, Any] | None = None,
+    one_shot_rows: Sequence[performance_profile.PerformanceRow] = (),
+    fixed_paired_rows: Sequence[performance_profile.PerformanceRow] = (), host: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     reference = capture_matched_reference(image_id)
     require(row.name in {"startup", "startup_constructor_destructor"}
@@ -3908,7 +3911,34 @@ def collect_startup_instructions(
         assert_provider_dynamic(linked, state.root, ["libc.so"], f"matched musl {dso_name}")
         extra_links[dso_name] = {"output": retained_identity(state.root, linked.output),
                                  "command": linked.command, "raw": linked.raw}
-    lanes = {name: stage_lane(work, state, name=name, selected=[row, *loop_rows], product=state.product,
+    def link_extra(name: str, object_name: str, direct: Sequence[str], closure: Sequence[str]) -> None:
+        state.objects[object_name] = attempt.objects[object_name]
+        state.candidate[name] = attempt.candidate[name]
+        linked = musl_link(state, name, [state.objects[object_name]], shared=name.endswith(".so"),
+                           direct=[state.musl[item].output for item in direct],
+                           closure=[state.musl[item].output for item in closure],
+                           musl_root=Path(evidence.MATCHED_MUSL_ROOT))
+        assert_provider_dynamic(linked, state.root, evidence.GRAPH_NEEDED.get(name, ["libc.so"]), f"matched musl {name}")
+        extra_links[name] = {"output": retained_identity(state.root, linked.output),
+                             "command": linked.command, "raw": linked.raw}
+
+    if any(item.name in evidence.COLLECTOR_WORKLOAD_ONESHOT_ROWS for item in one_shot_rows):
+        leaves = ("libbench_graph_leaf_left.so", "libbench_graph_leaf_right.so")
+        middles = ("libbench_graph_mid_left.so", "libbench_graph_mid_right.so")
+        for name in leaves:
+            link_extra(name, f"graph:{name}", (), ())
+        for name, leaf in zip(middles, leaves, strict=True):
+            link_extra(name, f"graph:{name}", (leaf,), ())
+        graph_root = "libbench_graph_root.so"
+        link_extra(graph_root, f"graph:{graph_root}", middles, leaves)
+        if any(item.name == "startup_dependency_graph" for item in one_shot_rows):
+            link_extra("graph", "startup_graph", (graph_root,), (*leaves, *middles))
+    for item in fixed_paired_rows:
+        require(row.name == "startup" and item.name in evidence.COLLECTOR_FIXED_PAIRED_ROWS,
+                "fixed paired instruction roster differs")
+        for index in range(8):
+            link_extra(f"libbench_tls_growth_{index}.so", f"tls_{index}", (), ())
+    lanes = {name: stage_lane(work, state, name=name, selected=[row, *loop_rows, *one_shot_rows, *fixed_paired_rows], product=state.product,
                               musl_root=Path(evidence.MATCHED_MUSL_ROOT)) for name in ("musl", "crabc")}
     launcher = state.timing_launcher
     require(launcher is not None, "instruction timing launcher is absent")
@@ -3939,7 +3969,8 @@ def collect_startup_instructions(
             loops[loop_row.name] = {"status": "unavailable", "reason": str(error)}
     one_shots = {}
     for item in one_shot_rows:
-        require(item.timed_artifact == artifact and item.name in evidence.COLLECTOR_ONESHOT_ROWS,
+        require((item.timed_artifact == artifact and item.name in evidence.COLLECTOR_ONESHOT_ROWS)
+                or (row.name == "startup" and item.name in evidence.COLLECTOR_WORKLOAD_ONESHOT_ROWS),
                 "instruction one-shot roster differs")
         if item.name == row.name:
             one_shots[item.name] = {"status": "complete", "instructions": result}
@@ -3959,6 +3990,28 @@ def collect_startup_instructions(
             one_shots[item.name] = {"status": "complete", "instructions": values}
         except (AdapterError, evidence.EvidenceError, OSError) as error:
             one_shots[item.name] = {"status": "unavailable", "reason": str(error)}
+    fixed_pairs = {}
+    for item in fixed_paired_rows:
+        try:
+            plan = aarch64_contract.paired_sample_plan(evidence.FULL_SAMPLE_COUNT, DEFAULT_SEED)
+            directory = work / "counts" / item.name / "paired"
+            for name, sample in plan:
+                lane = lanes[name]
+                counts_trial("perf", state.root, launcher, lane.root, virtual_binary(item, lane), virtual_arguments(item, lane),
+                             directory / f"{name}-{sample}", timeout, repeats=1)
+            normalize_retained_tree(state.root, directory)
+            values = evidence.replay_paired_instruction_trials(
+                state.root, launcher.output, {name: lane.root for name, lane in lanes.items()}, directory,
+                timeout_milliseconds(timeout),
+                {name: [(None, virtual_binary(item, lane), virtual_arguments(item, lane))] for name, lane in lanes.items()},
+                EXPECTED_STDOUT, DEFAULT_SEED,
+            )
+            fixed_pairs[item.name] = {"status": "complete", "instructions": {
+                "ref_runs": values["musl"][0], "cand_runs": values["crabc"][0],
+                "sample_plan": [{"lane": name, "sample_index": sample} for name, sample in plan],
+            }}
+        except (AdapterError, evidence.EvidenceError, OSError) as error:
+            fixed_pairs[item.name] = {"status": "unavailable", "reason": str(error)}
     for lane in lanes.values():
         normalize_retained_tree(state.root, lane.root)
     require(capture_matched_reference(image_id) == reference, "matched reference changed during startup trials")
@@ -3970,7 +4023,8 @@ def collect_startup_instructions(
         "nop_compile": state.counts_nop_compile,
         "roots": {name: {"root": recorded_path(state.root, lane.root), "inventory": evidence.inventory_tree(lane.root)}
                   for name, lane in lanes.items()},
-        "instructions": result, "loops": loops, "one_shots": one_shots, "additional_links": extra_links,
+        "instructions": result, "loops": loops, "one_shots": one_shots, "fixed_pairs": fixed_pairs,
+        "additional_links": extra_links,
     }
 
 

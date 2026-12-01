@@ -119,6 +119,13 @@ class InstructionTrialTests(unittest.TestCase):
             f"-L{root}/lib", "-lc", f"{root}/lib/crtn.o", "-o", "/workspace/workload",
         ])
 
+    def test_instruction_strategies_cover_the_canonical_workload_roster(self) -> None:
+        canonical = set(evidence.canonical_workload_invocations(ROOT))
+        covered = (set(evidence.collector_loop_rows(ROOT)) | {"startup", "startup_constructor_destructor"}
+                   | evidence.COLLECTOR_ONESHOT_ROWS | evidence.COLLECTOR_WORKLOAD_ONESHOT_ROWS
+                   | evidence.COLLECTOR_FIXED_PAIRED_ROWS)
+        self.assertEqual(covered, canonical)
+
     def test_rejects_mismatched_invocation_and_failed_child(self) -> None:
         self.write_command([*self.command[:-1], "2"])
         with self.assertRaisesRegex(evidence.EvidenceError, "selected command"):
@@ -771,6 +778,132 @@ class StartupAttemptReplayTests(unittest.TestCase):
                         evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
                     shutil.copyfile(candidate_dso, lanes["crabc"] / "app/lib" / dso)
                     produced["roots"]["crabc"]["inventory"] = evidence.inventory_tree(lanes["crabc"])
+                    leaves = ("libbench_graph_leaf_left.so", "libbench_graph_leaf_right.so")
+                    middles = ("libbench_graph_mid_left.so", "libbench_graph_mid_right.so")
+                    extras = [*leaves, *middles, "libbench_graph_root.so", "graph",
+                              *(f"libbench_tls_growth_{index}.so" for index in range(8))]
+                    for extra_name in extras:
+                        object_name = evidence._expected_link_object(extra_name)
+                        extra_obj = attempt_dir / (object_name.replace(":", "-") + ".o")
+                        extra_obj.write_bytes(object_name.encode())
+                        attempt["build"]["objects"][object_name] = {"object": identity(extra_obj)}
+                        shared = extra_name.endswith(".so")
+                        matched_extra = build / ("musl/lib" if shared else "musl/bin") / extra_name
+                        matched_extra.write_bytes(("matched " + extra_name).encode())
+                        candidate_extra = attempt_dir / ("candidate-" + extra_name)
+                        candidate_extra.write_bytes(("candidate " + extra_name).encode())
+                        attempt["build"]["links"][extra_name] = {"candidate": {"output": identity(candidate_extra)}}
+                        direct = [needed for needed in evidence.GRAPH_NEEDED.get(extra_name, []) if needed != "libc.so"]
+                        closure = list(leaves) if extra_name == "libbench_graph_root.so" else (
+                            [*leaves, *middles] if extra_name == "graph" else [])
+                        extra_flags = [*flags, *(f"-Wl,-rpath-link,{directory}" for directory in sorted({
+                            str(Path(produced["additional_links"][item]["output"]["path"]).parent) for item in closure}) )]
+                        produced["additional_links"][extra_name] = {"output": identity(matched_extra),
+                            "command": evidence.matched_musl_link_command(
+                                evidence.MATCHED_MUSL_ROOT, extra_name, shared, extra_flags, [], [identity(extra_obj)["path"]],
+                                [produced["additional_links"][item]["output"]["path"] for item in direct], identity(matched_extra)["path"]),
+                            "raw": {}}
+                        for name, lane in lanes.items():
+                            shutil.copyfile(matched_extra if name == "musl" else candidate_extra,
+                                            lane / ("app/lib" if shared else "app/bin") / extra_name)
+                    for name, lane in lanes.items():
+                        produced["roots"][name]["inventory"] = evidence.inventory_tree(lane)
+                    for shot_name in ("startup_dependency_graph", "dlopen_graph"):
+                        shot = evidence.canonical_workload_invocations(ROOT)[shot_name]
+                        shot_dir = work / "counts" / shot_name
+                        for name, lane in lanes.items():
+                            for index in range(3):
+                                trial = shot_dir / f"{name}-perf" / f"trial-{index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text("1100,,instructions:u,1000,100.00,,,\n")
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", shot["binary"], *shot["arguments"]]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                        values = evidence.replay_startup_instructions(
+                            ROOT, launcher, lanes, shot_dir, {name: work / f"counts-nop-{name}" for name in lanes},
+                            "1000", {name: (shot["binary"], shot["arguments"]) for name in lanes}, b"ok\n")
+                        produced["one_shots"][shot_name] = {"status": "complete", "instructions": values}
+                        attempt["measurement"]["selected_workloads"].append(shot_name)
+                    fixed_name = "loader_dynamic_tls_growth"
+                    fixed_dir = work / "counts" / fixed_name / "paired"
+                    contract = evidence._performance_contract(str(ROOT.resolve()))
+                    with patch.object(evidence, "FULL_SAMPLE_COUNT", 2), patch.object(runner.evidence, "FULL_SAMPLE_COUNT", 2):
+                        plan = contract.paired_sample_plan(2, evidence.INSTRUCTION_SAMPLE_SEED)
+                        for name, sample in plan:
+                            trial = fixed_dir / f"{name}-{sample}" / "trial-0"
+                            trial.mkdir(parents=True)
+                            (trial / "stdout").write_bytes(b"ok\n")
+                            (trial / "stderr").write_bytes(b"")
+                            (trial / "result.json").write_text(json.dumps(result))
+                            (trial / "perf.stderr").write_text("1100,,instructions:u,1000,100.00,,,\n")
+                            command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                       identity(launcher)["path"], roots[name]["root"],
+                                       *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                       "1000", "/app/bin/workload", fixed_name, "8", "/app/lib"]
+                            (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                        produced["fixed_pairs"][fixed_name] = {"status": "complete", "instructions": {
+                            "ref_runs": [1100] * 2, "cand_runs": [1100] * 2,
+                            "sample_plan": [{"lane": name, "sample_index": sample} for name, sample in plan]}}
+                        attempt["measurement"]["selected_workloads"].append(fixed_name)
+                        checked = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                        self.assertTrue(all(checked["one_shots"][name]["status"] == "pass"
+                                            for name in ("startup_dependency_graph", "dlopen_graph")))
+                        self.assertEqual(checked["fixed_pairs"][fixed_name]["status"], "pass")
+                        for extra_name in extras:
+                            state.objects[evidence._expected_link_object(extra_name)] = object()
+                            state.candidate[extra_name] = object()
+                        providers = {name: SimpleNamespace(
+                            output=ROOT / Path(extra["output"]["path"]).relative_to(evidence.SOURCE_MOUNT),
+                            command=extra["command"], raw={}) for name, extra in produced["additional_links"].items()}
+                        providers["workload"] = provider
+
+                        def link_owned(built: object, name: str, *_args: object, **_kwargs: object) -> object:
+                            built.musl[name] = providers[name]
+                            return providers[name]
+
+                        rows_by_name = {item.name: item for item in runner.performance_rows(ROOT)}
+                        canonical_rows = evidence.canonical_workload_invocations(ROOT)
+                        with patch.object(runner.evidence, "MATCHED_REFERENCE_ARTIFACTS", artifacts), \
+                             patch.object(Path, "mkdir"), \
+                             patch.object(runner, "capture_matched_reference", return_value=reference), \
+                             patch.object(runner, "musl_link", side_effect=link_owned), \
+                             patch.object(runner, "assert_provider_dynamic"), \
+                             patch.object(runner, "stage_lane", side_effect=lambda _work, _state, *, name, **_kwargs: SimpleNamespace(root=lanes[name])), \
+                             patch.object(runner, "counts_calibrate_wrapper", side_effect=calibrate), \
+                             patch.object(runner, "counts_trial"), \
+                             patch.object(runner, "collect_loop_instructions", side_effect=lambda _root, _launcher, _lanes, item, *_args, **_kwargs: produced["loops"][item.name]), \
+                             patch.object(runner, "normalize_retained_tree"), \
+                             patch.object(runner, "virtual_binary", side_effect=lambda item, _lane: canonical_rows[item.name]["binary"]), \
+                             patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: canonical_rows[item.name]["arguments"]):
+                            generated = runner.collect_startup_instructions(
+                                state, rows_by_name["startup"], 1.0, evidence.MATCHED_REFERENCE_IMAGE,
+                                loop_rows=[rows_by_name[name] for name in produced["loops"]],
+                                one_shot_rows=[rows_by_name[name] for name in ("startup_dependency_graph", "dlopen_graph")],
+                                fixed_paired_rows=[rows_by_name[fixed_name]])
+                        attempt["measurement"][field] = generated
+                        self.assertEqual(evidence.replay_attempt_startup_instructions(
+                            ROOT, attempt, work_dir, 1)["fixed_pairs"][fixed_name]["status"], "pass")
+                        attempt["measurement"][field] = produced
+                        produced["fixed_pairs"][fixed_name]["instructions"]["sample_plan"].reverse()
+                        with self.assertRaisesRegex(evidence.EvidenceError, "fixed instructions differ"):
+                            evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                        produced["fixed_pairs"][fixed_name]["instructions"]["sample_plan"].reverse()
+                    for shot_name in ("startup_dependency_graph", "dlopen_graph"):
+                        del produced["one_shots"][shot_name]
+                        attempt["measurement"]["selected_workloads"].remove(shot_name)
+                    del produced["fixed_pairs"][fixed_name]
+                    attempt["measurement"]["selected_workloads"].remove(fixed_name)
+                    for extra_name in extras:
+                        del produced["additional_links"][extra_name]
+                        for name, lane in lanes.items():
+                            (lane / ("app/lib" if extra_name.endswith(".so") else "app/bin") / extra_name).unlink()
+                    for name, lane in lanes.items():
+                        produced["roots"][name]["inventory"] = evidence.inventory_tree(lane)
                     paired_name = "pthread_mutex_cond_ping_pong"
                     paired_dir = work / "counts" / paired_name
                     contract = evidence._performance_contract(str(ROOT.resolve()))
