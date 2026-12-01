@@ -89,6 +89,10 @@ unsafe fn initialize_slow() {
         return;
     }
     let saved_errno = unsafe { errno::get_errno() };
+    #[cfg(target_arch = "x86_64")]
+    // SAFETY: This task won the one-shot before workers may use the allocator.
+    unsafe { super::allocator_environment::initialize_options(_mi_auto_process_init) };
+    #[cfg(not(target_arch = "x86_64"))]
     unsafe { _mi_auto_process_init() };
     #[cfg(feature = "x86-owned-allocator-lifecycle-test-audit")]
     {

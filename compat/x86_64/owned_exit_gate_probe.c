@@ -1,9 +1,14 @@
+#define _GNU_SOURCE
+#include <errno.h>
 #include <pthread.h>
 #include <sched.h>
 #include <stdatomic.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -25,6 +30,37 @@ static void *worker(void *unused)
 }
 
 static void recursive(void) { exit(43); }
+
+static int deny_gettid(void)
+{
+    enum {
+        LOAD_SYSCALL = 0x20,
+        EQUAL_IMMEDIATE = 0x15,
+        RETURN_IMMEDIATE = 0x06,
+        FILTER_MODE = 2,
+        FILTER_ALLOW = 0x7fff0000U,
+        FILTER_ERRNO = 0x00050000U,
+    };
+    struct filter_instruction {
+        uint16_t code;
+        uint8_t jump_true;
+        uint8_t jump_false;
+        uint32_t value;
+    } instructions[] = {
+        { LOAD_SYSCALL, 0, 0, 0 },
+        { EQUAL_IMMEDIATE, 0, 1, SYS_gettid },
+        { RETURN_IMMEDIATE, 0, 0, FILTER_ERRNO | EPERM },
+        { RETURN_IMMEDIATE, 0, 0, FILTER_ALLOW },
+    };
+    struct {
+        uint16_t length;
+        struct filter_instruction *instructions;
+    } program = { sizeof instructions / sizeof instructions[0], instructions };
+    return prctl(PR_SET_NO_NEW_PRIVS, 1UL, 0UL, 0UL, 0UL) == 0 &&
+        prctl(PR_SET_SECCOMP, (unsigned long)FILTER_MODE,
+            (unsigned long)(uintptr_t)&program, 0UL, 0UL) == 0 &&
+        syscall(SYS_gettid, 0UL, 0UL, 0UL, 0UL, 0UL, 0UL) == -1 && errno == EPERM;
+}
 
 static void child(void)
 {
@@ -71,6 +107,16 @@ int main(void)
         fprintf(stderr, "recursive exit: status=%d, expected signal\n", status);
         return 1;
     }
-    puts("exit gate: 200 contention iterations and recursive signal PASS");
+    pid = fork();
+    if (pid < 0) return 1;
+    if (!pid) {
+        if (!deny_gettid()) _Exit(127);
+        exit(44);
+    }
+    if (waitpid(pid, &status, 0) != pid || !WIFEXITED(status) || WEXITSTATUS(status) != 44) {
+        fprintf(stderr, "ordinary exit with gettid denied: status=%d\n", status);
+        return 1;
+    }
+    puts("exit gate: contention, recursive signal, and syscall-free initial task identity PASS");
     return 0;
 }

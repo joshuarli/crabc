@@ -34,10 +34,17 @@ static int test_size_and_alignment_matrix(void)
     };
     static char storage[262144 + 64];
     static const char needle[] = "xYz";
+    static const char first_needle[] = "first match";
+    const size_t longest = lengths[sizeof(lengths) / sizeof(lengths[0]) - 1];
 
     for (size_t offset = 0; offset < 16; ++offset) {
+        char *text = storage + offset;
+        memset(text, 'a', longest);
+        text[longest] = '\0';
+        memcpy(text, first_needle, sizeof(first_needle) - 1);
+        if (strstr(text, first_needle) != text)
+            return 4;
         for (size_t index = 0; index < sizeof(lengths) / sizeof(lengths[0]); ++index) {
-            char *text = storage + offset;
             size_t length = lengths[index];
             memset(text, 'a', length);
             text[length] = '\0';

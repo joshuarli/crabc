@@ -166,11 +166,11 @@ EXPECTED_EXECUTION_SOURCES = {
 }
 
 EXPECTED_RUSTC_FIELDS = {
-    "release": "1.100.0-nightly",
-    "commit-hash": "574ff7d98bd6d037e5236a8453029173b32631fd",
+    "release": "1.102.0-nightly",
+    "commit-hash": "5b7b37aefcb5b2fba3c2392bc9065b9e4602d494",
     "host": "x86_64-unknown-linux-musl",
 }
-EXPECTED_CARGO_VERSION = "cargo 1.100.0-nightly (7941be6fb 2026-09-11)"
+EXPECTED_CARGO_VERSION = "cargo 1.102.0-nightly (c07ac2c4d 2026-11-06)"
 EXPECTED_INSTALLED_TARGETS = ["x86_64-unknown-linux-musl"]
 
 # Cargo metadata's resolve nodes are the target-filtered active package graph,

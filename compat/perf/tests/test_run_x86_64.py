@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+from collections.abc import Callable
 from contextlib import ExitStack
 from typing import Any, Mapping, Sequence
 import json
@@ -848,6 +849,15 @@ class CountsPureHelpersTests(unittest.TestCase):
         self.assertEqual(runner.parse_perf_counts(text), [1234567, 1234580, 1234550])
         self.assertEqual(runner.parse_perf_counts("garbage\n"), [])
 
+    def test_perf_stat_rejects_unavailable_or_multiplexed_instructions(self) -> None:
+        for line, reason in (
+            ("<not counted>,,instructions:u,0,0.00,,,", "event is unavailable"),
+            ("120,,instructions:u,10000,70.00,,,", "must be positive and unmultiplexed"),
+            ("120,,instructions:u", "lacks a running percentage"),
+        ):
+            with self.subTest(line=line), self.assertRaisesRegex(runner.AdapterError, reason):
+                runner.parse_perf_counts(line)
+
     def test_strace_parse_counts_calls_after_the_client_execve(self) -> None:
         text = ("100 execve(\"/app/bin/other\", [\"x\"], 0x1) = 0\n"
                 "100 execve(\"/app/bin/workload\", [\"/app/bin/workload\", \"getpid\", \"3\"], 0x1) = 0\n"
@@ -1238,6 +1248,37 @@ class CountsRouteTests(unittest.TestCase):
         self.assertEqual(record["status"], "pass")
         loop.assert_called_once()
 
+    def test_private_peer_counts_use_the_same_iterations_as_each_client(self) -> None:
+        row = next(item for item in runner.performance_rows(ROOT) if item.name == "resolver_dns_dual")
+        lanes = {name: Mock(root=Path("/") / name) for name in ("musl", "crabc")}
+        start_peer = Mock()
+        invocations = []
+
+        def trial(tool: str, _root: Path, _launcher: object, lane_root: Path, _binary: str,
+                  arguments: Sequence[str], output: Path, _timeout: float, *,
+                  client_only: bool, start_peer: Callable[[Path], object]) -> object:
+            self.assertTrue(client_only)
+            n = int(arguments[1])
+            start_peer(output / "peer")
+            invocations.append((lane_root.name, n, tool))
+            if tool == "perf":
+                return [10_000 * n] * 3
+            return {"total": n, "calls": {"read": n}, "entries": [runner.TracedCall("read", "")] * n}
+
+        with patch.object(runner, "virtual_binary", return_value="/app/bin/x86_64_network_workload"), \
+             patch.object(runner, "counts_trial", side_effect=trial):
+            record = runner.measure_counts_row(
+                ROOT, Mock(), lanes, row, ROOT / ".work/x86_64/tmp/counts-route", 1.0, True,
+                "matched-llvm-23", {"musl": 100, "crabc": 100}, start_peer=start_peer,
+            )
+        self.assertEqual(record["status"], "pass", record)
+        self.assertEqual(record["n"], {"n1": 333, "n2": 666, "n3": 999})
+        self.assertEqual(len(invocations), 13)
+        for (lane, iterations, _tool), invocation in zip(invocations, start_peer.call_args_list, strict=True):
+            peer_row, peer_lane, _output = invocation.args
+            self.assertEqual(peer_row.iterations, iterations)
+            self.assertIs(peer_lane, lanes[lane])
+
     def test_fixed_n_stress_status_is_a_diagnostic_not_a_parity_pass(self) -> None:
         row = self.fixed_n_row()
         lanes = {"musl": Mock(root=Path("/musl")), "crabc": Mock(root=Path("/crabc"))}
@@ -1269,7 +1310,15 @@ class CountsRouteTests(unittest.TestCase):
         self.assertTrue(stress["deterministic"])
         self.assertIn("diagnostic, not an exact parity pass", stress["reason"])
         self.assertEqual(stress["n"], {"n1": 8, "n2": 8, "n3": 8})
+        instruction = stress["instructions"]
+        pairs = runner.evidence.FULL_SAMPLE_COUNT
+        self.assertEqual(instruction["ref_runs"], [1_000] * pairs)
+        self.assertEqual(instruction["cand_runs"], [1_000] * pairs)
+        self.assertEqual(len(instruction["paired"]["sample_plan"]), 2 * pairs)
+        self.assertEqual(instruction["paired"]["one_sided_95_upper"], 1.0)
+        self.assertEqual(instruction["paired"]["status"], "pass")
         self.assertEqual(parity["status"], "pass")
+        self.assertNotIn("paired", parity["instructions"])
 
 
 if __name__ == "__main__":

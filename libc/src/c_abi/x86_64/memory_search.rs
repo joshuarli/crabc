@@ -258,7 +258,12 @@ unsafe fn two_way_memmem(
     needle_length: usize,
 ) -> *const u8 {
     let mut byte_set = [0u64; 4];
-    let mut shift = [0usize; 256];
+    // Musl's stack `shift[256]` holds no value for a byte the needle does not
+    // contain, and the search reads it only after the byte set proves the byte
+    // belongs to the needle. Leaving the table uninitialized keeps that read
+    // rule while avoiding a 2 KiB clear on every call.
+    let mut shift = core::mem::MaybeUninit::<[usize; 256]>::uninit();
+    let shift_table = shift.as_mut_ptr().cast::<usize>();
     let mut index = 0usize;
     while index < needle_length {
         // SAFETY: `index < needle_length` retains this exact needle byte.
@@ -269,10 +274,10 @@ unsafe fn two_way_memmem(
         // SAFETY: that pointer addresses the proved in-bounds local bucket.
         unsafe { *byte_set_word |= 1u64 << (byte % 64) };
         // SAFETY: a u8 is one valid index in the 256-entry local shift table.
-        let shift_slot = unsafe { shift.as_mut_ptr().add(byte_index) };
+        let shift_slot = unsafe { shift_table.add(byte_index) };
         // SAFETY: `index < needle_length`, so this source-style one-based
         // shift remains valid for every searchable input object.
-        unsafe { *shift_slot = index.wrapping_add(1) };
+        unsafe { shift_slot.write(index.wrapping_add(1)) };
         index = index.wrapping_add(1);
     }
 
@@ -333,9 +338,10 @@ unsafe fn two_way_memmem(
             continue;
         }
 
-        // SAFETY: last is a u8, so the table slot is one local valid entry.
+        // SAFETY: last is a u8, so the table slot is one local valid entry,
+        // and the byte-set test above proves the needle initialized it.
         let mut advance = needle_length.wrapping_sub(unsafe {
-            *shift.as_ptr().add(last_index)
+            shift_table.add(last_index).read()
         });
         if advance != 0 {
             if advance < remembered {

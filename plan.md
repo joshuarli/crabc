@@ -63,16 +63,91 @@ sysroot on the accepted product (product source sha256 `9a45af5c…7ab573a2`;
 archive sha256 `9a93b2b7…b72df23`; round trip `2312394b…3a415e9`) and pass;
 the retained report is `.work/x86_64/downstream-consumer/run-1/report.json` in
 the consumer checkout. The runner and its four archive-boundary tests are on
-main. F3 has started only its rebaseline: the native fixture profile pins the
+main. The F3 rebaseline updated the native fixture profile to pin the
 current Cargo configuration (`eacb05ac4`, `8ae3f253b`) and the pinned
 Rustybench/Rustix inputs are prepared. The perf-c implementation smoke passes
 execution for all 114 rows but 38 rows fail its CPU gate, led by
 memmem/strstr (1.85–1.96x), strlen (1.32–1.38x), `dlsym_1024` (1.31x),
-`dlopen_graph` (1.26x) and startup (1.21x). No full-budget perf-c attempt,
-`perf-native --mode full` report or `performance.release` gate has run. The
-shared x86 host is saturated by an unrelated build (load above 30), so F3 stays
-open until a quiet host and the retained-cost repairs exist. No performance,
-promotion or public-support claim is made.
+`dlopen_graph` (1.26x) and startup (1.21x). The first full-budget C attempt
+on Threadripper refused admission under the
+host-load policy. Lisa is now the designated x86 measurement host.
+
+The F3 runtime lane is `lane/f3-opt`. Lisa's installed dynamic build passed
+the pinned-musl `strstr` differential, including guard pages and early
+matches. The native facade smoke and `./scripts/dev-x86_64.sh perf-native-test`
+passed on Threadripper after the reader was aligned with the toolchain already
+in the pinned image. F3 still needs a current correctness receipt, a complete
+three-attempt C roster, a full native-facade report, and the eight-gate full
+candidate. On Lisa, the one-sample implementation smoke at `9980c8a19`
+executed 114 rows with contended load snapshots. A separate pinned-image
+`perf-c counts` run confirmed excess startup instructions. The follow-up
+reuses the registered initial task ID at exit, retains admitted runtime
+relocation writes, shortens the interpreter's RELR bitmap loop, and avoids
+repeated C allocator option scans when the environment has no allocator
+options. The pinned exit matrix and 163 loader tests passed. The installed
+allocator matched the prior product for the default, mixed-case option and
+secure cases. Pinned counts now pass for `dlsym_1024` and the focused aligned
+64-byte copy. A follow-up on the same installed product on Threadripper
+passed all 18 aligned and unaligned `strlen`, `memmem` and `strstr`
+instruction rows at 64, 16,384 and 262,144 bytes against matched LLVM musl
+(`perf-c counts`, using the corresponding `--row` names). The range of
+instruction ratios was 0.25x–0.98x. These are development instruction
+measurements. Startup (1.95x), constructor/destructor startup (1.94x), the load
+graph (1.60x), and dynamic TLS growth (2.08x) remain above the 1.10x instruction
+limit. Reproduce on Lisa with `perf-c counts`, the lane's installed dynamic
+sysroot, a fresh work directory and `--row startup --row
+startup_constructor_destructor --row dlopen_graph --row
+loader_dynamic_tls_growth`.
+
+The `perf-c counts` route now retains raw counter output and product/source
+identity and uses the timed route's isolated peers for all seven network
+rows. The four loopback rows passed the focused instruction checks. The
+hosts and DNS instruction trials exceeded the deterministic spread.
+For the fixed dynamic TLS row, `perf-c counts --row
+loader_dynamic_tls_growth` ran 31 interleaved pairs and measured a one-sided
+95% upper instruction ratio of 2.082x.
+Replaying the release collector reports absent matched-LLVM instruction
+evidence as a blocker. The attempt route still needs release instruction
+collection and raw replay, including paired observations for
+scheduling-dependent workloads.
+
+The current-product `perf-c run --implementation-smoke` on Threadripper
+replayed successfully at `3f93dbe5e` across all 114 rows. Exact raw trace
+classification of musl's startup heap reservation admitted its two `brk`
+calls and guard mapping as reductions. Startup passed the syscall gate
+(marked 0/0, whole 8/11 candidate/reference). Across the roster, 76 passed
+the syscall gate and 38 failed. These were one-pair diagnostics on a
+contended host. Reproduce with the installed dynamic sysroot from this lane
+and replay the resulting `report.json` with `perf-c check`.
+
+The first `pthread_create` on the initial task initializes pinned C mimalloc
+before publishing a worker. With automatic NUMA discovery its Unix primitive
+probes five absent sysfs node paths in the TLS-growth fixture. The development
+route records five extra `access` calls after allocator attribution, even
+though the raw whole-process totals are 101 candidate and 128 reference. The
+release collector compares the original scope totals and still rejects every
+unclassified call or error difference. In the production smoke,
+`allocator_64` made 14 marked calls against a reference of zero.
+`memchr_guard63` made 14 against three. The latter calls C `mmap`, which
+initializes the backend before reserving application mappings so the pinned
+allocator's one-shot page map remains available. Both numerical failures
+remain even with full syscall classification. See also the prior [instruction
+attribution](docs/evidence/x86-d16-relocation-transaction.md).
+
+Forcing inlining of `word_value` and `word_resolution` in the compatibility
+product reduced startup from 136,804 to 134,314 retired user instructions
+(1.95x to 1.91x against matched LLVM musl) and added 1,808 bytes of ELF
+text. The experiment was left out of the correctness candidate. Reproduce
+by adding `#[inline(always)]` to those two functions in
+`ldso/src/x86_64_general_relocation.rs`, rebuilding the installed dynamic
+product and comparing `perf-c counts --row startup` on one native host.
+
+The fresh native x86 correctness run on Lisa is pinned to `4e9a9935a`.
+The static products passed. The dynamic qualification runner passed 231
+cases over the installed, independent second build and extracted products,
+which all had the manifest digest `b6f570b2…1c4d7a`. The correctness
+profile remained in progress beyond that product milestone.
+Release qualification and public support remain open.
 
 **M6 candidate `84a8b07b3`** (started
 2026-11-24 ~07:20 UTC). It is main `529358665` plus the provisional

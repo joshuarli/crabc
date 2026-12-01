@@ -17,10 +17,9 @@
 //! Intel syntax. `memcpy`, `memmove` and `memcmp` keep musl's contracts and
 //! results but use shorter x86-64-baseline (SSE2, no CPU dispatch) forms:
 //!
-//! - `memcpy` copies up to 16 bytes with overlapping register loads and
-//!   stores, 17..32 bytes with two overlapping 16-byte SSE2 blocks, and larger
-//!   ranges with one forward `rep movsb`, so no destination-alignment head or
-//!   separate tail is emitted for a copy the string engine already covers.
+//! - `memcpy` copies short ranges with overlapping register loads and stores,
+//!   uses up to four overlapping 16-byte blocks through 64 bytes, and uses
+//!   aligned forward string moves for larger ranges.
 //! - `memmove` performs every copy of at most 64 bytes with all loads before
 //!   any store, reaches `memcpy` for disjoint large ranges, takes
 //!   musl's forward `__memcpy_fwd` for forward overlap, and copies backwards
@@ -68,6 +67,9 @@ static_archive_member! { memcpy_source {
     .type memcpy,@function
 memcpy:
     mov rax, rdi
+    lea rcx, [rdx - 33]
+    cmp rcx, 31
+    jbe .Lcrabc_x86_memcpy_medium
     cmp rdx, 32
     ja .Lcrabc_x86_memcpy_large
     cmp rdx, 16
@@ -79,6 +81,8 @@ memcpy:
     movdqu xmmword ptr [rdi + rdx - 16], xmm1
     ret
 .Lcrabc_x86_memcpy_below16:
+    test edx, edx
+    jz .Lcrabc_x86_memcpy_done
     cmp edx, 8
     jb .Lcrabc_x86_memcpy_below8
     mov rcx, qword ptr [rsi]
@@ -95,8 +99,6 @@ memcpy:
     mov dword ptr [rdi + rdx - 4], r8d
     ret
 .Lcrabc_x86_memcpy_below4:
-    test edx, edx
-    jz .Lcrabc_x86_memcpy_done
     /* 1..3 bytes: first, middle (n / 2) and last byte. */
     mov r9, rdx
     shr r9, 1
@@ -109,11 +111,36 @@ memcpy:
 .Lcrabc_x86_memcpy_done:
     ret
 .Lcrabc_x86_memcpy_large:
-    /* More than 32 bytes of non-overlapping ranges: the CPU's string engine
-       copies the whole range in one direction, with no destination-alignment
-       head or separately stored tail. */
+    test dil, 7
+    jz .Lcrabc_x86_memcpy_aligned
+    mov r8, qword ptr [rsi]
+    mov r9, qword ptr [rsi + rdx - 8]
+    lea r10, [rdi + rdx - 8]
+    mov rcx, rdi
+    neg rcx
+    and ecx, 7
+    mov qword ptr [rdi], r8
+    add rdi, rcx
+    add rsi, rcx
+    sub rdx, rcx
+    mov rcx, rdx
+    shr rcx, 3
+    rep movsq
+    mov qword ptr [r10], r9
+    ret
+.Lcrabc_x86_memcpy_aligned:
     mov rcx, rdx
     rep movsb
+    ret
+.Lcrabc_x86_memcpy_medium:
+    movups xmm0, [rsi]
+    movups xmm1, [rsi + 16]
+    movups xmm2, [rsi + rdx - 32]
+    movups xmm3, [rsi + rdx - 16]
+    movups [rdi], xmm0
+    movups [rdi + 16], xmm1
+    movups [rdi + rdx - 32], xmm2
+    movups [rdi + rdx - 16], xmm3
     ret
     .size memcpy, .-memcpy
 

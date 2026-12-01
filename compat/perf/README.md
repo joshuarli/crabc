@@ -198,10 +198,32 @@ A static exit-only calibrator is subtracted for startup rows only. Reference
 selection prefers `/opt/musl-clang-*` whose `.clang-version` major matches the
 `rustc -vV` LLVM major (`matched-llvm-<major>`), else the GCC musl
 (`unmatched (gcc musl)`). One JSON report per invocation carries a
-`kind: development` header (never release evidence) with source revision,
-image ID, compiler versions, reference label, CPU model and kernel; each row
-records raw counts, per-op/startup values, the per-syscall breakdown,
+`kind: development` header (never release evidence) with the source revision
+and digest, installed product identity, image ID, compiler versions,
+reference label, CPU model and kernel. Each row records raw counts,
+per-operation or startup values, the per-syscall breakdown,
 `instructions:{ratio_insn,delta_insn}`, `reference_label` and `status`.
+The trial directories retain the command, tool output, client output and
+launcher result. The instruction parser reads the retained perf output and
+requires a positive `instructions:u` count at 100% reported running time.
+
+Loopback and resolver counts use the same isolated peer and resolver files as
+the timed route. Each perf repetition and each trace gets a fresh peer on a
+different allowed CPU, outside the measured process tree. The peer workload
+sets N1 to one third of the profile's iteration ceiling, rounded down, so
+N3 stays within the peer's admitted range. A row is unavailable if that range
+cannot supply the minimum reference instruction count at N1.
+
+The fixed eight-load dynamic TLS workload retains 31 interleaved instruction
+pairs. Each observation subtracts the same launcher calibration and
+`instructions.paired` retains the sample order and one-sided 95% upper ratio.
+The single whole-process syscall trace for each lane remains a stress
+diagnostic because thread scheduling can change its calls.
+
+The collector reports missing matched-LLVM instruction evidence as a release
+blocker. The current attempt route supplies CPU, syscall and memory
+measurements. A collector produced before this check must be regenerated
+from its valid attempts to replay the current release decision.
 
 The counted supervisor writes its result with a fixed-cost decimal encoder.
 Its rusage formatting therefore retires the same instruction count whether a
@@ -291,9 +313,12 @@ collector rows retain the derived memory bounds, seeds, and resample count so
 the reader can reconstruct them from the three attempt totals. Marked-route
 and whole-process syscall totals must also be at most `R` candidate calls
 (or zero when the reference is zero), with no unexplained error, retry,
-fallback, or unclassified per-syscall difference. No native syscall-difference
-classification exists, so every per-syscall difference is currently an
-explicit failure. Three consecutive clean Docker invocations must pass one
+fallback, or unclassified per-syscall difference. The raw trace reader
+recognizes the pinned reference's two successful `brk` calls and its
+anonymous `PROT_NONE` guard mapping before the marked region when the
+candidate omits that exact reservation. It retains the original scope totals
+and still checks all error counts. Other differences require their own
+classification. Three consecutive clean Docker invocations must pass one
 immutable roster on an uncontended host.
 
 The aggregate fields live at `scorecard.rows[ROW].memory.pss_kib` and

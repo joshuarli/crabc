@@ -34,6 +34,8 @@ import stat
 import subprocess
 import sys
 import time
+from collections.abc import Callable
+from contextlib import nullcontext
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -55,6 +57,7 @@ DEFAULT_MUSL_ROOT = Path(f"/opt/musl-{MUSL_VERSION}")
 DEFAULT_MUSL_CC = "/usr/local/bin/crabc-x86_64-musl-gcc"
 DEFAULT_SAMPLES = 31
 DEFAULT_WARMUP = 3
+DEFAULT_SEED = 0x4352_4142
 # A smoke is deliberately a one-pair construction/runtime proof.  It cannot
 # consume the normal qualification process budget under a softer label while
 # the correctness-closed predecessor chain remains absent.
@@ -2953,7 +2956,7 @@ def trace_diagnostic(
     client_cpu: int,
     peer_cpu: int | None,
     allowed_affinity: Sequence[int],
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], str]:
     """Attach strace before direct child setup and retain every failed attempt.
 
     The initial SIGSTOP and attachment wait are polled with deadlines.  A
@@ -3123,7 +3126,7 @@ def trace_diagnostic(
     }
     if reason is not None:
         result["reason"] = reason
-    return result
+    return result, raw
 
 def summarize_samples(samples: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
     return aarch64_contract.summarize_samples(samples)
@@ -3194,12 +3197,16 @@ def measure_pair(
             return {"invocation": invocation, lane_name: {"status": "sample-failed", "samples": prior, "failure": sample}, "comparison": {"status": "sample-failed", "seed": seed, "sample_plan": plan}}
         observed[lane_name][index] = sample
     result: dict[str, Any] = {"invocation": invocation}
+    raw_traces: dict[str, str] = {}
     for lane_name in ("musl", "crabc"):
         samples = [item for item in observed[lane_name] if item is not None]
-        diagnostic = trace_diagnostic(
-            checkout, lanes[lane_name], row, raw_root / f"diagnostic-{lane_name}-{row.name}", args.timeout,
-            client_cpu, peer_cpu, allowed_affinity,
-        ) if not args.skip_syscalls else {"status": "skipped", "timing": False}
+        if args.skip_syscalls:
+            diagnostic = {"status": "skipped", "timing": False}
+        else:
+            diagnostic, raw_traces[lane_name] = trace_diagnostic(
+                checkout, lanes[lane_name], row, raw_root / f"diagnostic-{lane_name}-{row.name}", args.timeout,
+                client_cpu, peer_cpu, allowed_affinity,
+            )
         result[lane_name] = {
             "status": "ok",
             "iterations_per_process": row.iterations,
@@ -3224,6 +3231,7 @@ def measure_pair(
         comparison["syscall_gate"] = evidence.scorecard_syscall_gate(
             result["musl"]["syscalls"], result["crabc"]["syscalls"],
             operations=row.operations,
+            traces=raw_traces,
         )
     else:
         comparison["syscall_gate"] = {"status": "fail", "violations": ["diagnostic is incomplete"]}
@@ -3859,8 +3867,16 @@ def parse_perf_counts(text: str) -> list[int]:
     counts: list[int] = []
     for line in text.splitlines():
         fields = line.split(",")
-        if len(fields) >= 3 and fields[2].strip().startswith("instructions"):
-            counts.append(int(fields[0].strip()))
+        if len(fields) >= 3 and fields[2].strip() == "instructions:u":
+            require(len(fields) >= 5, "counts perf event lacks a running percentage")
+            try:
+                count = int(fields[0].strip())
+                running_percentage = float(fields[4].strip())
+            except ValueError as error:
+                raise AdapterError("counts perf instruction event is unavailable") from error
+            require(count > 0 and running_percentage == 100.0,
+                    "counts perf instruction event must be positive and unmultiplexed")
+            counts.append(count)
     return counts
 
 
@@ -4086,44 +4102,60 @@ def counts_trial(
     tool: str, root: Path, launcher: TimingLauncher, lane_root: Path, binary: str,
     arguments: Sequence[str], outdir: Path, timeout: float, expect_stdout: bool = True,
     client_only: bool = False,
+    *, start_peer: Callable[[Path], peers.PeerContext] | None = None,
+    repeats: int = COUNTS_PERF_REPEATS,
 ) -> Any:
     command = counts_launcher_command(launcher, lane_root, outdir, timeout, binary, arguments)
     if tool == "perf":
         runs = []
-        for index in range(COUNTS_PERF_REPEATS):
+        for index in range(repeats):
             trial = outdir / f"trial-{index}"
-            completed = run_counts_tool(
-                ["perf", "stat", "-x,", "-e", "instructions:u",
-                 *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)],
-                root, timeout, tool)
-            parsed = parse_perf_counts(completed)
-            require(len(parsed) == 1, f"counts perf trial returned {len(parsed)} counts")
-            counts_trial_result(root, trial, f"perf {binary} {arguments}", expect_stdout)
+            with start_peer(trial / "peer") if start_peer is not None else nullcontext():
+                run_counts_tool(
+                    ["perf", "stat", "-x,", "-e", "instructions:u",
+                     *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)],
+                    root, timeout, tool, trial)
+                parsed = parse_perf_counts((trial / "perf.stderr").read_text(encoding="utf-8", errors="replace"))
+                require(len(parsed) == 1, f"counts perf trial returned {len(parsed)} counts")
+                counts_trial_result(root, trial, f"perf {binary} {arguments}", expect_stdout)
             runs.append(parsed[0])
         return runs
-    completed = run_counts_tool(
-        [evidence.FIXED_STRACE, "-f", "-qq", "-o", str(outdir / "trace.raw"), *command],
-        root, timeout, tool)
-    counts_trial_result(root, outdir, f"strace {binary} {arguments}", expect_stdout)
+    with start_peer(outdir / "peer") if start_peer is not None else nullcontext():
+        run_counts_tool(
+            [evidence.FIXED_STRACE, "-f", "-qq", "-o", str(outdir / "trace.raw"), *command],
+            root, timeout, tool, outdir)
+        counts_trial_result(root, outdir, f"strace {binary} {arguments}", expect_stdout)
     return parse_strace_whole((outdir / "trace.raw").read_text(encoding="utf-8", errors="replace"), binary,
                               client_only=client_only)
 
 
-def run_counts_tool(argv: Sequence[str], root: Path, timeout: float, tool: str) -> str:
+def run_counts_tool(argv: Sequence[str], root: Path, timeout: float, tool: str, trial: Path) -> None:
     try:
         completed = subprocess.run(
             list(argv), cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, timeout=timeout, check=False,
+            timeout=timeout, check=False,
         )
     except FileNotFoundError as error:
         raise AdapterError(f"counts {tool} is not installed in this image: {error}") from error
     except subprocess.TimeoutExpired as error:
+        (trial / f"{tool}.stdout").write_bytes(error.stdout or b"")
+        (trial / f"{tool}.stderr").write_bytes(error.stderr or b"")
+        write_json(trial / f"{tool}.command.json", {
+            "argv": recorded_command(root, argv),
+            "timed_out": True,
+        })
         raise AdapterError(f"counts {tool} trial timed out: {error}") from error
+    (trial / f"{tool}.stdout").write_bytes(completed.stdout)
+    (trial / f"{tool}.stderr").write_bytes(completed.stderr)
+    write_json(trial / f"{tool}.command.json", {
+        "argv": recorded_command(root, argv),
+        "returncode": completed.returncode,
+    })
+    stderr = completed.stderr.decode("utf-8", errors="replace")
     if completed.returncode != 0:
         hint = "; perf instructions:u is denied, rerun counts with --cap-add=PERFMON" \
-            if tool == "perf" and "permission" in (completed.stderr or "").lower() else ""
-        raise AdapterError(f"counts {tool} failed ({completed.returncode}): {(completed.stderr or '')[-400:]}{hint}")
-    return completed.stderr or ""
+            if tool == "perf" and "permission" in stderr.lower() else ""
+        raise AdapterError(f"counts {tool} failed ({completed.returncode}): {stderr[-400:]}{hint}")
 
 
 def counts_calibrate_wrapper(
@@ -4143,6 +4175,7 @@ def counts_calibrate_wrapper(
             copy_file(output, staged)
         runs = counts_trial("perf", state.root, launcher, lane.root, "/app/bin/counts-nop", [],
                                  state.work / f"counts-nop-{name}", timeout, expect_stdout=False)
+        normalize_retained_tree(state.root, state.work / f"counts-nop-{name}")
         wrapper[name] = sum(runs) // len(runs)
     return wrapper
 
@@ -4150,31 +4183,42 @@ def counts_calibrate_wrapper(
 def measure_counts_row(
     root: Path, launcher: TimingLauncher, lanes: Mapping[str, Lane], row: performance_profile.PerformanceRow,
     out_root: Path, timeout: float, matched: bool, reference_label: str, wrapper: Mapping[str, int],
+    *, start_peer: Callable[[performance_profile.PerformanceRow, Lane, Path], peers.PeerContext] | None = None,
 ) -> dict[str, Any]:
     record: dict[str, Any] = {"row": row.name, "mode": row.fixture_mode or row.name,
                               "reference_label": reference_label}
-    if row_uses_private_peer(row):
-        return {**record, "status": "unavailable", "reason": "counts has no peer harness for this row"}
     try:
+        require(row_uses_private_peer(row) == (start_peer is not None),
+                f"counts private peer setup differs for {row.name}")
         if row.name in COUNTS_FIXED_N_STRESS_ROWS:
             return {**record, **measure_counts_startup(
                 root, launcher, lanes, row, out_root, timeout, matched, wrapper,
                 stress_diagnostic=True)}
         if row.iterations > 1:
-            return {**record, **measure_counts_loop(root, launcher, lanes, row, out_root, timeout, matched, wrapper)}
+            return {**record, **measure_counts_loop(
+                root, launcher, lanes, row, out_root, timeout, matched, wrapper, start_peer=start_peer)}
         return {**record, **measure_counts_startup(root, launcher, lanes, row, out_root, timeout, matched, wrapper)}
-    except (AdapterError, evidence.EvidenceError, OSError) as error:
+    except (AdapterError, evidence.EvidenceError, peers.PeerError, OSError) as error:
         return {**record, "status": "unavailable", "reason": str(error)}
 
 
 def measure_counts_loop(
     root: Path, launcher: TimingLauncher, lanes: Mapping[str, Lane], row: performance_profile.PerformanceRow,
     out_root: Path, timeout: float, matched: bool, wrapper: Mapping[str, int],
+    *, start_peer: Callable[[performance_profile.PerformanceRow, Lane, Path], peers.PeerContext] | None,
 ) -> dict[str, Any]:
-    probe_row = counts_scaled_row(row, row.iterations)
-    probe = counts_trial("perf", root, launcher, lanes["musl"].root, virtual_binary(probe_row, lanes["musl"]),
-                              virtual_arguments(probe_row, lanes["musl"]), out_root / "probe", timeout)
-    n1 = scale_counts_n1(row.iterations, sum(probe) // len(probe), wrapper["musl"])
+    def trial(tool: str, lane: Lane, invocation: performance_profile.PerformanceRow, output: Path) -> Any:
+        peer_factory = None if start_peer is None else lambda work: start_peer(invocation, lane, work)
+        return counts_trial(
+            tool, root, launcher, lane.root, virtual_binary(invocation, lane), virtual_arguments(invocation, lane),
+            output, timeout, client_only=True, start_peer=peer_factory,
+        )
+
+    initial_n = row.iterations if start_peer is None else row.iterations // 3
+    probe = trial("perf", lanes["musl"], counts_scaled_row(row, initial_n), out_root / "probe")
+    n1 = scale_counts_n1(initial_n, sum(probe) // len(probe), wrapper["musl"])
+    require(start_peer is None or n1 == initial_n,
+            "private peer budget cannot supply the minimum reference instruction count at N1")
     n_values = (n1, 2 * n1, 3 * n1)
     insn: dict[str, list[list[int]]] = {}
     syscalls: dict[str, list[dict[str, Any]]] = {}
@@ -4182,12 +4226,8 @@ def measure_counts_loop(
         lane_insn, lane_sys = [], []
         for n in n_values:
             scaled = counts_scaled_row(row, n)
-            binary, arguments = virtual_binary(scaled, lane), virtual_arguments(scaled, lane)
-            lane_insn.append(counts_trial("perf", root, launcher, lane.root, binary, arguments,
-                                               out_root / f"{lane_name}-n{n}-perf", timeout))
-            lane_sys.append(counts_trial("strace", root, launcher, lane.root, binary, arguments,
-                                                out_root / f"{lane_name}-n{n}-strace", timeout,
-                                                client_only=True))
+            lane_insn.append(trial("perf", lane, scaled, out_root / f"{lane_name}-n{n}-perf"))
+            lane_sys.append(trial("strace", lane, scaled, out_root / f"{lane_name}-n{n}-strace"))
         insn[lane_name], syscalls[lane_name] = lane_insn, lane_sys
     means = {lane: [sum(triple) / len(triple) for triple in triples] for lane, triples in insn.items()}
     ref_perop = counts_per_op(means["musl"][1], means["musl"][0], n_values[1], n_values[0])
@@ -4232,14 +4272,31 @@ def measure_counts_startup(
     out_root: Path, timeout: float, matched: bool, wrapper: Mapping[str, int],
     *, stress_diagnostic: bool = False,
 ) -> dict[str, Any]:
-    insn, syscalls, startup = {}, {}, {}
+    invocation = {name: (virtual_binary(row, lane), virtual_arguments(row, lane)) for name, lane in lanes.items()}
+    insn: dict[str, list[int]] = {}
+    paired_plan = []
+    if stress_diagnostic:
+        samples = evidence.FULL_SAMPLE_COUNT
+        paired_plan = aarch64_contract.paired_sample_plan(samples, DEFAULT_SEED)
+        insn = {name: [0] * samples for name in lanes}
+        for name, index in paired_plan:
+            binary, arguments = invocation[name]
+            insn[name][index] = counts_trial(
+                "perf", root, launcher, lanes[name].root, binary, arguments,
+                out_root / "paired" / f"{name}-{index}", timeout, repeats=1,
+            )[0]
+    syscalls, startup = {}, {}
     for lane_name, lane in (("musl", lanes["musl"]), ("crabc", lanes["crabc"])):
-        binary, arguments = virtual_binary(row, lane), virtual_arguments(row, lane)
-        runs = counts_trial("perf", root, launcher, lane.root, binary, arguments,
-                                 out_root / f"{lane_name}-perf", timeout)
-        trace = counts_trial("strace", root, launcher, lane.root, binary, arguments,
-                                    out_root / f"{lane_name}-strace", timeout, client_only=True)
-        insn[lane_name], syscalls[lane_name] = runs, trace
+        binary, arguments = invocation[lane_name]
+        if not stress_diagnostic:
+            insn[lane_name] = counts_trial(
+                "perf", root, launcher, lane.root, binary, arguments, out_root / f"{lane_name}-perf", timeout,
+            )
+        syscalls[lane_name] = counts_trial(
+            "strace", root, launcher, lane.root, binary, arguments, out_root / f"{lane_name}-strace",
+            timeout, client_only=True,
+        )
+        runs = insn[lane_name]
         startup[lane_name] = counts_subtract(sum(runs) // len(runs), wrapper[lane_name])
     judgement = judge_allocator_syscalls(syscalls["musl"]["calls"], syscalls["crabc"]["entries"])
     ratio = startup["crabc"] / startup["musl"] if startup["musl"] > 0 else None
@@ -4276,6 +4333,17 @@ def measure_counts_startup(
         "status": status,
     }
     if stress_diagnostic:
+        corrected = {name: [counts_subtract(value, wrapper[name]) for value in runs] for name, runs in insn.items()}
+        require(all(value > 0 for runs in corrected.values() for value in runs),
+                "paired instruction counts must exceed the launcher calibration")
+        bound = aarch64_contract.bootstrap_cpu_ratio(
+            corrected["musl"], corrected["crabc"], seed=DEFAULT_SEED, resamples=evidence.CPU_RESAMPLES,
+        )
+        record["instructions"]["paired"] = {
+            **bound,
+            "sample_plan": [{"lane": name, "sample_index": index} for name, index in paired_plan],
+            "status": "pass" if matched and bound["one_sided_95_upper"] <= evidence.INSTRUCTION_LIMIT_RATIO else "fail",
+        }
         record["stress_diagnostic"] = True
         record["deterministic"] = deterministic
         record["reason"] = (
@@ -4293,7 +4361,8 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
     musl_root, reference_label = default_counts_reference()
     matched = reference_label.startswith("matched-llvm-")
     product = physical_path(args.dynamic_product, "supplied dynamic product", directory=True)
-    evidence.dynamic_product_identity(root, product)
+    product_identity = evidence.dynamic_product_identity(root, product)
+    product_source = native_source_digest(root)
     selected = selected_rows(root, args.row)
     state = BuildState(root=root, work=work, product=product, musl_cc=Path(DEFAULT_MUSL_CC), raw_root=raw_root / "build")
     make_generated_sources(state, selected)
@@ -4307,7 +4376,15 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
         "musl": stage_lane(work, state, name="musl", selected=selected, product=product, musl_root=musl_root),
         "crabc": stage_lane(work, state, name="crabc", selected=selected, product=product, musl_root=musl_root),
     }
-    cpu, _allowed_affinity = pin_cpu(args.cpu)
+    cpu, allowed_affinity = pin_cpu(args.cpu)
+    peer_cpu = next((candidate for candidate in allowed_affinity if candidate != cpu), None)
+
+    def start_counts_peer(row: performance_profile.PerformanceRow, lane: Lane, output: Path) -> peers.PeerContext:
+        context = start_row_peer(
+            root, lane, row, output, cpu, peer_cpu, allowed_affinity, args.timeout, iterations=row.iterations,
+        )
+        require(context is not None, f"counts private peer was not created: {row.name}")
+        return context
     launcher = state.timing_launcher
     require(launcher is not None, "counts timing launcher build is absent")
     rustc = subprocess.run(["rustc", "-vV"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
@@ -4315,14 +4392,24 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
     rows: dict[str, Any] = {}
     wrapper = counts_calibrate_wrapper(state, launcher, lanes, args.timeout)
     for row in selected:
-        rows[row.name] = measure_counts_row(root, launcher, lanes, row, work / "counts" / row.name,
-                                             args.timeout, matched, reference_label, wrapper)
+        row_work = work / "counts" / row.name
+        rows[row.name] = measure_counts_row(root, launcher, lanes, row, row_work,
+                                             args.timeout, matched, reference_label, wrapper,
+                                             start_peer=start_counts_peer if row_uses_private_peer(row) else None)
+        if row_work.is_dir():
+            normalize_retained_tree(root, row_work)
+    require(evidence.dynamic_product_identity(root, product) == product_identity,
+            "supplied dynamic product changed during instruction counting")
+    require(native_source_digest(root) == product_source,
+            "product source changed during instruction counting")
     report = {
         "schema": SCHEMA, "kind": COUNTS_KIND,
         "status": "complete" if all(item["status"] != "unavailable" for item in rows.values()) else "partial",
+        "product": product_identity,
         "header": {
             "kind": "development",
             "source_revision": git_revision(root),
+            "source_sha256": product_source,
             "source_clean": git_clean(root),
             "image_id": os.environ.get("CRABC_PERF_DOCKER_IMAGE_ID"),
             "reference_label": reference_label,
@@ -4352,7 +4439,7 @@ def parser() -> argparse.ArgumentParser:
         target.add_argument("--musl-cc", default=DEFAULT_MUSL_CC)
         target.add_argument("--cpu", type=int, default=None)
         target.add_argument("--timeout", type=float, default=20.0)
-        target.add_argument("--seed", type=int, default=0x4352_4142)
+        target.add_argument("--seed", type=int, default=DEFAULT_SEED)
         target.add_argument("--label", default="native-c")
     plan = commands.add_parser("plan", help="seal one immutable ordered three-attempt request roster")
     common(plan, needs_work=True)

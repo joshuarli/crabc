@@ -118,6 +118,12 @@ class CostContractTests(unittest.TestCase):
         unmet = gate.runtime_row_unmet("row", row)
         self.assertTrue(any("unavailable" in item for item in unmet), unmet)
 
+    def test_unusable_instruction_ratios_are_unavailable(self) -> None:
+        for ratio in (0, -1, True, float("nan"), float("inf")):
+            with self.subTest(ratio=ratio):
+                unmet = gate.runtime_row_unmet("row", runtime_row(instructions={"ratio_insn": ratio}))
+                self.assertIn("row: instruction fields are unavailable", unmet)
+
     def test_unmatched_reference_cannot_pass(self) -> None:
         unmet = gate.runtime_row_unmet("row", runtime_row(reference_label="unmatched (host musl)"))
         self.assertTrue(any("cannot pass" in item for item in unmet), unmet)
