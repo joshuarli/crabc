@@ -66,7 +66,7 @@ MIN_REFERENCE_LOOP_INSTRUCTIONS = 1_000_000
 INSTRUCTION_DETERMINISM_TOLERANCE = 0.0001
 INSTRUCTION_LINEARITY_TOLERANCE = 0.005
 COLLECTOR_LOOP_MODES = frozenset({
-    "clock_gettime", "gettimeofday", "getpid", "open_close", "pthread_mutex_uncontended",
+    "clock_gettime", "gettimeofday", "getpid", "open_close", "fd_file_4k", "stdio_file_4k", "pthread_mutex_uncontended",
     "allocator_64", "allocator_4k", "memcpy_16k", "memset_16k", "strlen_16k", "memchr_16k",
     "strstr_4k", "memmem_4k", "memcpy_matrix", "memset_matrix", "strlen_matrix", "memchr_matrix",
     "strstr_matrix", "memmem_matrix",

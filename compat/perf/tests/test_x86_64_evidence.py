@@ -504,6 +504,39 @@ class StartupAttemptReplayTests(unittest.TestCase):
                     with self.assertRaisesRegex(evidence.EvidenceError, "selected command"):
                         evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
                     matrix_command.write_text(saved_command)
+                    file_name = "fd_file_4k"
+                    file_dir = work / "counts" / file_name
+                    for name, lane in lanes.items():
+                        targets = [(n, file_dir / f"{name}-n{n}-perf") for n in (5000, 10000, 15000)]
+                        if name == "musl":
+                            targets.append((5000, file_dir / "probe"))
+                        for n, output in targets:
+                            for index in range(3):
+                                trial = output / f"trial-{index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text(f"{100 + n * (200 if name == 'musl' else 220)},,instructions:u,1000,100.00,,,\n")
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", "/app/bin/workload", file_name, str(n), evidence.IO_FIXTURE_FILE]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                    file_row = next(item for item in runner.performance_rows(ROOT) if item.name == file_name)
+                    with patch.object(runner, "counts_trial", return_value=[1_000_100] * 3), \
+                         patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                         patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: [file_name, str(item.iterations), evidence.IO_FIXTURE_FILE]):
+                        produced["loops"][file_name] = runner.collect_loop_instructions(
+                            ROOT, state.timing_launcher, lane_records, file_row, file_dir, 1.0, {"musl": 100, "crabc": 100})
+                    attempt["measurement"]["selected_workloads"].append(file_name)
+                    self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)["loops"][file_name]["status"], "pass")
+                    fixture = lanes["musl"] / evidence.IO_FIXTURE_FILE.lstrip("/")
+                    saved_fixture = fixture.read_bytes()
+                    fixture.write_bytes(b"changed")
+                    with self.assertRaisesRegex(evidence.EvidenceError, "inventory changed"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    fixture.write_bytes(saved_fixture)
                 attempt["tools"]["before"]["host"]["environment"]["CRABC_PERF_CONTAINER_POLICY"] = evidence.PERFORMANCE_CONTAINER_POLICY
                 with self.assertRaisesRegex(evidence.EvidenceError, "instruction container authority"):
                     evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)
