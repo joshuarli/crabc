@@ -76,14 +76,14 @@ fn equal(vector: __m128i, wanted: __m128i) -> u32 {
 /// # Safety
 ///
 /// `string` must designate a readable NUL-terminated byte sequence.
-#[inline]
-pub(crate) unsafe fn find_byte_or_nul(string: *const u8, target: u8) -> *const u8 {
+#[inline(always)]
+unsafe fn find_byte_or_nul_scan<const NUL_ONLY: bool>(string: *const u8, target: u8) -> *const u8 {
     // SAFETY: SSE2 is part of the x86-64 baseline.
     let (nul, wanted) = unsafe { (_mm_setzero_si128(), _mm_set1_epi8(target as i8)) };
     let skipped = string as usize % VECTOR;
     let mut vector = string.wrapping_sub(skipped);
     // SAFETY: the aligned vector holding `string[0]` shares its page.
-    let mask = either(unsafe { load(vector) }, nul, wanted) >> skipped;
+    let mask = stop_mask::<NUL_ONLY>(unsafe { load(vector) }, nul, wanted) >> skipped;
     if mask != 0 {
         return string.wrapping_add(mask.trailing_zeros() as usize);
     }
@@ -95,7 +95,7 @@ pub(crate) unsafe fn find_byte_or_nul(string: *const u8, target: u8) -> *const u
             break;
         }
         // SAFETY: see above.
-        let mask = either(unsafe { load(vector) }, nul, wanted);
+        let mask = stop_mask::<NUL_ONLY>(unsafe { load(vector) }, nul, wanted);
         if mask != 0 {
             return vector.wrapping_add(mask.trailing_zeros() as usize);
         }
@@ -107,14 +107,43 @@ pub(crate) unsafe fn find_byte_or_nul(string: *const u8, target: u8) -> *const u
             (load(vector), load(vector.wrapping_add(VECTOR)),
                 load(vector.wrapping_add(2 * VECTOR)), load(vector.wrapping_add(3 * VECTOR)))
         };
-        let (a, b, c, d) = (either(a, nul, wanted), either(b, nul, wanted),
-            either(c, nul, wanted), either(d, nul, wanted));
+        let (a, b, c, d) = (stop_mask::<NUL_ONLY>(a, nul, wanted), stop_mask::<NUL_ONLY>(b, nul, wanted),
+            stop_mask::<NUL_ONLY>(c, nul, wanted), stop_mask::<NUL_ONLY>(d, nul, wanted));
         if a | b | c | d != 0 {
             let mask = u64::from(a) | u64::from(b) << 16 | u64::from(c) << 32 | u64::from(d) << 48;
             return vector.wrapping_add(mask.trailing_zeros() as usize);
         }
         vector = vector.wrapping_add(BLOCK);
     }
+}
+
+/// Lane mask of bytes of `vector` equal to `wanted` or, unless `NUL_ONLY`,
+/// to NUL. `strlen` only stops at NUL, so its instantiation compares once.
+#[inline(always)]
+fn stop_mask<const NUL_ONLY: bool>(vector: __m128i, nul: __m128i, wanted: __m128i) -> u32 {
+    if NUL_ONLY { equal(vector, nul) } else { either(vector, nul, wanted) }
+}
+
+/// Return the first `target` byte or NUL terminator of one C string.
+///
+/// # Safety
+///
+/// `string` must designate a readable NUL-terminated byte sequence.
+#[inline]
+pub(crate) unsafe fn find_byte_or_nul(string: *const u8, target: u8) -> *const u8 {
+    // SAFETY: the caller's C-string contract is the scan's contract.
+    unsafe { find_byte_or_nul_scan::<false>(string, target) }
+}
+
+/// Return the first NUL terminator of one C string.
+///
+/// # Safety
+///
+/// `string` must designate a readable NUL-terminated byte sequence.
+#[inline(always)]
+pub(crate) unsafe fn find_nul(string: *const u8) -> *const u8 {
+    // SAFETY: the caller's C-string contract is the scan's contract.
+    unsafe { find_byte_or_nul_scan::<true>(string, 0) }
 }
 
 /// Return the first `target` among at most `count` bytes, or null.
@@ -210,7 +239,18 @@ fn low_lanes(lanes: usize) -> u32 {
 }
 
 #[cfg(target_arch = "x86_64")]
-pub(super) use x86::{find_byte, find_byte_or_nul};
+pub(super) use x86::{find_byte, find_byte_or_nul, find_nul};
+
+#[cfg(target_arch = "aarch64")]
+pub(super) unsafe fn find_nul(mut string: *const u8) -> *const u8 {
+    loop {
+        // SAFETY: the caller guarantees a readable NUL-terminated sequence.
+        if unsafe { string.read() } == 0 {
+            return string;
+        }
+        string = string.wrapping_add(1);
+    }
+}
 
 #[cfg(target_arch = "aarch64")]
 pub(super) unsafe fn find_byte_or_nul(mut string: *const u8, target: u8) -> *const u8 {

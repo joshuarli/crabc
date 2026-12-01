@@ -129,8 +129,16 @@ static_archive_member! { strlen_source {
     #[no_mangle]
     #[inline(never)]
     pub unsafe extern "C" fn strlen(string: *const c_char) -> usize {
+        let string = string.cast::<u8>();
+        // SAFETY: the caller owns one readable NUL-terminated C string, so its
+        // first byte is readable whether or not the string is empty.
+        if unsafe { string.read() } == 0 {
+            return 0;
+        }
         // SAFETY: the caller owns one readable NUL-terminated C string.
-        unsafe { offset_to_byte_or_nul(string.cast::<u8>(), 0) }
+        let terminator = unsafe { byte_scan::find_nul(string) };
+        // SAFETY: the terminator is at or after the string start.
+        unsafe { terminator.offset_from(string) as usize }
     }
 }}
 
@@ -866,7 +874,7 @@ unsafe fn grow_c_string_prefix(base: *const u8, known: &mut usize, needed: usize
     // so that position heads the remaining NUL-terminated string. The SSE2
     // scan stops at the first terminator and reads only pages a byte-wise scan
     // of the same string would reach.
-    let terminator = unsafe { byte_scan::find_byte_or_nul(base.add(*known), 0) };
+    let terminator = unsafe { byte_scan::find_nul(base.add(*known)) };
     // SAFETY: the scan starts inside the string, so its terminator is at or
     // after that start within the same object.
     let grown = unsafe { terminator.offset_from(base) } as usize;
