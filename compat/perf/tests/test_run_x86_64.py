@@ -1310,7 +1310,15 @@ class CountsRouteTests(unittest.TestCase):
         self.assertTrue(stress["deterministic"])
         self.assertIn("diagnostic, not an exact parity pass", stress["reason"])
         self.assertEqual(stress["n"], {"n1": 8, "n2": 8, "n3": 8})
+        instruction = stress["instructions"]
+        pairs = runner.evidence.FULL_SAMPLE_COUNT
+        self.assertEqual(instruction["ref_runs"], [1_000] * pairs)
+        self.assertEqual(instruction["cand_runs"], [1_000] * pairs)
+        self.assertEqual(len(instruction["paired"]["sample_plan"]), 2 * pairs)
+        self.assertEqual(instruction["paired"]["one_sided_95_upper"], 1.0)
+        self.assertEqual(instruction["paired"]["status"], "pass")
         self.assertEqual(parity["status"], "pass")
+        self.assertNotIn("paired", parity["instructions"])
 
 
 if __name__ == "__main__":

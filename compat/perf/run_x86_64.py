@@ -57,6 +57,7 @@ DEFAULT_MUSL_ROOT = Path(f"/opt/musl-{MUSL_VERSION}")
 DEFAULT_MUSL_CC = "/usr/local/bin/crabc-x86_64-musl-gcc"
 DEFAULT_SAMPLES = 31
 DEFAULT_WARMUP = 3
+DEFAULT_SEED = 0x4352_4142
 # A smoke is deliberately a one-pair construction/runtime proof.  It cannot
 # consume the normal qualification process budget under a softer label while
 # the correctness-closed predecessor chain remains absent.
@@ -4102,11 +4103,12 @@ def counts_trial(
     arguments: Sequence[str], outdir: Path, timeout: float, expect_stdout: bool = True,
     client_only: bool = False,
     *, start_peer: Callable[[Path], peers.PeerContext] | None = None,
+    repeats: int = COUNTS_PERF_REPEATS,
 ) -> Any:
     command = counts_launcher_command(launcher, lane_root, outdir, timeout, binary, arguments)
     if tool == "perf":
         runs = []
-        for index in range(COUNTS_PERF_REPEATS):
+        for index in range(repeats):
             trial = outdir / f"trial-{index}"
             with start_peer(trial / "peer") if start_peer is not None else nullcontext():
                 run_counts_tool(
@@ -4270,14 +4272,31 @@ def measure_counts_startup(
     out_root: Path, timeout: float, matched: bool, wrapper: Mapping[str, int],
     *, stress_diagnostic: bool = False,
 ) -> dict[str, Any]:
-    insn, syscalls, startup = {}, {}, {}
+    invocation = {name: (virtual_binary(row, lane), virtual_arguments(row, lane)) for name, lane in lanes.items()}
+    insn: dict[str, list[int]] = {}
+    paired_plan = []
+    if stress_diagnostic:
+        samples = evidence.FULL_SAMPLE_COUNT
+        paired_plan = aarch64_contract.paired_sample_plan(samples, DEFAULT_SEED)
+        insn = {name: [0] * samples for name in lanes}
+        for name, index in paired_plan:
+            binary, arguments = invocation[name]
+            insn[name][index] = counts_trial(
+                "perf", root, launcher, lanes[name].root, binary, arguments,
+                out_root / "paired" / f"{name}-{index}", timeout, repeats=1,
+            )[0]
+    syscalls, startup = {}, {}
     for lane_name, lane in (("musl", lanes["musl"]), ("crabc", lanes["crabc"])):
-        binary, arguments = virtual_binary(row, lane), virtual_arguments(row, lane)
-        runs = counts_trial("perf", root, launcher, lane.root, binary, arguments,
-                                 out_root / f"{lane_name}-perf", timeout)
-        trace = counts_trial("strace", root, launcher, lane.root, binary, arguments,
-                                    out_root / f"{lane_name}-strace", timeout, client_only=True)
-        insn[lane_name], syscalls[lane_name] = runs, trace
+        binary, arguments = invocation[lane_name]
+        if not stress_diagnostic:
+            insn[lane_name] = counts_trial(
+                "perf", root, launcher, lane.root, binary, arguments, out_root / f"{lane_name}-perf", timeout,
+            )
+        syscalls[lane_name] = counts_trial(
+            "strace", root, launcher, lane.root, binary, arguments, out_root / f"{lane_name}-strace",
+            timeout, client_only=True,
+        )
+        runs = insn[lane_name]
         startup[lane_name] = counts_subtract(sum(runs) // len(runs), wrapper[lane_name])
     judgement = judge_allocator_syscalls(syscalls["musl"]["calls"], syscalls["crabc"]["entries"])
     ratio = startup["crabc"] / startup["musl"] if startup["musl"] > 0 else None
@@ -4314,6 +4333,17 @@ def measure_counts_startup(
         "status": status,
     }
     if stress_diagnostic:
+        corrected = {name: [counts_subtract(value, wrapper[name]) for value in runs] for name, runs in insn.items()}
+        require(all(value > 0 for runs in corrected.values() for value in runs),
+                "paired instruction counts must exceed the launcher calibration")
+        bound = aarch64_contract.bootstrap_cpu_ratio(
+            corrected["musl"], corrected["crabc"], seed=DEFAULT_SEED, resamples=evidence.CPU_RESAMPLES,
+        )
+        record["instructions"]["paired"] = {
+            **bound,
+            "sample_plan": [{"lane": name, "sample_index": index} for name, index in paired_plan],
+            "status": "pass" if matched and bound["one_sided_95_upper"] <= evidence.INSTRUCTION_LIMIT_RATIO else "fail",
+        }
         record["stress_diagnostic"] = True
         record["deterministic"] = deterministic
         record["reason"] = (
@@ -4409,7 +4439,7 @@ def parser() -> argparse.ArgumentParser:
         target.add_argument("--musl-cc", default=DEFAULT_MUSL_CC)
         target.add_argument("--cpu", type=int, default=None)
         target.add_argument("--timeout", type=float, default=20.0)
-        target.add_argument("--seed", type=int, default=0x4352_4142)
+        target.add_argument("--seed", type=int, default=DEFAULT_SEED)
         target.add_argument("--label", default="native-c")
     plan = commands.add_parser("plan", help="seal one immutable ordered three-attempt request roster")
     common(plan, needs_work=True)

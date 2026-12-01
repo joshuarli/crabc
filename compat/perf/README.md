@@ -214,6 +214,12 @@ sets N1 to one third of the profile's iteration ceiling, rounded down, so
 N3 stays within the peer's admitted range. A row is unavailable if that range
 cannot supply the minimum reference instruction count at N1.
 
+The fixed eight-load dynamic TLS workload retains 31 interleaved instruction
+pairs. Each observation subtracts the same launcher calibration and
+`instructions.paired` retains the sample order and one-sided 95% upper ratio.
+The single whole-process syscall trace for each lane remains a stress
+diagnostic because thread scheduling can change its calls.
+
 The collector reports missing matched-LLVM instruction evidence as a release
 blocker. The current attempt route supplies CPU, syscall and memory
 measurements. A collector produced before this check must be regenerated
