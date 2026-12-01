@@ -234,7 +234,7 @@ Each native attempt also collects startup and constructor/destructor instruction
 trials against the matched reference. The collector replays their build inputs, staged roots,
 wrapper calibration and raw counters. It also replays the three-iteration
 instruction trials for synchronous syscall, allocator, clock and in-memory
-string and memory loops, including the cache-spanning fixtures, in the workload
+string, memory and symbol lookup loops, including the cache-spanning fixtures, in the workload
 and supplemental binaries. Scheduling-dependent worker, synchronization and
 network loops use 31 seeded pairs and the one-sided 95% upper ratio; every
 network observation replays its private peer and resolver files. Startup and

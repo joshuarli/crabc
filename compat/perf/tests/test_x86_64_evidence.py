@@ -696,6 +696,81 @@ class StartupAttemptReplayTests(unittest.TestCase):
                         evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
                     output_path.write_bytes(evidence.format_parse_final_bytes(3000))
                     produced["roots"]["musl"]["inventory"] = evidence.inventory_tree(lanes["musl"])
+                    dso = "libsymbols_1.so"
+                    dso_obj = attempt_dir / "symbols_1.o"
+                    dso_obj.write_bytes(b"symbol object")
+                    matched_dso = build / "musl/lib" / dso
+                    matched_dso.parent.mkdir(parents=True)
+                    matched_dso.write_bytes(b"matched symbols")
+                    candidate_dso = attempt_dir / "candidate-symbols.so"
+                    candidate_dso.write_bytes(b"candidate symbols")
+                    for name, lane in lanes.items():
+                        (lane / "app/lib").mkdir()
+                        shutil.copyfile(matched_dso if name == "musl" else candidate_dso, lane / "app/lib" / dso)
+                        produced["roots"][name]["inventory"] = evidence.inventory_tree(lane)
+                    attempt["build"]["objects"]["symbols_1"] = {"object": identity(dso_obj)}
+                    attempt["build"]["links"][dso] = {"candidate": {"output": identity(candidate_dso)}}
+                    produced["additional_links"][dso] = {"output": identity(matched_dso),
+                        "command": evidence.matched_musl_link_command(evidence.MATCHED_MUSL_ROOT, dso, True, flags, [],
+                                                                       [identity(dso_obj)["path"]], [], identity(matched_dso)["path"]),
+                        "raw": {}}
+                    dlsym_name = "dlsym_1"
+                    dlsym_dir = work / "counts" / dlsym_name
+                    for name, lane in lanes.items():
+                        targets = [(n, dlsym_dir / f"{name}-n{n}-perf") for n in (100000, 200000, 300000)]
+                        if name == "musl":
+                            targets.append((100000, dlsym_dir / "probe"))
+                        for n, output in targets:
+                            for index in range(3):
+                                trial = output / f"trial-{index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text(f"{100 + n * (10 if name == 'musl' else 11)},,instructions:u,1000,100.00,,,\n")
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", "/app/bin/workload", dlsym_name, str(n), f"/app/lib/{dso}", "bench_symbol_0"]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                    dlsym_row = next(item for item in runner.performance_rows(ROOT) if item.name == dlsym_name)
+                    with patch.object(runner, "counts_trial", return_value=[1_000_100] * 3), \
+                         patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                         patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: [dlsym_name, str(item.iterations), f"/app/lib/{dso}", "bench_symbol_0"]):
+                        produced["loops"][dlsym_name] = runner.collect_loop_instructions(
+                            ROOT, state.timing_launcher, lane_records, dlsym_row, dlsym_dir, 1.0, {"musl": 100, "crabc": 100})
+                    attempt["measurement"]["selected_workloads"].append(dlsym_name)
+                    self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)["loops"][dlsym_name]["status"], "pass")
+                    state.objects["symbols_1"] = object()
+                    state.candidate[dso] = object()
+                    dso_provider = SimpleNamespace(output=matched_dso, command=produced["additional_links"][dso]["command"], raw={})
+                    selected_rows = [item for item in runner.performance_rows(ROOT)
+                                     if item.name in produced["loops"]]
+                    with patch.object(runner.evidence, "MATCHED_REFERENCE_ARTIFACTS", artifacts), \
+                         patch.object(Path, "mkdir"), \
+                         patch.object(runner, "capture_matched_reference", return_value=reference), \
+                         patch.object(runner, "musl_link", side_effect=lambda _state, name, *_args, **_kwargs: dso_provider if name == dso else provider), \
+                         patch.object(runner, "assert_provider_dynamic"), \
+                         patch.object(runner, "stage_lane", side_effect=lambda _work, _state, *, name, **_kwargs: SimpleNamespace(root=lanes[name])), \
+                         patch.object(runner, "counts_calibrate_wrapper", side_effect=calibrate), \
+                         patch.object(runner, "counts_trial"), \
+                         patch.object(runner, "collect_loop_instructions", side_effect=lambda _root, _launcher, _lanes, item, *_args, **_kwargs: produced["loops"][item.name]), \
+                         patch.object(runner, "normalize_retained_tree"), \
+                         patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                         patch.object(runner, "virtual_arguments", return_value=["startup", "1"]):
+                        reproduced = runner.collect_startup_instructions(
+                            state, SimpleNamespace(name="startup", timed_artifact="workload", legacy=True,
+                                                   requires_loopback_peer=False, requires_hermetic_resolver_files=False),
+                            1.0, evidence.MATCHED_REFERENCE_IMAGE, loop_rows=selected_rows)
+                    attempt["measurement"][field] = reproduced
+                    self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)["loops"][dlsym_name]["status"], "pass")
+                    attempt["measurement"][field] = produced
+                    (lanes["crabc"] / "app/lib" / dso).write_bytes(b"substituted symbols")
+                    produced["roots"]["crabc"]["inventory"] = evidence.inventory_tree(lanes["crabc"])
+                    with self.assertRaisesRegex(evidence.EvidenceError, "staged libsymbols_1.so differs"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    shutil.copyfile(candidate_dso, lanes["crabc"] / "app/lib" / dso)
+                    produced["roots"]["crabc"]["inventory"] = evidence.inventory_tree(lanes["crabc"])
                     paired_name = "pthread_mutex_cond_ping_pong"
                     paired_dir = work / "counts" / paired_name
                     contract = evidence._performance_contract(str(ROOT.resolve()))

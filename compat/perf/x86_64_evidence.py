@@ -76,7 +76,7 @@ COLLECTOR_LOOP_MODES = frozenset({
     "pthread_mutex_uncontended",
     "allocator_64", "allocator_4k", "memcpy_16k", "memset_16k", "strlen_16k", "memchr_16k",
     "strstr_4k", "memmem_4k", "memcpy_matrix", "memset_matrix", "strlen_matrix", "memchr_matrix",
-    "strstr_matrix", "memmem_matrix", "span_matrix",
+    "strstr_matrix", "memmem_matrix", "span_matrix", "dlsym_1", "dlsym_128", "dlsym_1024",
 })
 COLLECTOR_SUPPLEMENTAL_ARTIFACTS = frozenset({
     "x86_64_clock_allocator_workload", "x86_64_primitive_boundary_workload", "x86_64_network_workload",
@@ -3734,6 +3734,8 @@ def replay_attempt_startup_instructions(
         fields.add("loops")
     if "one_shots" in record:
         fields.add("one_shots")
+    if "additional_links" in record:
+        fields.add("additional_links")
     require(set(record) == fields and record["status"] == "complete",
             f"attempt {index} startup instruction fields differ")
     require(attempt["tools"]["before"]["host"]["environment"].get("CRABC_PERF_CONTAINER_POLICY")
@@ -3768,6 +3770,23 @@ def replay_attempt_startup_instructions(
         "startup matched link command differs")
     _verify_readelf_record(checkout, link["raw"], link["output"], provider="musl", name=artifact, index=index,
                            musl_interpreter=f"{MATCHED_MUSL_ROOT}/lib/ld-musl-x86_64.so.1")
+    extra_links = record.get("additional_links", {})
+    require(isinstance(extra_links, dict), "additional instruction link roster differs")
+    if "additional_links" in record:
+        selected = attempt["measurement"].get("selected_workloads", [])
+        expected_dsos = {f"libsymbols_{name.removeprefix('dlsym_')}.so" for name in selected
+                         if row_name == "startup" and name in {"dlsym_1", "dlsym_128", "dlsym_1024"}}
+        require(set(extra_links) == expected_dsos, "additional instruction link roster differs")
+    for name, extra in extra_links.items():
+        require(isinstance(extra, dict) and set(extra) == {"output", "command", "raw"},
+                "additional instruction link differs")
+        output = retained_file_identity(checkout, SOURCE_MOUNT, extra["output"], "additional instruction link output")
+        require(output == work / "build/musl/lib" / name, "additional instruction link path differs")
+        object_record = attempt["build"]["objects"][_expected_link_object(name)]["object"]
+        require(extra["command"] == matched_musl_link_command(
+            MATCHED_MUSL_ROOT, name, True, flags, [], [object_record["path"]], [], extra["output"]["path"]),
+            "additional instruction link command differs")
+        _verify_readelf_record(checkout, extra["raw"], extra["output"], provider="musl", name=name, index=index)
     roots = record["roots"]
     require(isinstance(roots, dict) and set(roots) == {"musl", "crabc"}, "startup instruction roots differ")
     selected = attempt["measurement"].get("selected_workloads", [])
@@ -3801,8 +3820,15 @@ def replay_attempt_startup_instructions(
             require(isinstance(item, dict) and item.get("kind") == "file"
                     and all(item.get(key) == identity[key] for key in ("sha256", "bytes", "mode")),
                     f"startup {name} staged {path} differs")
+        for dso, extra in extra_links.items():
+            dso_identity = extra["output"] if name == "musl" else attempt["build"]["links"][dso]["candidate"]["output"]
+            item = entries.get(f"app/lib/{dso}")
+            require(isinstance(item, dict) and item.get("kind") == "file"
+                    and all(item.get(key) == dso_identity[key] for key in ("sha256", "bytes", "mode")),
+                    f"startup {name} staged {dso} differs")
         require({path for path in entries if path.startswith("app/bin/") or path.startswith("app/lib/")}
-                == {f"app/bin/{artifact}", "app/bin/counts-nop"}, "startup application roster differs")
+                == {f"app/bin/{artifact}", "app/bin/counts-nop", *(f"app/lib/{dso}" for dso in extra_links)},
+                "startup application roster differs")
         fixture = IO_FIXTURE_FILE.lstrip("/")
         require(entries.get(fixture, {}).get("sha256") == hashlib.sha256(bytes(range(256)) * 16).hexdigest(),
                 "startup input fixture differs")
@@ -3851,7 +3877,7 @@ def replay_attempt_startup_instructions(
             expected_files = {f"app/bin/{artifact}", "app/bin/counts-nop", fixture,
                               "lib/libc.so", "lib/ld-musl-x86_64.so.1", "usr/lib/libc.so"}
             expected_links = {"opt/musl-clang-1.2.6/lib/libc.so", "opt/musl-clang-1.2.6/lib/ld-musl-x86_64.so.1"}
-        expected_files |= set(span_files) | set(resolver_files)
+        expected_files |= set(span_files) | set(resolver_files) | {f"app/lib/{dso}" for dso in extra_links}
         if has_format_file:
             expected_files.add(format_path)
         require({path for path, item in entries.items() if item["kind"] == "file"} == expected_files

@@ -3895,6 +3895,19 @@ def collect_startup_instructions(
     provider = musl_link(state, artifact, [state.objects[object_name]], shared=False, link_flags=link_flags,
                          musl_root=Path(evidence.MATCHED_MUSL_ROOT))
     assert_provider_dynamic(provider, state.root, ["libc.so"], f"matched musl {artifact}")
+    extra_links = {}
+    for item in loop_rows:
+        if item.name not in {"dlsym_1", "dlsym_128", "dlsym_1024"}:
+            continue
+        suffix = item.name.removeprefix("dlsym_")
+        object_name, dso_name = f"symbols_{suffix}", f"libsymbols_{suffix}.so"
+        state.objects[object_name] = attempt.objects[object_name]
+        state.candidate[dso_name] = attempt.candidate[dso_name]
+        linked = musl_link(state, dso_name, [state.objects[object_name]], shared=True,
+                           musl_root=Path(evidence.MATCHED_MUSL_ROOT))
+        assert_provider_dynamic(linked, state.root, ["libc.so"], f"matched musl {dso_name}")
+        extra_links[dso_name] = {"output": retained_identity(state.root, linked.output),
+                                 "command": linked.command, "raw": linked.raw}
     lanes = {name: stage_lane(work, state, name=name, selected=[row, *loop_rows], product=state.product,
                               musl_root=Path(evidence.MATCHED_MUSL_ROOT)) for name in ("musl", "crabc")}
     launcher = state.timing_launcher
@@ -3957,7 +3970,7 @@ def collect_startup_instructions(
         "nop_compile": state.counts_nop_compile,
         "roots": {name: {"root": recorded_path(state.root, lane.root), "inventory": evidence.inventory_tree(lane.root)}
                   for name, lane in lanes.items()},
-        "instructions": result, "loops": loops, "one_shots": one_shots,
+        "instructions": result, "loops": loops, "one_shots": one_shots, "additional_links": extra_links,
     }
 
 
