@@ -3740,15 +3740,18 @@ mod readable_file_load_tests {
         let fd = unsafe { syscall2(SYS_MEMFD_CREATE, b"load-tail\0".as_ptr() as i64, 0) };
         assert!(fd >= 0);
         let mut image = [0xa5u8; PAGE as usize];
-        image[..176].fill(0);
+        image[..232].fill(0);
         image[..4].copy_from_slice(b"\x7fELF");
         image[4] = 2;
         image[5] = 1;
+        image[6] = 1;
         image[16..18].copy_from_slice(&3u16.to_le_bytes());
         image[18..20].copy_from_slice(&ELF_MACHINE.to_le_bytes());
+        image[20..24].copy_from_slice(&1u32.to_le_bytes());
         image[32..40].copy_from_slice(&64u64.to_le_bytes());
+        image[52..54].copy_from_slice(&64u16.to_le_bytes());
         image[54..56].copy_from_slice(&56u16.to_le_bytes());
-        image[56..58].copy_from_slice(&2u16.to_le_bytes());
+        image[56..58].copy_from_slice(&3u16.to_le_bytes());
         let load = &mut image[64..120];
         load[..4].copy_from_slice(&PT_LOAD.to_le_bytes());
         load[4..8].copy_from_slice(&(PF_R | PF_W).to_le_bytes());
@@ -3760,6 +3763,8 @@ mod readable_file_load_tests {
         dynamic[16..24].copy_from_slice(&0x200u64.to_le_bytes());
         dynamic[32..40].copy_from_slice(&96u64.to_le_bytes());
         dynamic[40..48].copy_from_slice(&96u64.to_le_bytes());
+        image[176..180].copy_from_slice(&PT_GNU_STACK.to_le_bytes());
+        image[180..184].copy_from_slice(&(PF_R | PF_W).to_le_bytes());
         for (index, (tag, value)) in [
             (DT_STRTAB, 0x300u64), (DT_STRSZ, 1), (DT_SYMTAB, 0x320),
             (DT_SYMENT, 24), (DT_HASH, 0x340), (DT_NULL, 0),
@@ -3815,15 +3820,18 @@ mod readable_file_load_tests {
         let fd = unsafe { syscall2(SYS_MEMFD_CREATE, b"empty-load\0".as_ptr() as i64, 0) };
         assert!(fd >= 0);
         let mut image = [0xa5u8; PAGE as usize];
-        image[..176].fill(0);
+        image[..288].fill(0);
         image[..4].copy_from_slice(b"\x7fELF");
         image[4] = 2;
         image[5] = 1;
+        image[6] = 1;
         image[16..18].copy_from_slice(&3u16.to_le_bytes());
         image[18..20].copy_from_slice(&ELF_MACHINE.to_le_bytes());
+        image[20..24].copy_from_slice(&1u32.to_le_bytes());
         image[32..40].copy_from_slice(&64u64.to_le_bytes());
+        image[52..54].copy_from_slice(&64u16.to_le_bytes());
         image[54..56].copy_from_slice(&56u16.to_le_bytes());
-        image[56..58].copy_from_slice(&3u16.to_le_bytes());
+        image[56..58].copy_from_slice(&4u16.to_le_bytes());
         let load = &mut image[64..120];
         load[..4].copy_from_slice(&PT_LOAD.to_le_bytes());
         load[4..8].copy_from_slice(&(PF_R | PF_W).to_le_bytes());
@@ -3840,6 +3848,8 @@ mod readable_file_load_tests {
         dynamic[16..24].copy_from_slice(&0x200u64.to_le_bytes());
         dynamic[32..40].copy_from_slice(&96u64.to_le_bytes());
         dynamic[40..48].copy_from_slice(&96u64.to_le_bytes());
+        image[232..236].copy_from_slice(&PT_GNU_STACK.to_le_bytes());
+        image[236..240].copy_from_slice(&(PF_R | PF_W).to_le_bytes());
         for (index, (tag, value)) in [
             (DT_STRTAB, 0x300u64), (DT_STRSZ, 1), (DT_SYMTAB, 0x320),
             (DT_SYMENT, 24), (DT_HASH, 0x340), (DT_NULL, 0),
@@ -4214,10 +4224,11 @@ mod owned_dynamic_symbolic_tag_tests {
     use self::std::boxed::Box;
     use super::*;
 
-    const SYMTAB: usize = 0x100;
+    const SYMTAB: usize = 0x160;
     const STRTAB: usize = 0x180;
     const HASH: usize = 0x200;
     const DYNAMIC: usize = 0x300;
+    const STACK: usize = 112;
 
     struct ParserImage {
         bytes: Box<[u8; 1024]>,
@@ -4241,6 +4252,8 @@ mod owned_dynamic_symbolic_tag_tests {
             image.put_u64(56 + 16, DYNAMIC as u64);
             image.put_u64(56 + 32, 16 * 16);
             image.put_u64(56 + 40, 16 * 16);
+            image.put_u32(STACK, PT_GNU_STACK);
+            image.put_u32(STACK + 4, PF_R | PF_W);
 
             // The required SysV table owns only the null dynsym entry. The
             // test isolates dynamic-tag acceptance, not name lookup.
@@ -4284,7 +4297,7 @@ mod owned_dynamic_symbolic_tag_tests {
                 parse_mapped(
                     self.bytes.as_ptr() as u64,
                     self.bytes.as_ptr(),
-                    2,
+                    3,
                     ObjectRole::Library,
                     false,
                     true,
@@ -4296,8 +4309,6 @@ mod owned_dynamic_symbolic_tag_tests {
     #[test]
     fn hardened_pltgot_requires_one_writable_relro_span() {
         let mut image = ParserImage::new(&[(DT_PLTGOT, 0x380)]);
-        image.put_u32(112, PT_GNU_STACK);
-        image.put_u32(116, PF_R | PF_W);
         image.put_u32(168, PT_GNU_RELRO);
         image.put_u64(168 + 16, 0x300);
         image.put_u64(168 + 40, 0x100);
@@ -4345,15 +4356,17 @@ mod owned_dynamic_symbolic_tag_tests {
         const NOTE: usize = 0x280;
         const EXEC_LOAD: usize = 168;
         const ARRAY_LOAD: usize = 224;
+        const NOTE_HEADER: usize = 280;
         let mut image = ParserImage::new(&[
             (DT_INIT, 0x40), (DT_FINI, 0x50),
             (DT_INIT_ARRAY, 0x3c0), (DT_INIT_ARRAYSZ, 8),
         ]);
+        image.put_u32(4, PF_R);
         image.put_u64(32, 0x3a0);
-        image.put_u32(112, PT_NOTE);
-        image.put_u64(112 + 16, NOTE as u64);
-        image.put_u64(112 + 32, 24);
-        image.put_u64(112 + 40, 24);
+        image.put_u32(NOTE_HEADER, PT_NOTE);
+        image.put_u64(NOTE_HEADER + 16, NOTE as u64);
+        image.put_u64(NOTE_HEADER + 32, 24);
+        image.put_u64(NOTE_HEADER + 40, 24);
         image.put_u32(NOTE, OWNED_CRT_NOTE_NAME.len() as u32);
         image.put_u32(NOTE + 4, 4);
         image.put_u32(NOTE + 8, OWNED_CRT_NOTE_TYPE);
@@ -4370,7 +4383,7 @@ mod owned_dynamic_symbolic_tag_tests {
         image.put_u64(ARRAY_LOAD + 32, 0x10);
         image.put_u64(ARRAY_LOAD + 40, 0x10);
         let parse_main = |image: &ParserImage| unsafe {
-            parse_mapped(image.bytes.as_ptr() as u64, image.bytes.as_ptr(), 5,
+            parse_mapped(image.bytes.as_ptr() as u64, image.bytes.as_ptr(), 6,
                 ObjectRole::Main, false, true)
         };
         let owned = parse_main(&image).unwrap();
@@ -4399,7 +4412,7 @@ mod owned_dynamic_symbolic_tag_tests {
 
         image.put_u64(EXEC_LOAD + 16, 0x40);
         image.put_u64(EXEC_LOAD + 40, 0x80);
-        image.put_u32(112, 0);
+        image.put_u32(NOTE_HEADER, 0);
         assert_eq!(parse_main(&image).unwrap().main_crt_mode, MainCrtMode::Conventional);
         image.put_u64(DYNAMIC + 5 * 16 + 8, 0x600);
         assert!(parse_main(&image).is_none());
