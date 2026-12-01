@@ -36,6 +36,7 @@ class NativeFacadeDispatcherTests(unittest.TestCase):
         core_image = self.checkout / "compat/x86_64/core_image.py"
         core_image.parent.mkdir(parents=True)
         shutil.copy2(ROOT / "compat/x86_64/core_image.py", core_image)
+        shutil.copy2(ROOT / "compat/x86_64/native_arch.py", core_image.with_name("native_arch.py"))
         self.sources = {}
         for name in ("rustybench", "rustix"):
             path = self.work / "inputs" / name

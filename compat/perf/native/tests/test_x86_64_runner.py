@@ -310,27 +310,42 @@ class RawReportTests(unittest.TestCase):
 
 
 class AdmissionAndPathTests(unittest.TestCase):
-    def test_full_mode_waits_for_every_ordered_predecessor_gate(self) -> None:
-        with self.assertRaisesRegex(native_x86.RunnerError, "capability.accounting: ready, no qualification execution receipt"):
-            native_x86.require_admitted_mode("full", ROOT)
+    def setUp(self) -> None:
+        self.missing_receipt = {
+            "status": "unavailable",
+            "owner": "correctness-profile receipt",
+            "unmet": ["correctness-chain receipt: missing"],
+        }
+
+    def test_full_mode_requires_a_validated_correctness_receipt(self) -> None:
+        with unittest.mock.patch.object(native_x86, "correctness_admission", return_value=self.missing_receipt):
+            with self.assertRaisesRegex(native_x86.RunnerError, "correctness-chain receipt: missing"):
+                native_x86.require_admitted_mode("full", ROOT)
         admitted = {"status": "available", "owner": "ordered chain", "unmet": []}
         with unittest.mock.patch.object(native_x86, "correctness_admission", return_value=admitted):
             self.assertEqual(native_x86.require_admitted_mode("full", ROOT), (5, 100, 1000))
 
     def test_cli_refuses_full_mode_before_it_requires_any_source_argument(self) -> None:
         stderr = io.StringIO()
-        with contextlib.redirect_stderr(stderr):
+        with (
+            unittest.mock.patch.object(native_x86, "correctness_admission", return_value=self.missing_receipt),
+            contextlib.redirect_stderr(stderr),
+        ):
             self.assertEqual(native_x86.main(["--mode", "full", "--report", "/unused.json"]), 2)
         self.assertIn("full mode is unavailable pending", stderr.getvalue())
-        self.assertIn("compat.abi-differential: ready, no qualification execution receipt", stderr.getvalue())
+        self.assertIn("correctness-chain receipt: missing", stderr.getvalue())
 
-    def test_full_admission_query_fails_closed_and_names_open_gates(self) -> None:
+    def test_full_admission_query_fails_closed_and_names_missing_receipt(self) -> None:
         stdout = io.StringIO()
         stderr = io.StringIO()
-        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        with (
+            unittest.mock.patch.object(native_x86, "correctness_admission", return_value=self.missing_receipt),
+            contextlib.redirect_stdout(stdout),
+            contextlib.redirect_stderr(stderr),
+        ):
             self.assertEqual(native_x86.main(["--full-admission"]), 2)
-        self.assertEqual(json.loads(stdout.getvalue())["status"], "unavailable")
-        self.assertIn("capability.accounting: ready, no qualification execution receipt", stderr.getvalue())
+        self.assertEqual(json.loads(stdout.getvalue()), self.missing_receipt)
+        self.assertIn("correctness-chain receipt: missing", stderr.getvalue())
 
     def test_timed_invocations_follow_correctness_and_alternate_backend_order(self) -> None:
         self.assertEqual(native_x86.invocation_roster(1), [
@@ -544,18 +559,18 @@ class ReaderBoundaryTests(unittest.TestCase):
     def test_tool_record_replay_rejects_commit_version_and_target_drift(self) -> None:
         valid = {
             "rustc": (
-                "rustc 1.100.0-nightly (574ff7d98 2026-09-14)\n"
+                "rustc 1.102.0-nightly (5b7b37aef 2026-11-08)\n"
                 "binary: rustc\n"
-                "commit-hash: 574ff7d98bd6d037e5236a8453029173b32631fd\n"
-                "commit-date: 2026-09-14\n"
+                "commit-hash: 5b7b37aefcb5b2fba3c2392bc9065b9e4602d494\n"
+                "commit-date: 2026-11-08\n"
                 "host: x86_64-unknown-linux-musl\n"
-                "release: 1.100.0-nightly\n"
+                "release: 1.102.0-nightly\n"
             ),
-            "cargo": "cargo 1.100.0-nightly (7941be6fb 2026-09-11)\n",
+            "cargo": "cargo 1.102.0-nightly (c07ac2c4d 2026-11-06)\n",
             "rustup": "x86_64-unknown-linux-musl\n",
         }
         drifted = {
-            "rustc": valid["rustc"].replace("574ff7d98bd6d037e5236a8453029173b32631fd", "0" * 40),
+            "rustc": valid["rustc"].replace("5b7b37aefcb5b2fba3c2392bc9065b9e4602d494", "0" * 40),
             "cargo": "cargo 9.9.9\n",
             "rustup": "x86_64-unknown-linux-musl\naarch64-unknown-linux-musl\n",
         }
@@ -679,7 +694,7 @@ class ReaderBoundaryTests(unittest.TestCase):
                     status = Path(f"/proc/{descendant_pid}/stat")
                     try:
                         stat_text = status.read_text(encoding="utf-8")
-                    except FileNotFoundError:
+                    except (FileNotFoundError, ProcessLookupError):
                         break
                     # SIGKILL can leave an orphan as a short-lived zombie until
                     # the container init/subreaper reaps it.  That is already
