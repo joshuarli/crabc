@@ -1,6 +1,14 @@
 extern crate std;
 use super::*;
 
+unsafe fn word_value(
+    scope: &SymbolScope<'_>, objects: &[Object], owner: usize,
+    kind: u32, index: usize, addend: i64,
+) -> Option<u64> {
+    // SAFETY: The fixture supplies its own readable mappings and scope.
+    unsafe { word_resolution(scope, objects, owner, 0, kind, index, addend, false) }?
+}
+
 unsafe fn preflight_object(scope: &SymbolScope<'_>, objects: &[Object], owner: usize) -> Option<()> {
     // SAFETY: The fixture supplies its own readable mappings and scope.
     unsafe { preflight_object_words(scope, objects, owner, false, |_| Some(())) }

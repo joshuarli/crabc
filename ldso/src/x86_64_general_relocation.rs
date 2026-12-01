@@ -385,19 +385,6 @@ unsafe fn lookup(
     }
 }
 
-/// Reuse a validated dynsym record and its bounded name after private-import
-/// dispatch. Ordinary lookup still applies the requestor's binding rules.
-unsafe fn lookup_with_record(
-    scope: &SymbolScope<'_>, objects: &[Object],
-    requestor: usize, symbol: *const u8, name: &[u8], tls: bool, copy: bool, require_definition: bool,
-) -> Option<Option<Definition>> {
-    match unsafe { lookup_result_at(scope, objects, requestor, symbol, Some(name), tls, copy, require_definition) }? {
-        SymbolLookup::Defined(symbol) => Some(Some(symbol)),
-        SymbolLookup::UndefinedWeak => Some(None),
-        SymbolLookup::MissingStrong => None,
-    }
-}
-
 /// Missing strong definitions are distinct from malformed symbol metadata.
 /// Only the former may enter musl's deferred PLT/GOT queue.
 unsafe fn lookup_result(
@@ -546,17 +533,23 @@ fn is_private_runtime_symbol(name: &[u8]) -> bool {
     false
 }
 
-unsafe fn word_value(
+/// None is invalid relocation; Some(None) is a validated deferred strong
+/// PLT/GOT reference. Weak undefined symbols still receive zero immediately.
+///
+/// # Safety
+/// The owner and scope indices must refer to retained objects whose parsed
+/// relocation and symbol tables remain readable throughout resolution.
+unsafe fn word_resolution(
     scope: &SymbolScope<'_>, objects: &[Object], owner: usize,
-    kind: u32, index: usize, addend: i64,
-) -> Option<u64> {
+    offset: u64, kind: u32, index: usize, addend: i64, lazy: bool,
+) -> Option<Option<u64>> {
     if cfg!(target_arch = "aarch64") && kind == R_X86_64_PC32 { return None; }
     #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
     // SAFETY: The caller provides the validated scope and relocation records.
     if kind == R_X86_64_TLSDESC
         && unsafe { dynamic_tlsdesc_coordinates(scope, objects, owner, index, addend) }?.is_some()
     {
-        return Some(0);
+        return Some(Some(0));
     }
     let kind = if cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC {
         R_X86_64_TPOFF64
@@ -578,7 +571,7 @@ unsafe fn word_value(
             return (matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT)
                 && addend == 0 && requested.section == 0 && requested.binding == 1
                 && requested.visibility == 0 && matches!(requested.kind, 0 | 2))
-                .then_some(address);
+                .then_some(Some(address));
         }
     }
     if let Some(name) = private_name.filter(|name| is_private_runtime_symbol(name)) {
@@ -591,7 +584,7 @@ unsafe fn word_value(
             {
                 return None;
             }
-            return add_signed(__tls_get_addr as *const () as usize as u64, addend);
+            return Some(Some(add_signed(__tls_get_addr as *const () as usize as u64, addend)?));
         }
         if !scope.initial || kind != R_X86_64_GLOB_DAT || addend != 0
             || requested.binding != 2 || requested.visibility != 0 || requested.section != 0
@@ -600,64 +593,76 @@ unsafe fn word_value(
         }
         let main = objects.first()?;
         let from_main = owner == 0 && object.role == ObjectRole::Main;
-        match name {
+        return match name {
             #[cfg(crabc_general_loader_libc_tls_runtime_v1)]
             b"__crabc_x86_64_loader_tls_runtime_v1" if from_main && requested.kind == 0 => {
-                return Some(x86_64_general_initial_tls_state::loader_tls_runtime_v1_record_address());
+                Some(Some(x86_64_general_initial_tls_state::loader_tls_runtime_v1_record_address()))
             }
             #[cfg(crabc_dynamic_main_thread_runtime_v1)]
             b"__crabc_x86_64_owned_crt_handoff"
                 if from_main && requested.kind == 1 && main.main_crt_mode == MainCrtMode::Owned =>
             {
-                return Some(x86_64_general_initial_lifecycle::owned_crt_handoff_address());
+                Some(Some(x86_64_general_initial_lifecycle::owned_crt_handoff_address()))
             }
             #[cfg(feature = "x86_64-owned-dynamic-runtime")]
             b"__crabc_x86_64_loader_conventional_startup_v1"
                 if requested.kind == 1 && object.role == ObjectRole::Library
                     && object.canonical_libc_identity.is_some() =>
             {
-                return Some(match main.main_crt_mode {
+                Some(Some(match main.main_crt_mode {
                     MainCrtMode::Owned => 0,
                     MainCrtMode::Conventional => x86_64_conventional_startup_v1::address(),
-                });
+                }))
             }
-            _ => return None,
-        }
+            _ => None,
+        };
     }
-    match kind {
-        R_X86_64_RELATIVE if index == 0 => add_signed(object.base, addend),
+    let value = match kind {
+        R_X86_64_RELATIVE if index == 0 => add_signed(object.base, addend)?,
         R_64 | R_X86_64_PC32 | R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT => {
             let address = if index == 0 { 0 } else {
-                match unsafe { lookup_with_record(scope, objects, owner,
-                    requested_symbol?, requested_name?, false, false, kind == R_X86_64_JUMP_SLOT) }? {
-                    Some(symbol) => unsafe { ordinary_address(objects, symbol) }?,
-                    None => 0,
+                // SAFETY: The retained scope and the checked record and name are readable.
+                match unsafe { lookup_result_at(scope, objects, owner,
+                    requested_symbol?, requested_name, false, false, kind == R_X86_64_JUMP_SLOT) }? {
+                    SymbolLookup::Defined(symbol) => {
+                        // SAFETY: The defining object's parsed program headers are retained.
+                        unsafe { ordinary_address(objects, symbol) }?
+                    }
+                    SymbolLookup::UndefinedWeak => 0,
+                    SymbolLookup::MissingStrong if lazy && matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT) => return Some(None),
+                    SymbolLookup::MissingStrong => return None,
                 }
             };
-            if kind == R_X86_64_PC32 { Some(address.wrapping_add(addend as u64)) }
-            else { add_signed(address, addend) }
+            if kind == R_X86_64_PC32 {
+                // Musl stores the modular displacement in a uint32_t.
+                let place = runtime_address(object.base, offset)?;
+                address.wrapping_add(addend as u64).wrapping_sub(place) & u32::MAX as u64
+            } else {
+                add_signed(address, addend)?
+            }
         }
         #[cfg(crabc_general_initial_tls_materialization_v1)]
         R_X86_64_DTPMOD64 | R_X86_64_DTPOFF64 | R_X86_64_TPOFF64 => {
             let (provider, value) = unsafe { tls_coordinates(scope, objects, owner, index) }?;
             let module = &objects[provider];
             if kind == R_X86_64_DTPMOD64 {
-                return (addend == 0).then_some(module.tls_module_id as u64);
+                return (addend == 0).then_some(Some(module.tls_module_id as u64));
             }
             let offset = add_signed(value, addend)?;
             if offset > module.tls_memsz as u64 { return None; }
-            if kind == R_X86_64_DTPOFF64 { return Some(offset); }
+            if kind == R_X86_64_DTPOFF64 { return Some(Some(offset)); }
             if module.tls_module_id > scope.static_tls_count { return None; }
             let offset = i64::try_from(offset).ok()?;
             let placement = i64::try_from(module.tls_offset_below_tp).ok()?;
             if cfg!(target_arch = "aarch64") {
-                Some(offset.checked_add(placement)? as u64)
+                offset.checked_add(placement)? as u64
             } else {
-                Some(offset.checked_sub(placement)? as u64)
+                offset.checked_sub(placement)? as u64
             }
         }
-        _ => None,
-    }
+        _ => return None,
+    };
+    Some(Some(value))
 }
 
 #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
@@ -671,30 +676,6 @@ unsafe fn dynamic_tlsdesc_coordinates(
     if offset > module.tls_memsz as u64 { return None; }
     if module.tls_module_id <= scope.static_tls_count { return Some(None); }
     Some(Some([module.tls_module_id, usize::try_from(offset).ok()?]))
-}
-
-/// None is invalid relocation; Some(None) is a validated deferred strong
-/// PLT/GOT reference. Weak undefined symbols still receive zero immediately.
-unsafe fn word_resolution(scope: &SymbolScope<'_>, objects: &[Object], owner: usize,
-    offset: u64, kind: u32, index: usize, addend: i64, lazy: bool,
-) -> Option<Option<u64>> {
-    if lazy && index != 0 && matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT) {
-        let name = unsafe { symbol_name(&objects[owner], index) }?;
-        let private = is_private_runtime_symbol(name);
-        #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-        let private = private || x86_64_initial_worker_tls::runtime_function(name).is_some();
-        if !private && matches!(unsafe { lookup_result(scope, objects, owner, index, false, false, kind == R_X86_64_JUMP_SLOT) }?, SymbolLookup::MissingStrong) {
-            return Some(None);
-        }
-    }
-    let value = unsafe { word_value(scope, objects, owner, kind, index, addend) }?;
-    if kind == R_X86_64_PC32 {
-        // P is the relocated field's runtime address, including load bias.
-        // Musl's uint32_t store truncates the modular displacement.
-        let place = runtime_address(objects[owner].base, offset)?;
-        return Some(Some(value.wrapping_sub(place) & u32::MAX as u64));
-    }
-    Some(Some(value))
 }
 
 #[derive(Clone, Copy)]
