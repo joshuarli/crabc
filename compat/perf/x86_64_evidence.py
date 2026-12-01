@@ -64,6 +64,13 @@ SYSCALL_LIMIT_FACTOR = 1
 INSTRUCTION_LIMIT_RATIO = 1.10
 MIN_REFERENCE_LOOP_INSTRUCTIONS = 1_000_000
 INSTRUCTION_DETERMINISM_TOLERANCE = 0.0001
+INSTRUCTION_LINEARITY_TOLERANCE = 0.005
+COLLECTOR_LOOP_MODES = frozenset({
+    "clock_gettime", "gettimeofday", "getpid", "open_close", "pthread_mutex_uncontended",
+    "allocator_64", "allocator_4k", "memcpy_16k", "memset_16k", "strlen_16k", "memchr_16k",
+    "strstr_4k", "memmem_4k", "memcpy_matrix", "memset_matrix", "strlen_matrix", "memchr_matrix",
+    "strstr_matrix", "memmem_matrix",
+})
 # One attempt budget is one immutable process roster.  ``full`` is the release
 # statistical protocol; ``implementation-smoke`` runs the identical 114-row
 # build, timing, syscall, live-probe, and observer/cgroup route with one paired
@@ -83,6 +90,7 @@ ROSTER_KIND = "crabc-native-x86_64-c-performance-roster"
 FIXED_MUSL_COMPILER = "/usr/local/bin/crabc-x86_64-musl-gcc"
 FIXED_READELF = "/usr/bin/readelf"
 FIXED_STRACE = "/usr/bin/strace"
+FIXED_PERF = "/usr/bin/perf"
 FIXED_MUSL_LOADER = "/opt/musl-1.2.6/lib/ld-musl-x86_64.so.1"
 FIXED_MUSL_LIBC = "/opt/musl-1.2.6/lib/libc.so"
 MATCHED_MUSL_ROOT = "/opt/musl-clang-1.2.6"
@@ -98,6 +106,7 @@ MATCHED_REFERENCE_ARTIFACTS = {
     "/usr/bin/ld": "48c952c44302d407c9f8e2944fc2f9291785875494e8fdc5e63b67ad032504af",
     "/usr/x86_64-alpine-linux-musl/bin/ld": "48c952c44302d407c9f8e2944fc2f9291785875494e8fdc5e63b67ad032504af",
     "/etc/clang22/x86_64-alpine-linux-musl.cfg": "6a1e7d1036055f2197d9269f8b7487bb6c169716665ada03036b57a313b55276",
+    FIXED_PERF: "275d57c44e37281b837b1a7a23cde6cea6c5ceb0473cc0f8c58f1fa458179045",
 }
 MATCHED_REFERENCE_RUSTC = (
     "rustc 1.102.0-nightly (5b7b37aef 2026-11-08)\n"
@@ -1416,6 +1425,12 @@ def canonical_workload_invocations(checkout: Path) -> dict[str, dict[str, Any]]:
     return result
 
 
+def collector_loop_rows(checkout: Path) -> tuple[str, ...]:
+    return tuple(name for name, invocation in canonical_workload_invocations(checkout).items()
+                 if invocation["binary"] == "/app/bin/workload" and invocation["iterations_per_process"] > 1
+                 and invocation["arguments"][0] in COLLECTOR_LOOP_MODES)
+
+
 def canonical_memory_observer_invocations(checkout: Path) -> dict[str, dict[str, Any]]:
     """Return the separate non-timed observer envelope for every row."""
 
@@ -1931,7 +1946,7 @@ def replay_instruction_trials(
                        for name in ("stdout", "stderr", "result.json")]
         except OSError as error:
             raise EvidenceError(f"instruction trial {index} is incomplete") from error
-        command = ["perf", "stat", "-x,", "-e", "instructions:u", launcher_record, lane_record,
+        command = [FIXED_PERF, "stat", "-x,", "-e", "instructions:u", launcher_record, lane_record,
                    *streams, timeout_ms, binary, *arguments]
         observations.append(replay_instruction_trial(trial, command, expected_stdout))
     return observations
@@ -1945,6 +1960,7 @@ def replay_startup_instructions(
     require(set(lanes) == set(calibration) == set(invocations) == {"musl", "crabc"},
             "startup instruction lane roster differs")
     counts: dict[str, list[int]] = {}
+    wrapper_runs: dict[str, list[int]] = {}
     wrappers: dict[str, int] = {}
     startup: dict[str, int] = {}
     for name in ("musl", "crabc"):
@@ -1952,8 +1968,7 @@ def replay_startup_instructions(
             checkout, launcher, lanes[name], calibration[name], timeout_ms,
             "/app/bin/counts-nop", [], b"", 3,
         )
-        require((max(baseline) - min(baseline)) / (sum(baseline) / len(baseline)) <= INSTRUCTION_DETERMINISM_TOLERANCE,
-                f"{name} instruction wrapper is nondeterministic")
+        wrapper_runs[name] = baseline
         binary, arguments = invocations[name]
         counts[name] = replay_instruction_trials(
             checkout, launcher, lanes[name], directory / f"{name}-perf", timeout_ms,
@@ -1964,10 +1979,20 @@ def replay_startup_instructions(
     reference, candidate = startup["musl"], startup["crabc"]
     return {
         "ref_runs": counts["musl"], "cand_runs": counts["crabc"],
+        "wrapper_runs": wrapper_runs,
         "startup": {"ref": reference, "cand": candidate, "wrapper": wrappers},
         "ratio_insn": candidate / reference if reference > 0 else None,
         "delta_insn": candidate - reference,
     }
+
+
+def startup_instruction_upper(instructions: Mapping[str, Any]) -> float | None:
+    ref = min(instructions["ref_runs"]) - max(instructions["wrapper_runs"]["musl"])
+    candidate_min = min(instructions["cand_runs"]) - max(instructions["wrapper_runs"]["crabc"])
+    cand = max(instructions["cand_runs"]) - min(instructions["wrapper_runs"]["crabc"])
+    if ref <= 0 or candidate_min <= 0:
+        return None
+    return cand / ref
 
 
 def replay_loop_instructions(
@@ -2759,8 +2784,8 @@ def validate_measurement_attempt(
         expected_measurement = {
             "selected_workloads", "samples", "warmup", "seed", "cgroup_setup", "cgroup_cleanup", "memory", "memory_observers", "workloads",
         }
-        if isinstance(measurement, dict) and "instruction_startup" in measurement:
-            expected_measurement.add("instruction_startup")
+        if isinstance(measurement, dict):
+            expected_measurement.update(set(measurement) & {"instruction_startup", "instruction_constructor"})
         require(isinstance(measurement, dict) and set(measurement) == expected_measurement,
                 "measurement fields differ")
         selected = measurement.get("selected_workloads")
@@ -3621,9 +3646,13 @@ ATTEMPT_FIELDS = frozenset({
 
 
 def replay_attempt_startup_instructions(
-    checkout: Path, attempt: Mapping[str, Any], work_dir: str, index: int,
+    checkout: Path, attempt: Mapping[str, Any], work_dir: str, index: int, *, row_name: str = "startup",
 ) -> dict[str, Any] | None:
-    record = attempt["measurement"].get("instruction_startup")
+    rows = {"startup": ("instruction_startup", "instructions", "workload"),
+            "startup_constructor_destructor": ("instruction_constructor", "instructions-constructor", "constructor")}
+    require(row_name in rows, "startup instruction row differs")
+    field, directory, artifact = rows[row_name]
+    record = attempt["measurement"].get(field)
     if record is None:
         return None
     require(isinstance(record, dict), f"attempt {index} startup instruction record differs")
@@ -3631,13 +3660,17 @@ def replay_attempt_startup_instructions(
         require(set(record) == {"status", "reason"} and isinstance(record["reason"], str),
                 f"attempt {index} unavailable startup instruction record differs")
         return None
-    require(set(record) == {"status", "reference", "timeout_ms", "link", "nop_source", "nop_binary",
-                            "nop_compile", "roots", "instructions"} and record["status"] == "complete",
+    fields = {"status", "reference", "timeout_ms", "link", "nop_source", "nop_binary", "nop_compile", "roots", "instructions"}
+    if "loops" in record:
+        fields.add("loops")
+    require(set(record) == fields and record["status"] == "complete",
             f"attempt {index} startup instruction fields differ")
     require(attempt["tools"]["before"]["host"]["environment"].get("CRABC_PERF_CONTAINER_POLICY")
             == INSTRUCTION_CONTAINER_POLICY, f"attempt {index} instruction container authority differs")
+    require(_x86_module(checkout, "core_image").CORE_IMAGE_ID == MATCHED_REFERENCE_IMAGE,
+            "matched reference is not keyed to the current core image pin")
     label = verify_matched_reference(record["reference"], attempt["attempt"]["docker_image_id"])
-    work = translate_source_path(checkout, SOURCE_MOUNT, work_dir) / "instructions"
+    work = translate_source_path(checkout, SOURCE_MOUNT, work_dir) / directory
     source = retained_file_identity(checkout, SOURCE_MOUNT, record["nop_source"], "startup nop source")
     nop = retained_file_identity(checkout, SOURCE_MOUNT, record["nop_binary"], "startup nop binary")
     require(source == work / "build/counts-nop.c" and nop == work / "build/counts-nop"
@@ -3653,14 +3686,14 @@ def replay_attempt_startup_instructions(
     link = record["link"]
     require(isinstance(link, dict) and set(link) == {"output", "command", "raw"}, "startup matched link differs")
     output = retained_file_identity(checkout, SOURCE_MOUNT, link["output"], "startup matched link output")
-    require(output == work / "build/musl/bin/workload", "startup matched link path differs")
+    require(output == work / "build/musl/bin" / artifact, "startup matched link path differs")
     flags = ["-Wl,--hash-style=sysv", "-Wl,-z,relro", "-Wl,-z,now", "-Wl,-z,noexecstack", "-Wl,-z,text",
              "-Wl,--enable-new-dtags", f"-Wl,-rpath,{APP_RUNPATH}", "-Wl,--no-as-needed"]
-    object_record = attempt["build"]["objects"]["workload"]["object"]
+    object_record = attempt["build"]["objects"][artifact]["object"]
     require(link["command"] == matched_musl_link_command(
-        MATCHED_MUSL_ROOT, "workload", False, flags, [], [object_record["path"]], [], link["output"]["path"]),
+        MATCHED_MUSL_ROOT, artifact, False, flags, [], [object_record["path"]], [], link["output"]["path"]),
         "startup matched link command differs")
-    _verify_readelf_record(checkout, link["raw"], link["output"], provider="musl", name="workload", index=index,
+    _verify_readelf_record(checkout, link["raw"], link["output"], provider="musl", name=artifact, index=index,
                            musl_interpreter=f"{MATCHED_MUSL_ROOT}/lib/ld-musl-x86_64.so.1")
     roots = record["roots"]
     require(isinstance(roots, dict) and set(roots) == {"musl", "crabc"}, "startup instruction roots differ")
@@ -3672,14 +3705,14 @@ def replay_attempt_startup_instructions(
         require(lane == work / "execution/roots" / name, "startup instruction root path differs")
         verify_inventory(lane, root_record["inventory"], f"startup {name} root")
         entries = {item["path"]: item for item in root_record["inventory"]}
-        expected_workload = link["output"] if name == "musl" else attempt["build"]["links"]["workload"]["candidate"]["output"]
-        for path, identity in (("app/bin/workload", expected_workload), ("app/bin/counts-nop", record["nop_binary"])):
+        expected_workload = link["output"] if name == "musl" else attempt["build"]["links"][artifact]["candidate"]["output"]
+        for path, identity in ((f"app/bin/{artifact}", expected_workload), ("app/bin/counts-nop", record["nop_binary"])):
             item = entries.get(path)
             require(isinstance(item, dict) and item.get("kind") == "file"
                     and all(item.get(key) == identity[key] for key in ("sha256", "bytes", "mode")),
                     f"startup {name} staged {path} differs")
         require({path for path in entries if path.startswith("app/bin/") or path.startswith("app/lib/")}
-                == {"app/bin/workload", "app/bin/counts-nop"}, "startup application roster differs")
+                == {f"app/bin/{artifact}", "app/bin/counts-nop"}, "startup application roster differs")
         fixture = IO_FIXTURE_FILE.lstrip("/")
         require(entries.get(fixture, {}).get("sha256") == hashlib.sha256(bytes(range(256)) * 16).hexdigest(),
                 "startup input fixture differs")
@@ -3687,7 +3720,7 @@ def replay_attempt_startup_instructions(
             _verify_staged_runtime_inventory(root_record["inventory"], name, attempt["product"]["before"],
                                              attempt["tools"]["before"], index=index)
             expected_files = set(attempt["product"]["before"]["payload"]) | {
-                "app/bin/workload", "app/bin/counts-nop", fixture,
+                f"app/bin/{artifact}", "app/bin/counts-nop", fixture,
             }
             expected_links = {"lib/ld-musl-x86_64.so.1"}
         else:
@@ -3701,7 +3734,7 @@ def replay_attempt_startup_instructions(
                 path = f"opt/musl-clang-1.2.6/lib/{name_}"
                 require(entries.get(path) == {"path": path, "kind": "symlink", "target": target},
                         "startup matched runtime alias differs")
-            expected_files = {"app/bin/workload", "app/bin/counts-nop", fixture,
+            expected_files = {f"app/bin/{artifact}", "app/bin/counts-nop", fixture,
                               "lib/libc.so", "lib/ld-musl-x86_64.so.1", "usr/lib/libc.so"}
             expected_links = {"opt/musl-clang-1.2.6/lib/libc.so", "opt/musl-clang-1.2.6/lib/ld-musl-x86_64.so.1"}
         require({path for path, item in entries.items() if item["kind"] == "file"} == expected_files
@@ -3710,18 +3743,52 @@ def replay_attempt_startup_instructions(
         lanes[name] = lane
     launcher_record = attempt["build"]["harness"]["timing_launcher"]["output"]
     launcher = retained_file_identity(checkout, SOURCE_MOUNT, launcher_record, "startup timing launcher")
-    invocation = canonical_workload_invocations(checkout)["startup"]
+    invocation = canonical_workload_invocations(checkout)[row_name]
     invocations = {name: (invocation["binary"], invocation["arguments"]) for name in lanes}
     replayed = replay_startup_instructions(
-        checkout, launcher, lanes, work / "counts/startup", {name: work / f"counts-nop-{name}" for name in lanes},
+        checkout, launcher, lanes, work / "counts" / row_name, {name: work / f"counts-nop-{name}" for name in lanes},
         record["timeout_ms"], invocations, b"ok\n",
     )
     require(replayed == record["instructions"], "startup instructions differ from raw trials")
     deterministic = all((max(values) - min(values)) / (sum(values) / len(values)) <= INSTRUCTION_DETERMINISM_TOLERANCE
                         for values in (replayed["ref_runs"], replayed["cand_runs"]))
-    ratio = replayed["ratio_insn"]
+    ratio = startup_instruction_upper(replayed)
     status = "pass" if deterministic and ratio is not None and 0 < ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
-    return {"status": status, "reference_label": label, "instructions": {"ratio_insn": ratio}}
+    checked_loops: dict[str, dict[str, Any]] = {}
+    if "loops" in record:
+        loops = record["loops"]
+        selected = attempt["measurement"].get("selected_workloads", [])
+        expected = [name for name in selected if name in collector_loop_rows(checkout)] if row_name == "startup" else []
+        require(isinstance(loops, dict) and set(loops) == set(expected), "instruction loop roster differs")
+        canonical = canonical_workload_invocations(checkout)
+        for name, loop in loops.items():
+            require(isinstance(loop, dict), f"{name} instruction record differs")
+            if loop.get("status") == "unavailable":
+                require(set(loop) == {"status", "reason"} and isinstance(loop["reason"], str),
+                        f"{name} unavailable instruction record differs")
+                continue
+            require(set(loop) == {"status", "n1", "instructions"} and loop["status"] == "complete",
+                    f"{name} instruction fields differ")
+            initial = canonical[name]
+            initial_n = initial["iterations_per_process"]
+            loop_dir = work / "counts" / name
+            n1 = replay_loop_probe(checkout, launcher, lanes["musl"], loop_dir / "probe", work / "counts-nop-musl",
+                                   record["timeout_ms"], initial["binary"], initial["arguments"], initial_n, b"ok\n")
+            require(loop["n1"] == n1, f"{name} instruction probe size differs")
+            invocations = {lane: [(n, initial["binary"], [initial["arguments"][0], str(n), *initial["arguments"][2:]])
+                                  for n in (n1, 2 * n1, 3 * n1)] for lane in lanes}
+            values = replay_loop_instructions(checkout, launcher, lanes, loop_dir, record["timeout_ms"], invocations, b"ok\n")
+            require(values == loop["instructions"], f"{name} instructions differ from raw trials")
+            samples = (values["ref_runs"], values["cand_runs"])
+            stable = all((max(trials) - min(trials)) / (sum(trials) / len(trials)) <= INSTRUCTION_DETERMINISM_TOLERANCE
+                         for lane in samples for trials in lane)
+            means = [[sum(trials) / len(trials) for trials in lane] for lane in samples]
+            linear = all((second - first != 0 and abs((third - second) - (second - first)) / abs(second - first)
+                          <= INSTRUCTION_LINEARITY_TOLERANCE) for first, second, third in means)
+            loop_ratio = values["ratio_insn"]
+            loop_status = "pass" if stable and linear and loop_ratio is not None and 0 < loop_ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
+            checked_loops[name] = {"status": loop_status, "reference_label": label, "instructions": {"ratio_insn": loop_ratio}}
+    return {"status": status, "reference_label": label, "instructions": {"ratio_insn": ratio}, "loops": checked_loops}
 
 
 def _replay_attempt(
@@ -3764,9 +3831,12 @@ def _replay_attempt(
     if reasons:
         raise EvidenceError(f"attempt {index} cannot be replayed: {reasons[0]}")
     scorecard = attempt_scorecard(attempt["measurement"])
-    instruction = replay_attempt_startup_instructions(checkout, attempt, work_dir, index)
-    if instruction is not None:
-        scorecard["startup"]["instruction"] = instruction
+    for name in ("startup", "startup_constructor_destructor"):
+        instruction = replay_attempt_startup_instructions(checkout, attempt, work_dir, index, row_name=name)
+        if instruction is not None:
+            for loop_name, loop in instruction.pop("loops", {}).items():
+                scorecard[loop_name]["instruction"] = loop
+            scorecard[name]["instruction"] = instruction
     return product_path, scorecard
 
 
@@ -3920,15 +3990,18 @@ def replay_collection(
     require(seen_indices == {1, 2, 3}, "collector omitted an attempt index")
     require(len(image_ids) == 1, "collector attempts used different Docker images")
     scorecard = {"budget": budget, **collector_scorecard(scorecards)}
-    instruction_attempts = [item["startup"].get("instruction") for item in scorecards]
-    if all(isinstance(item, dict) for item in instruction_attempts):
-        ratios = [item["instructions"]["ratio_insn"] for item in instruction_attempts]
-        if all(isinstance(ratio, (int, float)) and not isinstance(ratio, bool) and ratio > 0 for ratio in ratios):
-            scorecard["rows"]["startup"].update({
-                "status": "pass" if all(item["status"] == "pass" for item in instruction_attempts) else "fail",
-                "reference_label": instruction_attempts[0]["reference_label"],
-                "instructions": {"ratio_insn": max(ratios)},
-            })
+    for name in ("startup", "startup_constructor_destructor", *collector_loop_rows(checkout)):
+        if name not in scorecard["rows"]:
+            continue
+        instruction_attempts = [item[name].get("instruction") for item in scorecards]
+        if all(isinstance(item, dict) for item in instruction_attempts):
+            ratios = [item["instructions"]["ratio_insn"] for item in instruction_attempts]
+            if all(isinstance(ratio, (int, float)) and not isinstance(ratio, bool) and ratio > 0 for ratio in ratios):
+                scorecard["rows"][name].update({
+                    "status": "pass" if all(item["status"] == "pass" for item in instruction_attempts) else "fail",
+                    "reference_label": instruction_attempts[0]["reference_label"],
+                    "instructions": {"ratio_insn": max(ratios)},
+                })
     host = uncontended_host_record(host_snapshots)
     blockers = release_blockers(
         admission=admission,
