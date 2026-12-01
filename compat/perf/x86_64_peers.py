@@ -39,6 +39,8 @@ SCHEMA = "crabc.perf.x86_64-peer-context/v1"
 ECHO_PROTOCOL = "crabc.perf.x86_64-loopback-echo/v1"
 DNS_PROTOCOL = "resolver-network-dns-v1"
 PAYLOAD_BYTES = 4096
+ECHO_BASE_BODY = bytes((index * 17) & 0xFF for index in range(4, PAYLOAD_BYTES))
+ECHO_BYTE_VALUES = bytes(range(256)) * 2
 STOP_TIMEOUT_SECONDS = 5.0
 
 
@@ -655,11 +657,9 @@ def _launch_dns(root: Path, work: Path, cpu: int, timeout: float) -> _LivePeer:
 
 def _make_payload(sequence: int) -> bytes:
     require(type(sequence) is int and sequence >= 0, "echo sequence differs")
-    result = bytearray(PAYLOAD_BYTES)
-    result[0:4] = sequence.to_bytes(4, byteorder="big", signed=False)
-    for index in range(4, PAYLOAD_BYTES):
-        result[index] = (sequence * 31 + index * 17) & 0xFF
-    return bytes(result)
+    header = sequence.to_bytes(4, byteorder="big", signed=False)
+    shift = (sequence * 31) & 0xFF
+    return header + ECHO_BASE_BODY.translate(ECHO_BYTE_VALUES[shift:shift + 256])
 
 
 def _echo_summary(event: Mapping[str, Any], *, require_complete: bool) -> dict[str, Any] | None:

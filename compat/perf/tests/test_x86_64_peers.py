@@ -232,13 +232,25 @@ class ResolverStagingTests(unittest.TestCase):
                 )
 
 
+def client_payload(sequence: int) -> bytes:
+    body = bytes((sequence * 31 + index * 17) & 0xFF for index in range(4, 4096))
+    return sequence.to_bytes(4, "big") + body
+
+
+class EchoPayloadTests(unittest.TestCase):
+    def test_peer_matches_client_across_body_cycle_and_sequence_carries(self) -> None:
+        for sequence in (*range(256), 256, 65535, 65536, 0xFFFFFFFF):
+            with self.subTest(sequence=sequence):
+                self.assertEqual(peers._make_payload(sequence), client_payload(sequence))
+
+
 def echo_client(address: str, port: int, *, transport: int, count: int) -> None:
     family = socket.AF_INET6 if ":" in address else socket.AF_INET
     with socket.socket(family, transport) as connection:
         connection.settimeout(3)
         connection.connect((address, port))
         for sequence in range(count):
-            payload = peers._make_payload(sequence)
+            payload = client_payload(sequence)
             if transport == socket.SOCK_STREAM:
                 connection.sendall(payload)
                 chunks: list[bytes] = []
