@@ -1,13 +1,10 @@
 //! Selected static Linux/x86-64 C `clock_adjtime` error-ABI boundary.
 //!
-//! Translation provenance is pinned musl 1.2.6 release commit
-//! `9fa28ece75d8a2191de7c5bb53bed224c5947417`, under musl's MIT license.
-//! `src/linux/clock_adjtime.c::clock_adjtime` reaches its final direct
-//! `syscall(SYS_clock_adjtime, clock_id, utx)` branch on x86-64: there is no
-//! `SYS_clock_adjtime64` path and LP64 `time_t` is not wider than `long`.
-//! Linux x86-64 syscall 305 receives the signed clock ID in rdi and borrowed
-//! writable `struct timex` pointer in rsi. A raw Linux `-errno` becomes C
-//! `-1` after publication through the selected initial-TLS errno slot.
+//! Translation provenance is the pinned musl snapshot at
+//! `7813e9119eb5fe681b6750b8a033a0490bca0941`, under musl's MIT license.
+//! The native LP64 branch of `src/linux/clock_adjtime.c` calls
+//! `SYS_adjtimex` for `CLOCK_REALTIME` and `SYS_clock_adjtime` for other
+//! clock IDs. Both calls borrow the public `struct timex` directly.
 //!
 //! The private static fixture invokes only rejected `-1` and `CLOCK_MONOTONIC`
 //! IDs with a writable zero `struct timex`, so its differential never asks
@@ -22,7 +19,7 @@
 
 use core::ffi::{c_int, c_void};
 
-use super::{c_status, raw_syscall};
+use super::{c_status, clock_nanosleep::CLOCK_REALTIME, raw_syscall};
 
 /// Forward one raw clock-adjustment request through Linux's C status convention.
 ///
@@ -37,13 +34,13 @@ use super::{c_status, raw_syscall};
 #[no_mangle]
 pub unsafe extern "C" fn clock_adjtime(clock_id: c_int, state: *mut c_void) -> c_int {
     // SAFETY: the caller owns the raw Linux clock ID, record validity, and
-    // authority boundary. Linux/x86-64 receives these two words in rdi/rsi.
+    // authority boundary for either syscall.
     let result = unsafe {
-        raw_syscall::syscall2(
-            raw_syscall::SYS_CLOCK_ADJTIME,
-            i64::from(clock_id),
-            state as usize as i64,
-        )
+        if clock_id == CLOCK_REALTIME {
+            raw_syscall::syscall1(raw_syscall::SYS_ADJTIMEX, state as usize as i64)
+        } else {
+            raw_syscall::syscall2(raw_syscall::SYS_CLOCK_ADJTIME, i64::from(clock_id), state as usize as i64)
+        }
     };
     c_status(result)
 }

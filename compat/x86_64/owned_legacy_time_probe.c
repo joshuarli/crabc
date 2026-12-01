@@ -395,7 +395,7 @@ static void install_adjustment_denial(void)
         CRABC_BPF_JUMP(CRABC_BPF_JMP | CRABC_BPF_JEQ | CRABC_BPF_K,
             SYS_clock_adjtime, 0, 1),
         CRABC_BPF_STATEMENT(CRABC_BPF_RET | CRABC_BPF_K,
-            CRABC_SECCOMP_RET_ERRNO | EPERM),
+            CRABC_SECCOMP_RET_ERRNO | EACCES),
         CRABC_BPF_JUMP(CRABC_BPF_JMP | CRABC_BPF_JEQ | CRABC_BPF_K,
             SYS_settimeofday, 0, 1),
         CRABC_BPF_STATEMENT(CRABC_BPF_RET | CRABC_BPF_K,
@@ -426,6 +426,10 @@ static void run_adjustment_seccomp(void)
     time_t seconds = 0;
 
     install_adjustment_denial();
+    errno = 0;
+    CHECK(clock_adjtime(CLOCK_REALTIME, &state) == -1 && errno == EPERM);
+    errno = 0;
+    CHECK(clock_adjtime(CLOCK_MONOTONIC, &state) == -1 && errno == EACCES);
     errno = 0;
     CHECK(adjtimex(&state) == -1 && errno == EPERM);
     errno = 0;
