@@ -33,10 +33,12 @@
 //! aligned-word loops with the sibling `byte_scan` aligned-SSE2 kernels,
 //! which read only pages the byte-wise scan would reach (see that leaf).
 //! Second, `strstr` retains musl's two-way factorization and shift-table
-//! algorithm but grows its known non-NUL haystack prefix one byte at a time
-//! rather than calling musl's bounded speculative `memchr(z, 0, grow)` probe.
-//! That preserves the linear discovery invariant while keeping a terminator at
-//! a protected page edge outside the next-page read set.
+//! algorithm but grows its known non-NUL haystack prefix with the sibling
+//! aligned-SSE2 terminator scan rather than calling musl's bounded speculative
+//! `memchr(z, 0, grow)` probe. That preserves the linear discovery invariant
+//! while keeping a terminator at a protected page edge outside the next-page
+//! read set, and the string is scanned for its terminator once per search
+//! instead of once per candidate.
 
 use core::{
     ffi::{c_char, c_int},
@@ -692,7 +694,12 @@ unsafe fn four_byte_strstr(haystack: *const u8, needle: *const u8) -> *const u8 
 /// Musl's two-way search with page-safe incremental haystack discovery.
 unsafe fn two_way_strstr(mut haystack: *const u8, needle: *const u8) -> *const u8 {
     let mut byte_set = [0u64; 4];
-    let mut shift = [0usize; 256];
+    // Musl's stack `shift[256]` holds no value for a byte the needle does not
+    // contain, and the search reads it only after the byte set proves the byte
+    // belongs to the needle. Leaving the table uninitialized keeps that read
+    // rule while avoiding a 2 KiB clear on every call.
+    let mut shift = core::mem::MaybeUninit::<[usize; 256]>::uninit();
+    let shift_table = shift.as_mut_ptr().cast::<usize>();
     let mut needle_length = 0usize;
     loop {
         // SAFETY: each iteration reads the next needle byte and stops at NUL.
@@ -704,7 +711,8 @@ unsafe fn two_way_strstr(mut haystack: *const u8, needle: *const u8) -> *const u
         let Some(next_length) = needle_length.checked_add(1) else {
             return null();
         };
-        shift[byte as usize] = next_length;
+        // SAFETY: a u8 is one valid index in the local 256-entry table.
+        unsafe { shift_table.add(byte as usize).write(next_length) };
         needle_length = next_length;
     }
 
@@ -754,7 +762,9 @@ unsafe fn two_way_strstr(mut haystack: *const u8, needle: *const u8) -> *const u
             continue;
         }
 
-        let mut skip = needle_length - shift[last as usize];
+        // SAFETY: the preceding byte-set test proves the needle wrote this
+        // shift entry during the length scan above.
+        let mut skip = needle_length - unsafe { shift_table.add(last as usize).read() };
         if skip != 0 {
             if remembered_after_match != 0 && remembered != 0 && skip < period {
                 skip = needle_length - period;
@@ -849,18 +859,19 @@ unsafe fn maximal_suffix(needle: *const u8, needle_length: usize, reverse_order:
 
 /// Establish `needed` non-NUL bytes without reading after the terminator.
 unsafe fn grow_c_string_prefix(base: *const u8, known: &mut usize, needed: usize) -> bool {
-    while *known < needed {
-        // SAFETY: earlier loop iterations proved every preceding C-string byte
-        // non-NUL, so this next byte exists under the helper contract.
-        if unsafe { base.add(*known).read() } == 0 {
-            return false;
-        }
-        let Some(next_known) = known.checked_add(1) else {
-            return false;
-        };
-        *known = next_known;
+    if *known >= needed {
+        return true;
     }
-    true
+    // SAFETY: earlier growth proved every byte before `base + *known` non-NUL,
+    // so that position heads the remaining NUL-terminated string. The SSE2
+    // scan stops at the first terminator and reads only pages a byte-wise scan
+    // of the same string would reach.
+    let terminator = unsafe { byte_scan::find_byte_or_nul(base.add(*known), 0) };
+    // SAFETY: the scan starts inside the string, so its terminator is at or
+    // after that start within the same object.
+    let grown = unsafe { terminator.offset_from(base) } as usize;
+    *known = grown;
+    grown >= needed
 }
 
 /// Advance one two-way candidate only through the known non-NUL prefix.
