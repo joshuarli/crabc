@@ -9,7 +9,7 @@
 //! descriptor backends keep their source non-canceling raw syscalls.
 
 use core::{ffi::{c_int, c_void}, sync::atomic::{AtomicBool, Ordering}};
-use super::{current_pthread_slot, SelectedWorkerCancellation, PTHREAD_CANCEL_DISABLE, PTHREAD_CANCEL_ENABLE};
+use super::{current_pthread_slot, PTHREAD_CANCEL_DISABLE, PTHREAD_CANCEL_ENABLE};
 use super::super::{raw_syscall, signal_foundation};
 use super::super::pthread_signal::AllSignals;
 
@@ -100,16 +100,17 @@ unsafe extern "C" fn __crabc_x86_cancel() -> i64 {
     -ECANCELED
 }
 
-/// Execute a six-argument Linux syscall at the source cancellation boundary.
+/// Execute a Linux syscall with up to six argument words at a cancellation point.
 /// # Safety
-/// The syscall's pointer/range/lifetime and Linux argument requirements hold;
-/// the current task has an initialized owned TCB and holds no non-cancel-safe
-/// runtime resource without its source cleanup or disabled-cancellation scope.
-pub(super) unsafe fn syscall_cp(
-    slot: Option<&SelectedWorkerCancellation>, number: i64, a: i64, b: i64, c: i64, d: i64, e: i64, f: i64,
-) -> i64 {
+/// The syscall's pointer, range and lifetime requirements must hold. The task
+/// must have an initialized owned TCB and protect each non-cancel-safe resource.
+pub(crate) unsafe fn syscall_cp_args<const N: usize>(number: i64, arguments: [i64; N]) -> i64 {
+    const { assert!(N <= 6) };
+    let mut words = [0; 6];
+    words[..N].copy_from_slice(&arguments);
+    let [a, b, c, d, e, f] = words;
     unsafe {
-        let Some(state) = slot else {
+        let Some(state) = current_pthread_slot() else {
             return raw_syscall::syscall6(number,a,b,c,d,e,f);
         };
         let status = state.state.load(Ordering::Acquire);
