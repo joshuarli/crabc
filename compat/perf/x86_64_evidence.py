@@ -2771,6 +2771,29 @@ def collector_scorecard(attempts: Sequence[Mapping[str, Mapping[str, Any]]]) -> 
     }
 
 
+def instruction_contract_unmet(name: str, row: Mapping[str, Any]) -> list[str]:
+    """Check the instruction result and the matched reference for one row."""
+
+    unmet: list[str] = []
+    status = row.get("status")
+    if "status" not in row:
+        unmet.append(f"{name}: status is unavailable")
+    elif status != "pass":
+        unmet.append(f"{name}: status {status} cannot pass")
+    label = row.get("reference_label")
+    if "reference_label" not in row:
+        unmet.append(f"{name}: reference label is unavailable")
+    elif not isinstance(label, str) or re.fullmatch(r"matched-llvm-[0-9]+", label) is None:
+        unmet.append(f"{name}: reference {label!r} cannot pass")
+    instructions = row.get("instructions")
+    ratio = instructions.get("ratio_insn") if isinstance(instructions, Mapping) else None
+    if isinstance(ratio, bool) or not isinstance(ratio, (int, float)) or not 0 < ratio < float("inf"):
+        unmet.append(f"{name}: instruction fields are unavailable")
+    elif ratio > INSTRUCTION_LIMIT_RATIO:
+        unmet.append(f"{name}: ratio_insn {ratio} > {INSTRUCTION_LIMIT_RATIO}")
+    return unmet
+
+
 # The measuring-host load policy requires an uncontended host. Each attempt retains raw
 # `/proc/loadavg` and `/proc/stat` captures before its build and after its
 # last measurement. A snapshot is uncontended when the host-wide one-minute
@@ -3517,6 +3540,14 @@ def replay_collection(
         failing_rows=scorecard["failing_rows"],
         uncontended_host=host,
     )
+    instruction_failures = [
+        name for name, row in scorecard["rows"].items() if instruction_contract_unmet(name, row)
+    ]
+    if instruction_failures:
+        blockers.append(
+            f"{len(instruction_failures)} of {len(scorecard['rows'])} rows lack passing "
+            f"matched-LLVM instruction evidence: {', '.join(instruction_failures)}"
+        )
     return scorecard, {"qualified": not blockers, "blockers": blockers}, host
 
 

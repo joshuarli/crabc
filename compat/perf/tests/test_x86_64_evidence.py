@@ -1432,6 +1432,10 @@ class CollectorCompositionTests(unittest.TestCase):
                 self.assertEqual(scorecard["budget"], evidence.SMOKE_BUDGET)
                 self.assertEqual(scorecard["failing_rows"], ["getpid"])
                 self.assertFalse(release["qualified"])
+                self.assertIn(
+                    "2 of 2 rows lack passing matched-LLVM instruction evidence: startup, getpid",
+                    release["blockers"],
+                )
                 self.assertTrue(any("implementation-smoke" in item for item in release["blockers"]))
                 self.assertTrue(any(item.startswith("correctness admission") for item in release["blockers"]))
 

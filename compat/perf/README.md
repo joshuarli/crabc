@@ -207,6 +207,11 @@ The trial directories retain the command, tool output, client output and
 launcher result. The instruction parser reads the retained perf output and
 requires a positive `instructions:u` count at 100% reported running time.
 
+The collector reports missing matched-LLVM instruction evidence as a release
+blocker. The current attempt route supplies CPU, syscall and memory
+measurements. A collector produced before this check must be regenerated
+from its valid attempts to replay the current release decision.
+
 The counted supervisor writes its result with a fixed-cost decimal encoder.
 Its rusage formatting therefore retires the same instruction count whether a
 field is zero, three digits, or six, so the launcher, the fixture and the

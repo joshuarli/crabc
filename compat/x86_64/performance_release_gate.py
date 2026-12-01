@@ -53,7 +53,6 @@ RECEIPT_NAME = "receipt.json"
 RUNTIME_CPU_UPPER_MAX = 1.00
 RUNTIME_MEMORY_UPPER_MAX = 1.00
 SYSCALL_LIMIT_FACTOR = runtime_evidence.SYSCALL_LIMIT_FACTOR
-INSTRUCTION_LIMIT_RATIO = runtime_evidence.INSTRUCTION_LIMIT_RATIO
 
 
 class GateInputError(RuntimeError):
@@ -179,36 +178,7 @@ def runtime_row_unmet(name: str, row: Mapping[str, Any]) -> list[str]:
             unmet.append(f"{name}: {label} one-sided 95% upper bound {upper} > {RUNTIME_MEMORY_UPPER_MAX}")
         if summary.get("release_gate") != "pass":
             unmet.append(f"{name}: {label} release gate is {summary.get('release_gate')}")
-    unmet.extend(runtime_cost_contract_unmet(name, row))
-    return unmet
-
-
-def runtime_cost_contract_unmet(name: str, row: Mapping[str, Any]) -> list[str]:
-    """Recheck the S1 cost contract: syscalls <= R and instructions <= 1.10 x R.
-
-    Absent instruction, reference-label or status fields mean the report
-    predates the contract and is read as unavailable, never as pass.
-    """
-    unmet: list[str] = []
-    status = row.get("status")
-    if "status" not in row:
-        unmet.append(f"{name}: status is unavailable")
-    elif status != "pass":
-        unmet.append(f"{name}: status {status} cannot pass")
-    label = row.get("reference_label")
-    if "reference_label" not in row:
-        unmet.append(f"{name}: reference label is unavailable")
-    elif not isinstance(label, str) or not label.startswith("matched-llvm-"):
-        unmet.append(f"{name}: reference {label!r} cannot pass")
-    instructions = row.get("instructions")
-    if not isinstance(instructions, Mapping):
-        unmet.append(f"{name}: instruction fields are unavailable")
-    else:
-        ratio = _number(instructions.get("ratio_insn"))
-        if ratio is None:
-            unmet.append(f"{name}: instruction fields are unavailable")
-        elif ratio > INSTRUCTION_LIMIT_RATIO:
-            unmet.append(f"{name}: ratio_insn {ratio} > {INSTRUCTION_LIMIT_RATIO}")
+    unmet.extend(runtime_evidence.instruction_contract_unmet(name, row))
     return unmet
 
 
