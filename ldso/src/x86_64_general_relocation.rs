@@ -847,23 +847,10 @@ unsafe fn write_resolved_word(address: u64, kind: u32, value: u64) {
     }
 }
 
-/// Apply the values preflight resolved for this object's word relocations, in table order.
-unsafe fn apply_resolved_word_relocations(object: &Object, values: &[u64]) -> Option<()> {
-    let mut values = values.iter();
-    for (table, bytes) in [(object.rela, object.relasz), (object.jmprel, object.pltrelsz)] {
-        for index in 0..bytes / ELF64_RELA_SIZE {
-            let entry = unsafe { table.add(index * ELF64_RELA_SIZE) };
-            let kind = unsafe { read_u64(entry.add(8)) } as u32;
-            if kind == R_NONE || kind == R_COPY { continue; }
-            let value = *values.next()?;
-            if cfg!(target_arch = "aarch64") && object.interpreter_self && kind == R_X86_64_RELATIVE { continue; }
-            let address = runtime_address(object.base, unsafe { read_u64(entry) })?;
-            // SAFETY: The complete object was preflighted before relocation.
-            unsafe { write_resolved_word(address, kind, value); }
-        }
-    }
-    if values.next().is_some() { return None; }
-    if cfg!(target_arch = "aarch64") && object.interpreter_self { Some(()) } else { unsafe { apply_relr_table(object) } }
+struct InitialWrite {
+    address: u64,
+    value: u64,
+    kind: u32,
 }
 
 /// Relocate one admitted initial graph before protection, TLS copying, or callbacks.
@@ -895,12 +882,17 @@ unsafe fn relocate_initial_graph_inner(
     }
     let initial_scope = InitialSymbolScope::from_graph(graph)?;
     let scope = initial_scope.view();
-    // Every word value preflight resolves, in table order, per owner.
-    let mut resolved = LoaderVec::<u64>::new();
+    let mut resolved = LoaderVec::<InitialWrite>::new();
     let mut resolved_start = LoaderVec::<usize>::new();
     for owner in 0..scope.indices.len() {
         resolved_start.push(resolved.len())?;
-        unsafe { preflight_object_words(&scope, objects, owner, false, |word| resolved.push(word.value?)) }?;
+        unsafe { preflight_object_words(&scope, objects, owner, false, |word| {
+            let value = word.value?;
+            if cfg!(target_arch = "aarch64") && objects[owner].interpreter_self && word.kind == R_X86_64_RELATIVE {
+                return Some(());
+            }
+            resolved.push(InitialWrite { address: word.address, value, kind: word.kind })
+        }) }?;
     }
     resolved_start.push(resolved.len())?;
     // Libraries first, main last, matching musl. All copies form the final
@@ -910,8 +902,13 @@ unsafe fn relocate_initial_graph_inner(
     // debugger publication follows word relocation, so it overwrites any
     // relocation of its own slots, as musl's publication does.
     for owner in (1..scope.indices.len()).chain(core::iter::once(0)) {
-        let values = &resolved[resolved_start[owner]..resolved_start[owner + 1]];
-        unsafe { apply_resolved_word_relocations(&objects[owner], values) }?;
+        for word in &resolved[resolved_start[owner]..resolved_start[owner + 1]] {
+            unsafe { write_resolved_word(word.address, word.kind, word.value); }
+        }
+        let object = &objects[owner];
+        if !(cfg!(target_arch = "aarch64") && object.interpreter_self) {
+            unsafe { apply_relr_table(object) }?;
+        }
     }
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
     if let Some(debugger) = debugger { unsafe { debugger.relocate(); } }

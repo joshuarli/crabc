@@ -695,7 +695,7 @@ fn general_relr_exceeds_legacy_table_and_target_limits_like_musl() {
 fn interpreter_relative_relocations_preserve_bootstrap_state() {
     let mut image = Image::new();
     image.rela(0x1000, R_X86_64_RELATIVE, 0, 0x1000);
-    image.rela(0x1008, R_64, 0, 0);
+    image.rela(0x1008, R_64, 0, 456);
     image.data[0] = 0xfeed;
     image.data[1] = 0;
     image.data[2] = 0xbeef;
@@ -704,7 +704,7 @@ fn interpreter_relative_relocations_preserve_bootstrap_state() {
     object.interpreter_self = true;
     object.relr = relr.as_ptr().cast();
     object.relrsz = 8;
-    assert!(unsafe { apply_resolved_word_relocations(&object, &[123, 456]) }.is_some());
+    assert!(unsafe { relocate_initial_graph(&graph(1), &[object]) }.is_some());
     assert_eq!(image.data[0], 0xfeed);
     assert_eq!(image.data[1], 456);
     assert_eq!(image.data[2], 0xbeef);
