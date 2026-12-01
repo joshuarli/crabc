@@ -230,8 +230,8 @@ and N3. The bound compares the paired N2−N1 instruction increments. N3
 retains the linearity check, and exact syscall parity still requires separate
 trace evidence.
 
-Each native attempt also collects startup instruction trials against the
-matched reference. The collector replays their build inputs, staged roots,
+Each native attempt also collects startup and constructor/destructor instruction
+trials against the matched reference. The collector replays their build inputs, staged roots,
 wrapper calibration and raw counters, and requires all three attempts to
 pass the instruction bound. It reports every other row's missing matched-LLVM
 instruction evidence as a release blocker. Existing attempts without these

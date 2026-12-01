@@ -1342,6 +1342,7 @@ class CountsRouteTests(unittest.TestCase):
              patch.object(runner, "counts_trial", side_effect=trial), \
              patch.object(runner.evidence, "replay_startup_instructions", return_value={
                  "ref_runs": [1000] * 3, "cand_runs": [1000] * 3,
+                 "wrapper_runs": {"musl": [0] * 3, "crabc": [0] * 3},
                  "startup": {"ref": 1000, "cand": 1000, "wrapper": {"musl": 0, "crabc": 0}},
                  "ratio_insn": 1.0, "delta_insn": 0,
              }), \
