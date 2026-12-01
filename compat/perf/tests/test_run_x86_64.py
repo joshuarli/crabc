@@ -1279,7 +1279,11 @@ class CountsRouteTests(unittest.TestCase):
             return {"total": n, "calls": {"read": n}, "entries": [runner.TracedCall("read", "")] * n}
 
         with patch.object(runner, "virtual_binary", return_value="/app/bin/x86_64_network_workload"), \
-             patch.object(runner, "counts_trial", side_effect=trial):
+             patch.object(runner, "counts_trial", side_effect=trial), \
+             patch.object(runner.evidence, "replay_paired_instruction_trials", return_value={
+                 name: [[10_000 * n] * runner.evidence.FULL_SAMPLE_COUNT for n in (333, 666, 999)]
+                 for name in lanes
+             }):
             record = runner.measure_counts_row(
                 ROOT, Mock(), lanes, row, ROOT / ".work/x86_64/tmp/counts-route", 1.0, True,
                 "matched-llvm-23", {"musl": 100, "crabc": 100}, start_peer=start_peer,
@@ -1323,6 +1327,9 @@ class CountsRouteTests(unittest.TestCase):
                  "ref_runs": [1000] * 3, "cand_runs": [1000] * 3,
                  "startup": {"ref": 1000, "cand": 1000, "wrapper": {"musl": 0, "crabc": 0}},
                  "ratio_insn": 1.0, "delta_insn": 0,
+             }), \
+             patch.object(runner.evidence, "replay_paired_instruction_trials", return_value={
+                 name: [[1000] * runner.evidence.FULL_SAMPLE_COUNT] for name in lanes
              }), \
              patch.object(runner, "judge_allocator_syscalls", return_value=judgement):
             stress = runner.measure_counts_startup(

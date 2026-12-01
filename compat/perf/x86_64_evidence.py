@@ -1940,6 +1940,35 @@ def replay_loop_instructions(
     }
 
 
+def replay_paired_instruction_trials(
+    checkout: Path, launcher: Path, lanes: Mapping[str, Path], directory: Path, timeout_ms: str,
+    invocations: Mapping[str, Sequence[tuple[int | None, str, Sequence[str]]]], expected_stdout: bytes,
+    seed: int,
+) -> dict[str, list[list[int]]]:
+    require(set(lanes) == set(invocations) == {"musl", "crabc"}, "paired instruction lane roster differs")
+    require(len(invocations["musl"]) == len(invocations["crabc"]) and invocations["musl"],
+            "paired instruction invocation roster differs")
+    levels = [item[0] for item in invocations["musl"]]
+    require(levels == [item[0] for item in invocations["crabc"]] and len(set(levels)) == len(levels),
+            "paired instruction iteration roster differs")
+    plan = _performance_contract(str(checkout.resolve(strict=True))).paired_sample_plan(FULL_SAMPLE_COUNT, seed)
+    expected = {f"{name}-{index}" + (f"-n{n}" if n is not None else "")
+                for name, index in plan for n in levels}
+    try:
+        roster = {item.name for item in directory.iterdir()}
+    except OSError as error:
+        raise EvidenceError("paired instruction roster is unavailable") from error
+    require(roster == expected, "paired instruction roster differs")
+    result = {name: [[0] * FULL_SAMPLE_COUNT for _ in levels] for name in lanes}
+    for name, index in plan:
+        for level, (n, binary, arguments) in enumerate(invocations[name]):
+            trial = directory / (f"{name}-{index}" + (f"-n{n}" if n is not None else ""))
+            result[name][level][index] = replay_instruction_trials(
+                checkout, launcher, lanes[name], trial, timeout_ms, binary, arguments, expected_stdout, 1,
+            )[0]
+    return result
+
+
 def _verify_peer_context(
     checkout: Path,
     record: object,

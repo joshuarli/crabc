@@ -198,6 +198,34 @@ class InstructionTrialTests(unittest.TestCase):
         with self.assertRaisesRegex(evidence.EvidenceError, "selected command"):
             evidence.replay_loop_instructions(ROOT, launcher, lanes, workload, "1000", invocations, b"ok\n")
 
+    def test_paired_replay_requires_the_entire_seeded_roster(self) -> None:
+        launcher = self.directory / "launcher"
+        launcher.write_bytes(b"launcher")
+        lanes = {name: self.directory / name for name in ("musl", "crabc")}
+        paired = self.directory / "paired"
+        record = lambda path: evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(path))
+        for lane in lanes.values():
+            lane.mkdir()
+        contract = evidence._performance_contract(str(ROOT.resolve()))
+        plan = contract.paired_sample_plan(evidence.FULL_SAMPLE_COUNT, 123)
+        for name, index in plan:
+            trial = paired / f"{name}-{index}" / "trial-0"
+            trial.mkdir(parents=True)
+            shutil.copyfile(self.directory / "result.json", trial / "result.json")
+            (trial / "stdout").write_bytes(b"ok\n")
+            (trial / "stderr").write_bytes(b"")
+            (trial / "perf.stderr").write_text(f"{1000 + index},,instructions:u,1000,100.00,,,\n")
+            command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lanes[name]),
+                       *(record(trial / item) for item in ("stdout", "stderr", "result.json")),
+                       "1000", "/app/bin/workload", "stress"]
+            (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+        invocations = {name: [(None, "/app/bin/workload", ["stress"])] for name in lanes}
+        result = evidence.replay_paired_instruction_trials(ROOT, launcher, lanes, paired, "1000", invocations, b"ok\n", 123)
+        self.assertEqual(result["musl"][0], list(range(1000, 1000 + evidence.FULL_SAMPLE_COUNT)))
+        shutil.rmtree(paired / "crabc-0")
+        with self.assertRaisesRegex(evidence.EvidenceError, "paired instruction roster differs"):
+            evidence.replay_paired_instruction_trials(ROOT, launcher, lanes, paired, "1000", invocations, b"ok\n", 123)
+
 
 class ObjectCompileClosureTests(unittest.TestCase):
     def test_object_reader_accepts_exact_compile_and_rejects_unsealed_trailing_input(self) -> None:

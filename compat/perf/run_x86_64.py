@@ -4258,6 +4258,13 @@ def measure_counts_loop(
         )
         require(replayed == instructions, "loop instruction results differ from raw trials")
     if paired:
+        replayed = evidence.replay_paired_instruction_trials(
+            root, launcher.output, {name: lane.root for name, lane in lanes.items()}, out_root / "paired",
+            timeout_milliseconds(timeout),
+            {name: [(item.iterations, virtual_binary(item, lane), virtual_arguments(item, lane))
+                    for item in invocations] for name, lane in lanes.items()}, EXPECTED_STDOUT, DEFAULT_SEED,
+        )
+        require(replayed == insn, "paired loop instruction results differ from raw trials")
         increments = {
             name: [second - first for first, second in zip(runs[0], runs[1], strict=True)]
             for name, runs in insn.items()
@@ -4376,6 +4383,13 @@ def measure_counts_startup(
         "status": status,
     }
     if stress_diagnostic:
+        replayed = evidence.replay_paired_instruction_trials(
+            root, launcher.output, {name: lane.root for name, lane in lanes.items()}, out_root / "paired",
+            timeout_milliseconds(timeout),
+            {name: [(None, *invocation[name])] for name in lanes}, EXPECTED_STDOUT, DEFAULT_SEED,
+        )
+        require({name: values[0] for name, values in replayed.items()} == insn,
+                "paired startup instruction results differ from raw trials")
         corrected = {name: [counts_subtract(value, wrapper[name]) for value in runs] for name, runs in insn.items()}
         record["instructions"]["paired"] = paired_instruction_counts(corrected, paired_plan, matched)
         record["stress_diagnostic"] = True
