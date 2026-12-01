@@ -103,6 +103,9 @@ The `perf-c counts` route now retains raw counter output and product/source
 identity and uses the timed route's isolated peers for all seven network
 rows. The four loopback rows passed the focused instruction checks. The
 hosts and DNS instruction trials exceeded the deterministic spread.
+For the fixed dynamic TLS row, `perf-c counts --row
+loader_dynamic_tls_growth` ran 31 interleaved pairs and measured a one-sided
+95% upper instruction ratio of 2.082x.
 Replaying the release collector reports absent matched-LLVM instruction
 evidence as a blocker. The attempt route still needs release instruction
 collection and raw replay, including paired observations for
@@ -138,6 +141,12 @@ text. The experiment was left out of the correctness candidate. Reproduce
 by adding `#[inline(always)]` to those two functions in
 `ldso/src/x86_64_general_relocation.rs`, rebuilding the installed dynamic
 product and comparing `perf-c counts --row startup` on one native host.
+
+The fresh native x86 correctness run on Lisa is pinned to `4e9a9935a`.
+The static products passed. The dynamic qualification runner passed 231
+cases over the installed, independent second build and extracted products,
+which all had the manifest digest `b6f570b2…1c4d7a`. The correctness
+profile remained in progress beyond that product milestone.
 Release qualification and public support remain open.
 
 **M6 candidate `84a8b07b3`** (started
