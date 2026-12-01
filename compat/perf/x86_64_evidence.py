@@ -69,7 +69,7 @@ COLLECTOR_LOOP_MODES = frozenset({
     "clock_gettime", "gettimeofday", "getpid", "open_close", "fd_file_4k", "stdio_file_4k", "pthread_mutex_uncontended",
     "allocator_64", "allocator_4k", "memcpy_16k", "memset_16k", "strlen_16k", "memchr_16k",
     "strstr_4k", "memmem_4k", "memcpy_matrix", "memset_matrix", "strlen_matrix", "memchr_matrix",
-    "strstr_matrix", "memmem_matrix",
+    "strstr_matrix", "memmem_matrix", "span_matrix",
 })
 COLLECTOR_SUPPLEMENTAL_ARTIFACTS = frozenset({
     "x86_64_clock_allocator_workload", "x86_64_primitive_boundary_workload",
@@ -1435,6 +1435,29 @@ def collector_loop_rows(checkout: Path) -> tuple[str, ...]:
                      (invocation["binary"] == "/app/bin/workload" and invocation["arguments"][0] in COLLECTOR_LOOP_MODES)
                      or (invocation["binary"].removeprefix("/app/bin/") in COLLECTOR_SUPPLEMENTAL_ARTIFACTS
                          and invocation["arguments"][0] in COLLECTOR_SUPPLEMENTAL_MODES)))
+
+
+@lru_cache(maxsize=8)
+def span_fixture_digest(size: int, offset: int, *, destination: bool = False) -> str:
+    require(type(size) is int and size >= 6 and type(offset) is int and 0 <= offset <= 15,
+            "span fixture geometry differs")
+    digest = hashlib.sha256()
+    if destination:
+        remaining = 3 + size + 16
+        chunk = b"\0" * (1024 * 1024)
+        while remaining:
+            length = min(remaining, len(chunk))
+            digest.update(chunk[:length])
+            remaining -= length
+    else:
+        remaining = offset + size - 6
+        chunk = b"a" * (1024 * 1024)
+        while remaining:
+            length = min(remaining, len(chunk))
+            digest.update(chunk[:length])
+            remaining -= length
+        digest.update(b"needle\0" + b"a" * 15)
+    return digest.hexdigest()
 
 
 def canonical_memory_observer_invocations(checkout: Path) -> dict[str, dict[str, Any]]:
@@ -3719,6 +3742,18 @@ def replay_attempt_startup_instructions(
                            musl_interpreter=f"{MATCHED_MUSL_ROOT}/lib/ld-musl-x86_64.so.1")
     roots = record["roots"]
     require(isinstance(roots, dict) and set(roots) == {"musl", "crabc"}, "startup instruction roots differ")
+    selected = attempt["measurement"].get("selected_workloads", [])
+    canonical = canonical_workload_invocations(checkout)
+    has_span = row_name == "startup" and any(name in canonical and canonical[name]["fixture_mode"] == "span_matrix"
+                                               for name in selected)
+    span_files: dict[str, tuple[str, int]] = {}
+    if has_span:
+        contract = _performance_contract(str(checkout.resolve(strict=True)))
+        span_files = {
+            "app/input/span-aligned.bin": (span_fixture_digest(contract.CACHE_SPAN_BYTES, 0), contract.CACHE_SPAN_BYTES + 16),
+            "app/input/span-unaligned.bin": (span_fixture_digest(contract.CACHE_SPAN_BYTES, 3), contract.CACHE_SPAN_BYTES + 19),
+            "app/input/span-destination.bin": (span_fixture_digest(contract.CACHE_SPAN_BYTES, 0, destination=True), contract.CACHE_SPAN_BYTES + 19),
+        }
     lanes: dict[str, Path] = {}
     for name in ("musl", "crabc"):
         root_record = roots[name]
@@ -3738,6 +3773,10 @@ def replay_attempt_startup_instructions(
         fixture = IO_FIXTURE_FILE.lstrip("/")
         require(entries.get(fixture, {}).get("sha256") == hashlib.sha256(bytes(range(256)) * 16).hexdigest(),
                 "startup input fixture differs")
+        for path, (digest, size) in span_files.items():
+            require(entries.get(path, {}).get("kind") == "file" and entries[path].get("sha256") == digest
+                    and entries[path].get("bytes") == size,
+                    f"startup span input {path} differs")
         if name == "crabc":
             _verify_staged_runtime_inventory(root_record["inventory"], name, attempt["product"]["before"],
                                              attempt["tools"]["before"], index=index)
@@ -3759,6 +3798,7 @@ def replay_attempt_startup_instructions(
             expected_files = {f"app/bin/{artifact}", "app/bin/counts-nop", fixture,
                               "lib/libc.so", "lib/ld-musl-x86_64.so.1", "usr/lib/libc.so"}
             expected_links = {"opt/musl-clang-1.2.6/lib/libc.so", "opt/musl-clang-1.2.6/lib/ld-musl-x86_64.so.1"}
+        expected_files |= set(span_files)
         require({path for path, item in entries.items() if item["kind"] == "file"} == expected_files
                 and {path for path, item in entries.items() if item["kind"] == "symlink"} == expected_links,
                 f"startup {name} staged file roster differs")

@@ -3893,7 +3893,7 @@ def collect_startup_instructions(
     provider = musl_link(state, artifact, [state.objects[object_name]], shared=False, link_flags=link_flags,
                          musl_root=Path(evidence.MATCHED_MUSL_ROOT))
     assert_provider_dynamic(provider, state.root, ["libc.so"], f"matched musl {artifact}")
-    lanes = {name: stage_lane(work, state, name=name, selected=[row], product=state.product,
+    lanes = {name: stage_lane(work, state, name=name, selected=[row, *loop_rows], product=state.product,
                               musl_root=Path(evidence.MATCHED_MUSL_ROOT)) for name in ("musl", "crabc")}
     launcher = state.timing_launcher
     require(launcher is not None, "instruction timing launcher is absent")

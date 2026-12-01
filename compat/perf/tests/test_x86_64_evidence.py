@@ -84,6 +84,15 @@ class InstructionTrialTests(unittest.TestCase):
         values["wrapper_runs"]["musl"] = [1100, 1100, 1100]
         self.assertIsNone(evidence.startup_instruction_upper(values))
 
+    def test_span_fixture_digest_matches_staged_aligned_and_unaligned_bytes(self) -> None:
+        contract = evidence._performance_contract(str(ROOT.resolve()))
+        for offset in (0, 3):
+            path = self.directory / f"span-{offset}"
+            contract.stage_cache_span_source(path, span_bytes=32, offset=offset)
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), evidence.span_fixture_digest(32, offset))
+        self.assertEqual(hashlib.sha256(bytes(3 + 32 + 16)).hexdigest(),
+                         evidence.span_fixture_digest(32, 0, destination=True))
+
     def test_matched_reference_requires_the_pinned_image_artifacts_and_compiler(self) -> None:
         record = {"artifacts": dict(evidence.MATCHED_REFERENCE_ARTIFACTS),
                   "clang_version": "Alpine clang version 23.1.5\n",
@@ -537,6 +546,57 @@ class StartupAttemptReplayTests(unittest.TestCase):
                     with self.assertRaisesRegex(evidence.EvidenceError, "inventory changed"):
                         evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
                     fixture.write_bytes(saved_fixture)
+                    span_name = "memcpy_128m_unaligned"
+                    span_dir = work / "counts" / span_name
+                    contract = evidence._performance_contract(str(ROOT.resolve()))
+                    for name, lane in lanes.items():
+                        for filename, offset in (("span-aligned.bin", 0), ("span-unaligned.bin", 3)):
+                            contract.stage_cache_span_source(lane / "app/input" / filename, span_bytes=32, offset=offset)
+                        (lane / "app/input/span-destination.bin").write_bytes(bytes(3 + 32 + 16))
+                        roots[name]["inventory"] = evidence.inventory_tree(lane)
+                        produced["roots"][name]["inventory"] = roots[name]["inventory"]
+                        targets = [(n, span_dir / f"{name}-n{n}-perf") for n in (4, 8, 12)]
+                        if name == "musl":
+                            targets.append((4, span_dir / "probe"))
+                        for n, output in targets:
+                            for index in range(3):
+                                trial = output / f"trial-{index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text(f"{100 + n * (250000 if name == 'musl' else 275000)},,instructions:u,1000,100.00,,,\n")
+                                args = ["span_matrix", str(n), "memcpy", "134217728", "3",
+                                        "/app/input/span-unaligned.bin", "/app/input/span-destination.bin"]
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", "/app/bin/workload", *args]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                    span_row = next(item for item in runner.performance_rows(ROOT) if item.name == span_name)
+                    with patch.object(runner, "counts_trial", return_value=[1_000_100] * 3), \
+                         patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                         patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: [
+                             "span_matrix", str(item.iterations), "memcpy", "134217728", "3",
+                             "/app/input/span-unaligned.bin", "/app/input/span-destination.bin"]):
+                        produced["loops"][span_name] = runner.collect_loop_instructions(
+                            ROOT, state.timing_launcher, lane_records, span_row, span_dir, 1.0, {"musl": 100, "crabc": 100})
+                    attempt["measurement"]["selected_workloads"].append(span_name)
+                    with patch.object(contract, "CACHE_SPAN_BYTES", 32):
+                        self.assertEqual(evidence.replay_attempt_startup_instructions(
+                            ROOT, attempt, work_dir, 1)["loops"][span_name]["status"], "pass")
+                        source_path = lanes["musl"] / "app/input/span-unaligned.bin"
+                        source_path.write_bytes(b"altered")
+                        with self.assertRaisesRegex(evidence.EvidenceError, "inventory changed"):
+                            evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                        contract.stage_cache_span_source(source_path, span_bytes=32, offset=3)
+                    del produced["loops"][span_name]
+                    attempt["measurement"]["selected_workloads"].remove(span_name)
+                    for name, lane in lanes.items():
+                        for filename in ("span-aligned.bin", "span-unaligned.bin", "span-destination.bin"):
+                            (lane / "app/input" / filename).unlink()
+                        roots[name]["inventory"] = evidence.inventory_tree(lane)
+                        produced["roots"][name]["inventory"] = roots[name]["inventory"]
                 attempt["tools"]["before"]["host"]["environment"]["CRABC_PERF_CONTAINER_POLICY"] = evidence.PERFORMANCE_CONTAINER_POLICY
                 with self.assertRaisesRegex(evidence.EvidenceError, "instruction container authority"):
                     evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)
