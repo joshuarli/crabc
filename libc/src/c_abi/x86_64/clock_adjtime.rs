@@ -19,7 +19,8 @@
 
 use core::ffi::{c_int, c_void};
 
-use super::{c_status, clock_nanosleep::CLOCK_REALTIME, raw_syscall};
+use super::clock_nanosleep::CLOCK_REALTIME;
+use super::{c_status, raw_syscall};
 
 /// Forward one raw clock-adjustment request through Linux's C status convention.
 ///
@@ -33,14 +34,12 @@ use super::{c_status, clock_nanosleep::CLOCK_REALTIME, raw_syscall};
 /// contract.
 #[no_mangle]
 pub unsafe extern "C" fn clock_adjtime(clock_id: c_int, state: *mut c_void) -> c_int {
-    // SAFETY: the caller owns the raw Linux clock ID, record validity, and
-    // authority boundary for either syscall.
-    let result = unsafe {
-        if clock_id == CLOCK_REALTIME {
-            raw_syscall::syscall1(raw_syscall::SYS_ADJTIMEX, state as usize as i64)
-        } else {
-            raw_syscall::syscall2(raw_syscall::SYS_CLOCK_ADJTIME, i64::from(clock_id), state as usize as i64)
-        }
+    let result = if clock_id == CLOCK_REALTIME {
+        // SAFETY: The caller supplies the timex record and owns the adjustment.
+        unsafe { raw_syscall::syscall1(raw_syscall::SYS_ADJTIMEX, state as usize as i64) }
+    } else {
+        // SAFETY: The caller owns the clock ID, adjustment, and output record.
+        unsafe { raw_syscall::syscall2(raw_syscall::SYS_CLOCK_ADJTIME, i64::from(clock_id), state as usize as i64) }
     };
     c_status(result)
 }
