@@ -1039,16 +1039,25 @@ mod runtime_facade_v1;
 // suppresses mimalloc's compiler callbacks, then verify both artifact halves.
 #[cfg(all(
     crabc_owned_mimalloc_lifecycle,
+    not(crabc_mallocng_prototype),
     not(feature = "native-mimalloc-shadow"),
 ))]
 #[path = "allocator_mimalloc_lifecycle.rs"]
 mod allocator_mimalloc_lifecycle;
+
+#[cfg(all(crabc_mallocng_prototype, not(all(
+    target_os = "linux", target_arch = "x86_64", target_endian = "little",
+    crabc_x86_owned_runtime, crabc_x86_dynamic_runtime,
+    not(feature = "native-mimalloc-shadow")
+))))]
+compile_error!("mallocng prototype requires the owned Linux x86-64 dynamic runtime without native mimalloc");
 
 // The allocator is opt-in until the complete x86 runtime can own its C
 // backend and lifecycle. Its C contract is shared verbatim with AArch64; only
 // the target-local errno accessor differs.
 #[cfg(all(
     crabc_x86_allocator_runtime,
+    not(crabc_mallocng_prototype),
     not(feature = "native-mimalloc-shadow"),
 ))]
 mod allocator {
@@ -1207,6 +1216,10 @@ mod allocator {
     }
 
 }
+
+#[cfg(crabc_mallocng_prototype)]
+#[path = "allocator_mallocng_prototype.rs"]
+mod allocator;
 
 // The selected native adapter retains the same private internal allocation
 // seam as the C provider. Its individual public entries use the Rust engine
@@ -1392,6 +1405,7 @@ mod pthread_mutex_prioceiling_query;
 
 #[cfg(all(
     crabc_x86_allocator_observability,
+    not(crabc_mallocng_prototype),
     not(feature = "native-mimalloc-shadow"),
 ))]
 mod allocator_observability {

@@ -226,6 +226,7 @@ fn main() {
     println!("cargo::rustc-check-cfg=cfg(crabc_owned_static_sysroot)");
     // Only installed-product builders select the paired C/Rust lifecycle.
     println!("cargo::rustc-check-cfg=cfg(crabc_owned_mimalloc_lifecycle)");
+    println!("cargo::rustc-check-cfg=cfg(crabc_mallocng_prototype)");
     // This fixture bridge is enabled only in a disposable private static
     // archive built for tests, never an installed product.
     println!("cargo::rustc-check-cfg=cfg(crabc_owned_pattern_private_test)");

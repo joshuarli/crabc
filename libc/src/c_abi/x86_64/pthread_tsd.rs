@@ -81,22 +81,22 @@ const PTHREAD_DESTRUCTOR_ITERATIONS: usize = 4;
 /// Its destructor then runs after every application destructor in each pass,
 /// so allocator thread teardown follows application TSD teardown.
 /// The cfg is the one that links that C object's lifecycle bridge.
-#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+#[cfg(all(crabc_owned_mimalloc_lifecycle, not(crabc_mallocng_prototype), not(feature = "native-mimalloc-shadow")))]
 const TSD_SLOTS: usize = PTHREAD_KEYS_MAX + 1;
-#[cfg(not(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow"))))]
+#[cfg(not(all(crabc_owned_mimalloc_lifecycle, not(crabc_mallocng_prototype), not(feature = "native-mimalloc-shadow"))))]
 const TSD_SLOTS: usize = PTHREAD_KEYS_MAX;
 const _: () = assert!(TSD_SLOTS <= u8::MAX as usize);
-#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+#[cfg(all(crabc_owned_mimalloc_lifecycle, not(crabc_mallocng_prototype), not(feature = "native-mimalloc-shadow")))]
 const ALLOCATOR_KEY: usize = PTHREAD_KEYS_MAX;
 
-#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+#[cfg(all(crabc_owned_mimalloc_lifecycle, not(crabc_mallocng_prototype), not(feature = "native-mimalloc-shadow")))]
 unsafe extern "C" {
     // The C allocator's `pthread_key_t` word; only its address is used.
     static _mi_heap_default_key: c_uint;
 }
 
 /// Whether `key` is the C allocator's own key-storage word.
-#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+#[cfg(all(crabc_owned_mimalloc_lifecycle, not(crabc_mallocng_prototype), not(feature = "native-mimalloc-shadow")))]
 #[inline]
 fn is_allocator_key_storage(key: *mut c_uint) -> bool {
     // Taking the address reads no storage.
@@ -335,7 +335,7 @@ static_archive_member! { pthread_key_create_source {
         }
 
         lock_selected_tsd();
-        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(crabc_mallocng_prototype), not(feature = "native-mimalloc-shadow")))]
         if is_allocator_key_storage(key) && !key_is_allocated(ALLOCATOR_KEY) {
             SELECTED_TSD_KEYS[ALLOCATOR_KEY]
                 .destructor

@@ -200,6 +200,9 @@ pub unsafe extern "C" fn __libc_start_main(
     }
     #[cfg(crabc_x86_dynamic_runtime)]
     if !unsafe { super::prepare(argc, argv) } { immediate_termination::_Exit(127); }
+    #[cfg(crabc_mallocng_prototype)]
+    // SAFETY: startup validated the kernel vector and prepared the initial TLS.
+    unsafe { super::super::allocator::initialize(vectors.auxv) };
     PROCESS_STATE.store(READY, Ordering::Release);
     match lifecycle {
         LifecycleOwner::Owned { executable_init, .. } => unsafe { executable_init() },

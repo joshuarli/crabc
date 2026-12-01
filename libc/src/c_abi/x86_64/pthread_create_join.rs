@@ -2940,6 +2940,7 @@ pub unsafe extern "C" fn pthread_create(
     // exits. Claim the one-shot here, before the first worker can allocate.
     #[cfg(all(
         crabc_owned_mimalloc_lifecycle,
+        not(crabc_mallocng_prototype),
         not(feature = "native-mimalloc-shadow"),
     ))]
     if current_is_selected_initial_thread() {

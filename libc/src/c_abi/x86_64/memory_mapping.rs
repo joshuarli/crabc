@@ -130,6 +130,7 @@ static_archive_member! { mmap_source {
 
         #[cfg(all(
             crabc_owned_mimalloc_lifecycle,
+            not(crabc_mallocng_prototype),
             not(feature = "native-mimalloc-shadow"),
         ))]
         // SAFETY: the lifecycle owner serializes the complete upstream

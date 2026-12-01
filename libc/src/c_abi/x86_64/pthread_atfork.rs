@@ -383,6 +383,8 @@ static_archive_member! { fork_source {
         let thread_pointer = pthread_identity::current_thread_pointer();
         let prepared_image = static_tls::is_initial_thread_pointer(thread_pointer)
             || pthread_create_join::is_current_selected_worker();
+        #[cfg(crabc_mallocng_prototype)]
+        if !prepared_image { return c_status(-EAGAIN); }
         #[cfg(crabc_x86_owned_runtime)]
         if !prepared_image && !is_raw_fork_image_caller(thread_pointer) {
             return c_status(-EAGAIN);
@@ -681,8 +683,14 @@ unsafe fn fork_without_handlers_deferred_registry_reset(
         }
         return (-EAGAIN, None);
     };
+    #[cfg(crabc_mallocng_prototype)]
+    // SAFETY: this is paired with completion immediately after the syscall.
+    unsafe { super::allocator::fork(-1) };
     let result = unsafe { raw_selected_fork() };
     let mut deferred = None;
+    #[cfg(crabc_mallocng_prototype)]
+    // SAFETY: this completes the prepare in each copied process or on error.
+    unsafe { super::allocator::fork(if result == 0 { 1 } else { 0 }) };
     if result == 0 {
         #[cfg(feature = "native-mimalloc-shadow")]
         if !unsafe { allocator_copy.complete_child() } {
