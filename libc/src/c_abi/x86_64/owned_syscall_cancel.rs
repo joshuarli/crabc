@@ -88,6 +88,8 @@ unsafe extern "C" {
 // delivery; enabled/asynchronous cancellation follows the existing owned
 // pthread-exit cleanup and TSD transaction without unwinding Rust stack frames.
 #[no_mangle]
+#[cold]
+#[inline(never)]
 unsafe extern "C" fn __crabc_x86_cancel() -> i64 {
     let Some(state) = current_pthread_slot() else { return -ECANCELED; };
     if state.state.load(Ordering::Acquire) == PTHREAD_CANCEL_ENABLE
