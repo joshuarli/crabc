@@ -10,12 +10,53 @@ Git retains the earlier plans; do not maintain a second handoff or log.
 
 ## Status and first action
 
-**Active 2026-11-23: D25 dual-native correctness milestone** (owner direction).
-Goal: one shared runtime whose build inputs, validation machinery, installed
-products and native x86-64 and AArch64 results agree at one fixed SHA. Work the
-[D25 sequence](#d25-dual-native-milestone) from current main in parallel lanes;
-step M6 is the only acceptance attempt. Convergence is already on main by owner
-direction; pre-merge sequencing in CRAB-8 and earlier Status no longer blocks.
+**F2 accepted 2026-12-01 (D25 dual-native correctness milestone).** The tested
+commit is `61f6b56faaa6843c4baab9c5b8eb4b9915141042` on `candidate/arm-cand4`
+(pushed; main plus the provisional declaration). Both native candidates
+completed with `complete: true`, `fresh: true`, all 86 steps and all seven
+correctness gates (`compat.abi-differential`, `compat.posix-process`,
+`compat.resolver-network`, `compat.loader-corpus`, `consumer.rust-std-lto`,
+`consumer.source-build`, `capability.accounting`) at that SHA. The chain is
+`complete_profile: true` with `complete_chain: false` only because
+`performance.release` is deferred under D23.
+
+| Native | Product source sha256 | Candidate evidence |
+| --- | --- | --- |
+| x86-64 | `9a45af5c…7ab573a2` | threadripper `~/repos/crabc/.work/wt/x86-cand4`: `.work/x86_64/feature-complete/summary.json`, chain `.work/x86_64/qualification-receipts/chain-capability.accounting-1796092838498176602-cqfaoeee/receipt.json` |
+| AArch64 | `0cbf0956…b79f1ef9` | ctrs devbox `crabc:/work/crabc/.work/wt/arm-cand4`: `.work/aarch64/feature-complete/summary.json`, chain `.work/aarch64/qualification-receipts/chain-capability.accounting-1795996593825193046-hlmkeq6n/receipt.json` |
+
+The x86 run recovered once from an orchestration kill at step 41; steps 00–40
+resumed at the same revision, step 41 reran with its interrupted output set
+aside, and the final summary is `fresh: true`.
+
+Core images: x86-64 `sha256:b243d937…`, AArch64 `sha256:7b7cd03d…` (the
+2026-11-22 build of `6161b069d`, rustc `nightly-2026-11-09`).
+`capability.accounting` reports all 223 frozen capabilities
+implemented-foundation; the ledger validates 26 families with 25
+foundation-verified and only `performance.release` planned
+(`promotion_ready=False`, `public_support=False`). Installed products cover
+static ET_EXEC, static PIE, dynamic PIE/non-PIE, the owned static and dynamic
+sysroots, hardened CRT/interpreter products, Rust std/LTO and the Lua source
+consumer. Compatibility and hardened are the two selected product contracts;
+the hardened link interface rejects non-PIE requests. Tested platforms are
+native Linux x86-64 (threadripper, kernel 7.2.9) and native Linux AArch64 in
+the ctrs devbox, both with 4 KiB pages; 16/64 KiB page conditions remain
+untested. Intentional differences stay in
+[COMPATIBILITY-PROFILE.md](COMPATIBILITY-PROFILE.md) and the
+[allocator known differences](compat/allocator/known-differences.md).
+Unresolved and not claimed fixed: CRAB-6 (unreproduced fork-child timer wait
+failure; a required-behavior recurrence still blocks), CRAB-11's `getset`
+progress proof (pinned musl stalls identically in the VM), CRAB-24 (the Rust
+allocator drops C's `EFAULT` report), the x86 allocator M2 receivers below, and
+CRAB-9/CRAB-10 debt. Historical F2 holds from `8fb1553b6` (permission-held
+fixtures, access refusals, CRAB-5/CRAB-6 observations) remain preserved; denied
+actions were never retried and no hold is claimed fixed. Performance
+qualification is deferred, not passed, and public x86 promotion is not claimed.
+
+Next phase, proposed and not started: one real downstream consumer through the
+installed sysroot, then F3 measured performance and memory work with the
+existing harness and an explicit `--profile full`. Do not start either here;
+this campaign is accepted and stops.
 
 **M6 candidate `84a8b07b3`** (started
 2026-11-24 ~07:20 UTC). It is main `529358665` plus the provisional
@@ -139,10 +180,10 @@ Current environment facts (verify, do not trust): `rust-toolchain.toml` selects
 The 2026-11-21 cold-capsule and two-build reproduction results proved the earlier
 `c689abaa…` image on the earlier nightly at `b82313a51`; they are historical and
 prove nothing about the current pair.
-Last accepted revision: none for F2. Last integrated checkpoint: `5add38189`
-(x86-64 side of M1, M2, M4 and M5), no full candidate completed. Last
-candidate `lane/a5-final8` `909d825dc` was stopped for wind-down (x86 at step 03,
-arm at 01); not accepted, never resumed.
+Last accepted revision: `61f6b56fa` (F2, both native candidates). Last
+integrated checkpoint before it: `5add38189` (x86-64 side of M1, M2, M4 and M5).
+Last candidate `lane/a5-final8` `909d825dc` was stopped for wind-down (x86 at
+step 03, arm at 01); not accepted, never resumed.
 Hosts: x86 on native Linux ([development setup](docs/development.md)); arm in a
 native arm64 Linux VM whose work directory is ext4 (nonzero statvfs `f_files`,
 roughly 40M inodes; btrfs breaks it), never macOS Docker or emulation.
@@ -151,10 +192,11 @@ Superseded and parked candidates: `lane/a5-final`–`final8`, `lane/a5-pnative`,
 `lane/f2-fresh-final`–`final7` and the F2 repair/proof branches; unpicked commits
 on earlier `lane/a2-*`–`a5-*` branches were never integrated. Deleting any needs
 `-D`, the owner's call.
-Debt outside D25: CRAB-9 and CRAB-10 apply only as local repair rules (M7).
-CRAB-6 stays open. Earlier F2 holds (permission-held fixtures, access refusals,
+Debt outside D25: CRAB-9 and CRAB-10 apply only as local repair rules. CRAB-6
+stays open. Earlier F2 holds (permission-held fixtures, access refusals,
 CRAB-5/CRAB-6 observations) are recorded at `8fb1553b6`; preserve them and never
-retry denied actions. Performance stays deferred; do not start F3.
+retry denied actions. Performance stays deferred; F3 needs its own
+authorization, and the next phase is proposed in the acceptance above.
 
 ## Owner direction 2026-11-27
 
@@ -289,9 +331,9 @@ chain reports `complete_profile: true`, `complete_chain: false`. Evidence is
 in the devbox clone `crabc:/work/crabc/.work/wt/arm-cand4`: summary
 `.work/aarch64/feature-complete/summary.json`, chain receipt
 `.work/aarch64/qualification-receipts/chain-capability.accounting-1795996593825193046-hlmkeq6n/receipt.json`.
-This is the AArch64 half of M6 only. Under D25 F2 is accepted when the native
-x86-64 candidate at this same SHA also completes fresh; that run belongs to the
-x86 phase. Keep `candidate/arm-cand4` (pushed) fixed for it.
+This was the AArch64 half of M6. The native x86-64 half completed fresh at the
+same SHA on 2026-12-01, so F2 is accepted at `candidate/arm-cand4`; keep that
+pushed branch fixed as the tested commit.
 
 Allocator M2 on AArch64: all eight components run natively with no C/Rust
 mismatch; bitmaps and recursion are complete (`f9d27ec12`). `0dbeffd7e` closed
