@@ -1632,12 +1632,86 @@ def _startup_heap_reduction(
     return {name: "reference startup heap reservation and guard" for name in expected_reductions}
 
 
+def _loader_open_classification(
+    reference: Mapping[str, Any], candidate: Mapping[str, Any], traces: Mapping[str, str],
+    row_name: str, invocation: Mapping[str, Any],
+) -> dict[str, str]:
+    if row_name not in {"dlsym_1", "dlsym_128", "dlsym_1024", "dlopen_graph"}:
+        return {}
+    expected_paths = ({f"/app/lib/{name}" for name in GRAPH_DSO_NAMES} if row_name == "dlopen_graph"
+                      else {invocation["arguments"][2]})
+
+    def acquired(lane: str, diagnostic: Mapping[str, Any]) -> list[str] | None:
+        marked, whole = diagnostic["marked_region"], diagnostic["whole_process"]
+        lines = traces[lane].splitlines()
+        start, begin, end = (whole["boundary_trace_line"], marked["begin_trace_line"], marked["end_trace_line"])
+        if not (1 <= start < begin < end <= len(lines)):
+            return None
+        process = re.match(r"^(\d+)\s+execve\(", lines[start - 1])
+        if process is None or any(re.match(rf"^{process[1]}\s+write\(", lines[i - 1]) is None for i in (begin, end)):
+            return None
+        for name in ("open", "openat", "fcntl", "dup", "dup2", "dup3", "close_range"):
+            if marked["calls"].get(name, {"calls": 0, "errors": 0}) != whole["calls"].get(name, {"calls": 0, "errors": 0}):
+                return None
+        paths: list[str] = []
+        fd: str | None = None
+        need_cloexec = False
+        for line in lines[begin:end - 1]:
+            prefix = re.match(rf"^{process[1]}\s+", line)
+            if prefix is None:
+                return None
+            event = line[prefix.end():]
+            if event.startswith(("open(", "openat(")):
+                pattern = (r'open\("([^"\\]+)", O_RDONLY\|O_LARGEFILE\|O_CLOEXEC\)\s+= (\d+)'
+                           if lane == "musl" else
+                           r'openat\(AT_FDCWD, "([^"\\]+)", O_RDONLY\|O_CLOEXEC\)\s+= (\d+)')
+                opened = re.fullmatch(pattern, event)
+                if fd is not None or opened is None or opened[1] not in expected_paths or opened[1] in paths:
+                    return None
+                fd = opened[2]
+                if int(fd) < 3 or int(fd) == marked["marker_fd"]:
+                    return None
+                paths.append(opened[1])
+                need_cloexec = lane == "musl"
+            elif event.startswith("fcntl("):
+                if not need_cloexec or re.fullmatch(rf"fcntl\({fd}, F_SETFD, FD_CLOEXEC\)\s+= 0", event) is None:
+                    return None
+                need_cloexec = False
+            elif event.startswith("close("):
+                if fd is None or need_cloexec or re.fullmatch(rf"close\({fd}\)\s+= 0", event) is None:
+                    return None
+                fd = None
+            elif event.startswith(("fstat(", "read(")):
+                result = re.search(r"= (\d+)$", event)
+                if (fd is None or need_cloexec or re.match(rf"(?:fstat|read)\({fd}, ", event) is None
+                        or result is None or (event.startswith("fstat(") and result[1] != "0")
+                        or (event.startswith("read(") and int(result[1]) == 0)):
+                    return None
+            elif event.startswith("mmap("):
+                mapped = re.search(r", (-?\d+), (?:0x[0-9a-f]+|\d+)\)\s+= (?:0x[0-9a-f]+|-1.*)$", event)
+                if mapped is None or mapped[1] not in {"-1", fd} or "= -1" in event:
+                    return None
+            elif event.startswith(("dup(", "dup2(", "dup3(", "close_range(")):
+                return None
+        if fd is not None or need_cloexec or set(paths) != expected_paths:
+            return None
+        return paths
+
+    ref = acquired("musl", reference)
+    cand = acquired("crabc", candidate)
+    if ref is None or ref != cand or (row_name == "dlopen_graph" and ref[0] != invocation["arguments"][2]):
+        return {}
+    return {name: "same close-on-exec loader object access" for name in ("open", "openat", "fcntl")}
+
+
 def scorecard_syscall_gate(
     reference_diagnostic: Mapping[str, Any],
     candidate_diagnostic: Mapping[str, Any],
     *,
     operations: int,
     traces: Mapping[str, str] | None = None,
+    row_name: str = "",
+    invocation: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Judge hot-region and whole-process syscall obligations independently.
 
@@ -1647,15 +1721,17 @@ def scorecard_syscall_gate(
     and error comparisons.
     """
 
+    loader = (_loader_open_classification(reference_diagnostic, candidate_diagnostic, traces, row_name, invocation)
+              if traces is not None and invocation is not None and invocation["operations_per_process"] == operations else {})
     marked = syscall_gate(
         reference_diagnostic["marked_region"], candidate_diagnostic["marked_region"],
-        operations=operations, classified_differences={},
+        operations=operations, classified_differences=loader,
     )
     whole = syscall_gate(
         reference_diagnostic["whole_process"], candidate_diagnostic["whole_process"],
-        classified_differences=_startup_heap_reduction(
+        classified_differences={**(_startup_heap_reduction(
             reference_diagnostic, candidate_diagnostic, traces,
-        ) if traces is not None else {},
+        ) if traces is not None else {}), **loader},
     )
     violations = [
         *(f"marked_region: {message}" for message in marked["violations"]),
@@ -2969,7 +3045,7 @@ def validate_measurement_attempt(
             expected_gate = scorecard_syscall_gate(
                 item["musl"]["syscalls"], item["crabc"]["syscalls"],
                 operations=invocation["operations_per_process"],
-                traces=raw_traces if full else None,
+                traces=raw_traces if full else None, row_name=name, invocation=invocation,
             )
             require(comparison["syscall_gate"] == expected_gate, f"{name}: syscall gate provenance differs")
         memory = measurement.get("memory")
