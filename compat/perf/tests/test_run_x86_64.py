@@ -1240,13 +1240,13 @@ class CountsRouteTests(unittest.TestCase):
 
         def trial(tool: str, _root: Path, _launcher: object, lane_root: Path, _binary: str,
                   arguments: Sequence[str], output: Path, _timeout: float, *,
-                  client_only: bool, start_peer: Callable[[Path], object]) -> object:
+                  client_only: bool, start_peer: Callable[[Path], object], repeats: int) -> object:
             self.assertTrue(client_only)
             n = int(arguments[1])
             start_peer(output / "peer")
             invocations.append((lane_root.name, n, tool))
             if tool == "perf":
-                return [10_000 * n] * 3
+                return [10_000 * n] * repeats
             return {"total": n, "calls": {"read": n}, "entries": [runner.TracedCall("read", "")] * n}
 
         with patch.object(runner, "virtual_binary", return_value="/app/bin/x86_64_network_workload"), \
@@ -1255,9 +1255,17 @@ class CountsRouteTests(unittest.TestCase):
                 ROOT, Mock(), lanes, row, ROOT / ".work/x86_64/tmp/counts-route", 1.0, True,
                 "matched-llvm-23", {"musl": 100, "crabc": 100}, start_peer=start_peer,
             )
-        self.assertEqual(record["status"], "pass", record)
+        self.assertEqual(record["status"], "nondeterministic")
         self.assertEqual(record["n"], {"n1": 333, "n2": 666, "n3": 999})
-        self.assertEqual(len(invocations), 13)
+        paired = record["instructions"]["paired"]
+        self.assertEqual(paired["one_sided_95_upper"], 1.0)
+        self.assertEqual(paired["status"], "pass")
+        self.assertEqual(len(paired["sample_plan"]), 2 * runner.evidence.FULL_SAMPLE_COUNT)
+        self.assertEqual(invocations, [
+            ("musl", 333, "perf"),
+            *((sample["lane"], n, "perf") for sample in paired["sample_plan"] for n in (333, 666, 999)),
+            *((lane, n, "strace") for lane in lanes for n in (333, 666, 999)),
+        ])
         for (lane, iterations, _tool), invocation in zip(invocations, start_peer.call_args_list, strict=True):
             peer_row, peer_lane, _output = invocation.args
             self.assertEqual(peer_row.iterations, iterations)

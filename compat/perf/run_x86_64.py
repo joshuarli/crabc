@@ -3772,6 +3772,10 @@ COUNTS_DETERMINISM_TOLERANCE = 0.0001
 COUNTS_LINEARITY_TOLERANCE = 0.005
 COUNTS_PERF_REPEATS = 3
 COUNTS_FIXED_N_STRESS_ROWS = frozenset({"loader_dynamic_tls_growth"})
+COUNTS_PAIRED_THREAD_ROWS = frozenset({
+    "allocator_worker_local_4k", "allocator_worker_local_64",
+    "pthread_create_join_tls", "pthread_mutex_cond_ping_pong",
+})
 COUNTS_NOP_SOURCE = (
     "void _start(void) {\n"
     "    __asm__ volatile (\"mov $60,%%eax; xor %%edi,%%edi; syscall\" ::: \"memory\");\n"
@@ -4188,11 +4192,14 @@ def measure_counts_loop(
     out_root: Path, timeout: float, matched: bool, wrapper: Mapping[str, int],
     *, start_peer: Callable[[performance_profile.PerformanceRow, Lane, Path], peers.PeerContext] | None,
 ) -> dict[str, Any]:
-    def trial(tool: str, lane: Lane, invocation: performance_profile.PerformanceRow, output: Path) -> Any:
+    def trial(
+        tool: str, lane: Lane, invocation: performance_profile.PerformanceRow, output: Path,
+        *, repeats: int = COUNTS_PERF_REPEATS,
+    ) -> Any:
         peer_factory = None if start_peer is None else lambda work: start_peer(invocation, lane, work)
         return counts_trial(
             tool, root, launcher, lane.root, virtual_binary(invocation, lane), virtual_arguments(invocation, lane),
-            output, timeout, client_only=True, start_peer=peer_factory,
+            output, timeout, client_only=True, start_peer=peer_factory, repeats=repeats,
         )
 
     initial_n = row.iterations if start_peer is None else row.iterations // 3
@@ -4201,15 +4208,28 @@ def measure_counts_loop(
     require(start_peer is None or n1 == initial_n,
             "private peer budget cannot supply the minimum reference instruction count at N1")
     n_values = (n1, 2 * n1, 3 * n1)
-    insn: dict[str, list[list[int]]] = {}
+    invocations = [counts_scaled_row(row, n) for n in n_values]
+    paired = row.requires_hermetic_resolver_files or row.name in COUNTS_PAIRED_THREAD_ROWS
+    sample_count = evidence.FULL_SAMPLE_COUNT
+    plan = aarch64_contract.paired_sample_plan(sample_count, DEFAULT_SEED) if paired else []
+    insn: dict[str, list[list[int]]] = {
+        lane_name: [[0] * sample_count for _ in n_values] for lane_name in lanes
+    } if paired else {}
+    for lane_name, index in plan:
+        for n_index, invocation in enumerate(invocations):
+            output = out_root / "paired" / f"{lane_name}-{index}-n{invocation.iterations}"
+            insn[lane_name][n_index][index] = trial("perf", lanes[lane_name], invocation, output, repeats=1)[0]
     syscalls: dict[str, list[dict[str, Any]]] = {}
     for lane_name, lane in (("musl", lanes["musl"]), ("crabc", lanes["crabc"])):
         lane_insn, lane_sys = [], []
-        for n in n_values:
-            scaled = counts_scaled_row(row, n)
-            lane_insn.append(trial("perf", lane, scaled, out_root / f"{lane_name}-n{n}-perf"))
+        for scaled in invocations:
+            n = scaled.iterations
+            if not paired:
+                lane_insn.append(trial("perf", lane, scaled, out_root / f"{lane_name}-n{n}-perf"))
             lane_sys.append(trial("strace", lane, scaled, out_root / f"{lane_name}-n{n}-strace"))
-        insn[lane_name], syscalls[lane_name] = lane_insn, lane_sys
+        if not paired:
+            insn[lane_name] = lane_insn
+        syscalls[lane_name] = lane_sys
     means = {lane: [sum(triple) / len(triple) for triple in triples] for lane, triples in insn.items()}
     ref_perop = counts_per_op(means["musl"][1], means["musl"][0], n_values[1], n_values[0])
     cand_perop = counts_per_op(means["crabc"][1], means["crabc"][0], n_values[1], n_values[0])
@@ -4217,20 +4237,31 @@ def measure_counts_loop(
     cand_sys = counts_per_op(syscalls["crabc"][1]["total"], syscalls["crabc"][0]["total"], n_values[1], n_values[0])
     judgement = judge_allocator_syscalls(syscalls["musl"][0]["calls"], syscalls["crabc"][0]["entries"])
     ratio = cand_perop / ref_perop if ref_perop > 0 else None
+    linear = all(counts_linear(*values) for values in means.values())
     status = classify_counts_row(
         has_counts=True, deterministic=all(counts_runs_agree(t) for triples in insn.values() for t in triples),
-        linear=all(counts_linear(*m) for m in means.values()), matched=matched,
+        linear=linear, matched=matched,
         ref_sys_perop=ref_sys, cand_sys_perop=cand_sys,
         ref_sys_whole=judgement["reference"]["total"], cand_sys_whole=judgement["judged"]["total"],
         ratio_insn=ratio, allocator_attributed="allocator" in row.name,
         syscall_excess=judgement["excess"])
-    scaled_n1 = counts_scaled_row(row, n1)
+    instructions: dict[str, Any] = {
+        "ref_runs": insn["musl"], "cand_runs": insn["crabc"],
+        "per_op": {"ref": ref_perop, "cand": cand_perop},
+        "ratio_insn": ratio, "delta_insn": cand_perop - ref_perop,
+    }
+    if paired:
+        increments = {
+            name: [second - first for first, second in zip(runs[0], runs[1], strict=True)]
+            for name, runs in insn.items()
+        }
+        instructions["paired"] = paired_instruction_counts(increments, plan, matched and linear)
+        if status == "pass":
+            status = "nondeterministic"
     return {
-        "args": virtual_arguments(scaled_n1, lanes["musl"]),
+        "args": virtual_arguments(invocations[0], lanes["musl"]),
         "n": {"n1": n_values[0], "n2": n_values[1], "n3": n_values[2]},
-        "instructions": {"ref_runs": insn["musl"], "cand_runs": insn["crabc"],
-                         "per_op": {"ref": ref_perop, "cand": cand_perop},
-                         "ratio_insn": ratio, "delta_insn": cand_perop - ref_perop},
+        "instructions": instructions,
         "syscalls": {
             "ref": {"per_op": ref_sys, "whole": {"total": syscalls["musl"][0]["total"],
                                                  "calls": syscalls["musl"][0]["calls"]},
@@ -4245,6 +4276,21 @@ def measure_counts_loop(
                        "excess": judgement["excess"],
                        "explanations": judgement["explanations"]}},
         "status": status,
+    }
+
+
+def paired_instruction_counts(
+    counts: Mapping[str, list[int]], plan: Sequence[tuple[str, int]], admissible: bool,
+) -> dict[str, Any]:
+    require(all(value > 0 for runs in counts.values() for value in runs),
+            "paired instruction counts must have positive measured work")
+    bound = aarch64_contract.bootstrap_cpu_ratio(
+        counts["musl"], counts["crabc"], seed=DEFAULT_SEED, resamples=evidence.CPU_RESAMPLES,
+    )
+    return {
+        **bound,
+        "sample_plan": [{"lane": name, "sample_index": index} for name, index in plan],
+        "status": "pass" if admissible and bound["one_sided_95_upper"] <= evidence.INSTRUCTION_LIMIT_RATIO else "fail",
     }
 
 
@@ -4315,16 +4361,7 @@ def measure_counts_startup(
     }
     if stress_diagnostic:
         corrected = {name: [counts_subtract(value, wrapper[name]) for value in runs] for name, runs in insn.items()}
-        require(all(value > 0 for runs in corrected.values() for value in runs),
-                "paired instruction counts must exceed the launcher calibration")
-        bound = aarch64_contract.bootstrap_cpu_ratio(
-            corrected["musl"], corrected["crabc"], seed=DEFAULT_SEED, resamples=evidence.CPU_RESAMPLES,
-        )
-        record["instructions"]["paired"] = {
-            **bound,
-            "sample_plan": [{"lane": name, "sample_index": index} for name, index in paired_plan],
-            "status": "pass" if matched and bound["one_sided_95_upper"] <= evidence.INSTRUCTION_LIMIT_RATIO else "fail",
-        }
+        record["instructions"]["paired"] = paired_instruction_counts(corrected, paired_plan, matched)
         record["stress_diagnostic"] = True
         record["deterministic"] = deterministic
         record["reason"] = (

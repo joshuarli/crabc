@@ -221,6 +221,11 @@ pairs. Each observation subtracts the same launcher calibration and
 The single whole-process syscall trace for each lane remains a stress
 diagnostic because thread scheduling can change its calls.
 
+Resolver and threaded loop workloads use the same 31-pair protocol at N1, N2
+and N3. The bound compares the paired N2−N1 instruction increments. N3
+retains the linearity check, and exact syscall parity still requires separate
+trace evidence.
+
 The collector reports missing matched-LLVM instruction evidence as a release
 blocker. The current attempt route supplies CPU, syscall and memory
 measurements. A collector produced before this check must be regenerated
