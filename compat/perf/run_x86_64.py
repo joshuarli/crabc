@@ -2955,7 +2955,7 @@ def trace_diagnostic(
     client_cpu: int,
     peer_cpu: int | None,
     allowed_affinity: Sequence[int],
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], str]:
     """Attach strace before direct child setup and retain every failed attempt.
 
     The initial SIGSTOP and attachment wait are polled with deadlines.  A
@@ -3125,7 +3125,7 @@ def trace_diagnostic(
     }
     if reason is not None:
         result["reason"] = reason
-    return result
+    return result, raw
 
 def summarize_samples(samples: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
     return aarch64_contract.summarize_samples(samples)
@@ -3196,12 +3196,16 @@ def measure_pair(
             return {"invocation": invocation, lane_name: {"status": "sample-failed", "samples": prior, "failure": sample}, "comparison": {"status": "sample-failed", "seed": seed, "sample_plan": plan}}
         observed[lane_name][index] = sample
     result: dict[str, Any] = {"invocation": invocation}
+    raw_traces: dict[str, str] = {}
     for lane_name in ("musl", "crabc"):
         samples = [item for item in observed[lane_name] if item is not None]
-        diagnostic = trace_diagnostic(
-            checkout, lanes[lane_name], row, raw_root / f"diagnostic-{lane_name}-{row.name}", args.timeout,
-            client_cpu, peer_cpu, allowed_affinity,
-        ) if not args.skip_syscalls else {"status": "skipped", "timing": False}
+        if args.skip_syscalls:
+            diagnostic = {"status": "skipped", "timing": False}
+        else:
+            diagnostic, raw_traces[lane_name] = trace_diagnostic(
+                checkout, lanes[lane_name], row, raw_root / f"diagnostic-{lane_name}-{row.name}", args.timeout,
+                client_cpu, peer_cpu, allowed_affinity,
+            )
         result[lane_name] = {
             "status": "ok",
             "iterations_per_process": row.iterations,
@@ -3226,6 +3230,7 @@ def measure_pair(
         comparison["syscall_gate"] = evidence.scorecard_syscall_gate(
             result["musl"]["syscalls"], result["crabc"]["syscalls"],
             operations=row.operations,
+            traces=raw_traces,
         )
     else:
         comparison["syscall_gate"] = {"status": "fail", "violations": ["diagnostic is incomplete"]}

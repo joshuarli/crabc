@@ -17,6 +17,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import Mock, patch
 
 
@@ -151,6 +152,41 @@ class CanonicalProfileInvocationTests(unittest.TestCase):
 
 
 class RawTraceReplayTests(unittest.TestCase):
+    def test_scorecard_classifies_only_the_exact_reference_startup_heap(self) -> None:
+        execve = '100 execve("/app/bin/workload", ["/app/bin/workload", "startup", "1"], []) = 0\n'
+        heap = (
+            "100 brk(NULL) = 0x8000\n"
+            "100 brk(0xa000) = 0xa000\n"
+            "100 mmap(0x8000, 4096, PROT_NONE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0x8000\n"
+        )
+        begin, end = "CRABC_PERF_BEGIN", "CRABC_PERF_END"
+        markers = f'100 write(97, "{begin}", {len(begin)}) = {len(begin)}\n'
+        markers += f'100 write(97, "{end}", {len(end)}) = {len(end)}\n'
+
+        def compare(reference_heap: str, candidate_after_markers: str = "") -> dict[str, Any]:
+            traces = {"musl": execve + reference_heap + markers, "crabc": execve + markers + candidate_after_markers}
+            diagnostics = {
+                name: {
+                    "whole_process": evidence.replay_whole_process_after_execve(
+                        raw, "/app/bin/workload", ["startup", "1"], 97, begin, end,
+                    ),
+                    "marked_region": evidence.replay_marker_region(raw, 97, begin, end),
+                }
+                for name, raw in traces.items()
+            }
+            return evidence.scorecard_syscall_gate(diagnostics["musl"], diagnostics["crabc"], operations=1, traces=traces)
+
+        gate = compare(heap)
+        self.assertEqual(gate["status"], "pass")
+        self.assertEqual(set(gate["whole_process"]["classifications"]), {"brk", "mmap"})
+        self.assertEqual(gate["whole_process"]["total_calls"]["reference"], 4)
+        self.assertEqual(gate["whole_process"]["total_calls"]["candidate"], 1)
+        for invalid in (heap.replace("PROT_NONE", "PROT_READ"), heap.replace("100 ", "101 ")):
+            with self.subTest(trace=invalid):
+                self.assertEqual(compare(invalid)["status"], "fail")
+        excess = compare(heap, "100 getpid() = 100\n" * 4)
+        self.assertIn("whole_process: total calls: candidate 5 exceeds R=4", excess["violations"])
+
     def test_scorecard_gate_requires_whole_process_and_classifies_every_difference(self) -> None:
         """A zero marked main cannot conceal startup/loader syscall drift."""
 

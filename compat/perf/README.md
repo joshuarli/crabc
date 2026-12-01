@@ -307,9 +307,12 @@ collector rows retain the derived memory bounds, seeds, and resample count so
 the reader can reconstruct them from the three attempt totals. Marked-route
 and whole-process syscall totals must also be at most `R` candidate calls
 (or zero when the reference is zero), with no unexplained error, retry,
-fallback, or unclassified per-syscall difference. No native syscall-difference
-classification exists, so every per-syscall difference is currently an
-explicit failure. Three consecutive clean Docker invocations must pass one
+fallback, or unclassified per-syscall difference. The raw trace reader
+recognizes the pinned reference's two successful `brk` calls and its
+anonymous `PROT_NONE` guard mapping before the marked region when the
+candidate omits that exact reservation. It retains the original scope totals
+and still checks all error counts. Other differences require their own
+classification. Three consecutive clean Docker invocations must pass one
 immutable roster on an uncontended host.
 
 The aggregate fields live at `scorecard.rows[ROW].memory.pss_kib` and

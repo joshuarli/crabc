@@ -1383,7 +1383,7 @@ def syscall_gate(
     candidate: Mapping[str, Any],
     *,
     operations: int | None = None,
-    require_difference_classification: bool = False,
+    classified_differences: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Judge exact total calls while retaining per-syscall diagnostics.
 
@@ -1428,7 +1428,7 @@ def syscall_gate(
             }
         if cand["errors"] != ref["errors"]:
             violations.append(f"{name}: candidate/reference errors differ ({cand['errors']}/{ref['errors']})")
-        if require_difference_classification and name in differences:
+        if classified_differences is not None and name in differences and name not in classified_differences:
             violations.append(f"{name}: nonzero candidate/reference difference is unclassified")
     reference_total = sum(entry["calls"] for entry in reference_calls.values())
     candidate_total = sum(entry["calls"] for entry in candidate_calls.values())
@@ -1460,6 +1460,8 @@ def syscall_gate(
         "differences": differences,
         "total_calls": total_gate,
     }
+    if classified_differences:
+        result["classifications"] = dict(classified_differences)
     if operations is not None:
         result.update({
             "operations_per_process": operations,
@@ -1469,28 +1471,66 @@ def syscall_gate(
     return result
 
 
+def _startup_heap_reduction(
+    reference: Mapping[str, Any], candidate: Mapping[str, Any], traces: Mapping[str, str],
+) -> dict[str, str]:
+    """Recognize the reference-only brk reservation and its guard mapping."""
+
+    def startup_lines(lane: str, diagnostic: Mapping[str, Any]) -> list[str]:
+        start = diagnostic["whole_process"]["boundary_trace_line"] - 1
+        end = diagnostic["marked_region"]["begin_trace_line"] - 1
+        return traces[lane].splitlines()[start:end]
+
+    reference_startup = startup_lines("musl", reference)
+    candidate_startup = startup_lines("crabc", candidate)
+    startup_calls = parse_trace_calls("\n".join(reference_startup))
+    candidate_startup_calls = parse_trace_calls("\n".join(candidate_startup))
+    expected_reductions = {"brk": 2, "mmap": 1}
+    for name, count in expected_reductions.items():
+        if startup_calls.get(name) != {"calls": count, "errors": 0} or name in candidate_startup_calls:
+            return {}
+        ref = reference["whole_process"]["calls"].get(name, {"calls": 0, "errors": 0})
+        cand = candidate["whole_process"]["calls"].get(name, {"calls": 0, "errors": 0})
+        if ref["calls"] - cand["calls"] != count or ref["errors"] != cand["errors"]:
+            return {}
+    startup = "\n".join(reference_startup)
+    match = re.search(
+        r"^(?P<pid>\d+)\s+brk\(NULL\)\s+=\s+(?P<base>0x[0-9a-f]+)\n"
+        r"(?P=pid)\s+brk\((?P<limit>0x[0-9a-f]+)\)\s+=\s+(?P=limit)\n"
+        r"(?P=pid)\s+mmap\((?P=base), 4096, PROT_NONE, "
+        r"MAP_PRIVATE\|MAP_FIXED\|MAP_ANONYMOUS, -1, 0\)\s+=\s+(?P=base)$",
+        startup, re.MULTILINE,
+    )
+    if (match is None or not reference_startup[0].startswith(match["pid"] + " ")
+            or int(match["limit"], 16) - int(match["base"], 16) != 8192):
+        return {}
+    return {name: "reference startup heap reservation and guard" for name in expected_reductions}
+
+
 def scorecard_syscall_gate(
     reference_diagnostic: Mapping[str, Any],
     candidate_diagnostic: Mapping[str, Any],
     *,
     operations: int,
+    traces: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Judge hot-region and whole-process syscall obligations independently.
 
     A marker isolates repeated work, but it cannot erase process startup,
-    loader, constructor, destructor, or relocation calls.  No native x86
-    classification owner has been wired yet, so every nonzero difference is
-    retained as an explicit unresolved failure instead of being silently
-    treated as a harmless fixed-cost discrepancy.
+    loader, constructor, destructor, or relocation calls. Whole-process
+    classifications come from the retained calls and preserve the raw totals
+    and error comparisons.
     """
 
     marked = syscall_gate(
         reference_diagnostic["marked_region"], candidate_diagnostic["marked_region"],
-        operations=operations, require_difference_classification=True,
+        operations=operations, classified_differences={},
     )
     whole = syscall_gate(
         reference_diagnostic["whole_process"], candidate_diagnostic["whole_process"],
-        require_difference_classification=True,
+        classified_differences=_startup_heap_reduction(
+            reference_diagnostic, candidate_diagnostic, traces,
+        ) if traces is not None else {},
     )
     violations = [
         *(f"marked_region: {message}" for message in marked["violations"]),
@@ -1966,7 +2006,7 @@ def _verify_diagnostic(
     root_record: str | None = None,
     host: Mapping[str, Any] | None = None,
     seen_peers: set[str] | None = None,
-) -> Mapping[str, Any]:
+) -> str:
     expected = {
         "status", "diagnostic", "timing", "child", "resources", "trace", "stdout", "stderr", "markers",
         "strace_stdout", "strace_stderr", "trace_sha256", "whole_process", "marked_region",
@@ -2017,7 +2057,7 @@ def _verify_diagnostic(
             checkout, diagnostic["peer"], row=row, root_record=root_record, host=host,
             invocation_directory=stdout.parent, label=label, seen_records=seen_peers,
         )
-    return diagnostic
+    return raw
 
 
 def _verify_memory_snapshot(checkout: Path, snapshot: object, label: str, *, expected_pid: int | None = None) -> None:
@@ -2537,6 +2577,7 @@ def validate_measurement_attempt(
             plan = contract.paired_sample_plan(sample_count, seed)
             plan_records = [{"lane": lane, "sample_index": sample_index} for lane, sample_index in plan]
             plan_order = {(lane, sample_index): order for order, (lane, sample_index) in enumerate(plan)}
+            raw_traces: dict[str, str] = {}
             for lane in ("musl", "crabc"):
                 lane_item = item[lane]
                 root_record = execution_roots[lane]
@@ -2588,7 +2629,7 @@ def validate_measurement_attempt(
                         seen_launcher_artifacts=seen_launcher_artifacts if full else None,
                     )
                 require(lane_item["summary"] == contract.summarize_samples(samples), f"{name}/{lane}: summary differs")
-                _verify_diagnostic(
+                raw_traces[lane] = _verify_diagnostic(
                     checkout, lane_item["syscalls"], invocation, f"{name}/{lane}",
                     row=rows_by_name[name] if full else None, root_record=root_text,
                     host=host, seen_peers=seen_peers if full else None,
@@ -2605,6 +2646,7 @@ def validate_measurement_attempt(
             expected_gate = scorecard_syscall_gate(
                 item["musl"]["syscalls"], item["crabc"]["syscalls"],
                 operations=invocation["operations_per_process"],
+                traces=raw_traces if full else None,
             )
             require(comparison["syscall_gate"] == expected_gate, f"{name}: syscall gate provenance differs")
         memory = measurement.get("memory")
