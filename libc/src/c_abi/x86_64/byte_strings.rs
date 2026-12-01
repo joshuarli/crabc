@@ -862,16 +862,19 @@ unsafe fn maximal_suffix(needle: *const u8, needle_length: usize, reverse_order:
 }
 
 /// Establish `needed` non-NUL bytes with at most 63 bytes of lookahead.
+///
+/// # Safety
+/// `base` must point to a readable C string with at least `*known` non-NUL bytes.
 unsafe fn grow_c_string_prefix(base: *const u8, known: &mut usize, needed: usize) -> bool {
     if *known >= needed {
         return true;
     }
     let remaining = needed - *known;
     let probe = remaining | 63;
-    // SAFETY: earlier growth proved every byte before `base + *known` non-NUL,
-    // so the bounded scan either reaches the terminator or proves all probe
-    // bytes belong to the string.
-    let terminator = unsafe { byte_scan::find_byte(base.add(*known), 0, probe) };
+    // SAFETY: earlier growth proved every preceding byte non-NUL.
+    let unscanned = unsafe { base.add(*known) };
+    // SAFETY: the remaining C string is readable through its terminator.
+    let terminator = unsafe { byte_scan::find_byte(unscanned, 0, probe) };
     if terminator.is_null() {
         *known += probe;
         return true;
