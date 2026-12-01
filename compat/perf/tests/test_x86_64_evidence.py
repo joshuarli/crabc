@@ -46,6 +46,62 @@ def resources(value: int) -> dict[str, int]:
     return {name: value for name in RESOURCE_FIELDS}
 
 
+class InstructionTrialTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory(dir=WORK_ROOT)
+        self.addCleanup(temporary.cleanup)
+        self.directory = Path(temporary.name)
+        self.command = ["perf", "stat", "-x,", "-e", "instructions:u",
+                        "/workspace/launcher", "/workspace/musl", "/workspace/stdout",
+                        "/workspace/stderr", "/workspace/result.json", "1000", "/app/bin/workload", "startup", "1"]
+        self.write_command(self.command)
+        self.result = {
+            "schema": evidence.TIMING_LAUNCHER_SCHEMA, "child_pid": 101,
+            "wait_status": 0, "timed_out": False, "elapsed_wall_ns": 27009,
+            "resources": resources(0),
+        }
+        self.write_result()
+        (self.directory / "stdout").write_bytes(b"ok\n")
+        (self.directory / "stderr").write_bytes(b"")
+        self.counter = self.directory / "perf.stderr"
+        self.counter.write_text("1234567,,instructions:u,1000000,100.00,,,\n", encoding="utf-8")
+
+    def write_command(self, argv: list[str]) -> None:
+        (self.directory / "perf.command.json").write_text(
+            json.dumps({"argv": argv, "returncode": 0}), encoding="utf-8",
+        )
+
+    def write_result(self) -> None:
+        (self.directory / "result.json").write_text(json.dumps(self.result), encoding="utf-8")
+
+    def test_replay_uses_the_raw_instruction_count(self) -> None:
+        self.assertEqual(evidence.replay_instruction_trial(self.directory, self.command, b"ok\n"), 1234567)
+
+    def test_rejects_mismatched_invocation_and_failed_child(self) -> None:
+        self.write_command([*self.command[:-1], "2"])
+        with self.assertRaisesRegex(evidence.EvidenceError, "selected command"):
+            evidence.replay_instruction_trial(self.directory, self.command, b"ok\n")
+        self.write_command(self.command)
+        self.result["wait_status"] = 1 << 8
+        self.write_result()
+        with self.assertRaisesRegex(evidence.EvidenceError, "exit successfully"):
+            evidence.replay_instruction_trial(self.directory, self.command, b"ok\n")
+
+    def test_rejects_invalid_counter_observations(self) -> None:
+        for raw, reason in (
+            ("<not counted>,,instructions:u,0,0.00,,,", "counter is unavailable"),
+            ("120,,instructions:u,10000,70.00,,,", "positive and unmultiplexed"),
+            ("120,,instructions:u,0,100.00,,,", "positive and unmultiplexed"),
+            ("120,,instructions:u", "one instructions:u count"),
+            ("120,,instructions,10000,100.00,,,", "one instructions:u count"),
+            ("120,,instructions:u,10000,100.00,,,\n121,,instructions:u,10000,100.00,,,", "one instructions:u count"),
+        ):
+            with self.subTest(raw=raw):
+                self.counter.write_text(raw, encoding="utf-8")
+                with self.assertRaisesRegex(evidence.EvidenceError, reason):
+                    evidence.replay_instruction_trial(self.directory, self.command, b"ok\n")
+
+
 class ObjectCompileClosureTests(unittest.TestCase):
     def test_object_reader_accepts_exact_compile_and_rejects_unsealed_trailing_input(self) -> None:
         with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary:

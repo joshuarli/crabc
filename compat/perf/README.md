@@ -203,9 +203,10 @@ and digest, installed product identity, image ID, compiler versions,
 reference label, CPU model and kernel. Each row records raw counts,
 per-operation or startup values, the per-syscall breakdown,
 `instructions:{ratio_insn,delta_insn}`, `reference_label` and `status`.
-The trial directories retain the command, tool output, client output and
-launcher result. The instruction parser reads the retained perf output and
-requires a positive `instructions:u` count at 100% reported running time.
+The trial reader checks the retained command, launcher result and client
+output before reading the counter. Each trial requires one positive
+`instructions:u` count, a positive event runtime and 100% reported running
+time.
 
 Loopback and resolver counts use the same isolated peer and resolver files as
 the timed route. Each perf repetition and each trace gets a fresh peer on a

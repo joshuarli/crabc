@@ -3863,23 +3863,6 @@ def scale_counts_n1(n0: int, total_at_n0: int, wrapper: int) -> int:
     return -(-n0 * COUNTS_MIN_REF_LOOP_INSNS // loop)
 
 
-def parse_perf_counts(text: str) -> list[int]:
-    counts: list[int] = []
-    for line in text.splitlines():
-        fields = line.split(",")
-        if len(fields) >= 3 and fields[2].strip() == "instructions:u":
-            require(len(fields) >= 5, "counts perf event lacks a running percentage")
-            try:
-                count = int(fields[0].strip())
-                running_percentage = float(fields[4].strip())
-            except ValueError as error:
-                raise AdapterError("counts perf instruction event is unavailable") from error
-            require(count > 0 and running_percentage == 100.0,
-                    "counts perf instruction event must be positive and unmultiplexed")
-            counts.append(count)
-    return counts
-
-
 def parse_strace_whole(text: str, binary: str, *, client_only: bool = False) -> dict[str, Any]:
     lines = text.splitlines()
     boundary: int | None = None
@@ -4105,21 +4088,19 @@ def counts_trial(
     *, start_peer: Callable[[Path], peers.PeerContext] | None = None,
     repeats: int = COUNTS_PERF_REPEATS,
 ) -> Any:
-    command = counts_launcher_command(launcher, lane_root, outdir, timeout, binary, arguments)
     if tool == "perf":
         runs = []
         for index in range(repeats):
             trial = outdir / f"trial-{index}"
             with start_peer(trial / "peer") if start_peer is not None else nullcontext():
-                run_counts_tool(
-                    ["perf", "stat", "-x,", "-e", "instructions:u",
-                     *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)],
-                    root, timeout, tool, trial)
-                parsed = parse_perf_counts((trial / "perf.stderr").read_text(encoding="utf-8", errors="replace"))
-                require(len(parsed) == 1, f"counts perf trial returned {len(parsed)} counts")
-                counts_trial_result(root, trial, f"perf {binary} {arguments}", expect_stdout)
-            runs.append(parsed[0])
+                command = ["perf", "stat", "-x,", "-e", "instructions:u",
+                           *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)]
+                run_counts_tool(command, root, timeout, tool, trial)
+                runs.append(evidence.replay_instruction_trial(
+                    trial, recorded_command(root, command), EXPECTED_STDOUT if expect_stdout else b"",
+                ))
         return runs
+    command = counts_launcher_command(launcher, lane_root, outdir, timeout, binary, arguments)
     with start_peer(outdir / "peer") if start_peer is not None else nullcontext():
         run_counts_tool(
             [evidence.FIXED_STRACE, "-f", "-qq", "-o", str(outdir / "trace.raw"), *command],

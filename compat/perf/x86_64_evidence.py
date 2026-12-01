@@ -1811,6 +1811,42 @@ def timing_launcher_status(value: Mapping[str, Any]) -> dict[str, Any]:
     raise EvidenceError("timing launcher terminal status could not be decoded")
 
 
+def replay_instruction_trial(directory: Path, command: Sequence[str], expected_stdout: bytes) -> int:
+    """Read one unmultiplexed user-instruction observation for the selected invocation."""
+
+    execution = load_json(directory / "perf.command.json", "instruction trial command")
+    require(set(execution) == {"argv", "returncode"} and execution["argv"] == list(command)
+            and type(execution["returncode"]) is int and execution["returncode"] == 0,
+            "instruction trial did not complete the selected command")
+    result = load_json(directory / "result.json", "instruction trial launcher result")
+    require(timing_launcher_status(result) == {"kind": "exit", "code": 0},
+            "instruction trial client did not exit successfully")
+    for filename, expected in (("stdout", expected_stdout), ("stderr", b"")):
+        stream = directory / filename
+        require(stream.is_file() and not stream.is_symlink() and stream.read_bytes() == expected,
+                f"instruction trial client {filename} differs")
+
+    raw = directory / "perf.stderr"
+    require(raw.is_file() and not raw.is_symlink(), "instruction trial counter output is absent")
+    try:
+        events = [line.split(",") for line in raw.read_text(encoding="utf-8").splitlines()]
+    except UnicodeDecodeError as error:
+        raise EvidenceError("instruction trial counter output is unreadable") from error
+    instructions = [event for event in events if len(event) >= 3 and event[2].strip() == "instructions:u"]
+    require(len(instructions) == 1 and len(instructions[0]) >= 5,
+            "instruction trial must retain one instructions:u count with timing fields")
+    count, _, _, time_running, running_percentage, *_ = instructions[0]
+    try:
+        observed = int(count)
+        runtime = int(time_running)
+        fraction = float(running_percentage)
+    except ValueError as error:
+        raise EvidenceError("instruction trial counter is unavailable") from error
+    require(observed > 0 and runtime > 0 and fraction == 100.0,
+            "instruction trial count and runtime must be positive and unmultiplexed")
+    return observed
+
+
 def _verify_peer_context(
     checkout: Path,
     record: object,

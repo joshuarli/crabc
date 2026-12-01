@@ -842,22 +842,6 @@ class CountsPureHelpersTests(unittest.TestCase):
         with self.assertRaisesRegex(runner.AdapterError, "LLVM version"):
             runner.select_counts_reference({}, "no version here\n")
 
-    def test_perf_stat_csv_parses_one_count_per_repeat(self) -> None:
-        text = ("1234567,,instructions:u,1000000,100.00,,,\n"
-                "1234580,,instructions:u,1001000,100.00,,,\n"
-                "1234550,,instructions:u,999000,100.00,,,\n")
-        self.assertEqual(runner.parse_perf_counts(text), [1234567, 1234580, 1234550])
-        self.assertEqual(runner.parse_perf_counts("garbage\n"), [])
-
-    def test_perf_stat_rejects_unavailable_or_multiplexed_instructions(self) -> None:
-        for line, reason in (
-            ("<not counted>,,instructions:u,0,0.00,,,", "event is unavailable"),
-            ("120,,instructions:u,10000,70.00,,,", "must be positive and unmultiplexed"),
-            ("120,,instructions:u", "lacks a running percentage"),
-        ):
-            with self.subTest(line=line), self.assertRaisesRegex(runner.AdapterError, reason):
-                runner.parse_perf_counts(line)
-
     def test_strace_parse_counts_calls_after_the_client_execve(self) -> None:
         text = ("100 execve(\"/app/bin/other\", [\"x\"], 0x1) = 0\n"
                 "100 execve(\"/app/bin/workload\", [\"/app/bin/workload\", \"getpid\", \"3\"], 0x1) = 0\n"
