@@ -468,6 +468,8 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-pty [DYNAMIC_SYSROOT]  test installed PTY naming, lifecycle and session handoff
   owned-account-files [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify conventional account-file C ABI
   owned-rand [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  compare dependency-backed rand/srand state with pinned musl
+  downstream-consumer --static-product DIR --archive FILE --work-dir NEW_DIR  build and run the pinned zlib consumer through the installed static sysroot
+  downstream-consumer-fetch [--output FILE]  fetch and verify the pinned consumer source archive on the host
   owned-locale [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed fixed locale, multibyte and UTF iconv behavior
   owned-wordexp [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed word expansion across controlled shell states
   owned-wordexp-expected-inputs [--static-sysroot STATIC_SYSROOT] DYNAMIC_SYSROOT  capture the independent wordexp native tool/oracle input seal for supplied products
@@ -3560,6 +3562,7 @@ run_in_native_facade_performance_container() {
         --platform "$PLATFORM" \
         "${network_arguments[@]}" \
         --workdir /workspace \
+        --env "CARGO_HOME=/workspace/.work/$ARCH/cargo" \
         --env CRABC_WORK_DIR=/workspace/.work/$ARCH \
         --env TMPDIR=/workspace/.work/$ARCH/tmp \
         --env PYTHONDONTWRITEBYTECODE=1 \
@@ -3574,6 +3577,7 @@ run_in_native_facade_performance_container() {
         --env CRABC_PERF_X86_IMAGE_ID="crabc-core-evidence@$image_id" \
         --volume "$ROOT_DIR:/workspace" \
         --volume "$TMP_DIR:/tmp" --volume "$WORK_DIR:/workspace/.work/$ARCH" \
+        --volume "$CARGO_VOLUME:/workspace/.work/$ARCH/cargo" \
         --volume "$NATIVE_FACADE_RUSTYBENCH_SOURCE:/inputs/rustybench:ro" \
         --volume "$NATIVE_FACADE_RUSTIX_SOURCE:/inputs/rustix:ro" \
         "$IMAGE" "$@"
@@ -3740,7 +3744,7 @@ run_in_chroot_cap_container() {
     # archive closure and an explicit runtime. Their roots need no network.
     local -a execution_network=()
     case "$command" in
-        owned-package-corpus|owned-loader-synthetic|owned-protocol-database) execution_network+=(--network none) ;;
+        owned-package-corpus|owned-loader-synthetic|owned-protocol-database|downstream-consumer) execution_network+=(--network none) ;;
     esac
     # The native allocator stress runner documents its development knobs.
     local -a execution_environment=()
@@ -6441,7 +6445,7 @@ case "$command" in
     owned-crypt-runtime|owned-atomic-addressable-profile|owned-bsd-random|owned-bsd-random-receipt) ;;
     native-thread-signal-abi) ;;
     owned-system-cancellation) ;;
-    owned-rand) ;;
+    owned-rand|downstream-consumer|downstream-consumer-fetch) ;;
     owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-fmtmsg|owned-c-abi-compat|owned-utmpx|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-wordexp|owned-wordexp-expected-inputs|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
     owned-assert|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-strfmon|owned-native-allocator-dso) ;;
     owned-process-globals) ;;
@@ -7984,6 +7988,10 @@ case "$command" in
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_rand.sh "$@"
         ;;
+    downstream-consumer)
+        ensure_image
+        run_in_chroot_cap_container python3 -B /workspace/compat/consumer/run_x86_64.py "$@"
+        ;;
     owned-locale)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_locale.sh "$@"
@@ -8037,6 +8045,10 @@ case "$command" in
         # Host-side: the corpus container has no network. Archives are hashed
         # against the manifest pins here; the runner verifies all signatures.
         python3 -B "$ROOT_DIR/compat/corpus/fetch_x86.py" "$@"
+        ;;
+    downstream-consumer-fetch)
+        # Host-side: the consumer container has no network.
+        python3 -B "$ROOT_DIR/compat/consumer/fetch_x86_64.py" "$@"
         ;;
     owned-package-corpus)
         [ "$#" -ge 2 ] || [ "${1:-}" = --help ] || fail "owned-package-corpus requires --dynamic-sysroot PATH"
