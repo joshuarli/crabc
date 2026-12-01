@@ -1856,6 +1856,12 @@ def replay_instruction_trials(
             "instruction trial timeout differs")
     launcher_record = _recorded_path(checkout, SOURCE_MOUNT, str(launcher))
     lane_record = _recorded_path(checkout, SOURCE_MOUNT, str(lane_root))
+    try:
+        roster = {entry.name for entry in directory.iterdir()}
+    except OSError as error:
+        raise EvidenceError("instruction trial roster is unavailable") from error
+    require(roster == {f"trial-{index}" for index in range(repeats)},
+            "instruction trial roster differs")
     observations = []
     for index in range(repeats):
         trial = directory / f"trial-{index}"

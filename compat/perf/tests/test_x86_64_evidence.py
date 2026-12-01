@@ -123,6 +123,11 @@ class InstructionTrialTests(unittest.TestCase):
         self.assertEqual(replay(["startup", "1"], 2), [1234567, 1234567])
         with self.assertRaisesRegex(evidence.EvidenceError, "selected command"):
             replay(["startup", "2"], 2)
+        with self.assertRaisesRegex(evidence.EvidenceError, "trial roster differs"):
+            replay(["startup", "1"], 3)
+        (roster / "trial-2").mkdir()
+        with self.assertRaisesRegex(evidence.EvidenceError, "trial roster differs"):
+            replay(["startup", "1"], 2)
         with self.assertRaisesRegex(evidence.EvidenceError, "trial 2 is incomplete"):
             replay(["startup", "1"], 3)
 
