@@ -51,6 +51,13 @@ reproduce the loader's sub-page donation scheme. Eager initialization moves
 some calls before the first allocation and still counts toward the
 whole-process limit. The measured native settings are in the [roadmap](../roadmap.md#status).
 
+A separately compiled mallocng backend would need an integration for the
+auxiliary vector, thread locks, fork handling, and allocator interposition.
+The six pinned allocator objects refer to musl’s private `__libc` state,
+`__lock`, `__unlock`, `__malloc_replaced` and `__aligned_alloc_replaced`.
+The installed crabc runtime provides none of those five symbols. Loader
+donation would also need a crabc caller before application startup.
+
 ## Scope and fidelity rules
 
 - Active target: native Linux/x86-64, little-endian, kernel 5.10 or newer. The
