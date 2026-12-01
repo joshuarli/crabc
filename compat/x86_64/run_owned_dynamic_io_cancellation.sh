@@ -62,7 +62,7 @@ printf 'owned dynamic I/O cancellation evidence: %s\n' "$work"
 installed="$provided_dynamic"
 if [ -z "$installed" ]; then
     installed="$work/installed"
-    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$installed" >"$work/build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --architecture "$arch" --output "$installed" >"$work/build.json"
 fi
 installed="$(realpath "$installed")"
 readonly installed
