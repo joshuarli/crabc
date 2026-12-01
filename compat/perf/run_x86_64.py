@@ -3859,8 +3859,16 @@ def parse_perf_counts(text: str) -> list[int]:
     counts: list[int] = []
     for line in text.splitlines():
         fields = line.split(",")
-        if len(fields) >= 3 and fields[2].strip().startswith("instructions"):
-            counts.append(int(fields[0].strip()))
+        if len(fields) >= 3 and fields[2].strip() == "instructions:u":
+            require(len(fields) >= 5, "counts perf event lacks a running percentage")
+            try:
+                count = int(fields[0].strip())
+                running_percentage = float(fields[4].strip())
+            except ValueError as error:
+                raise AdapterError("counts perf instruction event is unavailable") from error
+            require(count > 0 and running_percentage == 100.0,
+                    "counts perf instruction event must be positive and unmultiplexed")
+            counts.append(count)
     return counts
 
 
@@ -4092,38 +4100,50 @@ def counts_trial(
         runs = []
         for index in range(COUNTS_PERF_REPEATS):
             trial = outdir / f"trial-{index}"
-            completed = run_counts_tool(
+            run_counts_tool(
                 ["perf", "stat", "-x,", "-e", "instructions:u",
                  *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)],
-                root, timeout, tool)
-            parsed = parse_perf_counts(completed)
+                root, timeout, tool, trial)
+            parsed = parse_perf_counts((trial / "perf.stderr").read_text(encoding="utf-8"))
             require(len(parsed) == 1, f"counts perf trial returned {len(parsed)} counts")
             counts_trial_result(root, trial, f"perf {binary} {arguments}", expect_stdout)
             runs.append(parsed[0])
         return runs
-    completed = run_counts_tool(
+    run_counts_tool(
         [evidence.FIXED_STRACE, "-f", "-qq", "-o", str(outdir / "trace.raw"), *command],
-        root, timeout, tool)
+        root, timeout, tool, outdir)
     counts_trial_result(root, outdir, f"strace {binary} {arguments}", expect_stdout)
     return parse_strace_whole((outdir / "trace.raw").read_text(encoding="utf-8", errors="replace"), binary,
                               client_only=client_only)
 
 
-def run_counts_tool(argv: Sequence[str], root: Path, timeout: float, tool: str) -> str:
+def run_counts_tool(argv: Sequence[str], root: Path, timeout: float, tool: str, trial: Path) -> None:
     try:
         completed = subprocess.run(
             list(argv), cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, timeout=timeout, check=False,
+            timeout=timeout, check=False,
         )
     except FileNotFoundError as error:
         raise AdapterError(f"counts {tool} is not installed in this image: {error}") from error
     except subprocess.TimeoutExpired as error:
+        (trial / f"{tool}.stdout").write_bytes(error.stdout or b"")
+        (trial / f"{tool}.stderr").write_bytes(error.stderr or b"")
+        write_json(trial / f"{tool}.command.json", {
+            "argv": recorded_command(root, argv),
+            "timed_out": True,
+        })
         raise AdapterError(f"counts {tool} trial timed out: {error}") from error
+    (trial / f"{tool}.stdout").write_bytes(completed.stdout)
+    (trial / f"{tool}.stderr").write_bytes(completed.stderr)
+    write_json(trial / f"{tool}.command.json", {
+        "argv": recorded_command(root, argv),
+        "returncode": completed.returncode,
+    })
+    stderr = completed.stderr.decode("utf-8", errors="replace")
     if completed.returncode != 0:
         hint = "; perf instructions:u is denied, rerun counts with --cap-add=PERFMON" \
-            if tool == "perf" and "permission" in (completed.stderr or "").lower() else ""
-        raise AdapterError(f"counts {tool} failed ({completed.returncode}): {(completed.stderr or '')[-400:]}{hint}")
-    return completed.stderr or ""
+            if tool == "perf" and "permission" in stderr.lower() else ""
+        raise AdapterError(f"counts {tool} failed ({completed.returncode}): {stderr[-400:]}{hint}")
 
 
 def counts_calibrate_wrapper(
@@ -4293,7 +4313,8 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
     musl_root, reference_label = default_counts_reference()
     matched = reference_label.startswith("matched-llvm-")
     product = physical_path(args.dynamic_product, "supplied dynamic product", directory=True)
-    evidence.dynamic_product_identity(root, product)
+    product_identity = evidence.dynamic_product_identity(root, product)
+    product_source = native_source_digest(root)
     selected = selected_rows(root, args.row)
     state = BuildState(root=root, work=work, product=product, musl_cc=Path(DEFAULT_MUSL_CC), raw_root=raw_root / "build")
     make_generated_sources(state, selected)
@@ -4317,12 +4338,18 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
     for row in selected:
         rows[row.name] = measure_counts_row(root, launcher, lanes, row, work / "counts" / row.name,
                                              args.timeout, matched, reference_label, wrapper)
+    require(evidence.dynamic_product_identity(root, product) == product_identity,
+            "supplied dynamic product changed during instruction counting")
+    require(native_source_digest(root) == product_source,
+            "product source changed during instruction counting")
     report = {
         "schema": SCHEMA, "kind": COUNTS_KIND,
         "status": "complete" if all(item["status"] != "unavailable" for item in rows.values()) else "partial",
+        "product": product_identity,
         "header": {
             "kind": "development",
             "source_revision": git_revision(root),
+            "source_sha256": product_source,
             "source_clean": git_clean(root),
             "image_id": os.environ.get("CRABC_PERF_DOCKER_IMAGE_ID"),
             "reference_label": reference_label,

@@ -198,10 +198,14 @@ A static exit-only calibrator is subtracted for startup rows only. Reference
 selection prefers `/opt/musl-clang-*` whose `.clang-version` major matches the
 `rustc -vV` LLVM major (`matched-llvm-<major>`), else the GCC musl
 (`unmatched (gcc musl)`). One JSON report per invocation carries a
-`kind: development` header (never release evidence) with source revision,
-image ID, compiler versions, reference label, CPU model and kernel; each row
-records raw counts, per-op/startup values, the per-syscall breakdown,
+`kind: development` header (never release evidence) with the source revision
+and digest, installed product identity, image ID, compiler versions,
+reference label, CPU model and kernel. Each row records raw counts,
+per-operation or startup values, the per-syscall breakdown,
 `instructions:{ratio_insn,delta_insn}`, `reference_label` and `status`.
+The trial directories retain the command, tool output, client output and
+launcher result. The instruction parser reads the retained perf output and
+requires a positive `instructions:u` count at 100% reported running time.
 
 The counted supervisor writes its result with a fixed-cost decimal encoder.
 Its rusage formatting therefore retires the same instruction count whether a
