@@ -268,9 +268,39 @@ class InstructionTrialTests(unittest.TestCase):
 
 
 class StartupAttemptReplayTests(unittest.TestCase):
+    def test_peer_binding_rejects_wrong_affinity_and_reused_context(self) -> None:
+        contract = evidence._performance_contract(str(ROOT.resolve()))
+        row = next(item for item in evidence.performance_profile.performance_rows(ROOT, contract.WORKLOADS)
+                   if item.name == "loopback_tcp_ipv4_4k")
+        with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary:
+            directory = Path(temporary)
+            lane = directory / "lane"
+            lane.mkdir()
+            trial = directory / "trial"
+            trial.mkdir()
+            root_record = evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(lane))
+            peer = {"affinity": {"peer_cpu": 1, "allowed_affinity": [0, 1]},
+                    "row": {"id": row.name, "mode": row.fixture_mode,
+                            "client_iterations": row.iterations, "operations": row.operations},
+                    "client": {"execution_root": lane.relative_to(ROOT).as_posix()},
+                    "record_file": (trial / "peer/peer-context.json").relative_to(ROOT).as_posix()}
+            host = {"peer_cpu": 1, "benchmark_cpu": 0, "allowed_affinity_before_pin": [0, 1]}
+            seen: set[str] = set()
+            with patch.object(evidence.peers, "validate_context", return_value=peer):
+                evidence._verify_peer_context(ROOT, {}, row=row, root_record=root_record, host=host,
+                                              invocation_directory=trial, label="peer", seen_records=seen)
+                with self.assertRaisesRegex(evidence.EvidenceError, "reused"):
+                    evidence._verify_peer_context(ROOT, {}, row=row, root_record=root_record, host=host,
+                                                  invocation_directory=trial, label="peer", seen_records=seen)
+                peer["affinity"]["peer_cpu"] = 0
+                with self.assertRaisesRegex(evidence.EvidenceError, "affinity"):
+                    evidence._verify_peer_context(ROOT, {}, row=row, root_record=root_record, host=host,
+                                                  invocation_directory=trial, label="peer", seen_records=set())
+
     def test_attempt_replays_startup_and_rejects_substituted_runtime(self) -> None:
         for row_name, artifact in (("startup", "workload"), ("startup_constructor_destructor", "constructor"),
-                                   ("clock_gettime_realtime", "x86_64_clock_allocator_workload")):
+                                   ("clock_gettime_realtime", "x86_64_clock_allocator_workload"),
+                                   ("loopback_tcp_ipv4_4k", "x86_64_network_workload")):
             with self.subTest(row=row_name):
                 self.check_attempt(row_name, artifact)
 
@@ -278,6 +308,7 @@ class StartupAttemptReplayTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary:
             attempt_dir = Path(temporary)
             group = artifact if artifact in evidence.COLLECTOR_SUPPLEMENTAL_ARTIFACTS else None
+            network = artifact == "x86_64_network_workload"
             directory = "instructions" if row_name == "startup" else (
                 "instructions-constructor" if group is None else f"instructions-{artifact}")
             arguments = evidence.canonical_workload_invocations(ROOT)[row_name]["arguments"]
@@ -352,13 +383,13 @@ class StartupAttemptReplayTests(unittest.TestCase):
                      "-Wl,--enable-new-dtags", f"-Wl,-rpath,{evidence.APP_RUNPATH}", "-Wl,--no-as-needed"]
             roots = {name: {"root": evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(lane)),
                             "inventory": evidence.inventory_tree(lane)} for name, lane in lanes.items()}
-            instructions = evidence.replay_startup_instructions(
+            instructions = None if network else evidence.replay_startup_instructions(
                 ROOT, launcher, lanes, work / "counts" / row_name, {name: work / f"counts-nop-{name}" for name in lanes},
                 "1000", {name: (f"/app/bin/{artifact}", arguments) for name in lanes}, b"ok\n")
             record = {
                 "status": "complete", "reference": reference, "timeout_ms": "1000",
                 "link": {"output": identity(matched), "command": evidence.matched_musl_link_command(
-                    evidence.MATCHED_MUSL_ROOT, artifact, False, flags, ["-pthread"] if group else [],
+                    evidence.MATCHED_MUSL_ROOT, artifact, False, flags, ["-pthread"] if group and not network else [],
                     [identity(obj)["path"]], [], identity(matched)["path"]), "raw": {}},
                 "nop_source": identity(source), "nop_binary": identity(nop),
                 "nop_compile": {"command": [evidence.FIXED_MUSL_COMPILER, "-O2", "-static", "-nostdlib", "-fno-pic",
@@ -369,6 +400,9 @@ class StartupAttemptReplayTests(unittest.TestCase):
             field = "instruction_startup" if row_name == "startup" else "instruction_constructor"
             if group:
                 record["loops"] = {row_name: {"status": "unavailable", "reason": "fixture"}}
+            if network:
+                for name in lanes:
+                    shutil.rmtree(work / "counts" / row_name / f"{name}-perf")
             measurement = {"instruction_groups": {group: record}, "selected_workloads": [row_name]} if group else {field: record}
             object_name = f"supplemental:{artifact}" if group else artifact
             attempt = {"measurement": measurement, "attempt": {"docker_image_id": evidence.MATCHED_REFERENCE_IMAGE},
@@ -383,7 +417,7 @@ class StartupAttemptReplayTests(unittest.TestCase):
             with patch.object(evidence, "MATCHED_REFERENCE_ARTIFACTS", artifacts), \
                  patch.object(evidence, "_verify_readelf_record"):
                 checked = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)
-                self.assertEqual(checked["status"], "pass")
+                self.assertEqual(checked["status"], "fail" if network else "pass")
                 runner = __import__("run_x86_64")
                 state = SimpleNamespace(root=ROOT, work=attempt_dir, product=attempt_dir,
                                         musl_cc=Path(evidence.FIXED_MUSL_COMPILER), objects={object_name: object()},
@@ -403,19 +437,65 @@ class StartupAttemptReplayTests(unittest.TestCase):
                      patch.object(runner, "counts_calibrate_wrapper", side_effect=calibrate), \
                      patch.object(runner, "counts_trial"), \
                      patch.object(runner, "collect_loop_instructions", return_value={"status": "unavailable", "reason": "fixture"}), \
-                     patch.object(runner, "supplemental_link_flags", return_value=("-pthread",)), \
+                     patch.object(runner, "supplemental_link_flags", return_value=() if network else ("-pthread",)), \
                      patch.object(runner, "normalize_retained_tree"), \
                      patch.object(runner, "virtual_binary", return_value=f"/app/bin/{artifact}"), \
                      patch.object(runner, "virtual_arguments", return_value=arguments):
-                    row = SimpleNamespace(name=row_name, timed_artifact=artifact, legacy=group is None)
+                    row = SimpleNamespace(name=row_name, timed_artifact=artifact, legacy=group is None,
+                                          requires_loopback_peer=network, requires_hermetic_resolver_files=False)
                     produced = runner.collect_startup_instructions(
                         state, row, 1.0, evidence.MATCHED_REFERENCE_IMAGE, loop_rows=[row] if group else ())
                 if group:
                     attempt["measurement"]["instruction_groups"][group] = produced
                 else:
                     attempt["measurement"][field] = produced
-                self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)["status"], "pass")
-                if group:
+                self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)["status"], "fail" if network else "pass")
+                if network:
+                    peer_dir = work / "counts" / row_name
+                    contract = evidence._performance_contract(str(ROOT.resolve()))
+                    with patch.object(evidence, "FULL_SAMPLE_COUNT", 2), patch.object(runner.evidence, "FULL_SAMPLE_COUNT", 2):
+                        plan = contract.paired_sample_plan(2, evidence.INSTRUCTION_SAMPLE_SEED)
+                        targets = [("musl", 3333, peer_dir / "probe", 3)]
+                        targets.extend((name, n, peer_dir / "paired" / f"{name}-{index}-n{n}", 1)
+                                       for name, index in plan for n in (3333, 6666, 9999))
+                        for name, n, output, repeats in targets:
+                            for trial_index in range(repeats):
+                                trial = output / f"trial-{trial_index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text(f"{100 + n * 1000},,instructions:u,1000,100.00,,,\n")
+                                (trial / "peer").mkdir()
+                                (trial / "peer/peer-context.json").write_text("{}")
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", f"/app/bin/{artifact}", "loopback_tcp_ipv4", str(n), "127.0.0.1", "39041"]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                        peer_row = next(item for item in runner.performance_rows(ROOT) if item.name == row_name)
+                        lane_records = {name: SimpleNamespace(root=path) for name, path in lanes.items()}
+                        host = {"benchmark_cpu": 0, "peer_cpu": 1, "allowed_affinity_before_pin": [0, 1]}
+                        with patch.object(runner, "counts_trial", return_value=[3_333_100] * 3), \
+                             patch.object(runner, "virtual_binary", return_value=f"/app/bin/{artifact}"), \
+                             patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: [
+                                 "loopback_tcp_ipv4", str(item.iterations), "127.0.0.1", "39041"]):
+                            produced["loops"][row_name] = runner.collect_loop_instructions(
+                                ROOT, state.timing_launcher, lane_records, peer_row, peer_dir, 1.0,
+                                {"musl": 100, "crabc": 100}, host=host)
+                        attempt["tools"]["before"]["host"].update(host)
+                        with patch.object(evidence, "_verify_peer_context") as verify_peer:
+                            checked = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, group=group)
+                            self.assertEqual(checked["loops"][row_name]["status"], "pass")
+                            self.assertEqual(verify_peer.call_count, 3 + 2 * 2 * 3)
+                            missing = peer_dir / "probe/trial-0/peer/peer-context.json"
+                            missing.unlink()
+                            with self.assertRaises(evidence.EvidenceError):
+                                evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, group=group)
+                            missing.write_text("{}")
+                    produced["loops"][row_name] = {"status": "unavailable", "reason": "fixture"}
+                    shutil.rmtree(peer_dir)
+                if group and not network:
                     group_dir = work / "counts" / row_name
                     for name, lane in lanes.items():
                         targets = [(n, group_dir / f"{name}-n{n}-perf") for n in (200000, 400000, 600000)]
@@ -637,25 +717,26 @@ class StartupAttemptReplayTests(unittest.TestCase):
                 with self.assertRaisesRegex(evidence.EvidenceError, "instruction container authority"):
                     evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)
                 attempt["tools"]["before"]["host"]["environment"]["CRABC_PERF_CONTAINER_POLICY"] = evidence.INSTRUCTION_CONTAINER_POLICY
-                wrapper_counter = work / "counts-nop-musl/trial-0/perf.stderr"
-                saved_wrapper = wrapper_counter.read_bytes()
-                wrapper_counter.write_text("101,,instructions:u,1000,100.00,,,\n")
-                saved_instructions = produced["instructions"]
-                produced["instructions"] = evidence.replay_startup_instructions(
-                    ROOT, launcher, lanes, work / "counts" / row_name,
-                    {name: work / f"counts-nop-{name}" for name in lanes}, "1000",
-                    {name: (f"/app/bin/{artifact}", arguments) for name in lanes}, b"ok\n")
-                bounded = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)
-                self.assertEqual(bounded["status"], "pass")
-                self.assertGreater(bounded["instructions"]["ratio_insn"], produced["instructions"]["ratio_insn"])
-                wrapper_counter.write_bytes(saved_wrapper)
-                produced["instructions"] = saved_instructions
-                counter = work / "counts" / row_name / "crabc-perf/trial-0/perf.stderr"
-                saved_counter = counter.read_bytes()
-                counter.write_text("1200,,instructions:u,1000,100.00,,,\n")
-                with self.assertRaisesRegex(evidence.EvidenceError, "startup instructions differ"):
-                    evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)
-                counter.write_bytes(saved_counter)
+                if not network:
+                    wrapper_counter = work / "counts-nop-musl/trial-0/perf.stderr"
+                    saved_wrapper = wrapper_counter.read_bytes()
+                    wrapper_counter.write_text("101,,instructions:u,1000,100.00,,,\n")
+                    saved_instructions = produced["instructions"]
+                    produced["instructions"] = evidence.replay_startup_instructions(
+                        ROOT, launcher, lanes, work / "counts" / row_name,
+                        {name: work / f"counts-nop-{name}" for name in lanes}, "1000",
+                        {name: (f"/app/bin/{artifact}", arguments) for name in lanes}, b"ok\n")
+                    bounded = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)
+                    self.assertEqual(bounded["status"], "pass")
+                    self.assertGreater(bounded["instructions"]["ratio_insn"], produced["instructions"]["ratio_insn"])
+                    wrapper_counter.write_bytes(saved_wrapper)
+                    produced["instructions"] = saved_instructions
+                    counter = work / "counts" / row_name / "crabc-perf/trial-0/perf.stderr"
+                    saved_counter = counter.read_bytes()
+                    counter.write_text("1200,,instructions:u,1000,100.00,,,\n")
+                    with self.assertRaisesRegex(evidence.EvidenceError, "startup instructions differ"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)
+                    counter.write_bytes(saved_counter)
                 (lanes["musl"] / "lib/libc.so").write_bytes(b"substituted runtime")
                 with self.assertRaises(evidence.EvidenceError):
                     evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name, group=group)

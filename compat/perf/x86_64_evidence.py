@@ -30,7 +30,7 @@ import subprocess
 import sys
 from contextlib import contextmanager
 from functools import lru_cache
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Iterable, Iterator, Mapping, Sequence
 
@@ -77,7 +77,7 @@ COLLECTOR_LOOP_MODES = frozenset({
     "strstr_matrix", "memmem_matrix", "span_matrix",
 })
 COLLECTOR_SUPPLEMENTAL_ARTIFACTS = frozenset({
-    "x86_64_clock_allocator_workload", "x86_64_primitive_boundary_workload",
+    "x86_64_clock_allocator_workload", "x86_64_primitive_boundary_workload", "x86_64_network_workload",
 })
 COLLECTOR_SUPPLEMENTAL_MODES = frozenset({"clock_gettime", "live", "refill", "primitive"})
 # One attempt budget is one immutable process roster.  ``full`` is the release
@@ -1439,7 +1439,8 @@ def collector_loop_rows(checkout: Path) -> tuple[str, ...]:
                  if invocation["iterations_per_process"] > 1 and (name in COLLECTOR_PAIRED_ROWS or (
                      (invocation["binary"] == "/app/bin/workload" and invocation["arguments"][0] in COLLECTOR_LOOP_MODES)
                      or (invocation["binary"].removeprefix("/app/bin/") in COLLECTOR_SUPPLEMENTAL_ARTIFACTS
-                         and invocation["arguments"][0] in COLLECTOR_SUPPLEMENTAL_MODES))))
+                         and (invocation["arguments"][0] in COLLECTOR_SUPPLEMENTAL_MODES
+                              or invocation["binary"] == "/app/bin/x86_64_network_workload")))))
 
 
 @lru_cache(maxsize=8)
@@ -3749,6 +3750,11 @@ def replay_attempt_startup_instructions(
     require(isinstance(roots, dict) and set(roots) == {"musl", "crabc"}, "startup instruction roots differ")
     selected = attempt["measurement"].get("selected_workloads", [])
     canonical = canonical_workload_invocations(checkout)
+    contract = _performance_contract(str(checkout.resolve(strict=True)))
+    profile_rows = {row.name: row for row in performance_profile.performance_rows(checkout, contract.WORKLOADS)}
+    network_group = group == "x86_64_network_workload"
+    has_resolver = network_group and any(name in profile_rows and profile_rows[name].requires_hermetic_resolver_files
+                                         for name in selected)
     has_span = row_name == "startup" and any(name in canonical and canonical[name]["fixture_mode"] == "span_matrix"
                                                for name in selected)
     span_files: dict[str, tuple[str, int]] = {}
@@ -3778,6 +3784,16 @@ def replay_attempt_startup_instructions(
         fixture = IO_FIXTURE_FILE.lstrip("/")
         require(entries.get(fixture, {}).get("sha256") == hashlib.sha256(bytes(range(256)) * 16).hexdigest(),
                 "startup input fixture differs")
+        resolver_files: dict[str, bytes] = {}
+        if has_resolver:
+            profile, _ = peers._load_profile(checkout)
+            contents = peers._resolver_contents(peers._resolver_setup(profile))
+            resolver_files = {"etc/resolv.conf": contents["etc_resolv_conf_bytes"],
+                              "etc/hosts": contents["etc_hosts_bytes"]}
+            for path, content in resolver_files.items():
+                require(entries.get(path, {}).get("kind") == "file"
+                        and entries[path].get("sha256") == hashlib.sha256(content).hexdigest(),
+                        f"startup resolver input {path} differs")
         for path, (digest, size) in span_files.items():
             require(entries.get(path, {}).get("kind") == "file" and entries[path].get("sha256") == digest
                     and entries[path].get("bytes") == size,
@@ -3803,7 +3819,7 @@ def replay_attempt_startup_instructions(
             expected_files = {f"app/bin/{artifact}", "app/bin/counts-nop", fixture,
                               "lib/libc.so", "lib/ld-musl-x86_64.so.1", "usr/lib/libc.so"}
             expected_links = {"opt/musl-clang-1.2.6/lib/libc.so", "opt/musl-clang-1.2.6/lib/ld-musl-x86_64.so.1"}
-        expected_files |= set(span_files)
+        expected_files |= set(span_files) | set(resolver_files)
         require({path for path, item in entries.items() if item["kind"] == "file"} == expected_files
                 and {path for path, item in entries.items() if item["kind"] == "symlink"} == expected_links,
                 f"startup {name} staged file roster differs")
@@ -3812,15 +3828,22 @@ def replay_attempt_startup_instructions(
     launcher = retained_file_identity(checkout, SOURCE_MOUNT, launcher_record, "startup timing launcher")
     invocation = canonical_workload_invocations(checkout)[row_name]
     invocations = {name: (invocation["binary"], invocation["arguments"]) for name in lanes}
-    replayed = replay_startup_instructions(
-        checkout, launcher, lanes, work / "counts" / row_name, {name: work / f"counts-nop-{name}" for name in lanes},
-        record["timeout_ms"], invocations, b"ok\n",
-    )
-    require(replayed == record["instructions"], "startup instructions differ from raw trials")
-    deterministic = all((max(values) - min(values)) / (sum(values) / len(values)) <= INSTRUCTION_DETERMINISM_TOLERANCE
-                        for values in (replayed["ref_runs"], replayed["cand_runs"]))
-    ratio = startup_instruction_upper(replayed)
-    status = "pass" if deterministic and ratio is not None and 0 < ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
+    if network_group:
+        require(record["instructions"] is None, "network group retained an unpaired anchor")
+        for name in lanes:
+            replay_instruction_trials(checkout, launcher, lanes[name], work / f"counts-nop-{name}",
+                                      record["timeout_ms"], "/app/bin/counts-nop", [], b"", 3)
+        ratio, status = None, "fail"
+    else:
+        replayed = replay_startup_instructions(
+            checkout, launcher, lanes, work / "counts" / row_name, {name: work / f"counts-nop-{name}" for name in lanes},
+            record["timeout_ms"], invocations, b"ok\n",
+        )
+        require(replayed == record["instructions"], "startup instructions differ from raw trials")
+        deterministic = all((max(values) - min(values)) / (sum(values) / len(values)) <= INSTRUCTION_DETERMINISM_TOLERANCE
+                            for values in (replayed["ref_runs"], replayed["cand_runs"]))
+        ratio = startup_instruction_upper(replayed)
+        status = "pass" if deterministic and ratio is not None and 0 < ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
     checked_loops: dict[str, dict[str, Any]] = {}
     if "loops" in record:
         loops = record["loops"]
@@ -3839,18 +3862,39 @@ def replay_attempt_startup_instructions(
             require(set(loop) == {"status", "n1", "instructions"} and loop["status"] == "complete",
                     f"{name} instruction fields differ")
             initial = canonical[name]
-            initial_n = initial["iterations_per_process"]
+            initial_n = initial["iterations_per_process"] // 3 if network_group else initial["iterations_per_process"]
+            initial_args = [initial["arguments"][0], str(initial_n), *initial["arguments"][2:]]
             loop_dir = work / "counts" / name
+            if network_group:
+                require(loop_dir.is_dir() and {item.name for item in loop_dir.iterdir()} == {"probe", "paired"},
+                        f"{name} peer instruction roster differs")
             n1 = replay_loop_probe(checkout, launcher, lanes["musl"], loop_dir / "probe", work / "counts-nop-musl",
-                                   record["timeout_ms"], initial["binary"], initial["arguments"], initial_n, b"ok\n")
+                                   record["timeout_ms"], initial["binary"], initial_args, initial_n, b"ok\n")
             require(loop["n1"] == n1, f"{name} instruction probe size differs")
+            require(not network_group or n1 == initial_n, f"{name} instruction peer budget differs")
             invocations = {lane: [(n, initial["binary"], [initial["arguments"][0], str(n), *initial["arguments"][2:]])
                                   for n in (n1, 2 * n1, 3 * n1)] for lane in lanes}
-            if name in COLLECTOR_PAIRED_ROWS:
+            if name in COLLECTOR_PAIRED_ROWS or network_group:
                 values = replay_paired_instruction_trials(checkout, launcher, lanes, loop_dir / "paired",
                                                            record["timeout_ms"], invocations, b"ok\n", INSTRUCTION_SAMPLE_SEED)
                 contract = _performance_contract(str(checkout.resolve(strict=True)))
                 plan = contract.paired_sample_plan(FULL_SAMPLE_COUNT, INSTRUCTION_SAMPLE_SEED)
+                if network_group:
+                    host = attempt["tools"]["before"]["host"]
+                    seen: set[str] = set()
+                    row = profile_rows[name]
+                    def verify_peer(lane: str, n: int, trial: Path) -> None:
+                        scaled = replace(row, iterations=n, operations=n,
+                                         arguments=(row.arguments[0], str(n), *row.arguments[2:]))
+                        peer_record = load_json(trial / "peer/peer-context.json", f"{name} peer context")
+                        _verify_peer_context(checkout, peer_record, row=scaled, root_record=roots[lane]["root"],
+                                             host=host, invocation_directory=trial, label=f"{name}/{lane}",
+                                             seen_records=seen)
+                    for sample in range(3):
+                        verify_peer("musl", initial_n, loop_dir / "probe" / f"trial-{sample}")
+                    for lane, sample in plan:
+                        for n in (n1, 2 * n1, 3 * n1):
+                            verify_peer(lane, n, loop_dir / "paired" / f"{lane}-{sample}-n{n}" / "trial-0")
                 expected_values = {"ref_runs": values["musl"], "cand_runs": values["crabc"],
                                    "sample_plan": [{"lane": lane, "sample_index": sample} for lane, sample in plan]}
                 require(loop["instructions"] == expected_values, f"{name} paired instructions differ from raw trials")
