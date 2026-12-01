@@ -637,10 +637,10 @@ class AttachmentTests(unittest.TestCase):
             (root / "compat/x86_64/parity.toml").write_text(
                 text.replace(receipt, 'receipt = ".work/x86_64/elsewhere/assessment.json"'),
                 encoding="utf-8")
-            context = candidate.Context(root, root / ".work/x86_64/run", {}, dry_run=True)
+            context = candidate.Context(root, root / ".work/x86_64/feature-complete", {}, dry_run=True)
             records = {record["family"]: record for record in candidate.attachments(root, context, candidate.plan())}
             self.assertEqual(records["libc.c-abi-compat"]["state"], "mismatch")
-            self.assertEqual(records["libc.resolver"]["state"], "unattached")
+            self.assertEqual(records["libc.resolver"]["state"], "attached")
             blockers = candidate.preflight(root, context, candidate.plan())
             self.assertTrue(any("elsewhere/assessment.json" in blocker for blocker in blockers))
 
