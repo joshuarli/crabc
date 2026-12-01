@@ -3606,12 +3606,12 @@ def run_attempt(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             "memory_observers": memory_observers,
             "workloads": workloads,
         }
+        loop_names = set(evidence.collector_loop_rows(root))
         try:
             startup = next(row for row in selected if row.name == "startup")
-            loop_names = set(evidence.collector_loop_rows(root))
             report["measurement"]["instruction_startup"] = collect_startup_instructions(
                 state, startup, args.timeout, report["attempt"]["docker_image_id"],
-                loop_rows=[row for row in selected if row.name in loop_names],
+                loop_rows=[row for row in selected if row.name in loop_names and row.timed_artifact == "workload"],
             )
         except (StopIteration, AdapterError, evidence.EvidenceError, OSError) as error:
             report["measurement"]["instruction_startup"] = {"status": "unavailable", "reason": str(error)}
@@ -3622,6 +3622,18 @@ def run_attempt(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             )
         except (StopIteration, AdapterError, evidence.EvidenceError, OSError) as error:
             report["measurement"]["instruction_constructor"] = {"status": "unavailable", "reason": str(error)}
+        groups = {}
+        for artifact in sorted(evidence.COLLECTOR_SUPPLEMENTAL_ARTIFACTS):
+            rows = [row for row in selected if row.timed_artifact == artifact and row.name in loop_names]
+            if not rows:
+                continue
+            try:
+                groups[artifact] = collect_startup_instructions(
+                    state, rows[0], args.timeout, report["attempt"]["docker_image_id"], loop_rows=rows,
+                )
+            except (AdapterError, evidence.EvidenceError, OSError) as error:
+                groups[artifact] = {"status": "unavailable", "reason": str(error)}
+        report["measurement"]["instruction_groups"] = groups
         report["source"]["after"] = evidence.seal_files(source_paths)
         report["source"]["source_sha256_after"] = native_source_digest(root)
         report["product"]["after"] = record_product(root, product)
@@ -3865,14 +3877,20 @@ def collect_startup_instructions(
     *, loop_rows: Sequence[performance_profile.PerformanceRow] = (),
 ) -> dict[str, Any]:
     reference = capture_matched_reference(image_id)
-    require(row.name in {"startup", "startup_constructor_destructor"}, "startup instruction row differs")
+    require(row.name in {"startup", "startup_constructor_destructor"}
+            or row.timed_artifact in evidence.COLLECTOR_SUPPLEMENTAL_ARTIFACTS,
+            "instruction group anchor differs")
     artifact = row.timed_artifact
-    work = attempt.work / ("instructions" if row.name == "startup" else "instructions-constructor")
+    directory = "instructions" if row.name == "startup" else (
+        "instructions-constructor" if row.name == "startup_constructor_destructor" else f"instructions-{artifact}")
+    object_name = artifact if row.legacy else f"supplemental:{artifact}"
+    work = attempt.work / directory
     work.mkdir()
     state = BuildState(root=attempt.root, work=work, product=attempt.product, musl_cc=attempt.musl_cc,
-                       raw_root=work / "raw", objects={artifact: attempt.objects[artifact]},
+                       raw_root=work / "raw", objects={object_name: attempt.objects[object_name]},
                        candidate={artifact: attempt.candidate[artifact]}, timing_launcher=attempt.timing_launcher)
-    provider = musl_link(state, artifact, [state.objects[artifact]], shared=False,
+    link_flags = () if row.legacy else supplemental_link_flags(state.root, artifact)
+    provider = musl_link(state, artifact, [state.objects[object_name]], shared=False, link_flags=link_flags,
                          musl_root=Path(evidence.MATCHED_MUSL_ROOT))
     assert_provider_dynamic(provider, state.root, ["libc.so"], f"matched musl {artifact}")
     lanes = {name: stage_lane(work, state, name=name, selected=[row], product=state.product,
@@ -3894,7 +3912,7 @@ def collect_startup_instructions(
     loops = {}
     loop_names = set(evidence.collector_loop_rows(state.root)) if loop_rows else set()
     for loop_row in loop_rows:
-        require(row.name == "startup" and loop_row.name in loop_names,
+        require(loop_row.timed_artifact == artifact and loop_row.name in loop_names,
                 "instruction loop roster differs")
         try:
             loops[loop_row.name] = collect_loop_instructions(state.root, launcher, lanes, loop_row,

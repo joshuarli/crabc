@@ -71,6 +71,10 @@ COLLECTOR_LOOP_MODES = frozenset({
     "strstr_4k", "memmem_4k", "memcpy_matrix", "memset_matrix", "strlen_matrix", "memchr_matrix",
     "strstr_matrix", "memmem_matrix",
 })
+COLLECTOR_SUPPLEMENTAL_ARTIFACTS = frozenset({
+    "x86_64_clock_allocator_workload", "x86_64_primitive_boundary_workload",
+})
+COLLECTOR_SUPPLEMENTAL_MODES = frozenset({"clock_gettime", "live", "refill", "primitive"})
 # One attempt budget is one immutable process roster.  ``full`` is the release
 # statistical protocol; ``implementation-smoke`` runs the identical 114-row
 # build, timing, syscall, live-probe, and observer/cgroup route with one paired
@@ -1427,8 +1431,10 @@ def canonical_workload_invocations(checkout: Path) -> dict[str, dict[str, Any]]:
 
 def collector_loop_rows(checkout: Path) -> tuple[str, ...]:
     return tuple(name for name, invocation in canonical_workload_invocations(checkout).items()
-                 if invocation["binary"] == "/app/bin/workload" and invocation["iterations_per_process"] > 1
-                 and invocation["arguments"][0] in COLLECTOR_LOOP_MODES)
+                 if invocation["iterations_per_process"] > 1 and (
+                     (invocation["binary"] == "/app/bin/workload" and invocation["arguments"][0] in COLLECTOR_LOOP_MODES)
+                     or (invocation["binary"].removeprefix("/app/bin/") in COLLECTOR_SUPPLEMENTAL_ARTIFACTS
+                         and invocation["arguments"][0] in COLLECTOR_SUPPLEMENTAL_MODES)))
 
 
 def canonical_memory_observer_invocations(checkout: Path) -> dict[str, dict[str, Any]]:
@@ -2785,7 +2791,7 @@ def validate_measurement_attempt(
             "selected_workloads", "samples", "warmup", "seed", "cgroup_setup", "cgroup_cleanup", "memory", "memory_observers", "workloads",
         }
         if isinstance(measurement, dict):
-            expected_measurement.update(set(measurement) & {"instruction_startup", "instruction_constructor"})
+            expected_measurement.update(set(measurement) & {"instruction_startup", "instruction_constructor", "instruction_groups"})
         require(isinstance(measurement, dict) and set(measurement) == expected_measurement,
                 "measurement fields differ")
         selected = measurement.get("selected_workloads")
@@ -3647,12 +3653,26 @@ ATTEMPT_FIELDS = frozenset({
 
 def replay_attempt_startup_instructions(
     checkout: Path, attempt: Mapping[str, Any], work_dir: str, index: int, *, row_name: str = "startup",
+    group: str | None = None,
 ) -> dict[str, Any] | None:
     rows = {"startup": ("instruction_startup", "instructions", "workload"),
             "startup_constructor_destructor": ("instruction_constructor", "instructions-constructor", "constructor")}
-    require(row_name in rows, "startup instruction row differs")
-    field, directory, artifact = rows[row_name]
-    record = attempt["measurement"].get(field)
+    if group is None:
+        require(row_name in rows, "startup instruction row differs")
+        field, directory, artifact = rows[row_name]
+        record = attempt["measurement"].get(field)
+    else:
+        require(group in COLLECTOR_SUPPLEMENTAL_ARTIFACTS, "supplemental instruction group differs")
+        artifact, directory = group, f"instructions-{group}"
+        canonical = canonical_workload_invocations(checkout)
+        selected = attempt["measurement"].get("selected_workloads", [])
+        group_rows = [name for name in selected if name in collector_loop_rows(checkout)
+                      and canonical[name]["binary"] == f"/app/bin/{group}"]
+        require(group_rows, "supplemental instruction group has no rows")
+        row_name = group_rows[0]
+        groups = attempt["measurement"].get("instruction_groups")
+        require(isinstance(groups, dict), "supplemental instruction groups differ")
+        record = groups.get(group)
     if record is None:
         return None
     require(isinstance(record, dict), f"attempt {index} startup instruction record differs")
@@ -3689,9 +3709,11 @@ def replay_attempt_startup_instructions(
     require(output == work / "build/musl/bin" / artifact, "startup matched link path differs")
     flags = ["-Wl,--hash-style=sysv", "-Wl,-z,relro", "-Wl,-z,now", "-Wl,-z,noexecstack", "-Wl,-z,text",
              "-Wl,--enable-new-dtags", f"-Wl,-rpath,{APP_RUNPATH}", "-Wl,--no-as-needed"]
-    object_record = attempt["build"]["objects"][artifact]["object"]
+    object_name = artifact if group is None else f"supplemental:{artifact}"
+    object_record = attempt["build"]["objects"][object_name]["object"]
+    link_flags = [] if group is None else _expected_link_flags(checkout, artifact)
     require(link["command"] == matched_musl_link_command(
-        MATCHED_MUSL_ROOT, artifact, False, flags, [], [object_record["path"]], [], link["output"]["path"]),
+        MATCHED_MUSL_ROOT, artifact, False, flags, link_flags, [object_record["path"]], [], link["output"]["path"]),
         "startup matched link command differs")
     _verify_readelf_record(checkout, link["raw"], link["output"], provider="musl", name=artifact, index=index,
                            musl_interpreter=f"{MATCHED_MUSL_ROOT}/lib/ld-musl-x86_64.so.1")
@@ -3758,7 +3780,9 @@ def replay_attempt_startup_instructions(
     if "loops" in record:
         loops = record["loops"]
         selected = attempt["measurement"].get("selected_workloads", [])
-        expected = [name for name in selected if name in collector_loop_rows(checkout)] if row_name == "startup" else []
+        expected = [name for name in selected if name in collector_loop_rows(checkout)
+                    and canonical_workload_invocations(checkout)[name]["binary"] == f"/app/bin/{artifact}"] \
+            if row_name == "startup" or group is not None else []
         require(isinstance(loops, dict) and set(loops) == set(expected), "instruction loop roster differs")
         canonical = canonical_workload_invocations(checkout)
         for name, loop in loops.items():
@@ -3837,6 +3861,20 @@ def _replay_attempt(
             for loop_name, loop in instruction.pop("loops", {}).items():
                 scorecard[loop_name]["instruction"] = loop
             scorecard[name]["instruction"] = instruction
+    groups = attempt["measurement"].get("instruction_groups", {})
+    require(isinstance(groups, dict) and set(groups) <= COLLECTOR_SUPPLEMENTAL_ARTIFACTS,
+            "supplemental instruction group roster differs")
+    if "instruction_groups" in attempt["measurement"]:
+        canonical = canonical_workload_invocations(checkout)
+        expected_groups = {canonical[name]["binary"].removeprefix("/app/bin/")
+                           for name in attempt["measurement"]["selected_workloads"] if name in collector_loop_rows(checkout)}
+        require(set(groups) == expected_groups & COLLECTOR_SUPPLEMENTAL_ARTIFACTS,
+                "supplemental instruction group roster is incomplete")
+    for group in sorted(groups):
+        instruction = replay_attempt_startup_instructions(checkout, attempt, work_dir, index, group=group)
+        if instruction is not None:
+            for loop_name, loop in instruction["loops"].items():
+                scorecard[loop_name]["instruction"] = loop
     return product_path, scorecard
 
 

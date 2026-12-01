@@ -233,8 +233,8 @@ trace evidence.
 Each native attempt also collects startup and constructor/destructor instruction
 trials against the matched reference. The collector replays their build inputs, staged roots,
 wrapper calibration and raw counters. It also replays the three-iteration
-instruction trials for the workload's synchronous syscall, allocator and
-in-memory string and memory loops. Startup's release ratio uses the highest
+instruction trials for synchronous syscall, allocator, clock and in-memory
+string and memory loops in the workload and supplemental binaries. Startup's release ratio uses the highest
 candidate trial minus the lowest candidate wrapper count, divided by the
 lowest reference trial minus the highest reference wrapper count; all
 corrected counts must be positive. All three attempts must pass the unchanged
