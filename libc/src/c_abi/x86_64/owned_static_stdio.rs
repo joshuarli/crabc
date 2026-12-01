@@ -55,7 +55,7 @@
 //! this stream engine's lifecycle or positioning paths.
 
 use core::{ffi::{c_char, c_int, c_void}, ptr, sync::atomic::{AtomicI32, AtomicUsize, Ordering}};
-use super::{c_off_status, c_ssize_status, c_status, errno, raw_syscall};
+use super::{byte_scan, c_off_status, c_ssize_status, c_status, errno, raw_syscall};
 
 #[path = "owned_stdio_backends.rs"]
 mod owned_stdio_backends;
@@ -1829,8 +1829,8 @@ static_archive_member! { putchar_unlocked_source {
 // Musl's `src/stdio/fgets.c` object.
 static_archive_member! { fgets_source {
     /// # Safety
-    /// Stream arguments must be live FILE pointers; string and byte ranges must
-    /// be valid for the size specified by this C operation.
+    /// The stream must be a live FILE. For a positive count, the destination must
+    /// be writable for that many bytes and disjoint from the stream's storage.
     #[no_mangle]
     pub unsafe extern "C" fn fgets(
         destination: *mut c_char,
@@ -1859,6 +1859,29 @@ static_archive_member! { fgets_source {
         let mut remaining = count;
         let mut stopped_without_eof = false;
         while remaining > 1 {
+            // SAFETY: the guard holds the live stream and its buffer stable.
+            let (position, buffered) = unsafe {
+                if (*stream).direction == BufferDirection::Read {
+                    ((*stream).read_position,
+                        ((*stream).read_end as usize).saturating_sub((*stream).read_position as usize))
+                } else {
+                    (ptr::null_mut(), 0)
+                }
+            };
+            if buffered != 0 {
+                let limit = buffered.min((remaining - 1) as usize);
+                // SAFETY: the active read region contains at least limit initialized bytes.
+                let newline = unsafe { byte_scan::find_byte(position, b'\n', limit) };
+                let copied = if newline.is_null() { limit } else { (newline as usize - position as usize) + 1 };
+                // SAFETY: fgets requires a disjoint writable destination; copied fits both ranges.
+                unsafe {
+                    ptr::copy_nonoverlapping(position, cursor.cast::<u8>(), copied);
+                    (*stream).read_position = position.add(copied);
+                    cursor = cursor.add(copied);
+                }
+                remaining -= copied as c_int;
+                if !newline.is_null() || remaining == 1 { break; }
+            }
             let character = unsafe { read_byte_held(stream) };
             if character == EOF {
                 // An earlier direction error can leave F_ERR set even when this

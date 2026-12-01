@@ -437,6 +437,35 @@ static int binary_record(void)
     return 0;
 }
 
+static int buffered_fgets(void)
+{
+    static const unsigned char input[]={'a',0,'b','\n','c','d','\n','x','y','z'};
+    struct cookie state={0};
+    memcpy(state.data,input,sizeof input); state.len=sizeof input;
+    cookie_io_functions_t functions={reader,writer,seeker,closer};
+    FILE *f=fopencookie(&state,"r",functions);
+    char buffer[12], line[16];
+    if (!f || setvbuf(f,buffer,_IOFBF,sizeof buffer)) return 86;
+    memset(line,0x55,sizeof line);
+    if (fgets(line,3,f)!=line || memcmp(line,"a\0\0",3) || ftell(f)!=2) return 87;
+    if (ungetc('X',f)!='X' || ftell(f)!=1) return 88;
+    if (fgets(line,3,f)!=line || memcmp(line,"Xb\0",3) || ftell(f)!=3) return 89;
+    if (fgets(line,2,f)!=line || memcmp(line,"\n\0",2) || ftell(f)!=4) return 90;
+    if (fgets(line,sizeof line,f)!=line || strcmp(line,"cd\n") || ftell(f)!=7) return 91;
+    if (fgets(line,sizeof line,f)!=line || strcmp(line,"xyz") || !feof(f) || ferror(f) || ftell(f)!=10) return 92;
+    if (fgets(line,sizeof line,f)!=NULL || fclose(f) || state.closes!=1) return 93;
+
+    memset(&state,0,sizeof state); memcpy(state.data,"abcdef",6); state.len=6; state.read_fail_at=2;
+    f=fopencookie(&state,"r",functions);
+    if (!f || setvbuf(f,buffer,_IOFBF,sizeof buffer)) return 94;
+    memset(line,0x55,sizeof line); errno=0;
+    if (fgets(line,sizeof line,f)!=NULL || !ferror(f) || feof(f) || errno!=EIO) return 95;
+    if (ftell(f)!=4) return 96;
+    clearerr(f); state.read_fail_at=0;
+    if (fgets(line,sizeof line,f)!=line || strcmp(line,"ef") || !feof(f) || fclose(f)) return 97;
+    return 0;
+}
+
 /* A cookie read fills the user buffer, then fails at its next callback.
  * Recovery must discard the error while preserving the logical seek target. */
 static int cookie_read_recovery(void)
@@ -492,6 +521,7 @@ int main(int argc,char **argv)
     status=cookie_callback_reentry(); if(status) return status;
     status=binary_record(); if(status) return status;
     status=cookie_read_recovery(); if(status) return status;
+    status=buffered_fgets(); if(status) return status;
     status=fixed_seek_recovery(); if(status) return status;
     /* Deliberately left open: ordinary exit must flush the registered cookie.
      * Userdata is static and survives main; no close callback is expected. */
