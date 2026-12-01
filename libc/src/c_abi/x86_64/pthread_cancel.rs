@@ -199,7 +199,7 @@ fn current_cleanup_slot() -> Option<&'static SelectedWorkerCancellation> {
     Some(state)
 }
 
-#[inline(always)]
+#[inline]
 fn current_pthread_slot() -> Option<&'static SelectedWorkerCancellation> {
     let state = current_cleanup_slot()?;
     (state.kind.load(Ordering::Acquire) == SLOT_PTHREAD).then_some(state)
