@@ -733,17 +733,17 @@ unsafe fn copy_relocation(
 /// read-only mapping.
 unsafe fn admitted_target(
     object: &Object, writable: &mut WritableLoadCache, start: u64, length: u64, word: bool,
-) -> Option<()> {
+) -> Option<u64> {
     if (word && start & 7 != 0) || !unsafe { writable.contains(object.phdr, object.phnum, start, length) } {
         return None;
     }
-    runtime_address(object.base, start)?;
-    Some(())
+    runtime_address(object.base, start)
 }
 
 /// [`admitted_target`] for a single target outside a relocation pass.
 unsafe fn write_target(object: &Object, start: u64, length: u64, word: bool) -> Option<()> {
-    unsafe { admitted_target(object, &mut WritableLoadCache::default(), start, length, word) }
+    unsafe { admitted_target(object, &mut WritableLoadCache::default(), start, length, word) }?;
+    Some(())
 }
 
 unsafe fn preflight_object(scope: &SymbolScope<'_>, objects: &[Object], owner: usize) -> Option<()> {
@@ -751,18 +751,30 @@ unsafe fn preflight_object(scope: &SymbolScope<'_>, objects: &[Object], owner: u
 }
 
 unsafe fn preflight_object_binding(scope: &SymbolScope<'_>, objects: &[Object], owner: usize, lazy: bool) -> Option<()> {
-    unsafe { preflight_object_resolved(scope, objects, owner, lazy, None) }
+    unsafe { preflight_object_words(scope, objects, owner, lazy, |_| Some(())) }
+}
+
+#[derive(Clone, Copy)]
+struct PreparedWord {
+    address: u64,
+    offset: u64,
+    kind: u32,
+    symbol: usize,
+    addend: i64,
+    value: Option<u64>,
 }
 
 /// Resolve every RELA/JMPREL relocation of `objects[owner]` before any write
 /// and reject what musl's `do_relocs` rejects: an unsupported relocation type
 /// or a missing strong definition, plus crabc's COPY and private-runtime
-/// admission rules. A non-lazy caller keeps each word value, in table order,
-/// for [`apply_resolved_word_relocations`]. RELR words need no symbol and are
-/// applied directly, as in musl.
-unsafe fn preflight_object_resolved(
+/// admission rules. Record each admitted word in table order. RELR words need
+/// no symbol and are applied directly.
+///
+/// # Safety
+/// The object's parsed tables and all objects in its scope must remain readable.
+unsafe fn preflight_object_words(
     scope: &SymbolScope<'_>, objects: &[Object], owner: usize, lazy: bool,
-    mut resolved: Option<&mut LoaderVec<u64>>,
+    mut record_word: impl FnMut(PreparedWord) -> Option<()>,
 ) -> Option<()> {
     let object = &objects[owner];
     preflight_relocation_table_layout(object)?;
@@ -799,19 +811,18 @@ unsafe fn preflight_object_resolved(
                 return None;
             }
             let addend = unsafe { read_i64(entry.add(16)) };
-            let length = if kind == R_COPY {
+            if kind == R_COPY {
                 if table != object.rela { return None; }
-                unsafe { copy_relocation(scope, objects, owner, offset, symbol, addend) }?.length
-            } else {
-                let value = unsafe { word_resolution(scope, objects, owner, offset, kind, symbol, addend, lazy) }?;
-                // A non-lazy caller keeps each word value for application,
-                // which then needs no second symbol lookup.
-                if let Some(resolved) = resolved.as_deref_mut() { resolved.push(value?)?; }
-                if kind == R_X86_64_PC32 { 4 }
+                let copy = unsafe { copy_relocation(scope, objects, owner, offset, symbol, addend) }?;
+                unsafe { admitted_target(object, &mut writable, offset, copy.length, false) }?;
+                continue;
+            }
+            let value = unsafe { word_resolution(scope, objects, owner, offset, kind, symbol, addend, lazy) }?;
+            let length = if kind == R_X86_64_PC32 { 4 }
                 else if cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC { 16 }
-                else { 8 }
-            };
-            unsafe { admitted_target(object, &mut writable, offset, length, kind != R_COPY && kind != R_X86_64_PC32) }?;
+                else { 8 };
+            let address = unsafe { admitted_target(object, &mut writable, offset, length, kind != R_X86_64_PC32) }?;
+            record_word(PreparedWord { address, offset, kind, symbol, addend, value })?;
         }
     }
     Some(())
@@ -925,7 +936,7 @@ unsafe fn relocate_initial_graph_inner(
     let mut resolved_start = LoaderVec::<usize>::new();
     for owner in 0..scope.indices.len() {
         resolved_start.push(resolved.len())?;
-        unsafe { preflight_object_resolved(&scope, objects, owner, false, Some(&mut resolved)) }?;
+        unsafe { preflight_object_words(&scope, objects, owner, false, |word| resolved.push(word.value?)) }?;
     }
     resolved_start.push(resolved.len())?;
     // Libraries first, main last, matching musl. All copies form the final

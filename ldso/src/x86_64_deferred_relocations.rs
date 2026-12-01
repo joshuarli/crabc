@@ -42,55 +42,55 @@ pub(in super::super) unsafe fn relocate_new(objects: &[Object], indices: &[usize
     if first_new == 0 || first_new > objects.len() || indices.iter().any(|index| *index >= objects.len()) { return None; }
     let scope = SymbolScope { indices, module_count: objects.iter().map(|object| object.tls_module_id).max().unwrap_or(0),
         static_tls_count, initial: false };
-    let mut capacity = 0usize;
+    let mut words = LoaderVec::new();
+    let mut ends = LoaderVec::new();
+    let mut deferred_count = 0usize;
     for owner in first_new..objects.len() {
         let object = &objects[owner];
-        unsafe { preflight_object_binding(&scope, objects, owner, lazy && !object.bind_now) }?;
-        capacity = capacity.checked_add(object.relasz / ELF64_RELA_SIZE)?.checked_add(object.pltrelsz / ELF64_RELA_SIZE)?;
+        // SAFETY: The caller retains the mapped objects and owns new mappings.
+        unsafe { preflight_object_words(&scope, objects, owner, lazy && !object.bind_now, |word| {
+            words.push(word)?;
+            deferred_count += usize::from(word.value.is_none());
+            Some(())
+        }) }?;
+        ends.push(words.len())?;
     }
-    let mut pending = PendingRelocations::new(capacity)?;
+    let mut pending = PendingRelocations::new(deferred_count)?;
     // Complete graph preflight precedes any new destination write, including
     // deferred spans in the same metadata/overlap proof as immediate writes.
-    for owner in first_new..objects.len() {
+    let mut start = 0;
+    for (owner, &end) in (first_new..objects.len()).zip(ends.iter()) {
         let object = &objects[owner];
         #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
         let mut descriptor_index = 0usize;
-        for (table, bytes) in [(object.rela, object.relasz), (object.jmprel, object.pltrelsz)] {
-            for index in 0..bytes / ELF64_RELA_SIZE {
-                let entry = unsafe { table.add(index * ELF64_RELA_SIZE) };
-                let info = unsafe { read_u64(entry.add(8)) };
-                let kind = info as u32;
-                if kind == R_NONE { continue; }
-                let record = DeferredRelocation { owner, offset: unsafe { read_u64(entry) },
-                    kind, symbol: (info >> 32) as usize, addend: unsafe { read_i64(entry.add(16)) } };
-                match unsafe { word_resolution(&scope, objects, owner, record.offset, kind, record.symbol, record.addend, lazy && !object.bind_now) }? {
-                    Some(value) => {
-                        let address = runtime_address(object.base, record.offset)?;
-                        #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
-                        if kind == R_X86_64_TLSDESC {
-                            // SAFETY: Preflight validated the relocation and symbol scope.
-                            if let Some(coordinates) = unsafe { dynamic_tlsdesc_coordinates(
-                                &scope, objects, owner, record.symbol, record.addend) }? {
-                                let records = *descriptors.get(owner)?;
-                                if records.is_null() { return None; }
-                                // SAFETY: The registry allocated one record per relocation and retains it with this object.
-                                unsafe {
-                                    let record = records.add(descriptor_index);
-                                    record.write(coordinates);
-                                    core::ptr::write_unaligned(address as *mut u64, tlsdesc_dynamic as *const () as u64);
-                                    core::ptr::write_unaligned((address + 8) as *mut u64, record as u64);
-                                }
-                                descriptor_index = descriptor_index.checked_add(1)?;
-                                continue;
-                            }
-                        }
-                        // SAFETY: The graph-wide preflight admitted this target.
-                        unsafe { write_resolved_word(address, kind, value); }
+        for &word in &words[start..end] {
+            let PreparedWord { address, offset, kind, symbol, addend, value } = word;
+            let Some(value) = value else {
+                pending.push(DeferredRelocation { owner, offset, kind, symbol, addend })?;
+                continue;
+            };
+            #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+            if kind == R_X86_64_TLSDESC {
+                // SAFETY: Preflight validated the relocation and symbol scope.
+                if let Some(coordinates) = unsafe { dynamic_tlsdesc_coordinates(
+                    &scope, objects, owner, symbol, addend) }? {
+                    let records = *descriptors.get(owner)?;
+                    if records.is_null() { return None; }
+                    // SAFETY: The registry allocated one record per relocation and retains it with this object.
+                    unsafe {
+                        let record = records.add(descriptor_index);
+                        record.write(coordinates);
+                        core::ptr::write_unaligned(address as *mut u64, tlsdesc_dynamic as *const () as u64);
+                        core::ptr::write_unaligned((address + 8) as *mut u64, record as u64);
                     }
-                    None => pending.push(record)?,
+                    descriptor_index = descriptor_index.checked_add(1)?;
+                    continue;
                 }
             }
+            // SAFETY: The graph-wide preflight admitted this target.
+            unsafe { write_resolved_word(address, kind, value); }
         }
+        start = end;
         unsafe { apply_relr_table(object) }?;
     }
     Some(pending)
