@@ -383,6 +383,40 @@ class StartupAttemptReplayTests(unittest.TestCase):
                         state, SimpleNamespace(name=row_name, timed_artifact=artifact), 1.0, evidence.MATCHED_REFERENCE_IMAGE)
                 attempt["measurement"][field] = produced
                 self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)["status"], "pass")
+                if row_name == "startup":
+                    loop_dir = work / "counts/getpid"
+                    for name, lane in lanes.items():
+                        targets = [(n, loop_dir / f"{name}-n{n}-perf") for n in (200000, 400000, 600000)]
+                        if name == "musl":
+                            targets.append((200000, loop_dir / "probe"))
+                        for n, output in targets:
+                            for index in range(3):
+                                trial = output / f"trial-{index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text(f"{100 + n * (10 if name == 'musl' else 11)},,instructions:u,1000,100.00,,,\n")
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", "/app/bin/workload", "getpid", str(n)]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                    loop_row = next(item for item in runner.performance_rows(ROOT) if item.name == "getpid")
+                    lane_records = {name: SimpleNamespace(root=path) for name, path in lanes.items()}
+                    with patch.object(runner, "counts_trial", return_value=[2_000_100] * 3), \
+                         patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                         patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: ["getpid", str(item.iterations)]):
+                        loop = runner.collect_loop_instructions(ROOT, state.timing_launcher, lane_records, loop_row,
+                                                                loop_dir, 1.0, {"musl": 100, "crabc": 100})
+                    produced["loops"] = {"getpid": loop}
+                    attempt["measurement"]["selected_workloads"] = ["startup", "getpid"]
+                    checked = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    self.assertEqual(checked["loops"]["getpid"]["status"], "pass")
+                    loop["n1"] += 1
+                    with self.assertRaisesRegex(evidence.EvidenceError, "probe size differs"):
+                        evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                    loop["n1"] -= 1
                 attempt["tools"]["before"]["host"]["environment"]["CRABC_PERF_CONTAINER_POLICY"] = evidence.PERFORMANCE_CONTAINER_POLICY
                 with self.assertRaisesRegex(evidence.EvidenceError, "instruction container authority"):
                     evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1, row_name=row_name)

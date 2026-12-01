@@ -64,6 +64,8 @@ SYSCALL_LIMIT_FACTOR = 1
 INSTRUCTION_LIMIT_RATIO = 1.10
 MIN_REFERENCE_LOOP_INSTRUCTIONS = 1_000_000
 INSTRUCTION_DETERMINISM_TOLERANCE = 0.0001
+INSTRUCTION_LINEARITY_TOLERANCE = 0.005
+COLLECTOR_LOOP_ROWS = ("clock_gettime", "gettimeofday", "getpid")
 # One attempt budget is one immutable process roster.  ``full`` is the release
 # statistical protocol; ``implementation-smoke`` runs the identical 114-row
 # build, timing, syscall, live-probe, and observer/cgroup route with one paired
@@ -3638,8 +3640,10 @@ def replay_attempt_startup_instructions(
         require(set(record) == {"status", "reason"} and isinstance(record["reason"], str),
                 f"attempt {index} unavailable startup instruction record differs")
         return None
-    require(set(record) == {"status", "reference", "timeout_ms", "link", "nop_source", "nop_binary",
-                            "nop_compile", "roots", "instructions"} and record["status"] == "complete",
+    fields = {"status", "reference", "timeout_ms", "link", "nop_source", "nop_binary", "nop_compile", "roots", "instructions"}
+    if "loops" in record:
+        fields.add("loops")
+    require(set(record) == fields and record["status"] == "complete",
             f"attempt {index} startup instruction fields differ")
     require(attempt["tools"]["before"]["host"]["environment"].get("CRABC_PERF_CONTAINER_POLICY")
             == INSTRUCTION_CONTAINER_POLICY, f"attempt {index} instruction container authority differs")
@@ -3729,7 +3733,41 @@ def replay_attempt_startup_instructions(
                                        *replayed["wrapper_runs"].values()))
     ratio = replayed["ratio_insn"]
     status = "pass" if deterministic and ratio is not None and 0 < ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
-    return {"status": status, "reference_label": label, "instructions": {"ratio_insn": ratio}}
+    checked_loops: dict[str, dict[str, Any]] = {}
+    if "loops" in record:
+        loops = record["loops"]
+        selected = attempt["measurement"].get("selected_workloads", [])
+        expected = [name for name in selected if name in COLLECTOR_LOOP_ROWS] if row_name == "startup" else []
+        require(isinstance(loops, dict) and set(loops) == set(expected), "instruction loop roster differs")
+        canonical = canonical_workload_invocations(checkout)
+        for name, loop in loops.items():
+            require(isinstance(loop, dict), f"{name} instruction record differs")
+            if loop.get("status") == "unavailable":
+                require(set(loop) == {"status", "reason"} and isinstance(loop["reason"], str),
+                        f"{name} unavailable instruction record differs")
+                continue
+            require(set(loop) == {"status", "n1", "instructions"} and loop["status"] == "complete",
+                    f"{name} instruction fields differ")
+            initial = canonical[name]
+            initial_n = initial["iterations_per_process"]
+            loop_dir = work / "counts" / name
+            n1 = replay_loop_probe(checkout, launcher, lanes["musl"], loop_dir / "probe", work / "counts-nop-musl",
+                                   record["timeout_ms"], initial["binary"], initial["arguments"], initial_n, b"ok\n")
+            require(loop["n1"] == n1, f"{name} instruction probe size differs")
+            invocations = {lane: [(n, initial["binary"], [initial["arguments"][0], str(n), *initial["arguments"][2:]])
+                                  for n in (n1, 2 * n1, 3 * n1)] for lane in lanes}
+            values = replay_loop_instructions(checkout, launcher, lanes, loop_dir, record["timeout_ms"], invocations, b"ok\n")
+            require(values == loop["instructions"], f"{name} instructions differ from raw trials")
+            samples = (values["ref_runs"], values["cand_runs"])
+            stable = all((max(trials) - min(trials)) / (sum(trials) / len(trials)) <= INSTRUCTION_DETERMINISM_TOLERANCE
+                         for lane in samples for trials in lane)
+            means = [[sum(trials) / len(trials) for trials in lane] for lane in samples]
+            linear = all((second - first != 0 and abs((third - second) - (second - first)) / abs(second - first)
+                          <= INSTRUCTION_LINEARITY_TOLERANCE) for first, second, third in means)
+            loop_ratio = values["ratio_insn"]
+            loop_status = "pass" if stable and linear and loop_ratio is not None and 0 < loop_ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
+            checked_loops[name] = {"status": loop_status, "reference_label": label, "instructions": {"ratio_insn": loop_ratio}}
+    return {"status": status, "reference_label": label, "instructions": {"ratio_insn": ratio}, "loops": checked_loops}
 
 
 def _replay_attempt(
@@ -3775,6 +3813,8 @@ def _replay_attempt(
     for name in ("startup", "startup_constructor_destructor"):
         instruction = replay_attempt_startup_instructions(checkout, attempt, work_dir, index, row_name=name)
         if instruction is not None:
+            for loop_name, loop in instruction.pop("loops", {}).items():
+                scorecard[loop_name]["instruction"] = loop
             scorecard[name]["instruction"] = instruction
     return product_path, scorecard
 
@@ -3929,7 +3969,7 @@ def replay_collection(
     require(seen_indices == {1, 2, 3}, "collector omitted an attempt index")
     require(len(image_ids) == 1, "collector attempts used different Docker images")
     scorecard = {"budget": budget, **collector_scorecard(scorecards)}
-    for name in ("startup", "startup_constructor_destructor"):
+    for name in ("startup", "startup_constructor_destructor", *COLLECTOR_LOOP_ROWS):
         if name not in scorecard["rows"]:
             continue
         instruction_attempts = [item[name].get("instruction") for item in scorecards]

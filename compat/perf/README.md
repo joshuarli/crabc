@@ -232,10 +232,11 @@ trace evidence.
 
 Each native attempt also collects startup and constructor/destructor instruction
 trials against the matched reference. The collector replays their build inputs, staged roots,
-wrapper calibration and raw counters, and requires all three attempts to
-pass the instruction bound. It reports every other row's missing matched-LLVM
-instruction evidence as a release blocker. Existing attempts without these
-trials remain nonqualifying.
+wrapper calibration and raw counters. It also replays the three-iteration
+instruction trials for `clock_gettime`, `gettimeofday` and `getpid`. All three
+attempts must pass the instruction bound. Every other row's missing
+matched-LLVM instruction evidence remains a release blocker. Existing attempts
+without these trials remain nonqualifying.
 
 The counted supervisor writes its result with a fixed-cost decimal encoder.
 Its rusage formatting therefore retires the same instruction count whether a
