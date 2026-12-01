@@ -817,6 +817,7 @@ class BuildState:
     # treating a receipt hash as a substitute for graph evidence.
     graph_receipts: dict[str, dict[str, Any]] = field(default_factory=dict)
     timing_launcher: TimingLauncher | None = None
+    counts_nop_compile: dict[str, Any] | None = None
 
     @property
     def driver(self) -> Path:
@@ -1126,15 +1127,10 @@ def musl_link(
         require((crt / "Scrt1.o").is_file() and (crt / "crti.o").is_file()
                 and (crt / "crtn.o").is_file() and (crt / "libc.so").is_file(),
                 f"clang musl root lacks its own CRT/libc: {root}")
-        mode: list[str] = ["-shared", f"-Wl,-soname,{name}"] if shared else [
-            "-pie", f"-Wl,--dynamic-linker,{crt}/ld-musl-x86_64.so.1",
-            str(crt / "Scrt1.o"), str(crt / "crti.o"),
-        ]
-        command = ["/usr/bin/clang", "-nostdlib", *mode, *linker_flags,
-                   *link_flags,
-                   *(str(item.object) for item in objects), *(str(path) for path in direct),
-                   f"-L{crt}", "-lc", *([] if shared else [str(crt / "crtn.o")]),
-                   "-o", str(output)]
+        command = evidence.matched_musl_link_command(
+            str(root), name, shared, linker_flags, link_flags, [str(item.object) for item in objects],
+            [str(path) for path in direct], str(output),
+        )
     capture = command_capture(command, state.root, state.raw_root / f"musl-link-{name}", f"musl link {name}")
     require(output.is_file(), f"pinned musl compiler did not produce output: {name}")
     raw = readelf_capture("/usr/bin/readelf", output, state.raw_root, f"musl-{name}", state.root)
@@ -3610,6 +3606,13 @@ def run_attempt(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             "memory_observers": memory_observers,
             "workloads": workloads,
         }
+        try:
+            startup = next(row for row in selected if row.name == "startup")
+            report["measurement"]["instruction_startup"] = collect_startup_instructions(
+                state, startup, args.timeout, report["attempt"]["docker_image_id"],
+            )
+        except (StopIteration, AdapterError, evidence.EvidenceError, OSError) as error:
+            report["measurement"]["instruction_startup"] = {"status": "unavailable", "reason": str(error)}
         report["source"]["after"] = evidence.seal_files(source_paths)
         report["source"]["source_sha256_after"] = native_source_digest(root)
         report["product"]["after"] = record_product(root, product)
@@ -3767,8 +3770,8 @@ def check(args: argparse.Namespace) -> evidence.CheckedReport:
 # gate reader; limits import from x86_64_evidence and are never redefined.
 
 COUNTS_KIND = KIND + "-counts"
-COUNTS_MIN_REF_LOOP_INSNS = 1_000_000
-COUNTS_DETERMINISM_TOLERANCE = 0.0001
+COUNTS_MIN_REF_LOOP_INSNS = evidence.MIN_REFERENCE_LOOP_INSTRUCTIONS
+COUNTS_DETERMINISM_TOLERANCE = evidence.INSTRUCTION_DETERMINISM_TOLERANCE
 COUNTS_LINEARITY_TOLERANCE = 0.005
 COUNTS_PERF_REPEATS = 3
 COUNTS_FIXED_N_STRESS_ROWS = frozenset({"loader_dynamic_tls_growth"})
@@ -3776,11 +3779,7 @@ COUNTS_PAIRED_THREAD_ROWS = frozenset({
     "allocator_worker_local_4k", "allocator_worker_local_64",
     "pthread_create_join_tls", "pthread_mutex_cond_ping_pong",
 })
-COUNTS_NOP_SOURCE = (
-    "void _start(void) {\n"
-    "    __asm__ volatile (\"mov $60,%%eax; xor %%edi,%%edi; syscall\" ::: \"memory\");\n"
-    "}\n"
-)
+COUNTS_NOP_SOURCE = evidence.COUNTS_NOP_SOURCE
 ALLOCATOR_STARTUP_OPEN_PATHS = (
     "/proc/sys/vm/overcommit_memory",
     "/sys/kernel/mm/transparent_hugepage/enabled",
@@ -3831,6 +3830,66 @@ def default_counts_reference() -> tuple[Path, str]:
     require(completed.returncode == 0, "rustc -vV failed for counts reference selection")
     root, label = select_counts_reference(candidates, completed.stdout)
     return Path(root), label
+
+
+def capture_matched_reference(image_id: str) -> dict[str, Any]:
+    root = Path(evidence.MATCHED_MUSL_ROOT)
+    require((root / "lib/ld-musl-x86_64.so.1").resolve(strict=True) == (root / "lib/libc.so").resolve(strict=True),
+            "matched reference loader does not resolve to its libc")
+    try:
+        rustc = subprocess.run(["rustc", "-vV"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               text=True, check=False, timeout=20)
+    except subprocess.TimeoutExpired as error:
+        raise AdapterError("matched reference rustc version timed out") from error
+    require(rustc.returncode == 0, "matched reference rustc version failed")
+    record = {
+        "artifacts": {path: external_tool_identity(Path(path))["sha256"] for path in evidence.MATCHED_REFERENCE_ARTIFACTS},
+        "clang_version": (root / ".clang-version").read_text(encoding="utf-8"),
+        "rustc_version": rustc.stdout,
+    }
+    evidence.verify_matched_reference(record, image_id)
+    return record
+
+
+def collect_startup_instructions(
+    attempt: BuildState, row: performance_profile.PerformanceRow, timeout: float, image_id: str,
+) -> dict[str, Any]:
+    reference = capture_matched_reference(image_id)
+    work = attempt.work / "instructions"
+    work.mkdir()
+    state = BuildState(root=attempt.root, work=work, product=attempt.product, musl_cc=attempt.musl_cc,
+                       raw_root=work / "raw", objects={"workload": attempt.objects["workload"]},
+                       candidate={"workload": attempt.candidate["workload"]}, timing_launcher=attempt.timing_launcher)
+    provider = musl_link(state, "workload", [state.objects["workload"]], shared=False,
+                         musl_root=Path(evidence.MATCHED_MUSL_ROOT))
+    assert_provider_dynamic(provider, state.root, ["libc.so"], "matched musl workload")
+    lanes = {name: stage_lane(work, state, name=name, selected=[row], product=state.product,
+                              musl_root=Path(evidence.MATCHED_MUSL_ROOT)) for name in ("musl", "crabc")}
+    launcher = state.timing_launcher
+    require(launcher is not None, "instruction timing launcher is absent")
+    counts_calibrate_wrapper(state, launcher, lanes, timeout)
+    for name, lane in lanes.items():
+        counts_trial("perf", state.root, launcher, lane.root, virtual_binary(row, lane), virtual_arguments(row, lane),
+                     work / "counts/startup" / f"{name}-perf", timeout)
+        normalize_retained_tree(state.root, work / "counts/startup" / f"{name}-perf")
+        normalize_retained_tree(state.root, lane.root)
+    result = evidence.replay_startup_instructions(
+        state.root, launcher.output, {name: lane.root for name, lane in lanes.items()}, work / "counts/startup",
+        {name: work / f"counts-nop-{name}" for name in lanes}, timeout_milliseconds(timeout),
+        {name: (virtual_binary(row, lane), virtual_arguments(row, lane)) for name, lane in lanes.items()},
+        EXPECTED_STDOUT,
+    )
+    require(capture_matched_reference(image_id) == reference, "matched reference changed during startup trials")
+    return {
+        "status": "complete", "reference": reference, "timeout_ms": timeout_milliseconds(timeout),
+        "link": {"output": retained_identity(state.root, provider.output), "command": provider.command, "raw": provider.raw},
+        "nop_source": retained_identity(state.root, work / "build/counts-nop.c"),
+        "nop_binary": retained_identity(state.root, work / "build/counts-nop"),
+        "nop_compile": state.counts_nop_compile,
+        "roots": {name: {"root": recorded_path(state.root, lane.root), "inventory": evidence.inventory_tree(lane.root)}
+                  for name, lane in lanes.items()},
+        "instructions": result,
+    }
 
 
 def counts_per_op(value_hi: float, value_lo: float, n_hi: int, n_lo: int) -> float:
@@ -4093,17 +4152,16 @@ def counts_trial(
     repeats: int = COUNTS_PERF_REPEATS,
 ) -> Any:
     if tool == "perf":
-        runs = []
         for index in range(repeats):
             trial = outdir / f"trial-{index}"
             with start_peer(trial / "peer") if start_peer is not None else nullcontext():
                 command = ["perf", "stat", "-x,", "-e", "instructions:u",
                            *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)]
                 run_counts_tool(command, root, timeout, tool, trial)
-                runs.append(evidence.replay_instruction_trial(
-                    trial, recorded_command(root, command), EXPECTED_STDOUT if expect_stdout else b"",
-                ))
-        return runs
+        return evidence.replay_instruction_trials(
+            root, launcher.output, lane_root, outdir, timeout_milliseconds(timeout), binary, arguments,
+            EXPECTED_STDOUT if expect_stdout else b"", repeats,
+        )
     command = counts_launcher_command(launcher, lane_root, outdir, timeout, binary, arguments)
     with start_peer(outdir / "peer") if start_peer is not None else nullcontext():
         run_counts_tool(
@@ -4149,9 +4207,14 @@ def counts_calibrate_wrapper(
     source, output = state.work / "build/counts-nop.c", state.work / "build/counts-nop"
     if not output.is_file():
         source.write_text(COUNTS_NOP_SOURCE, encoding="utf-8")
-        command_capture([str(state.musl_cc), "-O2", "-static", "-nostdlib", "-fno-pic",
-                         str(source), "-o", str(output)],
-                        state.root, state.raw_root / "counts-nop-compile", "counts nop compile")
+        capture = command_capture([str(state.musl_cc), "-O2", "-static", "-nostdlib", "-fno-pic",
+                                   str(source), "-o", str(output)],
+                                  state.root, state.raw_root / "counts-nop-compile", "counts nop compile")
+        state.counts_nop_compile = {
+            "command": recorded_command(state.root, capture["command"]),
+            "stdout": retained_identity(state.root, capture["stdout"]),
+            "stderr": retained_identity(state.root, capture["stderr"]),
+        }
         require(output.is_file(), "counts nop calibration binary was not produced")
     wrapper: dict[str, int] = {}
     for name, lane in lanes.items():
@@ -4205,6 +4268,14 @@ def measure_counts_loop(
     initial_n = row.iterations if start_peer is None else row.iterations // 3
     probe = trial("perf", lanes["musl"], counts_scaled_row(row, initial_n), out_root / "probe")
     n1 = scale_counts_n1(initial_n, sum(probe) // len(probe), wrapper["musl"])
+    probe_row = counts_scaled_row(row, initial_n)
+    replayed_n1 = evidence.replay_loop_probe(
+        root, launcher.output, lanes["musl"].root, out_root / "probe",
+        out_root.parent.parent / "counts-nop-musl", timeout_milliseconds(timeout),
+        virtual_binary(probe_row, lanes["musl"]), virtual_arguments(probe_row, lanes["musl"]),
+        initial_n, EXPECTED_STDOUT,
+    )
+    require(replayed_n1 == n1, "loop probe size differs from raw trials")
     require(start_peer is None or n1 == initial_n,
             "private peer budget cannot supply the minimum reference instruction count at N1")
     n_values = (n1, 2 * n1, 3 * n1)
@@ -4250,7 +4321,22 @@ def measure_counts_loop(
         "per_op": {"ref": ref_perop, "cand": cand_perop},
         "ratio_insn": ratio, "delta_insn": cand_perop - ref_perop,
     }
+    if not paired:
+        replayed = evidence.replay_loop_instructions(
+            root, launcher.output, {name: lane.root for name, lane in lanes.items()}, out_root,
+            timeout_milliseconds(timeout),
+            {name: [(item.iterations, virtual_binary(item, lane), virtual_arguments(item, lane))
+                    for item in invocations] for name, lane in lanes.items()}, EXPECTED_STDOUT,
+        )
+        require(replayed == instructions, "loop instruction results differ from raw trials")
     if paired:
+        replayed = evidence.replay_paired_instruction_trials(
+            root, launcher.output, {name: lane.root for name, lane in lanes.items()}, out_root / "paired",
+            timeout_milliseconds(timeout),
+            {name: [(item.iterations, virtual_binary(item, lane), virtual_arguments(item, lane))
+                    for item in invocations] for name, lane in lanes.items()}, EXPECTED_STDOUT, DEFAULT_SEED,
+        )
+        require(replayed == insn, "paired loop instruction results differ from raw trials")
         increments = {
             name: [second - first for first, second in zip(runs[0], runs[1], strict=True)]
             for name, runs in insn.items()
@@ -4337,13 +4423,22 @@ def measure_counts_startup(
         syscall_excess=judgement["excess"])
     if stress_diagnostic and status == "pass":
         status = "nondeterministic"
+    instructions: dict[str, Any] = {"ref_runs": insn["musl"], "cand_runs": insn["crabc"],
+                                    "startup": {"ref": startup["musl"], "cand": startup["crabc"],
+                                                "wrapper": dict(wrapper)},
+                                    "ratio_insn": ratio, "delta_insn": startup["crabc"] - startup["musl"]}
+    if not stress_diagnostic:
+        work = out_root.parent.parent
+        replayed = evidence.replay_startup_instructions(
+            root, launcher.output, {name: lane.root for name, lane in lanes.items()}, out_root,
+            {name: work / f"counts-nop-{name}" for name in lanes}, timeout_milliseconds(timeout),
+            invocation, EXPECTED_STDOUT,
+        )
+        require(replayed == instructions, "startup instruction results differ from raw trials")
     record = {
         "args": virtual_arguments(row, lanes["musl"]),
         "n": {"n1": row.iterations, "n2": row.iterations, "n3": row.iterations},
-        "instructions": {"ref_runs": insn["musl"], "cand_runs": insn["crabc"],
-                         "startup": {"ref": startup["musl"], "cand": startup["crabc"],
-                                     "wrapper": dict(wrapper)},
-                         "ratio_insn": ratio, "delta_insn": startup["crabc"] - startup["musl"]},
+        "instructions": instructions,
         "syscalls": {
             "ref": {"per_op": judgement["reference"]["total"],
                     "whole": {"total": syscalls["musl"]["total"], "calls": syscalls["musl"]["calls"]},
@@ -4360,6 +4455,13 @@ def measure_counts_startup(
         "status": status,
     }
     if stress_diagnostic:
+        replayed = evidence.replay_paired_instruction_trials(
+            root, launcher.output, {name: lane.root for name, lane in lanes.items()}, out_root / "paired",
+            timeout_milliseconds(timeout),
+            {name: [(None, *invocation[name])] for name in lanes}, EXPECTED_STDOUT, DEFAULT_SEED,
+        )
+        require({name: values[0] for name, values in replayed.items()} == insn,
+                "paired startup instruction results differ from raw trials")
         corrected = {name: [counts_subtract(value, wrapper[name]) for value in runs] for name, runs in insn.items()}
         record["instructions"]["paired"] = paired_instruction_counts(corrected, paired_plan, matched)
         record["stress_diagnostic"] = True
@@ -4378,6 +4480,10 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
     raw_root.mkdir()
     musl_root, reference_label = default_counts_reference()
     matched = reference_label.startswith("matched-llvm-")
+    image_id = os.environ.get("CRABC_PERF_DOCKER_IMAGE_ID")
+    pinned_reference = capture_matched_reference(image_id) if (
+        image_id == evidence.MATCHED_REFERENCE_IMAGE and musl_root == Path(evidence.MATCHED_MUSL_ROOT) and matched
+    ) else None
     product = physical_path(args.dynamic_product, "supplied dynamic product", directory=True)
     product_identity = evidence.dynamic_product_identity(root, product)
     product_source = native_source_digest(root)
@@ -4420,6 +4526,9 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             "supplied dynamic product changed during instruction counting")
     require(native_source_digest(root) == product_source,
             "product source changed during instruction counting")
+    if pinned_reference is not None:
+        require(capture_matched_reference(image_id) == pinned_reference,
+                "matched reference changed during instruction counting")
     report = {
         "schema": SCHEMA, "kind": COUNTS_KIND,
         "status": "complete" if all(item["status"] != "unavailable" for item in rows.values()) else "partial",
@@ -4429,7 +4538,8 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             "source_revision": git_revision(root),
             "source_sha256": product_source,
             "source_clean": git_clean(root),
-            "image_id": os.environ.get("CRABC_PERF_DOCKER_IMAGE_ID"),
+            "image_id": image_id,
+            "matched_reference": pinned_reference,
             "reference_label": reference_label,
             "reference_root": str(musl_root),
             "rustc": rustc.stdout if rustc.returncode == 0 else "unknown",

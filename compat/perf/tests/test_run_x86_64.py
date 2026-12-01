@@ -1196,6 +1196,51 @@ class CountsPureHelpersTests(unittest.TestCase):
 
 
 class CountsRouteTests(unittest.TestCase):
+    def test_pinned_reference_capture_rejects_changed_image_artifacts(self) -> None:
+        def identity(path: Path) -> dict[str, str]:
+            return {"sha256": runner.evidence.MATCHED_REFERENCE_ARTIFACTS[str(path)]}
+
+        with patch.object(Path, "resolve", return_value=Path("/same-libc")), \
+             patch.object(Path, "read_text", return_value="Alpine clang version 23.1.5\n"), \
+             patch.object(runner.subprocess, "run", return_value=SimpleNamespace(
+                 returncode=0, stdout=runner.evidence.MATCHED_REFERENCE_RUSTC)), \
+             patch.object(runner, "external_tool_identity", side_effect=identity):
+            record = runner.capture_matched_reference(runner.evidence.MATCHED_REFERENCE_IMAGE)
+        self.assertEqual(runner.evidence.verify_matched_reference(
+            record, runner.evidence.MATCHED_REFERENCE_IMAGE), "matched-llvm-23")
+        record["artifacts"]["/usr/bin/clang"] = "0" * 64
+        with self.assertRaisesRegex(runner.evidence.EvidenceError, "artifacts differ"):
+            runner.evidence.verify_matched_reference(record, runner.evidence.MATCHED_REFERENCE_IMAGE)
+
+    def test_counts_trial_replays_the_generated_command_and_raw_counter(self) -> None:
+        with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary:
+            directory = Path(temporary)
+            launcher = directory / "launcher"
+            launcher.write_bytes(b"launcher")
+            lane = directory / "lane"
+            lane.mkdir()
+
+            def capture(command: Any, root: Path, timeout: float, tool: str, trial: Path) -> None:
+                (trial / "perf.stderr").write_text("1234,,instructions:u,1000,100.00,,,\n")
+                (trial / "stdout").write_bytes(runner.EXPECTED_STDOUT)
+                (trial / "stderr").write_bytes(b"")
+                (trial / "result.json").write_text(json.dumps({
+                    "schema": runner.TIMING_LAUNCHER_SCHEMA, "child_pid": 101,
+                    "wait_status": 0, "timed_out": False, "elapsed_wall_ns": 1000,
+                    "resources": {name: 0 for name in (
+                        "user_cpu_ns", "system_cpu_ns", "max_rss_kib", "minor_faults", "major_faults",
+                        "voluntary_context_switches", "involuntary_context_switches")},
+                }))
+                (trial / "perf.command.json").write_text(json.dumps({
+                    "argv": runner.recorded_command(root, command), "returncode": 0,
+                }))
+
+            with patch.object(runner, "run_counts_tool", side_effect=capture):
+                self.assertEqual(runner.counts_trial(
+                    "perf", ROOT, SimpleNamespace(output=launcher), lane, "/app/bin/workload", ["1"],
+                    directory / "counts", 1.0, repeats=2,
+                ), [1234, 1234])
+
     def fixed_n_row(self) -> Any:
         return next(item for item in runner.performance_rows(ROOT) if item.name == "loader_dynamic_tls_growth")
 
@@ -1250,7 +1295,12 @@ class CountsRouteTests(unittest.TestCase):
             return {"total": n, "calls": {"read": n}, "entries": [runner.TracedCall("read", "")] * n}
 
         with patch.object(runner, "virtual_binary", return_value="/app/bin/x86_64_network_workload"), \
-             patch.object(runner, "counts_trial", side_effect=trial):
+             patch.object(runner, "counts_trial", side_effect=trial), \
+             patch.object(runner.evidence, "replay_loop_probe", return_value=333), \
+             patch.object(runner.evidence, "replay_paired_instruction_trials", return_value={
+                 name: [[10_000 * n] * runner.evidence.FULL_SAMPLE_COUNT for n in (333, 666, 999)]
+                 for name in lanes
+             }):
             record = runner.measure_counts_row(
                 ROOT, Mock(), lanes, row, ROOT / ".work/x86_64/tmp/counts-route", 1.0, True,
                 "matched-llvm-23", {"musl": 100, "crabc": 100}, start_peer=start_peer,
@@ -1290,6 +1340,14 @@ class CountsRouteTests(unittest.TestCase):
              patch.object(runner, "virtual_arguments",
                           return_value=["loader_dynamic_tls_growth", "8", "/app/lib"]), \
              patch.object(runner, "counts_trial", side_effect=trial), \
+             patch.object(runner.evidence, "replay_startup_instructions", return_value={
+                 "ref_runs": [1000] * 3, "cand_runs": [1000] * 3,
+                 "startup": {"ref": 1000, "cand": 1000, "wrapper": {"musl": 0, "crabc": 0}},
+                 "ratio_insn": 1.0, "delta_insn": 0,
+             }), \
+             patch.object(runner.evidence, "replay_paired_instruction_trials", return_value={
+                 name: [[1000] * runner.evidence.FULL_SAMPLE_COUNT] for name in lanes
+             }), \
              patch.object(runner, "judge_allocator_syscalls", return_value=judgement):
             stress = runner.measure_counts_startup(
                 ROOT, Mock(), lanes, row, ROOT / ".work/x86_64/tmp/counts-route", 1.0, True,

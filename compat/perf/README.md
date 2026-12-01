@@ -208,6 +208,10 @@ output before reading the counter. Each trial requires one positive
 `instructions:u` count, a positive event runtime and 100% reported running
 time.
 
+On the pinned x86 image, matched-reference reports also retain the checked
+musl, CRT, compiler and linker identities and verify them again after counting.
+This remains development evidence until it is bound to the release attempts.
+
 Loopback and resolver counts use the same isolated peer and resolver files as
 the timed route. Each perf repetition and each trace gets a fresh peer on a
 different allowed CPU, outside the measured process tree. The peer workload
@@ -226,10 +230,12 @@ and N3. The bound compares the paired N2−N1 instruction increments. N3
 retains the linearity check, and exact syscall parity still requires separate
 trace evidence.
 
-The collector reports missing matched-LLVM instruction evidence as a release
-blocker. The current attempt route supplies CPU, syscall and memory
-measurements. A collector produced before this check must be regenerated
-from its valid attempts to replay the current release decision.
+Each native attempt also collects startup instruction trials against the
+matched reference. The collector replays their build inputs, staged roots,
+wrapper calibration and raw counters, and requires all three attempts to
+pass the instruction bound. It reports every other row's missing matched-LLVM
+instruction evidence as a release blocker. Existing attempts without these
+trials remain nonqualifying.
 
 The counted supervisor writes its result with a fixed-cost decimal encoder.
 Its rusage formatting therefore retires the same instruction count whether a
