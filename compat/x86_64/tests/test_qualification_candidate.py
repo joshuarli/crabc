@@ -174,7 +174,7 @@ class PlanTests(unittest.TestCase):
                     "    log.write(json.dumps(args) + '\\n')\n"
                     "if args[:2] == ['image', 'inspect'] and '--format' in args:\n"
                     "    form = args[args.index('--format') + 1]\n"
-                    f"    print(args[-1] if form == '{{{{.Id}}}}' else {host['platform']!r})\n"
+                    f"    print(args[-1] if form == '{{{{with .Descriptor}}}}{{{{.Digest}}}}{{{{else}}}}{{{{.Id}}}}{{{{end}}}}' else {host['platform']!r})\n"
                 ),
                 "uname": f'#!/bin/sh\n[ "$*" = -s ] && echo Linux && exit 0\nexec {shutil.which("uname")} "$@"\n',
             }

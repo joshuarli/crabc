@@ -436,8 +436,9 @@ run_in_container() {
         capability_args=(--cap-add=IPC_LOCK)
         shift
     fi
-    local image_id
-    image_id="$(docker image inspect --format '{{.Id}}' "$execution_image")" \
+    local image_id inspect_format='{{.Id}}'
+    [ "$qualification_context" = false ] || inspect_format="$image_inspect_format"
+    image_id="$(docker image inspect --format "$inspect_format" "$execution_image")" \
         || fail "cannot resolve immutable image identity for $execution_image"
     [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]] \
         || fail "$execution_image did not provide an immutable image identity"

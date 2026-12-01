@@ -74,7 +74,7 @@ class OwnedCalendarComponentDispatchTests(unittest.TestCase):
             "    log.write(json.dumps(['docker', *args]) + '\\n')\n"
             "if args[:2] == ['image', 'inspect']:\n"
             "    fmt = args[args.index('--format') + 1] if '--format' in args else ''\n"
-            f"    print({IMAGE_ID!r} if fmt == '{{{{.Id}}}}' else {PLATFORM!r})\n"
+            f"    print({IMAGE_ID!r} if fmt == '{{{{with .Descriptor}}}}{{{{.Digest}}}}{{{{else}}}}{{{{.Id}}}}{{{{end}}}}' else {PLATFORM!r})\n"
             "    raise SystemExit(0)\n"
             "if args[:1] != ['run']:\n"
             "    raise SystemExit('unexpected Docker operation')\n",

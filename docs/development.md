@@ -17,9 +17,10 @@ daemon, builds the pinned core image when it is missing, and fetches the locked
 Cargo closure, oracle sources and qualification inputs. It fails with a message
 on any other distribution or architecture.
 
-The Docker daemon must be running and reachable by your user, and it must use
-the containerd image store (the default for new Docker 29 installs), because
-that store gives the loaded image the ID pinned in `compat/x86_64/core_image.py`.
+The container engine must be running and reachable by your user. The native
+launchers check the loaded OCI manifest digest against
+`compat/x86_64/core_image.py`. With ctrs, `docker image inspect` reports this
+digest in `Descriptor.Digest`.
 
 The current toolchain is `nightly-2026-11-09`. The pinned x86 image is
 `sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394`;

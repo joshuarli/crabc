@@ -48,7 +48,7 @@ if [ "$1" = info ]; then
     printf '%s\\n' "${DOCKER_ARCH:-x86_64}"
 elif [ "$1" = image ]; then
     if [ "${3:-}" = --format ]; then
-        if [ "${4:-}" = '{{.Id}}' ]; then
+        if [ "${4:-}" = '{{.Id}}' ] || [ "${4:-}" = '{{with .Descriptor}}{{.Digest}}{{else}}{{.Id}}{{end}}' ]; then
             if [[ "${5:-}" = sha256:* ]]; then
                 printf '%s\\n' "$5"
             else

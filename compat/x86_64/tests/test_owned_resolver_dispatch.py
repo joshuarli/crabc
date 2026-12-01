@@ -191,7 +191,7 @@ class OwnedResolverDispatchTests(unittest.TestCase):
                 "import owned_resolver_family as family\n"
                 "argv = sys.argv[1:]\n"
                 "if argv[:2] == ['image', 'inspect']:\n"
-                "    print('sha256:' + 'a' * 64 if '{{.Id}}' in argv else 'linux/amd64')\n"
+                "    print('sha256:' + 'a' * 64 if '{{with .Descriptor}}{{.Digest}}{{else}}{{.Id}}{{end}}' in argv else 'linux/amd64')\n"
                 "    raise SystemExit(0)\n"
                 "if argv[0] != 'run': raise SystemExit('unexpected Docker operation')\n"
                 "with open(os.environ['DISPATCH_CAPTURE'], 'a') as output: output.write(json.dumps(argv) + '\\n')\n"

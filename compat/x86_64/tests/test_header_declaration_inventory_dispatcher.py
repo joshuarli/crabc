@@ -45,7 +45,7 @@ class HeaderDeclarationInventoryDispatcherTests(unittest.TestCase):
             "if args[:2] == ['image', 'inspect']:\n"
             "    template = args[args.index('--format') + 1] if '--format' in args else ''\n"
             "    if template == '{{.Os}}/{{.Architecture}}': print('linux/amd64')\n"
-            f"    elif template == '{{{{.Id}}}}': print({IMAGE_ID!r})\n"
+            f"    elif template == '{{{{with .Descriptor}}}}{{{{.Digest}}}}{{{{else}}}}{{{{.Id}}}}{{{{end}}}}': print({IMAGE_ID!r})\n"
             "    elif template: sys.exit(3)\n"
             "elif args[:1] != ['run']: sys.exit(3)\n",
             encoding='utf-8',

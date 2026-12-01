@@ -3400,7 +3400,7 @@ print(manifests[0]["digest"] if len(manifests) == 1 else "")
         fail "image archive holds ${archived:-no single manifest}; the pinned core image is $PINNED_IMAGE"
     fi
     docker load --input "$archive" >/dev/null
-    loaded="$(docker image inspect --format '{{.Id}}' "$PINNED_IMAGE")" ||
+    loaded="$(docker image inspect --format "$image_inspect_format" "$PINNED_IMAGE")" ||
         fail "loading the archive did not provide $PINNED_IMAGE"
     [ "$loaded" = "$PINNED_IMAGE" ] || fail "loaded image $loaded is not the pinned core image $PINNED_IMAGE"
     printf 'pinned core image %s loaded\n' "$loaded"
@@ -3429,7 +3429,7 @@ ensure_image() {
 run_in_container() {
     prepare_work_dir
     local image_id
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve native runtime image identity"
     # Older fixtures spell /tmp explicitly. This compatibility bind contains
     # their writes too; new runners use the repository-local TMPDIR directly.
@@ -3552,7 +3552,7 @@ run_in_native_facade_performance_container() {
     local image_id
     local -a network_arguments=()
     [ "$NATIVE_FACADE_PERFORMANCE_MODE" = prepare ] || network_arguments=(--network none)
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve native Rust-facade performance image identity"
     docker run --rm --init \
         --env RUSTC_WRAPPER=/usr/local/bin/kache \
@@ -3586,7 +3586,7 @@ run_in_native_facade_performance_container() {
 run_in_native_abi_elf_facts_container() {
     prepare_work_dir
     local image_id
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve native ABI ELF fact image identity"
     docker run --rm --init \
         --env RUSTC_WRAPPER=/usr/local/bin/kache \
@@ -3610,7 +3610,7 @@ run_in_native_abi_elf_facts_container() {
 run_in_public_data_ordinary_link_container() {
     prepare_work_dir
     local image_id
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve public data evidence image identity"
     # Ordinary dynamic entry uses a contained chroot. No mount namespace or
     # relaxed syscall filter is needed for this finite address-taking probe.
@@ -3636,7 +3636,7 @@ run_in_public_data_ordinary_link_container() {
 run_in_header_declaration_inventory_container() {
     prepare_work_dir
     local image_id
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve header declaration image identity"
     docker run --rm --init \
         --env RUSTC_WRAPPER=/usr/local/bin/kache \
@@ -3658,7 +3658,7 @@ run_in_header_declaration_inventory_container() {
 run_in_native_abi_inventory_container() {
     prepare_work_dir
     local image_id
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve native ABI inventory image identity"
     docker run --rm --init \
         --env RUSTC_WRAPPER=/usr/local/bin/kache \
@@ -3712,7 +3712,7 @@ run_in_network_none_container() {
 run_in_owned_calendar_container() {
     prepare_work_dir
     local image_id
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve calendar component image identity"
     docker run --rm --init \
         --env RUSTC_WRAPPER=/usr/local/bin/kache \
@@ -3841,7 +3841,7 @@ run_in_user_namespace_chroot_container() {
 # Product construction happens separately, before network isolation.
 run_in_resolver_network_container() {
     local image_id
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve resolver network image identity"
     prepare_work_dir
     docker run --rm --init \
@@ -3887,7 +3887,7 @@ run_in_dynamic_loader_mount_container() {
     if [ "$command" = owned-posix-native ] || [ "$command" = owned-c-abi-compat-family ]; then
         family_namespace_authority+=(--security-opt=seccomp=unconfined --network=none)
     fi
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")" || fail "cannot resolve dynamic loader mount image identity"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")" || fail "cannot resolve dynamic loader mount image identity"
     [ -n "$image_id" ] || fail "cannot resolve dynamic loader mount image identity"
     prepare_work_dir
     docker run --rm --init \
@@ -3923,7 +3923,7 @@ require_native_c_performance_image() {
     local pinned_image selected_image image_id
     pinned_image="$PINNED_IMAGE"
     selected_image="${IMAGE:-$pinned_image}"
-    image_id="$(docker image inspect --format '{{.Id}}' "$selected_image")" || \
+    image_id="$(docker image inspect --format "$image_inspect_format" "$selected_image")" || \
         fail "native C performance image $selected_image is unavailable"
     [ "$image_id" = "$pinned_image" ] || \
         fail "native C performance requires pinned core image $pinned_image; selected $image_id"
@@ -3934,7 +3934,7 @@ run_in_native_c_performance_container() {
     prepare_work_dir
     require_native_c_performance_image
     local image_id
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve native C-performance image identity"
     # The counts route reads instructions:u counters, which need PERFMON;
     # run/collect keep the existing capability set.
@@ -5664,7 +5664,7 @@ prepare_owned_resolver_family_arguments() {
 run_in_resolver_family_image_container() {
     local marker="$1" image_id
     shift
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve resolver family image identity"
     prepare_work_dir
     docker run --rm --init \
@@ -5696,7 +5696,7 @@ run_in_resolver_family_image_container() {
 # observed image identity under each runner's own marker variable.
 run_in_abi_companion_container() {
     local image_id reference
-    image_id="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+    image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve ABI companion image identity"
     reference="crabc-core-evidence@$image_id"
     prepare_work_dir

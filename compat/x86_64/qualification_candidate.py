@@ -574,7 +574,8 @@ def preflight(root: Path, context: Context, steps: Sequence[Step]) -> list[str]:
     if selected_image != ARCH["image"]:
         blockers.append("qualification requires the pinned core image; development image override is selected")
     try:
-        inspected = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}} {{.Os}}/{{.Architecture}}",
+        inspected = subprocess.run(["docker", "image", "inspect", "--format",
+                                    ARCH["image_inspect_format"] + " {{.Os}}/{{.Architecture}}",
                                     ARCH["image"]], capture_output=True, text=True, check=False)
         if inspected.returncode != 0 or inspected.stdout.strip() != ARCH["image"] + " " + ARCH["platform"]:
             blockers.append(f"pinned native {ARCH['platform']} core image is absent or has a different identity")

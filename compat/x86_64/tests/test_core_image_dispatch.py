@@ -22,6 +22,7 @@ spec.loader.exec_module(core_image)
 PIN = core_image.CORE_IMAGE_ID
 TAG = "crabc-core-evidence:x86_64"
 STALE = "sha256:" + "2" * 64
+PIN_CONFIG = "sha256:" + "3" * 64
 
 
 HOST_MACHINE = subprocess.check_output(["uname", "-m"], text=True).strip()
@@ -52,8 +53,10 @@ class CoreImageDispatchTests(unittest.TestCase):
             f"        print({'Error response from daemon: No such image: ' + PIN!r}, file=sys.stderr)\n"
             "        sys.exit(1)\n"
             "    fmt = args[args.index('--format') + 1] if '--format' in args else ''\n"
-            f"    print((args[-1] if args[-1].startswith('sha256:') else {STALE!r}) "
-            "if fmt == '{{.Id}}' else 'linux/amd64')\n"
+            f"    if fmt == '{{{{.Id}}}}': print({PIN_CONFIG!r})\n"
+            f"    elif fmt == {core_image.CORE_IMAGE_INSPECT_FORMAT!r}: "
+            f"print(args[-1] if args[-1].startswith('sha256:') else {STALE!r})\n"
+            "    else: print('linux/amd64')\n"
             "elif args[:1] not in (['run'], ['build']): sys.exit(3)\n",
             encoding="utf-8",
         )

@@ -59,7 +59,7 @@ class OwnedTextFamilyDispatcherTests(unittest.TestCase):
             "        template = args[args.index('--format') + 1]\n"
             "        if template == '{{.Os}}/{{.Architecture}}':\n"
             "            print('linux/amd64')\n"
-            "        elif template == '{{.Id}}':\n"
+            "        elif template == '{{with .Descriptor}}{{.Digest}}{{else}}{{.Id}}{{end}}':\n"
             "            print(os.environ['EXPECTED_IMAGE_ID'])\n"
             "        else:\n"
             "            raise SystemExit(2)\n"

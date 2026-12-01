@@ -1,11 +1,14 @@
-"""The pinned native core-evidence image identities, per architecture.
+"""The pinned native core-evidence manifest digests, per architecture.
 
 Receipt readers and launchers admit only evidence produced in the image
 pinned for its architecture. Rebuilding an image changes these values;
 receipts produced in a different image are not admitted.
-Executing this module prints the immutable Docker ID of one architecture:
+Executing this module prints the manifest digest for one architecture:
 `core_image.py [x86_64|aarch64]`; no argument selects x86_64.
 """
+
+# ctrs reports the config digest as Id and the manifest digest in Descriptor.
+CORE_IMAGE_INSPECT_FORMAT = "{{with .Descriptor}}{{.Digest}}{{else}}{{.Id}}{{end}}"
 
 CORE_IMAGE_ID = "sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394"
 CORE_IMAGE_REFERENCE = "crabc-core-evidence@" + CORE_IMAGE_ID
