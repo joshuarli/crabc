@@ -3562,6 +3562,7 @@ run_in_native_facade_performance_container() {
         --platform "$PLATFORM" \
         "${network_arguments[@]}" \
         --workdir /workspace \
+        --env "CARGO_HOME=/workspace/.work/$ARCH/cargo" \
         --env CRABC_WORK_DIR=/workspace/.work/$ARCH \
         --env TMPDIR=/workspace/.work/$ARCH/tmp \
         --env PYTHONDONTWRITEBYTECODE=1 \
@@ -3576,6 +3577,7 @@ run_in_native_facade_performance_container() {
         --env CRABC_PERF_X86_IMAGE_ID="crabc-core-evidence@$image_id" \
         --volume "$ROOT_DIR:/workspace" \
         --volume "$TMP_DIR:/tmp" --volume "$WORK_DIR:/workspace/.work/$ARCH" \
+        --volume "$CARGO_VOLUME:/workspace/.work/$ARCH/cargo" \
         --volume "$NATIVE_FACADE_RUSTYBENCH_SOURCE:/inputs/rustybench:ro" \
         --volume "$NATIVE_FACADE_RUSTIX_SOURCE:/inputs/rustix:ro" \
         "$IMAGE" "$@"

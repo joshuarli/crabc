@@ -109,6 +109,8 @@ class NativeFacadeDispatcherTests(unittest.TestCase):
         self.assertIn(f"{self.sources['rustybench']}:/inputs/rustybench:ro", args)
         self.assertIn(f"{self.sources['rustix']}:/inputs/rustix:ro", args)
         self.assertIn(f"CRABC_PERF_X86_IMAGE_ID=crabc-core-evidence@{IMAGE_ID}", args)
+        self.assertIn("CARGO_HOME=/workspace/.work/x86_64/cargo", args)
+        self.assertIn(f"{self.work / 'cargo'}:/workspace/.work/x86_64/cargo", args)
         self.assertEqual(args[args.index("--report") + 1], "/workspace/.work/x86_64/result.json")
         self.assertNotIn("--privileged", args)
         self.assertFalse(any(arg.startswith("--cap-add") for arg in args))
