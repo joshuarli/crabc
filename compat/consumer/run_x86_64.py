@@ -186,7 +186,10 @@ def main() -> int:
         compress = run([str(source / "minigzip"), "roundtrip.bin"], cwd=source)
         report["execution"]["compress"] = compress
         require_success(compress, "compressing with minigzip")
-        payload.unlink()
+        payload.unlink(missing_ok=True)
+        if not (source / "roundtrip.bin.gz").is_file():
+            raise ConsumerError("minigzip did not produce roundtrip.bin.gz")
+        compressed_sha = sha256(source / "roundtrip.bin.gz")
         decompress = run([str(source / "minigzip"), "-d", "roundtrip.bin.gz"], cwd=source)
         report["execution"]["decompress"] = decompress
         require_success(decompress, "decompressing with minigzip")
@@ -194,7 +197,9 @@ def main() -> int:
             raise ConsumerError("minigzip round trip changed the payload")
         report["execution"]["roundtrip_sha256"] = payload_sha
         report["artifacts"] = {
-            name: sha256(source / name) for name in ("example", "minigzip", "roundtrip.bin.gz")
+            "example": sha256(source / "example"),
+            "minigzip": sha256(source / "minigzip"),
+            "compressed_sha256": compressed_sha,
         }
         report["status"] = "pass"
     except (ConsumerError, OSError, subprocess.TimeoutExpired) as error:
