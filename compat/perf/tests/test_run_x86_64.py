@@ -1196,6 +1196,35 @@ class CountsPureHelpersTests(unittest.TestCase):
 
 
 class CountsRouteTests(unittest.TestCase):
+    def test_counts_trial_replays_the_generated_command_and_raw_counter(self) -> None:
+        with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary:
+            directory = Path(temporary)
+            launcher = directory / "launcher"
+            launcher.write_bytes(b"launcher")
+            lane = directory / "lane"
+            lane.mkdir()
+
+            def capture(command: Any, root: Path, timeout: float, tool: str, trial: Path) -> None:
+                (trial / "perf.stderr").write_text("1234,,instructions:u,1000,100.00,,,\n")
+                (trial / "stdout").write_bytes(runner.EXPECTED_STDOUT)
+                (trial / "stderr").write_bytes(b"")
+                (trial / "result.json").write_text(json.dumps({
+                    "schema": runner.TIMING_LAUNCHER_SCHEMA, "child_pid": 101,
+                    "wait_status": 0, "timed_out": False, "elapsed_wall_ns": 1000,
+                    "resources": {name: 0 for name in (
+                        "user_cpu_ns", "system_cpu_ns", "max_rss_kib", "minor_faults", "major_faults",
+                        "voluntary_context_switches", "involuntary_context_switches")},
+                }))
+                (trial / "perf.command.json").write_text(json.dumps({
+                    "argv": runner.recorded_command(root, command), "returncode": 0,
+                }))
+
+            with patch.object(runner, "run_counts_tool", side_effect=capture):
+                self.assertEqual(runner.counts_trial(
+                    "perf", ROOT, SimpleNamespace(output=launcher), lane, "/app/bin/workload", ["1"],
+                    directory / "counts", 1.0, repeats=2,
+                ), [1234, 1234])
+
     def fixed_n_row(self) -> Any:
         return next(item for item in runner.performance_rows(ROOT) if item.name == "loader_dynamic_tls_growth")
 

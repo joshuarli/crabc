@@ -4093,17 +4093,16 @@ def counts_trial(
     repeats: int = COUNTS_PERF_REPEATS,
 ) -> Any:
     if tool == "perf":
-        runs = []
         for index in range(repeats):
             trial = outdir / f"trial-{index}"
             with start_peer(trial / "peer") if start_peer is not None else nullcontext():
                 command = ["perf", "stat", "-x,", "-e", "instructions:u",
                            *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)]
                 run_counts_tool(command, root, timeout, tool, trial)
-                runs.append(evidence.replay_instruction_trial(
-                    trial, recorded_command(root, command), EXPECTED_STDOUT if expect_stdout else b"",
-                ))
-        return runs
+        return evidence.replay_instruction_trials(
+            root, launcher.output, lane_root, outdir, timeout_milliseconds(timeout), binary, arguments,
+            EXPECTED_STDOUT if expect_stdout else b"", repeats,
+        )
     command = counts_launcher_command(launcher, lane_root, outdir, timeout, binary, arguments)
     with start_peer(outdir / "peer") if start_peer is not None else nullcontext():
         run_counts_tool(

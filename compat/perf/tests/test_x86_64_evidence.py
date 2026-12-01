@@ -101,6 +101,31 @@ class InstructionTrialTests(unittest.TestCase):
                 with self.assertRaisesRegex(evidence.EvidenceError, reason):
                     evidence.replay_instruction_trial(self.directory, self.command, b"ok\n")
 
+    def test_replays_exact_trial_roster_and_rejects_changed_workload(self) -> None:
+        launcher = self.directory / "launcher"
+        launcher.write_bytes(b"launcher")
+        lane = self.directory / "lane"
+        lane.mkdir()
+        roster = self.directory / "roster"
+        for index in range(2):
+            trial = roster / f"trial-{index}"
+            trial.mkdir(parents=True)
+            for name in ("stdout", "stderr", "result.json", "perf.stderr"):
+                shutil.copyfile(self.directory / name, trial / name)
+            record = lambda path: evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(path))
+            command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
+                       *(record(trial / name) for name in ("stdout", "stderr", "result.json")),
+                       "1000", "/app/bin/workload", "startup", "1"]
+            (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+        replay = lambda args, count: evidence.replay_instruction_trials(
+            ROOT, launcher, lane, roster, "1000", "/app/bin/workload", args, b"ok\n", count,
+        )
+        self.assertEqual(replay(["startup", "1"], 2), [1234567, 1234567])
+        with self.assertRaisesRegex(evidence.EvidenceError, "selected command"):
+            replay(["startup", "2"], 2)
+        with self.assertRaisesRegex(evidence.EvidenceError, "trial 2 is incomplete"):
+            replay(["startup", "1"], 3)
+
 
 class ObjectCompileClosureTests(unittest.TestCase):
     def test_object_reader_accepts_exact_compile_and_rejects_unsealed_trailing_input(self) -> None:

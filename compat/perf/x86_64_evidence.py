@@ -1847,6 +1847,29 @@ def replay_instruction_trial(directory: Path, command: Sequence[str], expected_s
     return observed
 
 
+def replay_instruction_trials(
+    checkout: Path, launcher: Path, lane_root: Path, directory: Path, timeout_ms: str,
+    binary: str, arguments: Sequence[str], expected_stdout: bytes, repeats: int,
+) -> list[int]:
+    require(type(repeats) is int and repeats > 0, "instruction trial roster is empty")
+    require(re.fullmatch(r"[1-9][0-9]*", timeout_ms) is not None and int(timeout_ms) <= (1 << 31) - 1,
+            "instruction trial timeout differs")
+    launcher_record = _recorded_path(checkout, SOURCE_MOUNT, str(launcher))
+    lane_record = _recorded_path(checkout, SOURCE_MOUNT, str(lane_root))
+    observations = []
+    for index in range(repeats):
+        trial = directory / f"trial-{index}"
+        try:
+            streams = [_recorded_path(checkout, SOURCE_MOUNT, str(trial / name))
+                       for name in ("stdout", "stderr", "result.json")]
+        except OSError as error:
+            raise EvidenceError(f"instruction trial {index} is incomplete") from error
+        command = ["perf", "stat", "-x,", "-e", "instructions:u", launcher_record, lane_record,
+                   *streams, timeout_ms, binary, *arguments]
+        observations.append(replay_instruction_trial(trial, command, expected_stdout))
+    return observations
+
+
 def _verify_peer_context(
     checkout: Path,
     record: object,
