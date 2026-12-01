@@ -546,9 +546,13 @@ static_archive_member! { strstr_source {
         haystack: *const c_char,
         needle: *const c_char,
     ) -> *mut c_char {
-        // SAFETY: the caller supplies both C strings; the helper reads only their
-        // individually proved non-NUL prefixes and terminators.
-        unsafe { strstr_c_string(haystack.cast::<u8>(), needle.cast::<u8>()) }
+        // SAFETY: the caller supplies a readable NUL-terminated needle.
+        let first = unsafe { needle.cast::<u8>().read() };
+        if first == 0 {
+            return haystack.cast_mut();
+        }
+        // SAFETY: both C strings are readable and first is the nonzero first needle byte.
+        unsafe { strstr_nonempty(haystack.cast(), needle.cast(), first) }
             .cast_mut()
             .cast::<c_char>()
     }
@@ -559,13 +563,9 @@ static_archive_member! { strstr_source {
 /// # Safety
 ///
 /// `haystack` and `needle` must each designate readable NUL-terminated byte
-/// sequences.
-unsafe fn strstr_c_string(mut haystack: *const u8, needle: *const u8) -> *const u8 {
-    // SAFETY: the helper contract supplies the first needle byte.
-    let first = unsafe { needle.read() };
-    if first == 0 {
-        return haystack;
-    }
+/// sequences. `first` must be the nonzero first byte of `needle`.
+#[inline(never)]
+unsafe fn strstr_nonempty(mut haystack: *const u8, needle: *const u8, first: u8) -> *const u8 {
     // SAFETY: both C strings meet the helper contract.
     haystack = unsafe { find_byte_in_c_string(haystack, first) };
     if haystack.is_null() {
@@ -603,7 +603,6 @@ unsafe fn strstr_c_string(mut haystack: *const u8, needle: *const u8) -> *const 
     unsafe { two_way_strstr(haystack, needle) }
 }
 
-/// Search a two-byte non-NUL needle after `strstr_c_string`'s dispatch.
 unsafe fn two_byte_strstr(haystack: *const u8, needle: *const u8) -> *const u8 {
     // SAFETY: the dispatch proved both needle bytes readable and non-NUL.
     let target = unsafe { (u16::from(needle.read()) << 8) | u16::from(needle.add(1).read()) };
@@ -627,7 +626,6 @@ unsafe fn two_byte_strstr(haystack: *const u8, needle: *const u8) -> *const u8 {
     }
 }
 
-/// Search a three-byte non-NUL needle after `strstr_c_string`'s dispatch.
 unsafe fn three_byte_strstr(haystack: *const u8, needle: *const u8) -> *const u8 {
     // SAFETY: dispatch established all three needle bytes.
     let target = unsafe {
@@ -660,7 +658,6 @@ unsafe fn three_byte_strstr(haystack: *const u8, needle: *const u8) -> *const u8
     }
 }
 
-/// Search a four-byte non-NUL needle after `strstr_c_string`'s dispatch.
 unsafe fn four_byte_strstr(haystack: *const u8, needle: *const u8) -> *const u8 {
     // SAFETY: dispatch established all four needle bytes.
     let target = unsafe {
