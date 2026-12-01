@@ -100,10 +100,22 @@ startup_constructor_destructor --row dlopen_graph --row
 loader_dynamic_tls_growth`.
 
 The `perf-c counts` route now retains raw counter output and product/source
-identity. Replaying the release collector reports absent matched-LLVM
-instruction evidence as a blocker. The existing attempt route still needs
-release instruction collection and raw replay, including the isolated peer
-rows and paired observations for scheduling-dependent workloads.
+identity and uses the timed route's isolated peers for all seven network
+rows. The four loopback rows passed the focused instruction checks. The
+hosts and DNS instruction trials exceeded the deterministic spread.
+Replaying the release collector reports absent matched-LLVM instruction
+evidence as a blocker. The attempt route still needs release instruction
+collection and raw replay, including paired observations for
+scheduling-dependent workloads.
+
+The current-product `perf-c run --implementation-smoke` on Threadripper
+replayed successfully at `3f93dbe5e` across all 114 rows. Exact raw trace
+classification of musl's startup heap reservation admitted its two `brk`
+calls and guard mapping as reductions. Startup passed the syscall gate
+(marked 0/0, whole 8/11 candidate/reference). Across the roster, 76 passed
+the syscall gate and 38 failed. These were one-pair diagnostics on a
+contended host. Reproduce with the installed dynamic sysroot from this lane
+and replay the resulting `report.json` with `perf-c check`.
 
 The first `pthread_create` on the initial task initializes pinned C mimalloc
 before publishing a worker. With automatic NUMA discovery its Unix primitive
@@ -111,8 +123,21 @@ probes five absent sysfs node paths in the TLS-growth fixture. The development
 route records five extra `access` calls after allocator attribution, even
 though the raw whole-process totals are 101 candidate and 128 reference. The
 release collector compares the original scope totals and still rejects every
-unclassified call or error difference. See also the prior [instruction
+unclassified call or error difference. In the production smoke,
+`allocator_64` made 14 marked calls against a reference of zero.
+`memchr_guard63` made 14 against three. The latter calls C `mmap`, which
+initializes the backend before reserving application mappings so the pinned
+allocator's one-shot page map remains available. Both numerical failures
+remain even with full syscall classification. See also the prior [instruction
 attribution](docs/evidence/x86-d16-relocation-transaction.md).
+
+Forcing inlining of `word_value` and `word_resolution` in the compatibility
+product reduced startup from 136,804 to 134,314 retired user instructions
+(1.95x to 1.91x against matched LLVM musl) and added 1,808 bytes of ELF
+text. The experiment was left out of the correctness candidate. Reproduce
+by adding `#[inline(always)]` to those two functions in
+`ldso/src/x86_64_general_relocation.rs`, rebuilding the installed dynamic
+product and comparing `perf-c counts --row startup` on one native host.
 Release qualification and public support remain open.
 
 **M6 candidate `84a8b07b3`** (started
