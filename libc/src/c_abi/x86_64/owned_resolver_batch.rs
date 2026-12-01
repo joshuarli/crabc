@@ -33,6 +33,7 @@ const MSG_FASTOPEN: i64 = 0x2000_0000;
 const MSG_TRUNC: c_int = 0x20;
 const TCP_FASTOPEN_CONNECT: i64 = 30;
 const IPV6_V6ONLY: i64 = 26;
+const CLOCK_MONOTONIC: c_int = 1;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -294,10 +295,10 @@ impl Batch<'_> {
 
     fn time_ms(&mut self) -> u64 {
         let mut time = Timespec { seconds: 0, nanoseconds: 0 };
-        // Linux 5.10 supplies CLOCK_MONOTONIC.  The upstream ENOSYS realtime
-        // fallback is intentionally omitted rather than adding pre-baseline
-        // kernel behavior to this selected Linux runtime.
-        let result = unsafe { raw_syscall::syscall2(raw_syscall::SYS_CLOCK_GETTIME, 1, &mut time as *mut Timespec as i64) };
+        // SAFETY: time is a writable Linux timespec for the duration of the clock read.
+        let result = unsafe {
+            super::clock_gettime::clock_gettime_raw(CLOCK_MONOTONIC, ptr::from_mut(&mut time).cast())
+        };
         if self.record(result).is_err() { return 0; }
         (time.seconds as u64).wrapping_mul(1000).wrapping_add((time.nanoseconds / 1_000_000) as u64)
     }
