@@ -3767,7 +3767,7 @@ def check(args: argparse.Namespace) -> evidence.CheckedReport:
 # gate reader; limits import from x86_64_evidence and are never redefined.
 
 COUNTS_KIND = KIND + "-counts"
-COUNTS_MIN_REF_LOOP_INSNS = 1_000_000
+COUNTS_MIN_REF_LOOP_INSNS = evidence.MIN_REFERENCE_LOOP_INSTRUCTIONS
 COUNTS_DETERMINISM_TOLERANCE = 0.0001
 COUNTS_LINEARITY_TOLERANCE = 0.005
 COUNTS_PERF_REPEATS = 3
@@ -4204,6 +4204,14 @@ def measure_counts_loop(
     initial_n = row.iterations if start_peer is None else row.iterations // 3
     probe = trial("perf", lanes["musl"], counts_scaled_row(row, initial_n), out_root / "probe")
     n1 = scale_counts_n1(initial_n, sum(probe) // len(probe), wrapper["musl"])
+    probe_row = counts_scaled_row(row, initial_n)
+    replayed_n1 = evidence.replay_loop_probe(
+        root, launcher.output, lanes["musl"].root, out_root / "probe",
+        out_root.parent.parent / "counts-nop-musl", timeout_milliseconds(timeout),
+        virtual_binary(probe_row, lanes["musl"]), virtual_arguments(probe_row, lanes["musl"]),
+        initial_n, EXPECTED_STDOUT,
+    )
+    require(replayed_n1 == n1, "loop probe size differs from raw trials")
     require(start_peer is None or n1 == initial_n,
             "private peer budget cannot supply the minimum reference instruction count at N1")
     n_values = (n1, 2 * n1, 3 * n1)

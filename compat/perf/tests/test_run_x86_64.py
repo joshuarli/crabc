@@ -1280,6 +1280,7 @@ class CountsRouteTests(unittest.TestCase):
 
         with patch.object(runner, "virtual_binary", return_value="/app/bin/x86_64_network_workload"), \
              patch.object(runner, "counts_trial", side_effect=trial), \
+             patch.object(runner.evidence, "replay_loop_probe", return_value=333), \
              patch.object(runner.evidence, "replay_paired_instruction_trials", return_value={
                  name: [[10_000 * n] * runner.evidence.FULL_SAMPLE_COUNT for n in (333, 666, 999)]
                  for name in lanes

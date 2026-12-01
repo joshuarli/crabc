@@ -161,6 +161,9 @@ class InstructionTrialTests(unittest.TestCase):
             ROOT, launcher, lanes, workload, calibration, "1000", invocations, b"ok\n")
         self.assertEqual(result["startup"], {"ref": 1000, "cand": 1100, "wrapper": {"musl": 100, "crabc": 100}})
         self.assertEqual(result["ratio_insn"], 1.1)
+        self.assertEqual(evidence.replay_loop_probe(
+            ROOT, launcher, lanes["musl"], workload / "musl-perf", calibration["musl"], "1000",
+            "/app/bin/workload", ["startup", "1"], 10, b"ok\n"), 10_000)
         (calibration["musl"] / "trial-0" / "perf.stderr").write_text("<not counted>,,instructions:u,0,0.00\n")
         with self.assertRaisesRegex(evidence.EvidenceError, "counter is unavailable"):
             evidence.replay_startup_instructions(

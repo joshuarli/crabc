@@ -62,6 +62,7 @@ SMOKE_WARMUP_COUNT = 0
 COLLECTOR_ATTEMPTS = 3
 SYSCALL_LIMIT_FACTOR = 1
 INSTRUCTION_LIMIT_RATIO = 1.10
+MIN_REFERENCE_LOOP_INSTRUCTIONS = 1_000_000
 # One attempt budget is one immutable process roster.  ``full`` is the release
 # statistical protocol; ``implementation-smoke`` runs the identical 114-row
 # build, timing, syscall, live-probe, and observer/cgroup route with one paired
@@ -1938,6 +1939,24 @@ def replay_loop_instructions(
         "ratio_insn": candidate / reference if reference > 0 else None,
         "delta_insn": candidate - reference,
     }
+
+
+def replay_loop_probe(
+    checkout: Path, launcher: Path, lane: Path, directory: Path, calibration: Path, timeout_ms: str,
+    binary: str, arguments: Sequence[str], initial_iterations: int, expected_stdout: bytes,
+) -> int:
+    require(type(initial_iterations) is int and initial_iterations > 0, "loop probe iterations differ")
+    wrapper = replay_instruction_trials(
+        checkout, launcher, lane, calibration, timeout_ms, "/app/bin/counts-nop", [], b"", 3,
+    )
+    probe = replay_instruction_trials(
+        checkout, launcher, lane, directory, timeout_ms, binary, arguments, expected_stdout, 3,
+    )
+    loop = sum(probe) // len(probe) - sum(wrapper) // len(wrapper)
+    require(loop > 0, "reference loop cost is not positive; cannot size counts N1")
+    if loop >= MIN_REFERENCE_LOOP_INSTRUCTIONS:
+        return initial_iterations
+    return -(-initial_iterations * MIN_REFERENCE_LOOP_INSTRUCTIONS // loop)
 
 
 def replay_paired_instruction_trials(
