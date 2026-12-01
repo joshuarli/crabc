@@ -80,19 +80,26 @@ in the pinned image. F3 still needs a current correctness receipt, a complete
 three-attempt C roster, a full native-facade report, and the eight-gate full
 candidate. On Lisa, the one-sample implementation smoke at `9980c8a19`
 executed 114 rows with contended load snapshots. A separate pinned-image
-`perf-c counts` run confirmed excess startup instructions and one extra
-`gettid` at ordinary exit. The follow-up installed build stayed above the
-1.10x instruction limit for startup (2.07x), constructor/destructor startup
-(2.11x), the load graph (1.73x), and dynamic TLS growth (2.77x). Reproduce on
-Lisa with `perf-c counts`, the lane's installed dynamic sysroot, a fresh work
-directory and `--row startup --row startup_constructor_destructor --row
-dlopen_graph --row loader_dynamic_tls_growth`. The earlier [instruction
-attribution](docs/evidence/x86-d16-relocation-transaction.md) documents the
-limited savings available in loader relocation under the selected hardening
-and the initialization cost of the selected allocator on TLS growth. The
-first `pthread_create` on the initial task initializes pinned C mimalloc
-before publishing a worker, so it cannot move that work off the measured path
-without changing lifecycle or moving the work into startup.
+`perf-c counts` run confirmed excess startup instructions. The follow-up
+reuses the registered initial task ID at exit, retains admitted runtime
+relocation writes, shortens the interpreter's RELR bitmap loop, and avoids
+repeated C allocator option scans when the environment has no allocator
+options. The pinned exit matrix and 163 loader tests passed. The installed
+allocator matched the prior product for the default, mixed-case option and
+secure cases. Pinned counts now pass for `dlsym_1024` and the focused aligned
+64-byte copy. Startup (1.95x), constructor/destructor startup (1.94x), the load
+graph (1.60x), and dynamic TLS growth (2.08x) remain above the 1.10x instruction
+limit. Reproduce on Lisa with `perf-c counts`, the lane's installed dynamic
+sysroot, a fresh work directory and `--row startup --row
+startup_constructor_destructor --row dlopen_graph --row
+loader_dynamic_tls_growth`.
+
+The first `pthread_create` on the initial task initializes pinned C mimalloc
+before publishing a worker. With automatic NUMA discovery its Unix primitive
+probes five absent sysfs node paths in the TLS-growth fixture. All five
+`access` calls remain outside the release reader's existing attribution
+exception. See also the prior [instruction
+attribution](docs/evidence/x86-d16-relocation-transaction.md).
 Release qualification and public support remain open.
 
 **M6 candidate `84a8b07b3`** (started
