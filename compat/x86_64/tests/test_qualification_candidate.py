@@ -632,11 +632,10 @@ class AttachmentTests(unittest.TestCase):
             root = Path(temporary)
             (root / "compat/x86_64").mkdir(parents=True)
             text = (ROOT / "compat/x86_64/parity.toml").read_text(encoding="utf-8")
-            command = ('command = "./scripts/dev-x86_64.sh owned-c-abi-compat-family --static-preparation FILE '
-                       '--dynamic-qualification FILE --output NEW_DIR"')
-            self.assertEqual(text.count(command), 1)
+            receipt = 'receipt = ".work/x86_64/feature-complete/out/c-abi-compat-family/assessment.json"'
+            self.assertEqual(text.count(receipt), 1)
             (root / "compat/x86_64/parity.toml").write_text(
-                text.replace(command, command + ', receipt = ".work/x86_64/elsewhere/assessment.json"'),
+                text.replace(receipt, 'receipt = ".work/x86_64/elsewhere/assessment.json"'),
                 encoding="utf-8")
             context = candidate.Context(root, root / ".work/x86_64/run", {}, dry_run=True)
             records = {record["family"]: record for record in candidate.attachments(root, context, candidate.plan())}

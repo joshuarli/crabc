@@ -3400,7 +3400,7 @@ print(manifests[0]["digest"] if len(manifests) == 1 else "")
         fail "image archive holds ${archived:-no single manifest}; the pinned core image is $PINNED_IMAGE"
     fi
     docker load --input "$archive" >/dev/null
-    loaded="$(docker image inspect --format "$image_inspect_format" "$PINNED_IMAGE")" ||
+    loaded="$(docker image inspect --format '{{.Id}}' "$PINNED_IMAGE")" ||
         fail "loading the archive did not provide $PINNED_IMAGE"
     [ "$loaded" = "$PINNED_IMAGE" ] || fail "loaded image $loaded is not the pinned core image $PINNED_IMAGE"
     printf 'pinned core image %s loaded\n' "$loaded"
@@ -3580,7 +3580,7 @@ run_in_native_facade_performance_container() {
         --volume "$CARGO_VOLUME:/workspace/.work/$ARCH/cargo" \
         --volume "$NATIVE_FACADE_RUSTYBENCH_SOURCE:/inputs/rustybench:ro" \
         --volume "$NATIVE_FACADE_RUSTIX_SOURCE:/inputs/rustix:ro" \
-        "$IMAGE" "$@"
+        "$image_id" "$@"
 }
 
 run_in_native_abi_elf_facts_container() {

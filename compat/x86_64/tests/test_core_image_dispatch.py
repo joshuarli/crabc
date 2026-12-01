@@ -132,28 +132,30 @@ class CoreImageDispatchTests(unittest.TestCase):
         self.assertIn("Usage:", result.stderr)
         self.assertFalse(self.log.exists())
 
-    def test_explicit_image_selection_and_build_tag_are_preserved(self) -> None:
-        for custom in (None, "crabc-core-evidence:x86_64-native-perf", "local-core:custom"):
+    def test_explicit_image_selection_is_resolved_before_execution(self) -> None:
+        for custom in ("crabc-core-evidence:x86_64-native-perf", "local-core:custom"):
             with self.subTest(custom=custom):
-                if custom is None:
-                    self.environment.pop("CRABC_X86_64_CORE_IMAGE", None)
-                else:
-                    self.environment["CRABC_X86_64_CORE_IMAGE"] = custom
-                    result = self.invoke("scripts/dev-x86_64.sh", "core")
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    calls = self.calls()
-                    self.assertTrue(any(call[:2] == ["image", "inspect"] and custom == call[-1]
-                                        for call in calls))
-                    runs = [call for call in calls if call[0] == "run"]
-                    self.assertTrue(runs)
-                    self.assertTrue(all(STALE in run and custom not in run for run in runs))
-                result = self.invoke("scripts/dev-x86_64.sh", "image")
+                self.environment["CRABC_X86_64_CORE_IMAGE"] = custom
+                result = self.invoke("scripts/dev-x86_64.sh", "core")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 calls = self.calls()
-                self.assertEqual(len(calls), 1)
-                build = calls[0]
-                self.assertEqual(build[0], "build")
-                self.assertEqual(build[build.index("--tag") + 1], custom or TAG)
+                self.assertTrue(any(call[:2] == ["image", "inspect"] and custom == call[-1]
+                                    for call in calls))
+                runs = [call for call in calls if call[0] == "run"]
+                self.assertTrue(runs)
+                self.assertTrue(all(STALE in run and custom not in run for run in runs))
+
+    def test_x86_image_build_loads_by_content(self) -> None:
+        self.environment["CRABC_X86_64_CORE_IMAGE"] = "local-core:custom"
+        result = self.invoke("scripts/dev-x86_64.sh", "image")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        fetch, assemble = self.calls()
+        self.assertEqual(fetch[0], "run")
+        self.assertEqual(fetch[-1], "fetch")
+        self.assertEqual(assemble[0], "run")
+        self.assertIn("assemble", assemble)
+        self.assertIn("--load", assemble)
+        self.assertNotIn(self.environment["CRABC_X86_64_CORE_IMAGE"], assemble)
 
     def test_no_argument_rust_check_uses_pin_for_every_profile(self) -> None:
         result = self.invoke("scripts/lanes/rust-check.sh")
