@@ -1126,6 +1126,99 @@ class CanonicalProfileInvocationTests(unittest.TestCase):
 
 
 class RawTraceReplayTests(unittest.TestCase):
+    def test_loader_open_classification_requires_exact_file_and_descriptor_lifecycle(self) -> None:
+        contract = evidence._performance_contract(str(ROOT.resolve()))
+        invocation = evidence.canonical_workload_invocations(ROOT)["dlsym_1"]
+        argv = ", ".join(json.dumps(item) for item in [invocation["binary"], *invocation["arguments"]])
+        execve = f'100 execve("{invocation["binary"]}", [{argv}], 0x123) = 0\n'
+        begin = '100 write(97, "CRABC_PERF_BEGIN", 16) = 16\n'
+        end = '100 write(97, "CRABC_PERF_END", 14) = 14\n'
+        path = "/app/lib/libsymbols_1.so"
+        suffix = ('100 fstat(3, {st_mode=S_IFREG|0755, st_size=6840, ...}) = 0\n'
+                  '100 read(3, "\\177ELFdata", 960) = 960\n'
+                  '100 mmap(NULL, 4096, PROT_READ, MAP_PRIVATE, 3, 0) = 0x1000\n'
+                  '100 close(3) = 0\n')
+        ref_open = f'100 open("{path}", O_RDONLY|O_LARGEFILE|O_CLOEXEC) = 3\n100 fcntl(3, F_SETFD, FD_CLOEXEC) = 0\n'
+        cand_open = f'100 openat(AT_FDCWD, "{path}", O_RDONLY|O_CLOEXEC) = 3\n'
+        reference = execve + begin + ref_open + suffix + end + "100 exit_group(0) = ?\n"
+        candidate = execve + begin + cand_open + suffix + end + "100 exit_group(0) = ?\n"
+
+        def compare(ref: str, cand: str, operations: int = 100000) -> dict[str, Any]:
+            def diagnostic(raw: str) -> dict[str, Any]:
+                return {
+                    "marked_region": evidence.replay_marker_region(raw, 97, contract.DIAGNOSTIC_MARKER_BEGIN, contract.DIAGNOSTIC_MARKER_END),
+                    "whole_process": evidence.replay_whole_process_after_execve(raw, invocation["binary"], invocation["arguments"],
+                                                                                97, contract.DIAGNOSTIC_MARKER_BEGIN, contract.DIAGNOSTIC_MARKER_END),
+                }
+            return evidence.scorecard_syscall_gate(diagnostic(ref), diagnostic(cand), operations=operations,
+                                                   traces={"musl": ref, "crabc": cand}, row_name="dlsym_1", invocation=invocation)
+
+        valid = compare(reference, candidate)
+        self.assertEqual(valid["status"], "pass")
+        self.assertEqual(valid["marked_region"]["total_calls"]["reference"], 6)
+        self.assertEqual(valid["marked_region"]["total_calls"]["candidate"], 5)
+        self.assertEqual(valid["marked_region"]["differences"]["openat"], {
+            "reference": {"calls": 0, "errors": 0}, "candidate": {"calls": 1, "errors": 0}})
+        for changed in (
+            candidate.replace(cand_open, cand_open.replace(path, "/app/lib/other.so")),
+            candidate.replace("O_RDONLY|O_CLOEXEC", "O_RDWR|O_CLOEXEC"),
+            candidate.replace("AT_FDCWD", "4"),
+            candidate.replace("close(3) = 0", "close(4) = 0"),
+            candidate.replace("fstat(3,", "fstat(4,"),
+            candidate.replace("read(3,", "read(4,"),
+            candidate.replace("960) = 960", "960) = 0"),
+            candidate.replace("MAP_PRIVATE, 3, 0", "MAP_PRIVATE, 4, 0"),
+            candidate.replace("close(3) = 0", "close(3) = -1 EBADF (Bad file descriptor)"),
+            candidate.replace("100 close(3) = 0", "101 close(3) = 0"),
+            candidate.replace(cand_open + suffix, (cand_open + suffix).replace("100 ", "101 ")),
+            candidate.replace(end, "100 fcntl(3, F_SETFD, FD_CLOEXEC) = 0\n" + end),
+            candidate.replace(end, "100 getpid() = 100\n" + end),
+            candidate.replace(end, "100 getpid() = 100\n100 getpid() = 100\n" + end),
+            candidate.replace(end, cand_open + suffix + end),
+            candidate.replace(begin, cand_open + suffix + begin),
+        ):
+            with self.subTest(trace=changed):
+                self.assertEqual(compare(reference, changed)["status"], "fail")
+        self.assertEqual(compare(reference, candidate, operations=1)["status"], "fail")
+        self.assertEqual(compare(reference, candidate.replace("MAP_PRIVATE, 3, 0", "MAP_SHARED, 3, 0"))["status"], "pass")
+
+    def test_graph_loader_classification_requires_the_whole_exact_dependency_set(self) -> None:
+        contract = evidence._performance_contract(str(ROOT.resolve()))
+        invocation = evidence.canonical_workload_invocations(ROOT)["dlopen_graph"]
+        argv = ", ".join(json.dumps(item) for item in [invocation["binary"], *invocation["arguments"]])
+        prefix = f'100 execve("{invocation["binary"]}", [{argv}], 0x123) = 0\n100 write(97, "CRABC_PERF_BEGIN", 16) = 16\n'
+        suffix = '100 write(97, "CRABC_PERF_END", 14) = 14\n100 exit_group(0) = ?\n'
+        paths = ["/app/lib/libbench_graph_root.so", "/app/lib/libbench_graph_mid_left.so",
+                 "/app/lib/libbench_graph_mid_right.so", "/app/lib/libbench_graph_leaf_left.so",
+                 "/app/lib/libbench_graph_leaf_right.so"]
+        def raw(lane: str, selected: list[str]) -> str:
+            result = prefix
+            for path in selected:
+                if lane == "musl":
+                    result += f'100 open("{path}", O_RDONLY|O_LARGEFILE|O_CLOEXEC) = 3\n100 fcntl(3, F_SETFD, FD_CLOEXEC) = 0\n'
+                else:
+                    result += f'100 openat(AT_FDCWD, "{path}", O_RDONLY|O_CLOEXEC) = 3\n'
+                result += ('100 fstat(3, {st_mode=S_IFREG|0755, st_size=6840, ...}) = 0\n'
+                           '100 read(3, "\\177ELFdata", 960) = 960\n'
+                           '100 mmap(NULL, 4096, PROT_READ, MAP_PRIVATE, 3, 0) = 0x1000\n'
+                           '100 close(3) = 0\n')
+            return result + suffix
+        def compare(candidate_paths: list[str]) -> dict[str, Any]:
+            traces = {"musl": raw("musl", paths), "crabc": raw("crabc", candidate_paths)}
+            def diagnostic(trace: str) -> dict[str, Any]:
+                return {
+                    "marked_region": evidence.replay_marker_region(trace, 97, contract.DIAGNOSTIC_MARKER_BEGIN, contract.DIAGNOSTIC_MARKER_END),
+                    "whole_process": evidence.replay_whole_process_after_execve(
+                        trace, invocation["binary"], invocation["arguments"], 97,
+                        contract.DIAGNOSTIC_MARKER_BEGIN, contract.DIAGNOSTIC_MARKER_END),
+                }
+            return evidence.scorecard_syscall_gate(diagnostic(traces["musl"]), diagnostic(traces["crabc"]),
+                                                   operations=1, traces=traces, row_name="dlopen_graph", invocation=invocation)
+        self.assertEqual(compare(paths)["status"], "pass")
+        self.assertEqual(compare(paths[:-1])["status"], "fail")
+        self.assertEqual(compare([*paths[:-1], "/app/lib/other.so"])["status"], "fail")
+        self.assertEqual(compare([*paths, paths[-1]])["status"], "fail")
+
     def test_scorecard_classifies_only_the_exact_reference_startup_heap(self) -> None:
         execve = '100 execve("/app/bin/workload", ["/app/bin/workload", "startup", "1"], []) = 0\n'
         heap = (

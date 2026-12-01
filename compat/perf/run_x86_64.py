@@ -3227,7 +3227,7 @@ def measure_pair(
         comparison["syscall_gate"] = evidence.scorecard_syscall_gate(
             result["musl"]["syscalls"], result["crabc"]["syscalls"],
             operations=row.operations,
-            traces=raw_traces,
+            traces=raw_traces, row_name=row.name, invocation=invocation,
         )
     else:
         comparison["syscall_gate"] = {"status": "fail", "violations": ["diagnostic is incomplete"]}
