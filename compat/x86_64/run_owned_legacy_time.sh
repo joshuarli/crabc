@@ -1,10 +1,11 @@
-#!/usr/bin/env bash
-# Pinned-musl legacy timers and safe clock-adjustment evidence for native products.
-set -euo pipefail
-ulimit -c 0
+#!/bin/sh
+set -eu
 
-readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
+script_dir=$(dirname "$0")
+ROOT=$(CDPATH='' cd -P "$script_dir/../.." && pwd)
+settings=$(python3 -B "$ROOT/compat/x86_64/native_arch.py")
+eval "$settings"
+: "${arch:?}" "${oracle:?}"
 readonly ORACLE_CC="$oracle"
 readonly PROBE="$ROOT/compat/x86_64/owned_legacy_time_probe.c"
 readonly SCENARIOS='times timer-query timer-delivery ualarm-cancel timer-errors adjustment-query adjustment-guards settimeofday-null settimeofday-guards adjustment-seccomp'
@@ -16,7 +17,9 @@ if [ -n "$provided_dynamic" ]; then
 fi
 
 python3 -B - "$ROOT" "${TMPDIR:-}" "$provided_dynamic" <<'PY'
+import os
 from pathlib import Path
+import resource
 import sys
 
 root = Path(sys.argv[1])
@@ -26,20 +29,18 @@ if not temporary.is_dir() or temporary.resolve() != temporary or not temporary.i
     raise SystemExit('owned legacy-time TMPDIR must be a physical checkout .work directory')
 if product and (not product.is_dir() or not product.is_relative_to(root / '.work')):
     raise SystemExit('owned legacy-time dynamic product must be a checkout .work directory')
+resource.prlimit(os.getppid(), resource.RLIMIT_CORE, (0, 0))
 PY
 
-readonly work="$(mktemp -d "$TMPDIR/owned-legacy-time.XXXXXX")"
+work=$(mktemp -d "$TMPDIR/owned-legacy-time.XXXXXX")
 chmod a+rx "$work"
 printf 'owned legacy-time evidence: %s\n' "$work"
 
-assert_ok() {
-    local output="$1"
+assert_ok() (
+    output=$1
     shift
-    set +e
-    timeout 30 env -i PATH="$PATH" "$@" >"$output" 2>"${output}.stderr"
-    local status=$?
-    set -e
-    [ "$status" -eq 0 ] || {
+    timeout 30 env -i PATH="$PATH" "$@" >"$output" 2>"${output}.stderr" || {
+        status=$?
         printf 'owned legacy-time: expected success, got %s: %s\n' "$status" "$*" >&2
         return 1
     }
@@ -47,39 +48,37 @@ assert_ok() {
         printf 'owned legacy-time: fixture wrote output: %s\n' "$*" >&2
         return 1
     }
-}
+)
 
-run_cases() {
-    local prefix="$1" binary="$2"
+run_cases() (
+    prefix=$1 binary=$2
     shift 2
-    local scenario output
     for scenario in $SCENARIOS; do
-        output="$work/$prefix-$scenario.stdout"
-        assert_ok "$output" "$@" "$binary" "$scenario"
+        assert_ok "$work/$prefix-$scenario.stdout" "$@" "$binary" "$scenario"
     done
-}
+)
 
-assert_static_providers() {
-    local archive="$1" symbols="$2" symbol
+assert_static_providers() (
+    archive=$1 symbols=$2
     nm -g --defined-only "$archive" >"$symbols"
     for symbol in times getitimer setitimer ualarm adjtime adjtimex settimeofday stime; do
-        [ "$(awk -v name="$symbol" '$2 == "T" && $3 == name { count++ } END { print count + 0 }' "$symbols")" -eq 1 ] || {
+        awk -v name="$symbol" '$2 == "T" && $3 == name { count++ } END { exit count != 1 }' "$symbols" || {
             printf 'owned legacy-time: static archive does not provide exactly one strong %s\n' "$symbol" >&2
             return 1
         }
     done
-}
+)
 
-assert_dynamic_providers() {
-    local library="$1" symbols="$2" symbol
+assert_dynamic_providers() (
+    library=$1 symbols=$2
     readelf --dyn-syms --wide "$library" >"$symbols"
     for symbol in times getitimer setitimer ualarm adjtime adjtimex settimeofday stime; do
-        [ "$(awk -v name="$symbol" '$4 == "FUNC" && $5 == "GLOBAL" && $6 == "DEFAULT" && $7 != "UND" && $8 == name { count++ } END { print count + 0 }' "$symbols")" -eq 1 ] || {
+        awk -v name="$symbol" '$4 == "FUNC" && $5 == "GLOBAL" && $6 == "DEFAULT" && $7 != "UND" && $8 == name { count++ } END { exit count != 1 }' "$symbols" || {
             printf 'owned legacy-time: shared libc does not provide exactly one global-default %s\n' "$symbol" >&2
             return 1
         }
     done
-}
+)
 
 if [ -z "$provided_dynamic" ]; then
     python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --architecture "$arch" --output "$work/dynamic-product" >"$work/dynamic-build.json"
@@ -110,4 +109,4 @@ for mode in pie non-pie; do
     run_cases "dynamic-$mode-direct" /consumer chroot "$root" "/lib/ld-crabc-$arch.so.1"
 done
 
-printf 'owned legacy-time: PASS (same installed-header C object through musl and owned static/static-PIE/dynamic PIE/non-PIE kernel/direct; raw times return/wrap, interval query/disarm/delivery/error/cancel, query-only adjustment, local timeval bounds, null settimeofday, and seccomp-contained clock-mutation errors); evidence: %s\n' "$work"
+printf 'owned legacy-time: PASS (pinned musl and selected native products); evidence: %s\n' "$work"
