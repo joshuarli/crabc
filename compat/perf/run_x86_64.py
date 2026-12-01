@@ -4249,6 +4249,14 @@ def measure_counts_loop(
         "per_op": {"ref": ref_perop, "cand": cand_perop},
         "ratio_insn": ratio, "delta_insn": cand_perop - ref_perop,
     }
+    if not paired:
+        replayed = evidence.replay_loop_instructions(
+            root, launcher.output, {name: lane.root for name, lane in lanes.items()}, out_root,
+            timeout_milliseconds(timeout),
+            {name: [(item.iterations, virtual_binary(item, lane), virtual_arguments(item, lane))
+                    for item in invocations] for name, lane in lanes.items()}, EXPECTED_STDOUT,
+        )
+        require(replayed == instructions, "loop instruction results differ from raw trials")
     if paired:
         increments = {
             name: [second - first for first, second in zip(runs[0], runs[1], strict=True)]

@@ -1907,6 +1907,39 @@ def replay_startup_instructions(
     }
 
 
+def replay_loop_instructions(
+    checkout: Path, launcher: Path, lanes: Mapping[str, Path], directory: Path, timeout_ms: str,
+    invocations: Mapping[str, Sequence[tuple[int, str, Sequence[str]]]], expected_stdout: bytes,
+) -> dict[str, Any]:
+    require(set(lanes) == set(invocations) == {"musl", "crabc"}, "loop instruction lane roster differs")
+    counts: dict[str, list[list[int]]] = {}
+    iterations: list[int] = []
+    for name in ("musl", "crabc"):
+        selected = invocations[name]
+        require(len(selected) == 3, "loop instruction iteration roster differs")
+        values = [item[0] for item in selected]
+        require(all(type(value) is int for value in values) and values[0] > 0
+                and values == [values[0], 2 * values[0], 3 * values[0]],
+                "loop instruction iterations differ")
+        require(not iterations or values == iterations, "loop instruction lanes use different iterations")
+        iterations = values
+        counts[name] = [
+            replay_instruction_trials(
+                checkout, launcher, lanes[name], directory / f"{name}-n{n}-perf", timeout_ms,
+                binary, arguments, expected_stdout, 3,
+            ) for n, binary, arguments in selected
+        ]
+    means = {name: [sum(trials) / len(trials) for trials in samples] for name, samples in counts.items()}
+    reference = (means["musl"][1] - means["musl"][0]) / (iterations[1] - iterations[0])
+    candidate = (means["crabc"][1] - means["crabc"][0]) / (iterations[1] - iterations[0])
+    return {
+        "ref_runs": counts["musl"], "cand_runs": counts["crabc"],
+        "per_op": {"ref": reference, "cand": candidate},
+        "ratio_insn": candidate / reference if reference > 0 else None,
+        "delta_insn": candidate - reference,
+    }
+
+
 def _verify_peer_context(
     checkout: Path,
     record: object,

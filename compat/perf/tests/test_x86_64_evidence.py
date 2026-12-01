@@ -166,6 +166,38 @@ class InstructionTrialTests(unittest.TestCase):
             evidence.replay_startup_instructions(
                 ROOT, launcher, lanes, workload, calibration, "1000", invocations, b"ok\n")
 
+    def test_loop_replay_uses_raw_trials_for_each_canonical_iteration(self) -> None:
+        launcher = self.directory / "launcher"
+        launcher.write_bytes(b"launcher")
+        lanes = {name: self.directory / name for name in ("musl", "crabc")}
+        workload = self.directory / "workload"
+        record = lambda path: evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(path))
+        invocations = {}
+        for name, lane in lanes.items():
+            lane.mkdir()
+            invocations[name] = []
+            for n in (10, 20, 30):
+                arguments = ["getpid", str(n)]
+                invocations[name].append((n, "/app/bin/workload", arguments))
+                for index in range(3):
+                    trial = workload / f"{name}-n{n}-perf" / f"trial-{index}"
+                    trial.mkdir(parents=True)
+                    shutil.copyfile(self.directory / "result.json", trial / "result.json")
+                    (trial / "stdout").write_bytes(b"ok\n")
+                    (trial / "stderr").write_bytes(b"")
+                    counter = 100 + n * (10 if name == "musl" else 11)
+                    (trial / "perf.stderr").write_text(f"{counter},,instructions:u,1000,100.00,,,\n")
+                    command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
+                               *(record(trial / item) for item in ("stdout", "stderr", "result.json")),
+                               "1000", "/app/bin/workload", *arguments]
+                    (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+        result = evidence.replay_loop_instructions(ROOT, launcher, lanes, workload, "1000", invocations, b"ok\n")
+        self.assertEqual(result["per_op"], {"ref": 10.0, "cand": 11.0})
+        self.assertEqual(result["ratio_insn"], 1.1)
+        invocations["crabc"][1] = (20, "/app/bin/workload", ["getpid", "21"])
+        with self.assertRaisesRegex(evidence.EvidenceError, "selected command"):
+            evidence.replay_loop_instructions(ROOT, launcher, lanes, workload, "1000", invocations, b"ok\n")
+
 
 class ObjectCompileClosureTests(unittest.TestCase):
     def test_object_reader_accepts_exact_compile_and_rejects_unsealed_trailing_input(self) -> None:
