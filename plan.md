@@ -72,7 +72,9 @@ memmem/strstr (1.85–1.96x), strlen (1.32–1.38x), `dlsym_1024` (1.31x),
 on Threadripper refused admission under the
 host-load policy. Lisa is now the designated x86 measurement host.
 
-The F3 runtime lane is `lane/f3-opt`. Lisa's installed dynamic build passed
+F3 continues on `main` after integrating `lane/f3-opt`. The results below
+refer to the lane's installed product unless a later revision is stated.
+Lisa's installed dynamic build passed
 the pinned-musl `strstr` differential, including guard pages and early
 matches. The native facade smoke and `./scripts/dev-x86_64.sh perf-native-test`
 passed on Threadripper after the reader was aligned with the toolchain already
@@ -142,11 +144,21 @@ by adding `#[inline(always)]` to those two functions in
 `ldso/src/x86_64_general_relocation.rs`, rebuilding the installed dynamic
 product and comparing `perf-c counts --row startup` on one native host.
 
-The fresh native x86 correctness run on Lisa is pinned to `4e9a9935a`.
+The earlier fresh native x86 correctness run on Lisa is pinned to `4e9a9935a`.
 The static products passed. The dynamic qualification runner passed 231
 cases over the installed, independent second build and extracted products,
 which all had the manifest digest `b6f570b2…1c4d7a`. The correctness
 profile remained in progress beyond that product milestone.
+
+The integrated `main` source removes the duplicate private startup evaluator
+and routes the runtime relocation tests through the installed loader's
+`dlopen` relocation engine. The pinned x86 image passed 160 loader tests in
+each of the compatibility and hardened profiles, the installed synthetic
+loader suite, and the focused C and native-facade harness tests. Focused
+matched-LLVM counts for this build remain above the 1.10x instruction cap:
+startup 1.93x, constructor/destructor 1.91x, `dlopen_graph` 1.59x and the
+TLS-growth paired upper bound 2.074x. Main needs its own fresh correctness
+receipt.
 Release qualification and public support remain open.
 
 **M6 candidate `84a8b07b3`** (started
