@@ -16,9 +16,7 @@ HIDDEN void *__crabc_mallocng_realloc_core(void *, size_t);
 HIDDEN void __crabc_mallocng_free_core(void *);
 HIDDEN void *__crabc_mallocng_aligned_alloc_core(size_t, size_t);
 HIDDEN size_t __crabc_mallocng_usable_size_core(void *);
-HIDDEN void __malloc_donate(char *, char *);
-
-static _Alignas(4096) char bootstrap[4096];
+HIDDEN void __crabc_mallocng_donate_gaps(const uintptr_t *);
 
 HIDDEN void __crabc_mallocng_initialize(const uintptr_t *auxv)
 {
@@ -29,7 +27,7 @@ HIDDEN void __crabc_mallocng_initialize(const uintptr_t *auxv)
     if (!random) __builtin_trap();
     memcpy(&__crabc_mallocng_secret, random + 8, sizeof __crabc_mallocng_secret);
     __crabc_mallocng_secret_ready = 1;
-    __malloc_donate(bootstrap, bootstrap + sizeof bootstrap);
+    __crabc_mallocng_donate_gaps(auxv);
 }
 
 __attribute__((weak)) void *malloc(size_t n)
