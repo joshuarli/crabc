@@ -33,12 +33,8 @@
 //! aligned-word loops with the sibling `byte_scan` aligned-SSE2 kernels,
 //! which read only pages the byte-wise scan would reach (see that leaf).
 //! Second, `strstr` retains musl's two-way factorization and shift-table
-//! algorithm but grows its known non-NUL haystack prefix with the sibling
-//! aligned-SSE2 terminator scan rather than calling musl's bounded speculative
-//! `memchr(z, 0, grow)` probe. That preserves the linear discovery invariant
-//! while keeping a terminator at a protected page edge outside the next-page
-//! read set, and the string is scanned for its terminator once per search
-//! instead of once per candidate.
+//! algorithm and bounded lookahead, using the sibling byte scan to keep a
+//! terminator at a protected page edge outside the next-page read set.
 
 use core::{
     ffi::{c_char, c_int},
@@ -865,21 +861,24 @@ unsafe fn maximal_suffix(needle: *const u8, needle_length: usize, reverse_order:
     (suffix, period)
 }
 
-/// Establish `needed` non-NUL bytes without reading after the terminator.
+/// Establish `needed` non-NUL bytes with at most 63 bytes of lookahead.
 unsafe fn grow_c_string_prefix(base: *const u8, known: &mut usize, needed: usize) -> bool {
     if *known >= needed {
         return true;
     }
+    let remaining = needed - *known;
+    let probe = remaining | 63;
     // SAFETY: earlier growth proved every byte before `base + *known` non-NUL,
-    // so that position heads the remaining NUL-terminated string. The SSE2
-    // scan stops at the first terminator and reads only pages a byte-wise scan
-    // of the same string would reach.
-    let terminator = unsafe { byte_scan::find_nul(base.add(*known)) };
-    // SAFETY: the scan starts inside the string, so its terminator is at or
-    // after that start within the same object.
-    let grown = unsafe { terminator.offset_from(base) } as usize;
-    *known = grown;
-    grown >= needed
+    // so the bounded scan either reaches the terminator or proves all probe
+    // bytes belong to the string.
+    let terminator = unsafe { byte_scan::find_byte(base.add(*known), 0, probe) };
+    if terminator.is_null() {
+        *known += probe;
+        return true;
+    }
+    // SAFETY: the terminator and base lie in the same string.
+    *known = unsafe { terminator.offset_from(base) } as usize;
+    *known >= needed
 }
 
 /// Advance one two-way candidate only through the known non-NUL prefix.
