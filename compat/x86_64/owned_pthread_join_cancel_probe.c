@@ -321,6 +321,8 @@ static void rearming_destructor(void *value)
 {
     trace('d');
     if ((uintptr_t)value < 10) pthread_setspecific(rearming_key, (void *)((uintptr_t)value + 1));
+    if ((uintptr_t)value == PTHREAD_DESTRUCTOR_ITERATIONS &&
+        tss_set(c11_key, value) != thrd_success) abort();
 }
 static void deleted_destructor(void *value) { (void)value; trace('X'); }
 static void c11_destructor(void *value) { (void)value; trace('t'); }

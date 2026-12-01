@@ -85,6 +85,7 @@ const PTHREAD_DESTRUCTOR_ITERATIONS: usize = 4;
 const TSD_SLOTS: usize = PTHREAD_KEYS_MAX + 1;
 #[cfg(not(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow"))))]
 const TSD_SLOTS: usize = PTHREAD_KEYS_MAX;
+const _: () = assert!(TSD_SLOTS <= u8::MAX as usize);
 #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
 const ALLOCATOR_KEY: usize = PTHREAD_KEYS_MAX;
 
@@ -126,10 +127,7 @@ type TsdDestructor = unsafe extern "C" fn(*mut c_void);
 #[repr(C)]
 pub(super) struct SelectedTsdValues {
     values: [AtomicUsize; TSD_SLOTS],
-    // Mirrors musl's `tsd_used`: it avoids an otherwise pointless 128-slot
-    // teardown scan for a worker that never changed any selected value, and
-    // lets a destructor's rearm request the next bounded pass.
-    used: AtomicU8,
+    pending_slots: AtomicU8,
     teardown: AtomicU8,
 }
 
@@ -137,7 +135,7 @@ impl SelectedTsdValues {
     pub(super) const fn empty() -> Self {
         Self {
             values: [const { AtomicUsize::new(0) }; TSD_SLOTS],
-            used: AtomicU8::new(0),
+            pending_slots: AtomicU8::new(0),
             teardown: AtomicU8::new(TSD_TEAR_DOWN_IDLE),
         }
     }
@@ -472,7 +470,7 @@ static_archive_member! { pthread_setspecific_source {
             unsafe {
                 let previous = (*values).values[index].swap(value as usize, Ordering::AcqRel);
                 if previous != value as usize {
-                    (*values).used.store(1, Ordering::Release);
+                    (*values).pending_slots.fetch_max((index + 1) as u8, Ordering::Release);
                 }
             }
             0
@@ -517,12 +515,13 @@ pub(super) unsafe fn run_selected_worker_tsd_destructors(values: *const Selected
     for _ in 0..PTHREAD_DESTRUCTOR_ITERATIONS {
         lock_selected_tsd();
         // SAFETY: this field remains in the caller-retained current mapping.
-        let used = unsafe { (*values).used.swap(0, Ordering::AcqRel) };
+        let pending_slots = unsafe { (*values).pending_slots.swap(0, Ordering::AcqRel) };
         unlock_selected_tsd();
-        if used == 0 {
+        if pending_slots == 0 {
             break;
         }
-        for index in 0..TSD_SLOTS {
+        let mut slots = 0..usize::from(pending_slots);
+        while let Some(index) = slots.next() {
             // Only this thread stores nonzero values into its own table;
             // key deletion from another thread only clears them. A slot that
             // reads zero therefore stays zero, and clearing it under the lock
@@ -556,6 +555,7 @@ pub(super) unsafe fn run_selected_worker_tsd_destructors(values: *const Selected
                 // key creator. The opaque non-null value belongs to this key
                 // until this selected clear-before-callback handoff.
                 unsafe { destructor(value as *mut c_void) };
+                slots.end = TSD_SLOTS;
             }
         }
     }
@@ -592,7 +592,7 @@ pub(super) unsafe fn adopt_process_child_values(source: Option<*const SelectedTs
             source.values[index].load(Ordering::Acquire), Ordering::Relaxed,
         );
     }
-    MAIN_SELECTED_TSD_VALUES.used.store(source.used.load(Ordering::Acquire), Ordering::Relaxed);
+    MAIN_SELECTED_TSD_VALUES.pending_slots.store(source.pending_slots.load(Ordering::Acquire), Ordering::Relaxed);
     MAIN_SELECTED_TSD_VALUES.teardown.store(source.teardown.load(Ordering::Acquire), Ordering::Relaxed);
 }
 
@@ -630,8 +630,8 @@ pub(super) unsafe fn adopt_current_values_after_fork() -> bool {
         );
     }
     MAIN_SELECTED_TSD_VALUES
-        .used
-        .store(source.used.load(Ordering::Acquire), Ordering::Relaxed);
+        .pending_slots
+        .store(source.pending_slots.load(Ordering::Acquire), Ordering::Relaxed);
     MAIN_SELECTED_TSD_VALUES
         .teardown
         .store(source.teardown.load(Ordering::Acquire), Ordering::Relaxed);
