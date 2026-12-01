@@ -1870,6 +1870,37 @@ def replay_instruction_trials(
     return observations
 
 
+def replay_startup_instructions(
+    checkout: Path, launcher: Path, lanes: Mapping[str, Path], directory: Path,
+    calibration: Mapping[str, Path], timeout_ms: str,
+    invocations: Mapping[str, tuple[str, Sequence[str]]], expected_stdout: bytes,
+) -> dict[str, Any]:
+    require(set(lanes) == set(calibration) == set(invocations) == {"musl", "crabc"},
+            "startup instruction lane roster differs")
+    counts: dict[str, list[int]] = {}
+    wrappers: dict[str, int] = {}
+    startup: dict[str, int] = {}
+    for name in ("musl", "crabc"):
+        baseline = replay_instruction_trials(
+            checkout, launcher, lanes[name], calibration[name], timeout_ms,
+            "/app/bin/counts-nop", [], b"", 3,
+        )
+        binary, arguments = invocations[name]
+        counts[name] = replay_instruction_trials(
+            checkout, launcher, lanes[name], directory / f"{name}-perf", timeout_ms,
+            binary, arguments, expected_stdout, 3,
+        )
+        wrappers[name] = sum(baseline) // len(baseline)
+        startup[name] = sum(counts[name]) // len(counts[name]) - wrappers[name]
+    reference, candidate = startup["musl"], startup["crabc"]
+    return {
+        "ref_runs": counts["musl"], "cand_runs": counts["crabc"],
+        "startup": {"ref": reference, "cand": candidate, "wrapper": wrappers},
+        "ratio_insn": candidate / reference if reference > 0 else None,
+        "delta_insn": candidate - reference,
+    }
+
+
 def _verify_peer_context(
     checkout: Path,
     record: object,

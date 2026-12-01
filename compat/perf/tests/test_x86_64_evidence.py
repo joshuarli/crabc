@@ -126,6 +126,41 @@ class InstructionTrialTests(unittest.TestCase):
         with self.assertRaisesRegex(evidence.EvidenceError, "trial 2 is incomplete"):
             replay(["startup", "1"], 3)
 
+    def test_startup_replay_uses_raw_calibration_and_workload_trials(self) -> None:
+        launcher = self.directory / "launcher"
+        launcher.write_bytes(b"launcher")
+        lanes = {name: self.directory / name for name in ("musl", "crabc")}
+        calibration = {name: self.directory / f"calibration-{name}" for name in lanes}
+        workload = self.directory / "workload"
+        record = lambda path: evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(path))
+        for name, lane in lanes.items():
+            lane.mkdir()
+            for output, binary, arguments, stdout, counter in (
+                (calibration[name], "/app/bin/counts-nop", [], b"", 100),
+                (workload / f"{name}-perf", "/app/bin/workload", ["startup", "1"], b"ok\n",
+                 1100 if name == "musl" else 1200),
+            ):
+                for index in range(3):
+                    trial = output / f"trial-{index}"
+                    trial.mkdir(parents=True)
+                    shutil.copyfile(self.directory / "result.json", trial / "result.json")
+                    (trial / "stdout").write_bytes(stdout)
+                    (trial / "stderr").write_bytes(b"")
+                    (trial / "perf.stderr").write_text(f"{counter},,instructions:u,1000,100.00,,,\n")
+                    command = ["perf", "stat", "-x,", "-e", "instructions:u", record(launcher), record(lane),
+                               *(record(trial / item) for item in ("stdout", "stderr", "result.json")),
+                               "1000", binary, *arguments]
+                    (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+        invocations = {name: ("/app/bin/workload", ["startup", "1"]) for name in lanes}
+        result = evidence.replay_startup_instructions(
+            ROOT, launcher, lanes, workload, calibration, "1000", invocations, b"ok\n")
+        self.assertEqual(result["startup"], {"ref": 1000, "cand": 1100, "wrapper": {"musl": 100, "crabc": 100}})
+        self.assertEqual(result["ratio_insn"], 1.1)
+        (calibration["musl"] / "trial-0" / "perf.stderr").write_text("<not counted>,,instructions:u,0,0.00\n")
+        with self.assertRaisesRegex(evidence.EvidenceError, "counter is unavailable"):
+            evidence.replay_startup_instructions(
+                ROOT, launcher, lanes, workload, calibration, "1000", invocations, b"ok\n")
+
 
 class ObjectCompileClosureTests(unittest.TestCase):
     def test_object_reader_accepts_exact_compile_and_rejects_unsealed_trailing_input(self) -> None:

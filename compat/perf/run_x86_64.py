@@ -4336,13 +4336,22 @@ def measure_counts_startup(
         syscall_excess=judgement["excess"])
     if stress_diagnostic and status == "pass":
         status = "nondeterministic"
+    instructions: dict[str, Any] = {"ref_runs": insn["musl"], "cand_runs": insn["crabc"],
+                                    "startup": {"ref": startup["musl"], "cand": startup["crabc"],
+                                                "wrapper": dict(wrapper)},
+                                    "ratio_insn": ratio, "delta_insn": startup["crabc"] - startup["musl"]}
+    if not stress_diagnostic:
+        work = out_root.parent.parent
+        replayed = evidence.replay_startup_instructions(
+            root, launcher.output, {name: lane.root for name, lane in lanes.items()}, out_root,
+            {name: work / f"counts-nop-{name}" for name in lanes}, timeout_milliseconds(timeout),
+            invocation, EXPECTED_STDOUT,
+        )
+        require(replayed == instructions, "startup instruction results differ from raw trials")
     record = {
         "args": virtual_arguments(row, lanes["musl"]),
         "n": {"n1": row.iterations, "n2": row.iterations, "n3": row.iterations},
-        "instructions": {"ref_runs": insn["musl"], "cand_runs": insn["crabc"],
-                         "startup": {"ref": startup["musl"], "cand": startup["crabc"],
-                                     "wrapper": dict(wrapper)},
-                         "ratio_insn": ratio, "delta_insn": startup["crabc"] - startup["musl"]},
+        "instructions": instructions,
         "syscalls": {
             "ref": {"per_op": judgement["reference"]["total"],
                     "whole": {"total": syscalls["musl"]["total"], "calls": syscalls["musl"]["calls"]},

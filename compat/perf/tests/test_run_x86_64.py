@@ -1319,6 +1319,11 @@ class CountsRouteTests(unittest.TestCase):
              patch.object(runner, "virtual_arguments",
                           return_value=["loader_dynamic_tls_growth", "8", "/app/lib"]), \
              patch.object(runner, "counts_trial", side_effect=trial), \
+             patch.object(runner.evidence, "replay_startup_instructions", return_value={
+                 "ref_runs": [1000] * 3, "cand_runs": [1000] * 3,
+                 "startup": {"ref": 1000, "cand": 1000, "wrapper": {"musl": 0, "crabc": 0}},
+                 "ratio_insn": 1.0, "delta_insn": 0,
+             }), \
              patch.object(runner, "judge_allocator_syscalls", return_value=judgement):
             stress = runner.measure_counts_startup(
                 ROOT, Mock(), lanes, row, ROOT / ".work/x86_64/tmp/counts-route", 1.0, True,
