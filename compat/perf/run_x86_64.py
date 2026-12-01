@@ -817,6 +817,7 @@ class BuildState:
     # treating a receipt hash as a substitute for graph evidence.
     graph_receipts: dict[str, dict[str, Any]] = field(default_factory=dict)
     timing_launcher: TimingLauncher | None = None
+    counts_nop_compile: dict[str, Any] | None = None
 
     @property
     def driver(self) -> Path:
@@ -3605,6 +3606,13 @@ def run_attempt(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             "memory_observers": memory_observers,
             "workloads": workloads,
         }
+        try:
+            startup = next(row for row in selected if row.name == "startup")
+            report["measurement"]["instruction_startup"] = collect_startup_instructions(
+                state, startup, args.timeout, report["attempt"]["docker_image_id"],
+            )
+        except (StopIteration, AdapterError, evidence.EvidenceError, OSError) as error:
+            report["measurement"]["instruction_startup"] = {"status": "unavailable", "reason": str(error)}
         report["source"]["after"] = evidence.seal_files(source_paths)
         report["source"]["source_sha256_after"] = native_source_digest(root)
         report["product"]["after"] = record_product(root, product)
@@ -3763,7 +3771,7 @@ def check(args: argparse.Namespace) -> evidence.CheckedReport:
 
 COUNTS_KIND = KIND + "-counts"
 COUNTS_MIN_REF_LOOP_INSNS = evidence.MIN_REFERENCE_LOOP_INSTRUCTIONS
-COUNTS_DETERMINISM_TOLERANCE = 0.0001
+COUNTS_DETERMINISM_TOLERANCE = evidence.INSTRUCTION_DETERMINISM_TOLERANCE
 COUNTS_LINEARITY_TOLERANCE = 0.005
 COUNTS_PERF_REPEATS = 3
 COUNTS_FIXED_N_STRESS_ROWS = frozenset({"loader_dynamic_tls_growth"})
@@ -3771,11 +3779,7 @@ COUNTS_PAIRED_THREAD_ROWS = frozenset({
     "allocator_worker_local_4k", "allocator_worker_local_64",
     "pthread_create_join_tls", "pthread_mutex_cond_ping_pong",
 })
-COUNTS_NOP_SOURCE = (
-    "void _start(void) {\n"
-    "    __asm__ volatile (\"mov $60,%%eax; xor %%edi,%%edi; syscall\" ::: \"memory\");\n"
-    "}\n"
-)
+COUNTS_NOP_SOURCE = evidence.COUNTS_NOP_SOURCE
 ALLOCATOR_STARTUP_OPEN_PATHS = (
     "/proc/sys/vm/overcommit_memory",
     "/sys/kernel/mm/transparent_hugepage/enabled",
@@ -3845,6 +3849,47 @@ def capture_matched_reference(image_id: str) -> dict[str, Any]:
     }
     evidence.verify_matched_reference(record, image_id)
     return record
+
+
+def collect_startup_instructions(
+    attempt: BuildState, row: performance_profile.PerformanceRow, timeout: float, image_id: str,
+) -> dict[str, Any]:
+    reference = capture_matched_reference(image_id)
+    work = attempt.work / "instructions"
+    work.mkdir()
+    state = BuildState(root=attempt.root, work=work, product=attempt.product, musl_cc=attempt.musl_cc,
+                       raw_root=work / "raw", objects={"workload": attempt.objects["workload"]},
+                       candidate={"workload": attempt.candidate["workload"]}, timing_launcher=attempt.timing_launcher)
+    provider = musl_link(state, "workload", [state.objects["workload"]], shared=False,
+                         musl_root=Path(evidence.MATCHED_MUSL_ROOT))
+    assert_provider_dynamic(provider, state.root, ["libc.so"], "matched musl workload")
+    lanes = {name: stage_lane(work, state, name=name, selected=[row], product=state.product,
+                              musl_root=Path(evidence.MATCHED_MUSL_ROOT)) for name in ("musl", "crabc")}
+    launcher = state.timing_launcher
+    require(launcher is not None, "instruction timing launcher is absent")
+    counts_calibrate_wrapper(state, launcher, lanes, timeout)
+    for name, lane in lanes.items():
+        counts_trial("perf", state.root, launcher, lane.root, virtual_binary(row, lane), virtual_arguments(row, lane),
+                     work / "counts/startup" / f"{name}-perf", timeout)
+        normalize_retained_tree(state.root, work / "counts/startup" / f"{name}-perf")
+        normalize_retained_tree(state.root, lane.root)
+    result = evidence.replay_startup_instructions(
+        state.root, launcher.output, {name: lane.root for name, lane in lanes.items()}, work / "counts/startup",
+        {name: work / f"counts-nop-{name}" for name in lanes}, timeout_milliseconds(timeout),
+        {name: (virtual_binary(row, lane), virtual_arguments(row, lane)) for name, lane in lanes.items()},
+        EXPECTED_STDOUT,
+    )
+    require(capture_matched_reference(image_id) == reference, "matched reference changed during startup trials")
+    return {
+        "status": "complete", "reference": reference, "timeout_ms": timeout_milliseconds(timeout),
+        "link": {"output": retained_identity(state.root, provider.output), "command": provider.command, "raw": provider.raw},
+        "nop_source": retained_identity(state.root, work / "build/counts-nop.c"),
+        "nop_binary": retained_identity(state.root, work / "build/counts-nop"),
+        "nop_compile": state.counts_nop_compile,
+        "roots": {name: {"root": recorded_path(state.root, lane.root), "inventory": evidence.inventory_tree(lane.root)}
+                  for name, lane in lanes.items()},
+        "instructions": result,
+    }
 
 
 def counts_per_op(value_hi: float, value_lo: float, n_hi: int, n_lo: int) -> float:
@@ -4162,9 +4207,14 @@ def counts_calibrate_wrapper(
     source, output = state.work / "build/counts-nop.c", state.work / "build/counts-nop"
     if not output.is_file():
         source.write_text(COUNTS_NOP_SOURCE, encoding="utf-8")
-        command_capture([str(state.musl_cc), "-O2", "-static", "-nostdlib", "-fno-pic",
-                         str(source), "-o", str(output)],
-                        state.root, state.raw_root / "counts-nop-compile", "counts nop compile")
+        capture = command_capture([str(state.musl_cc), "-O2", "-static", "-nostdlib", "-fno-pic",
+                                   str(source), "-o", str(output)],
+                                  state.root, state.raw_root / "counts-nop-compile", "counts nop compile")
+        state.counts_nop_compile = {
+            "command": recorded_command(state.root, capture["command"]),
+            "stdout": retained_identity(state.root, capture["stdout"]),
+            "stderr": retained_identity(state.root, capture["stderr"]),
+        }
         require(output.is_file(), "counts nop calibration binary was not produced")
     wrapper: dict[str, int] = {}
     for name, lane in lanes.items():

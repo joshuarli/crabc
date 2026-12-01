@@ -251,6 +251,140 @@ class InstructionTrialTests(unittest.TestCase):
             evidence.replay_paired_instruction_trials(ROOT, launcher, lanes, paired, "1000", invocations, b"ok\n", 123)
 
 
+class StartupAttemptReplayTests(unittest.TestCase):
+    def test_attempt_replays_startup_and_rejects_substituted_runtime(self) -> None:
+        with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary:
+            attempt_dir = Path(temporary)
+            work = attempt_dir / "instructions"
+            build = work / "build"
+            build.mkdir(parents=True)
+            launcher = attempt_dir / "launcher"
+            launcher.write_bytes(b"launcher")
+            source = build / "counts-nop.c"
+            source.write_text(evidence.COUNTS_NOP_SOURCE)
+            nop = build / "counts-nop"
+            nop.write_bytes(b"nop executable")
+            candidate = attempt_dir / "candidate"
+            candidate.write_bytes(b"candidate executable")
+            matched = build / "musl/bin/workload"
+            matched.parent.mkdir(parents=True)
+            matched.write_bytes(b"matched executable")
+            obj = attempt_dir / "workload.o"
+            obj.write_bytes(b"object")
+            raw = attempt_dir / "compile.stdout"
+            raw.write_bytes(b"")
+            libc = b"matched libc fixture"
+            artifacts = dict(evidence.MATCHED_REFERENCE_ARTIFACTS)
+            artifacts[f"{evidence.MATCHED_MUSL_ROOT}/lib/libc.so"] = hashlib.sha256(libc).hexdigest()
+            lanes = {name: work / "execution/roots" / name for name in ("musl", "crabc")}
+            product = attempt_dir / "product-libc"
+            product.write_bytes(b"product libc")
+            product_loader = attempt_dir / "product-loader"
+            product_loader.write_bytes(b"candidate loader")
+            for name, lane in lanes.items():
+                (lane / "app/bin").mkdir(parents=True)
+                shutil.copyfile(nop, lane / "app/bin/counts-nop")
+                shutil.copyfile(matched if name == "musl" else candidate, lane / "app/bin/workload")
+                (lane / "lib").mkdir()
+                (lane / "usr/lib").mkdir(parents=True)
+                fixture = lane / evidence.IO_FIXTURE_FILE.lstrip("/")
+                fixture.parent.mkdir(parents=True, exist_ok=True)
+                fixture.write_bytes(bytes(range(256)) * 16)
+                if name == "musl":
+                    for path in (lane / "lib/libc.so", lane / "lib/ld-musl-x86_64.so.1", lane / "usr/lib/libc.so"):
+                        path.write_bytes(libc)
+                    alias_dir = lane / "opt/musl-clang-1.2.6/lib"
+                    alias_dir.mkdir(parents=True)
+                    (alias_dir / "libc.so").symlink_to("../../../lib/libc.so")
+                    (alias_dir / "ld-musl-x86_64.so.1").symlink_to("../../../lib/ld-musl-x86_64.so.1")
+                else:
+                    shutil.copyfile(product, lane / "usr/lib/libc.so")
+                    shutil.copyfile(product_loader, lane / "lib/ld-crabc-x86_64.so.1")
+                    (lane / "lib/ld-musl-x86_64.so.1").symlink_to("ld-crabc-x86_64.so.1")
+            result = {"schema": evidence.TIMING_LAUNCHER_SCHEMA, "child_pid": 101, "wait_status": 0,
+                      "timed_out": False, "elapsed_wall_ns": 1000, "resources": resources(0)}
+            for name, lane in lanes.items():
+                for directory, binary, args, stdout, count in (
+                    (work / f"counts-nop-{name}", "/app/bin/counts-nop", [], b"", 100),
+                    (work / f"counts/startup/{name}-perf", "/app/bin/workload", ["startup", "1"], b"ok\n", 1100),
+                ):
+                    for index in range(3):
+                        trial = directory / f"trial-{index}"
+                        trial.mkdir(parents=True)
+                        (trial / "stdout").write_bytes(stdout)
+                        (trial / "stderr").write_bytes(b"")
+                        (trial / "result.json").write_text(json.dumps(result))
+                        (trial / "perf.stderr").write_text(f"{count},,instructions:u,1000,100.00,,,\n")
+                        command = ["perf", "stat", "-x,", "-e", "instructions:u",
+                                   identity(launcher)["path"], identity(lane / "app/bin/workload")["path"].removesuffix("/app/bin/workload"),
+                                   *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                   "1000", binary, *args]
+                        (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+            reference = {"artifacts": artifacts, "clang_version": "Alpine clang version 23.1.5\n",
+                         "rustc_version": evidence.MATCHED_REFERENCE_RUSTC}
+            flags = ["-Wl,--hash-style=sysv", "-Wl,-z,relro", "-Wl,-z,now", "-Wl,-z,noexecstack", "-Wl,-z,text",
+                     "-Wl,--enable-new-dtags", f"-Wl,-rpath,{evidence.APP_RUNPATH}", "-Wl,--no-as-needed"]
+            roots = {name: {"root": evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(lane)),
+                            "inventory": evidence.inventory_tree(lane)} for name, lane in lanes.items()}
+            instructions = evidence.replay_startup_instructions(
+                ROOT, launcher, lanes, work / "counts/startup", {name: work / f"counts-nop-{name}" for name in lanes},
+                "1000", {name: ("/app/bin/workload", ["startup", "1"]) for name in lanes}, b"ok\n")
+            record = {
+                "status": "complete", "reference": reference, "timeout_ms": "1000",
+                "link": {"output": identity(matched), "command": evidence.matched_musl_link_command(
+                    evidence.MATCHED_MUSL_ROOT, "workload", False, flags, [], [identity(obj)["path"]], [], identity(matched)["path"]), "raw": {}},
+                "nop_source": identity(source), "nop_binary": identity(nop),
+                "nop_compile": {"command": [evidence.FIXED_MUSL_COMPILER, "-O2", "-static", "-nostdlib", "-fno-pic",
+                                            identity(source)["path"], "-o", identity(nop)["path"]],
+                                "stdout": identity(raw), "stderr": identity(raw)},
+                "roots": roots, "instructions": instructions,
+            }
+            attempt = {"measurement": {"instruction_startup": record}, "attempt": {"docker_image_id": evidence.MATCHED_REFERENCE_IMAGE},
+                       "build": {"objects": {"workload": {"object": identity(obj)}},
+                                 "links": {"workload": {"candidate": {"output": identity(candidate)}}},
+                                 "harness": {"timing_launcher": {"output": identity(launcher)}}},
+                       "product": {"before": {"payload": {"usr/lib/libc.so": identity(product),
+                                                          "lib/ld-crabc-x86_64.so.1": identity(product_loader)}}},
+                       "tools": {"before": {"host": {"environment": {
+                           "CRABC_PERF_CONTAINER_POLICY": evidence.INSTRUCTION_CONTAINER_POLICY}}}}}
+            work_dir = evidence._recorded_path(ROOT, evidence.SOURCE_MOUNT, str(attempt_dir))
+            with patch.object(evidence, "MATCHED_REFERENCE_ARTIFACTS", artifacts), \
+                 patch.object(evidence, "_verify_readelf_record"):
+                checked = evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                self.assertEqual(checked["status"], "pass")
+                runner = __import__("run_x86_64")
+                state = SimpleNamespace(root=ROOT, work=attempt_dir, product=attempt_dir,
+                                        musl_cc=Path(evidence.FIXED_MUSL_COMPILER), objects={"workload": object()},
+                                        candidate={"workload": object()}, timing_launcher=SimpleNamespace(output=launcher))
+                provider = SimpleNamespace(output=matched, command=record["link"]["command"], raw={})
+
+                def calibrate(built: object, *_args: object) -> dict[str, int]:
+                    built.counts_nop_compile = record["nop_compile"]
+                    return {"musl": 100, "crabc": 100}
+
+                with patch.object(runner.evidence, "MATCHED_REFERENCE_ARTIFACTS", artifacts), \
+                     patch.object(Path, "mkdir"), \
+                     patch.object(runner, "capture_matched_reference", return_value=reference), \
+                     patch.object(runner, "musl_link", return_value=provider), \
+                     patch.object(runner, "assert_provider_dynamic"), \
+                     patch.object(runner, "stage_lane", side_effect=lambda _work, _state, *, name, **_kwargs: SimpleNamespace(root=lanes[name])), \
+                     patch.object(runner, "counts_calibrate_wrapper", side_effect=calibrate), \
+                     patch.object(runner, "counts_trial"), \
+                     patch.object(runner, "normalize_retained_tree"), \
+                     patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                     patch.object(runner, "virtual_arguments", return_value=["startup", "1"]):
+                    produced = runner.collect_startup_instructions(state, Mock(), 1.0, evidence.MATCHED_REFERENCE_IMAGE)
+                attempt["measurement"]["instruction_startup"] = produced
+                self.assertEqual(evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)["status"], "pass")
+                attempt["tools"]["before"]["host"]["environment"]["CRABC_PERF_CONTAINER_POLICY"] = evidence.PERFORMANCE_CONTAINER_POLICY
+                with self.assertRaisesRegex(evidence.EvidenceError, "instruction container authority"):
+                    evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                attempt["tools"]["before"]["host"]["environment"]["CRABC_PERF_CONTAINER_POLICY"] = evidence.INSTRUCTION_CONTAINER_POLICY
+                (lanes["musl"] / "lib/libc.so").write_bytes(b"substituted runtime")
+                with self.assertRaises(evidence.EvidenceError):
+                    evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+
+
 class ObjectCompileClosureTests(unittest.TestCase):
     def test_object_reader_accepts_exact_compile_and_rejects_unsealed_trailing_input(self) -> None:
         with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary:
@@ -1653,7 +1787,8 @@ class CollectorCompositionTests(unittest.TestCase):
                 return []
 
             def scorecards(measurement: dict[str, object]) -> dict[str, object]:
-                return {"startup": passing, "getpid": failing if measurement["attempt-marker"] == 2 else passing}
+                return {"startup": copy.deepcopy(passing),
+                        "getpid": copy.deepcopy(failing if measurement["attempt-marker"] == 2 else passing)}
 
             with patch.object(evidence, "verify_dynamic_product_identity", return_value=directory / "product"), \
                  patch.object(evidence, "verify_file_seal"), \
@@ -1677,6 +1812,14 @@ class CollectorCompositionTests(unittest.TestCase):
                     "2 of 2 rows lack passing matched-LLVM instruction evidence: startup, getpid",
                     release["blockers"],
                 )
+                with patch.object(evidence, "replay_attempt_startup_instructions", side_effect=lambda _root, _attempt, _work, index: {
+                    "status": "pass", "reference_label": "matched-llvm-23",
+                    "instructions": {"ratio_insn": 1.0 + index / 100},
+                }):
+                    measured, measured_release, _host = evidence.replay_collection(ROOT, report)
+                self.assertEqual(measured["rows"]["startup"]["instructions"]["ratio_insn"], 1.03)
+                self.assertIn("1 of 2 rows lack passing matched-LLVM instruction evidence: getpid",
+                              measured_release["blockers"])
                 self.assertTrue(any("implementation-smoke" in item for item in release["blockers"]))
                 self.assertTrue(any(item.startswith("correctness admission") for item in release["blockers"]))
 

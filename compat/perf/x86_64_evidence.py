@@ -63,6 +63,7 @@ COLLECTOR_ATTEMPTS = 3
 SYSCALL_LIMIT_FACTOR = 1
 INSTRUCTION_LIMIT_RATIO = 1.10
 MIN_REFERENCE_LOOP_INSTRUCTIONS = 1_000_000
+INSTRUCTION_DETERMINISM_TOLERANCE = 0.0001
 # One attempt budget is one immutable process roster.  ``full`` is the release
 # statistical protocol; ``implementation-smoke`` runs the identical 114-row
 # build, timing, syscall, live-probe, and observer/cgroup route with one paired
@@ -107,6 +108,11 @@ MATCHED_REFERENCE_RUSTC = (
     "release: 1.102.0-nightly\n"
     "LLVM version: 23.1.5\n"
 )
+COUNTS_NOP_SOURCE = (
+    "void _start(void) {\n"
+    "    __asm__ volatile (\"mov $60,%%eax; xor %%edi,%%edi; syscall\" ::: \"memory\");\n"
+    "}\n"
+)
 TIMING_LAUNCHER_SCHEMA = "crabc.perf.x86_64-timing-launcher/v1"
 TIMING_LAUNCHER_SOURCE = "compat/perf/x86_64_timing_launcher.c"
 TIMING_LAUNCHER_FLAGS = ("-static", "-no-pie", "-std=c11", "-O2")
@@ -114,6 +120,7 @@ IMAGE_TOOL_MANIFEST_FORMAT = "crabc-x86_64-performance-image-tools/v2"
 FIXED_COMPILE_FLAGS = ("-std=c11", "-O3", "-fno-builtin")
 APP_RUNPATH = "/app/lib:/usr/lib"
 PERFORMANCE_CONTAINER_POLICY = "cgroupns=private,network=none,SYS_CHROOT,SYS_ADMIN,SYS_PTRACE,seccomp=unconfined"
+INSTRUCTION_CONTAINER_POLICY = PERFORMANCE_CONTAINER_POLICY + ",PERFMON"
 HOST_ENVIRONMENT_KEYS = frozenset({
     "PATH", "LANG", "LC_ALL", "TZ", "TMPDIR", "CRABC_PERF_DOCKER_IMAGE_ID",
     "CRABC_PERF_CONTAINER_POLICY", "CRABC_WORK_DIR", "CARGO_HOME",
@@ -129,7 +136,7 @@ IDENTITY_FIELDS = frozenset({"path", "sha256", "mode", "bytes"})
 
 def verify_matched_reference(record: Mapping[str, Any], image_id: str) -> str:
     require(image_id == MATCHED_REFERENCE_IMAGE, "matched reference image differs")
-    require(set(record) == {"artifacts", "clang_version", "rustc_version"}
+    require(isinstance(record, Mapping) and set(record) == {"artifacts", "clang_version", "rustc_version"}
             and record["artifacts"] == MATCHED_REFERENCE_ARTIFACTS,
             "matched reference image artifacts differ")
     clang = record["clang_version"]
@@ -1945,6 +1952,8 @@ def replay_startup_instructions(
             checkout, launcher, lanes[name], calibration[name], timeout_ms,
             "/app/bin/counts-nop", [], b"", 3,
         )
+        require((max(baseline) - min(baseline)) / (sum(baseline) / len(baseline)) <= INSTRUCTION_DETERMINISM_TOLERANCE,
+                f"{name} instruction wrapper is nondeterministic")
         binary, arguments = invocations[name]
         counts[name] = replay_instruction_trials(
             checkout, launcher, lanes[name], directory / f"{name}-perf", timeout_ms,
@@ -2750,6 +2759,8 @@ def validate_measurement_attempt(
         expected_measurement = {
             "selected_workloads", "samples", "warmup", "seed", "cgroup_setup", "cgroup_cleanup", "memory", "memory_observers", "workloads",
         }
+        if isinstance(measurement, dict) and "instruction_startup" in measurement:
+            expected_measurement.add("instruction_startup")
         require(isinstance(measurement, dict) and set(measurement) == expected_measurement,
                 "measurement fields differ")
         selected = measurement.get("selected_workloads")
@@ -3494,7 +3505,7 @@ def _verify_attempt_tools(
     require(isinstance(environment, dict) and set(environment) <= HOST_ENVIRONMENT_KEYS
             and all(isinstance(value, str) for value in environment.values()),
             f"attempt {index} environment record differs from captured variables")
-    require(environment.get("CRABC_PERF_CONTAINER_POLICY") == PERFORMANCE_CONTAINER_POLICY,
+    require(environment.get("CRABC_PERF_CONTAINER_POLICY") in {PERFORMANCE_CONTAINER_POLICY, INSTRUCTION_CONTAINER_POLICY},
             f"attempt {index} container authority differs")
     if "CRABC_PERF_DOCKER_IMAGE_ID" in environment:
         require(environment["CRABC_PERF_DOCKER_IMAGE_ID"] == host["docker_image_id"],
@@ -3609,6 +3620,110 @@ ATTEMPT_FIELDS = frozenset({
 })
 
 
+def replay_attempt_startup_instructions(
+    checkout: Path, attempt: Mapping[str, Any], work_dir: str, index: int,
+) -> dict[str, Any] | None:
+    record = attempt["measurement"].get("instruction_startup")
+    if record is None:
+        return None
+    require(isinstance(record, dict), f"attempt {index} startup instruction record differs")
+    if record.get("status") == "unavailable":
+        require(set(record) == {"status", "reason"} and isinstance(record["reason"], str),
+                f"attempt {index} unavailable startup instruction record differs")
+        return None
+    require(set(record) == {"status", "reference", "timeout_ms", "link", "nop_source", "nop_binary",
+                            "nop_compile", "roots", "instructions"} and record["status"] == "complete",
+            f"attempt {index} startup instruction fields differ")
+    require(attempt["tools"]["before"]["host"]["environment"].get("CRABC_PERF_CONTAINER_POLICY")
+            == INSTRUCTION_CONTAINER_POLICY, f"attempt {index} instruction container authority differs")
+    label = verify_matched_reference(record["reference"], attempt["attempt"]["docker_image_id"])
+    work = translate_source_path(checkout, SOURCE_MOUNT, work_dir) / "instructions"
+    source = retained_file_identity(checkout, SOURCE_MOUNT, record["nop_source"], "startup nop source")
+    nop = retained_file_identity(checkout, SOURCE_MOUNT, record["nop_binary"], "startup nop binary")
+    require(source == work / "build/counts-nop.c" and nop == work / "build/counts-nop"
+            and source.read_text(encoding="utf-8") == COUNTS_NOP_SOURCE, "startup nop source or path differs")
+    compile_record = record["nop_compile"]
+    require(isinstance(compile_record, dict) and set(compile_record) == {"command", "stdout", "stderr"},
+            "startup nop compile record differs")
+    require(compile_record["command"] == [FIXED_MUSL_COMPILER, "-O2", "-static", "-nostdlib", "-fno-pic",
+                                          record["nop_source"]["path"], "-o", record["nop_binary"]["path"]],
+            "startup nop compile command differs")
+    for field in ("stdout", "stderr"):
+        retained_file_identity(checkout, SOURCE_MOUNT, compile_record[field], f"startup nop compile {field}")
+    link = record["link"]
+    require(isinstance(link, dict) and set(link) == {"output", "command", "raw"}, "startup matched link differs")
+    output = retained_file_identity(checkout, SOURCE_MOUNT, link["output"], "startup matched link output")
+    require(output == work / "build/musl/bin/workload", "startup matched link path differs")
+    flags = ["-Wl,--hash-style=sysv", "-Wl,-z,relro", "-Wl,-z,now", "-Wl,-z,noexecstack", "-Wl,-z,text",
+             "-Wl,--enable-new-dtags", f"-Wl,-rpath,{APP_RUNPATH}", "-Wl,--no-as-needed"]
+    object_record = attempt["build"]["objects"]["workload"]["object"]
+    require(link["command"] == matched_musl_link_command(
+        MATCHED_MUSL_ROOT, "workload", False, flags, [], [object_record["path"]], [], link["output"]["path"]),
+        "startup matched link command differs")
+    _verify_readelf_record(checkout, link["raw"], link["output"], provider="musl", name="workload", index=index,
+                           musl_interpreter=f"{MATCHED_MUSL_ROOT}/lib/ld-musl-x86_64.so.1")
+    roots = record["roots"]
+    require(isinstance(roots, dict) and set(roots) == {"musl", "crabc"}, "startup instruction roots differ")
+    lanes: dict[str, Path] = {}
+    for name in ("musl", "crabc"):
+        root_record = roots[name]
+        require(isinstance(root_record, dict) and set(root_record) == {"root", "inventory"}, "startup root record differs")
+        lane = translate_source_path(checkout, SOURCE_MOUNT, root_record["root"])
+        require(lane == work / "execution/roots" / name, "startup instruction root path differs")
+        verify_inventory(lane, root_record["inventory"], f"startup {name} root")
+        entries = {item["path"]: item for item in root_record["inventory"]}
+        expected_workload = link["output"] if name == "musl" else attempt["build"]["links"]["workload"]["candidate"]["output"]
+        for path, identity in (("app/bin/workload", expected_workload), ("app/bin/counts-nop", record["nop_binary"])):
+            item = entries.get(path)
+            require(isinstance(item, dict) and item.get("kind") == "file"
+                    and all(item.get(key) == identity[key] for key in ("sha256", "bytes", "mode")),
+                    f"startup {name} staged {path} differs")
+        require({path for path in entries if path.startswith("app/bin/") or path.startswith("app/lib/")}
+                == {"app/bin/workload", "app/bin/counts-nop"}, "startup application roster differs")
+        fixture = IO_FIXTURE_FILE.lstrip("/")
+        require(entries.get(fixture, {}).get("sha256") == hashlib.sha256(bytes(range(256)) * 16).hexdigest(),
+                "startup input fixture differs")
+        if name == "crabc":
+            _verify_staged_runtime_inventory(root_record["inventory"], name, attempt["product"]["before"],
+                                             attempt["tools"]["before"], index=index)
+            expected_files = set(attempt["product"]["before"]["payload"]) | {
+                "app/bin/workload", "app/bin/counts-nop", fixture,
+            }
+            expected_links = {"lib/ld-musl-x86_64.so.1"}
+        else:
+            for path in ("lib/libc.so", "lib/ld-musl-x86_64.so.1", "usr/lib/libc.so"):
+                item = entries.get(path)
+                require(isinstance(item, dict) and item.get("kind") == "file"
+                        and item.get("sha256") == MATCHED_REFERENCE_ARTIFACTS[f"{MATCHED_MUSL_ROOT}/lib/libc.so"],
+                        f"startup matched runtime {path} differs")
+            for name_, target in (("ld-musl-x86_64.so.1", "../../../lib/ld-musl-x86_64.so.1"),
+                                  ("libc.so", "../../../lib/libc.so")):
+                path = f"opt/musl-clang-1.2.6/lib/{name_}"
+                require(entries.get(path) == {"path": path, "kind": "symlink", "target": target},
+                        "startup matched runtime alias differs")
+            expected_files = {"app/bin/workload", "app/bin/counts-nop", fixture,
+                              "lib/libc.so", "lib/ld-musl-x86_64.so.1", "usr/lib/libc.so"}
+            expected_links = {"opt/musl-clang-1.2.6/lib/libc.so", "opt/musl-clang-1.2.6/lib/ld-musl-x86_64.so.1"}
+        require({path for path, item in entries.items() if item["kind"] == "file"} == expected_files
+                and {path for path, item in entries.items() if item["kind"] == "symlink"} == expected_links,
+                f"startup {name} staged file roster differs")
+        lanes[name] = lane
+    launcher_record = attempt["build"]["harness"]["timing_launcher"]["output"]
+    launcher = retained_file_identity(checkout, SOURCE_MOUNT, launcher_record, "startup timing launcher")
+    invocation = canonical_workload_invocations(checkout)["startup"]
+    invocations = {name: (invocation["binary"], invocation["arguments"]) for name in lanes}
+    replayed = replay_startup_instructions(
+        checkout, launcher, lanes, work / "counts/startup", {name: work / f"counts-nop-{name}" for name in lanes},
+        record["timeout_ms"], invocations, b"ok\n",
+    )
+    require(replayed == record["instructions"], "startup instructions differ from raw trials")
+    deterministic = all((max(values) - min(values)) / (sum(values) / len(values)) <= INSTRUCTION_DETERMINISM_TOLERANCE
+                        for values in (replayed["ref_runs"], replayed["cand_runs"]))
+    ratio = replayed["ratio_insn"]
+    status = "pass" if deterministic and ratio is not None and 0 < ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
+    return {"status": status, "reference_label": label, "instructions": {"ratio_insn": ratio}}
+
+
 def _replay_attempt(
     checkout: Path,
     attempt: Mapping[str, Any],
@@ -3648,7 +3763,11 @@ def _replay_attempt(
     reasons = validate_measurement_attempt(checkout, attempt, canonical, full=True, budget=budget)
     if reasons:
         raise EvidenceError(f"attempt {index} cannot be replayed: {reasons[0]}")
-    return product_path, attempt_scorecard(attempt["measurement"])
+    scorecard = attempt_scorecard(attempt["measurement"])
+    instruction = replay_attempt_startup_instructions(checkout, attempt, work_dir, index)
+    if instruction is not None:
+        scorecard["startup"]["instruction"] = instruction
+    return product_path, scorecard
 
 
 def validate_attempt_report(checkout: Path, report_path: Path) -> CheckedReport:
@@ -3801,6 +3920,15 @@ def replay_collection(
     require(seen_indices == {1, 2, 3}, "collector omitted an attempt index")
     require(len(image_ids) == 1, "collector attempts used different Docker images")
     scorecard = {"budget": budget, **collector_scorecard(scorecards)}
+    instruction_attempts = [item["startup"].get("instruction") for item in scorecards]
+    if all(isinstance(item, dict) for item in instruction_attempts):
+        ratios = [item["instructions"]["ratio_insn"] for item in instruction_attempts]
+        if all(isinstance(ratio, (int, float)) and not isinstance(ratio, bool) and ratio > 0 for ratio in ratios):
+            scorecard["rows"]["startup"].update({
+                "status": "pass" if all(item["status"] == "pass" for item in instruction_attempts) else "fail",
+                "reference_label": instruction_attempts[0]["reference_label"],
+                "instructions": {"ratio_insn": max(ratios)},
+            })
     host = uncontended_host_record(host_snapshots)
     blockers = release_blockers(
         admission=admission,
@@ -3882,6 +4010,7 @@ def _verify_readelf_record(
     provider: str,
     name: str,
     index: int,
+    musl_interpreter: str = FIXED_MUSL_LOADER,
 ) -> None:
     """Bind each retained readelf stream to the precise provider output."""
 
@@ -3933,7 +4062,7 @@ def _verify_readelf_record(
     if name.endswith(".so"):
         require(not interpreters, f"attempt {index} {provider} shared DSO has PT_INTERP")
     else:
-        expected_interpreter = "/lib/ld-crabc-x86_64.so.1" if provider == "candidate" else FIXED_MUSL_LOADER
+        expected_interpreter = "/lib/ld-crabc-x86_64.so.1" if provider == "candidate" else musl_interpreter
         require(interpreters == [expected_interpreter], f"attempt {index} {provider} PT_INTERP differs for {name}")
 
 
