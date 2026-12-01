@@ -28,20 +28,10 @@ use core::sync::atomic::{AtomicI32, Ordering};
 static EXIT_OWNER: AtomicI32 = AtomicI32::new(0);
 
 pub(super) fn enter_exit_gate() {
-    let tid: i64;
-    // SAFETY: gettid takes no arguments and returns the current Linux task ID.
-    unsafe {
-        #[cfg(target_arch = "x86_64")]
-        core::arch::asm!("syscall", inlateout("rax") 186_i64 => tid, lateout("rcx") _, lateout("r11") _, options(nostack));
-        #[cfg(target_arch = "aarch64")]
-        core::arch::asm!("svc 0", in("x8") 178_i64, lateout("x0") tid, options(nostack));
-    }
-    if tid <= 0 {
-        crash_exit();
-    }
-    match EXIT_OWNER.compare_exchange(0, tid as i32, Ordering::SeqCst, Ordering::SeqCst) {
+    let Some(tid) = exit_task_id() else { crash_exit(); };
+    match EXIT_OWNER.compare_exchange(0, tid, Ordering::SeqCst, Ordering::SeqCst) {
         Ok(_) => (),
-        Err(owner) if owner == tid as i32 => crash_exit(),
+        Err(owner) if owner == tid => crash_exit(),
         Err(_) => loop {
             // SAFETY: pause waits for a signal and takes no arguments.
             unsafe {
@@ -52,6 +42,31 @@ pub(super) fn enter_exit_gate() {
             }
         },
     }
+}
+
+fn exit_task_id() -> Option<c_int> {
+    // Owned fork refreshes the initial task identity before returning to C.
+    // Raw clone tasks with an inherited thread pointer may only use the
+    // async-signal-safe subset, which excludes ordinary exit.
+    #[cfg(crabc_x86_owned_runtime)]
+    {
+        use crate::x86_64_static_c_abi::{pthread_identity, static_tls};
+        if static_tls::is_ready() {
+            let pointer = pthread_identity::current_thread_pointer();
+            if let Some(tid) = static_tls::selected_initial_thread_id(pointer) {
+                return Some(tid);
+            }
+        }
+    }
+    let tid: i64;
+    // SAFETY: gettid takes no arguments and returns the current Linux task ID.
+    unsafe {
+        #[cfg(target_arch = "x86_64")]
+        core::arch::asm!("syscall", inlateout("rax") 186_i64 => tid, lateout("rcx") _, lateout("r11") _, options(nostack));
+        #[cfg(target_arch = "aarch64")]
+        core::arch::asm!("svc 0", in("x8") 178_i64, lateout("x0") tid, options(nostack));
+    }
+    c_int::try_from(tid).ok().filter(|&tid| tid > 0)
 }
 
 fn crash_exit() -> ! {
