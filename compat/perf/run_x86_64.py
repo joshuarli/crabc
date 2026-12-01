@@ -34,6 +34,8 @@ import stat
 import subprocess
 import sys
 import time
+from collections.abc import Callable
+from contextlib import nullcontext
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -4094,25 +4096,28 @@ def counts_trial(
     tool: str, root: Path, launcher: TimingLauncher, lane_root: Path, binary: str,
     arguments: Sequence[str], outdir: Path, timeout: float, expect_stdout: bool = True,
     client_only: bool = False,
+    *, start_peer: Callable[[Path], peers.PeerContext] | None = None,
 ) -> Any:
     command = counts_launcher_command(launcher, lane_root, outdir, timeout, binary, arguments)
     if tool == "perf":
         runs = []
         for index in range(COUNTS_PERF_REPEATS):
             trial = outdir / f"trial-{index}"
-            run_counts_tool(
-                ["perf", "stat", "-x,", "-e", "instructions:u",
-                 *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)],
-                root, timeout, tool, trial)
-            parsed = parse_perf_counts((trial / "perf.stderr").read_text(encoding="utf-8"))
-            require(len(parsed) == 1, f"counts perf trial returned {len(parsed)} counts")
-            counts_trial_result(root, trial, f"perf {binary} {arguments}", expect_stdout)
+            with start_peer(trial / "peer") if start_peer is not None else nullcontext():
+                run_counts_tool(
+                    ["perf", "stat", "-x,", "-e", "instructions:u",
+                     *counts_launcher_command(launcher, lane_root, trial, timeout, binary, arguments)],
+                    root, timeout, tool, trial)
+                parsed = parse_perf_counts((trial / "perf.stderr").read_text(encoding="utf-8", errors="replace"))
+                require(len(parsed) == 1, f"counts perf trial returned {len(parsed)} counts")
+                counts_trial_result(root, trial, f"perf {binary} {arguments}", expect_stdout)
             runs.append(parsed[0])
         return runs
-    run_counts_tool(
-        [evidence.FIXED_STRACE, "-f", "-qq", "-o", str(outdir / "trace.raw"), *command],
-        root, timeout, tool, outdir)
-    counts_trial_result(root, outdir, f"strace {binary} {arguments}", expect_stdout)
+    with start_peer(outdir / "peer") if start_peer is not None else nullcontext():
+        run_counts_tool(
+            [evidence.FIXED_STRACE, "-f", "-qq", "-o", str(outdir / "trace.raw"), *command],
+            root, timeout, tool, outdir)
+        counts_trial_result(root, outdir, f"strace {binary} {arguments}", expect_stdout)
     return parse_strace_whole((outdir / "trace.raw").read_text(encoding="utf-8", errors="replace"), binary,
                               client_only=client_only)
 
@@ -4163,6 +4168,7 @@ def counts_calibrate_wrapper(
             copy_file(output, staged)
         runs = counts_trial("perf", state.root, launcher, lane.root, "/app/bin/counts-nop", [],
                                  state.work / f"counts-nop-{name}", timeout, expect_stdout=False)
+        normalize_retained_tree(state.root, state.work / f"counts-nop-{name}")
         wrapper[name] = sum(runs) // len(runs)
     return wrapper
 
@@ -4170,31 +4176,42 @@ def counts_calibrate_wrapper(
 def measure_counts_row(
     root: Path, launcher: TimingLauncher, lanes: Mapping[str, Lane], row: performance_profile.PerformanceRow,
     out_root: Path, timeout: float, matched: bool, reference_label: str, wrapper: Mapping[str, int],
+    *, start_peer: Callable[[performance_profile.PerformanceRow, Lane, Path], peers.PeerContext] | None = None,
 ) -> dict[str, Any]:
     record: dict[str, Any] = {"row": row.name, "mode": row.fixture_mode or row.name,
                               "reference_label": reference_label}
-    if row_uses_private_peer(row):
-        return {**record, "status": "unavailable", "reason": "counts has no peer harness for this row"}
     try:
+        require(row_uses_private_peer(row) == (start_peer is not None),
+                f"counts private peer setup differs for {row.name}")
         if row.name in COUNTS_FIXED_N_STRESS_ROWS:
             return {**record, **measure_counts_startup(
                 root, launcher, lanes, row, out_root, timeout, matched, wrapper,
                 stress_diagnostic=True)}
         if row.iterations > 1:
-            return {**record, **measure_counts_loop(root, launcher, lanes, row, out_root, timeout, matched, wrapper)}
+            return {**record, **measure_counts_loop(
+                root, launcher, lanes, row, out_root, timeout, matched, wrapper, start_peer=start_peer)}
         return {**record, **measure_counts_startup(root, launcher, lanes, row, out_root, timeout, matched, wrapper)}
-    except (AdapterError, evidence.EvidenceError, OSError) as error:
+    except (AdapterError, evidence.EvidenceError, peers.PeerError, OSError) as error:
         return {**record, "status": "unavailable", "reason": str(error)}
 
 
 def measure_counts_loop(
     root: Path, launcher: TimingLauncher, lanes: Mapping[str, Lane], row: performance_profile.PerformanceRow,
     out_root: Path, timeout: float, matched: bool, wrapper: Mapping[str, int],
+    *, start_peer: Callable[[performance_profile.PerformanceRow, Lane, Path], peers.PeerContext] | None,
 ) -> dict[str, Any]:
-    probe_row = counts_scaled_row(row, row.iterations)
-    probe = counts_trial("perf", root, launcher, lanes["musl"].root, virtual_binary(probe_row, lanes["musl"]),
-                              virtual_arguments(probe_row, lanes["musl"]), out_root / "probe", timeout)
-    n1 = scale_counts_n1(row.iterations, sum(probe) // len(probe), wrapper["musl"])
+    def trial(tool: str, lane: Lane, invocation: performance_profile.PerformanceRow, output: Path) -> Any:
+        peer_factory = None if start_peer is None else lambda work: start_peer(invocation, lane, work)
+        return counts_trial(
+            tool, root, launcher, lane.root, virtual_binary(invocation, lane), virtual_arguments(invocation, lane),
+            output, timeout, client_only=True, start_peer=peer_factory,
+        )
+
+    initial_n = row.iterations if start_peer is None else row.iterations // 3
+    probe = trial("perf", lanes["musl"], counts_scaled_row(row, initial_n), out_root / "probe")
+    n1 = scale_counts_n1(initial_n, sum(probe) // len(probe), wrapper["musl"])
+    require(start_peer is None or n1 == initial_n,
+            "private peer budget cannot supply the minimum reference instruction count at N1")
     n_values = (n1, 2 * n1, 3 * n1)
     insn: dict[str, list[list[int]]] = {}
     syscalls: dict[str, list[dict[str, Any]]] = {}
@@ -4202,12 +4219,8 @@ def measure_counts_loop(
         lane_insn, lane_sys = [], []
         for n in n_values:
             scaled = counts_scaled_row(row, n)
-            binary, arguments = virtual_binary(scaled, lane), virtual_arguments(scaled, lane)
-            lane_insn.append(counts_trial("perf", root, launcher, lane.root, binary, arguments,
-                                               out_root / f"{lane_name}-n{n}-perf", timeout))
-            lane_sys.append(counts_trial("strace", root, launcher, lane.root, binary, arguments,
-                                                out_root / f"{lane_name}-n{n}-strace", timeout,
-                                                client_only=True))
+            lane_insn.append(trial("perf", lane, scaled, out_root / f"{lane_name}-n{n}-perf"))
+            lane_sys.append(trial("strace", lane, scaled, out_root / f"{lane_name}-n{n}-strace"))
         insn[lane_name], syscalls[lane_name] = lane_insn, lane_sys
     means = {lane: [sum(triple) / len(triple) for triple in triples] for lane, triples in insn.items()}
     ref_perop = counts_per_op(means["musl"][1], means["musl"][0], n_values[1], n_values[0])
@@ -4328,7 +4341,15 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
         "musl": stage_lane(work, state, name="musl", selected=selected, product=product, musl_root=musl_root),
         "crabc": stage_lane(work, state, name="crabc", selected=selected, product=product, musl_root=musl_root),
     }
-    cpu, _allowed_affinity = pin_cpu(args.cpu)
+    cpu, allowed_affinity = pin_cpu(args.cpu)
+    peer_cpu = next((candidate for candidate in allowed_affinity if candidate != cpu), None)
+
+    def start_counts_peer(row: performance_profile.PerformanceRow, lane: Lane, output: Path) -> peers.PeerContext:
+        context = start_row_peer(
+            root, lane, row, output, cpu, peer_cpu, allowed_affinity, args.timeout, iterations=row.iterations,
+        )
+        require(context is not None, f"counts private peer was not created: {row.name}")
+        return context
     launcher = state.timing_launcher
     require(launcher is not None, "counts timing launcher build is absent")
     rustc = subprocess.run(["rustc", "-vV"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
@@ -4336,8 +4357,12 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
     rows: dict[str, Any] = {}
     wrapper = counts_calibrate_wrapper(state, launcher, lanes, args.timeout)
     for row in selected:
-        rows[row.name] = measure_counts_row(root, launcher, lanes, row, work / "counts" / row.name,
-                                             args.timeout, matched, reference_label, wrapper)
+        row_work = work / "counts" / row.name
+        rows[row.name] = measure_counts_row(root, launcher, lanes, row, row_work,
+                                             args.timeout, matched, reference_label, wrapper,
+                                             start_peer=start_counts_peer if row_uses_private_peer(row) else None)
+        if row_work.is_dir():
+            normalize_retained_tree(root, row_work)
     require(evidence.dynamic_product_identity(root, product) == product_identity,
             "supplied dynamic product changed during instruction counting")
     require(native_source_digest(root) == product_source,

@@ -207,6 +207,13 @@ The trial directories retain the command, tool output, client output and
 launcher result. The instruction parser reads the retained perf output and
 requires a positive `instructions:u` count at 100% reported running time.
 
+Loopback and resolver counts use the same isolated peer and resolver files as
+the timed route. Each perf repetition and each trace gets a fresh peer on a
+different allowed CPU, outside the measured process tree. The peer workload
+sets N1 to one third of the profile's iteration ceiling, rounded down, so
+N3 stays within the peer's admitted range. A row is unavailable if that range
+cannot supply the minimum reference instruction count at N1.
+
 The collector reports missing matched-LLVM instruction evidence as a release
 blocker. The current attempt route supplies CPU, syscall and memory
 measurements. A collector produced before this check must be regenerated
