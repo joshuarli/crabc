@@ -468,6 +468,8 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-pty [DYNAMIC_SYSROOT]  test installed PTY naming, lifecycle and session handoff
   owned-account-files [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify conventional account-file C ABI
   owned-rand [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  compare dependency-backed rand/srand state with pinned musl
+  downstream-consumer --static-product DIR --archive FILE --work-dir NEW_DIR  build and run the pinned zlib consumer through the installed static sysroot
+  downstream-consumer-fetch [--output FILE]  fetch and verify the pinned consumer source archive on the host
   owned-locale [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed fixed locale, multibyte and UTF iconv behavior
   owned-wordexp [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed word expansion across controlled shell states
   owned-wordexp-expected-inputs [--static-sysroot STATIC_SYSROOT] DYNAMIC_SYSROOT  capture the independent wordexp native tool/oracle input seal for supplied products
@@ -3740,7 +3742,7 @@ run_in_chroot_cap_container() {
     # archive closure and an explicit runtime. Their roots need no network.
     local -a execution_network=()
     case "$command" in
-        owned-package-corpus|owned-loader-synthetic|owned-protocol-database) execution_network+=(--network none) ;;
+        owned-package-corpus|owned-loader-synthetic|owned-protocol-database|downstream-consumer) execution_network+=(--network none) ;;
     esac
     # The native allocator stress runner documents its development knobs.
     local -a execution_environment=()
@@ -7984,6 +7986,10 @@ case "$command" in
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_rand.sh "$@"
         ;;
+    downstream-consumer)
+        ensure_image
+        run_in_chroot_cap_container python3 -B /workspace/compat/consumer/run_x86_64.py "$@"
+        ;;
     owned-locale)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_locale.sh "$@"
@@ -8037,6 +8043,10 @@ case "$command" in
         # Host-side: the corpus container has no network. Archives are hashed
         # against the manifest pins here; the runner verifies all signatures.
         python3 -B "$ROOT_DIR/compat/corpus/fetch_x86.py" "$@"
+        ;;
+    downstream-consumer-fetch)
+        # Host-side: the consumer container has no network.
+        python3 -B "$ROOT_DIR/compat/consumer/fetch_x86_64.py" "$@"
         ;;
     owned-package-corpus)
         [ "$#" -ge 2 ] || [ "${1:-}" = --help ] || fail "owned-package-corpus requires --dynamic-sysroot PATH"
