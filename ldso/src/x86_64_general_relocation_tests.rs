@@ -513,13 +513,18 @@ fn conventional_startup_import_requires_canonical_libc_and_keeps_owned_mode_null
     };
 
     let main = conventional_main();
-    let libc = imported_libc();
+    let mut libc = imported_libc();
     let mut objects = [EMPTY_OBJECT; TEST_OBJECTS];
     objects[0] = main.object(false);
     objects[1] = libc.object(true);
     objects[1].canonical_libc_identity = Some(ObjectIdentity { device: 7, inode: 9 });
     assert!(unsafe { relocate_initial_graph(&graph(2), &objects) }.is_some());
     assert_eq!(libc.destination(), x86_64_conventional_startup_v1::address());
+
+    libc.set_destination(0xfeed);
+    objects[1].symtab = libc.storage.wrapping_add(MappedImage::BYTES - 24);
+    assert!(unsafe { relocate_initial_graph(&graph(2), &objects) }.is_none());
+    assert_eq!(libc.destination(), 0xfeed);
 
     // The same private name in the main is rejected before the canonical
     // libc's valid import can write its slot.

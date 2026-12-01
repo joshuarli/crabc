@@ -7,9 +7,9 @@
 //! module placement for TPOFF. COPY excludes the executable from lookup and
 //! copies the executable symbol's size after libraries are relocated.
 //!
-//! This owner is general-only. It preflights the complete graph before any
-//! write, including variable-sized COPY spans and metadata exclusion. The
-//! existing fixed/private relocation paths retain their historical contracts.
+//! The loader preflights the complete graph before any write, including
+//! variable-sized COPY spans and metadata exclusion. Private startup imports
+//! bind only at their selected endpoints.
 
 use super::*;
 use super::x86_64_runtime_memory::LoaderVec;
@@ -580,37 +580,48 @@ unsafe fn word_value(
                 .then_some(address);
         }
     }
-    if private_name.is_some_and(is_private_runtime_symbol) {
-        // The loader-to-main RuntimeV1 descriptor is an address capability,
-        // not an ordinary private-name lookup. Its resolver below verifies
-        // the physical main endpoint; reject a changed relocation form here,
-        // before the shared initial-graph evaluator can treat JUMP_SLOT or a
-        // nonzero addend as an ordinary word relocation.
-        #[cfg(crabc_general_loader_libc_tls_runtime_v1)]
-        if requested_name == Some(b"__crabc_x86_64_loader_tls_runtime_v1")
-        {
-            let requested = unsafe { definition_at(owner, requested_symbol?) };
-            if kind != R_X86_64_GLOB_DAT || addend != 0
-                || owner != 0 || requested.kind != 0 || requested.binding != 2
-                || requested.visibility != 0 || requested.section != 0
+    if let Some(name) = private_name.filter(|name| is_private_runtime_symbol(name)) {
+        let requested = unsafe { definition_at(owner, requested_symbol?) };
+        #[cfg(crabc_general_initial_tls_materialization_v1)]
+        if name == b"__tls_get_addr" {
+            if !matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT) { return None; }
+            if !scope.initial && (addend != 0 || requested.section != 0 || requested.binding != 1
+                || requested.visibility != 0 || !matches!(requested.kind, 0 | 2))
             {
                 return None;
             }
+            return add_signed(__tls_get_addr as *const () as usize as u64, addend);
         }
-        if !scope.initial {
-            #[cfg(crabc_general_initial_tls_materialization_v1)]
-            if requested_name == Some(b"__tls_get_addr") {
-                let requested = unsafe { definition_at(owner, requested_symbol?) };
-                return (matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT)
-                    && addend == 0 && requested.section == 0 && requested.binding == 1
-                    && requested.visibility == 0 && matches!(requested.kind, 0 | 2))
-                    .then_some(__tls_get_addr as *const () as usize as u64);
-            }
+        if !scope.initial || kind != R_X86_64_GLOB_DAT || addend != 0
+            || requested.binding != 2 || requested.visibility != 0 || requested.section != 0
+        {
             return None;
         }
-        // Preserve the existing exact weak/main-only data-wire admission;
-        // this path must not turn the private descriptor into global scope.
-        return unsafe { relocation_value(kind, object, objects.try_into().ok()?, index, addend) };
+        let main = objects.first()?;
+        let from_main = owner == 0 && object.role == ObjectRole::Main;
+        match name {
+            #[cfg(crabc_general_loader_libc_tls_runtime_v1)]
+            b"__crabc_x86_64_loader_tls_runtime_v1" if from_main && requested.kind == 0 => {
+                return Some(x86_64_general_initial_tls_state::loader_tls_runtime_v1_record_address());
+            }
+            #[cfg(crabc_dynamic_main_thread_runtime_v1)]
+            b"__crabc_x86_64_owned_crt_handoff"
+                if from_main && requested.kind == 1 && main.main_crt_mode == MainCrtMode::Owned =>
+            {
+                return Some(x86_64_general_initial_lifecycle::owned_crt_handoff_address());
+            }
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            b"__crabc_x86_64_loader_conventional_startup_v1"
+                if requested.kind == 1 && object.role == ObjectRole::Library
+                    && object.canonical_libc_identity.is_some() =>
+            {
+                return Some(match main.main_crt_mode {
+                    MainCrtMode::Owned => 0,
+                    MainCrtMode::Conventional => x86_64_conventional_startup_v1::address(),
+                });
+            }
+            _ => return None,
+        }
     }
     match kind {
         R_X86_64_RELATIVE if index == 0 => add_signed(object.base, addend),
