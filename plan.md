@@ -87,18 +87,31 @@ repeated C allocator option scans when the environment has no allocator
 options. The pinned exit matrix and 163 loader tests passed. The installed
 allocator matched the prior product for the default, mixed-case option and
 secure cases. Pinned counts now pass for `dlsym_1024` and the focused aligned
-64-byte copy. Startup (1.95x), constructor/destructor startup (1.94x), the load
+64-byte copy. A follow-up on the same installed product on Threadripper
+passed all 18 aligned and unaligned `strlen`, `memmem` and `strstr`
+instruction rows at 64, 16,384 and 262,144 bytes against matched LLVM musl
+(`perf-c counts`, using the corresponding `--row` names). The range of
+instruction ratios was 0.25x–0.98x. These are development instruction
+measurements. Startup (1.95x), constructor/destructor startup (1.94x), the load
 graph (1.60x), and dynamic TLS growth (2.08x) remain above the 1.10x instruction
 limit. Reproduce on Lisa with `perf-c counts`, the lane's installed dynamic
 sysroot, a fresh work directory and `--row startup --row
 startup_constructor_destructor --row dlopen_graph --row
 loader_dynamic_tls_growth`.
 
+The `perf-c counts` route now retains raw counter output and product/source
+identity. Replaying the release collector reports absent matched-LLVM
+instruction evidence as a blocker. The existing attempt route still needs
+release instruction collection and raw replay, including the isolated peer
+rows and paired observations for scheduling-dependent workloads.
+
 The first `pthread_create` on the initial task initializes pinned C mimalloc
 before publishing a worker. With automatic NUMA discovery its Unix primitive
-probes five absent sysfs node paths in the TLS-growth fixture. All five
-`access` calls remain outside the release reader's existing attribution
-exception. See also the prior [instruction
+probes five absent sysfs node paths in the TLS-growth fixture. The development
+route records five extra `access` calls after allocator attribution, even
+though the raw whole-process totals are 101 candidate and 128 reference. The
+release collector compares the original scope totals and still rejects every
+unclassified call or error difference. See also the prior [instruction
 attribution](docs/evidence/x86-d16-relocation-transaction.md).
 Release qualification and public support remain open.
 
