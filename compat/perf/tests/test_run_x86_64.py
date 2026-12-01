@@ -1196,6 +1196,22 @@ class CountsPureHelpersTests(unittest.TestCase):
 
 
 class CountsRouteTests(unittest.TestCase):
+    def test_pinned_reference_capture_rejects_changed_image_artifacts(self) -> None:
+        def identity(path: Path) -> dict[str, str]:
+            return {"sha256": runner.evidence.MATCHED_REFERENCE_ARTIFACTS[str(path)]}
+
+        with patch.object(Path, "resolve", return_value=Path("/same-libc")), \
+             patch.object(Path, "read_text", return_value="Alpine clang version 23.1.5\n"), \
+             patch.object(runner.subprocess, "run", return_value=SimpleNamespace(
+                 returncode=0, stdout=runner.evidence.MATCHED_REFERENCE_RUSTC)), \
+             patch.object(runner, "external_tool_identity", side_effect=identity):
+            record = runner.capture_matched_reference(runner.evidence.MATCHED_REFERENCE_IMAGE)
+        self.assertEqual(runner.evidence.verify_matched_reference(
+            record, runner.evidence.MATCHED_REFERENCE_IMAGE), "matched-llvm-23")
+        record["artifacts"]["/usr/bin/clang"] = "0" * 64
+        with self.assertRaisesRegex(runner.evidence.EvidenceError, "artifacts differ"):
+            runner.evidence.verify_matched_reference(record, runner.evidence.MATCHED_REFERENCE_IMAGE)
+
     def test_counts_trial_replays_the_generated_command_and_raw_counter(self) -> None:
         with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary:
             directory = Path(temporary)

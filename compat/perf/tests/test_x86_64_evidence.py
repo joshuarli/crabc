@@ -77,6 +77,27 @@ class InstructionTrialTests(unittest.TestCase):
     def test_replay_uses_the_raw_instruction_count(self) -> None:
         self.assertEqual(evidence.replay_instruction_trial(self.directory, self.command, b"ok\n"), 1234567)
 
+    def test_matched_reference_requires_the_pinned_image_artifacts_and_compiler(self) -> None:
+        record = {"artifacts": dict(evidence.MATCHED_REFERENCE_ARTIFACTS),
+                  "clang_version": "Alpine clang version 23.1.5\n",
+                  "rustc_version": evidence.MATCHED_REFERENCE_RUSTC}
+        self.assertEqual(evidence.verify_matched_reference(record, evidence.MATCHED_REFERENCE_IMAGE), "matched-llvm-23")
+        with self.assertRaisesRegex(evidence.EvidenceError, "image differs"):
+            evidence.verify_matched_reference(record, "sha256:" + "0" * 64)
+        record["artifacts"][f"{evidence.MATCHED_MUSL_ROOT}/lib/libc.so"] = "0" * 64
+        with self.assertRaisesRegex(evidence.EvidenceError, "artifacts differ"):
+            evidence.verify_matched_reference(record, evidence.MATCHED_REFERENCE_IMAGE)
+
+    def test_matched_reference_link_uses_its_own_crt_and_libc(self) -> None:
+        root = evidence.MATCHED_MUSL_ROOT
+        command = evidence.matched_musl_link_command(
+            root, "workload", False, ["-Wl,-z,now"], [], ["/workspace/workload.o"], [], "/workspace/workload")
+        self.assertEqual(command, [
+            "/usr/bin/clang", "-nostdlib", "-pie", f"-Wl,--dynamic-linker,{root}/lib/ld-musl-x86_64.so.1",
+            f"{root}/lib/Scrt1.o", f"{root}/lib/crti.o", "-Wl,-z,now", "/workspace/workload.o",
+            f"-L{root}/lib", "-lc", f"{root}/lib/crtn.o", "-o", "/workspace/workload",
+        ])
+
     def test_rejects_mismatched_invocation_and_failed_child(self) -> None:
         self.write_command([*self.command[:-1], "2"])
         with self.assertRaisesRegex(evidence.EvidenceError, "selected command"):

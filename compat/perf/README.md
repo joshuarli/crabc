@@ -208,6 +208,10 @@ output before reading the counter. Each trial requires one positive
 `instructions:u` count, a positive event runtime and 100% reported running
 time.
 
+On the pinned x86 image, matched-reference reports also retain the checked
+musl, CRT, compiler and linker identities and verify them again after counting.
+This remains development evidence until it is bound to the release attempts.
+
 Loopback and resolver counts use the same isolated peer and resolver files as
 the timed route. Each perf repetition and each trace gets a fresh peer on a
 different allowed CPU, outside the measured process tree. The peer workload

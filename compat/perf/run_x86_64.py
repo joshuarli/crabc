@@ -1126,15 +1126,10 @@ def musl_link(
         require((crt / "Scrt1.o").is_file() and (crt / "crti.o").is_file()
                 and (crt / "crtn.o").is_file() and (crt / "libc.so").is_file(),
                 f"clang musl root lacks its own CRT/libc: {root}")
-        mode: list[str] = ["-shared", f"-Wl,-soname,{name}"] if shared else [
-            "-pie", f"-Wl,--dynamic-linker,{crt}/ld-musl-x86_64.so.1",
-            str(crt / "Scrt1.o"), str(crt / "crti.o"),
-        ]
-        command = ["/usr/bin/clang", "-nostdlib", *mode, *linker_flags,
-                   *link_flags,
-                   *(str(item.object) for item in objects), *(str(path) for path in direct),
-                   f"-L{crt}", "-lc", *([] if shared else [str(crt / "crtn.o")]),
-                   "-o", str(output)]
+        command = evidence.matched_musl_link_command(
+            str(root), name, shared, linker_flags, link_flags, [str(item.object) for item in objects],
+            [str(path) for path in direct], str(output),
+        )
     capture = command_capture(command, state.root, state.raw_root / f"musl-link-{name}", f"musl link {name}")
     require(output.is_file(), f"pinned musl compiler did not produce output: {name}")
     raw = readelf_capture("/usr/bin/readelf", output, state.raw_root, f"musl-{name}", state.root)
@@ -3833,6 +3828,25 @@ def default_counts_reference() -> tuple[Path, str]:
     return Path(root), label
 
 
+def capture_matched_reference(image_id: str) -> dict[str, Any]:
+    root = Path(evidence.MATCHED_MUSL_ROOT)
+    require((root / "lib/ld-musl-x86_64.so.1").resolve(strict=True) == (root / "lib/libc.so").resolve(strict=True),
+            "matched reference loader does not resolve to its libc")
+    try:
+        rustc = subprocess.run(["rustc", "-vV"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               text=True, check=False, timeout=20)
+    except subprocess.TimeoutExpired as error:
+        raise AdapterError("matched reference rustc version timed out") from error
+    require(rustc.returncode == 0, "matched reference rustc version failed")
+    record = {
+        "artifacts": {path: external_tool_identity(Path(path))["sha256"] for path in evidence.MATCHED_REFERENCE_ARTIFACTS},
+        "clang_version": (root / ".clang-version").read_text(encoding="utf-8"),
+        "rustc_version": rustc.stdout,
+    }
+    evidence.verify_matched_reference(record, image_id)
+    return record
+
+
 def counts_per_op(value_hi: float, value_lo: float, n_hi: int, n_lo: int) -> float:
     require(n_hi != n_lo, "counts N values must differ for a per-op quotient")
     return (value_hi - value_lo) / (n_hi - n_lo)
@@ -4416,6 +4430,10 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
     raw_root.mkdir()
     musl_root, reference_label = default_counts_reference()
     matched = reference_label.startswith("matched-llvm-")
+    image_id = os.environ.get("CRABC_PERF_DOCKER_IMAGE_ID")
+    pinned_reference = capture_matched_reference(image_id) if (
+        image_id == evidence.MATCHED_REFERENCE_IMAGE and musl_root == Path(evidence.MATCHED_MUSL_ROOT) and matched
+    ) else None
     product = physical_path(args.dynamic_product, "supplied dynamic product", directory=True)
     product_identity = evidence.dynamic_product_identity(root, product)
     product_source = native_source_digest(root)
@@ -4458,6 +4476,9 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             "supplied dynamic product changed during instruction counting")
     require(native_source_digest(root) == product_source,
             "product source changed during instruction counting")
+    if pinned_reference is not None:
+        require(capture_matched_reference(image_id) == pinned_reference,
+                "matched reference changed during instruction counting")
     report = {
         "schema": SCHEMA, "kind": COUNTS_KIND,
         "status": "complete" if all(item["status"] != "unavailable" for item in rows.values()) else "partial",
@@ -4467,7 +4488,8 @@ def counts(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
             "source_revision": git_revision(root),
             "source_sha256": product_source,
             "source_clean": git_clean(root),
-            "image_id": os.environ.get("CRABC_PERF_DOCKER_IMAGE_ID"),
+            "image_id": image_id,
+            "matched_reference": pinned_reference,
             "reference_label": reference_label,
             "reference_root": str(musl_root),
             "rustc": rustc.stdout if rustc.returncode == 0 else "unknown",

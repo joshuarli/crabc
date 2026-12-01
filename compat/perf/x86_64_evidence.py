@@ -84,6 +84,29 @@ FIXED_READELF = "/usr/bin/readelf"
 FIXED_STRACE = "/usr/bin/strace"
 FIXED_MUSL_LOADER = "/opt/musl-1.2.6/lib/ld-musl-x86_64.so.1"
 FIXED_MUSL_LIBC = "/opt/musl-1.2.6/lib/libc.so"
+MATCHED_MUSL_ROOT = "/opt/musl-clang-1.2.6"
+MATCHED_REFERENCE_IMAGE = "sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394"
+MATCHED_REFERENCE_ARTIFACTS = {
+    f"{MATCHED_MUSL_ROOT}/lib/libc.so": "79eba1786c29f186140e91cbd297a0e2762eb4784d308e18309170c163aa548e",
+    f"{MATCHED_MUSL_ROOT}/lib/Scrt1.o": "3e0da5bff1bf450e384b0dc8e65218cc5ff862338619884bdb9e508bffa5c6d0",
+    f"{MATCHED_MUSL_ROOT}/lib/crti.o": "d139d7bb84b5c6ca330e0449267211204714c0df175b658d0d0dff1cdb3184f6",
+    f"{MATCHED_MUSL_ROOT}/lib/crtn.o": "3a186a7d302d8dcc2ada69820b33c4b3a5bf17075af2b341086ad21314e59746",
+    f"{MATCHED_MUSL_ROOT}/.clang-version": "180f26c23ca30415677e69c69b896dad4e7a971c61351e81ea3f90bd498bd999",
+    f"{MATCHED_MUSL_ROOT}/config.mak": "d04be3a79b7a138711c84c601a020e4a052a0ff1f01425354bd6fd5c23fd4a8a",
+    "/usr/bin/clang": "672c2b22fbd523082b13d5f62a39051afd6418edf5fa7ddfc22282627109c8ab",
+    "/usr/bin/ld": "48c952c44302d407c9f8e2944fc2f9291785875494e8fdc5e63b67ad032504af",
+    "/usr/x86_64-alpine-linux-musl/bin/ld": "48c952c44302d407c9f8e2944fc2f9291785875494e8fdc5e63b67ad032504af",
+    "/etc/clang22/x86_64-alpine-linux-musl.cfg": "6a1e7d1036055f2197d9269f8b7487bb6c169716665ada03036b57a313b55276",
+}
+MATCHED_REFERENCE_RUSTC = (
+    "rustc 1.102.0-nightly (5b7b37aef 2026-11-08)\n"
+    "binary: rustc\n"
+    "commit-hash: 5b7b37aefcb5b2fba3c2392bc9065b9e4602d494\n"
+    "commit-date: 2026-11-08\n"
+    "host: x86_64-unknown-linux-musl\n"
+    "release: 1.102.0-nightly\n"
+    "LLVM version: 23.1.5\n"
+)
 TIMING_LAUNCHER_SCHEMA = "crabc.perf.x86_64-timing-launcher/v1"
 TIMING_LAUNCHER_SOURCE = "compat/perf/x86_64_timing_launcher.c"
 TIMING_LAUNCHER_FLAGS = ("-static", "-no-pie", "-std=c11", "-O2")
@@ -102,6 +125,36 @@ PINNED_RECEIPT_VALIDATION_TIMEOUT_SECONDS = 120
 PINNED_RECEIPT_TERMINATION_GRACE_SECONDS = 5
 
 IDENTITY_FIELDS = frozenset({"path", "sha256", "mode", "bytes"})
+
+
+def verify_matched_reference(record: Mapping[str, Any], image_id: str) -> str:
+    require(image_id == MATCHED_REFERENCE_IMAGE, "matched reference image differs")
+    require(set(record) == {"artifacts", "clang_version", "rustc_version"}
+            and record["artifacts"] == MATCHED_REFERENCE_ARTIFACTS,
+            "matched reference image artifacts differ")
+    clang = record["clang_version"]
+    require(isinstance(clang, str)
+            and hashlib.sha256(clang.encode("utf-8")).hexdigest()
+            == MATCHED_REFERENCE_ARTIFACTS[f"{MATCHED_MUSL_ROOT}/.clang-version"],
+            "matched reference clang version differs")
+    require(record["rustc_version"] == MATCHED_REFERENCE_RUSTC, "matched reference rustc version differs")
+    major = re.search(r"clang version (\d+)", clang)
+    rust_major = re.search(r"LLVM version: (\d+)", record["rustc_version"])
+    require(major is not None and rust_major is not None and major.group(1) == rust_major.group(1),
+            "matched reference LLVM major differs")
+    return f"matched-llvm-{major.group(1)}"
+
+
+def matched_musl_link_command(
+    root: str, name: str, shared: bool, linker_flags: Sequence[str], link_flags: Sequence[str],
+    objects: Sequence[str], direct: Sequence[str], output: str,
+) -> list[str]:
+    crt = f"{root}/lib"
+    mode = ["-shared", f"-Wl,-soname,{name}"] if shared else [
+        "-pie", f"-Wl,--dynamic-linker,{crt}/ld-musl-x86_64.so.1", f"{crt}/Scrt1.o", f"{crt}/crti.o",
+    ]
+    return ["/usr/bin/clang", "-nostdlib", *mode, *linker_flags, *link_flags, *objects, *direct,
+            f"-L{crt}", "-lc", *([] if shared else [f"{crt}/crtn.o"]), "-o", output]
 
 
 def cpu_gate_fields(upper_bound: float) -> dict[str, Any]:
