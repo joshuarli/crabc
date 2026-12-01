@@ -57,7 +57,7 @@ DEFAULT_MUSL_ROOT = Path(f"/opt/musl-{MUSL_VERSION}")
 DEFAULT_MUSL_CC = "/usr/local/bin/crabc-x86_64-musl-gcc"
 DEFAULT_SAMPLES = 31
 DEFAULT_WARMUP = 3
-DEFAULT_SEED = 0x4352_4142
+DEFAULT_SEED = evidence.INSTRUCTION_SAMPLE_SEED
 # A smoke is deliberately a one-pair construction/runtime proof.  It cannot
 # consume the normal qualification process budget under a softer label while
 # the correctness-closed predecessor chain remains absent.
@@ -3796,10 +3796,7 @@ COUNTS_DETERMINISM_TOLERANCE = evidence.INSTRUCTION_DETERMINISM_TOLERANCE
 COUNTS_LINEARITY_TOLERANCE = evidence.INSTRUCTION_LINEARITY_TOLERANCE
 COUNTS_PERF_REPEATS = 3
 COUNTS_FIXED_N_STRESS_ROWS = frozenset({"loader_dynamic_tls_growth"})
-COUNTS_PAIRED_THREAD_ROWS = frozenset({
-    "allocator_worker_local_4k", "allocator_worker_local_64",
-    "pthread_create_join_tls", "pthread_mutex_cond_ping_pong",
-})
+COUNTS_PAIRED_THREAD_ROWS = evidence.COLLECTOR_PAIRED_ROWS
 COUNTS_NOP_SOURCE = evidence.COUNTS_NOP_SOURCE
 ALLOCATOR_STARTUP_OPEN_PATHS = (
     "/proc/sys/vm/overcommit_memory",
@@ -3940,6 +3937,25 @@ def collect_loop_instructions(
                          virtual_arguments(row, lanes["musl"]), directory / "probe", timeout)
     n1 = scale_counts_n1(row.iterations, sum(probe) // len(probe), wrapper["musl"])
     invocations = [counts_scaled_row(row, n1 * factor) for factor in (1, 2, 3)]
+    if row.name in evidence.COLLECTOR_PAIRED_ROWS:
+        plan = aarch64_contract.paired_sample_plan(evidence.FULL_SAMPLE_COUNT, DEFAULT_SEED)
+        for name, index in plan:
+            lane = lanes[name]
+            for item in invocations:
+                output = directory / "paired" / f"{name}-{index}-n{item.iterations}"
+                counts_trial("perf", root, launcher, lane.root, virtual_binary(item, lane), virtual_arguments(item, lane),
+                             output, timeout, repeats=1)
+        normalize_retained_tree(root, directory)
+        counts = evidence.replay_paired_instruction_trials(
+            root, launcher.output, {name: lane.root for name, lane in lanes.items()}, directory / "paired",
+            timeout_milliseconds(timeout),
+            {name: [(item.iterations, virtual_binary(item, lane), virtual_arguments(item, lane))
+                    for item in invocations] for name, lane in lanes.items()}, EXPECTED_STDOUT, DEFAULT_SEED,
+        )
+        return {"status": "complete", "n1": n1, "instructions": {
+            "ref_runs": counts["musl"], "cand_runs": counts["crabc"],
+            "sample_plan": [{"lane": name, "sample_index": index} for name, index in plan],
+        }}
     for name, lane in lanes.items():
         for item in invocations:
             output = directory / f"{name}-n{item.iterations}-perf"

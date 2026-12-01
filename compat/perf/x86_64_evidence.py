@@ -65,6 +65,11 @@ INSTRUCTION_LIMIT_RATIO = 1.10
 MIN_REFERENCE_LOOP_INSTRUCTIONS = 1_000_000
 INSTRUCTION_DETERMINISM_TOLERANCE = 0.0001
 INSTRUCTION_LINEARITY_TOLERANCE = 0.005
+INSTRUCTION_SAMPLE_SEED = 0x4352_4142
+COLLECTOR_PAIRED_ROWS = frozenset({
+    "allocator_worker_local_4k", "allocator_worker_local_64",
+    "pthread_create_join_tls", "pthread_mutex_cond_ping_pong",
+})
 COLLECTOR_LOOP_MODES = frozenset({
     "clock_gettime", "gettimeofday", "getpid", "open_close", "fd_file_4k", "stdio_file_4k", "pthread_mutex_uncontended",
     "allocator_64", "allocator_4k", "memcpy_16k", "memset_16k", "strlen_16k", "memchr_16k",
@@ -1431,10 +1436,10 @@ def canonical_workload_invocations(checkout: Path) -> dict[str, dict[str, Any]]:
 
 def collector_loop_rows(checkout: Path) -> tuple[str, ...]:
     return tuple(name for name, invocation in canonical_workload_invocations(checkout).items()
-                 if invocation["iterations_per_process"] > 1 and (
+                 if invocation["iterations_per_process"] > 1 and (name in COLLECTOR_PAIRED_ROWS or (
                      (invocation["binary"] == "/app/bin/workload" and invocation["arguments"][0] in COLLECTOR_LOOP_MODES)
                      or (invocation["binary"].removeprefix("/app/bin/") in COLLECTOR_SUPPLEMENTAL_ARTIFACTS
-                         and invocation["arguments"][0] in COLLECTOR_SUPPLEMENTAL_MODES)))
+                         and invocation["arguments"][0] in COLLECTOR_SUPPLEMENTAL_MODES))))
 
 
 @lru_cache(maxsize=8)
@@ -3841,6 +3846,29 @@ def replay_attempt_startup_instructions(
             require(loop["n1"] == n1, f"{name} instruction probe size differs")
             invocations = {lane: [(n, initial["binary"], [initial["arguments"][0], str(n), *initial["arguments"][2:]])
                                   for n in (n1, 2 * n1, 3 * n1)] for lane in lanes}
+            if name in COLLECTOR_PAIRED_ROWS:
+                values = replay_paired_instruction_trials(checkout, launcher, lanes, loop_dir / "paired",
+                                                           record["timeout_ms"], invocations, b"ok\n", INSTRUCTION_SAMPLE_SEED)
+                contract = _performance_contract(str(checkout.resolve(strict=True)))
+                plan = contract.paired_sample_plan(FULL_SAMPLE_COUNT, INSTRUCTION_SAMPLE_SEED)
+                expected_values = {"ref_runs": values["musl"], "cand_runs": values["crabc"],
+                                   "sample_plan": [{"lane": lane, "sample_index": sample} for lane, sample in plan]}
+                require(loop["instructions"] == expected_values, f"{name} paired instructions differ from raw trials")
+                means = [[sum(trials) / len(trials) for trials in values[lane]] for lane in ("musl", "crabc")]
+                linear = all((second - first != 0 and abs((third - second) - (second - first)) / abs(second - first)
+                              <= INSTRUCTION_LINEARITY_TOLERANCE) for first, second, third in means)
+                increments = {lane: [second - first for first, second in zip(values[lane][0], values[lane][1], strict=True)]
+                              for lane in lanes}
+                if all(value > 0 for samples in increments.values() for value in samples):
+                    bound = contract.bootstrap_cpu_ratio(increments["musl"], increments["crabc"],
+                                                         seed=INSTRUCTION_SAMPLE_SEED, resamples=CPU_RESAMPLES)
+                    loop_ratio = bound["one_sided_95_upper"]
+                else:
+                    loop_ratio = None
+                loop_status = "pass" if linear and loop_ratio is not None and 0 < loop_ratio <= INSTRUCTION_LIMIT_RATIO else "fail"
+                checked_loops[name] = {"status": loop_status, "reference_label": label,
+                                       "instructions": {"ratio_insn": loop_ratio}}
+                continue
             values = replay_loop_instructions(checkout, launcher, lanes, loop_dir, record["timeout_ms"], invocations, b"ok\n")
             require(values == loop["instructions"], f"{name} instructions differ from raw trials")
             samples = (values["ref_runs"], values["cand_runs"])

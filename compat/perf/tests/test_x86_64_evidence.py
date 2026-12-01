@@ -546,6 +546,42 @@ class StartupAttemptReplayTests(unittest.TestCase):
                     with self.assertRaisesRegex(evidence.EvidenceError, "inventory changed"):
                         evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
                     fixture.write_bytes(saved_fixture)
+                    paired_name = "pthread_mutex_cond_ping_pong"
+                    paired_dir = work / "counts" / paired_name
+                    contract = evidence._performance_contract(str(ROOT.resolve()))
+                    with patch.object(evidence, "FULL_SAMPLE_COUNT", 2), patch.object(runner.evidence, "FULL_SAMPLE_COUNT", 2):
+                        plan = contract.paired_sample_plan(2, evidence.INSTRUCTION_SAMPLE_SEED)
+                        targets = [("musl", 10000, paired_dir / "probe", 3)]
+                        targets.extend((name, n, paired_dir / "paired" / f"{name}-{index}-n{n}", 1)
+                                       for name, index in plan for n in (10000, 20000, 30000))
+                        for name, n, output, repeats in targets:
+                            for trial_index in range(repeats):
+                                trial = output / f"trial-{trial_index}"
+                                trial.mkdir(parents=True)
+                                (trial / "stdout").write_bytes(b"ok\n")
+                                (trial / "stderr").write_bytes(b"")
+                                (trial / "result.json").write_text(json.dumps(result))
+                                (trial / "perf.stderr").write_text(f"{100 + n * 100},,instructions:u,1000,100.00,,,\n")
+                                command = [evidence.FIXED_PERF, "stat", "-x,", "-e", "instructions:u",
+                                           identity(launcher)["path"], roots[name]["root"],
+                                           *(identity(trial / item)["path"] for item in ("stdout", "stderr", "result.json")),
+                                           "1000", "/app/bin/workload", paired_name, str(n)]
+                                (trial / "perf.command.json").write_text(json.dumps({"argv": command, "returncode": 0}))
+                        paired_row = next(item for item in runner.performance_rows(ROOT) if item.name == paired_name)
+                        with patch.object(runner, "counts_trial", return_value=[1_000_100] * 3), \
+                             patch.object(runner, "virtual_binary", return_value="/app/bin/workload"), \
+                             patch.object(runner, "virtual_arguments", side_effect=lambda item, _lane: [paired_name, str(item.iterations)]):
+                            produced["loops"][paired_name] = runner.collect_loop_instructions(
+                                ROOT, state.timing_launcher, lane_records, paired_row, paired_dir, 1.0, {"musl": 100, "crabc": 100})
+                        attempt["measurement"]["selected_workloads"].append(paired_name)
+                        self.assertEqual(evidence.replay_attempt_startup_instructions(
+                            ROOT, attempt, work_dir, 1)["loops"][paired_name]["status"], "pass")
+                        produced["loops"][paired_name]["instructions"]["sample_plan"].reverse()
+                        with self.assertRaisesRegex(evidence.EvidenceError, "paired instructions differ"):
+                            evidence.replay_attempt_startup_instructions(ROOT, attempt, work_dir, 1)
+                        produced["loops"][paired_name]["instructions"]["sample_plan"].reverse()
+                    del produced["loops"][paired_name]
+                    attempt["measurement"]["selected_workloads"].remove(paired_name)
                     span_name = "memcpy_128m_unaligned"
                     span_dir = work / "counts" / span_name
                     contract = evidence._performance_contract(str(ROOT.resolve()))
