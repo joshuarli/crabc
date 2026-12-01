@@ -2455,6 +2455,19 @@ class CollectorCompositionTests(unittest.TestCase):
                 self.assertEqual(measured["rows"]["startup"]["instructions"]["ratio_insn"], 1.03)
                 self.assertIn("1 of 2 rows lack passing matched-LLVM instruction evidence: getpid",
                               measured_release["blockers"])
+                def measured_attempt(_root: Path, _attempt: object, _work: str, index: int, *, row_name: str) -> object:
+                    if row_name != "startup":
+                        return None
+                    loop_ratio = 1.12 if index == 2 else 1.0
+                    return {"status": "pass", "reference_label": "matched-llvm-23", "instructions": {"ratio_insn": 1.0},
+                            "loops": {"getpid": {"status": "fail" if index == 2 else "pass",
+                                                  "reference_label": "matched-llvm-23", "instructions": {"ratio_insn": loop_ratio}}}}
+                with patch.object(evidence, "replay_attempt_startup_instructions", side_effect=measured_attempt):
+                    measured, measured_release, _host = evidence.replay_collection(ROOT, report)
+                self.assertEqual(measured["rows"]["getpid"]["instructions"]["ratio_insn"], 1.12)
+                self.assertEqual(measured["rows"]["getpid"]["status"], "fail")
+                self.assertIn("1 of 2 rows lack passing matched-LLVM instruction evidence: getpid",
+                              measured_release["blockers"])
                 self.assertTrue(any("implementation-smoke" in item for item in release["blockers"]))
                 self.assertTrue(any(item.startswith("correctness admission") for item in release["blockers"]))
 
