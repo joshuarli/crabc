@@ -57,7 +57,9 @@ mod owned_syscall_cancel;
 #[cfg(crabc_x86_owned_runtime)]
 #[inline(always)]
 pub(super) unsafe fn syscall_cp(number: i64, a: i64, b: i64, c: i64, d: i64, e: i64, f: i64) -> i64 {
-    unsafe { owned_syscall_cancel::syscall_cp(number,a,b,c,d,e,f) }
+    let slot = current_pthread_slot();
+    // SAFETY: The caller supplies valid syscall arguments and the slot belongs to this task.
+    unsafe { owned_syscall_cancel::syscall_cp(slot, number, a, b, c, d, e, f) }
 }
 
 const EINVAL: c_int = 22;

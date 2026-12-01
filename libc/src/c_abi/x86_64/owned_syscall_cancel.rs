@@ -9,7 +9,7 @@
 //! descriptor backends keep their source non-canceling raw syscalls.
 
 use core::{ffi::{c_int, c_void}, sync::atomic::{AtomicBool, Ordering}};
-use super::{current_pthread_slot, PTHREAD_CANCEL_DISABLE, PTHREAD_CANCEL_ENABLE};
+use super::{current_pthread_slot, SelectedWorkerCancellation, PTHREAD_CANCEL_DISABLE, PTHREAD_CANCEL_ENABLE};
 use super::super::{raw_syscall, signal_foundation};
 use super::super::pthread_signal::AllSignals;
 
@@ -105,10 +105,11 @@ unsafe extern "C" fn __crabc_x86_cancel() -> i64 {
 /// The syscall's pointer/range/lifetime and Linux argument requirements hold;
 /// the current task has an initialized owned TCB and holds no non-cancel-safe
 /// runtime resource without its source cleanup or disabled-cancellation scope.
-#[inline(always)]
-pub(super) unsafe fn syscall_cp(number: i64, a: i64, b: i64, c: i64, d: i64, e: i64, f: i64) -> i64 {
+pub(super) unsafe fn syscall_cp(
+    slot: Option<&SelectedWorkerCancellation>, number: i64, a: i64, b: i64, c: i64, d: i64, e: i64, f: i64,
+) -> i64 {
     unsafe {
-        let Some(state) = current_pthread_slot() else {
+        let Some(state) = slot else {
             return raw_syscall::syscall6(number,a,b,c,d,e,f);
         };
         let status = state.state.load(Ordering::Acquire);
