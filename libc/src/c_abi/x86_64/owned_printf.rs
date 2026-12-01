@@ -129,6 +129,14 @@ unsafe fn decimal(cursor: &mut *const u8) -> Result<usize, c_int> {
 // The caller has consumed %, and %% has already been handled as literal data.
 unsafe fn conversion(cursor: &mut *const u8) -> Result<Conversion, c_int> {
     unsafe {
+        let specifier = read_byte(*cursor);
+        if let Ok(kind) = kind(Length::None, specifier) {
+            *cursor = (*cursor).add(1);
+            return Ok(Conversion {
+                position: 0, width: Count::Literal(0), precision: None,
+                flags: 0, length: Length::None, specifier, kind,
+            });
+        }
         let position = index(cursor)?;
         let mut flags = 0;
         loop {
