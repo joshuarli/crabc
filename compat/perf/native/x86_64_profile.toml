@@ -33,7 +33,7 @@ manifest_template_sha256 = "3d9f4d7e23ada724f6c76296ceb22e4d2736ccf1fec4c2a46ce9
 lock_template = "compat/perf/native/x86_64_Cargo.lock"
 lock_template_sha256 = "63652897b36d1f399b745823e7a92612b957a8fe850ba7dfa9799ba16aed019b"
 cargo_config = ".cargo/config.toml"
-cargo_config_sha256 = "169fc613f083a1866a64c4381a17b392e202e5aa77ede11ea21b4c740971bf94"
+cargo_config_sha256 = "7ca52d2f37724207f08e294d99cd2c291abff4130ca8994a84cac9a6b88ececf"
 
 [inputs.rustybench]
 canonical_repository = "https://github.com/laputa-systems/rustybench"
