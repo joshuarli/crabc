@@ -24,6 +24,7 @@ use super::x86_64_runtime_memory::{LoaderBuffer, LoaderVec};
 use super::x86_64_library_search::{LoadedName, ObjectName};
 use super::x86_64_runtime_lock::{RuntimeGuard, CallbackGuard, wait_initialization, wake_initialization};
 use super::x86_64_general_relocation::deferred::{self, PendingRelocations, PreparedRetry};
+use super::x86_64_general_relocation::RuntimeSymbol;
 use core::cell::UnsafeCell;
 use core::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
