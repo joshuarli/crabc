@@ -22,6 +22,8 @@ from pathlib import Path
 import resource
 import sys
 
+if sys.platform != 'linux':
+    raise SystemExit('owned legacy-time requires native Linux')
 root = Path(sys.argv[1])
 temporary = Path(sys.argv[2])
 product = Path(sys.argv[3]) if sys.argv[3] else None

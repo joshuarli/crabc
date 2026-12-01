@@ -3930,19 +3930,18 @@ require_native_c_performance_image() {
     IMAGE="$image_id"
 }
 
-run_in_native_c_performance_container() {
-    local mode="$1"
+run_in_native_c_performance_container() (
+    mode=$1
     shift
     prepare_work_dir
     require_native_c_performance_image
-    local image_id
     image_id="$(docker image inspect --format "$image_inspect_format" "$IMAGE")"
     [ -n "$image_id" ] || fail "cannot resolve native C-performance image identity"
-    local container_policy=cgroupns=private,network=none,SYS_CHROOT,SYS_ADMIN,SYS_PTRACE,seccomp=unconfined
-    local perfmon_cap=()
+    container_policy=cgroupns=private,network=none,SYS_CHROOT,SYS_ADMIN,SYS_PTRACE,seccomp=unconfined
+    set -- "$image_id" "$@"
     case "$mode" in
         run|counts)
-            perfmon_cap=(--cap-add=PERFMON)
+            set -- --cap-add=PERFMON "$@"
             container_policy="$container_policy,PERFMON"
             ;;
     esac
@@ -3956,7 +3955,6 @@ run_in_native_c_performance_container() {
         --cap-add=SYS_CHROOT \
         --cap-add=SYS_ADMIN \
         --cap-add=SYS_PTRACE \
-        "${perfmon_cap[@]}" \
         --security-opt=seccomp=unconfined \
         --workdir /workspace \
         --env CARGO_HOME=/workspace/.work/$ARCH/cargo \
@@ -3973,8 +3971,8 @@ run_in_native_c_performance_container() {
         --volume "$TMP_DIR:/tmp" --volume "$WORK_DIR:/workspace/.work/$ARCH" \
         --volume "$TARGET_VOLUME:/workspace/target" \
         --volume "$CARGO_VOLUME:/workspace/.work/$ARCH/cargo" \
-        "$image_id" "$@"
-}
+        "$@"
+)
 
 # Only the UTS-identity artifact needs SYS_ADMIN, solely to create a fresh UTS
 # namespace before its fixture changes hostname/domain-name state. Keeping this
