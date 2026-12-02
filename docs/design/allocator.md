@@ -109,8 +109,14 @@ returned `ENOMEM` for overflowing pointer-array `calloc` and `SIZE_MAX`
 `malloc` requests. Those checks do not establish release readiness. The
 prototype remains an experiment: it has no elapsed-time gate or complete
 release qualification.
-The pinned C backend remains selected. The separate Rust mimalloc port is not
-an implementation of the prototype and has its own qualification path.
+The shipping decision remains pinned C mimalloc. Its 64-byte workload made
+23 whole-process syscalls against musl's 11, including 14 in the marked loop
+against a limit of zero. Moving initialization ahead of the loop still
+exceeds the whole-process limit. Under the retained F3 contract this row
+blocks release. Switching the shipping allocator would require an owner
+decision and fresh product qualification. The prototype's first-use result
+alone does not justify that switch. The faithful Rust mimalloc port has its
+own correctness and promotion requirements.
 
 ## Scope and fidelity rules
 
