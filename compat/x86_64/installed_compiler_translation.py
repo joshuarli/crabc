@@ -14,6 +14,7 @@ shell runners.
 from __future__ import annotations
 
 import ast
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -28,6 +29,11 @@ NAME = "HOSTED_TRANSLATION_FLAGS"
 
 class TranslationFlagsError(RuntimeError):
     """The product has no well-formed hosted translation contract."""
+
+
+@lru_cache(maxsize=16)
+def _parse_source(source: bytes, filename: str) -> ast.Module:
+    return ast.parse(source, filename=filename)
 
 
 def hosted_translation_flags(product: Path) -> tuple[str, ...]:
@@ -68,7 +74,7 @@ def hosted_translation_flags(product: Path) -> tuple[str, ...]:
             if (not isinstance(files, dict)
                     or files.get(STATIC_DRIVER.as_posix()) != hashlib.sha256(source).hexdigest()):
                 raise TranslationFlagsError(f"installed static compiler bytes differ from its manifest: {helper}")
-        tree = ast.parse(source, filename=str(helper))
+        tree = _parse_source(source, str(helper))
     except (OSError, SyntaxError, ValueError) as error:
         raise TranslationFlagsError(f"installed compiler helper cannot be parsed: {helper}") from error
     values = [
