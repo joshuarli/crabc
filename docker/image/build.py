@@ -238,6 +238,12 @@ def install_cpython(root: Path, archive: Path) -> None:
     if not (runtime / "bin/python3").is_file() or not (runtime / "lib").is_dir():
         raise SystemExit("CPython archive has no python/bin/python3 runtime")
     runtime.rename(destination / "cpython")
+    python_libraries = sorted((destination / "cpython/lib").glob("libpython*.so.1.0"))
+    if len(python_libraries) != 1:
+        raise SystemExit("CPython archive must contain one versioned libpython shared library")
+    library = root / "usr/lib" / python_libraries[0].name
+    library.parent.mkdir(parents=True, exist_ok=True)
+    library.symlink_to(f"/opt/laputa/cpython/lib/{python_libraries[0].name}")
     command = root / "usr/bin/python3"
     command.parent.mkdir(parents=True, exist_ok=True)
     command.symlink_to("/opt/laputa/cpython/bin/python3")
@@ -421,8 +427,6 @@ def build_perf(root: Path, source_archive: Path, patch_archive: Path) -> None:
         "cd /tmp/linux-7.1\n"
         "patch -p1 < /tmp/patch-7.1.5.patch\n"
         "ln -sf Makefile.perf tools/perf/Makefile\n"
-        # The chroot has no procfs, so supply CPython's shared library path explicitly.
-        "export LD_LIBRARY_PATH=/opt/laputa/cpython/lib\n"
         "make -j1 -C tools VERSION=7.1.5-r0 NLS=false LIBINTL_LIBS=-lintl WERROR=0 "
         "prefix=/usr libdir=/usr/lib lib=lib NO_LIBPYTHON=1 NO_LIBPERL=1 "
         "PYTHON=/usr/bin/python3 PYTHON_CONFIG=/opt/laputa/cpython/bin/python3-config "

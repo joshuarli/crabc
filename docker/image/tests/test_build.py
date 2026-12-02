@@ -155,6 +155,7 @@ class CpythonInstallTests(unittest.TestCase):
             (source / "bin").mkdir(parents=True)
             (source / "lib").mkdir()
             (source / "bin/python3").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            (source / "lib/libpython3.15.so.1.0").write_bytes(b"owned-python-library")
             with tarfile.open(archive_path, "w:xz") as archive:
                 archive.add(source, arcname="python")
             build.install_cpython(root, archive_path)
@@ -162,6 +163,8 @@ class CpythonInstallTests(unittest.TestCase):
             self.assertTrue(executable.is_file())
             self.assertEqual(os.readlink(root / "usr/bin/python3"),
                              "/opt/laputa/cpython/bin/python3")
+            self.assertEqual(os.readlink(root / "usr/lib/libpython3.15.so.1.0"),
+                             "/opt/laputa/cpython/lib/libpython3.15.so.1.0")
 
     def test_rejects_an_archive_without_python_runtime(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
