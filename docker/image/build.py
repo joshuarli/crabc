@@ -339,18 +339,19 @@ def install_rust(root: Path, dist: dict[str, Path], channel: str, rustup_init: P
 
 
 def install_owned_cargo(root: Path, cargo_binary: Path, channel: str) -> None:
-    destination = root / f"opt/rustup/toolchains/{channel}-{RUST_TARGET}/bin/cargo"
+    cargo_path = f"/opt/rustup/toolchains/{channel}-{RUST_TARGET}/bin/cargo"
+    destination = root / cargo_path.lstrip("/")
     shutil.copyfile(cargo_binary, destination)
     destination.chmod(0o755)
     chroot(root, (
         "set -eu\n"
         "export HOME=/root RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo\n"
         "export PATH=/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n"
-        "cargo -Vv > /tmp/crabc-cargo-version\n"
+        f"{cargo_path} -Vv > /tmp/crabc-cargo-version\n"
         "grep -E '^libcurl:.*system ssl:mbedTLS/' /tmp/crabc-cargo-version\n"
         "apk info -W /usr/lib/libcrypto.so /usr/lib/libssl.so | grep -F aws-lc\n"
-        f"ldd /opt/rustup/toolchains/{channel}-{RUST_TARGET}/bin/cargo | grep -F /usr/lib/libcrypto.so\n"
-        f"ldd /opt/rustup/toolchains/{channel}-{RUST_TARGET}/bin/cargo | grep -F /usr/lib/libssl.so\n"
+        f"ldd {cargo_path} | grep -F /usr/lib/libcrypto.so\n"
+        f"ldd {cargo_path} | grep -F /usr/lib/libssl.so\n"
         "rm /tmp/crabc-cargo-version\n"
     ))
 
