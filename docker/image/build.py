@@ -349,8 +349,8 @@ def install_owned_cargo(root: Path, cargo_binary: Path, channel: str) -> None:
         "cargo -Vv > /tmp/crabc-cargo-version\n"
         "grep -E '^libcurl:.*system ssl:mbedTLS/' /tmp/crabc-cargo-version\n"
         "apk info -W /usr/lib/libcrypto.so /usr/lib/libssl.so | grep -F aws-lc\n"
-        "ldd \"$(rustup which cargo)\" | grep -F /usr/lib/libcrypto.so\n"
-        "ldd \"$(rustup which cargo)\" | grep -F /usr/lib/libssl.so\n"
+        f"ldd /opt/rustup/toolchains/{channel}-{RUST_TARGET}/bin/cargo | grep -F /usr/lib/libcrypto.so\n"
+        f"ldd /opt/rustup/toolchains/{channel}-{RUST_TARGET}/bin/cargo | grep -F /usr/lib/libssl.so\n"
         "rm /tmp/crabc-cargo-version\n"
     ))
 
