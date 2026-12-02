@@ -83,10 +83,10 @@ def check(control: Path, prototype: Path, counts: Path, work: Path) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--control-sysroot", required=True, type=Path)
-    parser.add_argument("--prototype-root", required=True, type=Path)
-    parser.add_argument("--counts-work", required=True, type=Path)
-    parser.add_argument("--work", required=True, type=Path)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Example: %(prog)s --control-sysroot .work/x86_64/control --prototype-root .work/x86_64/prototype/root --counts-work .work/x86_64/counts --work .work/x86_64/comparison")
+    parser.add_argument("--control-sysroot", required=True, type=Path, help="Installed dynamic control sysroot with the application compiler")
+    parser.add_argument("--prototype-root", required=True, type=Path, help="Execution root printed by build.py")
+    parser.add_argument("--counts-work", required=True, type=Path, help="Existing perf-c counts directory with both staged workload binaries")
+    parser.add_argument("--work", required=True, type=Path, help="Fresh comparison output directory under .work/x86_64")
     options = parser.parse_args()
     check(options.control_sysroot, options.prototype_root, options.counts_work, options.work)

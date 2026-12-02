@@ -22,8 +22,8 @@ HIDDEN void __crabc_mallocng_initialize(const uintptr_t *auxv)
 {
     if (__crabc_mallocng_secret_ready) __builtin_trap();
     const unsigned char *random = 0;
-    for (; auxv && auxv[0]; auxv += 2)
-        if (auxv[0] == AT_RANDOM) random = (const unsigned char *)auxv[1];
+    for (const uintptr_t *entry = auxv; entry && entry[0]; entry += 2)
+        if (entry[0] == AT_RANDOM) random = (const unsigned char *)entry[1];
     if (!random) __builtin_trap();
     memcpy(&__crabc_mallocng_secret, random + 8, sizeof __crabc_mallocng_secret);
     __crabc_mallocng_secret_ready = 1;

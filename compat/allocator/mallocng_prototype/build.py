@@ -76,9 +76,9 @@ def build(control: Path, archive: Path, work: Path) -> Path:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--control-sysroot", required=True, type=Path)
-    parser.add_argument("--musl-archive", required=True, type=Path)
-    parser.add_argument("--work", required=True, type=Path)
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Example: %(prog)s --control-sysroot .work/x86_64/control --musl-archive .work/tmp/musl.tar.gz --work .work/x86_64/prototype")
+    parser.add_argument("--control-sysroot", required=True, type=Path, help="Installed dynamic control sysroot with its sibling .build stage")
+    parser.add_argument("--musl-archive", required=True, type=Path, help="Archive matching the musl_native pin")
+    parser.add_argument("--work", required=True, type=Path, help="Fresh prototype output directory under .work/x86_64")
     args = parser.parse_args()
     print(build(args.control_sysroot, args.musl_archive, args.work))
