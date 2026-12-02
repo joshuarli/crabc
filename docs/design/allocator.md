@@ -73,6 +73,45 @@ used three runs. The table divides the difference between the first and last
 medians by the additional pairs. These diagnostics inform backend selection.
 The release collector also evaluates startup, syscalls, memory and elapsed time.
 
+On a native x86-64 pinned-image diagnostic, the first 64-byte allocation had
+14 marked syscalls with C mimalloc and none with the prototype or musl. C
+mimalloc made two `getrandom` calls and three mappings during that first use.
+The prototype gets its secret from `AT_RANDOM`. A first 4 KiB allocation made
+two marked calls with the prototype and musl. Across 50,000 such pairs, both
+made 1,060 mappings and 1,059 unmaps. The small-allocation result therefore
+does not predict the cost of larger allocations.
+
+Four live-allocation snapshots compared proportional set size at the
+allocation plateau. The test touched every allocation and held all allocations
+until after each snapshot. Values are ranges in KiB and include the process
+image and pointer array. The first snapshot and three repeats used native
+x86-64 containers with one CPU and a 2 GiB memory limit. These diagnostics
+are not release memory-gate results.
+
+| Live allocations | C mimalloc | Prototype mallocng | Pinned musl |
+| --- | ---: | ---: | ---: |
+| 262,144 × 16 bytes | 7,684–9,452 | 11,832–12,144 | 11,352–11,420 |
+| 65,536 × 64 bytes | 6,208–9,468 | 6,864–7,092 | 6,392–6,476 |
+| 8,192 × 4 KiB | 34,504–35,260 | 38,528–38,764 | 38,072–38,220 |
+| 512 × 64 KiB | 34,428–36,348 | 36,412–36,632 | 35,928–36,004 |
+
+C mimalloc reserved about 1 GiB of virtual address space in each snapshot;
+the prototype used 8–40 MiB. Virtual reservation is not resident memory.
+In the repeated runs, a separate container for each shape and allocator
+recorded cgroup peaks between 13 and 45 MiB. Those peaks include the Python
+observer and cache charges, so they are not allocator-only measurements. The
+64-byte C mimalloc footprint varied enough that the samples do not establish a
+resident-memory ordering for that shape.
+
+The prototype passed constructor, thread, fork, allocation failure and
+interposition fixtures on its selected dynamic x86-64 path. The three allocators
+returned `ENOMEM` for overflowing pointer-array `calloc` and `SIZE_MAX`
+`malloc` requests. Those checks do not establish release readiness. The
+prototype remains an experiment: it has no elapsed-time gate or complete
+release qualification.
+The pinned C backend remains selected. The separate Rust mimalloc port is not
+an implementation of the prototype and has its own qualification path.
+
 ## Scope and fidelity rules
 
 - Active target: native Linux/x86-64, little-endian, kernel 5.10 or newer. The
