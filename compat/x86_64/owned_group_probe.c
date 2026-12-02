@@ -25,6 +25,9 @@
     } \
 } while (0)
 
+
+#include "owned_account_fd_probe.h"
+
 static const char records[] =
     "malformed\n"
     "team:x:10:alice,bob\n"
@@ -199,23 +202,18 @@ static void enumeration(void)
     struct group *first;
     struct group *lookup_result;
     FILE *stream;
-    int descriptor_count = 0;
+    int before[FD_LIMIT];
+    int cursor;
     unsigned remaining = 0;
     void (*volatile reset)(void) = setgrent;
     void (*volatile finish)(void) = endgrent;
 
     setup();
     CHECK(reset == finish);
+    snapshot_descriptors(before);
     first = getgrent();
     CHECK(first && !strcmp(first->gr_name, "team"));
-    for (int descriptor = 3; descriptor < 64; descriptor++) {
-        int flags = fcntl(descriptor, F_GETFD);
-        if (flags >= 0) {
-            CHECK(flags & FD_CLOEXEC);
-            descriptor_count++;
-        }
-    }
-    CHECK(descriptor_count == 1);
+    cursor = check_new_cursor(before);
     lookup_result = getgrnam("wrap");
     CHECK(lookup_result == first && lookup_result->gr_gid == 1);
     CHECK(getgrent() == first && !strcmp(first->gr_name, "empty"));
@@ -228,15 +226,19 @@ static void enumeration(void)
     CHECK(fclose(stream) == 0);
 
     endgrent();
+    check_descriptors_unchanged(before);
     CHECK(getgrent() == first && !strcmp(first->gr_name, "team"));
+    CHECK(check_new_cursor(before) == cursor);
     while (getgrent()) {
         remaining++;
     }
     CHECK(remaining == 6);
     CHECK(!getgrent());
     setgrent();
+    check_descriptors_unchanged(before);
     CHECK(getgrent() == first && first->gr_gid == 10);
     endgrent();
+    check_descriptors_unchanged(before);
 }
 
 static void stream(void)
@@ -598,6 +600,8 @@ static void allocation(void)
     limit = old_limit;
     limit.rlim_cur = 64 * 1024 * 1024;
     CHECK(!setrlimit(RLIMIT_AS, &limit));
+    int before[FD_LIMIT];
+    snapshot_descriptors(before);
     memset(buffer, 0x5a, sizeof(buffer));
     errno = 0;
     CHECK(getgrnam_r("absent", &group, buffer, sizeof(buffer), &result) == ENOMEM && !result);
@@ -605,9 +609,7 @@ static void allocation(void)
     for (size_t index = 0; index < sizeof(buffer); index++) {
         CHECK(buffer[index] == 0x5a);
     }
-    for (int checked = 3; checked < 64; checked++) {
-        CHECK(fcntl(checked, F_GETFD) == -1 && errno == EBADF);
-    }
+    check_descriptors_unchanged(before);
     CHECK(!setrlimit(RLIMIT_AS, &old_limit));
     setup();
     {
@@ -672,6 +674,7 @@ static void *refresh_worker(void *opaque) {
     free(storage);return NULL;
 }
 static void refresh_interleaved(void) {
+    int before[FD_LIMIT]; snapshot_descriptors(before);
     struct group old_group,*group_result;struct passwd old_user,*passwd_result;
     struct servent old_service,*service_result;
     char group_buffer[4096],passwd_buffer[4096],service_buffer[4096];
@@ -695,7 +698,9 @@ static void refresh_interleaved(void) {
         CHECK(getprotoent()==protocol && !strcmp(protocol->p_name,"egp") && errno==EDOM);
         endprotoent();
     }
-    int descriptor=open("/etc/group",O_RDONLY|O_CLOEXEC);CHECK(descriptor==3 && !close(descriptor));
+    check_descriptors_unchanged(before);
+    int descriptor=open("/etc/group",O_RDONLY|O_CLOEXEC);CHECK(descriptor>=0 && !close(descriptor));
+    check_descriptors_unchanged(before);
 }
 int main(int argc, char **argv)
 {

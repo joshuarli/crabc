@@ -14,6 +14,9 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #define CHECK(c) do { if (!(c)) { dprintf(2, "passwd line %d errno %d\n", __LINE__, errno); _exit(77); } } while (0)
+
+#include "owned_account_fd_probe.h"
+
 static const char records[] = "malformed\nalpha:x:1001:2001:Alpha:/alpha:/bin/sh\nbad:x:-1:1:a:b:c\nbeta:*:1002:2002:Beta:/beta:/bin/bash\nalpha:z:9999:9999:Duplicate:/other:/other\nempty:::4294967296:E:/empty:/s\nwrap:x:4294967297:4294967298:W:/wrap:/s\ncrlf:x:7:8:C:/cr:/s\r\nextra:x:9:10:E:/extra:/s:tail\nraw\xff:x:11:12:R:/raw:/s\ntail:x:13:14:T:/tail:/shell";
 static void write_records(const char *text, size_t length) {
     endpwent(); int fd=open("/etc/passwd", O_WRONLY|O_CREAT|O_TRUNC,0600); CHECK(fd>=0);
@@ -55,15 +58,17 @@ static void ranges(void) {
 }
 static void enumeration(void) {
     setup(); void (*volatile a)(void)=setpwent,(*volatile z)(void)=endpwent; CHECK(a==z);
+    int before[FD_LIMIT]; snapshot_descriptors(before);
     struct passwd *p=getpwent(); CHECK(p && !strcmp(p->pw_name,"alpha"));
-    int count=0; for(int fd=3;fd<64;fd++) {int flags=fcntl(fd,F_GETFD); if(flags>=0) { CHECK(flags&FD_CLOEXEC); count++; }} CHECK(count==1);
+    int cursor=check_new_cursor(before);
     struct passwd *q=getpwnam("wrap"); CHECK(q==p && q->pw_uid==1);
     CHECK(getpwent()==p && !strcmp(p->pw_name,"beta"));
     FILE *f=fopen("/etc/passwd","r"); CHECK(f); q=fgetpwent(f); CHECK(q && q!=p && !strcmp(q->pw_name,"alpha"));
     CHECK(fgetpwent(f)==q && !strcmp(q->pw_name,"beta")); CHECK(fclose(f)==0);
-    endpwent(); CHECK(getpwent()==p && !strcmp(p->pw_name,"alpha"));
+    endpwent(); check_descriptors_unchanged(before);
+    CHECK(getpwent()==p && !strcmp(p->pw_name,"alpha")); CHECK(check_new_cursor(before)==cursor);
     unsigned remaining=0; while(getpwent()) remaining++; CHECK(remaining==8); CHECK(!getpwent());
-    setpwent(); CHECK(getpwent()==p && p->pw_uid==1001); endpwent();
+    setpwent(); check_descriptors_unchanged(before); CHECK(getpwent()==p && p->pw_uid==1001); endpwent(); check_descriptors_unchanged(before);
 }
 static void stream(void) {
     char bytes[]="bad\none:x:1:2:G:/d:/s\ntwo:x:3:4:G:/d:/tail";
@@ -164,9 +169,10 @@ static void cancellation(void) {setup();pthread_t t;void *r;CHECK(!pthread_creat
 static void allocation(void) {
     setup(); int fd=open("/etc/passwd",O_WRONLY|O_TRUNC); CHECK(fd>=0 && ftruncate(fd,256*1024*1024)==0 && !close(fd));
     struct rlimit old,limit; CHECK(!getrlimit(RLIMIT_AS,&old));limit=old;limit.rlim_cur=64*1024*1024; CHECK(!setrlimit(RLIMIT_AS,&limit));
+    int before[FD_LIMIT]; snapshot_descriptors(before);
     struct passwd p,*r;char b[64];memset(b,0x5a,sizeof b);errno=0;CHECK(getpwnam_r("absent",&p,b,sizeof b,&r)==ENOMEM && !r && errno==ENOMEM);
     for(unsigned i=0;i<sizeof b;i++) CHECK(b[i]==0x5a);
-    for(int i=3;i<64;i++) CHECK(fcntl(i,F_GETFD)==-1 && errno==EBADF);
+    check_descriptors_unchanged(before);
     CHECK(!setrlimit(RLIMIT_AS,&old));setup();char recovered[4096];CHECK(!getpwnam_r("alpha",&p,recovered,sizeof recovered,&r)&&r);
 }
 int main(int argc,char **argv) {
