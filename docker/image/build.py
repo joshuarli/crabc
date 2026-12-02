@@ -38,6 +38,7 @@ import tarfile
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import BinaryIO
 
 SOURCE_DATE_EPOCH = 1794873600
 OCI_IMAGE_INDEX = "application/vnd.oci.image.index.v1+json"
@@ -504,7 +505,7 @@ def write_performance_manifest(root: Path) -> None:
     destination.chmod(0o444)
 
 
-def normalize_rootfs(root: Path, epoch: int) -> bytes:
+def normalize_rootfs_to(root: Path, epoch: int, output: BinaryIO) -> None:
     entries: list[tuple[str, os.stat_result]] = []
 
     def walk(relative: str) -> None:
@@ -517,7 +518,6 @@ def normalize_rootfs(root: Path, epoch: int) -> bytes:
                 walk(child_relative)
 
     walk("")
-    output = io.BytesIO()
     seen: dict[tuple[int, int], str] = {}
     with tarfile.open(fileobj=output, mode="w", format=tarfile.GNU_FORMAT) as archive:
         for relative, info in entries:
@@ -558,6 +558,12 @@ def normalize_rootfs(root: Path, epoch: int) -> bytes:
                 archive.addfile(member)
             else:
                 raise SystemExit(f"unexpected file type in rootfs: {relative}")
+
+
+def normalize_rootfs(root: Path, epoch: int) -> bytes:
+    """Return a normalized rootfs tar; intended for small fixtures and tests."""
+    output = io.BytesIO()
+    normalize_rootfs_to(root, epoch, output)
     return output.getvalue()
 
 
@@ -583,17 +589,15 @@ def image_config(epoch: int, diff_id: str) -> bytes:
     })
 
 
-def write_oci(out: Path, rootfs_tar: bytes, epoch: int) -> tuple[str, str]:
-    # The diff_id names the uncompressed tar; the layer blob is that tar gzipped
-    # with a fixed header (mtime 0, no name) so the layer digest is reproducible.
-    layer = gzip.compress(rootfs_tar, compresslevel=9, mtime=0)
-    config = image_config(epoch, digest_bytes(rootfs_tar))
+def _oci_documents(epoch: int, diff_id: str, layer_digest: str,
+                   layer_size: int) -> tuple[bytes, bytes, bytes]:
+    config = image_config(epoch, diff_id)
     manifest = canonical_json({
         "schemaVersion": 2,
         "mediaType": OCI_IMAGE_MANIFEST,
         "config": {"mediaType": OCI_IMAGE_CONFIG, "size": len(config), "digest": digest_bytes(config)},
-        "layers": [{"mediaType": OCI_LAYER_TAR_GZIP, "size": len(layer),
-                    "digest": digest_bytes(layer)}],
+        "layers": [{"mediaType": OCI_LAYER_TAR_GZIP, "size": layer_size,
+                    "digest": layer_digest}],
     })
     index = canonical_json({
         "schemaVersion": 2,
@@ -605,6 +609,58 @@ def write_oci(out: Path, rootfs_tar: bytes, epoch: int) -> tuple[str, str]:
             "platform": {"architecture": "amd64", "os": "linux"},
         }],
     })
+    return config, manifest, index
+
+
+def _write_oci_archive(out: Path, epoch: int, config: bytes, manifest: bytes,
+                       index: bytes, layer_path: Path) -> tuple[str, str]:
+    layout = out / "oci"
+    shutil.rmtree(layout, ignore_errors=True)
+    blobs = layout / "blobs/sha256"
+    blobs.mkdir(parents=True)
+    (blobs / hashlib.sha256(config).hexdigest()).write_bytes(config)
+    (blobs / hashlib.sha256(manifest).hexdigest()).write_bytes(manifest)
+    layer_digest, layer_size = digest_file(layer_path)
+    layer_blob = blobs / layer_digest.split(":", 1)[1]
+    layer_path.replace(layer_blob)
+    (layout / "index.json").write_bytes(index)
+    (layout / "oci-layout").write_text('{"imageLayoutVersion":"1.0.0"}', encoding="utf-8")
+    archive_path = out / "image.tar"
+    entries = ["index.json", "oci-layout"]
+    entries += sorted(f"blobs/sha256/{path.name}" for path in blobs.iterdir())
+    with tarfile.open(archive_path, "w", format=tarfile.GNU_FORMAT) as archive:
+        for relative in sorted(entries):
+            path = layout / relative
+            member = tarfile.TarInfo(relative)
+            member.size = path.stat().st_size
+            member.mtime = epoch
+            member.uid = member.gid = 0
+            member.uname = member.gname = ""
+            member.mode = 0o644
+            with path.open("rb") as stream:
+                archive.addfile(member, stream)
+    return digest_bytes(manifest), digest_bytes(config)
+
+
+def write_oci_from_file(out: Path, rootfs_tar: Path, epoch: int) -> tuple[str, str]:
+    """Stream a normalized rootfs tar into the OCI layer and image archive."""
+    out.mkdir(parents=True, exist_ok=True)
+    layer_path = out / ".layer.tar.gz"
+    with rootfs_tar.open("rb") as source, layer_path.open("wb") as compressed:
+        with gzip.GzipFile(fileobj=compressed, mode="wb", filename="",
+                           compresslevel=9, mtime=0) as layer:
+            shutil.copyfileobj(source, layer, length=1 << 20)
+    layer_digest, layer_size = digest_file(layer_path)
+    config, manifest, index = _oci_documents(
+        epoch, digest_file(rootfs_tar)[0], layer_digest, layer_size)
+    return _write_oci_archive(out, epoch, config, manifest, index, layer_path)
+
+
+def write_oci(out: Path, rootfs_tar: bytes, epoch: int) -> tuple[str, str]:
+    """Byte-oriented OCI helper retained for small fixtures and tests."""
+    layer = gzip.compress(rootfs_tar, compresslevel=9, mtime=0)
+    config, manifest, index = _oci_documents(
+        epoch, digest_bytes(rootfs_tar), digest_bytes(layer), len(layer))
     layout = out / "oci"
     shutil.rmtree(layout, ignore_errors=True)
     blobs = layout / "blobs/sha256"
@@ -630,12 +686,11 @@ def write_oci(out: Path, rootfs_tar: bytes, epoch: int) -> tuple[str, str]:
 
 
 def load_image(archive: Path, socket_path: str) -> None:
-    data = archive.read_bytes()
-    _socket_request(socket_path, "POST", "/v1.44/images/load", data,
-                    {"Content-Type": "application/x-tar", "Content-Length": str(len(data))})
+    _socket_request(socket_path, "POST", "/v1.44/images/load", archive,
+                    {"Content-Type": "application/x-tar"})
 
 
-def _socket_request(socket_path: str, method: str, path: str, body: bytes,
+def _socket_request(socket_path: str, method: str, path: str, body: bytes | Path,
                     headers: dict[str, str]) -> bytes:
     import http.client
     import socket as socket_module
@@ -646,11 +701,24 @@ def _socket_request(socket_path: str, method: str, path: str, body: bytes,
             self.sock.connect(socket_path)
 
     connection = UnixConnection("localhost")
-    connection.request(method, path, body=body, headers=headers)
+    connection.putrequest(method, path)
+    content_length = len(body) if isinstance(body, bytes) else body.stat().st_size
+    connection.putheader("Content-Length", str(content_length))
+    for name, value in headers.items():
+        connection.putheader(name, value)
+    connection.endheaders()
+    if isinstance(body, bytes):
+        connection.send(body)
+    else:
+        with body.open("rb") as stream:
+            while chunk := stream.read(1 << 20):
+                connection.send(chunk)
     response = connection.getresponse()
     payload = response.read()
     if response.status != 200:
+        connection.close()
         raise SystemExit(f"{method} {path} failed: {response.status} {payload.decode('utf-8', 'replace')}")
+    connection.close()
     return payload
 
 
@@ -721,11 +789,12 @@ def assemble(args: argparse.Namespace) -> None:
     write_performance_manifest(root)
     drop_build_devices(root)
 
-    rootfs_tar = normalize_rootfs(root, SOURCE_DATE_EPOCH)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "rootfs.tar").write_bytes(rootfs_tar)
-    image_id, config_id = write_oci(out, rootfs_tar, SOURCE_DATE_EPOCH)
+    rootfs_tar = out / "rootfs.tar"
+    with rootfs_tar.open("wb") as stream:
+        normalize_rootfs_to(root, SOURCE_DATE_EPOCH, stream)
+    image_id, config_id = write_oci_from_file(out, rootfs_tar, SOURCE_DATE_EPOCH)
     print(f"IMAGE_ID {image_id}")
     print(f"CONFIG_ID {config_id}")
     if args.load:

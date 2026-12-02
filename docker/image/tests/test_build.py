@@ -9,13 +9,16 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import http.server
 import importlib.util
 import io
 import json
 import os
+import socketserver
 import stat
 import tarfile
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -108,6 +111,15 @@ class RootfsNormalizationTests(unittest.TestCase):
             for info in archive.getmembers():
                 self.assertEqual(info.pax_headers, {})
 
+    def test_streamed_tar_matches_byte_oriented_fixture(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            make_tree(root)
+            expected = build.normalize_rootfs(root, build.SOURCE_DATE_EPOCH)
+            output = io.BytesIO()
+            build.normalize_rootfs_to(root, build.SOURCE_DATE_EPOCH, output)
+        self.assertEqual(output.getvalue(), expected)
+
 
 class ImageIdentityTests(unittest.TestCase):
     def test_config_digest_is_stable_and_input_sensitive(self) -> None:
@@ -134,6 +146,56 @@ class ImageIdentityTests(unittest.TestCase):
         self.assertEqual(first_index, second_index)
         self.assertNotEqual(first_id, other_id)
         self.assertTrue(first_id.startswith("sha256:"))
+
+    def test_streamed_oci_matches_byte_oriented_fixture(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            raw = b"small fixture rootfs\0" * 1000
+            rootfs_path = root / "rootfs.tar"
+            rootfs_path.write_bytes(raw)
+            expected_dir = root / "expected"
+            actual_dir = root / "actual"
+            expected = build.write_oci(expected_dir, raw, build.SOURCE_DATE_EPOCH)
+            actual = build.write_oci_from_file(actual_dir, rootfs_path, build.SOURCE_DATE_EPOCH)
+            self.assertEqual(actual, expected)
+            self.assertEqual((actual_dir / "image.tar").read_bytes(),
+                             (expected_dir / "image.tar").read_bytes())
+            self.assertEqual((actual_dir / "oci/index.json").read_bytes(),
+                             (expected_dir / "oci/index.json").read_bytes())
+
+
+class ImageLoadStreamingTests(unittest.TestCase):
+    @unittest.skipUnless(hasattr(__import__("socket"), "AF_UNIX"), "requires Unix sockets")
+    def test_socket_upload_streams_file_body(self) -> None:
+        received: list[bytes] = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                received.append(self.rfile.read(int(self.headers["Content-Length"])))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok")
+
+            def log_message(self, *_args: object) -> None:
+                pass
+
+        with tempfile.TemporaryDirectory() as directory:
+            socket_path = Path(directory) / "docker.sock"
+            body_path = Path(directory) / "image.tar"
+            expected = b"streamed image payload" * (128 * 1024)
+            body_path.write_bytes(expected)
+            server = socketserver.UnixStreamServer(str(socket_path), Handler)
+            worker = threading.Thread(target=server.handle_request, daemon=True)
+            worker.start()
+            try:
+                response = build._socket_request(
+                    str(socket_path), "POST", "/images/load", body_path,
+                    {"Content-Type": "application/x-tar"})
+                worker.join(timeout=5)
+            finally:
+                server.server_close()
+        self.assertEqual(response, b"ok")
+        self.assertEqual(received, [expected])
 
 
 class CpythonInstallTests(unittest.TestCase):
