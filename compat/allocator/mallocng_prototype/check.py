@@ -60,7 +60,7 @@ def check(control: Path, prototype: Path, counts: Path, work: Path) -> None:
     roots = {"mimalloc": stage(work / "mimalloc", control / "usr/lib/libc.so", workload),
              "mallocng": stage(work / "mallocng", prototype / "usr/lib/libc.so", workload)}
     for name, root in {**roots, "musl": controls / "musl"}.items():
-        for args in (["startup", "1"], ["allocator_64", "100000"]):
+        for args in (["startup", "1"], ["allocator_64", "100000"], ["allocator_4k", "50000"]):
             trace(work, root, name, args)
     driver = control / "bin/crabc-cc-dynamic"
     dso = work / "libconstructor.so"
