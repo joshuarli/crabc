@@ -780,7 +780,8 @@ static int syscall_support_probe(void)
     if (result <= 0 || result != (long)getpid())
         return 1;
     errno = EDOM;
-    if (syscall(-1L) != -1 || errno != ENOSYS)
+    /* Stay outside both native syscall tables without selecting the x32 ABI. */
+    if (syscall(0x3fffffffL) != -1 || errno != ENOSYS)
         return 2;
 
     mapping = (unsigned char *)(uintptr_t)syscall(SYS_mmap, 0L, 4096L,
