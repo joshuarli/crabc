@@ -26,6 +26,7 @@ FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172a
 FROM base AS musl-clang
 COPY --from=tools /opt/laputa /opt/laputa
 COPY --from=tools /opt/laputa/cpython/ /usr/
+COPY docker/assert_graviola_python.py /tmp/assert_graviola_python.py
 ENV PATH=$PATH:/opt/laputa/bin
 RUN apk add --no-cache aws-lc=5.0.0-r3 binutils ca-certificates-bundle curl make \
     && python3 -c 'import ssl; assert ssl.OPENSSL_VERSION.startswith("Rustls "), ssl.OPENSSL_VERSION' \
@@ -33,6 +34,7 @@ RUN apk add --no-cache aws-lc=5.0.0-r3 binutils ca-certificates-bundle curl make
         if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
     done \
     && if command -v openssl >/dev/null 2>&1; then echo 'unexpected openssl executable' >&2; exit 1; fi
+RUN python3 -B /tmp/assert_graviola_python.py
 COPY compat/upstreams.toml /tmp/upstreams.toml
 COPY compat/x86_64/musl_oracle.py /tmp/musl_oracle.py
 RUN set -eu \
@@ -54,6 +56,7 @@ FROM base
 COPY --from=tools /opt/laputa/cpython/ /usr/
 COPY --from=rust-toolchain /root/.cargo/ /opt/cargo/
 COPY --from=rust-toolchain /root/.rustup/ /opt/rustup/
+COPY docker/assert_graviola_python.py /tmp/assert_graviola_python.py
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
 ARG RUST_TARGET=aarch64-unknown-linux-musl
 ARG LINUX_UAPI_VERSION=5.10
@@ -129,6 +132,8 @@ RUN test "$(uname -m)" = "aarch64" \
         if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
     done \
     && if command -v openssl >/dev/null 2>&1; then echo 'unexpected openssl executable' >&2; exit 1; fi
+
+RUN python3 -B /tmp/assert_graviola_python.py
 
 # Build Alpine's pinned perf source without embedding distro Python. Python is
 # used for build-time generation only; runtime perf has no libpython edge.

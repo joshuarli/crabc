@@ -13,6 +13,7 @@ FROM base
 COPY --from=tools /opt/laputa/cpython/ /usr/
 COPY --from=rust-toolchain /root/.cargo/ /opt/cargo/
 COPY --from=rust-toolchain /root/.rustup/ /opt/rustup/
+COPY docker/assert_graviola_python.py /tmp/assert_graviola_python.py
 
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
 ARG MUSL_VERSION=1.2.6
@@ -59,6 +60,8 @@ RUN apk add --no-cache \
         if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
     done \
     && if command -v openssl >/dev/null 2>&1; then echo 'unexpected openssl executable' >&2; exit 1; fi
+
+RUN python3 -B /tmp/assert_graviola_python.py
 
 RUN test "$(uname -m)" = "aarch64"
 
