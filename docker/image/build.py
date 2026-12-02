@@ -64,7 +64,7 @@ IMAGE_ENV = [
 APK_WORLD = ["bash", "binutils", "build-base", "clang",
              "curl", "git", "mold", "rsync", "elfutils-dev", "libcap-dev",
              "libtraceevent-dev", "zlib-dev", "zstd-dev",
-             "aws-lc=5.0.0-r3", "patch", "strace", "tar", "xz"]
+             "aws-lc=5.0.0-r3", "bison", "flex", "patch", "strace", "tar", "xz"]
 CLANG_WORLD = ["clang", "binutils", "make"]
 DEVICES = {"null": (1, 3), "zero": (1, 5), "full": (1, 7), "random": (1, 8), "urandom": (1, 9)}
 RUST_TARGET = "x86_64-unknown-linux-musl"

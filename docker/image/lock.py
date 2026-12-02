@@ -95,7 +95,7 @@ MIRROR_TEMPLATES = (
 MAIN_WORLD = ["bash", "binutils", "build-base", "clang",
               "curl", "git", "mold", "rsync", "elfutils-dev", "libcap-dev",
               "libtraceevent-dev", "zlib-dev", "zstd-dev",
-              "aws-lc=5.0.0-r3", "patch", "strace", "tar", "xz"]
+              "aws-lc=5.0.0-r3", "bison", "flex", "patch", "strace", "tar", "xz"]
 CLANG_WORLD = ["clang", "binutils", "make"]
 RUST_COMPONENTS = [("rustc", "x86_64-unknown-linux-musl"),
                    ("cargo", "x86_64-unknown-linux-musl"),
