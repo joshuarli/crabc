@@ -2,14 +2,16 @@
 
 Every input comes from docker/image/sources.lock.json: the Alpine minirootfs and
 each stage's exact .apk closure, the Rust channel manifest and component
-archives, the native musl oracle, kache, and the Linux 5.10 UAPI source. This
-script runs as root inside the digest-pinned builder image recorded in the lock.
+archives, the Rustup installer, the perf source and stable patch, the native
+musl oracle, kache, and the Linux 5.10 UAPI source. This script runs as root
+inside the digest-pinned builder image recorded in the lock.
 
 It installs the locked .apk files into a chroot offline, letting apk verify each
 package signature against the rootfs's own /etc/apk/keys; installs Rust through
 rustup-init against a loopback dist server that serves only locked files; builds
-musl and the UAPI tree as the former Dockerfile did; writes the image-owned
-manifests; and emits a normalized rootfs tar plus a single-layer OCI layout.
+musl, perf without its Python extension, and the UAPI tree; writes the
+image-owned manifests; and emits a normalized rootfs tar plus a single-layer
+OCI layout.
 
 The image ID is the OCI manifest digest, computed here and printed. The layout is
 then loaded through the Docker socket, so rebuilding from the same lock yields
@@ -26,6 +28,7 @@ import hashlib
 import http.server
 import io
 import json
+import lzma
 import os
 import shutil
 import stat
@@ -58,10 +61,11 @@ IMAGE_ENV = [
     "KACHE_SEED_NEW_TARGETS=0",
     "CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=/usr/local/bin/crabc-x86_64-mold-gcc",
 ]
-APK_WORLD = ["bash", "binutils", "build-base", "clang", "ca-certificates",
-             "coreutils", "curl", "git", "perf", "mold", "rsync",
-             "rustup", "strace", "tar", "xz"]
-CLANG_WORLD = ["clang", "binutils", "make", "curl", "git"]
+APK_WORLD = ["bash", "binutils", "build-base", "clang",
+             "curl", "git", "mold", "rsync", "elfutils-dev", "libcap-dev",
+             "libtraceevent-dev", "zlib-dev", "zstd-dev",
+             "aws-lc=5.0.0-r3", "patch", "strace", "tar", "xz"]
+CLANG_WORLD = ["clang", "binutils", "make"]
 DEVICES = {"null": (1, 3), "zero": (1, 5), "full": (1, 7), "random": (1, 8), "urandom": (1, 9)}
 RUST_TARGET = "x86_64-unknown-linux-musl"
 MUSL_VERSION = "1.2.6"
@@ -218,7 +222,9 @@ def install_apks(root: Path, apk_prefix: str, inputs: list[dict], cache: Path,
     chroot(root, "set -eu\n"
                  "apk --arch x86_64 --keys-dir /etc/apk/keys --repositories-file /dev/null "
                  "--no-network add --force-non-repository /var/cache/locked/*.apk\n")
-    (root / "etc/apk/world").write_text("\n".join(world) + "\n", encoding="utf-8")
+    existing_world = (root / "etc/apk/world").read_text(encoding="utf-8").splitlines()
+    combined_world = list(dict.fromkeys([*existing_world, *world]))
+    (root / "etc/apk/world").write_text("\n".join(combined_world) + "\n", encoding="utf-8")
     shutil.rmtree(staged, ignore_errors=True)
     (root / "var/log/apk.log").unlink(missing_ok=True)
 
@@ -264,7 +270,34 @@ class _LockedDist:
         return server, server.server_address[1]
 
 
-def install_rust(root: Path, dist: dict[str, Path], channel: str) -> None:
+def extract_layer_member(layer: Path, member_name: str, destination: Path,
+                        expected_sha256: str, expected_size: int) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(layer, "r|gz") as archive:
+        for member in archive:
+            name = member.name.removeprefix("./")
+            if name != member_name:
+                continue
+            if not member.isfile() or member.size != expected_size:
+                raise SystemExit(f"OCI layer member has unexpected type or size: {member_name}")
+            source = archive.extractfile(member)
+            if source is None:
+                raise SystemExit(f"OCI layer member is unreadable: {member_name}")
+            with source, destination.open("wb") as output:
+                shutil.copyfileobj(source, output)
+            destination.chmod(0o755 if member.mode & 0o111 else 0o644)
+            digest, size = digest_file(destination)
+            if digest != "sha256:" + expected_sha256 or size != expected_size:
+                raise SystemExit(f"OCI layer member differs from its binary pin: {member_name}")
+            return
+    raise SystemExit(f"OCI layer has no expected member: {member_name}")
+
+
+def install_rust(root: Path, dist: dict[str, Path], channel: str, rustup_init: Path) -> None:
+    rustup_path = root / "usr/bin/rustup-init"
+    rustup_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(rustup_init, rustup_path)
+    rustup_path.chmod(0o755)
     proc = root / "proc/self"
     proc.mkdir(parents=True, exist_ok=True)
     # rustup-init resolves itself through /proc/self/exe, which a chroot lacks
@@ -291,11 +324,29 @@ def install_rust(root: Path, dist: dict[str, Path], channel: str) -> None:
         lines = sorted(line for line in components.read_text().splitlines() if line)
         components.write_text("\n".join(lines) + "\n", encoding="utf-8")
     shutil.rmtree(root / "proc/self", ignore_errors=True)
+    (root / "usr/bin/rustup-init").unlink(missing_ok=True)
     for scratch in ("opt/rustup/tmp", "opt/rustup/downloads"):
         directory = root / scratch
         if directory.is_dir():
             for child in directory.iterdir():
                 shutil.rmtree(child) if child.is_dir() else child.unlink()
+
+
+def install_owned_cargo(root: Path, cargo_binary: Path, channel: str) -> None:
+    destination = root / f"opt/rustup/toolchains/{channel}-{RUST_TARGET}/bin/cargo"
+    shutil.copyfile(cargo_binary, destination)
+    destination.chmod(0o755)
+    chroot(root, (
+        "set -eu\n"
+        "export HOME=/root RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo\n"
+        "export PATH=/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n"
+        "cargo -Vv > /tmp/crabc-cargo-version\n"
+        "grep -E '^libcurl:.*system ssl:mbedTLS/' /tmp/crabc-cargo-version\n"
+        "apk info -W /usr/lib/libcrypto.so /usr/lib/libssl.so | grep -F aws-lc\n"
+        "ldd \"$(rustup which cargo)\" | grep -F /usr/lib/libcrypto.so\n"
+        "ldd \"$(rustup which cargo)\" | grep -F /usr/lib/libssl.so\n"
+        "rm /tmp/crabc-cargo-version\n"
+    ))
 
 
 def build_musl(root: Path, archive: Path, prefix: str, cc: str, extra: str) -> None:
@@ -357,6 +408,27 @@ def build_uapi(root: Path, archive: Path) -> None:
         f"> {prefix}/.crabc-linux-uapi.headers.sha256\n"
     ))
     shutil.rmtree(root / "tmp" / f"linux-{UAPI_VERSION}", ignore_errors=True)
+
+
+def build_perf(root: Path, source_archive: Path, patch_archive: Path) -> None:
+    with tarfile.open(source_archive, "r:xz") as bundle:
+        bundle.extractall(root / "tmp", filter="tar")
+    patch_path = root / "tmp/patch-7.1.5.patch"
+    with lzma.open(patch_archive, "rb") as compressed, patch_path.open("wb") as patch:
+        shutil.copyfileobj(compressed, patch)
+    chroot(root, (
+        "set -eu\n"
+        "cd /tmp/linux-7.1\n"
+        "patch -p1 < /tmp/patch-7.1.5.patch\n"
+        "ln -sf Makefile.perf tools/Makefile\n"
+        "make -C tools VERSION=7.1.5-r0 NLS=false LIBINTL_LIBS=-lintl WERROR=0 "
+        "prefix=/usr libdir=/usr/lib lib=lib NO_LIBPYTHON=1 NO_LIBPERL=1 "
+        "NO_LIBBPF=1 NO_LIBUNWIND=1 NO_LIBNUMA=1 NO_LIBLLVM=1 NO_SLANG=1 "
+        "BUILD_BPF_SKEL=0 perf\n"
+        "install -m755 tools/perf/perf /usr/bin/perf\n"
+    ))
+    shutil.rmtree(root / "tmp" / "linux-7.1", ignore_errors=True)
+    patch_path.unlink(missing_ok=True)
 
 
 def verify_uapi(root: Path, source_sha256: str) -> None:
@@ -597,14 +669,15 @@ def assemble(args: argparse.Namespace) -> None:
     shutil.rmtree(staging, ignore_errors=True)
     root = staging / "root"
     clang_root = staging / "clang"
-    extract_rootfs(resolved["alpine-minirootfs"], root)
+    extract_rootfs(resolved["fleet-alpine-rootfs"], root)
     extract_rootfs(resolved["alpine-minirootfs-clang"], clang_root)
 
     install_apks(root, "apk-v3.24-", inputs, cache, APK_WORLD)
     install_apks(clang_root, "apk-edge-", inputs, cache, CLANG_WORLD)
     cpython = cache_path(cache, lock_entry(inputs, "cpython"))
     install_cpython(root, cpython)
-    install_cpython(clang_root, cpython)
+
+    build_perf(root, resolved["perf-linux-source"], resolved["perf-linux-patch"])
 
     install_wrappers(root, Path(args.mold_gcc), Path(args.musl_oracle_gcc))
 
@@ -615,7 +688,16 @@ def assemble(args: argparse.Namespace) -> None:
             dist[entry_filename(item)] = resolved[item["name"]]
     dist["channel-rust-nightly.toml"] = resolved["rust-channel-manifest"]
     dist["channel-rust-nightly.toml.sha256"] = resolved["rust-channel-manifest-sha256"]
-    install_rust(root, dist, channel)
+    rustup_layer = lock_entry(inputs, "owned-rustup-layer")
+    rustup_init = staging / "rustup-init"
+    extract_layer_member(resolved["owned-rustup-layer"], rustup_layer["member"], rustup_init,
+                        rustup_layer["binary_sha256"], rustup_layer["binary_size"])
+    cargo_layer = lock_entry(inputs, "owned-cargo-layer")
+    cargo_binary = staging / "owned-cargo"
+    extract_layer_member(resolved["owned-cargo-layer"], cargo_layer["member"], cargo_binary,
+                        cargo_layer["binary_sha256"], cargo_layer["binary_size"])
+    install_rust(root, dist, channel, rustup_init)
+    install_owned_cargo(root, cargo_binary, channel)
 
     install_kache(resolved["kache"], root / "usr/local/bin/kache",
                   lock_entry(inputs, "kache")["version"])

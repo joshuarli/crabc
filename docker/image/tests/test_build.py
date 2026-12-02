@@ -8,6 +8,7 @@ derivation, mirror expansion, and lock parsing.
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib.util
 import io
 import json
@@ -37,6 +38,14 @@ def lock_worlds() -> tuple[list[str], list[str]]:
         and node.targets[0].id in {"MAIN_WORLD", "CLANG_WORLD"}
     }
     return values["MAIN_WORLD"], values["CLANG_WORLD"]
+
+
+def load_lock_module():
+    spec = importlib.util.spec_from_file_location("crabc_image_lock", LOCK_MODULE_PATH)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def make_tree(root: Path) -> None:
@@ -135,6 +144,8 @@ class CpythonInstallTests(unittest.TestCase):
         self.assertNotIn("python3", build.APK_WORLD)
         self.assertNotIn("python3", build.CLANG_WORLD)
         self.assertEqual((main_world, clang_world), (build.APK_WORLD, build.CLANG_WORLD))
+        self.assertNotIn("rustup", main_world)
+        self.assertNotIn("rustup", build.APK_WORLD)
 
     def test_installs_locked_runtime_under_owned_prefix(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -162,6 +173,76 @@ class CpythonInstallTests(unittest.TestCase):
                 archive.addfile(info, io.BytesIO())
             with self.assertRaisesRegex(SystemExit, "no python/bin/python3 runtime"):
                 build.install_cpython(root, archive_path)
+
+
+class ApkMetadataTests(unittest.TestCase):
+    def test_apk_plan_records_only_transaction_packages(self) -> None:
+        lock = load_lock_module()
+        plan = """( 1/3) Installing libfoo (1.2.0-r1)
+( 2/3) Upgrading libbar (1.0.0-r0 -> 1.1.0-r0)
+( 3/3) Installing app (3.0-r4)
+"""
+        self.assertEqual(lock.apk_plan_packages(plan), {
+            ("libfoo", "1.2.0-r1"), ("libbar", "1.1.0-r0"), ("app", "3.0-r4")})
+
+    def test_main_lock_uses_fleet_rustup_and_has_no_openssl_apks(self) -> None:
+        main_world, _ = lock_worlds()
+        self.assertNotIn("rustup", main_world)
+        locked = json.loads((MODULE_PATH.parent / "sources.lock.json").read_text())
+        apk_files = [item["filename"] for item in locked["inputs"]
+                     if item.get("role") == "apk" and item["name"].startswith("apk-v3.24-")]
+        for package in ("libcrypto3-", "libssl3-", "python3-", "perf-"):
+            self.assertFalse(any(filename.startswith(package) for filename in apk_files), package)
+        rustup = next(item for item in locked["inputs"]
+                      if item["name"] == "owned-rustup-layer")
+        cargo = next(item for item in locked["inputs"]
+                     if item["name"] == "owned-cargo-layer")
+        self.assertEqual(rustup["sha256"],
+                         "fdf38cb56f4c4272a7710b3c505f320f8d2ef3b4ec2ea4e0d196dccc7bf67d8e")
+        self.assertEqual(cargo["sha256"],
+                         "118d47e1c3abf7070b8439ad449a47b191d5bdf7a4dc4083d41bdc0e1a207685")
+        self.assertEqual(rustup["oci_manifest_digest"], cargo["oci_manifest_digest"])
+
+    def test_extracts_only_the_pinned_member_from_a_gzip_layer(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            layer = root / "layer.tar.gz"
+            binary = b"owned tool bytes"
+            with tarfile.open(layer, "w:gz") as archive:
+                info = tarfile.TarInfo("root/owned-tool")
+                info.mode = 0o755
+                info.size = len(binary)
+                archive.addfile(info, io.BytesIO(binary))
+            destination = root / "extracted/tool"
+            build.extract_layer_member(layer, "root/owned-tool", destination,
+                                       hashlib.sha256(binary).hexdigest(),
+                                       len(binary))
+            self.assertEqual(destination.read_bytes(), binary)
+            self.assertEqual(stat.S_IMODE(destination.stat().st_mode), 0o755)
+
+    def test_reads_package_identity_and_provides(self) -> None:
+        lock = load_lock_module()
+        with tempfile.TemporaryDirectory() as directory:
+            archive_path = Path(directory) / "libcurl.apk"
+            metadata = b"pkgname = laputa-libcurl\npkgver = 8.23.0-r0\nprovides = libcurl=8.23.0-r0 so:libcurl.so.4=4.8.0\n"
+            with tarfile.open(archive_path, "w:gz") as archive:
+                info = tarfile.TarInfo(".PKGINFO")
+                info.size = len(metadata)
+                archive.addfile(info, io.BytesIO(metadata))
+            self.assertEqual(lock.apk_metadata(archive_path),
+                             ("laputa-libcurl", "8.23.0-r0",
+                              {"libcurl=8.23.0-r0", "so:libcurl.so.4=4.8.0"}))
+
+    def test_reads_installed_package_providers(self) -> None:
+        lock = load_lock_module()
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "lib/apk/db/installed"
+            database.parent.mkdir(parents=True)
+            database.write_text("P:laputa-libcurl\nV:8.23.0-r0\np:libcurl=8.23.0-r0 so:libcurl.so.4=4.8.0\n",
+                                encoding="utf-8")
+            packages, provides = lock.installed_apk_metadata(Path(directory))
+        self.assertEqual(packages, {("laputa-libcurl", "8.23.0-r0")})
+        self.assertEqual(provides, {"libcurl=8.23.0-r0", "so:libcurl.so.4=4.8.0"})
 
     def test_written_layout_references_only_written_blobs(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
