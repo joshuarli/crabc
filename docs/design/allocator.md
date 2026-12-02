@@ -73,6 +73,36 @@ used three runs. The table divides the difference between the first and last
 medians by the additional pairs. These diagnostics inform backend selection.
 The release collector also evaluates startup, syscalls, memory and elapsed time.
 
+A separate Threadripper diagnostic measured elapsed time in fresh processes
+with the pinned x86 image, one CPU and a 2 GiB container limit. It alternated
+all three allocators across five runs per workload. The shipping and prototype
+allocators used the same crabc executable; the reference used a matched musl
+executable. Every run returned `ok`. The host passed the load check before and
+immediately after the accepted measurement. An earlier measurement was
+rejected because its post-check found competing load.
+
+The values below are whole-process wall time in milliseconds: median followed
+by the minimum–maximum range. Startup starts a fresh process without an
+allocation loop. The first-allocation rows run one pair; the steady rows run
+the stated number of pairs. Filesystem caches were not cleared. The measurement
+includes `chroot`, process creation and startup, so first-allocation differences
+cannot be isolated from that overhead.
+
+| Workload | C mimalloc | Prototype mallocng | Pinned musl |
+| --- | ---: | ---: | ---: |
+| Startup | 1.640 (1.631–14.361) | 1.656 (1.635–9.276) | 1.624 (1.620–5.194) |
+| First 64-byte pair | 1.694 (1.692–3.657) | 1.646 (1.636–1.793) | 1.618 (1.610–1.668) |
+| First 4 KiB pair | 1.719 (1.675–1.768) | 1.644 (1.638–1.715) | 1.617 (1.604–1.688) |
+| 100,000 64-byte pairs | 2.209 (2.139–2.228) | 6.382 (6.194–6.452) | 5.456 (5.441–5.582) |
+| 50,000 4 KiB pairs | 2.301 (2.276–2.338) | 5.735 (5.588–6.444) | 5.091 (5.039–5.123) |
+
+The prototype was slower than C mimalloc on both steady loops. Median child
+CPU times for 64-byte pairs were 1.032 ms (0.981–1.067) and 5.188 ms
+(4.985–5.259) respectively. For 4 KiB pairs they were 1.125 ms
+(1.110–1.175) and 4.536 ms (4.392–4.587). These are whole-child times, not
+per-pair costs. The startup ranges overlap substantially. This diagnostic does
+not replace the release collector or establish a cold-cache result.
+
 On a native x86-64 pinned-image diagnostic, the first 64-byte allocation had
 14 marked syscalls with C mimalloc and none with the prototype or musl. C
 mimalloc made two `getrandom` calls and three mappings during that first use.
