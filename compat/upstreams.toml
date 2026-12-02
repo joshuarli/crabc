@@ -4,7 +4,7 @@
 
 [environment]
 platform = "linux/arm64"
-alpine_image = "alpine:3.24.1@sha256:e7a1a92a5bfeee40966aea60f0796b0e7917cc35591542701834f03a68fa3d18"
+alpine_image = "oci.17166969.xyz/fleet/alpine@sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793"
 
 [musl]
 version = "1.2.6"
