@@ -2188,6 +2188,20 @@
         "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.10.tar.xz"
       ],
       "version": "5.10"
+    },
+    {
+      "name": "cpython",
+      "version": "3.15.1",
+      "sha256": "ee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758",
+      "size": 9315228,
+      "urls": [
+        "https://oci-blobs.17166969.xyz/sha256/ee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758",
+        "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/ee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758",
+        "https://github.com/laputa-systems/python-build/releases/download/release-fdb098969e501918275485685ef4298b4c9fb8e3/cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz"
+      ],
+      "filename": "cpython-3.15.1-x86_64-unknown-linux-musl.tar.xz",
+      "role": "tool",
+      "purpose": "OpenSSL-free native x86-64 Python runtime"
     }
   ],
   "schema_version": 1

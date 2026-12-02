@@ -7,6 +7,7 @@ derivation, mirror expansion, and lock parsing.
 """
 from __future__ import annotations
 
+import ast
 import importlib.util
 import io
 import json
@@ -22,6 +23,20 @@ SPEC = importlib.util.spec_from_file_location("crabc_image_build", MODULE_PATH)
 assert SPEC and SPEC.loader
 build = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(build)
+LOCK_MODULE_PATH = Path(__file__).resolve().parents[1] / "lock.py"
+
+
+def lock_worlds() -> tuple[list[str], list[str]]:
+    tree = ast.parse(LOCK_MODULE_PATH.read_text(encoding="utf-8"))
+    values = {
+        node.targets[0].id: ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and len(node.targets) == 1
+        and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id in {"MAIN_WORLD", "CLANG_WORLD"}
+    }
+    return values["MAIN_WORLD"], values["CLANG_WORLD"]
 
 
 def make_tree(root: Path) -> None:
@@ -110,6 +125,43 @@ class ImageIdentityTests(unittest.TestCase):
         self.assertEqual(first_index, second_index)
         self.assertNotEqual(first_id, other_id)
         self.assertTrue(first_id.startswith("sha256:"))
+
+
+class CpythonInstallTests(unittest.TestCase):
+    def test_python_is_an_external_locked_input_not_an_apk(self) -> None:
+        main_world, clang_world = lock_worlds()
+        self.assertNotIn("python3", main_world)
+        self.assertNotIn("python3", clang_world)
+        self.assertNotIn("python3", build.APK_WORLD)
+        self.assertNotIn("python3", build.CLANG_WORLD)
+        self.assertEqual((main_world, clang_world), (build.APK_WORLD, build.CLANG_WORLD))
+
+    def test_installs_locked_runtime_under_owned_prefix(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "root"
+            archive_path = Path(directory) / "cpython.tar.xz"
+            source = Path(directory) / "python"
+            (source / "bin").mkdir(parents=True)
+            (source / "lib").mkdir()
+            (source / "bin/python3").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            with tarfile.open(archive_path, "w:xz") as archive:
+                archive.add(source, arcname="python")
+            build.install_cpython(root, archive_path)
+            executable = root / "opt/laputa/cpython/bin/python3"
+            self.assertTrue(executable.is_file())
+            self.assertEqual(os.readlink(root / "usr/bin/python3"),
+                             "/opt/laputa/cpython/bin/python3")
+
+    def test_rejects_an_archive_without_python_runtime(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "root"
+            archive_path = Path(directory) / "cpython.tar.xz"
+            with tarfile.open(archive_path, "w:xz") as archive:
+                info = tarfile.TarInfo("python/README")
+                info.size = 0
+                archive.addfile(info, io.BytesIO())
+            with self.assertRaisesRegex(SystemExit, "no python/bin/python3 runtime"):
+                build.install_cpython(root, archive_path)
 
     def test_written_layout_references_only_written_blobs(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -52,15 +52,20 @@ BUILDLIB_URL = ("https://pypi.17166969.xyz/current/wheels/"
                 "laputa_buildlib-0.1.0-py3-none-any.whl")
 BUILDLIB_SHA256 = "edd102a1713c903f93e19b10036983d123dd76fa1b04a0e5f3c5070f00a95383"
 BUILDLIB_VERSION = "0.1.0"
+CPYTHON_VERSION = "3.15.1"
+CPYTHON_TARGET = "x86_64-unknown-linux-musl"
+CPYTHON_RELEASE = "release-fdb098969e501918275485685ef4298b4c9fb8e3"
+CPYTHON_SHA256 = "ee00f50524ab7550bc5eff87a1516a47d54356a88485db766a5ffa008e6a3758"
+CPYTHON_SIZE = 9315228
 MIRROR_TEMPLATES = (
     "https://oci-blobs.17166969.xyz/sha256/{sha256}",
     "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/{sha256}",
 )
 
 MAIN_WORLD = ["bash", "binutils", "build-base", "clang", "ca-certificates",
-              "coreutils", "curl", "git", "perf", "python3", "mold", "rsync",
+              "coreutils", "curl", "git", "perf", "mold", "rsync",
               "rustup", "strace", "tar", "xz"]
-CLANG_WORLD = ["clang", "binutils", "make", "python3", "curl", "git"]
+CLANG_WORLD = ["clang", "binutils", "make", "curl", "git"]
 RUST_COMPONENTS = [("rustc", "x86_64-unknown-linux-musl"),
                    ("cargo", "x86_64-unknown-linux-musl"),
                    ("rust-std", "x86_64-unknown-linux-musl"),
@@ -233,7 +238,16 @@ def resolve_upstreams(scratch: Path) -> list[dict]:
     kache_archive = download(kache["source"], scratch / "kache.tar.gz")
     uapi = pins["linux_5_10_uapi"]
     uapi_archive = download(uapi["source"], scratch / "linux.tar.xz")
+    cpython_name = f"cpython-{CPYTHON_VERSION}-{CPYTHON_TARGET}.tar.xz"
+    cpython_url = (f"https://github.com/laputa-systems/python-build/releases/download/"
+                   f"{CPYTHON_RELEASE}/{cpython_name}")
+    cpython_archive = download(cpython_url, scratch / cpython_name)
+    cpython = make_entry("cpython", CPYTHON_VERSION, cpython_url, cpython_archive,
+                         role="tool", purpose="OpenSSL-free native x86-64 Python runtime")
+    if cpython["sha256"] != CPYTHON_SHA256 or cpython["size"] != CPYTHON_SIZE:
+        raise SystemExit("CPython release archive differs from the reviewed pin")
     return [
+        cpython,
         make_entry("musl", musl["version"], musl["source"], musl_archive,
                    role="source", purpose="pinned musl oracle source",
                    extra={"revision": musl["fallback_revision"]}),

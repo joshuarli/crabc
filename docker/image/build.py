@@ -59,9 +59,9 @@ IMAGE_ENV = [
     "CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=/usr/local/bin/crabc-x86_64-mold-gcc",
 ]
 APK_WORLD = ["bash", "binutils", "build-base", "clang", "ca-certificates",
-             "coreutils", "curl", "git", "perf", "python3", "mold", "rsync",
+             "coreutils", "curl", "git", "perf", "mold", "rsync",
              "rustup", "strace", "tar", "xz"]
-CLANG_WORLD = ["clang", "binutils", "make", "python3", "curl", "git"]
+CLANG_WORLD = ["clang", "binutils", "make", "curl", "git"]
 DEVICES = {"null": (1, 3), "zero": (1, 5), "full": (1, 7), "random": (1, 8), "urandom": (1, 9)}
 RUST_TARGET = "x86_64-unknown-linux-musl"
 MUSL_VERSION = "1.2.6"
@@ -221,6 +221,20 @@ def install_apks(root: Path, apk_prefix: str, inputs: list[dict], cache: Path,
     (root / "etc/apk/world").write_text("\n".join(world) + "\n", encoding="utf-8")
     shutil.rmtree(staged, ignore_errors=True)
     (root / "var/log/apk.log").unlink(missing_ok=True)
+
+
+def install_cpython(root: Path, archive: Path) -> None:
+    destination = root / "opt/laputa"
+    destination.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(archive, "r:xz") as bundle:
+        bundle.extractall(destination, filter="tar")
+    runtime = destination / "python"
+    if not (runtime / "bin/python3").is_file() or not (runtime / "lib").is_dir():
+        raise SystemExit("CPython archive has no python/bin/python3 runtime")
+    runtime.rename(destination / "cpython")
+    command = root / "usr/bin/python3"
+    command.parent.mkdir(parents=True, exist_ok=True)
+    command.symlink_to("/opt/laputa/cpython/bin/python3")
 
 
 class _LockedDist:
@@ -588,6 +602,9 @@ def assemble(args: argparse.Namespace) -> None:
 
     install_apks(root, "apk-v3.24-", inputs, cache, APK_WORLD)
     install_apks(clang_root, "apk-edge-", inputs, cache, CLANG_WORLD)
+    cpython = cache_path(cache, lock_entry(inputs, "cpython"))
+    install_cpython(root, cpython)
+    install_cpython(clang_root, cpython)
 
     install_wrappers(root, Path(args.mold_gcc), Path(args.musl_oracle_gcc))
 
