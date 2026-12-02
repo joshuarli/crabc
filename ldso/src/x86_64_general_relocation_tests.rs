@@ -1254,6 +1254,16 @@ fn gnu_single_and_multiple_buckets_keep_scope_order_and_malformed_failure() {
 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
 #[test]
+fn sysv_hash_matches_elf_name_vectors() {
+    assert_eq!(sysv_hash(b""), 0);
+    assert_eq!(sysv_hash(b"malloc"), 0x0738_3353);
+    assert_eq!(sysv_hash(b"__libc_start_main"), 0x0177_ff8e);
+    assert_eq!(sysv_hash(&[0xff; 32]), 0x10ef);
+    assert_eq!(sysv_hash(b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"), 0x0126_0639);
+}
+
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+#[test]
 fn exported_lookup_keeps_first_chain_record_and_rejects_its_bad_name() {
     let mut image = Image::new();
     image.symbol(1, 1, 2, 0, 1, 0x1000, 8);
