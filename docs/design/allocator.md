@@ -97,9 +97,10 @@ cannot be isolated from that overhead.
 | 50,000 4 KiB pairs | 2.301 (2.276–2.338) | 5.735 (5.588–6.444) | 5.091 (5.039–5.123) |
 
 The prototype was slower than C mimalloc on both steady loops. Median child
-CPU times for 64-byte pairs were 1.032 ms (0.981–1.067) and 5.188 ms
-(4.985–5.259) respectively. For 4 KiB pairs they were 1.125 ms
-(1.110–1.175) and 4.536 ms (4.392–4.587). These are whole-child times, not
+CPU times for the 64-byte workload were 1.032 ms (0.981–1.067) with C
+mimalloc and 5.188 ms (4.985–5.259) with mallocng. For the 4 KiB workload,
+C mimalloc used 1.125 ms (1.110–1.175) and mallocng used 4.536 ms
+(4.392–4.587). These are whole-child times, not
 per-pair costs. The startup ranges overlap substantially. This diagnostic does
 not replace the release collector or establish a cold-cache result.
 
