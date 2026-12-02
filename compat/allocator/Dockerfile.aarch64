@@ -55,13 +55,11 @@ RUN apk add --no-cache \
     && rustc +"${RUST_TOOLCHAIN}" --version \
     && cargo +"${RUST_TOOLCHAIN}" miri --version \
     && cmake --version \
-    && python3 -c 'import ssl; assert ssl.OPENSSL_VERSION.startswith("Rustls "), ssl.OPENSSL_VERSION' \
+    && python3 -B /tmp/assert_graviola_python.py \
     && for package in openssl openssl-dev libssl3 libcrypto3 python3 rustup cmake; do \
         if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
     done \
     && if command -v openssl >/dev/null 2>&1; then echo 'unexpected openssl executable' >&2; exit 1; fi
-
-RUN python3 -B /tmp/assert_graviola_python.py
 
 
 COPY compat/upstreams.toml /tmp/upstreams.toml

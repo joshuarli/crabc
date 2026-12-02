@@ -55,13 +55,11 @@ RUN apk add --no-cache \
     && test "$(rustc +"${RUST_TOOLCHAIN}" -vV | sed -n 's/^host: //p')" = aarch64-unknown-linux-musl \
     && cargo +"${RUST_TOOLCHAIN}" --version \
     && rustc +"${RUST_TOOLCHAIN}" --version \
-    && python3 -c 'import ssl; assert ssl.OPENSSL_VERSION.startswith("Rustls "), ssl.OPENSSL_VERSION' \
+    && python3 -B /tmp/assert_graviola_python.py \
     && for package in openssl openssl-dev libssl3 libcrypto3 python3 rustup; do \
         if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
     done \
     && if command -v openssl >/dev/null 2>&1; then echo 'unexpected openssl executable' >&2; exit 1; fi
-
-RUN python3 -B /tmp/assert_graviola_python.py
 
 RUN test "$(uname -m)" = "aarch64"
 
