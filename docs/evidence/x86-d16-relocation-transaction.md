@@ -53,6 +53,35 @@ profile meets the startup gate, so no startup code is proposed.
 `dlopen_graph` counts the whole process. Its dlopen portion is 51.4k vs 45.0k
 (1.14); the row fails on startup and moves with it.
 
+## F3 shipping loader
+
+On Threadripper, a direct trace of the installed F3 loader from Lisa counted
+132,809 user instructions for the startup client. The pinned musl client
+counted 68,047. Each client ran once, printed `ok` and exited zero. Both
+clients used the same benchmark object. The crabc loader SHA-256 was
+`5e8263f699ea4dfe1642ac42ee54cc295b9c4300643dc7fc72b0adb3e38057c9`.
+The traced command was `/app/bin/workload startup 1` in each execution root.
+Disassembly identified 6,484 repeated REP instruction addresses on crabc and
+614 on musl. The totals above count each REP instruction once.
+
+| Selected symbol | Exclusive user instructions |
+| --- | ---: |
+| crabc `lookup_result_at` | 34,191 |
+| crabc `word_resolution` | 12,967 |
+| crabc `exported_record_with_hashes` closure | 12,868 |
+| crabc `__crabc_x86_64_self_relocate` | 12,062 |
+| crabc `relocate_initial_graph_inner` | 11,999 |
+| crabc `ordinary_address` | 9,149 |
+| crabc `memcmp` | 8,451 |
+| musl `find_sym` | 47,704 |
+| musl `do_relocs` | 9,825 |
+| musl `_dlstart_c` | 1,354 |
+
+Inlined work counts toward the containing symbol. The trace identifies where
+the shipping loader executed instructions. Comparing it with the earlier
+launcher-corrected PMU counts mixes source revisions and entry paths. The
+release comparison still requires the paired PMU runs for the same product.
+
 ## TLS growth cannot pass under the allocator freeze
 
 The row's `pthread_create` performs the first allocation, so the frozen C
