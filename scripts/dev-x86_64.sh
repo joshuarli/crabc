@@ -3312,7 +3312,7 @@ image_build_root() {
     if [ -e "$directory" ] && ! rm -rf "$directory" 2>/dev/null; then
         local builder
         builder="$(image_builder)" || exit 2
-        docker run --rm --platform "$PLATFORM" --network none --memory=512m --cpus=1 --pids-limit=64 \
+        docker run --rm --platform "$PLATFORM" --network none \
             --volume "$directory:/build" "$builder" \
             sh -c 'find /build -mindepth 1 -maxdepth 1 -exec rm -rf {} +'
         rm -rf "$directory"
@@ -3329,7 +3329,6 @@ run_image_builder() {
     docker_socket="$(docker_socket_path)" || exit 2
     shift 3
     docker run --rm --platform "$PLATFORM" --network "$network" \
-        --memory=4g --cpus=2 --pids-limit=512 \
         --volume "$ROOT_DIR:/workspace:ro" \
         --volume "$build_root:/build" \
         --volume "$docker_socket:/var/run/docker.sock" \
