@@ -608,14 +608,20 @@ _receipt_cache: ContextVar[dict | None] = ContextVar('receipt_cache', default=No
 
 
 @contextmanager
-def reuse_validated_receipts():
+def reuse_validated_receipts(*, revalidate_on_exit: bool = False):
     # Reuse is valid only between a full start validation and a full end revalidation.
     import owned_dynamic_qualification as dynamic
 
-    token = _receipt_cache.set({})
+    cache = {}
+    token = _receipt_cache.set(cache)
     try:
         with dynamic.reuse_validated_receipts():
             yield
+            if revalidate_on_exit:
+                for (root, path, receipt_digest), receipt in cache.items():
+                    require(source_seal.same_evidence(revalidate_receipt(root, path), receipt)
+                            and digest(path) == receipt_digest,
+                            "POSIX family execution receipt changed during validation")
     finally:
         _receipt_cache.reset(token)
 

@@ -68,6 +68,56 @@ class FamilyExecutionTests(unittest.TestCase):
                 self.assertEqual(collect.call_count, 1)
             self.assertEqual(collect.call_count, 2)
 
+    def test_checked_reuse_revalidates_closure_and_rejects_tampering(self):
+        receipt = self.work / 'execution.json'
+        receipt.write_text('{"value": 1}')
+        with patch.object(execution, 'collect', return_value={'value': 1}) as collect:
+            with execution.reuse_validated_receipts(revalidate_on_exit=True):
+                execution.validate_receipt(self.root, receipt)
+                execution.validate_receipt(self.root, receipt)
+                self.assertEqual(collect.call_count, 1)
+            self.assertEqual(collect.call_count, 2)
+        with patch.object(execution, 'collect', side_effect=[{'value': 1}, {'value': 2}]):
+            with self.assertRaises(execution.ExecutionError):
+                with execution.reuse_validated_receipts(revalidate_on_exit=True):
+                    execution.validate_receipt(self.root, receipt)
+        with patch.object(execution, 'collect', return_value={'value': 1}):
+            with self.assertRaises(execution.ExecutionError):
+                with execution.reuse_validated_receipts(revalidate_on_exit=True):
+                    execution.validate_receipt(self.root, receipt)
+                    receipt.write_text('{"value": 2}')
+
+    def test_nested_reuse_keeps_independent_validation_and_restores_outer_cache(self):
+        receipt = self.work / 'execution.json'
+        receipt.write_text('{"value": 1}')
+        with patch.object(execution, 'collect', return_value={'value': 1}) as collect:
+            with execution.reuse_validated_receipts(revalidate_on_exit=True):
+                execution.validate_receipt(self.root, receipt)
+                with execution.reuse_validated_receipts(revalidate_on_exit=True):
+                    execution.validate_receipt(self.root, receipt)
+                self.assertEqual(collect.call_count, 3)
+                execution.validate_receipt(self.root, receipt)
+                self.assertEqual(collect.call_count, 3)
+            self.assertEqual(collect.call_count, 4)
+
+    def test_ledger_receipt_validation_reuses_and_rechecks_matrix(self):
+        import validate_parity_ledger as ledger
+
+        receipt = self.work / 'execution.json'
+        receipt.write_text('{"value": 1}')
+        def ledger_pass(*_args, **_kwargs):
+            execution.validate_receipt(self.root, receipt)
+            execution.validate_receipt(self.root, receipt)
+            return {'valid': True}
+        with patch.object(ledger, '_validate_ledger', side_effect=ledger_pass), \
+                patch.object(execution, 'collect', return_value={'value': 1}) as collect:
+            self.assertEqual(ledger.validate_ledger({}, require_receipts=True), {'valid': True})
+            self.assertEqual(collect.call_count, 2)
+        with patch.object(ledger, '_validate_ledger', side_effect=ledger_pass), \
+                patch.object(execution, 'collect', side_effect=[{'value': 1}, {'value': 2}]):
+            with self.assertRaises(ledger.LedgerError):
+                ledger.validate_ledger({}, require_receipts=True)
+
     def test_recorded_source_seals_compare_product_content_not_revision(self):
         content = 'a' * 64
         current = {'revision': '1' * 40, 'content_sha256': content}

@@ -9,6 +9,7 @@ it never treats a source-only foundation slice as public target support.
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from contextvars import ContextVar
 import hashlib
 import importlib.util
@@ -9793,12 +9794,24 @@ def validate_ledger(
     receipt_token = _require_receipts.set(require_receipts)
     token = _verified_artifact_cache.set({})
     try:
-        return _validate_ledger(
-            data,
-            header_layout_manifest=header_layout_manifest,
-            header_layout_foundation_manifest=header_layout_foundation_manifest,
-            static_product_contract=static_product_contract,
-        )
+        if require_receipts:
+            import owned_dynamic_qualification as dynamic
+            import owned_posix_family_execution as family
+            scope = family.reuse_validated_receipts(revalidate_on_exit=True)
+        else:
+            scope = nullcontext()
+        try:
+            with scope:
+                return _validate_ledger(
+                    data,
+                    header_layout_manifest=header_layout_manifest,
+                    header_layout_foundation_manifest=header_layout_foundation_manifest,
+                    static_product_contract=static_product_contract,
+                )
+        except Exception as error:
+            if require_receipts and isinstance(error, (family.ExecutionError, dynamic.QualificationError)):
+                raise LedgerError(f"receipt revalidation failed: {error}") from error
+            raise
     finally:
         _verified_artifact_cache.reset(token)
         _require_receipts.reset(receipt_token)
