@@ -541,6 +541,11 @@ def _work_directory() -> Path:
     checkout = _physical(ROOT, "checkout", directory=True)
     if not parent.is_relative_to(checkout / ".work"):
         fail(f"TMPDIR physically escapes checkout .work: {parent}")
+    from qualification_evidence_parent import evidence_parent
+    try:
+        parent = evidence_parent(checkout, str(parent))
+    except (OSError, ValueError) as error:
+        fail(f"invalid retained evidence parent: {error}")
     return Path(tempfile.mkdtemp(prefix="owned-wordexp-products.", dir=parent))
 
 

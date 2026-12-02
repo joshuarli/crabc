@@ -142,6 +142,11 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(any("package corpus input does not match its manifest" in blocker
                             and "sample.apk" in blocker for blocker in blockers))
 
+    def test_candidate_work_cannot_be_inside_disposable_tmp(self) -> None:
+        with mock.patch.object(candidate, "WORK_PARENT", Path(".work/x86_64")):
+            with self.assertRaises(candidate.CandidateError):
+                candidate._work(ROOT, Path(".work/x86_64/tmp/candidate"))
+
     def test_dry_run_resolves_placeholders_and_names_blockers_without_writing(self) -> None:
         work = ROOT / ".work/x86_64/candidate-dry-run-test"
         report = candidate.dry_run(ROOT, work, {})
@@ -356,7 +361,8 @@ class ExecutionTests(unittest.TestCase):
             elif output.glob is not None:
                 path = self.root / context.template(output.glob).replace("*", "x")
             else:
-                path = self.root / ".work/x86_64/tmp" / identifier / (output.printed or "")
+                parent = Path(os.environ["CRABC_QUALIFICATION_EVIDENCE_PARENT"]) if step.retain_evidence else self.root / ".work/x86_64/tmp" / identifier
+                path = parent / (output.printed or "")
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"step": identifier}), encoding="utf-8")
             printed.append(f"{identifier} evidence: /workspace/{path.relative_to(self.root).as_posix()}")
@@ -406,12 +412,53 @@ class ExecutionTests(unittest.TestCase):
         self.assertNotIn("error", resumed)
         self.assertEqual(self.calls, [])
 
+    def test_companion_reports_survive_scratch_cleanup_and_resume(self) -> None:
+        summary = self._execute(through="text-family")
+        self.assertNotIn("error", summary)
+        retained_steps = [step for step in candidate.plan(through="text-family") if step.retain_evidence]
+        records = {record["step"]: record for record in summary["steps"]}
+        self.assertTrue(retained_steps)
+        for step in retained_steps:
+            for path in records[step.id]["outputs"].values():
+                self.assertTrue((self.root / path).is_relative_to(self.work), (step.id, path))
+        shutil.rmtree(self.root / ".work/x86_64/tmp", ignore_errors=True)
+        for step in retained_steps:
+            for path in records[step.id]["outputs"].values():
+                self.assertTrue((self.root / path).is_file())
+        self.calls.clear()
+        resumed = self._execute(through="text-family")
+        self.assertNotIn("error", resumed)
+        self.assertEqual(self.calls, [])
+
+    def test_resume_refuses_legacy_tmp_companion_without_changing_evidence(self) -> None:
+        summary = self._execute(through="crypt-profile")
+        self.assertNotIn("error", summary)
+        record_path = next((self.work / "steps").glob("*-crypt-profile/record.json"))
+        record = json.loads(record_path.read_text())
+        current = self.root / record["outputs"]["profile"]["path"]
+        old = self.root / ".work/x86_64/tmp/old/crypt-profile.json"
+        old.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(current, old)
+        record["outputs"]["profile"]["path"] = old.relative_to(self.root).as_posix()
+        record_path.write_text(json.dumps(record), encoding="utf-8")
+        before_record, before_output = record_path.read_bytes(), old.read_bytes()
+        for present in (True, False):
+            if not present:
+                old.unlink()
+            self.calls.clear()
+            resumed = self._execute(through="crypt-profile")
+            self.assertIn("generate a fresh candidate", resumed["error"])
+            self.assertEqual(self.calls, [])
+            self.assertEqual(record_path.read_bytes(), before_record)
+            if present:
+                self.assertEqual(old.read_bytes(), before_output)
+
     def test_printed_receipt_is_discovered_after_large_json_diagnostics(self) -> None:
         step = next(step for step in candidate.plan()
                     if len(step.outputs) == 1 and step.outputs[0].printed is not None
                     and step.outputs[0].fixed is None and step.outputs[0].glob is None)
         output = step.outputs[0]
-        receipt = self.root / ".work/x86_64/tmp/leaf" / output.printed
+        receipt = (self.work / "evidence" if step.retain_evidence else self.root / ".work/x86_64/tmp/leaf") / output.printed
         receipt.parent.mkdir(parents=True)
         receipt.write_text("{}\n", encoding="utf-8")
         context = candidate.Context(self.root, self.work, self.inputs)

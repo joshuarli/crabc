@@ -159,6 +159,13 @@ readonly WORK_DIR TARGET_VOLUME CARGO_VOLUME
 TMP_DIR="$(resolve_bounded_directory TMPDIR "$WORK_DIR/tmp" "$WORK_DIR")" || exit 2
 REPORT_DIR="$(resolve_bounded_directory REPORT_DIR "$WORK_DIR/reports" "$WORK_DIR")" || exit 2
 readonly TMP_DIR REPORT_DIR
+QUALIFICATION_EVIDENCE_ENV=()
+if [ -n "${CRABC_QUALIFICATION_EVIDENCE_PARENT:-}" ]; then
+    evidence_host="$(resolve_bounded_directory CRABC_QUALIFICATION_EVIDENCE_PARENT "$CRABC_QUALIFICATION_EVIDENCE_PARENT" "$ROOT_DIR")" || exit 2
+    case "$evidence_host" in "$WORK_DIR"/*) ;; *) configuration_error "qualification evidence parent must be below the active work directory"; exit 2 ;; esac
+    QUALIFICATION_EVIDENCE_ENV=(--env "CRABC_QUALIFICATION_EVIDENCE_PARENT=/workspace/.work/$ARCH/${evidence_host#"$WORK_DIR"/}")
+fi
+readonly -a QUALIFICATION_EVIDENCE_ENV
 
 # Linked worktrees contain an absolute host gitdir pointer. Preserve that
 # pointer inside the container so source-bound builders can read their own
@@ -3724,6 +3731,7 @@ run_in_owned_calendar_container() {
         --env CARGO_HOME=/workspace/.work/$ARCH/cargo \
         --env CRABC_WORK_DIR=/workspace/.work/$ARCH \
         --env TMPDIR=/workspace/.work/$ARCH/tmp \
+        "${QUALIFICATION_EVIDENCE_ENV[@]}" \
         --env PYTHONDONTWRITEBYTECODE=1 \
         --env GIT_OPTIONAL_LOCKS=0 \
         --env GIT_CONFIG_COUNT=1 \
@@ -3768,6 +3776,7 @@ run_in_chroot_cap_container() {
         --env CARGO_HOME=/workspace/.work/$ARCH/cargo \
         --env CRABC_WORK_DIR=/workspace/.work/$ARCH \
         --env TMPDIR=/workspace/.work/$ARCH/tmp \
+        "${QUALIFICATION_EVIDENCE_ENV[@]}" \
         --env PYTHONDONTWRITEBYTECODE=1 \
         --env GIT_OPTIONAL_LOCKS=0 \
         --env GIT_CONFIG_COUNT=1 \
@@ -3903,6 +3912,7 @@ run_in_dynamic_loader_mount_container() {
         --env CARGO_HOME=/workspace/.work/$ARCH/cargo \
         --env CRABC_WORK_DIR=/workspace/.work/$ARCH \
         --env TMPDIR=/workspace/.work/$ARCH/tmp \
+        "${QUALIFICATION_EVIDENCE_ENV[@]}" \
         --env PYTHONDONTWRITEBYTECODE=1 \
         --env "CRABC_CLASSIC_NETDB_IMAGE_ID=crabc-core-evidence@$image_id" \
         --env GIT_OPTIONAL_LOCKS=0 \

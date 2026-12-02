@@ -161,12 +161,22 @@ class AtomicAddressableProfileTests(unittest.TestCase):
         scratch.mkdir(parents=True, exist_ok=True)
         run_root = Path(tempfile.mkdtemp(dir=scratch))
         self.addCleanup(shutil.rmtree, run_root)
-        environment = {**os.environ, 'TMPDIR': str(run_root)}
-        result = subprocess.run(['bash', str(ROOT / 'compat/x86_64/run_owned_atomic_addressable_profile.sh')],
+        temporary = run_root / 'tmp'
+        retained = run_root / 'candidate-evidence'
+        temporary.mkdir()
+        retained.mkdir()
+        environment = {**os.environ, 'TMPDIR': str(temporary),
+                       'CRABC_QUALIFICATION_EVIDENCE_PARENT': str(retained)}
+        command = ['bash', str(ROOT / 'compat/x86_64/run_owned_atomic_addressable_profile.sh')]
+        if supplied_product := os.environ.get('CRABC_TEST_DYNAMIC_SYSROOT'):
+            command.append(supplied_product)
+        result = subprocess.run(command,
                                 cwd=ROOT, env=environment, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        receipt = next(run_root.rglob('atomic-addressable-profile.json'))
+        receipt = next(retained.rglob('atomic-addressable-profile.json'))
+        shutil.rmtree(temporary)
+        temporary.mkdir()
         # Collection is deliberately host-readable: it reconstructs commands from
         # the retained container tool identities and never resolves host tools.
         with patch.object(atomic, 'live_tools', side_effect=AssertionError('collector resolved an ambient tool')):
@@ -184,8 +194,10 @@ class AtomicAddressableProfileTests(unittest.TestCase):
 
         request = receipt.parent / 'profile-request.json'
         source = ROOT / atomic.MAIN_SOURCE
+        changed_request = native.read_json(request)
+        changed_request['product'] = (receipt.parent / 'dynamic-pie-root').relative_to(ROOT).as_posix()
         mutations = (
-            ('cross product', request, request.read_bytes().replace(b'dynamic-product', b'evidence/dynamic-pie-root')),
+            ('cross product', request, (json.dumps(changed_request) + '\n').encode()),
             ('unsealed source mount', request, request.read_bytes().replace(b'/workspace', b'/foreign-mount')),
             ('stale source', source, source.read_bytes() + b'/* stale-source test */\n'),
             ('missing mode', receipt.parent / 'dynamic-pie-direct.status', b''),

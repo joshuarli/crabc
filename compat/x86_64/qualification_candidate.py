@@ -121,6 +121,7 @@ class Step:
     internal: Callable[["Context"], None] | None = None
     # Candidate inputs this step needs (keys of `--inputs`).
     needs_input: str | None = None
+    retain_evidence: bool = False
     # Ledger row (family, native_evidence command) whose `receipt` this
     # step's first output is.
     attaches: tuple[str, str] | None = None
@@ -195,13 +196,13 @@ def _pair_steps() -> list[Step]:
                 f"text-{pair}-{key}", "libc.text-math-locale-stdio",
                 lambda c, command=command, pair=pair: _d(command, "--static-sysroot", c.static_pair(pair),
                                                          c.dynamic_pair(pair)),
-                (Output("report", printed=report),)))
+                (Output("report", printed=report),), retain_evidence=True))
         if pair != "primary":
             steps.append(Step(
                 f"text-{pair}-wordexp-inputs", "libc.text-math-locale-stdio",
                 lambda c, pair=pair: _d("owned-wordexp-expected-inputs", "--static-sysroot", c.static_pair(pair),
                                         c.dynamic_pair(pair)),
-                (Output("seal", printed="expected-native-inputs.json"),)))
+                (Output("seal", printed="expected-native-inputs.json"),), retain_evidence=True))
     return steps
 
 
@@ -286,14 +287,14 @@ def _plan(profile: str = "correctness") -> tuple[Step, ...]:
              lambda c: _d("owned-posix-family", *c.cohort(), "--output", c.template("{work}/out/posix-family")),
              (Output("execution", fixed="{work}/out/posix-family/execution.json"),)),
         Step("crypt-profile", "libc.posix-runtime", lambda c: _d("owned-crypt-runtime", *primary(c)),
-             (Output("profile", printed="crypt-profile.json"),)),
+             (Output("profile", printed="crypt-profile.json"),), retain_evidence=True),
         Step("atomic-profile", "libc.posix-runtime",
              lambda c: _d("owned-atomic-addressable-profile", c.dynamic_pair("primary")),
-             (Output("profile", printed="atomic-addressable-profile.json"),)),
+             (Output("profile", printed="atomic-addressable-profile.json"),), retain_evidence=True),
         Step("wordexp-profile", "libc.posix-runtime", lambda c: _d("owned-wordexp", *primary(c)),
-             (Output("report", printed="owned-wordexp-products.json"),)),
+             (Output("report", printed="owned-wordexp-products.json"),), retain_evidence=True),
         Step("wordexp-inputs", "libc.posix-runtime", lambda c: _d("owned-wordexp-expected-inputs", *primary(c)),
-             (Output("seal", printed="expected-native-inputs.json"),)),
+             (Output("seal", printed="expected-native-inputs.json"),), retain_evidence=True),
         Step("posix-native", "libc.posix-runtime",
              lambda c: _d("owned-posix-native", "--family-execution", c.out("posix-family", "execution"),
                           "--crypt-profile", c.out("crypt-profile", "profile"),
@@ -701,6 +702,8 @@ def _discover(root: Path, context: Context, step: Step, stdout: str) -> dict[str
         path = matches[0]
         require(path.resolve() == path and path.is_relative_to(root / ".work"),
                 f"{step.id} {output.name} is not a physical checkout .work file")
+        require(not step.retain_evidence or path.is_relative_to(context.work),
+                f"{step.id} {output.name} must be retained inside the candidate work directory")
         found[output.name] = context.rel(path)
     return found
 
@@ -927,6 +930,17 @@ def execute(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]], 
                     input_seals[group] = current_group
                     retained["input_seals"] = input_seals
                     _write(candidate, retained)
+            record_path = directory / "record.json"
+            if step.retain_evidence and record_path.is_file():
+                retained_record = json.loads(record_path.read_text(encoding="utf-8"))
+                old_outputs = retained_record.get("outputs", {})
+                if retained_record.get("status") == "complete" and isinstance(old_outputs, dict):
+                    for identity in old_outputs.values():
+                        if isinstance(identity, dict) and isinstance(identity.get("path"), str):
+                            old_path = root / identity["path"]
+                            require(not old_path.is_relative_to(root / WORK_PARENT / "tmp"),
+                                    f"{step.id} retained evidence depends on disposable native tmp; "
+                                    "generate a fresh candidate in a separate checkout")
             done = _completed(root, directory / "record.json", sealed, argv)
             if done is not None:
                 outputs, revision = done
@@ -951,7 +965,21 @@ def execute(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]], 
                 assert step.argv is not None
                 argv = step.argv(context)
                 _write(directory / "invocation.json", {"argv": argv})
-                status = runner(argv, directory / "stdout", directory / "stderr")
+                evidence_key = "CRABC_QUALIFICATION_EVIDENCE_PARENT"
+                prior_evidence = os.environ.get(evidence_key)
+                if step.retain_evidence:
+                    evidence = directory / "evidence"
+                    evidence.mkdir()
+                    os.environ[evidence_key] = str(evidence)
+                else:
+                    os.environ.pop(evidence_key, None)
+                try:
+                    status = runner(argv, directory / "stdout", directory / "stderr")
+                finally:
+                    if prior_evidence is None:
+                        os.environ.pop(evidence_key, None)
+                    else:
+                        os.environ[evidence_key] = prior_evidence
             (directory / "status").write_text(f"{status}\n", encoding="ascii")
             if status != 0:
                 records.append({"step": step.id, "family": step.family, "status": "failed", "exit_status": status,
@@ -1011,6 +1039,8 @@ def _work(root: Path, value: Path) -> Path:
             f"candidate --work must be below this checkout's {WORK_PARENT}")
     require(path.parent.is_dir() and path.parent.resolve() == path.parent, "candidate --work parent is not physical")
     require(path.resolve() == path, "candidate --work must be physical")
+    require(not path.is_relative_to(root / WORK_PARENT / "tmp"),
+            "candidate --work must not be inside disposable native tmp")
     return path
 
 

@@ -33,7 +33,8 @@ PY
 if [ "$#" -gt 1 ]; then
     fail 'usage: run_owned_atomic_addressable_profile.sh [DYNAMIC_SYSROOT]'
 fi
-run_root="$(mktemp -d "$TMPDIR/owned-atomic-addressable-profile.XXXXXX")"
+EVIDENCE_PARENT="$(python3 -B "$ROOT/compat/x86_64/qualification_evidence_parent.py" "$ROOT" "$TMPDIR")"
+run_root="$(mktemp -d "$EVIDENCE_PARENT/owned-atomic-addressable-profile.XXXXXX")"
 chmod a+rx "$run_root"
 work="$run_root/evidence"
 mkdir "$work"
