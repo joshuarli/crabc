@@ -81,25 +81,34 @@ two marked calls with the prototype and musl. Across 50,000 such pairs, both
 made 1,060 mappings and 1,059 unmaps. The small-allocation result therefore
 does not predict the cost of larger allocations.
 
-A single live-allocation snapshot compared proportional set size at the
+Four live-allocation snapshots compared proportional set size at the
 allocation plateau. The test touched every allocation and held all allocations
-until after the snapshot. Values are KiB and include the process image and
-pointer array. They are diagnostics, not release memory-gate results.
+until after each snapshot. Values are ranges in KiB and include the process
+image and pointer array. The first snapshot and three repeats used native
+x86-64 containers with one CPU and a 2 GiB memory limit. These diagnostics
+are not release memory-gate results.
 
 | Live allocations | C mimalloc | Prototype mallocng | Pinned musl |
 | --- | ---: | ---: | ---: |
-| 262,144 × 16 bytes | 7,684 | 12,144 | 11,420 |
-| 65,536 × 64 bytes | 6,208 | 7,092 | 6,476 |
-| 8,192 × 4 KiB | 34,504 | 38,764 | 38,220 |
-| 512 × 64 KiB | 34,428 | 36,632 | 36,004 |
+| 262,144 × 16 bytes | 7,684–9,452 | 11,832–12,144 | 11,352–11,420 |
+| 65,536 × 64 bytes | 6,208–9,468 | 6,864–7,092 | 6,392–6,476 |
+| 8,192 × 4 KiB | 34,504–35,260 | 38,528–38,764 | 38,072–38,220 |
+| 512 × 64 KiB | 34,428–36,348 | 36,412–36,632 | 35,928–36,004 |
 
 C mimalloc reserved about 1 GiB of virtual address space in each snapshot;
 the prototype used 8–40 MiB. Virtual reservation is not resident memory.
+In the repeated runs, a separate container for each shape and allocator
+recorded cgroup peaks between 13 and 45 MiB. Those peaks include the Python
+observer and cache charges, so they are not allocator-only measurements. The
+64-byte C mimalloc footprint varied enough that the samples do not establish a
+resident-memory ordering for that shape.
+
 The prototype passed constructor, thread, fork, allocation failure and
-interposition fixtures on its selected dynamic x86-64 path. Those fixtures do
-not cover every workload or establish release readiness. The prototype remains
-an experiment: it has no elapsed-time gate, repeated memory plateau, peak
-cgroup accounting, or complete release qualification.
+interposition fixtures on its selected dynamic x86-64 path. The three allocators
+returned `ENOMEM` for overflowing pointer-array `calloc` and `SIZE_MAX`
+`malloc` requests. Those checks do not establish release readiness. The
+prototype remains an experiment: it has no elapsed-time gate or complete
+release qualification.
 The pinned C backend remains selected. The separate Rust mimalloc port is not
 an implementation of the prototype and has its own qualification path.
 
