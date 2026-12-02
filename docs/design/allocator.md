@@ -51,12 +51,28 @@ reproduce the loader's sub-page donation scheme. Eager initialization moves
 some calls before the first allocation and still counts toward the
 whole-process limit. The measured native settings are in the [roadmap](../roadmap.md#status).
 
-A separately compiled mallocng backend would need an integration for the
-auxiliary vector, thread locks, fork handling, and allocator interposition.
-The six pinned allocator objects refer to musl’s private `__libc` state,
-`__lock`, `__unlock`, `__malloc_replaced` and `__aligned_alloc_replaced`.
-The installed crabc runtime provides none of those five symbols. Loader
-donation would also need a crabc caller before application startup.
+The separate `prototype/f3-mallocng` branch supplies the auxiliary vector,
+thread locks, fork handling and allocator interposition. Before constructors
+run, it donates writable page fragments from the permanent executable and
+interpreter after checking the loaded segments and RELRO ranges.
+
+For repeated 64-byte allocation/free pairs on native x86-64 Linux, the
+prototype eliminated the shipping backend’s first-use syscalls and retired
+more user instructions per pair. At 4 KiB the prototype and musl both mapped
+and unmapped pages during the loop. The same shipping binary ran against
+both crabc allocators. The reference used the matched musl workload.
+
+| Bytes per allocation | Shipping mimalloc | Prototype mallocng | Pinned musl |
+| ---: | ---: | ---: | ---: |
+| 64 | 121 | 886 | 923 |
+| 4,096 | 318 | 562 | 535 |
+
+Values are incremental retired user instructions per pair, rounded to the
+nearest integer. On Lisa, the pinned launcher ran each fixed workload at its
+standard iteration count and at twice and three times that count. Each point
+used three runs. The table divides the difference between the first and last
+medians by the additional pairs. These diagnostics inform backend selection.
+The release collector also evaluates startup, syscalls, memory and elapsed time.
 
 ## Scope and fidelity rules
 
