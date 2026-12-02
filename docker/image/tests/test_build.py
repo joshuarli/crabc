@@ -153,15 +153,16 @@ class ImageIdentityTests(unittest.TestCase):
             raw = b"small fixture rootfs\0" * 1000
             rootfs_path = root / "rootfs.tar"
             rootfs_path.write_bytes(raw)
-            expected_dir = root / "expected"
             actual_dir = root / "actual"
-            expected = build.write_oci(expected_dir, raw, build.SOURCE_DATE_EPOCH)
-            actual = build.write_oci_from_file(actual_dir, rootfs_path, build.SOURCE_DATE_EPOCH)
-            self.assertEqual(actual, expected)
-            self.assertEqual((actual_dir / "image.tar").read_bytes(),
-                             (expected_dir / "image.tar").read_bytes())
-            self.assertEqual((actual_dir / "oci/index.json").read_bytes(),
-                             (expected_dir / "oci/index.json").read_bytes())
+            image_id, config_id = build.write_oci(actual_dir, rootfs_path,
+                                                  build.SOURCE_DATE_EPOCH)
+            archive_digest = hashlib.sha256((actual_dir / "image.tar").read_bytes()).hexdigest()
+        self.assertEqual(image_id,
+                         "sha256:a13084be74892caa671a320a19d238abc1d32c5eaed2466742f4b9455cd6ef2d")
+        self.assertEqual(config_id,
+                         "sha256:563fdf8c7fea343a686ff325c743a83fe6e3b3bd6ddf26d32b9785f705f7d6b3")
+        self.assertEqual(archive_digest,
+                         "60cbde5037d38734568e9f5ed74d3b254dd76edfe86921e92f6cc678dbd318c8")
 
 
 class ImageLoadStreamingTests(unittest.TestCase):
