@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -1021,7 +1022,7 @@ class OwnedWordexpEngineResultTests(unittest.TestCase):
 
 
 class OwnedWordexpExpectedInputTests(unittest.TestCase):
-    def test_external_tool_seal_rejects_matching_report_compiler_mutation(self) -> None:
+    def test_expected_inputs_survive_scratch_cleanup_and_reject_changed_compiler(self) -> None:
         module = load_module()
         identity = lambda path, digest: {"path": path, "sha256": digest * 64, "mode": 0o755}
         tools = {
@@ -1044,13 +1045,35 @@ class OwnedWordexpExpectedInputTests(unittest.TestCase):
                        "identity": identity("/opt/musl-1.2.6/lib/libc.so", "1")},
             "static_libc": {"native": identity("/opt/musl-1.2.6/lib/libc.a", "5"), "retained": {}},
         }
-        expected = module.expected_native_input_seal(tools, oracle)
-        before, after = copy.deepcopy(tools), copy.deepcopy(tools)
-        for recorded in (before, after):
-            recorded["compiler"]["sha256"] = "9" * 64
-        for recorded in (before, after):
+        TMP_ROOT.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=TMP_ROOT) as directory:
+            root = Path(directory)
+            scratch = root / "tmp"
+            retained = root / "candidate"
+            scratch.mkdir()
+            retained.mkdir()
+            with contextlib.ExitStack() as patches:
+                patches.enter_context(unittest.mock.patch.dict(os.environ, {
+                    "TMPDIR": str(scratch), "CRABC_QUALIFICATION_EVIDENCE_PARENT": str(retained),
+                }))
+                patches.enter_context(unittest.mock.patch.object(module, "_native_requirements"))
+                patches.enter_context(unittest.mock.patch.object(module, "_products", return_value=(root, None, False)))
+                patches.enter_context(unittest.mock.patch.object(module, "_installed_tool_roster", return_value=tools))
+                patches.enter_context(unittest.mock.patch.object(module, "_capture_oracle_inputs", return_value=oracle))
+                patches.enter_context(unittest.mock.patch.object(module.qualification, "require_live_oracle"))
+                patches.enter_context(unittest.mock.patch.object(module, "_tool_identity", side_effect=(
+                    oracle["static_libc"]["native"], oracle["loader"]["identity"],
+                )))
+                report = module.capture_expected_native_inputs(root, None)
+            shutil.rmtree(scratch)
+            scratch.mkdir()
+            self.assertTrue(report.is_relative_to(retained))
+            expected = module._load_expected_native_inputs(report)
+            self.assertEqual(module.validate_expected_native_input(expected, tools, oracle), expected)
+            changed = copy.deepcopy(tools)
+            changed["compiler"]["sha256"] = "9" * 64
             with self.assertRaises(module.EvidenceError):
-                module.validate_expected_native_input(expected, recorded, oracle)
+                module.validate_expected_native_input(expected, changed, oracle)
 
 
 if __name__ == "__main__":
