@@ -59,8 +59,7 @@ interpreter after checking the loaded segments and RELRO ranges.
 For repeated 64-byte allocation/free pairs on native x86-64 Linux, the
 prototype eliminated the shipping backend’s first-use syscalls and retired
 more user instructions per pair. At 4 KiB the prototype and musl both mapped
-and unmapped pages during the loop. The same shipping binary ran against
-both crabc allocators. The reference used the matched musl workload.
+and unmapped pages during the loop. Both crabc allocators ran the same workload executable. The reference used the matched musl workload.
 
 | Bytes per allocation | Shipping mimalloc | Prototype mallocng | Pinned musl |
 | ---: | ---: | ---: | ---: |
