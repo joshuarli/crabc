@@ -153,7 +153,9 @@ class GateConditionTests(unittest.TestCase):
             validate_frozen_baseline=Mock(),
             validate_inventory=Mock(),
         )
-        modules = {"validate_parity_ledger": ledger, "aarch64_parity_inventory": inventory}
+        dynamic = gates._import_compat("owned_dynamic_qualification")
+        modules = {"validate_parity_ledger": ledger, "aarch64_parity_inventory": inventory,
+                   "owned_dynamic_qualification": dynamic}
         with patch.object(gates, "_import_compat", side_effect=modules.__getitem__):
             detail = gates._read_parity_ledger(None)
 
