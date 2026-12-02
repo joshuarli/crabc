@@ -9,21 +9,31 @@
 # wires one. The Rust channel comes from rust-toolchain.toml; external source
 # pins remain in compat/upstreams.toml.
 #
-# Alpine digests: the first stage keeps the same manifest-list digest the
-# x86 file uses (it resolves per platform; the arm64 entry is
-# sha256:42d86a3173522de4786cfba0b5d631dbadb3d03a86d218dafb070dafd9809c7e,
-# alpine 20260805). The main stage uses the arm64 image of alpine:3.24.1,
-# which is the [environment] alpine_image pin in compat/upstreams.toml.
+# The shared fleet Alpine base, owned tools, and musl Rust toolchain are
+# multi-platform index pins. Docker resolves their arm64 manifests when the
+# native VM builds with --platform linux/arm64. The reference musl and Linux
+# UAPI source identities below remain unchanged.
 # The Linux UAPI export pins differ from x86: arch headers are arm64, 909
 # files, manifest sha256 6bed459d713bc462619b7b5d79090faff2c63540814d5a8401397b49723df4f3.
 # upstreams.toml pins the x86 export only, and it is in the x86 product seal,
 # so the arm64 derived identities are pinned here as ARGs instead. The
 # aarch64 kache artifact is pinned here for the same reason; the kache
 # version (1.0.0) is unchanged.
-FROM alpine@sha256:020dfcbaaf4cc1078bf2d9c7ba31a8466e334061dcd2f248001d68f79e52c000 AS musl-clang
-COPY --from=oci.17166969.xyz/owned-tools@sha256:aaec19e7a44cbc53b40db2d22093600ee888689b89be94da90e5398ed02f1883 /opt/laputa /opt/laputa
+FROM oci.17166969.xyz/fleet/alpine@sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793 AS base
+FROM oci.17166969.xyz/owned-tools@sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021 AS tools
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd AS rust-toolchain
+
+FROM base AS musl-clang
+COPY --from=tools /opt/laputa /opt/laputa
+COPY --from=tools /opt/laputa/cpython/ /usr/
+COPY docker/assert_graviola_python.py /tmp/assert_graviola_python.py
 ENV PATH=$PATH:/opt/laputa/bin
-RUN apk add --no-cache binutils make python3 curl
+RUN apk add --no-cache aws-lc=5.0.0-r3 binutils ca-certificates-bundle curl make \
+    && python3 -B /tmp/assert_graviola_python.py \
+    && for package in openssl openssl-dev libssl3 libcrypto3 python3; do \
+        if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
+    done \
+    && if command -v openssl >/dev/null 2>&1; then echo 'unexpected openssl executable' >&2; exit 1; fi
 COPY compat/upstreams.toml /tmp/upstreams.toml
 COPY compat/x86_64/musl_oracle.py /tmp/musl_oracle.py
 RUN set -eu \
@@ -40,8 +50,12 @@ RUN set -eu \
     && test -f "/opt/musl-clang-${MUSL_VERSION}/lib/ld-musl-aarch64.so.1" \
     && test "$(readlink -f "/opt/musl-clang-${MUSL_VERSION}/lib/ld-musl-aarch64.so.1")" = "/opt/musl-clang-${MUSL_VERSION}/lib/libc.so" \
     && rm -rf /tmp/musl.tar.gz "/tmp/musl-${MUSL_VERSION}"
-FROM alpine:3.24.1@sha256:e7a1a92a5bfeee40966aea60f0796b0e7917cc35591542701834f03a68fa3d18
+FROM base
 
+COPY --from=tools /opt/laputa/cpython/ /usr/
+COPY --from=rust-toolchain /root/.cargo/ /opt/cargo/
+COPY --from=rust-toolchain /root/.rustup/ /opt/rustup/
+COPY docker/assert_graviola_python.py /tmp/assert_graviola_python.py
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
 ARG RUST_TARGET=aarch64-unknown-linux-musl
 ARG LINUX_UAPI_VERSION=5.10
@@ -55,9 +69,14 @@ ARG LINUX_UAPI_HEADER_MANIFEST_SHA256=6bed459d713bc462619b7b5d79090faff2c6354081
 # aarch64. URL and archive sha256 pinned here.
 ARG KACHE_AARCH64_SOURCE=https://github.com/kunobi-ninja/kache/releases/download/v1.0.0/kache-aarch64-unknown-linux-musl.tar.gz
 ARG KACHE_AARCH64_SHA256=88abd848be7d300d4e30b8510ebdc45990dae3f96b6591e3498209639cf34701
+# Linux 7.1 and its stable patch are shared with the x86 performance image.
+# Their exact source identities are recorded in docker/image/sources.lock.json.
+ARG PERF_LINUX_SOURCE_SHA256=691f44797fbe790dc8a321604c927087526ad27b6d649925d60f8eed0a2564a0
+ARG PERF_LINUX_PATCH_SHA256=02719bbfb0de85dfe6d7b9222ca5997fab35cf9588e9175bacbe257a461166f2
 
 ENV RUSTUP_HOME=/opt/rustup \
     CARGO_HOME=/opt/cargo \
+    RUSTUP_AUTO_INSTALL=0 \
     RUSTC_WRAPPER=/usr/local/bin/kache \
     KACHE_CONFIG=/dev/null \
     KACHE_HOST_CONFIG="" \
@@ -80,26 +99,55 @@ RUN test "$(uname -m)" = "aarch64" \
         binutils \
         build-base \
         clang \
-        ca-certificates \
+        aws-lc=5.0.0-r3 \
+        ca-certificates-bundle \
         coreutils \
         curl \
         git \
-        perf \
-        python3 \
+        bison \
+        elfutils-dev \
+        flex \
+        libcap-dev \
+        libtraceevent-dev \
         mold \
+        patch \
         rsync \
-        rustup \
         strace \
         tar \
+        zlib-dev \
+        zstd-dev \
         xz \
-    # Alpine packages the bootstrap binary as rustup-init rather than rustup.
     && RUST_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' /tmp/rust-toolchain.toml)" \
     && test -n "${RUST_TOOLCHAIN}" \
-    && rustup-init -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}" \
-    && rustup target add "${RUST_TARGET}" \
+    && rustup component add --toolchain "${RUST_TOOLCHAIN}" rust-src llvm-tools clippy \
+    && rustup target add --toolchain "${RUST_TOOLCHAIN}" "${RUST_TARGET}" \
     # Match rust-toolchain.toml so Cargo never mutates an ephemeral test
     # container while resolving the workspace toolchain declaration.
-    && rustup component add rust-src llvm-tools clippy
+    && test "$(rustc +"${RUST_TOOLCHAIN}" -vV | sed -n 's/^host: //p')" = aarch64-unknown-linux-musl \
+    && cargo +"${RUST_TOOLCHAIN}" --version \
+    && rustc +"${RUST_TOOLCHAIN}" --version \
+    && python3 -B /tmp/assert_graviola_python.py \
+    && for package in openssl openssl-dev libssl3 libcrypto3 python3 rustup; do \
+        if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
+    done \
+    && if command -v openssl >/dev/null 2>&1; then echo 'unexpected openssl executable' >&2; exit 1; fi
+
+# Build Alpine's pinned perf source without embedding distro Python. Python is
+# used for build-time generation only; runtime perf has no libpython edge.
+RUN set -eu \
+    && curl --http1.1 -fsSL https://oci-blobs.17166969.xyz/sha256/691f44797fbe790dc8a321604c927087526ad27b6d649925d60f8eed0a2564a0 -o /tmp/linux-7.1.tar.xz \
+    && printf '%s  %s\n' "${PERF_LINUX_SOURCE_SHA256}" /tmp/linux-7.1.tar.xz | sha256sum -c - \
+    && curl --http1.1 -fsSL https://oci-blobs.17166969.xyz/sha256/02719bbfb0de85dfe6d7b9222ca5997fab35cf9588e9175bacbe257a461166f2 -o /tmp/patch-7.1.5.patch.xz \
+    && printf '%s  %s\n' "${PERF_LINUX_PATCH_SHA256}" /tmp/patch-7.1.5.patch.xz | sha256sum -c - \
+    && tar -xJf /tmp/linux-7.1.tar.xz -C /tmp \
+    && xz -dc /tmp/patch-7.1.5.patch.xz > /tmp/patch-7.1.5.patch \
+    && patch -d /tmp/linux-7.1 -p1 < /tmp/patch-7.1.5.patch \
+    && ln -sf Makefile.perf /tmp/linux-7.1/tools/perf/Makefile \
+    && make -j1 -C /tmp/linux-7.1/tools ARCH=arm64 VERSION=7.1.5-r0 NLS=false LIBINTL_LIBS=-lintl WERROR=0 prefix=/usr libdir=/usr/lib lib=lib NO_LIBPYTHON=1 NO_LIBPERL=1 PYTHON=/usr/bin/python3 PYTHON_CONFIG=/usr/bin/python3-config NO_LIBBPF=1 NO_LIBUNWIND=1 NO_LIBNUMA=1 NO_LIBLLVM=1 NO_SLANG=1 BUILD_BPF_SKEL=0 perf \
+    && install -m 0755 /tmp/linux-7.1/tools/perf/perf /usr/bin/perf \
+    && PERF_NEEDED="$(ldd /usr/bin/perf)" \
+    && case "$PERF_NEEDED" in *libpython*) echo 'perf unexpectedly links Python' >&2; exit 1;; esac \
+    && rm -rf /tmp/linux-7.1 /tmp/linux-7.1.tar.xz /tmp/patch-7.1.5.patch.xz /tmp/patch-7.1.5.patch
 
 COPY compat/upstreams.toml /tmp/upstreams.toml
 COPY docker/install-native-build-tools.py /tmp/install-native-build-tools.py
@@ -112,6 +160,25 @@ COPY compat/x86_64/musl_oracle.py /tmp/musl_oracle.py
 RUN set -eu \
     && MUSL_VERSION="$(python3 -B /tmp/musl_oracle.py --pins /tmp/upstreams.toml version)" \
     && python3 -B /tmp/musl_oracle.py --pins /tmp/upstreams.toml --architecture aarch64 acquire "/tmp/musl-${MUSL_VERSION}" \
+    && MUSL_REPOSITORY="$(python3 -B -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("/tmp/upstreams.toml").read_text())["musl_native"]["fallback_repository"])')" \
+    && MUSL_REVISION="$(python3 -B -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("/tmp/upstreams.toml").read_text())["musl_native"]["fallback_revision"])')" \
+    && GIT_EXEC_PATH="$(git --exec-path)" \
+    && GIT_HTTP_HELPER="$GIT_EXEC_PATH/git-remote-http" \
+    && GIT_HTTPS_HELPER="$GIT_EXEC_PATH/git-remote-https" \
+    && test -x "$GIT_HTTP_HELPER" \
+    && test -x "$GIT_HTTPS_HELPER" \
+    && GIT_HTTP_NEEDED="$(ldd "$GIT_HTTP_HELPER")" \
+    && GIT_HTTPS_NEEDED="$(ldd "$GIT_HTTPS_HELPER")" \
+    && case "$GIT_HTTP_NEEDED" in *libcurl.so*) ;; *) echo 'Git HTTP helper lacks libcurl' >&2; exit 1;; esac \
+    && case "$GIT_HTTPS_NEEDED" in *libcurl.so*) ;; *) echo 'Git HTTPS helper lacks libcurl' >&2; exit 1;; esac \
+    && case "$GIT_HTTP_NEEDED" in *libssl.so*|*libcrypto.so*) echo 'OpenSSL library in Git HTTP helper closure' >&2; exit 1;; esac \
+    && case "$GIT_HTTPS_NEEDED" in *libssl.so*|*libcrypto.so*) echo 'OpenSSL library in Git HTTPS helper closure' >&2; exit 1;; esac \
+    && git --version \
+    && mkdir /tmp/musl-git-https \
+    && git -C /tmp/musl-git-https init --quiet \
+    && git -C /tmp/musl-git-https fetch --depth 1 "$MUSL_REPOSITORY" "$MUSL_REVISION" \
+    && test "$(git -C /tmp/musl-git-https rev-parse FETCH_HEAD)" = "$MUSL_REVISION" \
+    && rm -rf /tmp/musl-git-https \
     && cd "/tmp/musl-${MUSL_VERSION}" \
     && CC=/usr/local/bin/crabc-aarch64-mold-gcc ./configure \
         --prefix="/opt/musl-${MUSL_VERSION}" \

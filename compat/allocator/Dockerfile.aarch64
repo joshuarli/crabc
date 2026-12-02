@@ -1,9 +1,20 @@
-FROM alpine:3.24.1@sha256:e7a1a92a5bfeee40966aea60f0796b0e7917cc35591542701834f03a68fa3d18
+FROM oci.17166969.xyz/fleet/alpine@sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793 AS base
+FROM oci.17166969.xyz/owned-tools@sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021 AS tools
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd AS rust-toolchain
 
+FROM base
+
+COPY --from=tools /opt/laputa/cpython/ /usr/
+COPY --from=tools /opt/laputa/cmake /opt/laputa/cmake
+COPY --from=rust-toolchain /root/.cargo/ /opt/cargo/
+COPY --from=rust-toolchain /root/.rustup/ /opt/rustup/
+COPY docker/assert_graviola_python.py /tmp/assert_graviola_python.py
+RUN ln -s /opt/laputa/cmake/bin/cmake /usr/bin/cmake
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
 
 ENV RUSTUP_HOME=/opt/rustup \
     CARGO_HOME=/opt/cargo \
+    RUSTUP_AUTO_INSTALL=0 \
     RUSTC_WRAPPER=/usr/local/bin/kache \
     KACHE_CONFIG=/dev/null \
     KACHE_HOST_CONFIG="" \
@@ -22,9 +33,9 @@ RUN apk add --no-cache \
         bash \
         binutils \
         build-base \
-        ca-certificates \
+        aws-lc=5.0.0-r3 \
+        ca-certificates-bundle \
         clang \
-        cmake \
         coreutils \
         curl \
         file \
@@ -33,15 +44,22 @@ RUN apk add --no-cache \
         linux-headers \
         llvm \
         patch \
-        python3 \
         mold \
-        rustup \
         tar \
         xz \
     && RUST_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' /tmp/rust-toolchain.toml)" \
     && test -n "${RUST_TOOLCHAIN}" \
-    && rustup-init -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}" \
-    && rustup component add rust-src llvm-tools miri
+    && rustup component add --toolchain "${RUST_TOOLCHAIN}" rust-src llvm-tools miri \
+    && test "$(rustc +"${RUST_TOOLCHAIN}" -vV | sed -n 's/^host: //p')" = aarch64-unknown-linux-musl \
+    && cargo +"${RUST_TOOLCHAIN}" --version \
+    && rustc +"${RUST_TOOLCHAIN}" --version \
+    && cargo +"${RUST_TOOLCHAIN}" miri --version \
+    && cmake --version \
+    && python3 -B /tmp/assert_graviola_python.py \
+    && for package in openssl openssl-dev libssl3 libcrypto3 python3 rustup cmake; do \
+        if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
+    done \
+    && if command -v openssl >/dev/null 2>&1; then echo 'unexpected openssl executable' >&2; exit 1; fi
 
 
 COPY compat/upstreams.toml /tmp/upstreams.toml
@@ -54,6 +72,23 @@ RUN python3 -B /tmp/install-native-build-tools.py \
 COPY compat/x86_64/musl_oracle.py /tmp/musl_oracle.py
 RUN set -eu \
     && MUSL_VERSION="$(python3 -B /tmp/musl_oracle.py --pins /tmp/upstreams.toml version)" \
+    && MUSL_REPOSITORY="$(python3 -B -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("/tmp/upstreams.toml").read_text())["musl_native"]["fallback_repository"])')" \
+    && MUSL_REVISION="$(python3 -B -c 'import tomllib; from pathlib import Path; print(tomllib.loads(Path("/tmp/upstreams.toml").read_text())["musl_native"]["fallback_revision"])')" \
+    && GIT_EXEC_PATH="$(git --exec-path)" \
+    && GIT_HTTP_HELPER="$GIT_EXEC_PATH/git-remote-http" \
+    && GIT_HTTPS_HELPER="$GIT_EXEC_PATH/git-remote-https" \
+    && test -x "$GIT_HTTP_HELPER" \
+    && test -x "$GIT_HTTPS_HELPER" \
+    && ldd "$GIT_HTTP_HELPER" | grep -F 'libcurl.so' \
+    && ldd "$GIT_HTTPS_HELPER" | grep -F 'libcurl.so' \
+    && if ldd "$GIT_HTTP_HELPER" | grep -E 'lib(ssl|crypto)\.so'; then echo 'OpenSSL library in Git HTTP helper closure' >&2; exit 1; fi \
+    && if ldd "$GIT_HTTPS_HELPER" | grep -E 'lib(ssl|crypto)\.so'; then echo 'OpenSSL library in Git HTTPS helper closure' >&2; exit 1; fi \
+    && git --version \
+    && mkdir /tmp/musl-git-https \
+    && git -C /tmp/musl-git-https init --quiet \
+    && git -C /tmp/musl-git-https fetch --depth 1 "$MUSL_REPOSITORY" "$MUSL_REVISION" \
+    && test "$(git -C /tmp/musl-git-https rev-parse FETCH_HEAD)" = "$MUSL_REVISION" \
+    && rm -rf /tmp/musl-git-https \
     && python3 -B /tmp/musl_oracle.py --pins /tmp/upstreams.toml --architecture aarch64 acquire "/tmp/musl-${MUSL_VERSION}" \
     && cd "/tmp/musl-${MUSL_VERSION}" \
     && CC=/usr/local/bin/crabc-aarch64-mold-gcc ./configure \

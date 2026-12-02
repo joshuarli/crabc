@@ -1,10 +1,19 @@
 # Native Linux/AArch64 development image for crabc.
 #
 # Build it through scripts/dev.sh so Docker is always asked for linux/arm64.
-# The base image and the reference musl source are pinned in
-# compat/upstreams.toml as well as here, because Docker cannot consume TOML
-# during FROM resolution.
-FROM alpine:3.24.1@sha256:e7a1a92a5bfeee40966aea60f0796b0e7917cc35591542701834f03a68fa3d18
+# The fleet base, owned Python, and Rust toolchain are pinned below because
+# Docker cannot consume their shared policy files during FROM resolution. The
+# reference musl source remains pinned in compat/upstreams.toml.
+FROM oci.17166969.xyz/fleet/alpine@sha256:18e8d8bac0133eb0e38c6c29bf0ec278fab454b3af55de7326ef5b7afbddb793 AS base
+FROM oci.17166969.xyz/owned-tools@sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021 AS tools
+FROM ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd AS rust-toolchain
+
+FROM base
+
+COPY --from=tools /opt/laputa/cpython/ /usr/
+COPY --from=rust-toolchain /root/.cargo/ /opt/cargo/
+COPY --from=rust-toolchain /root/.rustup/ /opt/rustup/
+COPY docker/assert_graviola_python.py /tmp/assert_graviola_python.py
 
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
 ARG MUSL_VERSION=1.2.6
@@ -16,6 +25,7 @@ ARG OS_TEST_REV=5e9456d510612f83b6ec8b1a0c06d6b1303a2512
 
 ENV RUSTUP_HOME=/opt/rustup \
     CARGO_HOME=/opt/cargo \
+    RUSTUP_AUTO_INSTALL=0 \
     PATH=/opt/cargo/bin:/opt/musl-1.2.6/bin:${PATH}
 
 # The image contains only development tooling and pinned reference sources.
@@ -23,9 +33,10 @@ ENV RUSTUP_HOME=/opt/rustup \
 # independent from Rust source changes.
 RUN apk add --no-cache \
         bash \
+        aws-lc=5.0.0-r3 \
         binutils \
         build-base \
-        ca-certificates \
+        ca-certificates-bundle \
         clang \
         coreutils \
         curl \
@@ -33,16 +44,24 @@ RUN apk add --no-cache \
         lld \
         linux-headers \
         llvm \
-        python3 \
-        rustup \
         strace \
         tar \
         xz \
     # Alpine packages the bootstrap binary as rustup-init rather than rustup.
     && RUST_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' /tmp/rust-toolchain.toml)" \
     && test -n "${RUST_TOOLCHAIN}" \
-    && rustup-init -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}" \
-    && rustup component add rust-src llvm-tools clippy
+    && rustup component add --toolchain "${RUST_TOOLCHAIN}" rust-src llvm-tools clippy \
+    && rustup target add --toolchain "${RUST_TOOLCHAIN}" aarch64-unknown-linux-musl \
+    && test "$(rustc +"${RUST_TOOLCHAIN}" -vV | sed -n 's/^host: //p')" = aarch64-unknown-linux-musl \
+    && cargo +"${RUST_TOOLCHAIN}" --version \
+    && rustc +"${RUST_TOOLCHAIN}" --version \
+    && python3 -B /tmp/assert_graviola_python.py \
+    && for package in openssl openssl-dev libssl3 libcrypto3 python3 rustup; do \
+        if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
+    done \
+    && if command -v openssl >/dev/null 2>&1; then echo 'unexpected openssl executable' >&2; exit 1; fi
+
+RUN test "$(uname -m)" = "aarch64"
 
 # Alpine's system musl is intentionally not the oracle. Build the pinned
 # upstream release under /opt so neither libc nor ld-musl in the container is
