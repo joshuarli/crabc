@@ -284,6 +284,20 @@
       "version": "7.1.5"
     },
     {
+      "filename": "aws-lc-5.0.0-r3.apk",
+      "name": "apk-v3.24-aws-lc-5.0.0-r3.apk",
+      "purpose": "aws-lc for the v3.24 stage",
+      "role": "apk",
+      "sha256": "f82137ce591faeb7052f93eb5106856b4b41dfcc8046cc2f3da5529bafdd52fb",
+      "size": 1576472,
+      "urls": [
+        "https://oci-blobs.17166969.xyz/sha256/f82137ce591faeb7052f93eb5106856b4b41dfcc8046cc2f3da5529bafdd52fb",
+        "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/f82137ce591faeb7052f93eb5106856b4b41dfcc8046cc2f3da5529bafdd52fb",
+        "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/aws-lc-5.0.0-r3.apk"
+      ],
+      "version": "5.0.0-r3"
+    },
+    {
       "filename": "bash-5.3.9-r1.apk",
       "name": "apk-v3.24-bash-5.3.9-r1.apk",
       "purpose": "bash for the v3.24 stage",
@@ -310,6 +324,20 @@
         "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/binutils-2.45.1-r1.apk"
       ],
       "version": "2.45.1-r1"
+    },
+    {
+      "filename": "bison-3.8.2-r3.apk",
+      "name": "apk-v3.24-bison-3.8.2-r3.apk",
+      "purpose": "bison for the v3.24 stage",
+      "role": "apk",
+      "sha256": "07c588c6502ece84cf6acb0ec3c6c3b592948de1e4b5590c63a17c9ec0b694f7",
+      "size": 471194,
+      "urls": [
+        "https://oci-blobs.17166969.xyz/sha256/07c588c6502ece84cf6acb0ec3c6c3b592948de1e4b5590c63a17c9ec0b694f7",
+        "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/07c588c6502ece84cf6acb0ec3c6c3b592948de1e4b5590c63a17c9ec0b694f7",
+        "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/bison-3.8.2-r3.apk"
+      ],
+      "version": "3.8.2-r3"
     },
     {
       "filename": "build-base-0.5-r4.apk",
@@ -422,6 +450,20 @@
         "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/file-5.47-r2.apk"
       ],
       "version": "5.47-r2"
+    },
+    {
+      "filename": "flex-2.6.4-r8.apk",
+      "name": "apk-v3.24-flex-2.6.4-r8.apk",
+      "purpose": "flex for the v3.24 stage",
+      "role": "apk",
+      "sha256": "18694dcfa86e5ffe689e81be088ec2b7d6c632d76f645e860cec9ad8eaa32225",
+      "size": 107739,
+      "urls": [
+        "https://oci-blobs.17166969.xyz/sha256/18694dcfa86e5ffe689e81be088ec2b7d6c632d76f645e860cec9ad8eaa32225",
+        "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/18694dcfa86e5ffe689e81be088ec2b7d6c632d76f645e860cec9ad8eaa32225",
+        "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/flex-2.6.4-r8.apk"
+      ],
+      "version": "2.6.4-r8"
     },
     {
       "filename": "fortify-headers-3.0.1-r2.apk",
@@ -886,6 +928,20 @@
       "version": "1.10.0-r1"
     },
     {
+      "filename": "m4-1.4.20-r1.apk",
+      "name": "apk-v3.24-m4-1.4.20-r1.apk",
+      "purpose": "m4 for the v3.24 stage",
+      "role": "apk",
+      "sha256": "e163b45e0fae7b50f4abec37833a729453cea38a5d74c9ed1bdb04a475eeba70",
+      "size": 113579,
+      "urls": [
+        "https://oci-blobs.17166969.xyz/sha256/e163b45e0fae7b50f4abec37833a729453cea38a5d74c9ed1bdb04a475eeba70",
+        "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/e163b45e0fae7b50f4abec37833a729453cea38a5d74c9ed1bdb04a475eeba70",
+        "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/m4-1.4.20-r1.apk"
+      ],
+      "version": "1.4.20-r1"
+    },
+    {
       "filename": "make-4.4.1-r4.apk",
       "name": "apk-v3.24-make-4.4.1-r4.apk",
       "purpose": "make for the v3.24 stage",
@@ -1206,20 +1262,6 @@
         "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/zstd-dev-1.6.0-r1.apk"
       ],
       "version": "1.6.0-r1"
-    },
-    {
-      "filename": "aws-lc-5.0.0-r3.apk",
-      "name": "apk-v3.24-aws-lc-5.0.0-r3.apk",
-      "purpose": "AWS-LC runtime for the fleet rebuilt Cargo",
-      "role": "apk",
-      "sha256": "f82137ce591faeb7052f93eb5106856b4b41dfcc8046cc2f3da5529bafdd52fb",
-      "size": 1576472,
-      "urls": [
-        "https://oci-blobs.17166969.xyz/sha256/f82137ce591faeb7052f93eb5106856b4b41dfcc8046cc2f3da5529bafdd52fb",
-        "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/f82137ce591faeb7052f93eb5106856b4b41dfcc8046cc2f3da5529bafdd52fb",
-        "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/aws-lc-5.0.0-r3.apk"
-      ],
-      "version": "5.0.0-r3"
     },
     {
       "filename": "binutils-2.45.1-r1.apk",
