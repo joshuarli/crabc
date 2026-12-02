@@ -122,6 +122,29 @@ RELR loop improvement is already in the measured loader. No further safe
 removal has been demonstrated, so the trace supports no smaller numerical
 savings estimate without an implementation and a matched measurement.
 
+### SysV symbol lookup
+
+The baseline trace at `b90714a07` processed 809 name bytes in 90 SysV hash
+computations. Each byte used 12 instructions. The wrapping left shift already
+discards the preceding high nibble. Moving the mask to the end of the name
+was expected to save 800–2,400 instructions per process. The compiled loop
+at `7ad66711b` used ten instructions per byte and one final mask per name.
+
+Three interleaved native x86 trials used identical client binaries and the
+same launcher, with a separate empty-launcher calibration for each execution
+root. Corrected whole-startup instructions fell from 133,475 to 131,952, a
+reduction of 1,523. All clients printed `ok`, exited successfully, and every
+counter ran for the entire observation. This busy-host diagnostic leaves
+startup above its release limit. The Mac retains the raw trials in
+`~/qualification-evidence/crabc/f85ce9d6b54f4357821f0c6de3c5d18079a3a969/startup-pmu.tar`.
+
+The freshly installed x86 interpreter matched the incrementally linked ELF used
+in the measurement (SHA-256 `8a93127cd365ac77d0667ee7b1949e33616ea80b123926f9840d7cc291905f07`).
+The symbol-scope fixture matched musl on fresh native x86 and AArch64 products.
+It covers weak, protected and GNU-unique symbols, late program headers, and
+both interpreter aliases. The loader suites passed 161 x86 and 171 AArch64
+tests.
+
 ### Reconcile the startup trace with PMU counts
 
 Run this diagnostic on Lisa after the current qualification and outside any
