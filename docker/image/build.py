@@ -421,7 +421,7 @@ def build_perf(root: Path, source_archive: Path, patch_archive: Path) -> None:
         "cd /tmp/linux-7.1\n"
         "patch -p1 < /tmp/patch-7.1.5.patch\n"
         "ln -sf Makefile.perf tools/perf/Makefile\n"
-        "make -C tools VERSION=7.1.5-r0 NLS=false LIBINTL_LIBS=-lintl WERROR=0 "
+        "make -j1 -C tools VERSION=7.1.5-r0 NLS=false LIBINTL_LIBS=-lintl WERROR=0 "
         "prefix=/usr libdir=/usr/lib lib=lib NO_LIBPYTHON=1 NO_LIBPERL=1 "
         "NO_LIBBPF=1 NO_LIBUNWIND=1 NO_LIBNUMA=1 NO_LIBLLVM=1 NO_SLANG=1 "
         "BUILD_BPF_SKEL=0 perf\n"
