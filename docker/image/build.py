@@ -350,9 +350,11 @@ def install_owned_cargo(root: Path, cargo_binary: Path, channel: str) -> None:
         "export PATH=/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n"
         f"{cargo_path} -Vv > /tmp/crabc-cargo-version\n"
         "grep -E '^libcurl:.*system ssl:mbedTLS/' /tmp/crabc-cargo-version\n"
-        "apk info -W /usr/lib/libcrypto.so /usr/lib/libssl.so | grep -F aws-lc\n"
-        f"ldd {cargo_path} | grep -F /usr/lib/libcrypto.so\n"
-        f"ldd {cargo_path} | grep -F /usr/lib/libssl.so\n"
+        "apk_owners=$(apk info -W /usr/lib/libcrypto.so /usr/lib/libssl.so) || exit\n"
+        "case \"$apk_owners\" in *aws-lc*) ;; *) exit 1 ;; esac\n"
+        f"cargo_ldd=$(ldd {cargo_path}) || exit\n"
+        "case \"$cargo_ldd\" in *'/usr/lib/libcrypto.so'*) ;; *) exit 1 ;; esac\n"
+        "case \"$cargo_ldd\" in *'/usr/lib/libssl.so'*) ;; *) exit 1 ;; esac\n"
         "rm /tmp/crabc-cargo-version\n"
     ))
 
@@ -678,22 +680,22 @@ def _socket_request(socket_path: str, method: str, path: str, body: bytes | Path
             self.sock.connect(socket_path)
 
     connection = UnixConnection("localhost")
-    if isinstance(body, bytes):
-        request_headers = headers
-        connection.request(method, path, body=body, headers=request_headers)
-        response = connection.getresponse()
-        payload = response.read()
-    else:
-        request_headers = {**headers, "Content-Length": str(body.stat().st_size)}
-        with body.open("rb") as stream:
-            connection.request(method, path, body=stream, headers=request_headers)
+    try:
+        if isinstance(body, bytes):
+            connection.request(method, path, body=body, headers=headers)
             response = connection.getresponse()
             payload = response.read()
-    if response.status != 200:
+        else:
+            request_headers = {**headers, "Content-Length": str(body.stat().st_size)}
+            with body.open("rb") as stream:
+                connection.request(method, path, body=stream, headers=request_headers)
+                response = connection.getresponse()
+                payload = response.read()
+        if response.status != 200:
+            raise SystemExit(f"{method} {path} failed: {response.status} {payload.decode('utf-8', 'replace')}")
+        return payload
+    finally:
         connection.close()
-        raise SystemExit(f"{method} {path} failed: {response.status} {payload.decode('utf-8', 'replace')}")
-    connection.close()
-    return payload
 
 
 def musl_oracle_manifest(inputs: list[dict]) -> str:
