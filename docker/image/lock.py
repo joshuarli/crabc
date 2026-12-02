@@ -51,7 +51,6 @@ MAIN_ROOTFS_SIZE = 11650099
 CLANG_BASE = "alpine@sha256:020dfcbaaf4cc1078bf2d9c7ba31a8466e334061dcd2f248001d68f79e52c000"
 CLANG_RELEASE = "edge"
 CLANG_VERSION = "20260805"
-BUILDER = "python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd"
 
 ALPINE_CDN = "https://dl-cdn.alpinelinux.org/alpine"
 RUST_STATIC = "https://static.rust-lang.org"
@@ -67,6 +66,7 @@ CPYTHON_SIZE = 9315228
 TOOLCHAIN_IMAGE = "ghcr.io/joshuarli/musl-toolchain"
 TOOLCHAIN_INDEX_DIGEST = "sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd"
 TOOLCHAIN_AMD64_MANIFEST_DIGEST = "sha256:e4ae0b7e4187a1421936db0f5a36b0d4948ff3143b9789d8802c23c6a58e73cb"
+BUILDER = f"{TOOLCHAIN_IMAGE}@{TOOLCHAIN_INDEX_DIGEST}"
 RUSTUP_LAYER_SHA256 = "fdf38cb56f4c4272a7710b3c505f320f8d2ef3b4ec2ea4e0d196dccc7bf67d8e"
 RUSTUP_LAYER_SIZE = 5623756
 RUSTUP_BINARY_SHA256 = "0691bd41354b5c16ab9d8b02ac50f81eb0ccd41ad13dcd8bcbefb02e39d0e462"
@@ -449,15 +449,16 @@ def rootfs_entries(scratch: Path) -> tuple[list[dict], Path, Path]:
 
 
 def builder_entry() -> dict:
-    digest = BUILDER.split("@", 1)[1].split(":", 1)[1]
+    digest = TOOLCHAIN_INDEX_DIGEST.split(":", 1)[1]
     return {
         "name": "python-builder",
-        "version": "3.15-alpine",
+        "version": "nightly-2026-11-09",
         "sha256": digest,
-        "urls": [f"https://registry-1.docker.io/v2/library/python/manifests/3.15-alpine"],
+        "urls": [f"https://ghcr.io/v2/joshuarli/musl-toolchain/manifests/{TOOLCHAIN_INDEX_DIGEST}"],
         "role": "builder",
-        "purpose": "digest-pinned builder that runs build.py",
+        "purpose": "fleet-owned Rustls Python runtime for build.py",
         "image": BUILDER,
+        "oci_amd64_manifest_digest": TOOLCHAIN_AMD64_MANIFEST_DIGEST,
     }
 
 

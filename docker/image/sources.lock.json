@@ -15,15 +15,16 @@
       "version": "0.1.0"
     },
     {
-      "image": "python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+      "image": "ghcr.io/joshuarli/musl-toolchain@sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd",
       "name": "python-builder",
-      "purpose": "digest-pinned builder that runs build.py",
+      "oci_amd64_manifest_digest": "sha256:e4ae0b7e4187a1421936db0f5a36b0d4948ff3143b9789d8802c23c6a58e73cb",
+      "purpose": "fleet-owned Rustls Python runtime for build.py",
       "role": "builder",
-      "sha256": "0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
+      "sha256": "f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd",
       "urls": [
-        "https://registry-1.docker.io/v2/library/python/manifests/3.15-alpine"
+        "https://ghcr.io/v2/joshuarli/musl-toolchain/manifests/sha256:f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd"
       ],
-      "version": "3.15-alpine"
+      "version": "nightly-2026-11-09"
     },
     {
       "filename": "clang-rootfs.tar.gz",

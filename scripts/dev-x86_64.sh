@@ -3290,6 +3290,18 @@ else:
 PY_IMAGE_BUILDER
 }
 
+docker_socket_path() {
+    local host="${DOCKER_HOST:-}"
+    if [ -z "$host" ]; then
+        host="$(docker context inspect --format '{{.Endpoints.docker.Host}}')" ||
+            fail "could not resolve the active Docker context socket"
+    fi
+    case "$host" in
+        unix://*) printf '%s\n' "${host#unix://}" ;;
+        *) configuration_error "image builds require a local Unix Docker socket (configured endpoint: $host)" ;;
+    esac
+}
+
 image_build_root() {
     # A fresh build root per invocation keeps the cache and staging private to
     # the run, so a cold build never inherits bytes from an earlier one. The
@@ -3298,8 +3310,10 @@ image_build_root() {
     local name="$1"
     local directory="$WORK_DIR/image-build/$name"
     if [ -e "$directory" ] && ! rm -rf "$directory" 2>/dev/null; then
-        docker run --rm --volume "$directory:/build" \
-            alpine:3.24.1@sha256:79ff19e9084a00eece421b2523fb93e22d730e2c0e525905de047e848e56d95f \
+        local builder
+        builder="$(image_builder)" || exit 2
+        docker run --rm --platform "$PLATFORM" --network none --memory=512m --cpus=1 --pids-limit=64 \
+            --volume "$directory:/build" "$builder" \
             sh -c 'find /build -mindepth 1 -maxdepth 1 -exec rm -rf {} +'
         rm -rf "$directory"
     fi
@@ -3311,11 +3325,14 @@ run_image_builder() {
     local builder="$1"
     local build_root="$2"
     local network="$3"
+    local docker_socket
+    docker_socket="$(docker_socket_path)" || exit 2
     shift 3
     docker run --rm --platform "$PLATFORM" --network "$network" \
+        --memory=4g --cpus=2 --pids-limit=512 \
         --volume "$ROOT_DIR:/workspace:ro" \
         --volume "$build_root:/build" \
-        --volume /var/run/docker.sock:/var/run/docker.sock \
+        --volume "$docker_socket:/var/run/docker.sock" \
         --workdir /workspace \
         "$builder" python3 -B /workspace/docker/image/build.py \
             --cache /build/cache "$@"

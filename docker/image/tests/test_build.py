@@ -189,6 +189,7 @@ class ApkMetadataTests(unittest.TestCase):
         main_world, _ = lock_worlds()
         self.assertNotIn("rustup", main_world)
         locked = json.loads((MODULE_PATH.parent / "sources.lock.json").read_text())
+        lock = load_lock_module()
         apk_files = [item["filename"] for item in locked["inputs"]
                      if item.get("role") == "apk" and item["name"].startswith("apk-v3.24-")]
         for package in ("libcrypto3-", "libssl3-", "python3-", "perf-"):
@@ -202,6 +203,12 @@ class ApkMetadataTests(unittest.TestCase):
         self.assertEqual(cargo["sha256"],
                          "118d47e1c3abf7070b8439ad449a47b191d5bdf7a4dc4083d41bdc0e1a207685")
         self.assertEqual(rustup["oci_manifest_digest"], cargo["oci_manifest_digest"])
+        builder = next(item for item in locked["inputs"]
+                       if item["name"] == "python-builder")
+        self.assertEqual(builder, lock.builder_entry())
+        self.assertEqual(builder["image"],
+                         "ghcr.io/joshuarli/musl-toolchain@sha256:"
+                         "f088acc11e8573ebee6a0b15c151c1f172ad5dfe902eea0d821830048035b8dd")
 
     def test_extracts_only_the_pinned_member_from_a_gzip_layer(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

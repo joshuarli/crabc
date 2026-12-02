@@ -283,8 +283,11 @@ locked input, then `assemble` runs with the network off, installs the exact
 locked `.apk` closure into a chroot offline (apk verifies each package
 signature), installs the pinned Rust toolchain from a loopback dist server that
 serves only locked files, and builds the pinned musl trees and Linux 5.10 UAPI
-headers. It emits a normalized rootfs tar and a single-layer OCI layout whose
-manifest digest is the image ID, then loads it.
+headers. Both phases use the pinned fleet musl-toolchain image; its
+`/usr/bin/python3` is the owned CPython runtime, and Python reports Rustls
+0.23.46 for TLS. The runner is separate from the emitted rootfs. It emits a
+normalized rootfs tar and a single-layer OCI layout whose manifest digest is
+the image ID, then loads it.
 
 Two cold builds from the same lock produce the same image ID;
 `./scripts/dev-x86_64.sh image-repro` builds twice into fresh output roots and
