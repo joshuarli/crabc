@@ -108,7 +108,8 @@ products._validate_dynamic_product(dynamic)
 PY
 
 EVIDENCE_PARENT="$(python3 -B "$ROOT/compat/x86_64/qualification_evidence_parent.py" "$ROOT" "$TMPDIR")"
-readonly WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-text-locale-numeric.XXXXXX")"
+WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-text-locale-numeric.XXXXXX")"
+readonly WORK
 chmod a+rx "$WORK"
 trap 'chmod -R a+rX "$WORK"' EXIT
 printf 'owned text/locale/numeric component evidence: %s\n' "$WORK"

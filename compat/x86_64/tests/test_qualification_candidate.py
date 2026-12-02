@@ -307,7 +307,7 @@ source = {"revision": "a" * 40, "content_sha256": "c" * 64}
 with mock.patch.object(candidate, "preflight", return_value=[]), \\
         mock.patch.object(candidate, "STOP_GRACE", 1.0, create=True):
     candidate.execute(root, work, {}, through="static-products", source=lambda _root: source,
-                      runner=lambda _argv, stdout, stderr: candidate._run(["bash", dispatcher], stdout, stderr))
+                      runner=lambda _argv, stdout, stderr, env: candidate._run(["bash", dispatcher], stdout, stderr, env))
 """
 
 
@@ -345,7 +345,7 @@ class ExecutionTests(unittest.TestCase):
         products.start()
         self.addCleanup(products.stop)
 
-    def _runner(self, argv: list[str], stdout: Path, stderr: Path) -> int:
+    def _runner(self, argv: list[str], stdout: Path, stderr: Path, environment: dict[str, str]) -> int:
         identifier = stdout.parent.name.split("-", 1)[1]
         self.calls.append(identifier)
         step = next(step for step in candidate.plan(profile="full") if step.id == identifier)
@@ -361,7 +361,7 @@ class ExecutionTests(unittest.TestCase):
             elif output.glob is not None:
                 path = self.root / context.template(output.glob).replace("*", "x")
             else:
-                parent = Path(os.environ["CRABC_QUALIFICATION_EVIDENCE_PARENT"]) if step.retain_evidence else self.root / ".work/x86_64/tmp" / identifier
+                parent = Path(environment["CRABC_QUALIFICATION_EVIDENCE_PARENT"]) if step.retain_evidence else self.root / ".work/x86_64/tmp" / identifier
                 path = parent / (output.printed or "")
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"step": identifier}), encoding="utf-8")

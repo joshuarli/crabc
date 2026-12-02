@@ -78,7 +78,8 @@ command -v chroot >/dev/null || fail 'missing chroot'
 command -v timeout >/dev/null || fail 'missing timeout'
 
 EVIDENCE_PARENT="$(python3 -B "$ROOT/compat/x86_64/qualification_evidence_parent.py" "$ROOT" "$TMPDIR")"
-readonly WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-numeric-calendar-products.XXXXXX")"
+WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-numeric-calendar-products.XXXXXX")"
+readonly WORK
 chmod a+rx "$WORK"
 trap 'chmod -R a+rX "$WORK"' EXIT
 printf 'owned numeric calendar products evidence: %s\n' "$WORK"

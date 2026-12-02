@@ -709,7 +709,7 @@ def _discover(root: Path, context: Context, step: Step, stdout: str) -> dict[str
 
 
 def _completed(root: Path, record_path: Path, source: Mapping[str, str],
-               argv: list[str]) -> tuple[dict[str, str], str] | None:
+               argv: list[str], retained_root: Path | None) -> tuple[dict[str, str], str] | None:
     """Return a completed step's outputs and revision only when every output is unchanged."""
 
     if not record_path.is_file():
@@ -727,6 +727,9 @@ def _completed(root: Path, record_path: Path, source: Mapping[str, str],
         path = root / identity["path"]
         require(path.resolve() == path and path.is_relative_to(root / ".work") and not path.is_symlink(),
                 f"{record_path.parent.name} output {name} is not a physical checkout .work file")
+        require(retained_root is None or path.is_relative_to(retained_root),
+                f"{record_path.parent.name} evidence is outside the candidate; "
+                "generate a fresh candidate in a separate checkout")
         require(path.is_file() and _digest(path) == identity["sha256"],
                 f"{record_path.parent.name} output {name} changed after completion: {identity['path']}")
     return {name: identity["path"] for name, identity in record["outputs"].items()}, revision
@@ -764,7 +767,7 @@ def _set_aside(path: Path) -> None:
     path.rename(path.with_name(f"{path.name}.failed-{attempt}"))
 
 
-Runner = Callable[[list[str], Path, Path], int]
+Runner = Callable[[list[str], Path, Path, Mapping[str, str]], int]
 Source = Callable[[Path], Mapping[str, str]]
 
 
@@ -819,7 +822,7 @@ def _end_group(process: subprocess.Popen[bytes]) -> None:
     raise CandidateError(f"dispatcher process group {process.pid} survived SIGKILL")
 
 
-def _run(argv: list[str], stdout: Path, stderr: Path) -> int:
+def _run(argv: list[str], stdout: Path, stderr: Path, environment: Mapping[str, str]) -> int:
     """Run one dispatcher in its own process group; a stop signal ends the group and its containers."""
 
     stopping: list[int] = []
@@ -838,7 +841,7 @@ def _run(argv: list[str], stdout: Path, stderr: Path) -> int:
             return 128 + stopping[0]
         with stdout.open("wb") as out, stderr.open("wb") as err:
             process = subprocess.Popen(argv, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
-                                       process_group=0)
+                                       process_group=0, env=environment)
         group.append(process.pid)
         if stopping:
             _signal_group(process.pid, stopping[0])
@@ -930,18 +933,8 @@ def execute(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]], 
                     input_seals[group] = current_group
                     retained["input_seals"] = input_seals
                     _write(candidate, retained)
-            record_path = directory / "record.json"
-            if step.retain_evidence and record_path.is_file():
-                retained_record = json.loads(record_path.read_text(encoding="utf-8"))
-                old_outputs = retained_record.get("outputs", {})
-                if retained_record.get("status") == "complete" and isinstance(old_outputs, dict):
-                    for identity in old_outputs.values():
-                        if isinstance(identity, dict) and isinstance(identity.get("path"), str):
-                            old_path = root / identity["path"]
-                            require(not old_path.is_relative_to(root / WORK_PARENT / "tmp"),
-                                    f"{step.id} retained evidence depends on disposable native tmp; "
-                                    "generate a fresh candidate in a separate checkout")
-            done = _completed(root, directory / "record.json", sealed, argv)
+            done = _completed(root, directory / "record.json", sealed, argv,
+                              work if step.retain_evidence else None)
             if done is not None:
                 outputs, revision = done
                 _validate_products(root, step, outputs, context)
@@ -966,20 +959,14 @@ def execute(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]], 
                 argv = step.argv(context)
                 _write(directory / "invocation.json", {"argv": argv})
                 evidence_key = "CRABC_QUALIFICATION_EVIDENCE_PARENT"
-                prior_evidence = os.environ.get(evidence_key)
+                environment = os.environ.copy()
                 if step.retain_evidence:
                     evidence = directory / "evidence"
                     evidence.mkdir()
-                    os.environ[evidence_key] = str(evidence)
+                    environment[evidence_key] = str(evidence)
                 else:
-                    os.environ.pop(evidence_key, None)
-                try:
-                    status = runner(argv, directory / "stdout", directory / "stderr")
-                finally:
-                    if prior_evidence is None:
-                        os.environ.pop(evidence_key, None)
-                    else:
-                        os.environ[evidence_key] = prior_evidence
+                    environment.pop(evidence_key, None)
+                status = runner(argv, directory / "stdout", directory / "stderr", environment)
             (directory / "status").write_text(f"{status}\n", encoding="ascii")
             if status != 0:
                 records.append({"step": step.id, "family": step.family, "status": "failed", "exit_status": status,

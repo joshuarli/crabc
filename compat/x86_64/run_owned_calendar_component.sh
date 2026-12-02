@@ -47,7 +47,8 @@ for name in tzcode2025b.tar.gz tzcode2025b.tar.gz.asc tzdata2025b.tar.gz tzdata2
 done
 
 EVIDENCE_PARENT="$(python3 -B "$ROOT/compat/x86_64/qualification_evidence_parent.py" "$ROOT" "$TMPDIR")"
-readonly WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-calendar-component.XXXXXX")"
+WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-calendar-component.XXXXXX")"
+readonly WORK
 chmod a+rx "$WORK"
 trap 'chmod -R a+rX "$WORK"' EXIT
 printf 'owned calendar component launcher: %s\n' "$WORK"

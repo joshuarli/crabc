@@ -104,7 +104,8 @@ for path in "$COPIES" "$VALIDATOR" "$CONTRACT" "$PROVIDER_EVIDENCE" "$COVERAGE" 
 done
 
 EVIDENCE_PARENT="$(python3 -B "$ROOT/compat/x86_64/qualification_evidence_parent.py" "$ROOT" "$TMPDIR")"
-readonly WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-math-fenv-all-entry.XXXXXX")"
+WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-math-fenv-all-entry.XXXXXX")"
+readonly WORK
 chmod a+rx "$WORK"
 trap 'chmod -R a+rX "$WORK"' EXIT
 printf 'owned math/fenv all-entry evidence: %s\n' "$WORK"

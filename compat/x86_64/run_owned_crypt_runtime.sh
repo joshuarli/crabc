@@ -98,7 +98,8 @@ if [ "$dynamic_was_supplied" -eq 1 ]; then
 fi
 
 EVIDENCE_PARENT="$(python3 -B "$ROOT/compat/x86_64/qualification_evidence_parent.py" "$ROOT" "$TMPDIR")"
-readonly work="$(mktemp -d "$EVIDENCE_PARENT/owned-crypt-runtime.XXXXXX")"
+work="$(mktemp -d "$EVIDENCE_PARENT/owned-crypt-runtime.XXXXXX")"
+readonly work
 chmod a+rx "$work"
 printf 'owned crypt runtime evidence: %s\n' "$work"
 
