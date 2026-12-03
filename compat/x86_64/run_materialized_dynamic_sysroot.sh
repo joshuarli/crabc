@@ -211,14 +211,13 @@ check_basic_product() {
 
 check_runtime_suites() {
     local label="$1" stop="$2" cases runtime_case failures=0
-    cases="$(python3 -B - "$ROOT" "$work/$label" "$native_arch" <<'PYTHON'
+    cases="$(python3 -B - "$ROOT" "$work/$label" <<'PYTHON'
 from pathlib import Path
 import sys
 sys.path.insert(0, sys.argv[1] + '/compat/x86_64')
 from owned_dynamic_qualification import product_cases
 cases = list(product_cases(Path(sys.argv[2])))
-if sys.argv[3] == 'aarch64':
-    cases.remove('package-corpus')
+cases.remove('package-corpus')
 print('\n'.join(cases))
 PYTHON
 )" || return 1
@@ -293,14 +292,15 @@ for label in installed second extracted; do
     cat "$suite_streams/$label.log"
 done
 rm -rf -- "$suite_streams"
-if [ "$native_arch" = aarch64 ]; then
-    corpus_failed=0
+corpus_failed=0
+if [ "$native_arch" = aarch64 ] || [ "${#suite_failures[@]}" -eq 0 ]; then
     for label in installed second extracted; do
-        python3 -B "$ROOT/compat/x86_64/owned_dynamic_qualification.py" run \
-            --work "$work" --product "$label" --case package-corpus || corpus_failed=1
+        if ! python3 -B "$ROOT/compat/x86_64/owned_dynamic_qualification.py" run \
+            --work "$work" --product "$label" --case package-corpus; then
+            corpus_failed=1
+            if [ "$native_arch" = x86_64 ]; then break; fi
+        fi
     done
-else
-    corpus_failed=0
 fi
 if [ "${#suite_failures[@]}" -ne 0 ] || [ "$basic_failure" -ne 0 ] || [ "$corpus_failed" -ne 0 ]; then
     printf 'materialized dynamic sysroot: runtime suites or native product checks failed: %s\n' "${suite_failures[*]}" >&2

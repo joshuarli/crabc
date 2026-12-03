@@ -714,8 +714,8 @@ class DynamicWorkPathTests(unittest.TestCase):
 
         scratch = ROOT / ".work/tmp"
         scratch.mkdir(parents=True, exist_ok=True)
-        for arch in ("x86_64", "aarch64"):
-            with self.subTest(arch=arch), tempfile.TemporaryDirectory(prefix="materialized-full.", dir=scratch) as temporary:
+        for arch, failed_case in ((arch, failed) for arch in ("x86_64", "aarch64") for failed in ("", "package-corpus", "cross-dso")):
+            with self.subTest(arch=arch, failed_case=failed_case), tempfile.TemporaryDirectory(prefix="materialized-full.", dir=scratch) as temporary:
                 result = subprocess.run(
                     ["bash", "-c", r'''
 set -T
@@ -730,24 +730,31 @@ python3() {
         command python3 "$@"
     elif [ "${3:-}" = run ]; then
         printf 'case %s %s\n' "$7" "$9"
+        if [ "$9" = "$FAILED_CASE" ] && [ "$7" = second ]; then return 1; fi
+    elif [ "${3:-}" = finish ]; then
+        printf 'finish\n'
     fi
 }
 source "$1" --work "$2"
 ''', str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
                      str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
                      str(Path(temporary) / "products")], cwd=ROOT,
-                    env={**os.environ, "TMPDIR": str(scratch), "CASE_ARCH": arch},
+                    env={**os.environ, "TMPDIR": str(scratch), "CASE_ARCH": arch, "FAILED_CASE": failed_case},
                     capture_output=True, text=True, check=False)
-                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(result.returncode, 1 if failed_case else 0, result.stdout + result.stderr)
+                self.assertEqual("finish" in result.stdout.splitlines(), not failed_case)
                 expected = []
                 for product in ("installed", "second", "extracted"):
                     cases = MALLOCNG_CASES if arch == "x86_64" and product == "second" else CASES
-                    if arch == "aarch64":
-                        cases = {case: value for case, value in cases.items() if case != "package-corpus"}
+                    cases = {case: value for case, value in cases.items() if case != "package-corpus"}
                     expected.extend(f"case {product} {case}" for case in cases)
-                if arch == "aarch64":
-                    expected.extend(f"case {product} package-corpus" for product in ("installed", "second", "extracted"))
-                self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("case ")], expected)
+                actual = [line for line in result.stdout.splitlines() if line.startswith("case ")]
+                if arch == "x86_64" and failed_case == "cross-dso":
+                    self.assertFalse(any(line.endswith(" package-corpus") for line in actual))
+                else:
+                    products = ("installed", "second") if arch == "x86_64" and failed_case else ("installed", "second", "extracted")
+                    expected.extend(f"case {product} package-corpus" for product in products)
+                    self.assertEqual(actual, expected)
 
     def test_materialized_dynamic_prepare_propagates_final_validation_failure(self) -> None:
         scratch = ROOT / ".work/x86_64/tmp"
