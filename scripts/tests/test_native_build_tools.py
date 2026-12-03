@@ -20,6 +20,7 @@ class NativeBuildToolsTests(unittest.TestCase):
         self.assertEqual(environment["KACHE_CONFIG"], "/dev/null")
         self.assertEqual(environment["KACHE_HOST_CONFIG"], "")
         self.assertEqual(environment["KACHE_LOCAL_ONLY"], "1")
+        self.assertEqual(environment["KACHE_INPUT_PREDICTIONS"], "0")
         for name in ("KACHE_AUTO_CLEAN_ORPHANED_TARGETS", "KACHE_AUTO_CLEAN_UNUSED_UNITS_DAYS",
                      "KACHE_AUTO_SHARE_TARGET_FILES", "KACHE_SEED_NEW_TARGETS"):
             self.assertEqual(environment[name], "0")
