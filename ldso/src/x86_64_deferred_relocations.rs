@@ -41,7 +41,7 @@ pub(in super::super) unsafe fn relocate_new(objects: &[Object], indices: &[usize
 ) -> Option<PendingRelocations> {
     if first_new == 0 || first_new > objects.len() || indices.iter().any(|index| *index >= objects.len()) { return None; }
     let scope = SymbolScope { indices, module_count: objects.iter().map(|object| object.tls_module_id).max().unwrap_or(0),
-        static_tls_count, initial: false };
+        static_tls_count, initial: false, main_definition_mask: u64::MAX };
     let mut words = LoaderVec::new();
     let mut ends = LoaderVec::new();
     let mut deferred_count = 0usize;
@@ -116,7 +116,7 @@ pub(in super::super) unsafe fn diagnose_new<'a>(objects: &'a [Object], indices: 
 ) -> Option<RelocationFailure<'a>> {
     if first_new == 0 || first_new > objects.len() || indices.iter().any(|index| *index >= objects.len()) { return None; }
     let scope = SymbolScope { indices, module_count: objects.iter().map(|object| object.tls_module_id).max().unwrap_or(0),
-        static_tls_count, initial: false };
+        static_tls_count, initial: false, main_definition_mask: u64::MAX };
     for owner in first_new..objects.len() {
         let object = &objects[owner];
         let deferrable = lazy && !object.bind_now;
@@ -190,7 +190,7 @@ impl PreparedRetry {
             writes: LoaderBuffer::new(capacity, ResolvedWrite { address: 0, value: 0 })?, write_count: 0,
             pages: LoaderBuffer::new(capacity, 0)?, page_count: 0 };
         let scope = SymbolScope { indices, module_count: objects.iter().map(|object| object.tls_module_id).max().unwrap_or(0),
-            static_tls_count, initial: false };
+            static_tls_count, initial: false, main_definition_mask: u64::MAX };
         for &record in old.map_or(&[][..], |old| old.entries()).iter().chain(new.entries()) {
             let object = objects.get(record.owner)?;
             if !matches!(record.kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT) || record.symbol == 0 { return None; }
