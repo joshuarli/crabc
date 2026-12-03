@@ -1217,19 +1217,30 @@ int main(void) {
 
     def test_empty_application_arrays_preserve_only_exact_static_runtime_entries(self):
         finalizer='__crabc_x86_owned_mimalloc_process_finalizer'
-        reader.require_array_entries('static','empty','init',0,0,{})
-        reader.require_array_entries('owned-pie','empty','init',0,0,{})
-        reader.require_array_entries('static','normal','init',0x3000,0x3008,{'i':0x3000})
-        reader.require_array_entries('static','empty','fini',0x3000,0x3008,{finalizer:0x3000})
-        reader.require_array_entries('static','normal','fini',0x3000,0x3010,{'f':0x3000,finalizer:0x3008})
+        reader.require_array_entries('static','empty','init',0,0,{},'accepted-c')
+        reader.require_array_entries('owned-pie','empty','init',0,0,{},'accepted-c')
+        reader.require_array_entries('static','normal','init',0x3000,0x3008,{'i':0x3000},'accepted-c')
+        reader.require_array_entries('static','empty','fini',0x3000,0x3008,{finalizer:0x3000},'accepted-c')
+        reader.require_array_entries('static','normal','fini',0x3000,0x3010,{'f':0x3000,finalizer:0x3008},'accepted-c')
         for changed in ({},{'extra':0x3000},{'i':0x3001},{'i':'0x3000'}):
             with self.assertRaisesRegex(reader.StartupEvidenceError,
                                         'startup array contribution differs'):
-                reader.require_array_entries('static','normal','init',0x3000,0x3008,changed)
+                reader.require_array_entries('static','normal','init',0x3000,0x3008,changed,'accepted-c')
         with self.assertRaisesRegex(reader.StartupEvidenceError,
                                     'startup array contribution differs'):
             reader.require_array_entries('static','empty','init',0x3000,0x3008,
-                {'__crabc_x86_owned_mimalloc_process_initializer':0x3000})
+                {'__crabc_x86_owned_mimalloc_process_initializer':0x3000},'accepted-c')
+
+    def test_mallocng_arrays_keep_application_slots_without_mimalloc_finalizer(self):
+        reader.require_array_entries('static','empty','fini',0,0,{},'mallocng')
+        reader.require_array_entries('static-pie','normal','preinit',0x3000,0x3008,{'p':0x3000},'mallocng')
+        reader.require_array_entries('static','normal','init',0x3000,0x3008,{'i':0x3000},'mallocng')
+        reader.require_array_entries('static','normal','fini',0x3000,0x3008,{'f':0x3000},'mallocng')
+        with self.assertRaises(reader.StartupEvidenceError):
+            reader.require_array_entries('static','normal','fini',0x3000,0x3010,
+                {'f':0x3000,'__crabc_x86_owned_mimalloc_process_finalizer':0x3008},'mallocng')
+        with self.assertRaises(reader.StartupEvidenceError):
+            reader.require_array_entries('static','normal','fini',0,0,{},'mallocng')
 
     def test_runtime_roster_and_owned_conventional_pointer_decisions_are_not_interchangeable(self):
         rows=reader.runtime_cells()
