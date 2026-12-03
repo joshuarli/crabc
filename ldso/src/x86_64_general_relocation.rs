@@ -178,43 +178,6 @@ unsafe fn terminated_name_equals(string: *const u8, available: usize, name: &[u8
             || unsafe { core::slice::from_raw_parts(string, name.len()) } == name)
 }
 
-/// Match a private import name while retaining bounded-name validation for
-/// string tables that do not end in NUL. A final NUL bounds every in-range
-/// offset, so unrelated names can stop at their first differing byte.
-#[cfg(feature = "x86_64-owned-dynamic-runtime")]
-unsafe fn checked_symbol_name_equals(
-    object: &Object, symbol: *const u8, name: &[u8], terminated: bool,
-) -> Option<bool> {
-    let offset = unsafe { read_u32(symbol) } as usize;
-    if offset >= object.strsz { return None; }
-    let candidate = unsafe { object.strtab.add(offset) };
-    let available = object.strsz - offset;
-    if terminated {
-        Some(unsafe { terminated_name_equals(candidate, available, name) })
-    } else {
-        let length = unsafe { bounded_symbol_name_len(candidate, available) }?;
-        Some(length == name.len()
-            && unsafe { core::slice::from_raw_parts(candidate, length) } == name)
-    }
-}
-
-/// Both private startup imports begin with this prefix. When the string
-/// table ends in NUL, every in-range name is terminated, so an unrelated
-/// prefix needs no fixed-name comparison. A table without that final NUL
-/// still needs the full bounded scan to reject an unterminated name.
-#[cfg(feature = "x86_64-owned-dynamic-runtime")]
-unsafe fn could_be_private_startup_import(
-    object: &Object, symbol: *const u8, terminated: bool,
-) -> Option<bool> {
-    if !terminated { return Some(true); }
-    let offset = unsafe { read_u32(symbol) } as usize;
-    if offset >= object.strsz { return None; }
-    let available = object.strsz - offset;
-    if available < 8 { return Some(false); }
-    let prefix = unsafe { core::ptr::read_unaligned(object.strtab.add(offset).cast::<u64>()) };
-    Some(prefix == u64::from_le_bytes(*b"__crabc_"))
-}
-
 unsafe fn symbol_name(object: &Object, index: usize) -> Option<&[u8]> {
     let symbol = unsafe { symbol_record(object, index) }?;
     unsafe { symbol_name_at(object, symbol) }
@@ -561,6 +524,8 @@ unsafe fn word_resolution(
     scope: &SymbolScope<'_>, objects: &[Object], owner: usize,
     offset: u64, kind: u32, index: usize, addend: i64, lazy: bool,
     function_load: Option<&mut FunctionLoadCache>,
+    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+    private_imports: Option<&mut InitialPrivateImports>,
 ) -> Option<Option<u64>> {
     if cfg!(target_arch = "aarch64") && kind == R_X86_64_PC32 { return None; }
     #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
@@ -585,6 +550,10 @@ unsafe fn word_resolution(
     let private_name = requested_name.filter(|name| name.len() >= 2 && name[..2] == *b"__");
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
     if let Some(private_name) = private_name {
+        if let Some(imports) = private_imports {
+            // SAFETY: The relocation-selected symbol and its name were validated above.
+            unsafe { imports.observe(owner, kind, addend, requested_symbol?, private_name) }?;
+        }
         if let Some(address) = x86_64_initial_worker_tls::runtime_function(private_name) {
             let requested = unsafe { definition_at(owner, requested_symbol?) };
             return (matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT)
@@ -775,6 +744,8 @@ struct PreparedWord {
 /// The object's parsed tables and all objects in its scope must remain readable.
 unsafe fn preflight_object_words(
     scope: &SymbolScope<'_>, objects: &[Object], owner: usize, lazy: bool,
+    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+    mut private_imports: Option<&mut InitialPrivateImports>,
     mut record_word: impl FnMut(PreparedWord) -> Option<()>,
 ) -> Option<()> {
     let object = &objects[owner];
@@ -808,19 +779,28 @@ unsafe fn preflight_object_words(
             // remains inert and has no import semantics.
             // Only COPY needs the name here; any other symbolic relocation
             // reads (and fails on) the same name in word_resolution below.
-            if kind == R_COPY && symbol != 0
-                && is_private_runtime_symbol(unsafe { symbol_name(object, symbol) }?)
-            {
-                return None;
-            }
             let addend = unsafe { read_i64(entry.add(16)) };
             if kind == R_COPY {
+                if symbol != 0 {
+                    let record = unsafe { symbol_record(object, symbol) }?;
+                    let name = unsafe { symbol_name_at(object, record) }?;
+                    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+                    if let Some(imports) = private_imports.as_deref_mut() {
+                        // SAFETY: The relocation-selected record and name were just validated.
+                        unsafe { imports.observe(owner, kind, addend, record, name) }?;
+                    }
+                    if is_private_runtime_symbol(name) { return None; }
+                }
                 if table != object.rela { return None; }
                 let copy = unsafe { copy_relocation(scope, objects, owner, offset, symbol, addend) }?;
                 unsafe { admitted_target(object, &mut writable, offset, copy.length, false) }?;
                 continue;
             }
-            let value = unsafe { word_resolution(scope, objects, owner, offset, kind, symbol, addend, lazy, function_load.as_deref_mut()) }?;
+            let value = unsafe { word_resolution(scope, objects, owner, offset, kind, symbol, addend, lazy,
+                function_load.as_deref_mut(),
+                #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+                private_imports.as_deref_mut(),
+            ) }?;
             let length = if kind == R_X86_64_PC32 { 4 }
                 else if cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC { 16 }
                 else { 8 };
@@ -909,9 +889,7 @@ unsafe fn relocate_initial_graph_inner(
     debugger: Option<&super::x86_64_debugger::PreparedInitialDebugger>,
 ) -> Option<()> {
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-    {
-        unsafe { validate_initial_private_imports(graph, objects) }?;
-    }
+    let mut private_imports = InitialPrivateImports::new(graph, objects)?;
     let initial_scope = InitialSymbolScope::from_graph(graph)?;
     let scope = initial_scope.view();
     // Every word value preflight resolves, in table order, per owner.
@@ -919,8 +897,14 @@ unsafe fn relocate_initial_graph_inner(
     let mut resolved_start = LoaderVec::<usize>::new();
     for owner in 0..scope.indices.len() {
         resolved_start.push(resolved.len())?;
-        unsafe { preflight_object_words(&scope, objects, owner, false, |word| resolved.push(word.value?)) }?;
+        unsafe { preflight_object_words(&scope, objects, owner, false,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            Some(&mut private_imports),
+            |word| resolved.push(word.value?),
+        ) }?;
     }
+    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+    private_imports.complete(objects)?;
     resolved_start.push(resolved.len())?;
     // Libraries first, main last, matching musl. All copies form the final
     // phase so their source data includes ordinary symbol/relative fixups.
@@ -970,122 +954,58 @@ pub(super) unsafe fn debugger_pointer_slot(object: &Object) -> Option<*mut usize
 }
 
 
-/// Validate both private names in the main's one relocation-table walk. The
-/// owned note and one exact handoff remain independent proofs of CRT ownership;
-/// a conventional-startup import is admitted only from the canonical libc.
+/// Initial-only accounting for exact private CRT imports. Finish the audit
+/// across the same graph that preflights word relocations before any write.
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-unsafe fn validate_main_private_imports(objects: &[Object], canonical: Option<usize>) -> Option<usize> {
-    let main = objects.first()?;
-    let mut handoffs = 0usize;
-    let mut startup_imports = 0usize;
-    let terminated = main.strsz != 0 && unsafe { main.strtab.add(main.strsz - 1).read() } == 0;
-    for (table, bytes) in [(main.rela, main.relasz), (main.jmprel, main.pltrelsz)] {
-        if bytes == 0 { continue; }
-        if table.is_null() || bytes % ELF64_RELA_SIZE != 0 { return None; }
-        for offset in 0..bytes / ELF64_RELA_SIZE {
-            let entry = unsafe { table.add(offset * ELF64_RELA_SIZE) };
-            let info = unsafe { read_u64(entry.add(8)) };
-            // R_NONE consumes neither destination nor dynsym. In particular,
-            // its high info word is not a symbol index and must not be passed
-            // to the owned-CRT selector's direct-record validator.
-            if info as u32 == R_NONE { continue; }
-            let index = (info >> 32) as usize;
-            if index == 0 { continue; }
-            let symbol = unsafe { direct_symbol(main, index) }?;
-            if !unsafe { could_be_private_startup_import(main, symbol, terminated) }? { continue; }
-            if unsafe { checked_symbol_name_equals(main, symbol,
-                b"__crabc_x86_64_owned_crt_handoff", terminated) }? {
-                handoffs = handoffs.checked_add(1)?;
-                if info as u32 != R_X86_64_GLOB_DAT || unsafe { read_i64(entry.add(16)) } != 0
-                    || unsafe { *symbol.add(4) >> 4 } != 2
-                    || unsafe { *symbol.add(4) & 15 } != 1
-                    || unsafe { *symbol.add(5) & 3 } != 0
-                    || unsafe { read_u16(symbol.add(6)) } != 0
-                {
-                    return None;
-                }
-                continue;
-            }
-            if canonical.is_some() && unsafe { checked_symbol_name_equals(main, symbol,
-                b"__crabc_x86_64_loader_conventional_startup_v1", terminated) }? {
-                if canonical != Some(0)
-                    || !unsafe { conventional_startup_import_is_exact(entry, info, symbol) }
-                { return None; }
-                startup_imports = startup_imports.checked_add(1)?;
-            }
-        }
-    }
-    let valid_mode = match main.main_crt_mode {
-        MainCrtMode::Conventional => handoffs == 0,
-        MainCrtMode::Owned => handoffs == 1,
-    };
-    valid_mode.then_some(startup_imports)
+struct InitialPrivateImports {
+    canonical: Option<usize>,
+    handoffs: usize,
+    startups: usize,
 }
 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-unsafe fn conventional_startup_import_is_exact(entry: *const u8, info: u64, symbol: *const u8) -> bool {
-    info as u32 == R_X86_64_GLOB_DAT
-        && unsafe { read_i64(entry.add(16)) } == 0
-        && unsafe { *symbol.add(4) >> 4 } == 2
-        && unsafe { *symbol.add(4) & 15 } == 1
-        && unsafe { *symbol.add(5) & 3 } == 0
-        && unsafe { read_u16(symbol.add(6)) } == 0
-}
-
-/// The fixed installed libc has exactly one conventional-startup request.
-/// Classification marks its opened-file identity; validating main imports in
-/// the same pass as the owned handoff avoids decoding each main dynsym twice.
-/// Duplicate or foreign private slots are rejected before any graph write.
-#[cfg(feature = "x86_64-owned-dynamic-runtime")]
-unsafe fn validate_initial_private_imports(
-    graph: &InitialGraphState,
-    objects: &[Object],
-) -> Option<()> {
-    let mut canonical = None;
-    for index in 0..graph.object_count() {
-        if objects.get(index)?.canonical_libc_identity.is_some() {
-            if canonical.replace(index).is_some() { return None; }
-        }
-    }
-    let mut imports = unsafe { validate_main_private_imports(objects, canonical) }?;
-    // Structural unit fixtures that do not exercise installed-product
-    // classification retain their independent relocation coverage. A real
-    // product cannot reach this code without the selector's one mark.
-    let Some(canonical) = canonical else { return Some(()); };
-    for owner in 1..graph.object_count() {
-        let object = objects.get(owner)?;
-        let terminated = object.strsz != 0 && unsafe { object.strtab.add(object.strsz - 1).read() } == 0;
-        for (table, bytes) in [(object.rela, object.relasz), (object.jmprel, object.pltrelsz)] {
-            if bytes == 0 { continue; }
-            if table.is_null() || bytes % ELF64_RELA_SIZE != 0 { return None; }
-            for offset in 0..bytes / ELF64_RELA_SIZE {
-                let entry = unsafe { table.add(offset * ELF64_RELA_SIZE) };
-                let info = unsafe { read_u64(entry.add(8)) };
-                let symbol_index = (info >> 32) as usize;
-                if info as u32 == R_NONE || symbol_index == 0 { continue; }
-                let symbol = unsafe { direct_symbol(object, symbol_index) }?;
-                if !unsafe { could_be_private_startup_import(object, symbol, terminated) }? { continue; }
-                if !unsafe { checked_symbol_name_equals(object, symbol,
-                    b"__crabc_x86_64_loader_conventional_startup_v1", terminated) }? {
-                    continue;
-                }
-                if owner != canonical { return None; }
-                if !unsafe { conventional_startup_import_is_exact(entry, info, symbol) } { return None; }
-                imports = imports.checked_add(1)?;
+impl InitialPrivateImports {
+    fn new(graph: &InitialGraphState, objects: &[Object]) -> Option<Self> {
+        let mut canonical = None;
+        for index in 0..graph.object_count() {
+            if objects.get(index)?.canonical_libc_identity.is_some() && canonical.replace(index).is_some() {
+                return None;
             }
         }
+        Some(Self { canonical, handoffs: 0, startups: 0 })
     }
-    let merged_self = imports == 0
-        && objects.get(canonical)?.interpreter_self
-        && objects[0].main_crt_mode == MainCrtMode::Owned
-        && super::x86_64_conventional_startup_v1::reserved();
-    // A foreign conventional CRT has no private import; only the merged
-    // interpreter self can supply the in-image conventional record. A split
-    // or malformed libc that lost its import is not a conventional self.
-    let foreign_conventional = imports == 0
-        && objects[0].main_crt_mode == MainCrtMode::Conventional
-        && objects.get(canonical)?.interpreter_self;
-    (imports == 1 || merged_self || foreign_conventional).then_some(())
+
+    /// # Safety
+    /// The record is the readable dynsym entry for this relocation and `name`
+    /// is its validated string from the same transaction.
+    unsafe fn observe(&mut self, owner: usize, kind: u32, addend: i64,
+        symbol: *const u8, name: &[u8],
+    ) -> Option<()> {
+        let count = if owner == 0 && name == b"__crabc_x86_64_owned_crt_handoff" {
+            &mut self.handoffs
+        } else if self.canonical.is_some() && name == b"__crabc_x86_64_loader_conventional_startup_v1" {
+            if self.canonical != Some(owner) { return None; }
+            &mut self.startups
+        } else {
+            return Some(());
+        };
+        // SAFETY: The caller validated a complete dynsym record.
+        let exact = unsafe { *symbol.add(4) == 0x21 && *symbol.add(5) & 3 == 0 && read_u16(symbol.add(6)) == 0 };
+        if kind != R_X86_64_GLOB_DAT || addend != 0 || !exact { return None; }
+        *count = count.checked_add(1)?;
+        Some(())
+    }
+
+    fn complete(&self, objects: &[Object]) -> Option<()> {
+        let mode = objects.first()?.main_crt_mode;
+        if self.handoffs != usize::from(mode == MainCrtMode::Owned) { return None; }
+        // Unit fixtures without installed-product classification retain their
+        // independent relocation coverage.
+        let Some(canonical) = self.canonical else { return Some(()); };
+        let self_can_start = self.startups == 0 && objects.get(canonical)?.interpreter_self
+            && (mode == MainCrtMode::Conventional || super::x86_64_conventional_startup_v1::reserved());
+        (self.startups == 1 || self_can_start).then_some(())
+    }
 }
 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
