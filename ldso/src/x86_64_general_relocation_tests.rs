@@ -42,7 +42,10 @@ fn binding_slots_require_relro_in_hardened_profile() {
         image.rela(IMAGE_DATA as u64, kind, 1, 0);
         let mut object = image.object(false);
         object.relro_byte_len = 0;
-        let scope = SymbolScope { indices: &[0], module_count: 0, static_tls_count: 0, initial: true };
+        let scope = SymbolScope { indices: &[0], module_count: 0, static_tls_count: 0, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
         let without = unsafe { preflight_object(&scope, &[object], 0) };
         assert_eq!(without.is_some(), !cfg!(crabc_hardened));
         object.relro_virtual_address = IMAGE_DATA as u64;
@@ -62,7 +65,10 @@ fn symbol_address_slots_require_relro_in_hardened_profile() {
         image.rela(IMAGE_DATA as u64, kind, 1, 0);
         let mut object = image.object(false);
         object.relro_byte_len = 0;
-        let scope = SymbolScope { indices: &[0], module_count: 0, static_tls_count: 0, initial: true };
+        let scope = SymbolScope { indices: &[0], module_count: 0, static_tls_count: 0, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
         assert_eq!(unsafe { preflight_object(&scope, &[object], 0) }.is_some(), !cfg!(crabc_hardened));
         object.relro_virtual_address = IMAGE_DATA as u64;
         object.relro_byte_len = IMAGE_DATA_BYTES as u64;
@@ -862,7 +868,10 @@ fn ordinary_imports_across_private_prefix_boundary_keep_bounded_lookup() {
         objects[0].strsz = name.len() + 2;
         objects[1].strsz = name.len() + 2;
         let scope = SymbolScope { indices: &[0, 1], module_count: 0,
-            static_tls_count: 0, initial: true };
+            static_tls_count: 0, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
         assert_eq!(unsafe { word_value(&scope, &objects, 0, R_X86_64_GLOB_DAT, 1, 0) },
                    Some(provider.data.as_ptr() as u64));
         objects[0].strsz -= 1;
@@ -892,7 +901,10 @@ fn long_sysv_name_routes_to_its_first_bucket_and_keeps_malformed_rejection() {
         chains: unsafe { provider.storage.add(IMAGE_HASH + 36).cast() }, symbol_count: 5,
     };
     let scope = SymbolScope { indices: &[0, 1], module_count: 0,
-        static_tls_count: 0, initial: true };
+        static_tls_count: 0, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
     assert_eq!(unsafe { word_value(&scope, &objects, 0, R_X86_64_GLOB_DAT, 1, 0) },
                Some(provider.data.as_ptr() as u64));
     objects[0].strsz -= 1;
@@ -1131,7 +1143,10 @@ fn allocated_common_symbols_resolve_as_data_and_supply_copy_storage() {
     provider.symbol(1, 5, 1, 0, 1, 0x1000, 8);
     let objects = [main.object(false), provider.object(true)];
     let scope = SymbolScope { indices: &[0, 1], module_count: 0,
-        static_tls_count: 0, initial: true };
+        static_tls_count: 0, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
     assert!(matches!(unsafe { find_runtime_symbol(objects.iter().map(Some), b"value") },
         Some(RuntimeSymbol::Address(address)) if address == provider.data.as_ptr() as u64));
     for kind in [R_64, R_X86_64_GLOB_DAT] {
@@ -1159,7 +1174,10 @@ fn canonical_plt_address_preserves_pointer_identity_without_self_binding() {
     provider.symbol(1, 2, 1, 0, 1, 0x1000, 8);
     let objects = [main.object(false), provider.object(true)];
     let scope = SymbolScope { indices: &[0, 1], module_count: 0,
-        static_tls_count: 0, initial: true };
+        static_tls_count: 0, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
     let canonical = objects[0].base + 0x600;
     let definition = objects[1].base + 0x1000;
     assert!(matches!(unsafe { find_runtime_symbol(objects.iter().map(Some), b"value") },
@@ -1214,7 +1232,10 @@ fn ordered_lookup_reuses_name_across_sysv_and_gnu_tables() {
         chains: unsafe { gnu.storage.add(IMAGE_HASH + 28).cast() }, symbol_count: 5,
     };
     let scope = SymbolScope { indices: &[0, 1, 2], module_count: 0,
-        static_tls_count: 0, initial: true };
+        static_tls_count: 0, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
     assert_eq!(unsafe { lookup(&scope, &objects, 0, 1, false, false) }.unwrap().unwrap().owner, 2);
     assert!(matches!(unsafe { find_runtime_symbol([Some(&objects[1]), Some(&objects[2])], b"value") },
         Some(RuntimeSymbol::Address(address)) if address == gnu.data.as_ptr() as u64));
@@ -1362,7 +1383,10 @@ fn ordinary_word_resolution_keeps_requestor_validation_and_mixed_hash_scope() {
         chains: unsafe { gnu.storage.add(IMAGE_HASH + 28).cast() }, symbol_count: 5,
     };
     let scope = SymbolScope { indices: &[0, 1, 2], module_count: 0,
-        static_tls_count: 0, initial: true };
+        static_tls_count: 0, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
     // The first weak definition wins, even with a later strong GNU export.
     assert_eq!(unsafe { word_value(&scope, &objects, 0, R_X86_64_GLOB_DAT, 1, 0) },
                Some(sysv.data.as_ptr() as u64));
@@ -1413,7 +1437,10 @@ fn copy_lookup_skips_main_even_when_main_is_not_first_in_scope() {
     provider.symbol(1, 1, 1, 0, 1, 0x1000, 8);
     let objects = [main.object(false), missing.object(true), provider.object(true)];
     let scope = SymbolScope { indices: &[1, 0, 2], module_count: 0,
-        static_tls_count: 0, initial: true };
+        static_tls_count: 0, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
     assert_eq!(unsafe { lookup(&scope, &objects, 0, 1, false, true) }.unwrap().unwrap().owner, 2);
     assert_eq!(unsafe { lookup(&scope, &objects, 0, 1, false, false) }.unwrap().unwrap().owner, 0);
     let malformed = SymbolScope { indices: &[usize::MAX, 0], ..scope };
@@ -1512,7 +1539,10 @@ fn tlsdesc_static_checks_both_words_and_returns_tp_offset() {
     object.tls_module_id = 1;
     object.tls_memsz = 16;
     object.tls_offset_below_tp = 32;
-    let scope = SymbolScope { indices: &[0], module_count: 1, static_tls_count: 1, initial: true };
+    let scope = SymbolScope { indices: &[0], module_count: 1, static_tls_count: 1, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
     // SAFETY: The fixture owns its ELF metadata, writable target and TLS coordinates.
     unsafe {
         relocate_initial_graph(&graph(1), &[object]).unwrap();
@@ -1593,7 +1623,10 @@ fn tlsdesc_requires_complete_relro_in_hardened_profile() {
     image.rela(IMAGE_DATA as u64, R_X86_64_TLSDESC, 0, 4);
     let mut object = image.object(false);
     object.tls_module_id = 1; object.tls_memsz = 16; object.tls_offset_below_tp = 32;
-    let scope = SymbolScope { indices: &[0], module_count: 1, static_tls_count: 1, initial: true };
+    let scope = SymbolScope { indices: &[0], module_count: 1, static_tls_count: 1, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        };
     object.relro_virtual_address = (IMAGE_DATA + 4096) as u64;
     object.relro_byte_len = 16;
     assert_eq!(unsafe { preflight_object(&scope, &[object], 0) }.is_some(), !cfg!(crabc_hardened));
