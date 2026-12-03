@@ -3028,10 +3028,21 @@ unsafe fn create_selected_worker_with_attributes(
     if !static_tls::is_ready() {
         return ENOTSUP;
     }
-    // Musl `__pthread_create`'s first-thread setup (`!libc.threaded`) calls
-    // `__membarrier_init` before the process can become multi-threaded.
+    // Musl first unblocks SIGPT_SET (SIGCANCEL 33 and SIGSYNCCALL 34,
+    // excluding SIGTIMER 32), then initializes membarrier before threading.
     #[cfg(crabc_x86_owned_runtime)]
     if PROCESS_BECAME_THREADED.swap(1, Ordering::Relaxed) == 0 {
+        let internal_thread_signals = 3_u64 << 32;
+        // SAFETY: the kernel reads exactly eight initialized bytes from this live stack value.
+        let _ = unsafe {
+            raw_syscall::syscall4(
+                raw_syscall::SYS_RT_SIGPROCMASK,
+                1,
+                core::ptr::addr_of!(internal_thread_signals) as usize as i64,
+                0,
+                8,
+            )
+        };
         super::membarrier::register_private_expedited();
     }
     // A detached child cannot release its active stack/TLS mappings itself.
