@@ -50,6 +50,9 @@ PRODUCT_TREES = (
 PRODUCT_FILES = (
     "Cargo.lock",
     "Cargo.toml",
+    "compat/allocator/mallocng_prototype/bridge.c",
+    "compat/allocator/mallocng_prototype/donate_gaps.c",
+    "compat/allocator/mallocng_prototype/glue.h",
     "compat/allocator/native-mi-adapter/Cargo.toml",
     "compat/allocator/native-mi-adapter/src/lib.rs",
     "compat/allocator/runtime-ticket-zero-adapter/Cargo.toml",
