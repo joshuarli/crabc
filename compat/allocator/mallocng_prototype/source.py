@@ -60,6 +60,20 @@ def validate_provenance(root: Path, state: Mapping[str, object], provenance: Map
         raise ValueError("mallocng provenance claims another allocator")
 
 
+def validate_dynamic_product_identity(root: Path, manifest: Mapping[str, object], files: Mapping[str, object],
+                                      state: Mapping[str, object], provenance: Mapping[str, object],
+                                      architecture: str) -> None:
+    """Validate mallocng identity using only manifest-bound allocator records."""
+    if architecture != "x86_64" or manifest.get("build_profile") != "release":
+        raise ValueError("mallocng product must be a native x86-64 release")
+    if manifest.get("allocator_backend") != BACKEND or COPYRIGHT not in files:
+        raise ValueError("mallocng product lacks its manifest identity or pinned musl copyright notice")
+    if ("share/crabc/dynamic-product-state.json" not in files
+            or "share/crabc/libc-shared.provenance.json" not in files):
+        raise ValueError("mallocng product lacks manifest-bound allocator state or provenance")
+    validate_provenance(root, state, provenance)
+
+
 def build_allocator(archive: Path, work: Path, *, environment: dict[str, str] | None = None,
                     dynamic: bool = True) -> Path:
     pin = musl_pin(ROOT)

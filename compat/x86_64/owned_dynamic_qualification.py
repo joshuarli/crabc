@@ -301,11 +301,11 @@ def _product_identity_from_state(product: Path, manifest: dict, state: dict | No
     )
     if "mallocng" in (allocator_backend, manifest.get("allocator_backend")):
         require(allocator_backend == manifest.get("allocator_backend"), "mallocng manifest and state disagree")
-        import owned_posix_product_evidence as products
-        require(ARCH["arch"] == "x86_64", "mallocng materialization requires native x86-64")
+        files = manifest.get("files")
+        require(isinstance(files, dict), "mallocng manifest files are malformed")
         try:
-            products._validate_dynamic_product(product)
-        except products.ProductEvidenceError as error:
+            mallocng.validate_dynamic_product_identity(ROOT, manifest, files, state, provenance, ARCH["arch"])
+        except ValueError as error:
             raise QualificationError(f"installed mallocng product validation failed: {error}") from error
     require(state.get("runtime_v1_published") is False and state.get("public_support") is False
             and state.get("campaign_complete") is False,

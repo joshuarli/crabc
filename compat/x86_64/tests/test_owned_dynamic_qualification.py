@@ -266,6 +266,70 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
         source_digest.assert_called_once_with(self.root)
         self.assertEqual(events, ["product", "source"])
 
+    def test_mallocng_identity_uses_narrow_shared_provenance_validation(self):
+        import owned_posix_product_evidence as products
+
+        mallocng = qualification.mallocng
+        source_root = mallocng.ROOT
+        member_digest = "a" * 64
+        state = {
+            "allocator_backend": mallocng.BACKEND,
+            "allocator_lifecycle_test_audit": False,
+            "allocator_promoted": False,
+            "source_sha256": self.source,
+            "contracts": {"contracts": "c" * 64},
+            "runtime_v1_published": False,
+            "campaign_complete": False,
+            "public_support": False,
+            "modes": ["dynamic-pie", "dynamic-non-pie", "dynamic-shared-object"],
+            "runtime_profile": qualification.MATERIALIZATION_PROFILE,
+            "qualification": qualification.MATERIALIZATION_QUALIFICATION,
+        }
+        mallocng_record = {
+            "upstream": mallocng.musl_pin(source_root),
+            "glue_sha256": mallocng.glue_digests(source_root),
+            "member": mallocng.MEMBER,
+            "member_sha256": member_digest,
+        }
+        provenance = {
+            "allocator_backend": mallocng.BACKEND,
+            "mallocng_allocator": mallocng_record,
+            "selected_members": {mallocng.MEMBER: member_digest},
+            "libc_command": [mallocng.RUST_CFG],
+            "libc_shared_link_command": [f"$BUILD/objects/{mallocng.MEMBER}"],
+        }
+        files = {
+            mallocng.COPYRIGHT: "b" * 64,
+            "share/crabc/dynamic-product-state.json": "c" * 64,
+            "share/crabc/libc-shared.provenance.json": "d" * 64,
+        }
+        manifest = {"allocator_backend": mallocng.BACKEND, "build_profile": "release", "files": files}
+        product = self.work / "mallocng-product"
+        with mock.patch.object(qualification, "ROOT", source_root), \
+                mock.patch.object(qualification, "contract_digests", return_value=state["contracts"]), \
+                mock.patch.object(qualification, "digest", return_value="e" * 64), \
+                mock.patch.object(products, "_validate_dynamic_product",
+                                  side_effect=AssertionError("full product evidence is outside this boundary")):
+            identity = qualification._product_identity_from_state(
+                product, manifest, state, provenance, self.source
+            )
+        self.assertEqual(identity, "e" * 64)
+        for changed_manifest in (
+            manifest | {"build_profile": "debug"},
+            manifest | {"files": {key: value for key, value in files.items() if key != mallocng.COPYRIGHT}},
+        ):
+            with self.subTest(manifest=changed_manifest), \
+                    self.assertRaises(ValueError):
+                mallocng.validate_dynamic_product_identity(
+                    source_root, changed_manifest, changed_manifest["files"], state, provenance, "x86_64"
+                )
+        changed = dict(provenance)
+        changed["mallocng_allocator"] = mallocng_record | {"member_sha256": "f" * 64}
+        with self.assertRaisesRegex(ValueError, "object provenance"):
+            mallocng.validate_dynamic_product_identity(
+                source_root, manifest, files, state, changed, "x86_64"
+            )
+
     def test_bracketed_product_identity_rejects_a_mutated_payload(self):
         product, _manifest_path, _manifest, validate = self.materialized_product("mutated-product")
         with mock.patch.object(driver, "validate_installation", side_effect=validate):

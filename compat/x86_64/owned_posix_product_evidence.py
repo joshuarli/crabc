@@ -820,20 +820,14 @@ def _validate_dynamic_product_uncached(root: Path) -> tuple[Path, dict[str, str]
 
 def _validate_mallocng_product(root: Path, files: Mapping[str, str], combined: dict | None,
                                manifest: Mapping[str, object]) -> None:
-    if ARCH != "x86_64" or manifest.get("build_profile") != "release":
-        _fail("mallocng product must be a native x86-64 release")
-    if manifest.get("allocator_backend") != mallocng.BACKEND or mallocng.COPYRIGHT not in files:
-        _fail("mallocng product lacks its manifest identity or pinned musl copyright notice")
     state = "share/crabc/dynamic-product-state.json"
     provenance = "share/crabc/libc-shared.provenance.json"
     placements = {} if combined is None else combined["products"]["dynamic"]["placements"]
-    if state not in files or provenance not in files:
-        _fail("mallocng product lacks manifest-bound allocator state or provenance")
     state_record = _json_object(root / placements.get(state, state), "dynamic allocator state", integer_schema=False)
     provenance_record = _json_object(root / placements.get(provenance, provenance), "dynamic allocator provenance",
                                      integer_schema=False)
     try:
-        mallocng.validate_provenance(ROOT, state_record, provenance_record)
+        mallocng.validate_dynamic_product_identity(ROOT, manifest, files, state_record, provenance_record, ARCH)
     except ValueError as error:
         raise ProductEvidenceError(str(error)) from error
 
