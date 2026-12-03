@@ -165,16 +165,16 @@ unsafe fn definition_at(owner: usize, symbol: *const u8) -> Definition {
     }
 }
 
-/// Whether the NUL-terminated string at `string` (with `available` bytes to
-/// the end of a table whose last byte is NUL) equals `name`, stopping at the
-/// first difference.
+/// Match `name` in a symbol string table whose last byte is NUL.
+/// # Safety
+/// The `available` bytes starting at `string` must remain readable and immutable.
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
 unsafe fn terminated_name_equals(string: *const u8, available: usize, name: &[u8]) -> bool {
-    // Equal means `name` then a NUL; the table's final NUL bounds every
-    // string, so `name.len() + 1` in-table bytes decide it in one compare.
     available > name.len()
-        && unsafe { core::slice::from_raw_parts(string, name.len()) } == name
+        // SAFETY: The byte at index `name.len()` is inside the checked table tail.
         && unsafe { string.add(name.len()).read() } == 0
+        // SAFETY: The same check admits the preceding `name.len()` bytes.
+        && unsafe { core::slice::from_raw_parts(string, name.len()) } == name
 }
 
 /// Match a private import name while retaining bounded-name validation for
