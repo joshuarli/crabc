@@ -160,8 +160,9 @@ def rows(path):
 if any(row[-1] in expected for row in rows(dynsym_path)):
     raise SystemExit('private libc helper copy leaked into dynsym')
 local = [row for row in rows(symtab_path) if row[-1] in expected]
+metadata = [policy['type'], policy['binding'], policy['visibility']]
 if (len(local) != len(expected) or {row[-1] for row in local} != expected
-        or any(row[3:6] != ['FUNC', 'LOCAL', 'DEFAULT'] or row[6] in {'UND', 'ABS'} for row in local)):
+        or any(row[3:6] != metadata or row[6] in {'UND', 'ABS'} for row in local)):
     raise SystemExit('private libc helper symtab rows differ')
 for path, label in ((libc_undefined_path, 'libc'), (loader_undefined_path, 'loader')):
     if any(line.split() and line.split()[-1] in expected for line in path.read_text(encoding='utf-8').splitlines()):
@@ -221,7 +222,7 @@ for receipt_path in (direct_receipt, dso_receipt, consumer_receipt, interpose_re
         raise SystemExit('dynamic application link omits its exact helper localization option')
 for receipt_path in (direct_receipt, dso_receipt, consumer_receipt):
     receipt = json.loads(receipt_path.read_text(encoding='utf-8'))
-    if receipt.get('link_trace', []).count(member) != 1:
+    if [line.removeprefix('trace: ') for line in receipt.get('link_trace', [])].count(member) != 1:
         raise SystemExit('ordinary image did not extract its own helper archive member')
 consumer_link = json.loads(consumer_receipt.read_text(encoding='utf-8'))
 consumer_command = consumer_link['link_command']

@@ -309,6 +309,8 @@ class FixedCMimallocProducerMetadataTests(unittest.TestCase):
             **contract["shared_libc"],
         }
         shared["libc_shared_link_command"].extend([
+            "--gc-sections", *(f"--undefined={name}" for name in helpers.helper_names(contract)),
+            "--undefined=mi_bitmap_popcount",
             "--exclude-libs=libcrabc-builtins.a", "$BUILD/libcrabc-builtins.a",
         ])
         manifest["files"]["usr/lib/libcrabc-builtins.a"] = "9" * 64
@@ -336,6 +338,44 @@ class FixedCMimallocProducerMetadataTests(unittest.TestCase):
         shared["libc_shared_link_command"].append("--exclude-libs=libcrabc-builtins.a")
         with self.assertRaises(producer.ProducerMetadataError):
             producer.account_producer_metadata(facts, static, shared, manifest)
+
+    def test_helper_composition_rejects_missing_or_extra_section_roots(self):
+        for change in ("missing-gc", "duplicate-gc", "no-gc", "missing-root", "missing-bitmap", "duplicate-root", "extra-root"):
+            with self.subTest(change=change):
+                facts, static, shared, manifest = self.helper_composition_fixture()
+                command = shared["libc_shared_link_command"]
+                root = next(item for item in command if item.startswith("--undefined="))
+                if change == "missing-gc":
+                    command.remove("--gc-sections")
+                elif change == "duplicate-gc":
+                    command.append("--gc-sections")
+                elif change == "no-gc":
+                    command.append("--no-gc-sections")
+                elif change == "missing-root":
+                    command.remove(root)
+                elif change == "missing-bitmap":
+                    command.remove("--undefined=mi_bitmap_popcount")
+                elif change == "duplicate-root":
+                    command.append(root)
+                else:
+                    command.append("--undefined=unexpected_helper")
+                with self.assertRaises(producer.ProducerMetadataError):
+                    producer.account_producer_metadata(facts, static, shared, manifest)
+
+    def test_debug_manifest_cannot_exempt_release_link_policy(self):
+        for real_debug_shape in (False, True):
+            with self.subTest(real_debug_shape=real_debug_shape):
+                facts, static, shared, manifest = self.helper_composition_fixture()
+                manifest["build_profile"] = "debug"
+                self.assertNotIn("build_profile", shared)
+                command = shared["libc_shared_link_command"]
+                command.remove("--undefined=mi_bitmap_popcount")
+                if real_debug_shape:
+                    index = command.index("--exclude-libs=libcrabc-builtins.a")
+                    command[index] += ",libcrabc-source-core.a"
+                    command.append("$BUILD/libcrabc-source-core.a")
+                with self.assertRaises(producer.ProducerMetadataError):
+                    producer.account_producer_metadata(facts, static, shared, manifest)
 
     def test_helper_composition_rejects_unbound_policy_archive_or_private_copy(self):
         for field in ("source", "archive", "link-input", "manifest", "dynsym", "missing-policy",
