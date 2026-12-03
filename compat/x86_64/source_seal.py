@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from collections.abc import Mapping
 from dataclasses import dataclass
 import hashlib
 import json
@@ -34,7 +35,7 @@ import stat
 import subprocess
 import sys
 import tempfile
-from typing import Callable, Iterable, Mapping, Sequence
+from typing import Callable, Iterable, Sequence
 
 if __package__:
     from .native_arch import native_arch
@@ -267,7 +268,14 @@ def same_evidence(retained: object, observed: object) -> bool:
     def text(value: object) -> str:
         return json.dumps(value, sort_keys=True, allow_nan=False)
 
-    return text(retained) == text(_with_retained_revisions(retained, observed))
+    expected = text(retained)
+    try:
+        if expected == text(observed):
+            return True
+    except TypeError:
+        # Recollection also accepts Mapping implementations the JSON encoder cannot serialize.
+        pass
+    return expected == text(_with_retained_revisions(retained, observed))
 
 
 # ---------------------------------------------------------------------------
