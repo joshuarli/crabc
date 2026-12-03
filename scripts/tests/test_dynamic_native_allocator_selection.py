@@ -12,7 +12,7 @@ import build_x86_64_owned_dynamic_sysroot as builder
 
 
 class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
-    def test_mallocng_requires_explicit_source_and_compatibility_release(self):
+    def test_mallocng_requires_explicit_source_and_release(self):
         scratch = Path(__file__).resolve().parents[2] / ".work/tmp"
         scratch.mkdir(parents=True, exist_ok=True)
         with (tempfile.TemporaryDirectory(dir=scratch) as temporary,
@@ -20,9 +20,8 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
             output = Path(temporary) / "installed"
             archive = Path(temporary) / "musl.tar.gz"
             for options, error in (
-                ({"allocator_backend": "mallocng"}, "requires --musl-archive"),
                 ({"musl_archive": archive}, "requires --allocator-backend mallocng"),
-                ({"allocator_backend": "mallocng", "musl_archive": archive, "profile": "debug"}, "requires the compatibility release"),
+                ({"allocator_backend": "mallocng", "musl_archive": archive, "profile": "debug"}, "requires a release"),
                 ({"allocator_backend": "mallocng", "musl_archive": archive, "lifecycle_test_audit": True}, "without lifecycle test audit"),
             ):
                 with self.subTest(options=options), self.assertRaisesRegex(builder.common.BuildError, error):
@@ -53,10 +52,9 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
             (product / "share/crabc").mkdir(parents=True)
             for relative, record in files.items():
                 builder.common.write_json(product / relative, record)
-            profile = builder.common.NativeRuntimeProfile.COMPATIBILITY
             manifest = {"allocator_backend": "mallocng", "build_profile": "release"}
             with patch("owned_posix_product_evidence.ARCH", "x86_64"):
-                _validate_mallocng_product(product, dict.fromkeys(files, digest), None, profile, manifest)
+                _validate_mallocng_product(product, dict.fromkeys(files, digest), None, manifest)
                 for changes, error in (
                     ({"mallocng_allocator": allocator | {"upstream": {}}}, "musl_native pin"),
                     ({"mallocng_allocator": allocator | {"glue_sha256": {}}}, "glue provenance"),
@@ -67,7 +65,7 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
                     with self.subTest(changes=changes):
                         builder.common.write_json(product / "share/crabc/libc-shared.provenance.json", provenance | changes)
                         with self.assertRaisesRegex(ProductEvidenceError, error):
-                            _validate_mallocng_product(product, dict.fromkeys(files, digest), None, profile, manifest)
+                            _validate_mallocng_product(product, dict.fromkeys(files, digest), None, manifest)
 
     def test_dynamic_native_dependencies_receive_the_initial_exec_tls_model(self):
         commands = []

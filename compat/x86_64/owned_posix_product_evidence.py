@@ -776,7 +776,7 @@ def _validate_dynamic_product_uncached(root: Path) -> tuple[Path, dict[str, str]
     _physical_directory(root / "usr/include", "dynamic product headers")
     files = _validate_product_tree(root, "dynamic", files, aliases, combined)
     if manifest.get("allocator_backend") == mallocng.BACKEND or mallocng.COPYRIGHT in dynamic_files:
-        _validate_mallocng_product(root, dynamic_files, combined, profile, manifest)
+        _validate_mallocng_product(root, dynamic_files, combined, manifest)
     receipt = "share/crabc/crt.provenance.json"
     if combined is not None:
         receipt = combined["products"]["dynamic"]["placements"][receipt]
@@ -800,9 +800,9 @@ def _validate_dynamic_product_uncached(root: Path) -> tuple[Path, dict[str, str]
 
 
 def _validate_mallocng_product(root: Path, files: Mapping[str, str], combined: dict | None,
-                               profile: NativeRuntimeProfile, manifest: Mapping[str, object]) -> None:
-    if ARCH != "x86_64" or profile is not NativeRuntimeProfile.COMPATIBILITY or manifest.get("build_profile") != "release":
-        _fail("mallocng product must be a native x86-64 compatibility release")
+                               manifest: Mapping[str, object]) -> None:
+    if ARCH != "x86_64" or manifest.get("build_profile") != "release":
+        _fail("mallocng product must be a native x86-64 release")
     if manifest.get("allocator_backend") != mallocng.BACKEND or mallocng.COPYRIGHT not in files:
         _fail("mallocng product lacks its manifest identity or pinned musl copyright notice")
     state = "share/crabc/dynamic-product-state.json"
