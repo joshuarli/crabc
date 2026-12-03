@@ -15,7 +15,7 @@ action=full
 allocator_backend=accepted-c
 case_product=
 case_name=
-usage='[--work NEW_DIR [--prepare] [--allocator-backend accepted-c|native-shadow] | --resume WORK --next | --resume WORK --case PRODUCT CASE | --resume WORK --finish | --supplied-work WORK]'
+usage='[--work NEW_DIR [--prepare] [--allocator-backend accepted-c|native-shadow|mallocng] | --resume WORK --next | --resume WORK --case PRODUCT CASE | --resume WORK --finish | --supplied-work WORK]'
 case "$#" in
     0) ;;
     2) if [ "$1" = --work ] && [ -n "$2" ]; then
@@ -59,7 +59,7 @@ case "$#" in
     *) printf 'usage: %s %s\n' "$0" "$usage" >&2; exit 2 ;;
 esac
 case "$allocator_backend" in
-    accepted-c|native-shadow) ;;
+    accepted-c|native-shadow|mallocng) ;;
     *) printf 'unsupported materialized dynamic allocator backend: %s\n' "$allocator_backend" >&2; exit 2 ;;
 esac
 readonly supplied explicit_work resumed action allocator_backend case_product case_name
@@ -239,8 +239,8 @@ if [ "$supplied" -eq 0 ]; then
     architecture_arguments=()
     if [ "$native_arch" = aarch64 ]; then architecture_arguments=(--architecture aarch64); fi
     allocator_arguments=()
-    if [ "$allocator_backend" = native-shadow ]; then
-        allocator_arguments=(--allocator-backend native-shadow)
+    if [ "$allocator_backend" != accepted-c ]; then
+        allocator_arguments=(--allocator-backend "$allocator_backend")
     fi
     guard=(python3 -B "$ROOT/compat/x86_64/source_seal.py" guard --)
     "${guard[@]}" python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/installed" "${architecture_arguments[@]}" "${allocator_arguments[@]}"

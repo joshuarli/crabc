@@ -138,6 +138,13 @@ class Context:
     inputs: Mapping[str, Mapping[str, object]]
     outputs: dict[str, dict[str, str]] = field(default_factory=dict)
     dry_run: bool = False
+    allocator_backend: str = "accepted-c"
+
+    def allocator_arguments(self) -> list[str]:
+        require(self.allocator_backend in ("accepted-c", "mallocng"), "unsupported candidate allocator backend")
+        if self.allocator_backend == "accepted-c":
+            return []
+        return ["--allocator-backend", self.allocator_backend]
 
     def rel(self, path: Path) -> str:
         return path.relative_to(self.root).as_posix()
@@ -271,11 +278,11 @@ def _plan(profile: str = "correctness") -> tuple[Step, ...]:
     steps: list[Step] = [
         # One product cohort for every family and gate.
         Step("static-products", "cohort",
-             lambda c: _d("owned-posix-static-products", c.template("{work}/out/static")),
+             lambda c: _d("owned-posix-static-products", c.template("{work}/out/static"), *c.allocator_arguments()),
              (Output("preparation", fixed="{work}/out/static/preparation.json"),),
              fresh=("{work}/out/static",)),
         Step("dynamic-products", "cohort",
-             lambda c: _d("materialized-dynamic-sysroot", "--work", c.template("{work}/out/dynamic")),
+             lambda c: _d("materialized-dynamic-sysroot", "--work", c.template("{work}/out/dynamic"), *c.allocator_arguments()),
              (Output("qualification", fixed="{work}/out/dynamic/qualification.json"),),
              fresh=("{work}/out/dynamic",)),
         Step("publish-dynamic-product", "cohort",
@@ -571,6 +578,15 @@ def preflight(root: Path, context: Context, steps: Sequence[Step]) -> list[str]:
     """Name every condition that would stop the run before its first step."""
 
     blockers = []
+    if context.allocator_backend == "mallocng":
+        if ARCH["arch"] != "x86_64":
+            blockers.append("mallocng qualification requires native x86-64")
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from compat.allocator.mallocng_prototype import source as mallocng
+        archive = mallocng.pinned_archive(root)
+        if not archive.is_file() or archive.resolve() != archive or _digest(archive) != mallocng.musl_pin(root)["sha256"]:
+            blockers.append(f"pinned mallocng source is missing or changed: {archive.relative_to(root)}")
     selected_image = os.environ.get("CRABC_X86_64_CORE_IMAGE", ARCH["image"])
     if selected_image != ARCH["image"]:
         blockers.append("qualification requires the pinned core image; development image override is selected")
@@ -742,11 +758,20 @@ def _validate_products(root: Path, step: Step, found: Mapping[str, str], context
         if step.id == "static-products":
             import owned_posix_static_products as static
 
-            static.validate_receipt(root, root / found["preparation"])
+            receipt = root / found["preparation"]
+            static.validate_receipt(root, receipt)
+            primary = static.product_paths(receipt.parent)["primary"]
+            manifest = json.loads((primary / static.package.MANIFEST_RELATIVE_PATH).read_bytes())
+            require(manifest["allocator_backend"] == context.allocator_backend,
+                    "static cohort uses a different allocator backend")
         elif step.id == "dynamic-products":
             import owned_dynamic_qualification as dynamic
 
-            dynamic.validate_receipt(root / found["qualification"])
+            receipt = root / found["qualification"]
+            dynamic.validate_receipt(receipt)
+            state = dynamic.read(receipt.parent / "installed/share/crabc/dynamic-product-state.json")
+            require(state["allocator_backend"] == context.allocator_backend,
+                    "dynamic cohort uses a different allocator backend")
     except Exception as error:
         raise CandidateError(f"{step.id} retained product validation failed: {error}") from error
 
@@ -877,10 +902,11 @@ def _sealed(root: Path, source: Source) -> dict[str, str]:
 
 def execute(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]], *,
             runner: Runner = _run, source: Source = source_seal.seal,
-            through: str | None = None, profile: str = "correctness") -> dict[str, object]:
+            through: str | None = None, profile: str = "correctness",
+            allocator_backend: str = "accepted-c") -> dict[str, object]:
     """Run or resume the candidate sequence; always write `summary.json`."""
 
-    context = Context(root, work, inputs)
+    context = Context(root, work, inputs, allocator_backend=allocator_backend)
     steps = plan(through, profile)
     blockers = preflight(root, context, steps)
     sealed = _sealed(root, source)
@@ -888,6 +914,8 @@ def execute(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]], 
     candidate = work / "candidate.json"
     identity = {"schema": SCHEMA, "product_sha256": sealed["content_sha256"],
                 "core_image": os.environ.get("CRABC_X86_64_CORE_IMAGE", ARCH["image"])}
+    if allocator_backend != "accepted-c":
+        identity["allocator_backend"] = allocator_backend
     if candidate.exists():
         retained = json.loads(candidate.read_text(encoding="utf-8"))
         require(isinstance(retained, dict) and set(retained) == {*identity, "input_seals"},
@@ -1004,10 +1032,11 @@ def execute(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]], 
 
 
 def dry_run(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]],
-            through: str | None = None, profile: str = "correctness") -> dict[str, object]:
+            through: str | None = None, profile: str = "correctness",
+            allocator_backend: str = "accepted-c") -> dict[str, object]:
     """Resolve every step's command with placeholders; run and write nothing."""
 
-    context = Context(root, work, inputs, dry_run=True)
+    context = Context(root, work, inputs, dry_run=True, allocator_backend=allocator_backend)
     steps = plan(through, profile)
     rendered = []
     for step in steps:
@@ -1038,15 +1067,17 @@ def main(arguments: Sequence[str] | None = None) -> int:
     parser.add_argument("--through", help="run only the prefix ending at this step")
     parser.add_argument("--profile", choices=("correctness", "full"), default="correctness",
                         help="default: correctness; full includes performance for post-completion qualification")
+    parser.add_argument("--allocator-backend", choices=("accepted-c", "mallocng"), default="accepted-c")
     parser.add_argument("--dry-run", action="store_true")
     values = parser.parse_args(arguments)
     try:
         work = _work(ROOT, values.work)
         inputs = _load_inputs(ROOT, values.inputs)
         if values.dry_run:
-            print(json.dumps(dry_run(ROOT, work, inputs, values.through, values.profile), indent=2, sort_keys=True))
+            print(json.dumps(dry_run(ROOT, work, inputs, values.through, values.profile, values.allocator_backend), indent=2, sort_keys=True))
             return 0
-        summary = execute(ROOT, work, inputs, through=values.through, profile=values.profile)
+        summary = execute(ROOT, work, inputs, through=values.through, profile=values.profile,
+                          allocator_backend=values.allocator_backend)
     except CandidateError as error:
         print(f"x86 qualification candidate: ERROR: {error}", file=sys.stderr)
         return 2

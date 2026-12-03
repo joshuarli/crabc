@@ -213,7 +213,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   parity-ledger  validate the parity ledger and replay every foundation-verified family receipt in the native container
   campaign-promotion-check [--qualification-receipt PATH]  run the final promotion gate when it is ready
   campaign-all [--qualification-receipt PATH]  run the complete native x86 campaign gate sequence
-  qualification-candidate --work DIR [--profile correctness|full] [--inputs FILE] [--through STEP] [--dry-run]  build one cohort, run family aggregates and selected gate producers; defaults to correctness with performance deferred until feature completion; restartable on revisions with the same product source
+  qualification-candidate --work DIR [--profile correctness|full] [--allocator-backend accepted-c|mallocng] [--inputs FILE] [--through STEP] [--dry-run]  build one cohort, run family aggregates and selected gate producers; defaults to correctness with performance deferred until feature completion; restartable on revisions with the same product source
   routine-c-abi-matrix <family-id>  run checked routine C ABI evidence for one family
   headers-layouts-aggregate  run finite non-promoting header accounting evidence
   image  build the pinned Linux/amd64 core-evidence image from the sources lock
@@ -501,7 +501,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-loader-family validate --receipt FILE  replay the retained loader-family component
   owned-passwd [DYNAMIC_SYSROOT]         test installed local passwd parsing, lookup and FILE cursors
   owned-posix-composition [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test shared POSIX process state and cancellation
-  owned-posix-static-products WORK [--allocator-backend accepted-c|native-shadow]  prepare two reproducible static trees and an extracted tree
+  owned-posix-static-products WORK [--allocator-backend accepted-c|native-shadow|mallocng]  prepare two reproducible static trees and an extracted tree
   owned-posix-family --static-preparation FILE --dynamic-qualification FILE --output NEW_DIR  execute the prepared static and dynamic POSIX family matrix
   owned-posix-native --family-execution FILE --crypt-profile FILE --atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR  execute the five native POSIX components on the matrix's installed product
   owned-pthread-family --family-execution FILE --output NEW_DIR [--jobs 1|2|3]  validate installed pthread/TLS behavior on the matrix products
@@ -529,7 +529,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-dynamic-pthread-exit  test installed dynamic main and last pthread exit
   owned-dynamic-fork  test installed loader, TLS and pthread fork transactions
   runtime-private-facades [DYNAMIC_SYSROOT]  run crabc-rs RuntimeV1 dl/thread/cfile facades through an installed dynamic product
-  materialized-dynamic-sysroot [--work NEW_DIR [--prepare] [--allocator-backend accepted-c|native-shadow]]  build and test the installed initial-graph shared runtime
+  materialized-dynamic-sysroot [--work NEW_DIR [--prepare] [--allocator-backend accepted-c|native-shadow|mallocng]]  build and test the installed initial-graph shared runtime
   materialized-dynamic-sysroot --resume WORK --next|--case PRODUCT CASE|--finish  resume one validated dynamic product case or finish its receipt
   crt-object-bundle  stage and audit the private five-object x86 Rust CRT bundle
   unwinder-build  build and audit the pinned standalone Rust unwind archive (not runtime qualification)
@@ -8107,11 +8107,11 @@ case "$command" in
         if [ "$#" -eq 3 ] && [ "$2" = --allocator-backend ]; then
             case "$3" in
                 accepted-c) ;;
-                native-shadow) static_allocator_arguments=(--allocator-backend native-shadow) ;;
+                native-shadow|mallocng) static_allocator_arguments=(--allocator-backend "$3") ;;
                 *) fail "unsupported static preparation allocator backend: $3" ;;
             esac
         elif [ "$#" -ne 1 ]; then
-            fail "owned-posix-static-products requires WORK [--allocator-backend accepted-c|native-shadow]"
+            fail "owned-posix-static-products requires WORK [--allocator-backend accepted-c|native-shadow|mallocng]"
         fi
         container_work="$(python3 -B - "$ROOT_DIR" "$1" <<'PY'
 from pathlib import Path
@@ -8544,7 +8544,7 @@ PY
                 materialized_dynamic_work="$(translate_owned_posix_product "$2" fresh-output)" || exit 2
                 case "$4" in
                     accepted-c) ;;
-                    native-shadow) materialized_allocator_arguments=(--allocator-backend native-shadow) ;;
+                    native-shadow|mallocng) materialized_allocator_arguments=(--allocator-backend "$4") ;;
                     *) fail "unsupported materialized dynamic allocator backend: $4" ;;
                 esac
                 materialized_dynamic_arguments=(--work "$materialized_dynamic_work" "${materialized_allocator_arguments[@]}")
@@ -8554,7 +8554,7 @@ PY
                     materialized_dynamic_work="$(translate_owned_posix_product "$2" fresh-output)" || exit 2
                     case "$5" in
                         accepted-c) ;;
-                        native-shadow) materialized_allocator_arguments=(--allocator-backend native-shadow) ;;
+                        native-shadow|mallocng) materialized_allocator_arguments=(--allocator-backend "$5") ;;
                         *) fail "unsupported materialized dynamic allocator backend: $5" ;;
                     esac
                     materialized_dynamic_arguments=(--work "$materialized_dynamic_work" --prepare "${materialized_allocator_arguments[@]}")

@@ -122,7 +122,7 @@ class PlanTests(unittest.TestCase):
                     mock.patch.object(candidate, "_load_inputs", return_value={}), \
                     mock.patch.object(candidate, "dry_run", return_value={}) as run:
                 self.assertEqual(candidate.main(["--work", str(work), "--dry-run", *arguments]), 0)
-                run.assert_called_once_with(ROOT, work, {}, None, expected)
+                run.assert_called_once_with(ROOT, work, {}, None, expected, "accepted-c")
 
     def test_performance_release_candidate_uses_only_runtime_and_facade_inputs(self) -> None:
         self.assertEqual(candidate.INPUT_KEYS["performance_release"], (
@@ -220,6 +220,13 @@ class PlanTests(unittest.TestCase):
                                            "--work", ".work/x86_64/candidate-durable-cohort-test/out/dynamic"])
         self.assertEqual(dynamic["outputs"],
                          [".work/x86_64/candidate-durable-cohort-test/out/dynamic/qualification.json"])
+
+    def test_mallocng_candidate_selects_the_same_allocator_in_both_product_commands(self) -> None:
+        context = candidate.Context(ROOT, ROOT / ".work/x86_64/feature-complete", {},
+                                    dry_run=True, allocator_backend="mallocng")
+        steps = candidate.plan("dynamic-products")
+        self.assertEqual([step.argv(context)[-2:] for step in steps],
+                         [["--allocator-backend", "mallocng"], ["--allocator-backend", "mallocng"]])
 
     def test_abi_evidence_binds_the_remaining_leaves_and_runs_plain_behavior(self) -> None:
         work = ROOT / ".work/x86_64/candidate-abi-plan"
@@ -635,6 +642,14 @@ class ExecutionTests(unittest.TestCase):
         summary = self._execute(through="static-products")
         self.assertIn("invocation changed", summary["error"])
         self.assertEqual(self.calls, ["static-products"])
+
+    def test_resume_requires_the_original_allocator_selection(self) -> None:
+        summary = self._execute(through="static-products", allocator_backend="mallocng")
+        self.assertTrue(summary["complete"], summary.get("error"))
+        self.calls.clear()
+        with self.assertRaisesRegex(candidate.CandidateError, "fresh --work"):
+            self._execute(through="static-products")
+        self.assertEqual(self.calls, [])
 
     def test_resume_revalidates_live_product_payload(self) -> None:
         self._execute(through="dynamic-products")

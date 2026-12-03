@@ -41,7 +41,7 @@ PUBLICATION = ROOT / ".work" / ARCH["work_name"] / "owned-dynamic-qualification.
 MATERIALIZATION_ALLOCATOR_BACKEND = "accepted-c"
 # Materialized products can record only a backend selected by the owned builder.
 MATERIALIZATION_ALLOCATOR_BACKENDS = frozenset({
-    "accepted-c", "native-shadow", "pinned-c-evidence", "native",
+    "accepted-c", "native-shadow", "pinned-c-evidence", "native", "mallocng",
 })
 MATERIALIZATION_ALLOCATOR_LIFECYCLE_TEST_AUDIT = False
 MATERIALIZATION_ALLOCATOR_PROMOTED = False
@@ -266,6 +266,14 @@ def _product_identity_from_state(product: Path, manifest: dict, state: dict | No
         and state.get("allocator_promoted") is MATERIALIZATION_ALLOCATOR_PROMOTED,
         "materialization allocator provenance drifted",
     )
+    if "mallocng" in (allocator_backend, manifest.get("allocator_backend")):
+        require(allocator_backend == manifest.get("allocator_backend"), "mallocng manifest and state disagree")
+        import owned_posix_product_evidence as products
+        require(ARCH["arch"] == "x86_64", "mallocng materialization requires native x86-64")
+        try:
+            products._validate_dynamic_product(product)
+        except products.ProductEvidenceError as error:
+            raise QualificationError(f"installed mallocng product validation failed: {error}") from error
     require(state.get("runtime_v1_published") is False and state.get("public_support") is False
             and state.get("campaign_complete") is False,
             "builder cannot publish runtime or public support")

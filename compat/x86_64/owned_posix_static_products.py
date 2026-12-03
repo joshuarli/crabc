@@ -28,7 +28,7 @@ SCHEMA = "crabc.x86_64-owned-posix-static-preparation/v1"
 PRODUCER = "scripts/build_x86_64_owned_sysroot.py"
 PACKAGER = "compat/x86_64/owned_static_sysroot_package.py"
 GUARD = ("python3", "-B", "compat/x86_64/source_seal.py", "guard", "--")
-ALLOCATOR_BACKENDS = ("accepted-c", "native-shadow")
+ALLOCATOR_BACKENDS = ("accepted-c", "native-shadow", "mallocng")
 
 
 class PreparationError(RuntimeError):
@@ -114,7 +114,7 @@ def commands(root: Path, work: Path, allocator_backend: str = "accepted-c") -> d
         result[f"{label}-build"] = [*GUARD, "python3", "-B", PRODUCER, "--output", f"{base}/products/{label}"]
         if native_arch()["arch"] == "aarch64":
             result[f"{label}-build"].extend(("--architecture", "aarch64"))
-        if allocator_backend == "native-shadow":
+        if allocator_backend != "accepted-c":
             result[f"{label}-build"].extend(("--allocator-backend", allocator_backend))
     for label in ("primary", "reproduction"):
         result[f"{label}-package"] = [*GUARD, "python3", "-B", PACKAGER, "create", "--source",
