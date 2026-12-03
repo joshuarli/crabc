@@ -88,7 +88,7 @@ struct Definition {
     section: u16,
 }
 
-enum SymbolLookup { Defined(Definition), UndefinedWeak, MissingStrong }
+enum SymbolLookup<T> { Defined(T), UndefinedWeak, MissingStrong }
 
 #[derive(Copy, Clone)]
 pub(super) enum RuntimeSymbol { Address(u64), Tls { module: usize, offset: usize } }
@@ -284,6 +284,7 @@ impl SymbolHashes {
 /// selects for this object. GNU uses its bloom/bucket/chain proof; SysV uses
 /// its bucket chain. Neither route linearly scans a mapped dynsym tail.
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+#[inline(always)]
 unsafe fn lookup_exported(
     objects: &[Object], owner: usize, name: &[u8], hashes: &mut SymbolHashes,
 ) -> Option<Option<Definition>> {
@@ -376,7 +377,7 @@ unsafe fn lookup(
     requestor: usize, index: usize, tls: bool, copy: bool,
 ) -> Option<Option<Definition>> {
     let symbol = unsafe { symbol_record(objects.get(requestor)?, index) }?;
-    match unsafe { lookup_result_at(scope, objects, requestor, symbol, None, tls, copy, false) }? {
+    match unsafe { lookup_result_at(scope, objects, requestor, symbol, None, tls, copy, false, Some) }? {
         SymbolLookup::Defined(symbol) => Some(Some(symbol)),
         SymbolLookup::UndefinedWeak => Some(None),
         SymbolLookup::MissingStrong => None,
@@ -388,17 +389,18 @@ unsafe fn lookup(
 unsafe fn lookup_result(
     scope: &SymbolScope<'_>, objects: &[Object],
     requestor: usize, index: usize, tls: bool, copy: bool, require_definition: bool,
-) -> Option<SymbolLookup> {
+) -> Option<SymbolLookup<Definition>> {
     let symbol = unsafe { symbol_record(objects.get(requestor)?, index) }?;
-    unsafe { lookup_result_at(scope, objects, requestor, symbol, None, tls, copy, require_definition) }
+    unsafe { lookup_result_at(scope, objects, requestor, symbol, None, tls, copy, require_definition, Some) }
 }
 
 /// `symbol` is the requestor's already validated relocation-selected record.
-unsafe fn lookup_result_at(
+unsafe fn lookup_result_at<T>(
     scope: &SymbolScope<'_>, objects: &[Object],
     requestor: usize, symbol: *const u8, requested_name: Option<&[u8]>,
     tls: bool, copy: bool, require_definition: bool,
-) -> Option<SymbolLookup> {
+    resolve: impl FnOnce(Definition) -> Option<T>,
+) -> Option<SymbolLookup<T>> {
     let requested = unsafe { definition_at(requestor, symbol) };
     if !matches!(requested.binding, 0 | 1 | 2 | STB_GNU_UNIQUE)
         || (requested.binding == 0 && requested.visibility == 3)
@@ -406,7 +408,8 @@ unsafe fn lookup_result_at(
         || (!tls && !matches!(requested.kind, 0 | 1 | 2 | 5))
     { return None; }
     if !copy && (requested.binding == 0 || requested.visibility != 0) {
-        return (requested.section != 0).then_some(SymbolLookup::Defined(requested));
+        if requested.section == 0 { return None; }
+        return resolve(requested).map(SymbolLookup::Defined);
     }
     let name = match requested_name {
         Some(name) => name,
@@ -433,7 +436,7 @@ unsafe fn lookup_result_at(
             if (matches!(requested.kind, 1 | 5) && found.kind == 2)
                 || (requested.kind == 2 && matches!(found.kind, 1 | 5))
             { return None; }
-            return Some(SymbolLookup::Defined(found));
+            return resolve(found).map(SymbolLookup::Defined);
         }
     }
     // Undefined weak data/function references become null. A defined COPY
@@ -621,11 +624,9 @@ unsafe fn word_resolution(
             let address = if index == 0 { 0 } else {
                 // SAFETY: The retained scope and the checked record and name are readable.
                 match unsafe { lookup_result_at(scope, objects, owner,
-                    requested_symbol?, requested_name, false, false, kind == R_X86_64_JUMP_SLOT) }? {
-                    SymbolLookup::Defined(symbol) => {
-                        // SAFETY: The defining object's parsed program headers are retained.
-                        unsafe { ordinary_address(objects, symbol) }?
-                    }
+                    requested_symbol?, requested_name, false, false, kind == R_X86_64_JUMP_SLOT,
+                    |symbol| ordinary_address(objects, symbol)) }? {
+                    SymbolLookup::Defined(address) => address,
                     SymbolLookup::UndefinedWeak => 0,
                     SymbolLookup::MissingStrong if lazy && matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT) => return Some(None),
                     SymbolLookup::MissingStrong => return None,
