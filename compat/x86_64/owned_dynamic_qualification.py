@@ -971,6 +971,13 @@ def validate_receipt(path: Path) -> dict:
     return copy.deepcopy(cache[key])
 
 
+def validate_in_reuse_scope(path: Path) -> dict[str, object] | None:
+    """Validate through the owning reader only while end revalidation is active."""
+    if _receipt_cache.get() is None:
+        return None
+    return validate_receipt(path)
+
+
 def _revalidate_receipt(path: Path) -> dict:
     receipt = read(evidence_path(path))
     require(receipt == collect(ROOT / receipt.get("work", "")), "qualification receipt is stale or incomplete")

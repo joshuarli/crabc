@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run as LUA  # noqa: E402
 import run_x86_dynamic as DYNAMIC  # noqa: E402
 import source_build_admission as ADMISSION  # noqa: E402
+import owned_dynamic_qualification as QUALIFICATION  # noqa: E402
 
 
 ROOT = LUA.ROOT
@@ -206,6 +207,25 @@ def validate_cohort(
     *, checkout: Path, receipt: Path, installed: Path, extracted: Path, state: Path,
 ) -> tuple[dict[str, object], dict[str, object]]:
     """Replay the frozen cohort reader and bind two physical dynamic roots."""
+    snapshot, validation = _validate_cohort(checkout=checkout, receipt=receipt, installed=installed,
+                                            extracted=extracted, state=state, record_command=True)
+    assert validation is not None
+    return snapshot, validation
+
+
+def read_cohort(
+    *, checkout: Path, receipt: Path, installed: Path, extracted: Path, state: Path,
+) -> dict[str, object]:
+    """Authenticate the cohort for retained report admission."""
+    snapshot, _ = _validate_cohort(checkout=checkout, receipt=receipt, installed=installed,
+                                   extracted=extracted, state=state, record_command=False)
+    return snapshot
+
+
+def _validate_cohort(
+    *, checkout: Path, receipt: Path, installed: Path, extracted: Path, state: Path,
+    record_command: bool,
+) -> tuple[dict[str, object], dict[str, object] | None]:
 
     checkout = LUA.require_physical_directory(Path(os.path.abspath(checkout)), "supplied Lua cohort checkout")
     receipt = _cohort_path(checkout, receipt, "supplied Lua cohort receipt")
@@ -224,12 +244,19 @@ def validate_cohort(
         checkout / "compat/x86_64/owned_dynamic_qualification.py", "supplied Lua cohort receipt reader"
     )
     environment, git_context = _cohort_git_context(checkout, state / "cohort-reader")
-    validation = LUA.command_record(
-        [sys.executable, "-B", str(reader), "validate", "--receipt", str(receipt.relative_to(checkout))],
-        cwd=checkout, environment=environment, timeout=COHORT_READER_TIMEOUT_SECONDS,
-    )
-    LUA.write_json_atomic(state / "cohort-validation.json", validation)
-    DYNAMIC.require_success(validation, "supplied Lua cohort receipt reader")
+    observed = None
+    if not record_command and checkout == QUALIFICATION.ROOT:
+        observed = QUALIFICATION.validate_in_reuse_scope(receipt)
+    validation = None
+    if observed is None:
+        validation = LUA.command_record(
+            [sys.executable, "-B", str(reader), "validate", "--receipt", str(receipt.relative_to(checkout))],
+            cwd=checkout, environment=environment, timeout=COHORT_READER_TIMEOUT_SECONDS,
+        )
+        LUA.write_json_atomic(state / "cohort-validation.json", validation)
+        DYNAMIC.require_success(validation, "supplied Lua cohort receipt reader")
+    else:
+        require(observed == payload, "supplied Lua cohort receipt changed during validation")
     products = payload["products"]
     assert isinstance(products, dict)
     roots = {

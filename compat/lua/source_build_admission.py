@@ -378,7 +378,7 @@ def _admit_supplied(static_report: Path, dynamic_report: Path, state_parent: Pat
     cohort = dispatcher["cohort"]
     require(cohort["checkout"] == context["checkout"], "Lua consumers use different cohort checkouts")
     state = LUA.allocate_native_run_root(state_parent / "dynamic")
-    current, _validation = SUPPLIED.validate_cohort(
+    current = SUPPLIED.read_cohort(
         checkout=retained_path(cohort["checkout"]), receipt=retained_path(cohort["receipt"]["path"]),
         installed=retained_path(cohort["roots"]["installed"]["path"]),
         extracted=retained_path(cohort["roots"]["extracted"]["path"]), state=state,
