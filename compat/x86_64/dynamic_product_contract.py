@@ -413,6 +413,7 @@ def validate_dynamic_product_contract(contract: Mapping[str, Any]) -> None:
         "receipt": "exact successful case matrix, immutable logs, base driver purity receipts, oracle identities and identical packages",
         "publication": "explicit reviewed receipt publication; no family or public promotion",
         "required_cases": list(qualification.CASES),
+        "mallocng_case_replacement": {"mimalloc-startup-errno": qualification.MALLOCNG_CASE},
     }, "dynamic qualification contract")
 
     non_promotion = contract["non_promotion"]
