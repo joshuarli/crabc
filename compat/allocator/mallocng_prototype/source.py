@@ -30,10 +30,11 @@ def pinned_archive(root: Path) -> Path:
     return root / "compat/allocator/.cache" / f"musl-native-{revision}.tar.gz"
 
 
-def glue_digests(root: Path) -> dict[str, str]:
+def glue_digests(root: Path, *, static: bool = False) -> dict[str, str]:
     directory = GLUE.relative_to(ROOT)
+    names = GLUE_SOURCES[:2] if static else GLUE_SOURCES
     return {(directory / name).as_posix(): hashlib.sha256((root / directory / name).read_bytes()).hexdigest()
-            for name in GLUE_SOURCES}
+            for name in names}
 
 
 def validate_provenance(root: Path, state: Mapping[str, object], provenance: Mapping[str, object]) -> None:
@@ -59,7 +60,8 @@ def validate_provenance(root: Path, state: Mapping[str, object], provenance: Map
         raise ValueError("mallocng provenance claims another allocator")
 
 
-def build_allocator(archive: Path, work: Path, *, environment: dict[str, str] | None = None) -> Path:
+def build_allocator(archive: Path, work: Path, *, environment: dict[str, str] | None = None,
+                    dynamic: bool = True) -> Path:
     pin = musl_pin(ROOT)
     archive_bytes = archive.read_bytes()
     if hashlib.sha256(archive_bytes).hexdigest() != pin["sha256"]:
@@ -111,11 +113,13 @@ def build_allocator(archive: Path, work: Path, *, environment: dict[str, str] | 
                         "-o", str(obj)], env=environment, check=True)
         objects.append(obj)
     bridge = work / "bridge.o"
-    subprocess.run([CC, *flags, "-c", str(GLUE / "bridge.c"), "-o", str(bridge)], env=environment, check=True)
+    bridge_flags = [] if dynamic else ["-DCRABC_MALLOCNG_STATIC"]
+    subprocess.run([CC, *flags, *bridge_flags, "-c", str(GLUE / "bridge.c"), "-o", str(bridge)], env=environment, check=True)
     objects.append(bridge)
-    donor = work / "donate_gaps.o"
-    subprocess.run([CC, *flags, "-c", str(GLUE / "donate_gaps.c"), "-o", str(donor)], env=environment, check=True)
-    objects.append(donor)
+    if dynamic:
+        donor = work / "donate_gaps.o"
+        subprocess.run([CC, *flags, "-c", str(GLUE / "donate_gaps.c"), "-o", str(donor)], env=environment, check=True)
+        objects.append(donor)
     output = work / MEMBER
     subprocess.run(["/usr/bin/mold", "-r", "-o", str(output), *(str(obj) for obj in objects)], env=environment, check=True)
     return output

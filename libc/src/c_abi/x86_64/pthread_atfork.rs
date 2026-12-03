@@ -434,7 +434,7 @@ static_archive_member! { fork_source {
             fork_without_handlers_deferred_registry_reset(prepared_image)
         };
         #[cfg(all(crabc_x86_owned_runtime, not(crabc_x86_dynamic_runtime)))]
-        let result = unsafe { fork_without_handlers(prepared_image) };
+        let result = unsafe { fork_without_handlers(prepared_image, true) };
         #[cfg(not(crabc_x86_owned_runtime))]
         let result = unsafe { raw_selected_fork() };
         // Parent hooks observe the kernel error, even though the raw syscall
@@ -614,6 +614,8 @@ impl NativeAllocatorCopy {
 unsafe fn fork_without_handlers(
     #[cfg_attr(not(feature = "native-mimalloc-shadow"), allow(unused_variables))]
     prepared_allocator: bool,
+    #[cfg_attr(not(crabc_mallocng_prototype), allow(unused_variables))]
+    full_fork: bool,
 ) -> i64 {
     let mut saved = 0_u64;
     unsafe { signal_execution::block_all_signals(&mut saved) };
@@ -631,7 +633,17 @@ unsafe fn fork_without_handlers(
         }
         return -EAGAIN;
     };
+    #[cfg(crabc_mallocng_prototype)]
+    if full_fork {
+        // SAFETY: full fork pairs this prepare with completion after the syscall.
+        unsafe { super::allocator::fork(-1) };
+    }
     let result = unsafe { raw_selected_fork() };
+    #[cfg(crabc_mallocng_prototype)]
+    if full_fork {
+        // SAFETY: this completes the prepare in each copied process or on error.
+        unsafe { super::allocator::fork(if result == 0 { 1 } else { 0 }) };
+    }
     if result == 0 {
         // Complete the allocator copy first, while the copied caller control
         // and worker registry are unchanged: `adopt_process_child_caller`
@@ -728,7 +740,7 @@ static_archive_member! { _Fork_source {
     #[cfg(crabc_x86_owned_runtime)]
     #[no_mangle]
     pub unsafe extern "C" fn _Fork() -> c_int {
-        c_status(unsafe { fork_without_handlers(false) })
+        c_status(unsafe { fork_without_handlers(false, false) })
     }
 }}
 

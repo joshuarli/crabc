@@ -1047,10 +1047,10 @@ mod allocator_mimalloc_lifecycle;
 
 #[cfg(all(crabc_mallocng_prototype, not(all(
     target_os = "linux", target_arch = "x86_64", target_endian = "little",
-    crabc_x86_owned_runtime, crabc_x86_dynamic_runtime,
+    crabc_x86_owned_runtime,
     not(feature = "native-mimalloc-shadow")
 ))))]
-compile_error!("mallocng prototype requires the owned Linux x86-64 dynamic runtime without native mimalloc");
+compile_error!("mallocng prototype requires the owned Linux x86-64 runtime without native mimalloc");
 
 // The allocator is opt-in until the complete x86 runtime can own its C
 // backend and lifecycle. Its C contract is shared verbatim with AArch64; only
