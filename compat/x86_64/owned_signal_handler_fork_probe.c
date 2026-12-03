@@ -52,6 +52,33 @@ static void *observe_mask(void *unused) {
     return NULL;
 }
 static int observe_c11_mask(void *unused) { observe_mask(unused);return 0; }
+static int first_mask_create(uint64_t *parent, uint64_t *child) {
+    pthread_t thread;
+    callback_mask=0;
+    if(pthread_create(&thread,NULL,observe_mask,NULL) || pthread_join(thread,NULL))return 1;
+    if(syscall(SYS_rt_sigprocmask,SIG_SETMASK,NULL,parent,8))return 2;
+    *child=callback_mask;
+    return 0;
+}
+static int first_mask_case(void) {
+    uint64_t initial, parent, child;
+    const uint64_t requested=(UINT64_C(7)<<31) | (UINT64_C(1)<<(SIGUSR1-1));
+    const uint64_t after_first=requested & ~(UINT64_C(3)<<32);
+    if(syscall(SYS_rt_sigprocmask,SIG_SETMASK,NULL,&initial,8) || initial!=requested)return 50;
+    if(first_mask_create(&parent,&child) || parent!=after_first || child!=after_first)return 51;
+    if(syscall(SYS_rt_sigprocmask,SIG_SETMASK,&requested,NULL,8))return 52;
+    if(first_mask_create(&parent,&child) || parent!=requested || child!=(requested & ~(UINT64_C(1)<<32)))return 53;
+    pid_t pid=fork();
+    if(pid<0)return 54;
+    if(!pid) {
+        if(first_mask_create(&parent,&child) || parent!=requested || child!=(requested & ~(UINT64_C(1)<<32)))_exit(55);
+        _exit(0);
+    }
+    int status;
+    if(waitpid(pid,&status,0)!=pid || status!=0)return 56;
+    puts("first-mask=unblocked application-mask=preserved subsequent-and-fork=preserved");
+    return 0;
+}
 static int mask_case(const char *mode) {
     /* Musl first-create setup unblocks its internal signals. Measure creation
        after that one-time runtime initialization. */
@@ -145,6 +172,13 @@ static int kill_during_fork_case(void) {
 }
 int main(int argc,char **argv) {
     if(argc!=2) return 2;
+    if(!strcmp(argv[1],"first-mask")) {
+        const uint64_t requested=(UINT64_C(7)<<31) | (UINT64_C(1)<<(SIGUSR1-1));
+        if(syscall(SYS_rt_sigprocmask,SIG_SETMASK,&requested,NULL,8))return 57;
+        execl(argv[0],argv[0],"first-mask-exec",(char *)NULL);
+        return 58;
+    }
+    if(!strcmp(argv[1],"first-mask-exec"))return first_mask_case();
     if(strstr(argv[1],"mask") || !strcmp(argv[1],"clone-failure"))return mask_case(argv[1]);
     if(!strcmp(argv[1],"kill-during-fork"))return kill_during_fork_case();
     raw=!strcmp(argv[1],"raw") || !strcmp(argv[1],"queued-raw");direct=!strcmp(argv[1],"direct");
