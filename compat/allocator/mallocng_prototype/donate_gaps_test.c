@@ -52,6 +52,21 @@ int main(void)
         ranges[3][0] != base + 0x1700 || ranges[3][1] != base + 0x2000) return 1;
 
     donated = 0;
+    other_headers[0] = (Elf64_Phdr){ .p_type = PT_NOTE, .p_vaddr = 0x80, .p_memsz = 0x20 };
+    __crabc_mallocng_donate_gaps(auxv);
+    if (donated != 3 || ranges[0][0] != base + 0x700 || ranges[0][1] != base + 0x1000) return 4;
+
+    donated = 0;
+    other_headers[0].p_vaddr = 0x900;
+    __crabc_mallocng_donate_gaps(auxv);
+    if (donated != 3 || ranges[0][0] != base || ranges[0][1] != base + 0x180) return 5;
+
+    donated = 0;
+    other_headers[0].p_vaddr = UINTPTR_MAX;
+    __crabc_mallocng_donate_gaps(auxv);
+    if (donated != 0) return 6;
+
+    donated = 0;
     interpreter_headers[1] = (Elf64_Phdr){ .p_type = PT_GNU_RELRO, .p_vaddr = 0x100, .p_memsz = 0x100 };
     other_headers[0] = (Elf64_Phdr){ .p_type = PT_LOAD, .p_flags = PF_R, .p_vaddr = 0x800, .p_memsz = 1 };
     __crabc_mallocng_donate_gaps(auxv);
