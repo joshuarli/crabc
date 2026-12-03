@@ -81,6 +81,25 @@ class InstalledAllocatorProvenanceTests(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout), (1, ""))
         self.assertIn("accepted allocator source", result.stderr)
 
+    def test_mallocng_static_member_is_bound_to_its_own_archive_and_glue(self) -> None:
+        digest = hashlib.sha256(b"static object").hexdigest()
+        archive = hashlib.sha256(b"libc archive").hexdigest()
+        allocator_source = allocator.mallocng
+        manifest = {"allocator_backend": "mallocng", "installed": {"files": {"usr/lib/libc.a": archive}}}
+        implementation = {"upstream": allocator_source.musl_pin(ROOT),
+                          "glue_sha256": allocator_source.glue_digests(ROOT, static=True),
+                          "member": allocator_source.MEMBER, "member_sha256": digest,
+                          "target_flags": ["-DCRABC_MALLOCNG_STATIC"]}
+        member = {"name": allocator_source.MEMBER, "sha256": digest}
+        provenance = {"allocator_backend": implementation, "selected_members": [member],
+                      "archive": {"name": "libc.a", "sha256": archive}}
+        self.assertEqual(allocator.static_mallocng_member(ROOT, manifest, provenance), digest)
+        for change in ({"selected_members": [member, member]}, {"selected_members": []},
+                       {"allocator_backend": {**implementation, "glue_sha256": allocator_source.glue_digests(ROOT)}},
+                       {"archive": {"name": "libc.a", "sha256": digest}}):
+            with self.subTest(change=change), self.assertRaises(ReceiptError):
+                allocator.static_mallocng_member(ROOT, manifest, {**provenance, **change})
+
     def test_both_rust_backends_require_the_actual_source_marker(self) -> None:
         for backend in allocator.products.NATIVE_ALLOCATOR_BACKENDS:
             state = {"allocator_backend": backend}

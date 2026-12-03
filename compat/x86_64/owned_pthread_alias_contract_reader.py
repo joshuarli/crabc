@@ -574,7 +574,7 @@ def _validate_dynamic_materialization_state(
     require(payload_files == expected_payloads,
             f"{label} payload binding changed")
     require(
-        state["allocator_backend"] == dynamic_materialization.MATERIALIZATION_ALLOCATOR_BACKEND
+        dynamic_materialization.abi_allocator_state(state)
         and state["allocator_lifecycle_test_audit"] is dynamic_materialization.MATERIALIZATION_ALLOCATOR_LIFECYCLE_TEST_AUDIT
         and state["allocator_promoted"] is dynamic_materialization.MATERIALIZATION_ALLOCATOR_PROMOTED,
         f"{label} allocator provenance changed",
@@ -649,9 +649,16 @@ def _validate_product_anchor(
             "selected dynamic manifest schema changed")
     dynamic_files = _manifest_files(dynamic_manifest.get("files"), "selected dynamic manifest")
     dynamic_state = load_json_object(dynamic_state_path, "dynamic product state")
+    backends = (static_manifest.get("allocator_backend"), dynamic_manifest.get("allocator_backend"),
+                dynamic_state.get("allocator_backend"))
+    require("mallocng" not in backends or backends == ("mallocng",) * 3,
+            "selected allocator differs across the static and dynamic manifests and state")
     _validate_dynamic_materialization_state(
         dynamic_state, anchor["source_sha256"], dynamic_files, "selected dynamic product state"
     )
+
+    if dynamic_state["allocator_backend"] == "mallocng":
+        dynamic_materialization.product_identity(dynamic_root)
 
     for relative, input_name, files, root, label in (
         ("bin/crabc-cc", "static_driver", static_files, static_root, "static driver"),
@@ -1638,6 +1645,10 @@ def _validate_selected_products(
             and dynamic_manifest.get("format") == "crabc-x86-64-owned-dynamic-sysroot-v1", "retained dynamic manifest changed")
     static_files = _manifest_files(static_manifest["installed"]["files"], "retained static manifest")
     dynamic_files = _manifest_files(dynamic_manifest["files"], "retained dynamic manifest")
+    backends = (static_manifest.get("allocator_backend"), dynamic_manifest.get("allocator_backend"),
+                dynamic_state.get("allocator_backend"))
+    require("mallocng" not in backends or backends == ("mallocng",) * 3,
+            "selected allocator differs across the static and dynamic manifests and state")
     _validate_dynamic_materialization_state(
         dynamic_state, source["source_sha256"], dynamic_files, "retained dynamic product state"
     )

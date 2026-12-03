@@ -724,7 +724,26 @@ def _validate_static_product_uncached(root: Path) -> tuple[Path, dict[str, str]]
         _fail(f"static product manifest omits required runtime payload: {missing[0]}")
     _physical_executable(root / "bin/crabc-cc", "static product sealed driver")
     _physical_directory(root / "usr/include", "static product headers")
+    static_files = files
     files = _validate_product_tree(root, "static", files, {}, combined)
+    if manifest.get("allocator_backend") == mallocng.BACKEND or mallocng.COPYRIGHT in static_files:
+        import compiler_helper_evidence
+        from installed_allocator_backend import ReceiptError, static_mallocng_member
+        if (ARCH != "x86_64" or manifest.get("build_profile") != "release"
+                or mallocng.COPYRIGHT not in static_files):
+            _fail("static mallocng requires a native x86-64 release product with its copyright notice")
+        placements = {} if combined is None else combined["products"]["static"]["placements"]
+        provenance = "share/crabc/libc-static.provenance.json"
+        record = _json_object(root / placements.get(provenance, provenance), "static allocator provenance",
+                              integer_schema=False)
+        try:
+            expected = static_mallocng_member(ROOT, manifest, record)
+            member = compiler_helper_evidence._archive_object_bytes(
+                root / placements.get("usr/lib/libc.a", "usr/lib/libc.a"), mallocng.MEMBER)
+        except (ReceiptError, compiler_helper_evidence.CompilerHelperEvidenceError) as error:
+            raise ProductEvidenceError(str(error)) from error
+        if hashlib.sha256(member).hexdigest() != expected:
+            _fail("installed static archive carries a different mallocng object")
     if combined is not None:
         receipt = combined["products"]["static"]["placements"][receipt]
     import crabc_cc_static

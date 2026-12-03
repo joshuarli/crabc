@@ -1499,7 +1499,7 @@ def _materialization_state_shape(state: object) -> dict[str, Any]:
         relative = _relative_path(name, "dynamic materialization payload")
         require(isinstance(digest, str) and _SHA256.fullmatch(digest) is not None, f"dynamic materialization payload digest is invalid: {relative}")
     require(
-        state["allocator_backend"] == dynamic_materialization.MATERIALIZATION_ALLOCATOR_BACKEND
+        dynamic_materialization.abi_allocator_state(state)
         and state["allocator_lifecycle_test_audit"] is dynamic_materialization.MATERIALIZATION_ALLOCATOR_LIFECYCLE_TEST_AUDIT
         and state["allocator_promoted"] is dynamic_materialization.MATERIALIZATION_ALLOCATOR_PROMOTED,
         "dynamic materialization allocator provenance drifted",
@@ -1538,6 +1538,8 @@ def _materialized_dynamic_state(
 
     state_path = physical_regular(root / DYNAMIC_STATE_RELATIVE, "dynamic materialization state")
     state = _materialization_state_shape(read_json(state_path, "dynamic materialization state"))
+    if state["allocator_backend"] == "mallocng":
+        dynamic_materialization.product_identity(root)
     try:
         expected_contracts = dynamic_materialization.contract_digests()
     except (OSError, ValueError, RuntimeError) as error:

@@ -34,6 +34,9 @@ import source_seal
 from native_arch import native_arch
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from compat.allocator.mallocng_prototype import source as mallocng
 SCHEMA = "crabc.x86_64-owned-dynamic-qualification/v1"
 PRODUCTS = ("installed", "second", "extracted")
 ARCH = native_arch()
@@ -206,6 +209,19 @@ def read(path: Path) -> dict:
     value = json.loads(path.read_text())
     require(isinstance(value, dict), "evidence record must be an object")
     return value
+
+
+def abi_allocator_state(state: dict) -> bool:
+    """Check the allocator selection represented by a manifest-bound ABI inventory."""
+    backend = state.get("allocator_backend")
+    if backend not in (MATERIALIZATION_ALLOCATOR_BACKEND, mallocng.BACKEND):
+        return False
+    files = state.get("payload_files")
+    if not isinstance(files, dict):
+        return False
+    if backend == MATERIALIZATION_ALLOCATOR_BACKEND:
+        return mallocng.COPYRIGHT not in files
+    return ARCH["arch"] == "x86_64" and mallocng.COPYRIGHT in files
 
 
 def product_identity(product: Path) -> str:
