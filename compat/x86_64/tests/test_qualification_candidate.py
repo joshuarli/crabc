@@ -645,7 +645,8 @@ class ExecutionTests(unittest.TestCase):
 
     def test_resume_requires_the_original_allocator_selection(self) -> None:
         summary = self._execute(through="static-products", allocator_backend="mallocng")
-        self.assertTrue(summary["complete"], summary.get("error"))
+        self.assertNotIn("error", summary)
+        self.assertEqual(summary["steps"][-1]["status"], "complete")
         self.calls.clear()
         with self.assertRaisesRegex(candidate.CandidateError, "fresh --work"):
             self._execute(through="static-products")
