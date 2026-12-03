@@ -104,21 +104,22 @@ fn debugger_add_guard_restores_consistent_on_every_transaction_exit() {
     assert_eq!(unsafe { (*RENDEZVOUS.0.get()).state }, RT_CONSISTENT);
 }
 
+fn two_object_graph() -> super::super::x86_64_initial_graph_state::InitialGraphState {
+    use super::super::x86_64_initial_graph_state::{InitialGraphState, ObjectAdmission};
+    let mut graph = InitialGraphState::new(ObjectIdentity { device: 1, inode: 0 });
+    assert!(matches!(graph.admit_mapped(ObjectIdentity { device: 1, inode: 1 }), Ok(ObjectAdmission::New { .. })));
+    graph.attach_needed(0, 1).unwrap();
+    graph.finish_discovery(1).unwrap();
+    graph.finish_discovery(0).unwrap();
+    graph
+}
+
 // As in musl, relocation does not reserve the debugger slots: a RELATIVE
 // write into either published slot is applied, and the debugger publication
 // that follows word relocation replaces it. A write beside a slot keeps its
 // relocated value.
 #[test]
 fn debugger_publication_replaces_a_relocation_of_its_slot() {
-    use super::super::x86_64_initial_graph_state::{InitialGraphState, ObjectAdmission};
-    let graph = || {
-        let mut graph = InitialGraphState::new(ObjectIdentity { device: 1, inode: 0 });
-        assert!(matches!(graph.admit_mapped(ObjectIdentity { device: 1, inode: 1 }), Ok(ObjectAdmission::New { .. })));
-        graph.attach_needed(0, 1).unwrap();
-        graph.finish_discovery(1).unwrap();
-        graph.finish_discovery(0).unwrap();
-        graph
-    };
     for (image_index, target, published) in [(1usize, 0x500u64, true), (1, 0x508, false),
         (0, 0x408, true), (0, 0x410, false)] {
         let main = Image::new();
@@ -136,10 +137,66 @@ fn debugger_publication_replaces_a_relocation_of_its_slot() {
         // The unit graph has no canonical-libc startup import to validate.
         relocated[1].canonical_libc_identity = None;
         let result = unsafe {
-            super::super::x86_64_general_relocation::relocate_initial_graph_with_debugger(&graph(), &relocated, &debugger)
+            super::super::x86_64_general_relocation::relocate_initial_graph_with_debugger(
+                &two_object_graph(), &mut relocated, &debugger)
         };
         assert!(result.is_some(), "target {target:#x}");
         let expected = if published { address() as u64 } else { images[image_index].0 as u64 + 0x40 };
         assert_eq!(unsafe { read_u64(images[image_index].0.add(target as usize)) }, expected, "target {target:#x}");
     }
+}
+
+#[test]
+fn initial_preflight_restores_main_buckets_after_an_unresolved_import() {
+    let main = Image::new();
+    let libc = Image::new();
+    let mut objects = [main.object(false), libc.object(true)];
+    let graph = two_object_graph();
+    // SAFETY: Both parsed images own their mappings for the whole transaction.
+    let debugger = unsafe { PreparedInitialDebugger::prepare(&objects) }.unwrap();
+    let SymbolLookupTable::Sysv { buckets: original, .. } = objects[0].symbol_lookup
+        else { panic!("fixture uses SysV"); };
+    objects[1].canonical_libc_identity = None;
+    // The only main bucket contains a valid undefined symbol, so it is
+    // eligible for pruning. A missing provider follows an admitted RELATIVE.
+    main.word(0x218, 1 | (0x11u64 << 32));
+    main.word(0x220, 0);
+    main.word(0x228, 0);
+    main.word(0x300, u64::from_le_bytes(*b"\0missing"));
+    main.word(0x308, 0);
+    main.word(0x600, 0x508);
+    main.word(0x608, u64::from(R_X86_64_RELATIVE));
+    main.word(0x610, 0x40);
+    main.word(0x618, 0x510);
+    main.word(0x620, u64::from(R_X86_64_GLOB_DAT) | (1 << 32));
+    main.word(0x628, 0);
+    // SAFETY: The two complete RELA records lie in the main fixture mapping.
+    objects[0].rela = unsafe { main.0.add(0x600) };
+    objects[0].relasz = 48;
+    objects[0].relro_virtual_address = 0x500;
+    objects[0].relro_byte_len = 0x100;
+
+    // SAFETY: The debugger and all parsed records still refer to the live images.
+    let result = unsafe {
+        super::super::x86_64_general_relocation::relocate_initial_graph_with_debugger(
+            &graph, &mut objects, &debugger)
+    };
+    assert!(result.is_none());
+    assert!(matches!(objects[0].symbol_lookup, SymbolLookupTable::Sysv { buckets, .. } if buckets == original));
+    // SAFETY: Both destinations lie inside the main fixture mapping.
+    assert_eq!(unsafe { read_u64(main.0.add(0x508)) }, 0);
+    assert_eq!(unsafe { read_u64(main.0.add(0x510)) }, 0);
+
+    // SAFETY: The two owned mappings have distinct, live 16-byte strings.
+    unsafe { core::ptr::copy_nonoverlapping(libc.0.add(0x300), main.0.add(0x300), 16); }
+    // SAFETY: The retry uses the same admitted graph with the provider's name.
+    let result = unsafe {
+        super::super::x86_64_general_relocation::relocate_initial_graph_with_debugger(
+            &graph, &mut objects, &debugger)
+    };
+    assert!(result.is_some());
+    assert!(matches!(objects[0].symbol_lookup, SymbolLookupTable::Sysv { buckets, .. } if buckets == original));
+    // SAFETY: Both destinations lie inside the main fixture mapping.
+    assert_eq!(unsafe { read_u64(main.0.add(0x508)) }, main.0 as u64 + 0x40);
+    assert_eq!(unsafe { read_u64(main.0.add(0x510)) }, libc.0 as u64 + 0x500);
 }
