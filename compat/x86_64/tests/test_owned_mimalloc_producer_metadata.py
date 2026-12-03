@@ -309,6 +309,8 @@ class FixedCMimallocProducerMetadataTests(unittest.TestCase):
             **contract["shared_libc"],
         }
         shared["libc_shared_link_command"].extend([
+            "--gc-sections", *(f"--undefined={name}" for name in helpers.helper_names(contract)),
+            "--undefined=mi_bitmap_popcount",
             "--exclude-libs=libcrabc-builtins.a", "$BUILD/libcrabc-builtins.a",
         ])
         manifest["files"]["usr/lib/libcrabc-builtins.a"] = "9" * 64
@@ -336,6 +338,35 @@ class FixedCMimallocProducerMetadataTests(unittest.TestCase):
         shared["libc_shared_link_command"].append("--exclude-libs=libcrabc-builtins.a")
         with self.assertRaises(producer.ProducerMetadataError):
             producer.account_producer_metadata(facts, static, shared, manifest)
+
+    def test_helper_composition_rejects_missing_or_extra_section_roots(self):
+        for change in ("missing-gc", "duplicate-gc", "missing-root", "missing-bitmap", "duplicate-root", "extra-root"):
+            with self.subTest(change=change):
+                facts, static, shared, manifest = self.helper_composition_fixture()
+                command = shared["libc_shared_link_command"]
+                root = next(item for item in command if item.startswith("--undefined="))
+                if change == "missing-gc":
+                    command.remove("--gc-sections")
+                elif change == "duplicate-gc":
+                    command.append("--gc-sections")
+                elif change == "missing-root":
+                    command.remove(root)
+                elif change == "missing-bitmap":
+                    command.remove("--undefined=mi_bitmap_popcount")
+                elif change == "duplicate-root":
+                    command.append(root)
+                else:
+                    command.append("--undefined=unexpected_helper")
+                with self.assertRaises(producer.ProducerMetadataError):
+                    producer.account_producer_metadata(facts, static, shared, manifest)
+
+    def test_debug_provenance_without_profile_does_not_require_release_bitmap_root(self):
+        facts, static, shared, manifest = self.helper_composition_fixture()
+        manifest["build_profile"] = "debug"
+        self.assertNotIn("build_profile", shared)
+        shared["libc_shared_link_command"].remove("--undefined=mi_bitmap_popcount")
+        result = producer.account_producer_metadata(facts, static, shared, manifest)
+        self.assertEqual(result["scope"]["member_count"], 437)
 
     def test_helper_composition_rejects_unbound_policy_archive_or_private_copy(self):
         for field in ("source", "archive", "link-input", "manifest", "dynsym", "missing-policy",

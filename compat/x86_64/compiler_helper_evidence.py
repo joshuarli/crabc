@@ -470,6 +470,14 @@ def shared_libc_archive_policy_from_product(
             "compiler-helper shared link command differs")
     require([item for item in command if "--exclude-libs" in item] == [expected["linker_option"]],
             "compiler-helper shared archive exclusion differs")
+    if manifest.get("target") == TARGET and manifest.get("build_profile", "release") == "release":
+        require(command.count("--gc-sections") == 1,
+                "compiler-helper shared section collection differs")
+        roots = [f"--undefined={name}" for name in helper_names(contract)]
+        if provenance.get("accepted_allocator") is not None:
+            roots.append("--undefined=mi_bitmap_popcount")
+        require([item for item in command if item.startswith("--undefined=")] == roots,
+                "compiler-helper shared section roots differ")
     require([item for item in command if not item.startswith("-") and item.endswith(".a")]
             == ["$BUILD/" + expected["archive"]],
             "compiler-helper shared archive link input differs")
