@@ -32,6 +32,7 @@ if str(ROOT / "compat/x86_64") not in sys.path:
     sys.path.insert(0, str(ROOT / "compat/x86_64"))
 from scripts import native_build_tools
 from scripts.rust_toolchain import pinned_toolchain
+from compat.allocator.mallocng_prototype import source as mallocng
 import native_rustc
 from native_runtime_profile import NativeRuntimeProfile
 from native_arch import native_arch
@@ -476,7 +477,7 @@ def _no_duplicate_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def _json_object(path: Path, description: str) -> dict[str, Any]:
+def _json_object(path: Path, description: str, *, integer_schema: bool = True) -> dict[str, Any]:
     path = _physical_regular(path, description)
     try:
         value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_object)
@@ -486,7 +487,7 @@ def _json_object(path: Path, description: str) -> dict[str, Any]:
         _fail(f"{description} must be a JSON object")
     # Python considers True == 1. JSON schema versions admit integers only;
     # a boolean must not pass the sealed product/receipt identity checks.
-    if type(value.get("schema")) is not int:
+    if integer_schema and type(value.get("schema")) is not int:
         _fail(f"{description} schema must be an integer version")
     return value
 
@@ -762,6 +763,7 @@ def _validate_dynamic_product_uncached(root: Path) -> tuple[Path, dict[str, str]
         if type(source) is not str or re.fullmatch(r"[0-9a-f]{64}", source) is None:
             _fail("debug dynamic product source digest is invalid")
     files = _payload_files(manifest.get("files"), "dynamic product manifest")
+    dynamic_files = files
     interpreter = profile.interpreter if ARCH == "x86_64" else ("/lib/ld-crabc-aarch64-hardened.so.1" if profile is NativeRuntimeProfile.HARDENED else INTERPRETER)
     required = (set(DYNAMIC_REQUIRED) - {INTERPRETER.lstrip("/")}) | {interpreter.lstrip("/")}
     missing = sorted(required - set(files))
@@ -773,6 +775,8 @@ def _validate_dynamic_product_uncached(root: Path) -> tuple[Path, dict[str, str]
     )
     _physical_directory(root / "usr/include", "dynamic product headers")
     files = _validate_product_tree(root, "dynamic", files, aliases, combined)
+    if manifest.get("allocator_backend") == mallocng.BACKEND or mallocng.COPYRIGHT in dynamic_files:
+        _validate_mallocng_product(root, dynamic_files, combined, profile, manifest)
     receipt = "share/crabc/crt.provenance.json"
     if combined is not None:
         receipt = combined["products"]["dynamic"]["placements"][receipt]
@@ -793,6 +797,26 @@ def _validate_dynamic_product_uncached(root: Path) -> tuple[Path, dict[str, str]
         raise ProductEvidenceError(str(error)) from error
     _validate_link_input_modes(root, DYNAMIC_LINK_INPUT_MODES, "dynamic link input")
     return manifest_path, files
+
+
+def _validate_mallocng_product(root: Path, files: Mapping[str, str], combined: dict | None,
+                               profile: NativeRuntimeProfile, manifest: Mapping[str, object]) -> None:
+    if ARCH != "x86_64" or profile is not NativeRuntimeProfile.COMPATIBILITY or manifest.get("build_profile") != "release":
+        _fail("mallocng product must be a native x86-64 compatibility release")
+    if manifest.get("allocator_backend") != mallocng.BACKEND or mallocng.COPYRIGHT not in files:
+        _fail("mallocng product lacks its manifest identity or pinned musl copyright notice")
+    state = "share/crabc/dynamic-product-state.json"
+    provenance = "share/crabc/libc-shared.provenance.json"
+    placements = {} if combined is None else combined["products"]["dynamic"]["placements"]
+    if state not in files or provenance not in files:
+        _fail("mallocng product lacks manifest-bound allocator state or provenance")
+    state_record = _json_object(root / placements.get(state, state), "dynamic allocator state", integer_schema=False)
+    provenance_record = _json_object(root / placements.get(provenance, provenance), "dynamic allocator provenance",
+                                     integer_schema=False)
+    try:
+        mallocng.validate_provenance(ROOT, state_record, provenance_record)
+    except ValueError as error:
+        raise ProductEvidenceError(str(error)) from error
 
 
 _product_validation_cache: ContextVar[tuple[frozenset[Path], dict] | None] = ContextVar(
