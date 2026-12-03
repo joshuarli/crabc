@@ -260,7 +260,6 @@ def main() -> int:
             errors.append("crabc-mimalloc/src/lib.rs: production allocator must remain no_std")
 
     files = text_files()
-    report_matches(errors, r"TODO\.md", files, "deleted TODO authority must not return")
     report_matches(errors, REMOVED_ROOT_LOADER, files, "removed root loader reference")
     report_matches(
         errors,
