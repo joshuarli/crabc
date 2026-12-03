@@ -277,7 +277,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("prepare", "validate"))
     parser.add_argument("path", type=Path)
-    parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS)
+    parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS,
+                        help="Select the static allocator for prepare (default: accepted-c); mallocng uses pinned musl on x86-64. Validate reads the sealed product selection.")
     args = parser.parse_args()
     try:
         if args.command == "prepare":

@@ -19,9 +19,12 @@ build_product() {
     set -- --profile release --hardening-profile hardened --output "$output"
     if [ "$architecture" = aarch64 ]; then set -- "$@" --architecture aarch64; fi
     if [ "$backend" = mallocng ]; then set -- "$@" --allocator-backend mallocng; fi
-    if ! python3 -B "$root/scripts/$builder" "$@" >"$log" 2>&1; then
-        cat "$log" >&2
-        exit 1
+    if python3 -B "$root/scripts/$builder" "$@" >"$log" 2>&1; then
+        :
+    else
+        status=$?
+        cat "$log" >&2 || :
+        exit "$status"
     fi
 }
 
@@ -32,13 +35,16 @@ verify_products() {
 }
 
 verify_products >/dev/null
-if ! CRABC_CRT_X86_64_EVIDENCE=native CRABC_CRT_X86_64_EVIDENCE_SLICE=static-pie python3 -B "$root/crt/tests/test_x86_64_static_pie.py" \
+if CRABC_CRT_X86_64_EVIDENCE=native CRABC_CRT_X86_64_EVIDENCE_SLICE=static-pie python3 -B "$root/crt/tests/test_x86_64_static_pie.py" \
     X86_64StaticPieTests.test_hardened_static_pie_rejects_executable_or_missing_stack_and_wx_load \
     X86_64StaticPieTests.test_hardened_static_pie_bootstrap_executes_and_rejects_unknown_relocations \
     X86_64StaticPieTests.test_static_pie_bootstrap_executes_and_rejects_unknown_relocations \
     >"$work/static-pie-tests.log" 2>&1; then
-    cat "$work/static-pie-tests.log" >&2
-    exit 1
+    :
+else
+    status=$?
+    cat "$work/static-pie-tests.log" >&2 || :
+    exit "$status"
 fi
 "$root/compat/x86_64/run_hardened_entry.sh" "$dynamic" "$static" "$compatibility"
 verify_products

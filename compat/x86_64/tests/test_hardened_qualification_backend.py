@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -173,6 +175,79 @@ esac
             alias.symlink_to(product, target_is_directory=True)
             with self.assertRaisesRegex(ValueError, "not physical"):
                 hardened.selected_backend(ROOT, alias)
+
+    def test_command_failures_keep_child_status(self):
+        parent = ROOT / ".work/x86_64/tmp"
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=parent) as directory:
+            root = Path(directory)
+            (root / "compat/x86_64").mkdir(parents=True)
+            (root / "scripts").mkdir()
+            work = root / ".work/tmp"
+            work.mkdir(parents=True)
+            product = root / ".work/product"
+            product.mkdir()
+            runner = root / "compat/x86_64/run_hardened_qualification.sh"
+            shutil.copy(ROOT / "compat/x86_64/run_hardened_qualification.sh", runner)
+            bindir = root / "bin"
+            bindir.mkdir()
+            fake = bindir / "python3"
+            fake.write_text("""#!/bin/sh
+case "$2" in
+  */hardened_qualification_backend.py)
+    case "$3" in architecture) printf '%s\n' x86_64 ;; select) printf '%s\n' accepted-c ;; verify) printf '{}\n' ;; esac ;;
+  */build_x86_64_owned_sysroot.py) stage=static ;;
+  */build_x86_64_owned_dynamic_sysroot.py) stage=dynamic ;;
+  */test_x86_64_static_pie.py) stage=crt ;;
+esac
+if [ "${stage:-}" = "$FAKE_FAILURE" ]; then
+    printf 'child failure\n' >&2
+    case "$FAKE_RESULT" in term) kill -TERM "$$" ;; int) kill -INT "$$" ;; *) exit 42 ;; esac
+fi
+""")
+            fake.chmod(0o755)
+            for stage in ("static", "dynamic", "crt"):
+                for failure, expected in (("term", 143), ("int", 130), ("exit", 42)):
+                    with self.subTest(stage=stage, failure=failure):
+                        environment = {**os.environ, "PATH": str(bindir) + ":" + os.environ["PATH"],
+                                       "TMPDIR": str(work), "FAKE_FAILURE": stage, "FAKE_RESULT": failure}
+                        result = subprocess.run(["sh", str(runner), str(product)], env=environment,
+                                                capture_output=True, text=True, check=False, timeout=30)
+                        self.assertEqual(result.returncode, expected, result.stderr)
+                        self.assertIn("child failure", result.stderr)
+                        self.assertNotIn("hardened runtime: PASS", result.stdout)
+
+    def test_cli_formats_expected_errors_without_traceback(self):
+        for error in (ValueError("wrong input"), OSError("missing file"),
+                      hardened.qualification.QualificationError("invalid product"),
+                      hardened.evidence.ProductEvidenceError("invalid payload"),
+                      hardened.source_seal.SourceSealError("stale source")):
+            with self.subTest(error=error), mock.patch.object(hardened, "main", side_effect=error), \
+                    contextlib.redirect_stderr(io.StringIO()) as stderr:
+                self.assertEqual(hardened.cli(), 1)
+                self.assertIn(str(error), stderr.getvalue())
+                self.assertNotIn("Traceback", stderr.getvalue())
+
+    def test_cli_invalid_arguments_and_missing_product_are_diagnosed(self):
+        script = ROOT / "compat/x86_64/hardened_qualification_backend.py"
+        for arguments in (("unknown",), ("select", str(ROOT / ".work/absent-hardened-product"))):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run([sys.executable, "-B", str(script), *arguments],
+                                        capture_output=True, text=True, check=False, timeout=30)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("hardened qualification:", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(result.stdout, "")
+
+    def test_static_prepare_help_explains_selection_and_validation(self):
+        script = ROOT / "compat/x86_64/owned_posix_static_products.py"
+        result = subprocess.run([sys.executable, "-B", str(script), "--help"],
+                                capture_output=True, text=True, check=False, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--allocator-backend", result.stdout)
+        self.assertIn("accepted-c", result.stdout)
+        self.assertIn("pinned musl", result.stdout)
+        self.assertIn("sealed product selection", result.stdout)
 
     def test_invalid_product_cannot_select_backend(self):
         parent = ROOT / ".work/x86_64/tmp"

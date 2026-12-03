@@ -60,5 +60,14 @@ def main() -> int:
     return 0
 
 
+def cli() -> int:
+    try:
+        return main()
+    except (ValueError, OSError, qualification.QualificationError,
+            evidence.ProductEvidenceError, source_seal.SourceSealError) as error:
+        print(f"hardened qualification: {error}", file=sys.stderr)
+        return 1
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(cli())
