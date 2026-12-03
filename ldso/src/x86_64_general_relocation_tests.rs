@@ -6,12 +6,19 @@ unsafe fn word_value(
     kind: u32, index: usize, addend: i64,
 ) -> Option<u64> {
     // SAFETY: The fixture supplies its own readable mappings and scope.
-    unsafe { word_resolution(scope, objects, owner, 0, kind, index, addend, false, None) }?
+    unsafe { word_resolution(scope, objects, owner, 0, kind, index, addend, false, None,
+        #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+        None,
+    ) }?
 }
 
 unsafe fn preflight_object(scope: &SymbolScope<'_>, objects: &[Object], owner: usize) -> Option<()> {
     // SAFETY: The fixture supplies its own readable mappings and scope.
-    unsafe { preflight_object_words(scope, objects, owner, false, |_| Some(())) }
+    unsafe { preflight_object_words(scope, objects, owner, false,
+        #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+        None,
+        |_| Some(())
+    ) }
 }
 use core::ops::{Deref, DerefMut};
 use super::super::x86_64_initial_graph_state::{ObjectAdmission, ObjectIdentity};
@@ -322,6 +329,28 @@ impl Drop for MappedImage {
     }
 }
 
+// Several audit-only fixtures deliberately omit unrelated relocation providers.
+// Feed their existing validated records through the production audit state.
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+unsafe fn validate_initial_private_imports(graph: &InitialGraphState, objects: &[Object]) -> Option<()> {
+    let mut imports = InitialPrivateImports::new(graph, objects)?;
+    for (owner, object) in objects[..graph.object_count()].iter().enumerate() {
+        for (table, bytes) in [(object.rela, object.relasz), (object.jmprel, object.pltrelsz)] {
+            for index in 0..bytes / ELF64_RELA_SIZE {
+                let entry = unsafe { table.add(index * ELF64_RELA_SIZE) };
+                let info = unsafe { read_u64(entry.add(8)) };
+                let kind = info as u32;
+                let symbol = (info >> 32) as usize;
+                if kind == R_NONE || symbol == 0 { continue; }
+                let record = unsafe { symbol_record(object, symbol) }?;
+                let name = unsafe { symbol_name_at(object, record) }?;
+                unsafe { imports.observe(owner, kind, read_i64(entry.add(16)), record, name) }?;
+            }
+        }
+    }
+    imports.complete(objects)
+}
+
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
 #[test]
 fn owned_crt_note_and_private_handoff_must_agree_before_relocation() {
@@ -335,7 +364,7 @@ fn owned_crt_note_and_private_handoff_must_agree_before_relocation() {
         owned_crt_note_mode(objects[0].phdr, objects[0].phnum, objects[0].base)
     }.expect("exact CRABC note");
     assert_eq!(objects[0].main_crt_mode, MainCrtMode::Owned);
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_some());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_some());
 
     // A conventional entry never gains owned lifecycle merely because an
     // arbitrary main imports the private handoff name.
@@ -348,7 +377,7 @@ fn owned_crt_note_and_private_handoff_must_agree_before_relocation() {
         owned_crt_note_mode(objects[0].phdr, objects[0].phnum, objects[0].base)
     }.expect("absent marker is conventional");
     assert_eq!(objects[0].main_crt_mode, MainCrtMode::Conventional);
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_none());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_none());
 
     // Conversely a retained owned marker cannot fall back if its exact
     // private relocation is missing or if its relocation form drifts.
@@ -357,7 +386,7 @@ fn owned_crt_note_and_private_handoff_must_agree_before_relocation() {
     let mut objects = [EMPTY_OBJECT; TEST_OBJECTS];
     objects[0] = note_only.object(false);
     objects[0].main_crt_mode = MainCrtMode::Owned;
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_none());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_none());
 
     let mut wrong_form = MappedImage::new();
     wrong_form.exact_owned_crt_note();
@@ -366,7 +395,7 @@ fn owned_crt_note_and_private_handoff_must_agree_before_relocation() {
     let mut objects = [EMPTY_OBJECT; TEST_OBJECTS];
     objects[0] = wrong_form.object(false);
     objects[0].main_crt_mode = MainCrtMode::Owned;
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_none());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_none());
 
     let mut duplicate = MappedImage::new();
     duplicate.exact_owned_crt_note();
@@ -376,7 +405,7 @@ fn owned_crt_note_and_private_handoff_must_agree_before_relocation() {
     let mut objects = [EMPTY_OBJECT; TEST_OBJECTS];
     objects[0] = duplicate.object(false);
     objects[0].main_crt_mode = MainCrtMode::Owned;
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_none());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_none());
 }
 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
@@ -401,29 +430,29 @@ fn private_import_selectors_validate_unrelated_names_within_string_table() {
     main.rela(R_X86_64_GLOB_DAT, 1, 0);
     let mut objects = [EMPTY_OBJECT; TEST_OBJECTS];
     objects[0] = main.object(false);
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_some());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_some());
 
     // A short terminated name at the end of the table is valid, while an
     // offset outside it must still fail before private-name classification.
     main.put_byte(MappedImage::STRTAB + 126, b'x');
     main.put_u32(MappedImage::SYMTAB + 24, 126);
     objects[0] = main.object(false);
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_some());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_some());
     main.put_u32(MappedImage::SYMTAB + 24, 128);
     objects[0] = main.object(false);
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_none());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_none());
     main.put_u32(MappedImage::SYMTAB + 24, 1);
 
     // A table without a final NUL can still contain a valid earlier name.
     main.put_byte(MappedImage::STRTAB + 127, b'x');
     objects[0] = main.object(false);
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_some());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_some());
 
     // An in-range offset with no terminating byte remains malformed even
     // when the name differs from the private selector in its first byte.
     main.put_bytes(MappedImage::STRTAB + 1, &[b'x'; 127]);
     objects[0] = main.object(false);
-    assert!(unsafe { validate_main_private_imports(&objects, None) }.is_none());
+    assert!(unsafe { validate_initial_private_imports(&graph(1), &objects) }.is_none());
 
     let mut libc = MappedImage::new();
     libc.symbol(1, b"__crabc_x86_64_loader_conventional_startup_v1", 1, 2, 0, 0);
@@ -1144,7 +1173,10 @@ fn canonical_plt_address_preserves_pointer_identity_without_self_binding() {
     }
     let scope = SymbolScope { indices: &[0], ..scope };
     assert_eq!(unsafe { word_resolution(&scope, &objects, 0, 0x1000,
-        R_X86_64_JUMP_SLOT, 1, 0, true, None) }, Some(None));
+        R_X86_64_JUMP_SLOT, 1, 0, true, None,
+        #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+        None,
+    ) }, Some(None));
     assert!(unsafe { word_value(&scope, &objects, 0, R_X86_64_JUMP_SLOT, 1, 0) }.is_none());
     for (kind, value) in [(2, 0), (1, 0x600), (6, 0x600)] {
         main.symbol(1, kind, 1, 0, 0, value, 0);

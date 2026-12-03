@@ -48,7 +48,7 @@ pub(in super::super) unsafe fn relocate_new(objects: &[Object], indices: &[usize
     for owner in first_new..objects.len() {
         let object = &objects[owner];
         // SAFETY: The caller retains the mapped objects and owns new mappings.
-        unsafe { preflight_object_words(&scope, objects, owner, lazy && !object.bind_now, |word| {
+        unsafe { preflight_object_words(&scope, objects, owner, lazy && !object.bind_now, None, |word| {
             words.push(word)?;
             deferred_count += usize::from(word.value.is_none());
             Some(())
@@ -195,7 +195,7 @@ impl PreparedRetry {
             let object = objects.get(record.owner)?;
             if !matches!(record.kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT) || record.symbol == 0 { return None; }
             unsafe { write_target(object, record.offset, 8, true) }?;
-            match unsafe { word_resolution(&scope, objects, record.owner, record.offset, record.kind, record.symbol, record.addend, true, None) }? {
+            match unsafe { word_resolution(&scope, objects, record.owner, record.offset, record.kind, record.symbol, record.addend, true, None, None) }? {
                 None => prepared.pending.push(record)?,
                 Some(value) => {
                     let address = runtime_address(object.base, record.offset)?;
