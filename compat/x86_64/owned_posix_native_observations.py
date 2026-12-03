@@ -161,12 +161,18 @@ class Reader:
 
     def artifact(self, value, *, within=None, raw=False):
         path = self.local(value['path'], within=within)
-        self.bind(value, path, 'retained artifact')
-        return self.identity(path, source=not path.is_relative_to(self.leaf), raw=raw)
+        data = read_bytes(path)
+        identity = self._identity(path, data, source=not path.is_relative_to(self.leaf), raw=raw)
+        same(value, {'path': self.recorded(path), 'sha256': identity['sha256']}, 'retained artifact')
+        return identity
 
     def relative_artifact(self, value, path, *, raw=False):
-        same(value, self.identity(path), 'leaf-relative artifact binding')
-        return self.identity(path, raw=raw)
+        data = read_bytes(path)
+        identity = self._identity(path, data)
+        same(value, identity, 'leaf-relative artifact binding')
+        if raw:
+            identity['base64'] = base64.b64encode(data).decode('ascii')
+        return identity
 
     def binding(self, path):
         return {'path': self.recorded(path), 'sha256': digest(path)}
@@ -175,7 +181,9 @@ class Reader:
         same(value, self.binding(path), description)
 
     def identity(self, path, *, source=False, raw=False):
-        data = read_bytes(path)
+        return self._identity(path, read_bytes(path), source=source, raw=raw)
+
+    def _identity(self, path, data, *, source=False, raw=False):
         result = {'path': Path(path).relative_to(self.root if source else self.leaf).as_posix(),
                   'sha256': hashlib.sha256(data).hexdigest(), 'byte_length': len(data)}
         if raw:
@@ -192,7 +200,7 @@ class Reader:
         data = {stream: read_bytes(path) for stream, path in paths.items()}
         if status_suffix == '.status':
             require(data['status'] == b'0\n', 'raw process status must be exactly zero: ' + stem)
-        return data, {stream: self.identity(path, raw=True) for stream, path in paths.items()}
+        return data, {stream: self._identity(path, data[stream], raw=True) for stream, path in paths.items()}
 
     def object(self, source, obj):
         return {'source': self.identity(source, source=True), 'object': self.identity(obj)}
