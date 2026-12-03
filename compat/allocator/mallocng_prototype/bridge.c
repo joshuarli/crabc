@@ -34,9 +34,10 @@ HIDDEN void __crabc_mallocng_initialize(const uintptr_t *auxv)
 
 __attribute__((weak)) void *malloc(size_t n)
 {
-    int saved = errno;
+    int *error = ___errno_location();
+    int saved = *error;
     void *p = __crabc_mallocng_malloc_core(n);
-    if (p) errno = saved;
+    if (p) *error = saved;
     return p;
 }
 __asm__(".globl __crabc_mallocng_public_malloc_body\n.hidden __crabc_mallocng_public_malloc_body\n.set __crabc_mallocng_public_malloc_body,malloc");
@@ -44,9 +45,7 @@ HIDDEN void *__crabc_mallocng_public_malloc_body(size_t);
 
 void free(void *p)
 {
-    int saved = errno;
     __crabc_mallocng_free_core(p);
-    errno = saved;
 }
 void *realloc(void *p, size_t n)
 {
