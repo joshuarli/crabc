@@ -67,7 +67,9 @@ for item, label in ((temporary, 'TMPDIR'), *products):
         raise SystemExit(f'owned FILE engine {label} is not a physical directory')
 PY
 
-readonly WORK="$(mktemp -d "$TMPDIR/owned-stdio-file-engine.XXXXXX")"
+EVIDENCE_PARENT="$(python3 -B "$ROOT/compat/x86_64/qualification_evidence_parent.py" "$ROOT" "$TMPDIR")"
+WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-stdio-file-engine.XXXXXX")"
+readonly WORK
 chmod a+rx "$WORK"
 trap 'chmod -R a+rX "$WORK"' EXIT
 printf 'owned FILE engine evidence: %s\n' "$WORK"

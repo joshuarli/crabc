@@ -541,6 +541,11 @@ def _work_directory() -> Path:
     checkout = _physical(ROOT, "checkout", directory=True)
     if not parent.is_relative_to(checkout / ".work"):
         fail(f"TMPDIR physically escapes checkout .work: {parent}")
+    from qualification_evidence_parent import evidence_parent
+    try:
+        parent = evidence_parent(checkout, str(parent))
+    except (OSError, ValueError) as error:
+        fail(f"invalid retained evidence parent: {error}")
     return Path(tempfile.mkdtemp(prefix="owned-wordexp-products.", dir=parent))
 
 
@@ -1588,11 +1593,15 @@ def _expected_execution_maps(dynamic: Path | None, fixture_paths: Mapping[str, s
     return product_files, product_aliases, fixture, dict(fixture_devices)
 
 
+def _product_modes(product: Path, files: Mapping[str, str]) -> dict[str, int]:
+    return {relative: _mode(product / relative) for relative in files}
+
+
 def _validate_execution_binding(root: Path, work: Path, label: str, mode: str, shell_case: str, execution: object,
                                 dynamic_product: Path | None, candidate: Path, oracle: Path,
                                 fixture: tuple[Path, dict[str, str], dict[str, str]], overrides: object,
                                 source_product_files: Mapping[str, str],
-                                source_product_aliases: Mapping[str, str]) -> Path:
+                                source_product_aliases: Mapping[str, str], source_product_modes: Mapping[str, int]) -> Path:
     execution = _exact_dict(execution, {"root", "product_files", "product_aliases", "consumers", "fixtures", "fixture_devices"},
                             f"wordexp cell {label} execution")
     pruned = _load_pruned_executions(work)
@@ -1616,7 +1625,7 @@ def _validate_execution_binding(root: Path, work: Path, label: str, mode: str, s
         source_product_files, source_product_aliases)
     consumer = MODE_SPECS[mode][2]
     if execution.get("product_files") != {name: {"path": relative, "sha256": source_product_files[relative],
-                                                        "mode": _mode(dynamic_product / relative)}
+                                                        "mode": source_product_modes[relative]}
                                           for name, relative in product_files.items()}:
         fail("wordexp execution product file binding differs")
     expected_aliases = {name: {"path": relative, "target": source_product_aliases[relative]}
@@ -1685,6 +1694,7 @@ def _validate_report(root: Path, report_path: Path, expected_native_inputs: obje
         "share/crabc/manifest.json": dynamic_product_record["manifest"]["sha256"],
         **dynamic_product_record["files"],
     }
+    source_product_modes = _product_modes(dynamic, source_product_files)
     try:
         source_product_aliases = copies.manifest_aliases(dynamic / "share/crabc/manifest.json")
     except copies.CryptRuntimeEvidenceError as error:
@@ -1790,7 +1800,8 @@ def _validate_report(root: Path, report_path: Path, expected_native_inputs: obje
             execution_root = _validate_execution_binding(root, work, label, mode, shell_case, item["execution"], dynamic_product,
                                                          candidate, oracle, fixture, item["external_alias_overrides"],
                                                          source_product_files if dynamic_product is not None else {},
-                                                         source_product_aliases if dynamic_product is not None else {})
+                                                         source_product_aliases if dynamic_product is not None else {},
+                                                         source_product_modes if dynamic_product is not None else {})
             suffix = list(arguments)
             environment = CELL_ENVIRONMENT
             mounted_execution = str(Path(SOURCE_MOUNT) / execution_root.relative_to(root))
@@ -1810,6 +1821,8 @@ def _validate_report(root: Path, report_path: Path, expected_native_inputs: obje
                 fail("wordexp expected transcript differs")
             _assert_case_results(root, case, oracle_command, candidate_command, f"wordexp cell {label}")
     _require_input_seal_current(root, work, inputs["after"], (dynamic, static, tools, fixture))
+    if _product_modes(dynamic, source_product_files) != source_product_modes:
+        fail("wordexp product modes changed during report replay")
     return report
 
 

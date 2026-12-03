@@ -51,12 +51,103 @@ reproduce the loader's sub-page donation scheme. Eager initialization moves
 some calls before the first allocation and still counts toward the
 whole-process limit. The measured native settings are in the [roadmap](../roadmap.md#status).
 
-A separately compiled mallocng backend would need an integration for the
-auxiliary vector, thread locks, fork handling, and allocator interposition.
-The six pinned allocator objects refer to musl’s private `__libc` state,
-`__lock`, `__unlock`, `__malloc_replaced` and `__aligned_alloc_replaced`.
-The installed crabc runtime provides none of those five symbols. Loader
-donation would also need a crabc caller before application startup.
+The separate `prototype/f3-mallocng` branch supplies the auxiliary vector,
+thread locks, fork handling and allocator interposition. Before constructors
+run, it donates writable page fragments from the permanent executable and
+interpreter after checking the loaded segments and RELRO ranges.
+
+For repeated 64-byte allocation/free pairs on native x86-64 Linux, the
+prototype eliminated the shipping backend’s first-use syscalls and retired
+more user instructions per pair. At 4 KiB the prototype and musl both mapped
+and unmapped pages during the loop. Both crabc allocators ran the same workload executable. The reference used the matched musl workload.
+
+| Bytes per allocation | Shipping mimalloc | Prototype mallocng | Pinned musl |
+| ---: | ---: | ---: | ---: |
+| 64 | 121 | 886 | 923 |
+| 4,096 | 318 | 562 | 535 |
+
+Values are incremental retired user instructions per pair, rounded to the
+nearest integer. On Lisa, the pinned launcher ran each fixed workload at its
+standard iteration count and at twice and three times that count. Each point
+used three runs. The table divides the difference between the first and last
+medians by the additional pairs. These diagnostics inform backend selection.
+The release collector also evaluates startup, syscalls, memory and elapsed time.
+
+A separate Threadripper diagnostic measured elapsed time in fresh processes
+with the pinned x86 image, one CPU and a 2 GiB container limit. It alternated
+all three allocators across five runs per workload. The shipping and prototype
+allocators used the same crabc executable; the reference used a matched musl
+executable. Every run returned `ok`. The host passed the load check before and
+immediately after the accepted measurement. An earlier measurement was
+rejected because its post-check found competing load.
+
+The values below are whole-process wall time in milliseconds: median followed
+by the minimum–maximum range. Startup starts a fresh process without an
+allocation loop. The first-allocation rows run one pair; the steady rows run
+the stated number of pairs. Filesystem caches were not cleared. The measurement
+includes `chroot`, process creation and startup, so first-allocation differences
+cannot be isolated from that overhead.
+
+| Workload | C mimalloc | Prototype mallocng | Pinned musl |
+| --- | ---: | ---: | ---: |
+| Startup | 1.640 (1.631–14.361) | 1.656 (1.635–9.276) | 1.624 (1.620–5.194) |
+| First 64-byte pair | 1.694 (1.692–3.657) | 1.646 (1.636–1.793) | 1.618 (1.610–1.668) |
+| First 4 KiB pair | 1.719 (1.675–1.768) | 1.644 (1.638–1.715) | 1.617 (1.604–1.688) |
+| 100,000 64-byte pairs | 2.209 (2.139–2.228) | 6.382 (6.194–6.452) | 5.456 (5.441–5.582) |
+| 50,000 4 KiB pairs | 2.301 (2.276–2.338) | 5.735 (5.588–6.444) | 5.091 (5.039–5.123) |
+
+The prototype was slower than C mimalloc on both steady loops. Median child
+CPU times for the 64-byte workload were 1.032 ms (0.981–1.067) with C
+mimalloc and 5.188 ms (4.985–5.259) with mallocng. For the 4 KiB workload,
+C mimalloc used 1.125 ms (1.110–1.175) and mallocng used 4.536 ms
+(4.392–4.587). These are whole-child times, not
+per-pair costs. The startup ranges overlap substantially. This diagnostic does
+not replace the release collector or establish a cold-cache result.
+
+On a native x86-64 pinned-image diagnostic, the first 64-byte allocation had
+14 marked syscalls with C mimalloc and none with the prototype or musl. C
+mimalloc made two `getrandom` calls and three mappings during that first use.
+The prototype gets its secret from `AT_RANDOM`. A first 4 KiB allocation made
+two marked calls with the prototype and musl. Across 50,000 such pairs, both
+made 1,060 mappings and 1,059 unmaps. The small-allocation result therefore
+does not predict the cost of larger allocations.
+
+Four live-allocation snapshots compared proportional set size at the
+allocation plateau. The test touched every allocation and held all allocations
+until after each snapshot. Values are ranges in KiB and include the process
+image and pointer array. The first snapshot and three repeats used native
+x86-64 containers with one CPU and a 2 GiB memory limit. These diagnostics
+are not release memory-gate results.
+
+| Live allocations | C mimalloc | Prototype mallocng | Pinned musl |
+| --- | ---: | ---: | ---: |
+| 262,144 × 16 bytes | 7,684–9,452 | 11,832–12,144 | 11,352–11,420 |
+| 65,536 × 64 bytes | 6,208–9,468 | 6,864–7,092 | 6,392–6,476 |
+| 8,192 × 4 KiB | 34,504–35,260 | 38,528–38,764 | 38,072–38,220 |
+| 512 × 64 KiB | 34,428–36,348 | 36,412–36,632 | 35,928–36,004 |
+
+C mimalloc reserved about 1 GiB of virtual address space in each snapshot;
+the prototype used 8–40 MiB. Virtual reservation is not resident memory.
+In the repeated runs, a separate container for each shape and allocator
+recorded cgroup peaks between 13 and 45 MiB. Those peaks include the Python
+observer and cache charges, so they are not allocator-only measurements. The
+64-byte C mimalloc footprint varied enough that the samples do not establish a
+resident-memory ordering for that shape.
+
+The prototype passed constructor, thread, fork, allocation failure and
+interposition fixtures on its selected dynamic x86-64 path. The three allocators
+returned `ENOMEM` for overflowing pointer-array `calloc` and `SIZE_MAX`
+`malloc` requests. Those checks do not establish release readiness. The
+prototype remains an experiment: it has no elapsed-time gate or complete
+release qualification.
+The shipping decision remains pinned C mimalloc. Its 64-byte workload made
+23 whole-process syscalls against musl's 11, including 14 in the marked loop
+against a limit of zero. Moving initialization ahead of the loop still
+exceeds the whole-process limit. Under the retained F3 contract this row
+blocks release. Switching the shipping allocator would require an owner
+decision and fresh product qualification. The prototype's first-use result
+alone does not justify that switch. The faithful Rust mimalloc port has its
+own correctness and promotion requirements.
 
 ## Scope and fidelity rules
 

@@ -233,7 +233,7 @@ class FamilyExecutionTests(unittest.TestCase):
         with patch.object(execution, 'RACY_WINDOW_NS', -1), patch.dict(execution._DIGESTS, clear=True):
             first = execution.digest(path)
             self.assertEqual(first, hashlib.sha256(b'payload').hexdigest())
-            with patch.object(Path, 'open', side_effect=AssertionError('unchanged file reread')):
+            with patch.object(execution, '_open_file', side_effect=AssertionError('unchanged file reread')):
                 self.assertEqual(execution.digest(path), first)
             recorded = path.stat()
             path.write_bytes(b'changed')
@@ -243,6 +243,16 @@ class FamilyExecutionTests(unittest.TestCase):
             replacement.write_bytes(b'payload')
             os.replace(replacement, path)
             self.assertEqual(execution.digest(path), first)
+
+    def test_snapshot_rejects_a_file_replaced_between_stat_and_open(self):
+        payload = self.work / 'payload'
+        payload.write_bytes(b'first')
+        metadata = payload.lstat()
+        replacement = self.work / 'other'
+        replacement.write_bytes(b'other')
+        replacement.replace(payload)
+        with self.assertRaisesRegex(execution.ExecutionError, 'file changed'):
+            execution._file_digest(payload, metadata)
 
     def test_digest_does_not_reuse_files_changed_within_the_racy_window(self):
         path = self.work / 'payload'

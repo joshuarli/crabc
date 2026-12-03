@@ -342,6 +342,20 @@ step runs, and is checked again on resume and after each consumer. This lets a
 correctness prefix resume after performance inputs are added for
 `performance-release`.
 
+Fresh candidate runs keep the POSIX companion profiles, wordexp input seals
+and text-family reports with their raw evidence in `NAME/steps/*/evidence/`.
+The dispatcher supplies that directory only to the producer for that step.
+If a historical step points into native scratch, keep its checkout and run a
+fresh candidate in a separate checkout. Moving the old files would invalidate
+the path and artifact checks.
+
+To retain a checkout for promotion replay, preserve its source revision and
+its native work-directory layout. Include the candidate, installed products,
+source and tool inputs, ordered gate receipts, and static, dynamic and gate
+publication paths. The promotion reader mounts these paths read-only and
+starts with empty scratch. Copying just the ordered receipt or the step
+reports omits the inputs that the reader authenticates.
+
 A restart on any clean revision with the same product source digest skips each
 step whose recorded outputs still hash identically and resumes at the first
 incomplete one, so a harness-only commit keeps the products and every completed

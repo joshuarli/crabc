@@ -78,7 +78,9 @@ if [ -n "$provided_dynamic" ]; then provided_dynamic="$(realpath -e "$provided_d
 command -v chroot >/dev/null || fail 'missing chroot'
 command -v timeout >/dev/null || fail 'missing timeout'
 
-readonly WORK="$(mktemp -d "$TMPDIR/owned-locale-products.XXXXXX")"
+EVIDENCE_PARENT="$(python3 -B "$ROOT/compat/x86_64/qualification_evidence_parent.py" "$ROOT" "$TMPDIR")"
+WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-locale-products.XXXXXX")"
+readonly WORK
 chmod a+rx "$WORK"
 trap 'chmod -R a+rX "$WORK"' EXIT
 printf 'owned locale products evidence: %s\n' "$WORK"

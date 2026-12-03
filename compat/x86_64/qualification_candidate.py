@@ -121,6 +121,7 @@ class Step:
     internal: Callable[["Context"], None] | None = None
     # Candidate inputs this step needs (keys of `--inputs`).
     needs_input: str | None = None
+    retain_evidence: bool = False
     # Ledger row (family, native_evidence command) whose `receipt` this
     # step's first output is.
     attaches: tuple[str, str] | None = None
@@ -195,13 +196,13 @@ def _pair_steps() -> list[Step]:
                 f"text-{pair}-{key}", "libc.text-math-locale-stdio",
                 lambda c, command=command, pair=pair: _d(command, "--static-sysroot", c.static_pair(pair),
                                                          c.dynamic_pair(pair)),
-                (Output("report", printed=report),)))
+                (Output("report", printed=report),), retain_evidence=True))
         if pair != "primary":
             steps.append(Step(
                 f"text-{pair}-wordexp-inputs", "libc.text-math-locale-stdio",
                 lambda c, pair=pair: _d("owned-wordexp-expected-inputs", "--static-sysroot", c.static_pair(pair),
                                         c.dynamic_pair(pair)),
-                (Output("seal", printed="expected-native-inputs.json"),)))
+                (Output("seal", printed="expected-native-inputs.json"),), retain_evidence=True))
     return steps
 
 
@@ -286,14 +287,14 @@ def _plan(profile: str = "correctness") -> tuple[Step, ...]:
              lambda c: _d("owned-posix-family", *c.cohort(), "--output", c.template("{work}/out/posix-family")),
              (Output("execution", fixed="{work}/out/posix-family/execution.json"),)),
         Step("crypt-profile", "libc.posix-runtime", lambda c: _d("owned-crypt-runtime", *primary(c)),
-             (Output("profile", printed="crypt-profile.json"),)),
+             (Output("profile", printed="crypt-profile.json"),), retain_evidence=True),
         Step("atomic-profile", "libc.posix-runtime",
              lambda c: _d("owned-atomic-addressable-profile", c.dynamic_pair("primary")),
-             (Output("profile", printed="atomic-addressable-profile.json"),)),
+             (Output("profile", printed="atomic-addressable-profile.json"),), retain_evidence=True),
         Step("wordexp-profile", "libc.posix-runtime", lambda c: _d("owned-wordexp", *primary(c)),
-             (Output("report", printed="owned-wordexp-products.json"),)),
+             (Output("report", printed="owned-wordexp-products.json"),), retain_evidence=True),
         Step("wordexp-inputs", "libc.posix-runtime", lambda c: _d("owned-wordexp-expected-inputs", *primary(c)),
-             (Output("seal", printed="expected-native-inputs.json"),)),
+             (Output("seal", printed="expected-native-inputs.json"),), retain_evidence=True),
         Step("posix-native", "libc.posix-runtime",
              lambda c: _d("owned-posix-native", "--family-execution", c.out("posix-family", "execution"),
                           "--crypt-profile", c.out("crypt-profile", "profile"),
@@ -701,12 +702,14 @@ def _discover(root: Path, context: Context, step: Step, stdout: str) -> dict[str
         path = matches[0]
         require(path.resolve() == path and path.is_relative_to(root / ".work"),
                 f"{step.id} {output.name} is not a physical checkout .work file")
+        require(not step.retain_evidence or path.is_relative_to(context.work),
+                f"{step.id} {output.name} must be retained inside the candidate work directory")
         found[output.name] = context.rel(path)
     return found
 
 
 def _completed(root: Path, record_path: Path, source: Mapping[str, str],
-               argv: list[str]) -> tuple[dict[str, str], str] | None:
+               argv: list[str], retained_root: Path | None) -> tuple[dict[str, str], str] | None:
     """Return a completed step's outputs and revision only when every output is unchanged."""
 
     if not record_path.is_file():
@@ -724,6 +727,9 @@ def _completed(root: Path, record_path: Path, source: Mapping[str, str],
         path = root / identity["path"]
         require(path.resolve() == path and path.is_relative_to(root / ".work") and not path.is_symlink(),
                 f"{record_path.parent.name} output {name} is not a physical checkout .work file")
+        require(retained_root is None or path.is_relative_to(retained_root),
+                f"{record_path.parent.name} evidence is outside the candidate; "
+                "generate a fresh candidate in a separate checkout")
         require(path.is_file() and _digest(path) == identity["sha256"],
                 f"{record_path.parent.name} output {name} changed after completion: {identity['path']}")
     return {name: identity["path"] for name, identity in record["outputs"].items()}, revision
@@ -761,7 +767,7 @@ def _set_aside(path: Path) -> None:
     path.rename(path.with_name(f"{path.name}.failed-{attempt}"))
 
 
-Runner = Callable[[list[str], Path, Path], int]
+Runner = Callable[[list[str], Path, Path, Mapping[str, str]], int]
 Source = Callable[[Path], Mapping[str, str]]
 
 
@@ -816,7 +822,7 @@ def _end_group(process: subprocess.Popen[bytes]) -> None:
     raise CandidateError(f"dispatcher process group {process.pid} survived SIGKILL")
 
 
-def _run(argv: list[str], stdout: Path, stderr: Path) -> int:
+def _run(argv: list[str], stdout: Path, stderr: Path, environment: Mapping[str, str]) -> int:
     """Run one dispatcher in its own process group; a stop signal ends the group and its containers."""
 
     stopping: list[int] = []
@@ -835,7 +841,7 @@ def _run(argv: list[str], stdout: Path, stderr: Path) -> int:
             return 128 + stopping[0]
         with stdout.open("wb") as out, stderr.open("wb") as err:
             process = subprocess.Popen(argv, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
-                                       process_group=0)
+                                       process_group=0, env=environment)
         group.append(process.pid)
         if stopping:
             _signal_group(process.pid, stopping[0])
@@ -927,7 +933,8 @@ def execute(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]], 
                     input_seals[group] = current_group
                     retained["input_seals"] = input_seals
                     _write(candidate, retained)
-            done = _completed(root, directory / "record.json", sealed, argv)
+            done = _completed(root, directory / "record.json", sealed, argv,
+                              work if step.retain_evidence else None)
             if done is not None:
                 outputs, revision = done
                 _validate_products(root, step, outputs, context)
@@ -951,7 +958,15 @@ def execute(root: Path, work: Path, inputs: Mapping[str, Mapping[str, object]], 
                 assert step.argv is not None
                 argv = step.argv(context)
                 _write(directory / "invocation.json", {"argv": argv})
-                status = runner(argv, directory / "stdout", directory / "stderr")
+                evidence_key = "CRABC_QUALIFICATION_EVIDENCE_PARENT"
+                environment = os.environ.copy()
+                if step.retain_evidence:
+                    evidence = directory / "evidence"
+                    evidence.mkdir()
+                    environment[evidence_key] = str(evidence)
+                else:
+                    environment.pop(evidence_key, None)
+                status = runner(argv, directory / "stdout", directory / "stderr", environment)
             (directory / "status").write_text(f"{status}\n", encoding="ascii")
             if status != 0:
                 records.append({"step": step.id, "family": step.family, "status": "failed", "exit_status": status,
@@ -1011,6 +1026,8 @@ def _work(root: Path, value: Path) -> Path:
             f"candidate --work must be below this checkout's {WORK_PARENT}")
     require(path.parent.is_dir() and path.parent.resolve() == path.parent, "candidate --work parent is not physical")
     require(path.resolve() == path, "candidate --work must be physical")
+    require(not path.is_relative_to(root / WORK_PARENT / "tmp"),
+            "candidate --work must not be inside disposable native tmp")
     return path
 
 

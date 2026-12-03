@@ -8431,6 +8431,38 @@ class X86ParityLedgerTests(unittest.TestCase):
         )
 
 
+    def test_posix_cohort_joins_equal_product_seals_and_exact_receipts(self) -> None:
+        source = {"revision": "a" * 40, "content_sha256": "1" * 64}
+        updated = {"revision": "b" * 40, "content_sha256": "1" * 64}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            matrix = root / ".work/matrix.json"
+            matrix.parent.mkdir()
+            receipts = {name: {"path": ".work/" + name, "sha256": name}
+                        for name in ("static_preparation", "dynamic_qualification")}
+            matrix.write_text(json.dumps({"inputs": receipts}), encoding="utf-8")
+            posix = {"inputs": {"source": source, "family_execution": {
+                "path": ".work/matrix.json", "sha256": hashlib.sha256(matrix.read_bytes()).hexdigest()}}}
+            family = {"source": updated, **copy.deepcopy(receipts)}
+            with mock.patch.object(ledger, "ROOT", root):
+                ledger.require_posix_cohort_admission("resolver", family, posix)
+                for changed in (
+                    {**updated, "content_sha256": "2" * 64},
+                    {**updated, "extra": True},
+                    {**updated, "revision": "bad"},
+                    {**updated, "content_sha256": "bad"},
+                ):
+                    with self.subTest(source=changed), self.assertRaises(ledger.LedgerError):
+                        ledger.require_posix_cohort_admission("resolver", {**family, "source": changed}, posix)
+                for field in ("path", "sha256"):
+                    altered = copy.deepcopy(family)
+                    altered["static_preparation"][field] = "different"
+                    with self.subTest(field=field), self.assertRaises(ledger.LedgerError):
+                        ledger.require_posix_cohort_admission("resolver", altered, posix)
+                matrix.write_text('{}', encoding="utf-8")
+                with self.assertRaises(ledger.LedgerError):
+                    ledger.require_posix_cohort_admission("resolver", family, posix)
+
     def test_pthread_family_admission_reuses_exact_posix_cohort_receipt(self) -> None:
         data = self.data()
         pthread = self.family(data, "libc.pthread-tls")
@@ -8443,12 +8475,12 @@ class X86ParityLedgerTests(unittest.TestCase):
         evidence[2]["receipt"] = ".work/x86_64/pthread-family-run/receipt.json"
 
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             receipt = root / evidence[2]["receipt"]
             receipt.parent.mkdir(parents=True)
             receipt.write_text("{}", encoding="utf-8")
             posix_admission = {
-                "inputs": {"source": "source-seal", "family_execution": "matrix-seal"}
+                "inputs": {"source": {"revision": "a" * 40, "content_sha256": "1" * 64}, "family_execution": "matrix-seal"}
             }
             component = {
                 "schema": "crabc.x86_64-owned-pthread-family/v1",
@@ -8458,10 +8490,10 @@ class X86ParityLedgerTests(unittest.TestCase):
                 "family_completion": False,
                 "promotion_ready": False,
                 "public_support": False,
-                "inputs": {"source": "source-seal", "family_execution": "matrix-seal"},
+                "inputs": {"source": {"revision": "b" * 40, "content_sha256": "1" * 64}, "family_execution": "matrix-seal"},
             }
             pthread_family = importlib.import_module("owned_pthread_family")
-            with mock.patch.object(ledger, "ROOT", root), mock.patch.object(
+            with mock.patch.object(ledger, "ROOT", root), mock.patch.object(ledger, "native_receipt_path", side_effect=lambda path: path), mock.patch.object(
                 pthread_family,
                 "validate_receipt",
                 return_value=component,
@@ -8471,6 +8503,17 @@ class X86ParityLedgerTests(unittest.TestCase):
                 )
             self.assertIs(admitted, component)
             validate_receipt.assert_called_once_with(root, receipt)
+            for field, value in (("source", {"revision": "b" * 40, "content_sha256": "2" * 64}),
+                                 ("source", {"revision": "b" * 40, "content_sha256": "1" * 64, "extra": True}),
+                                 ("source", {"revision": "bad", "content_sha256": "1" * 64}),
+                                 ("family_execution", "different-matrix")):
+                changed = copy.deepcopy(component)
+                changed["inputs"][field] = value
+                with self.subTest(field=field, value=value), mock.patch.object(ledger, "ROOT", root), \
+                        mock.patch.object(ledger, "native_receipt_path", side_effect=lambda path: path), \
+                        mock.patch.object(pthread_family, "validate_receipt", return_value=changed), \
+                        self.assertRaises(ledger.LedgerError):
+                    ledger.require_pthread_runtime_family_admission(pthread, posix, posix_admission)
 
     def test_pthread_family_admission_rejects_changed_or_missing_dependencies(self) -> None:
         data = self.data()
@@ -8483,19 +8526,19 @@ class X86ParityLedgerTests(unittest.TestCase):
             entry["state"] = "verified"
         evidence[2]["receipt"] = ".work/pthread-receipt.json"
         posix_admission = {
-            "inputs": {"source": "source-seal", "family_execution": "matrix-seal"}
+            "inputs": {"source": {"revision": "a" * 40, "content_sha256": "1" * 64}, "family_execution": "matrix-seal"}
         }
 
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             receipt = root / evidence[2]["receipt"]
             receipt.parent.mkdir(parents=True)
             receipt.write_text("{}", encoding="utf-8")
             pthread_family = importlib.import_module("owned_pthread_family")
-            with mock.patch.object(ledger, "ROOT", root), mock.patch.object(
+            with mock.patch.object(ledger, "ROOT", root), mock.patch.object(ledger, "native_receipt_path", side_effect=lambda path: path), mock.patch.object(
                 pthread_family,
                 "validate_receipt",
-                return_value={"inputs": {"source": "source-seal", "family_execution": "matrix-seal"}},
+                return_value={"inputs": {"source": {"revision": "a" * 40, "content_sha256": "1" * 64}, "family_execution": "matrix-seal"}},
             ):
                 for mutate in (
                     lambda family: family["native_evidence"].pop(),

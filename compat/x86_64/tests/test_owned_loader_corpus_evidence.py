@@ -362,6 +362,39 @@ class OwnedLoaderCorpusEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(evidence.LoaderCorpusEvidenceError, "not a regular file"):
             evidence._sha256_walked_file(fifo)
 
+    def test_hardlink_snapshot_reuses_old_content_and_rechecks_each_path(self) -> None:
+        payload = self.work / "payload"
+        alias = self.work / "alias"
+        payload.write_bytes(b"old")
+        os.link(payload, alias)
+        metadata = payload.stat()
+        digest = evidence.retained_file_digest
+        with mock.patch.object(digest.time, "time_ns", return_value=metadata.st_ctime_ns + 3_000_000_000):
+            snapshot = digest.HardlinkDigests()
+        with mock.patch.object(hashlib, "file_digest", wraps=hashlib.file_digest) as read:
+            self.assertEqual(evidence._sha256_walked_file(payload, snapshot), sha256(payload))
+            self.assertEqual(evidence._sha256_walked_file(alias, snapshot), sha256(payload))
+            self.assertEqual(read.call_count, 1)
+            alias.write_bytes(b"new")
+            os.utime(alias, ns=(metadata.st_atime_ns, metadata.st_mtime_ns + 1_000_000_000))
+            self.assertEqual(evidence._sha256_walked_file(payload, snapshot), sha256(alias))
+            self.assertEqual(read.call_count, 2)
+            alias.unlink()
+            alias.symlink_to(payload)
+            with self.assertRaises(evidence.LoaderCorpusEvidenceError):
+                evidence._sha256_walked_file(alias, snapshot)
+
+    def test_recent_hardlinks_are_read_on_each_visit(self) -> None:
+        payload = self.work / "payload"
+        alias = self.work / "alias"
+        snapshot = evidence.retained_file_digest.HardlinkDigests()
+        payload.write_bytes(b"recent")
+        os.link(payload, alias)
+        with mock.patch.object(hashlib, "file_digest", wraps=hashlib.file_digest) as read:
+            self.assertEqual(evidence._sha256_walked_file(payload, snapshot), sha256(payload))
+            self.assertEqual(evidence._sha256_walked_file(alias, snapshot), sha256(payload))
+            self.assertEqual(read.call_count, 2)
+
     def test_loader_reader_accepts_full_receipt_and_returns_manifest_identity(self) -> None:
         report = self._loader_report()
         identity = evidence.validate_loader_report(report, self.product, expected_oracle=self.expected_oracle, root=ROOT)
@@ -817,8 +850,8 @@ class OwnedLoaderCorpusEvidenceTests(unittest.TestCase):
         report_path.write_text(json.dumps(report), encoding="utf-8")
         raw_corpus_entries = evidence._corpus_root_entries
 
-        def fixture_corpus_entries(path: Path) -> dict[str, dict[str, object]]:
-            entries = raw_corpus_entries(path)
+        def fixture_corpus_entries(path: Path, hardlinks=None) -> dict[str, dict[str, object]]:
+            entries = raw_corpus_entries(path, hardlinks)
             if path != payload:
                 entries["dev/null"] = {"kind": "character", "mode": 0o666, "major": 1, "minor": 3}
             return entries

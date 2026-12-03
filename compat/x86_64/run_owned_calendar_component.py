@@ -411,7 +411,12 @@ def collect_component(args: argparse.Namespace) -> int:
     for tool in ("chroot",):
         if shutil.which(tool) is None:
             fail(f"calendar receipt requires {tool}")
-    work = Path(tempfile.mkdtemp(prefix="owned-calendar-products.", dir=tempdir))
+    from qualification_evidence_parent import evidence_parent
+    try:
+        evidence_dir = evidence_parent(ROOT, str(tempdir))
+    except (OSError, ValueError) as error:
+        fail(f"invalid retained evidence parent: {error}")
+    work = Path(tempfile.mkdtemp(prefix="owned-calendar-products.", dir=evidence_dir))
     os.chmod(work, 0o755)
     print(f"owned calendar products evidence: {work}")
     try:

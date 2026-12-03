@@ -46,7 +46,9 @@ for name in tzcode2025b.tar.gz tzcode2025b.tar.gz.asc tzdata2025b.tar.gz tzdata2
     [ -f "$DOWNLOAD/$name" ] && [ ! -L "$DOWNLOAD/$name" ] || fail "missing fixed IANA input $DOWNLOAD/$name"
 done
 
-readonly WORK="$(mktemp -d "$TMPDIR/owned-calendar-component.XXXXXX")"
+EVIDENCE_PARENT="$(python3 -B "$ROOT/compat/x86_64/qualification_evidence_parent.py" "$ROOT" "$TMPDIR")"
+WORK="$(mktemp -d "$EVIDENCE_PARENT/owned-calendar-component.XXXXXX")"
+readonly WORK
 chmod a+rx "$WORK"
 trap 'chmod -R a+rX "$WORK"' EXIT
 printf 'owned calendar component launcher: %s\n' "$WORK"

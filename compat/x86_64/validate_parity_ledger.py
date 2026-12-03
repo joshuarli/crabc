@@ -6893,6 +6893,17 @@ def posix_runtime_private_artifact_view(
     return view
 
 
+def same_source_seal(left: object, right: object) -> bool:
+    """Compare product identity while retaining all non-revision seal fields."""
+    import source_seal
+
+    if not all(isinstance(value, Mapping) and isinstance(value.get("revision"), str)
+               and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", value["revision"]) is not None
+               for value in (left, right)):
+        return False
+    return source_seal.same_product(left, right) and source_seal.same_evidence(left, right)
+
+
 def require_pthread_runtime_family_admission(
     family: Mapping[str, Any],
     posix_family: Mapping[str, Any],
@@ -6963,7 +6974,7 @@ def require_pthread_runtime_family_admission(
     inputs = admission.get("inputs")
     posix_inputs = posix_admission.get("inputs")
     require(isinstance(inputs, Mapping) and isinstance(posix_inputs, Mapping)
-            and inputs.get("source") == posix_inputs.get("source")
+            and same_source_seal(inputs.get("source"), posix_inputs.get("source"))
             and inputs.get("family_execution") == posix_inputs.get("family_execution"),
             "pthread/TLS component and POSIX admission must share source and matrix")
     return admission
@@ -7063,12 +7074,12 @@ def require_posix_cohort_admission(
 ) -> None:
     """Require a family assessment to use the admitted POSIX matrix's cohort.
 
-    The family's retained source and static-preparation/dynamic-qualification
-    receipts must be exactly the ones the admitted `libc.posix-runtime` matrix
-    consumed.
+    Source seals must identify the same product and agree on all other fields;
+    static-preparation/dynamic-qualification receipts must be the same ones
+    the admitted `libc.posix-runtime` matrix consumed.
     """
     inputs = posix_admission.get("inputs")
-    require(isinstance(inputs, Mapping) and inputs.get("source") == admission.get("source"),
+    require(isinstance(inputs, Mapping) and same_source_seal(inputs.get("source"), admission.get("source")),
             f"{label} and POSIX admission must share current source")
     matrix_identity = inputs.get("family_execution")
     require(isinstance(matrix_identity, Mapping) and isinstance(matrix_identity.get("path"), str),
