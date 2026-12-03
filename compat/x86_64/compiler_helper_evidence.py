@@ -471,7 +471,7 @@ def shared_libc_archive_policy_from_product(
     require([item for item in command if "--exclude-libs" in item] == [expected["linker_option"]],
             "compiler-helper shared archive exclusion differs")
     if manifest.get("target") == TARGET and manifest.get("build_profile", "release") == "release":
-        require(command.count("--gc-sections") == 1,
+        require(command.count("--gc-sections") == 1 and "--no-gc-sections" not in command,
                 "compiler-helper shared section collection differs")
         roots = [f"--undefined={name}" for name in helper_names(contract)]
         if provenance.get("accepted_allocator") is not None:

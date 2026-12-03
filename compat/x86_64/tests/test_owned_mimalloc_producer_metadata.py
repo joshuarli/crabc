@@ -340,7 +340,7 @@ class FixedCMimallocProducerMetadataTests(unittest.TestCase):
             producer.account_producer_metadata(facts, static, shared, manifest)
 
     def test_helper_composition_rejects_missing_or_extra_section_roots(self):
-        for change in ("missing-gc", "duplicate-gc", "missing-root", "missing-bitmap", "duplicate-root", "extra-root"):
+        for change in ("missing-gc", "duplicate-gc", "no-gc", "missing-root", "missing-bitmap", "duplicate-root", "extra-root"):
             with self.subTest(change=change):
                 facts, static, shared, manifest = self.helper_composition_fixture()
                 command = shared["libc_shared_link_command"]
@@ -349,6 +349,8 @@ class FixedCMimallocProducerMetadataTests(unittest.TestCase):
                     command.remove("--gc-sections")
                 elif change == "duplicate-gc":
                     command.append("--gc-sections")
+                elif change == "no-gc":
+                    command.append("--no-gc-sections")
                 elif change == "missing-root":
                     command.remove(root)
                 elif change == "missing-bitmap":
