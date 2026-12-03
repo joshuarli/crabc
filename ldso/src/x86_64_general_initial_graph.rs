@@ -290,10 +290,14 @@ unsafe fn run_with_initial_tls(
             None => fail(b"debugger\n"),
         };
         #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-        let relocation = unsafe {
-            super::x86_64_general_relocation::relocate_initial_graph_with_debugger(graph, objects, &debugger)
+        let relocated = match unsafe { state.relocate_planned_objects(&debugger) } {
+            Ok(relocated) => relocated,
+            Err(_) => {
+                rollback_initial_tls_state(&mut state, GeneralInitialPreparationStage::TlsRegistry);
+                return Err(b"tlsstate\n");
+            }
         };
-        if relocation.is_none() {
+        if !relocated {
             rollback_initial_tls_state(&mut state, GeneralInitialPreparationStage::Relocation);
             return Err(b"reloc\n");
         }

@@ -1321,6 +1321,52 @@ fn sysv_hash_matches_elf_name_vectors() {
 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
 #[test]
+fn initial_main_buckets_keep_provider_chains_and_custom_order() {
+    let mut main = Image::new();
+    main.put_u64(IMAGE_STRTAB + 7, u64::from_le_bytes(*b"ghost\0\0\0"));
+    main.symbol(1, 1, 2, 0, 1, IMAGE_DATA as u64, 8);
+    main.symbol(2, 1, 2, 2, 1, IMAGE_DATA as u64 + 8, 8);
+    main.symbol(3, 7, 1, 0, 0, 0, 0);
+    main.symbol(4, 7, 2, 0, 0, 0, 0);
+    let buckets = IMAGE_HASH + 8;
+    let chains = buckets + 8;
+    main.put_u32(IMAGE_HASH, 2);
+    main.put_u32(buckets, 4);
+    main.put_u32(buckets + 4, 2);
+    main.put_u32(chains + 4 * 4, 3);
+    main.put_u32(chains + 2 * 4, 1);
+    let mut object = main.object(false);
+    let SymbolLookupTable::Sysv { buckets: bucket_pointer, symbol_count, .. } = object.symbol_lookup
+        else { panic!("fixture uses SysV"); };
+    // SAFETY: The fixture owns the complete table starting at the new chain offset.
+    let chain_pointer = unsafe { main.storage.add(chains).cast() };
+    object.symbol_lookup = SymbolLookupTable::Sysv {
+        bucket_count: 2, buckets: bucket_pointer, chains: chain_pointer, symbol_count,
+    };
+    object.strsz = 13;
+
+    // SAFETY: Both table layouts use the fixture's admitted metadata span.
+    let retained = unsafe { initial_main_provider_buckets(&object) }.unwrap();
+    assert_eq!(&retained[..2], &[0, 2]);
+    let mut pruned = object;
+    pruned.symbol_lookup = SymbolLookupTable::Sysv {
+        bucket_count: 2, buckets: retained.as_ptr(), chains: chain_pointer, symbol_count,
+    };
+    // SAFETY: Both descriptors refer to live, complete tables.
+    assert_eq!(unsafe { exported_index(&object, b"value") }, Some(Some(2)));
+    assert_eq!(unsafe { exported_index(&pruned, b"value") }, Some(Some(2)));
+    assert_eq!(unsafe { exported_index(&pruned, b"ghost") }, Some(None));
+
+    main.put_u32(buckets + 4, 1);
+    main.put_u32(chains + 4, 2);
+    main.put_u32(chains + 8, 0);
+    // SAFETY: The custom ascending chain is in the same admitted range.
+    assert!(unsafe { initial_main_provider_buckets(&object) }.is_none());
+    assert_eq!(unsafe { exported_index(&object, b"value") }, Some(Some(1)));
+}
+
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+#[test]
 fn exported_lookup_keeps_first_chain_record_and_rejects_its_bad_name() {
     let mut image = Image::new();
     image.symbol(1, 1, 2, 0, 1, 0x1000, 8);
