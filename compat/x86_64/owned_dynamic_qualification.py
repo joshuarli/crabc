@@ -185,7 +185,7 @@ def require(condition: bool, message: str) -> None:
         raise QualificationError(message)
 
 
-def digest(path: Path | str, hardlinks: retained_file_digest.HardlinkDigests | None = None) -> str:
+def digest(path: Path | str, hardlinks: retained_file_digest.FileDigests | None = None) -> str:
     try:
         return retained_file_digest.sha256(path, hardlinks)
     except OSError as error:
@@ -496,7 +496,7 @@ def artifact_snapshot(log: Path, source_mount: str, *, contents: bool = True) ->
     directories = leaf_evidence_directories(log, source_mount)
     require(directories, "leaf did not identify retained artifact evidence")
     result = {}
-    hardlinks = retained_file_digest.HardlinkDigests()
+    hardlinks = retained_file_digest.FileDigests(hardlinks_only=True)
     for directory in sorted(directories):
         entries = {}
         pending = [(os.fspath(directory), "")]
