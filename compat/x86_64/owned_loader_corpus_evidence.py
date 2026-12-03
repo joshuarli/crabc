@@ -87,7 +87,7 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _sha256_walked_file(path: Path | str, hardlinks: retained_file_digest.HardlinkDigests | None = None) -> str:
+def _sha256_walked_file(path: Path | str, hardlinks: retained_file_digest.FileDigests | None = None) -> str:
     try:
         return retained_file_digest.sha256(path, hardlinks)
     except OSError as error:
@@ -1414,7 +1414,7 @@ def _elf_has_dt_relr(path: Path, description: str) -> bool:
     return False
 
 
-def _corpus_root_entries(root: Path, hardlinks: retained_file_digest.HardlinkDigests | None = None) -> dict[str, dict[str, object]]:
+def _corpus_root_entries(root: Path, hardlinks: retained_file_digest.FileDigests | None = None) -> dict[str, dict[str, object]]:
     """Enumerate the bounded private-root entry types admitted by corpus v3."""
 
     root = _physical_directory(root, "package-corpus retained root")
@@ -1666,7 +1666,7 @@ def _validate_corpus_root(root: Path, value: object, expected_case: Any, arm: st
                           product_files: Mapping[str, str], oracle: Mapping[str, Any], source_mount: str,
                           checkout: Path, corpus: Any, payload_entries: Mapping[str, Mapping[str, object]],
                           manifest: Any, payload_retention_modes: Mapping[str, int],
-                          hardlinks: retained_file_digest.HardlinkDigests) -> None:
+                          hardlinks: retained_file_digest.FileDigests) -> None:
     record = _keys(value, {"base_fixtures", "runtime", "execution_tree_before_sha256", "execution_tree_after_sha256", "retention_modes", "executable"},
                    f"package-corpus {expected_case.id} {arm} root")
     before = _digest(record["execution_tree_before_sha256"], "package-corpus execution tree before")
@@ -1811,7 +1811,7 @@ def validate_corpus_report(report_path: Path, dynamic_product: Path, *, expected
     _validate_corpus_payload(payload_path, report["application_payload"], manifest, corpus)
     payload_retention_modes = _retention_modes(report["application_payload"]["retention_modes"],
                                                "package-corpus application payload")
-    hardlinks = retained_file_digest.HardlinkDigests()
+    hardlinks = retained_file_digest.FileDigests(hardlinks_only=True)
     payload_entries = _corpus_root_entries(payload_path, hardlinks)
     try:
         _require(_corpus_tree_sha256(corpus, payload_path, "package-corpus retained application payload",

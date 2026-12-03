@@ -370,7 +370,7 @@ class OwnedLoaderCorpusEvidenceTests(unittest.TestCase):
         metadata = payload.stat()
         digest = evidence.retained_file_digest
         with mock.patch.object(digest.time, "time_ns", return_value=metadata.st_ctime_ns + 3_000_000_000):
-            snapshot = digest.HardlinkDigests()
+            snapshot = digest.FileDigests(hardlinks_only=True)
         with mock.patch.object(hashlib, "file_digest", wraps=hashlib.file_digest) as read:
             self.assertEqual(evidence._sha256_walked_file(payload, snapshot), sha256(payload))
             self.assertEqual(evidence._sha256_walked_file(alias, snapshot), sha256(payload))
@@ -387,7 +387,7 @@ class OwnedLoaderCorpusEvidenceTests(unittest.TestCase):
     def test_recent_hardlinks_are_read_on_each_visit(self) -> None:
         payload = self.work / "payload"
         alias = self.work / "alias"
-        snapshot = evidence.retained_file_digest.HardlinkDigests()
+        snapshot = evidence.retained_file_digest.FileDigests(hardlinks_only=True)
         payload.write_bytes(b"recent")
         os.link(payload, alias)
         with mock.patch.object(hashlib, "file_digest", wraps=hashlib.file_digest) as read:
