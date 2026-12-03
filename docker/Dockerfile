@@ -13,6 +13,7 @@ FROM base
 COPY --from=tools /opt/laputa/cpython/ /usr/
 COPY --from=rust-toolchain /root/.cargo/ /opt/cargo/
 COPY --from=rust-toolchain /root/.rustup/ /opt/rustup/
+COPY docker/assert_rustls_python.py /tmp/assert_rustls_python.py
 
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
 ARG MUSL_VERSION=1.2.6
@@ -54,7 +55,7 @@ RUN apk add --no-cache \
     && test "$(rustc +"${RUST_TOOLCHAIN}" -vV | sed -n 's/^host: //p')" = aarch64-unknown-linux-musl \
     && cargo +"${RUST_TOOLCHAIN}" --version \
     && rustc +"${RUST_TOOLCHAIN}" --version \
-    && python3 -c 'import ssl; assert ssl.OPENSSL_VERSION.startswith("Rustls "), ssl.OPENSSL_VERSION' \
+    && python3 -B /tmp/assert_rustls_python.py \
     && for package in openssl openssl-dev libssl3 libcrypto3 python3 rustup; do \
         if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
     done \
