@@ -102,7 +102,11 @@ publish_receipt() {
         fi
     fi
     if [ "$status" -eq 0 ]; then
-        printf '%s: PASS (musl reference; static preinit and dynamic constructor first allocations; constructor and main errno; supplied static ET_EXEC/static-PIE when present; dynamic PIE/non-PIE through kernel and direct loader entry in isolated chroots; retained stdout/stderr/status evidence; errno after successful libc calls, first and warmed, matches the musl transcript in every mode and entry); evidence: %s\n' "$startup_label" "$work"
+        if [ "${CRABC_ALLOCATOR_STARTUP_CASE:-}" = mallocng ] && [ "$static_supplied" = no ]; then
+            printf '%s: PASS (musl reference; dynamic constructor first allocation; dynamic PIE/non-PIE through kernel and direct loader entry; success errno transcripts match musl); evidence: %s\n' "$startup_label" "$work"
+        else
+            printf '%s: PASS (musl reference; static preinit and dynamic constructor first allocations; constructor and main errno; supplied static ET_EXEC/static-PIE when present; dynamic PIE/non-PIE through kernel and direct loader entry in isolated chroots; retained stdout/stderr/status evidence; errno after successful libc calls, first and warmed, matches the musl transcript in every mode and entry); evidence: %s\n' "$startup_label" "$work"
+        fi
     fi
     exit "$status"
 }
