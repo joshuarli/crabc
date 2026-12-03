@@ -17,6 +17,7 @@ unsafe fn preflight_object(scope: &SymbolScope<'_>, objects: &[Object], owner: u
     unsafe { preflight_object_words(scope, objects, owner, false,
         #[cfg(feature = "x86_64-owned-dynamic-runtime")]
         None,
+        |_| scope,
         |_| Some(())
     ) }
 }
