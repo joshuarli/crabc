@@ -227,18 +227,14 @@ def require_array_bounds(start,end,section):
     if section is None:require(start==end,'nonempty linker array has no section')
     else:require(start==int(section['address'],16) and end-start==int(section['size'],16) and section['alignment']>=8,'linker array does not match defining section')
 
-def array_entry_names(mode,variant,kind):
+def array_entry_names(mode,variant,kind,allocator_backend):
     names=[] if variant=='empty' else [{'preinit':'p','init':'i','fini':'f'}[kind]]
-    # The source-owned finalizer remains in the static image even when the
-    # application contributes no arrays. The allocator initializer is lazy and
-    # has no array entry; no allocator-body claim is inferred from this exact
-    # slot/source-object placement.
-    if mode in ('static','static-pie') and kind=='fini':
+    if mode in ('static','static-pie') and kind=='fini' and allocator_backend!='mallocng':
         names.append('__crabc_x86_owned_mimalloc_process_finalizer')
     return names
 
-def require_array_entries(mode,variant,kind,start,end,entries):
-    names=array_entry_names(mode,variant,kind)
+def require_array_entries(mode,variant,kind,start,end,entries,allocator_backend):
+    names=array_entry_names(mode,variant,kind,allocator_backend)
     require(set(entries)==set(names) and end-start==8*len(names)
             and all(type(value) is int for value in entries.values())
             and sorted(entries.values())==list(range(start,end,8)),
@@ -1358,6 +1354,9 @@ def owned_crt_frame_providers(root,prologue,epilogue,executable,map_path,
     return result
 
 def executable_observations(root,work,inputs,tools,facts):
+    static=root/inputs['static_preparation']['primary']['path']
+    allocator_backend=read(static/'share/crabc/manifest.json').get('allocator_backend')
+    require(allocator_backend in ('accepted-c','native-shadow','native','mallocng'),'unsupported static allocator backend')
     result={};linker={k:tools['linker']['original'][k] for k in ('path','sha256')}
     for case in cases():
         mode,name,variant=(case[k] for k in ('mode','name','variant'));path=work/name;elf=Elf(path)
@@ -1377,7 +1376,7 @@ def executable_observations(root,work,inputs,tools,facts):
                 require(len(sections)<=1,'duplicate final array section')
                 require_array_bounds(start,end,sections[0] if sections else None)
                 entries={};contributions={}
-                for slot in array_entry_names(mode,variant,kind):
+                for slot in array_entry_names(mode,variant,kind,allocator_backend):
                     final=exact(facts,name,slot)
                     source_key=variant+'-object' if slot in ('p','i','f') else 'candidate-static'
                     original=exact(facts,source_key,slot)
@@ -1398,7 +1397,7 @@ def executable_observations(root,work,inputs,tools,facts):
                                 and int(matches[0][1],16)==8 and int(matches[0][2])==8,
                                 'static startup array input contribution differs')
                         contributions[slot]['link_map_row']=list(matches[0])
-                require_array_entries(mode,variant,kind,start,end,entries)
+                require_array_entries(mode,variant,kind,start,end,entries,allocator_backend)
                 account['arrays'][kind]={'start':start,'end':end,'section':sections[0] if sections else None,
                                         'contributions':contributions}
         handoffs=[x for x in account['relocations'] if x['name']==HANDOFF]
