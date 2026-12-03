@@ -401,6 +401,35 @@ class OwnedLoaderCorpusEvidenceTests(unittest.TestCase):
         self.assertEqual(identity["case_count"], len(evidence.LOADER_CASES))
         self.assertEqual(identity["product_manifest_sha256"], sha256(self.product / "share/crabc/manifest.json"))
 
+    def test_loader_reader_checks_product_membership_during_each_case(self) -> None:
+        report = self._loader_report()
+        validate_case = evidence._validate_loader_case
+        extra = self.product / "usr/include/transient.h"
+
+        def change_product(*args):
+            extra.write_bytes(b"present only during case validation")
+            try:
+                validate_case(*args)
+            finally:
+                extra.unlink()
+
+        with mock.patch.object(evidence, "_validate_loader_case", side_effect=change_product):
+            with self.assertRaisesRegex(evidence.LoaderCorpusEvidenceError, "candidate product entry usr/include/transient.h differs"):
+                evidence.validate_loader_report(report, self.product, expected_oracle=self.expected_oracle, root=ROOT)
+
+    def test_loader_reader_rejects_product_changes_after_the_last_case(self) -> None:
+        report = self._loader_report()
+        validate_behavior = evidence._validate_loader_behavior
+
+        def change_product(name, *args):
+            validate_behavior(name, *args)
+            if name == evidence.LOADER_CASES[-1]:
+                (self.product / "usr/lib/libc.so").write_bytes(b"changed after case replay")
+
+        with mock.patch.object(evidence, "_validate_loader_behavior", side_effect=change_product):
+            with self.assertRaisesRegex(evidence.LoaderCorpusEvidenceError, "product changed during validation"):
+                evidence.validate_loader_report(report, self.product, expected_oracle=self.expected_oracle, root=ROOT)
+
     def test_retained_artifact_hash_rejects_a_symlinked_ancestor(self) -> None:
         tree = self.work / "retained"
         tree.mkdir()

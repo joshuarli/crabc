@@ -285,7 +285,7 @@ def _normalised_mode(recorded: int, actual: int, kind: str) -> bool:
     return False
 
 
-def _loader_tree_entries(path: Path) -> list[dict[str, object]]:
+def _loader_tree_entries(path: Path, digests: retained_file_digest.FileDigests | None = None) -> list[dict[str, object]]:
     root = _physical_directory(path, "retained loader tree")
     entries: list[dict[str, object]] = []
     found: list[tuple[str, str, os.stat_result]] = []
@@ -308,7 +308,7 @@ def _loader_tree_entries(path: Path) -> list[dict[str, object]]:
         if stat.S_ISLNK(mode):
             data.update(kind="symlink", target=os.readlink(item))
         elif stat.S_ISREG(mode):
-            data.update(kind="file", sha256=_sha256_walked_file(item), size=metadata.st_size)
+            data.update(kind="file", sha256=_sha256_walked_file(item, digests), size=metadata.st_size)
         elif stat.S_ISDIR(mode):
             data.update(kind="directory")
         else:
@@ -900,7 +900,7 @@ def _loader_require_file(entries: Mapping[str, Mapping[str, object]], relative: 
 
 def _validate_loader_execution_root(checkout: Path, execution_root: Path, source_mount: str, product: Path, oracle: Mapping[str, Any],
                                     producer_linker: Mapping[str, str], name: str, case: Mapping[str, Any], loader: Any, arm: str,
-                                    root_entries: list[dict[str, object]]) -> None:
+                                    root_entries: list[dict[str, object]], product_digests: retained_file_digest.FileDigests) -> None:
     """Require the exact recipe-derived root, rather than trusting its seal.
 
     The producer seal proves that retained bytes did not change after it was
@@ -912,9 +912,10 @@ def _validate_loader_execution_root(checkout: Path, execution_root: Path, source
     entries = {entry["path"]: entry for entry in root_entries}
     _require(len(entries) == len(root_entries), "retained loader root has duplicate paths")
     expected: dict[str, str] = {}
-    product_entries = {entry["path"]: entry for entry in loader_tree_seal(product)["entries"]}
+    product_entries = _loader_tree_entries(product, product_digests)
     if arm == "candidate":
-        for relative, product_entry in product_entries.items():
+        for product_entry in product_entries:
+            relative = product_entry["path"]
             retained = entries.get(relative)
             _require(retained is not None and retained.get("kind") == product_entry.get("kind"),
                      f"loader case {name} candidate product entry {relative} differs")
@@ -1143,7 +1144,8 @@ def _validate_loader_behavior(name: str, case: Mapping[str, Any], raw_records: _
 
 
 def _validate_loader_case(root: Path, source_mount: str, report_root: Path, product: Path,
-                          product_files: Mapping[str, str], oracle: Mapping[str, Any], producer_linker: Mapping[str, str],
+                          product_files: Mapping[str, str], product_digests: retained_file_digest.FileDigests,
+                          oracle: Mapping[str, Any], producer_linker: Mapping[str, str],
                           name: str, value: object) -> None:
     loader = _loader()
     case = _require_case(value, name, loader)
@@ -1160,7 +1162,8 @@ def _validate_loader_case(root: Path, source_mount: str, report_root: Path, prod
     for arm in ("oracle", "candidate"):
         retained_root = report_root / "cases" / name / (arm + "-root")
         root_entries = _validate_retained_loader_tree(retained_root, roots[arm], f"loader case {name} {arm} root")
-        _validate_loader_execution_root(root, retained_root, source_mount, product, oracle, producer_linker, name, case, loader, arm, root_entries)
+        _validate_loader_execution_root(root, retained_root, source_mount, product, oracle, producer_linker, name, case, loader, arm,
+                                        root_entries, product_digests)
     _require(_hash_within(report_root / "cases" / name / "oracle-root", MUSL_LOADER, "loader oracle") == oracle["libc_sha256"],
              f"loader case {name} oracle loader differs")
     _require(_hash_within(report_root / "cases" / name / "oracle-root", "usr/lib/libc.so", "loader oracle") == oracle["libc_sha256"],
@@ -1234,9 +1237,12 @@ def validate_loader_report(report_path: Path, dynamic_product: Path, *, expected
     producer_linker = _loader_producer_linker(report["producer_linker_before"])
     _require(report["producer_linker_after"] == producer_linker,
              "synthetic-loader pinned producer linker changed during execution")
+    product_digests = retained_file_digest.FileDigests(hardlinks_only=False)
     for name in LOADER_CASES:
-        _validate_loader_case(checkout, source_mount, report_root, dynamic_product, product_files, oracle, producer_linker,
-                              name, report["cases"][name])
+        _validate_loader_case(checkout, source_mount, report_root, dynamic_product, product_files, product_digests,
+                              oracle, producer_linker, name, report["cases"][name])
+    _require(loader_tree_seal(dynamic_product) == product_seal,
+             "synthetic-loader supplied product changed during validation")
     return {"component": "synthetic-loader", "case_count": len(LOADER_CASES),
             "product_manifest": str(manifest), "product_manifest_sha256": manifest_sha256,
             "family_complete": False}
