@@ -4,8 +4,9 @@
 Tool attestation, header provenance and Cargo archive membership classification
 are shared with the static producer. Final shared linkage is separate: every
 member is explicit. The default links only the accepted pinned C mimalloc
-object; explicit native shadow selection links no C allocator.
-Neither selection completes the dynamic product.
+object. Native shadow selects Rust mimalloc, and the x86-64 compatibility
+release build can explicitly select pinned musl mallocng.
+Materialization requires separate qualification.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import os
 from pathlib import Path
 import shlex
 import stat
+import subprocess
 import sys
 import re
 import tomllib
@@ -24,6 +26,7 @@ sys.dont_write_bytecode = True
 # directory from sys.path; name it so sibling imports still resolve.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_x86_64_owned_sysroot as common  # noqa: E402
+from compat.allocator.mallocng_prototype import source as mallocng
 from compat.x86_64 import dynamic_product_contract
 
 ROOT = common.ROOT
@@ -551,7 +554,7 @@ def loader_rustflags(profile: common.NativeRuntimeProfile, *, architecture: str 
     return flags + " --cfg crabc_hardened" if profile is common.NativeRuntimeProfile.HARDENED else flags
 
 
-ALLOCATOR_BACKENDS = common.ALLOCATOR_BACKENDS
+ALLOCATOR_BACKENDS = (*common.ALLOCATOR_BACKENDS, mallocng.BACKEND)
 
 
 def validate_native_allocator_symbols(definitions, imports, loader_symbols) -> None:
@@ -586,12 +589,13 @@ def elf_imports(nm: str, artifact: Path) -> set[str]:
             if len(line.split()) >= 2 and not line.endswith(":")}
 
 
-def build(output: Path, *, allocator_backend: str = common.DEFAULT_ALLOCATOR_BACKEND, lifecycle_test_audit: bool = False, profile: str = "release", hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY) -> None:
+def build(output: Path, *, allocator_backend: str = common.DEFAULT_ALLOCATOR_BACKEND, lifecycle_test_audit: bool = False, profile: str = "release", hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY, musl_archive: Path | None = None) -> None:
     common.assert_native_target()
     if not isinstance(hardening_profile, common.NativeRuntimeProfile):
         raise common.BuildError("unknown dynamic hardening profile")
     if allocator_backend not in ALLOCATOR_BACKENDS:
         raise common.BuildError("unknown dynamic allocator backend")
+    _validate_mallocng_options(allocator_backend, musl_archive, profile, hardening_profile, lifecycle_test_audit)
     source_before_build = source_seal.product_source_digest(ROOT)
     output = common.validate_output_path(output)
     if not output.is_relative_to(ROOT / ".work"):
@@ -603,7 +607,7 @@ def build(output: Path, *, allocator_backend: str = common.DEFAULT_ALLOCATOR_BAC
         raise common.BuildError("dynamic build state already exists; choose a fresh owned output")
     stage.mkdir(parents=True, mode=0o700)
     staged_output = stage / "installed"
-    build_staged_payload(staged_output, stage, allocator_backend=allocator_backend, lifecycle_test_audit=lifecycle_test_audit, profile=profile, hardening_profile=hardening_profile)
+    build_staged_payload(staged_output, stage, allocator_backend=allocator_backend, lifecycle_test_audit=lifecycle_test_audit, profile=profile, hardening_profile=hardening_profile, musl_archive=musl_archive)
     if source_seal.product_source_digest(ROOT) != source_before_build:
         raise common.BuildError("source changed during dynamic product build")
     try:
@@ -626,13 +630,25 @@ def release_libc_command(cargo: list[str], features: list[str], stage: Path, all
          "--remap-path-prefix", f"{ROOT}=/crabc"]
 
 
-def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = common.DEFAULT_ALLOCATOR_BACKEND, lifecycle_test_audit: bool = False, profile: str = "release", hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY) -> None:
+def _validate_mallocng_options(allocator_backend: str, musl_archive: Path | None, profile: str,
+                              hardening_profile: common.NativeRuntimeProfile, lifecycle_test_audit: bool) -> None:
+    if allocator_backend == mallocng.BACKEND:
+        if musl_archive is None:
+            raise common.BuildError("mallocng requires --musl-archive matching the musl_native pin")
+        if profile != "release" or hardening_profile is not common.NativeRuntimeProfile.COMPATIBILITY or lifecycle_test_audit:
+            raise common.BuildError("mallocng requires the compatibility release profile without lifecycle test audit")
+    elif musl_archive is not None:
+        raise common.BuildError("--musl-archive requires --allocator-backend mallocng")
+
+
+def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = common.DEFAULT_ALLOCATOR_BACKEND, lifecycle_test_audit: bool = False, profile: str = "release", hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY, musl_archive: Path | None = None) -> None:
     """Build the complete candidate privately; only build() may publish it.
 
     Failure retains diagnostic/build state under the dedicated .build owner,
     never a partially populated public output. The final manifest must pass
     the installed driver's exact validation before atomic no-replace rename.
     """
+    _validate_mallocng_options(allocator_backend, musl_archive, profile, hardening_profile, lifecycle_test_audit)
     if profile == "debug":
         build_debug_payload(output, stage, allocator_backend=allocator_backend, lifecycle_test_audit=lifecycle_test_audit, hardening_profile=hardening_profile)
         return
@@ -651,19 +667,37 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     linker = common.native_build_tools.MOLD
     shared_dynamic_list = shared_libc_dynamic_list()
     accepted_c = allocator_backend == "accepted-c"
+    mallocng_provenance = None
+    mallocng_object = None
+    if musl_archive is not None:
+        upstream = mallocng.musl_pin(ROOT)
+        glue = mallocng.glue_digests(ROOT)
+        try:
+            mallocng_object = mallocng.build_allocator(musl_archive, stage / "mallocng", environment=environment)
+        except (ValueError, subprocess.CalledProcessError) as error:
+            raise common.BuildError(f"could not build pinned mallocng: {error}") from error
+        if upstream != mallocng.musl_pin(ROOT) or glue != mallocng.glue_digests(ROOT):
+            raise common.BuildError("mallocng source changed during compilation")
+        mallocng_provenance = {
+            "upstream": upstream, "glue_sha256": glue, "member": mallocng.MEMBER,
+            "member_sha256": common.sha256_file(mallocng_object),
+            "compiler": common.executable_identity(Path(mallocng.CC), "pinned-image mallocng C compiler"),
+        }
     shared_mimalloc_hidden_exports = (shared_libc_mimalloc_hidden_exports(stage)
-        if accepted_c else {"status": "not-selected-native-shadow"})
+        if accepted_c else {"status": "not-selected-mallocng" if mallocng_object else "not-selected-native-shadow"})
     shared_compiler_helper_policy = shared_libc_compiler_helper_archive_policy()
     shared_errno_private_aliases = shared_libc_errno_private_aliases(stage)
     rust_private_symbols = shared_libc_rust_private_symbols(stage)
     run = common.run
     c_flags = common.c_allocator_target_flags()
     cargo = [rustup, "run", common.PINNED_TOOLCHAIN, "cargo"]
-    features = ["x86-owned-dynamic-runtime" if accepted_c else "x86-owned-dynamic-native-shadow"]
+    features = ["x86-owned-dynamic-runtime" if accepted_c or mallocng_object else "x86-owned-dynamic-native-shadow"]
     if lifecycle_test_audit:
         features.append("x86-owned-allocator-lifecycle-test-audit")
-    dependency_graph = common.allocator_dependency_graph(cargo, ",".join(features), allocator_backend, environment)
-    libc_command = release_libc_command(cargo, features, stage, common.MIMALLOC_LIFECYCLE_RUST_CFG)
+    dependency_graph = common.allocator_dependency_graph(
+        cargo, ",".join(features), "accepted-c" if mallocng_object else allocator_backend, environment)
+    libc_command = release_libc_command(cargo, features, stage,
+                                        mallocng.RUST_CFG if mallocng_object else common.MIMALLOC_LIFECYCLE_RUST_CFG)
     # The linkage feature selects the general dlfcn bridge. The historical
     # static cfg remains for other shared source-owner visibility choices.
     run(libc_command, environment=environment)
@@ -681,6 +715,12 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
         "post_done_backing": "source-default-release-retained",
         "loader_allocator_pointer_transfer": False,
     })
+    if mallocng_object is not None:
+        allocator_lifecycle = {
+            "initialization": "__libc_start_main-before-constructors-with-auxv",
+            "process_done": "no-mallocng-finalizer",
+            "loader_allocator_pointer_transfer": False,
+        }
     members = tuple(run([ar, "t", str(raw)]).decode().splitlines())
     selected, excluded = common.classify_libc_members(members)
     objects = stage / "objects"
@@ -689,6 +729,9 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     if allocator_object is not None:
         common.copy_artifact(allocator_object, objects / common.C_ALLOCATOR_MEMBER)
         selected = (*selected, common.C_ALLOCATOR_MEMBER)
+    if mallocng_object is not None:
+        common.copy_artifact(mallocng_object, objects / mallocng.MEMBER)
+        selected = (*selected, mallocng.MEMBER)
     builtins = stage / "libcrabc-builtins.a"
     run([sys.executable, str(ROOT / "builtins/build_x86_64.py"), "--output", str(builtins),
          "--provenance", str(stage / "builtins.json"), "--verify-reproducible"])
@@ -776,6 +819,12 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     unexpected = sorted(undefined - allowed)
     if unexpected:
         raise common.BuildError(f"shared libc has unexpected unresolved symbols: {unexpected}")
+    if mallocng_object is not None:
+        definitions = elf_symbols(nm, library / "libc.so", "--defined-only")
+        loader_symbols = elf_symbols(nm, localized_loader, "--undefined-only")
+        validate_native_allocator_symbols(definitions, undefined, loader_symbols)
+        if "__crabc_mallocng_initialize" not in definitions:
+            raise common.BuildError("shared libc is missing the linked mallocng initializer")
     interpreter = output / hardening_profile.interpreter.lstrip("/")
     interpreter.parent.mkdir(parents=True, exist_ok=True)
     os.link(library / "libc.so", interpreter)
@@ -799,6 +848,8 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
         (output / alias).symlink_to(target)
     metadata = output / "share/crabc"
     metadata.mkdir(parents=True)
+    if mallocng_object is not None:
+        common.copy_artifact(mallocng_object.parent / "musl/COPYRIGHT", output / mallocng.COPYRIGHT)
     if native_allocator_elf_audit_required(recorded_backend):
         common.copy_artifact(stage / "native-allocator-symbols.json", metadata / "native-allocator-symbols.json")
     common.copy_artifact(crt / "objects.json", metadata / "crt.provenance.json")
@@ -840,10 +891,12 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
                   "shared_compiler_helper_archive": shared_compiler_helper_policy,
                   "shared_errno_private_aliases": shared_errno_private_aliases,
                   "loader_imports": sorted(allowed)}
+    if mallocng_provenance is not None:
+        provenance["mallocng_allocator"] = mallocng_provenance
     common.write_json(metadata / "libc-shared.provenance.json", provenance)
     payload_files = {path.relative_to(output).as_posix(): common.sha256_file(path)
                      for path in sorted(output.rglob("*")) if path.is_file() and not path.is_symlink()}
-    common.write_json(metadata / "dynamic-product-state.json", {
+    state = {
         "schema": "crabc.x86_64-owned-dynamic-materialization/v1",
         "status": "materialized-unqualified", "source_sha256": source_seal.product_source_digest(ROOT),
         "allocator_backend": recorded_backend, "allocator_lifecycle_test_audit": lifecycle_test_audit,
@@ -853,8 +906,14 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
         "modes": (["dynamic-pie", "dynamic-non-pie", "dynamic-shared-object"]
                   if hardening_profile is common.NativeRuntimeProfile.COMPATIBILITY else ["dynamic-pie", "dynamic-shared-object"]),
         "runtime_profile": qualification.MATERIALIZATION_PROFILE,
-        "qualification": qualification.MATERIALIZATION_QUALIFICATION})
-    write_product_manifest(output, metadata, hardening_profile=hardening_profile)
+        "qualification": qualification.MATERIALIZATION_QUALIFICATION}
+    if mallocng_provenance is not None:
+        try:
+            mallocng.validate_provenance(ROOT, state, provenance)
+        except ValueError as error:
+            raise common.BuildError(str(error)) from error
+    common.write_json(metadata / "dynamic-product-state.json", state)
+    write_product_manifest(output, metadata, hardening_profile=hardening_profile, allocator_backend=recorded_backend)
 
 
 def build_debug_payload(output: Path, stage: Path, *, allocator_backend: str, lifecycle_test_audit: bool, hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY) -> None:
@@ -1015,7 +1074,7 @@ def build_debug_payload(output: Path, stage: Path, *, allocator_backend: str, li
     write_product_manifest(output, metadata, profile="debug", hardening_profile=hardening_profile)
 
 
-def write_product_manifest(output: Path, metadata: Path, *, profile: str = "release", hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY) -> None:
+def write_product_manifest(output: Path, metadata: Path, *, profile: str = "release", hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY, allocator_backend: str = common.DEFAULT_ALLOCATOR_BACKEND) -> None:
     """Seal installed payload bytes together with their selected Rust toolchain."""
     files = {path.relative_to(output).as_posix(): common.sha256_file(path)
              for path in sorted(output.rglob("*")) if path.is_file() and not path.is_symlink()}
@@ -1023,6 +1082,8 @@ def write_product_manifest(output: Path, metadata: Path, *, profile: str = "rele
         "target": common.TARGET, "toolchain": common.PINNED_TOOLCHAIN, "files": files, "build_profile": profile,
         "hardening_profile": hardening_profile.value,
         "symlinks": hardening_profile.aliases}
+    if allocator_backend == mallocng.BACKEND:
+        manifest["allocator_backend"] = allocator_backend
     if profile == "debug":
         # Debug state describes only the unqualified backend selection. Bind
         # its installed payload to source content in the manifest; build()
@@ -1196,17 +1257,27 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Example: %(prog)s --output .work/x86_64/mallocng --allocator-backend mallocng --musl-archive .work/tmp/musl.tar.gz",
+    )
     parser.add_argument("--architecture", choices=("x86_64", "aarch64"), default="x86_64")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS, default=common.DEFAULT_ALLOCATOR_BACKEND)
+    parser.add_argument("--musl-archive", type=Path, help="Pinned musl_native archive for the x86-64 mallocng backend")
     parser.add_argument("--allocator-lifecycle-test-audit", action="store_true")
     parser.add_argument("--profile", choices=("release", "debug"), default="release")
     parser.add_argument("--hardening-profile", type=common.NativeRuntimeProfile, choices=tuple(common.NativeRuntimeProfile), default=common.NativeRuntimeProfile.COMPATIBILITY)
     args = parser.parse_args()
     try:
-        builder = build_aarch64 if args.architecture == "aarch64" else build
-        builder(args.output, allocator_backend=args.allocator_backend, lifecycle_test_audit=args.allocator_lifecycle_test_audit, profile=args.profile, hardening_profile=args.hardening_profile)
+        build_options = dict(allocator_backend=args.allocator_backend, lifecycle_test_audit=args.allocator_lifecycle_test_audit,
+                             profile=args.profile, hardening_profile=args.hardening_profile)
+        if args.architecture == "aarch64":
+            if args.musl_archive is not None or args.allocator_backend == mallocng.BACKEND:
+                raise common.BuildError("mallocng is only available on native x86-64")
+            build_aarch64(args.output, **build_options)
+        else:
+            build(args.output, **build_options, musl_archive=args.musl_archive)
     except (common.BuildError, OSError) as error:
         print(f"owned dynamic sysroot: {error}", file=sys.stderr)
         return 1

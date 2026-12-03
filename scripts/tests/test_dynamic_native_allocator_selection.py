@@ -1,4 +1,5 @@
 """Dynamic native selection keeps the C allocator out of its producer and ELF."""
+import hashlib
 import sys
 import tempfile
 import tomllib
@@ -11,6 +12,63 @@ import build_x86_64_owned_dynamic_sysroot as builder
 
 
 class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
+    def test_mallocng_requires_explicit_source_and_compatibility_release(self):
+        scratch = Path(__file__).resolve().parents[2] / ".work/tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with (tempfile.TemporaryDirectory(dir=scratch) as temporary,
+              patch.object(builder.common, "assert_native_target")):
+            output = Path(temporary) / "installed"
+            archive = Path(temporary) / "musl.tar.gz"
+            for options, error in (
+                ({"allocator_backend": "mallocng"}, "requires --musl-archive"),
+                ({"musl_archive": archive}, "requires --allocator-backend mallocng"),
+                ({"allocator_backend": "mallocng", "musl_archive": archive, "profile": "debug"}, "requires the compatibility release"),
+                ({"allocator_backend": "mallocng", "musl_archive": archive, "lifecycle_test_audit": True}, "without lifecycle test audit"),
+            ):
+                with self.subTest(options=options), self.assertRaisesRegex(builder.common.BuildError, error):
+                    builder.build(output, **options)
+                self.assertFalse(output.with_name("installed.build").exists())
+
+    def test_mallocng_provenance_binds_the_source_archive_glue_and_member(self):
+        from owned_posix_product_evidence import ProductEvidenceError, _validate_mallocng_product
+
+        root = builder.ROOT
+        mallocng = builder.mallocng
+        state = {"allocator_backend": "mallocng", "allocator_lifecycle_test_audit": False, "allocator_promoted": False}
+        digest = hashlib.sha256(b"linked allocator object").hexdigest()
+        allocator = {"upstream": mallocng.musl_pin(root), "glue_sha256": mallocng.glue_digests(root),
+                     "member": "mallocng.o", "member_sha256": digest}
+        provenance = {"allocator_backend": "mallocng", "mallocng_allocator": allocator,
+                      "selected_members": {"mallocng.o": digest}, "libc_command": [mallocng.RUST_CFG],
+                      "libc_shared_link_command": ["$BUILD/objects/mallocng.o"]}
+        files = {
+            "share/crabc/dynamic-product-state.json": state,
+            "share/crabc/libc-shared.provenance.json": provenance,
+            "share/crabc/mallocng.COPYRIGHT": {},
+        }
+        scratch = root / ".work/tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+            product = Path(temporary)
+            (product / "share/crabc").mkdir(parents=True)
+            for relative, record in files.items():
+                builder.common.write_json(product / relative, record)
+            profile = builder.common.NativeRuntimeProfile.COMPATIBILITY
+            manifest = {"allocator_backend": "mallocng", "build_profile": "release"}
+            with patch("owned_posix_product_evidence.ARCH", "x86_64"):
+                _validate_mallocng_product(product, dict.fromkeys(files, digest), None, profile, manifest)
+                for changes, error in (
+                    ({"mallocng_allocator": allocator | {"upstream": {}}}, "musl_native pin"),
+                    ({"mallocng_allocator": allocator | {"glue_sha256": {}}}, "glue provenance"),
+                    ({"libc_shared_link_command": []}, "dynamic linker inputs"),
+                    ({"selected_members": {"mallocng.o": "f" * 64}}, "dynamic linker inputs"),
+                    ({"allocator_backend": "accepted-c"}, "differs between dynamic state and provenance"),
+                ):
+                    with self.subTest(changes=changes):
+                        builder.common.write_json(product / "share/crabc/libc-shared.provenance.json", provenance | changes)
+                        with self.assertRaisesRegex(ProductEvidenceError, error):
+                            _validate_mallocng_product(product, dict.fromkeys(files, digest), None, profile, manifest)
+
     def test_dynamic_native_dependencies_receive_the_initial_exec_tls_model(self):
         commands = []
 
