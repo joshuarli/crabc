@@ -698,8 +698,9 @@ class DynamicWorkPathTests(unittest.TestCase):
 
         scratch = ROOT / ".work/tmp"
         scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix="materialized-full.", dir=scratch) as temporary:
-            result = subprocess.run(
+        for failed_case in ("", "package-corpus", "cross-dso"):
+            with self.subTest(failed_case=failed_case), tempfile.TemporaryDirectory(prefix="materialized-full.", dir=scratch) as temporary:
+                result = subprocess.run(
                 ["bash", "-c", r'''
 set -T
 function /usr/local/bin/crabc-x86_64-musl-gcc() { :; }
@@ -711,19 +712,28 @@ python3() {
         command python3 "$@"
     elif [ "${3:-}" = run ]; then
         printf 'case %s %s\n' "$7" "$9"
+        if [ "$9" = "$FAILED_CASE" ] && [ "$7" = second ]; then return 1; fi
+    elif [ "${3:-}" = finish ]; then
+        printf 'finish\n'
     fi
 }
 source "$1" --work "$2"
 ''', str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
                  str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
                  str(Path(temporary) / "products")], cwd=ROOT,
-                env={**os.environ, "TMPDIR": str(scratch)},
+                env={**os.environ, "TMPDIR": str(scratch), "FAILED_CASE": failed_case},
                 capture_output=True, text=True, check=False)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual(
-                [line for line in result.stdout.splitlines() if line.startswith("case ")],
-                [f"case {product} {case}" for product in ("installed", "second", "extracted")
-                 for case in CASES])
+                self.assertEqual(result.returncode, 1 if failed_case else 0, result.stdout + result.stderr)
+                self.assertEqual("finish" in result.stdout.splitlines(), not failed_case)
+                actual = [line for line in result.stdout.splitlines() if line.startswith("case ")]
+                if failed_case == "cross-dso":
+                    self.assertFalse(any(line.endswith(" package-corpus") for line in actual))
+                else:
+                    products = ("installed", "second") if failed_case else ("installed", "second", "extracted")
+                    self.assertEqual(actual,
+                        [f"case {product} {case}" for product in ("installed", "second", "extracted")
+                         for case in CASES if case != "package-corpus"]
+                        + [f"case {product} package-corpus" for product in products])
 
     def test_materialized_dynamic_prepare_propagates_final_validation_failure(self) -> None:
         scratch = ROOT / ".work/x86_64/tmp"
