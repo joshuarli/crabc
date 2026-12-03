@@ -12,6 +12,19 @@ import build_x86_64_owned_dynamic_sysroot as builder
 
 
 class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
+    @unittest.skipUnless(Path("/opt/cargo/bin/rustup").is_file(), "pinned evidence-image toolchain is absent")
+    def test_mallocng_object_references_the_owned_stack_check(self):
+        archive = builder.mallocng.pinned_archive(builder.ROOT)
+        if not archive.is_file():
+            self.skipTest("pinned musl allocator archive is absent")
+        environment = builder.common.deterministic_environment()
+        with tempfile.TemporaryDirectory(dir=environment["TMPDIR"]) as temporary:
+            work = Path(temporary)
+            allocator_object = builder.mallocng.build_allocator(archive, work, environment=environment)
+            for artifact in (work / "donate_gaps.o", allocator_object):
+                symbols = builder.common.run(["/usr/bin/readelf", "-sW", str(artifact)]).decode()
+                self.assertRegex(symbols, r"\bUND\s+__stack_chk_fail\b")
+
     def test_mallocng_requires_explicit_source_and_release(self):
         scratch = Path(__file__).resolve().parents[2] / ".work/tmp"
         scratch.mkdir(parents=True, exist_ok=True)

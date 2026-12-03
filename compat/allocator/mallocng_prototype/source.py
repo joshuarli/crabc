@@ -98,7 +98,7 @@ def build_allocator(archive: Path, work: Path, *, environment: dict[str, str] | 
 
     builtin = subprocess.check_output([CC, "-print-file-name=include"], env=environment, text=True).strip()
     flags = [
-        "-std=c11", "-O2", "-fPIC", "-fno-builtin", "-nostdinc",
+        "-std=c11", "-O2", "-fPIC", "-fno-builtin", "-nostdinc", "-fstack-protector-strong",
         "-isystem", builtin, "-I", str(work / "include"),
         "-I", str(source / "arch/x86_64"), "-I", str(source / "arch/generic"),
         "-I", str(source / "include"), "-I", str(source / "src/internal"),
