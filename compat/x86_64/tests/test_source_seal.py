@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import MappingProxyType
 import unittest
 from unittest import mock
 
@@ -171,6 +172,12 @@ class RetainedEvidenceTests(unittest.TestCase):
         self.checkout.write("libc/src/lib.rs", "pub fn changed() {}\n")
         self.checkout.commit("product change")
         self.assertFalse(source_seal.same_evidence(retained, self.record()))
+
+    def test_read_only_observations_match_their_serialized_record(self) -> None:
+        retained = self.record()
+        observed = {**retained, "inputs": MappingProxyType(retained["inputs"])}
+        self.assertTrue(source_seal.same_evidence(retained, observed))
+        self.assertFalse(source_seal.same_evidence(retained, {**observed, "family_completion": 0}))
 
 
 class GuardTests(unittest.TestCase):

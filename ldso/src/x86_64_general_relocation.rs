@@ -88,7 +88,7 @@ struct Definition {
     section: u16,
 }
 
-enum SymbolLookup { Defined(Definition), UndefinedWeak, MissingStrong }
+enum SymbolLookup<T> { Defined(T), UndefinedWeak, MissingStrong }
 
 #[derive(Copy, Clone)]
 pub(super) enum RuntimeSymbol { Address(u64), Tls { module: usize, offset: usize } }
@@ -134,7 +134,7 @@ pub(super) unsafe fn find_runtime_symbol<'a>(
             return Some(RuntimeSymbol::Tls { module: object.tls_module_id,
                 offset: usize::try_from(symbol.value).ok()? });
         }
-        return Some(RuntimeSymbol::Address(unsafe { ordinary_address(objects, symbol) }?));
+        return Some(RuntimeSymbol::Address(unsafe { ordinary_address(objects, symbol, None) }?));
     }
     None
 }
@@ -284,6 +284,7 @@ impl SymbolHashes {
 /// selects for this object. GNU uses its bloom/bucket/chain proof; SysV uses
 /// its bucket chain. Neither route linearly scans a mapped dynsym tail.
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+#[inline(always)]
 unsafe fn lookup_exported(
     objects: &[Object], owner: usize, name: &[u8], hashes: &mut SymbolHashes,
 ) -> Option<Option<Definition>> {
@@ -376,7 +377,7 @@ unsafe fn lookup(
     requestor: usize, index: usize, tls: bool, copy: bool,
 ) -> Option<Option<Definition>> {
     let symbol = unsafe { symbol_record(objects.get(requestor)?, index) }?;
-    match unsafe { lookup_result_at(scope, objects, requestor, symbol, None, tls, copy, false) }? {
+    match unsafe { lookup_result_at(scope, objects, requestor, symbol, None, tls, copy, false, Some) }? {
         SymbolLookup::Defined(symbol) => Some(Some(symbol)),
         SymbolLookup::UndefinedWeak => Some(None),
         SymbolLookup::MissingStrong => None,
@@ -388,17 +389,18 @@ unsafe fn lookup(
 unsafe fn lookup_result(
     scope: &SymbolScope<'_>, objects: &[Object],
     requestor: usize, index: usize, tls: bool, copy: bool, require_definition: bool,
-) -> Option<SymbolLookup> {
+) -> Option<SymbolLookup<Definition>> {
     let symbol = unsafe { symbol_record(objects.get(requestor)?, index) }?;
-    unsafe { lookup_result_at(scope, objects, requestor, symbol, None, tls, copy, require_definition) }
+    unsafe { lookup_result_at(scope, objects, requestor, symbol, None, tls, copy, require_definition, Some) }
 }
 
 /// `symbol` is the requestor's already validated relocation-selected record.
-unsafe fn lookup_result_at(
+unsafe fn lookup_result_at<T>(
     scope: &SymbolScope<'_>, objects: &[Object],
     requestor: usize, symbol: *const u8, requested_name: Option<&[u8]>,
     tls: bool, copy: bool, require_definition: bool,
-) -> Option<SymbolLookup> {
+    resolve: impl FnOnce(Definition) -> Option<T>,
+) -> Option<SymbolLookup<T>> {
     let requested = unsafe { definition_at(requestor, symbol) };
     if !matches!(requested.binding, 0 | 1 | 2 | STB_GNU_UNIQUE)
         || (requested.binding == 0 && requested.visibility == 3)
@@ -406,7 +408,8 @@ unsafe fn lookup_result_at(
         || (!tls && !matches!(requested.kind, 0 | 1 | 2 | 5))
     { return None; }
     if !copy && (requested.binding == 0 || requested.visibility != 0) {
-        return (requested.section != 0).then_some(SymbolLookup::Defined(requested));
+        if requested.section == 0 { return None; }
+        return resolve(requested).map(SymbolLookup::Defined);
     }
     let name = match requested_name {
         Some(name) => name,
@@ -433,7 +436,7 @@ unsafe fn lookup_result_at(
             if (matches!(requested.kind, 1 | 5) && found.kind == 2)
                 || (requested.kind == 2 && matches!(found.kind, 1 | 5))
             { return None; }
-            return Some(SymbolLookup::Defined(found));
+            return resolve(found).map(SymbolLookup::Defined);
         }
     }
     // Undefined weak data/function references become null. A defined COPY
@@ -445,23 +448,36 @@ unsafe fn lookup_result_at(
     }
 }
 
+#[derive(Default)]
+struct FunctionLoadCache { hit: Option<(usize, u64, u64)> }
+
 /// Check a function's full extent in one executable PT_LOAD. Before the first
 /// containing load, every malformed load rejects the definition. After that
 /// match, only executable loads affect whether the function is callable.
 unsafe fn function_extent_in_executable_load(
-    phdr: *const u8, phnum: usize, address: u64, byte_len: u64,
+    object: &Object, owner: usize, address: u64, byte_len: u64,
+    cache: Option<&mut FunctionLoadCache>,
 ) -> bool {
     let Some(end) = address.checked_add(byte_len) else { return false; };
+    if let Some((prior_owner, start, load_end)) = cache.as_ref().and_then(|cache| cache.hit) {
+        if owner == prior_owner && address >= start && end <= load_end { return true; }
+    }
     let mut contained = false;
-    for index in 0..phnum {
-        let header = unsafe { phdr.add(index * 56) };
+    for index in 0..object.phnum {
+        let header = unsafe { object.phdr.add(index * 56) };
         if unsafe { read_u32(header) } != PT_LOAD { continue; }
         let executable = unsafe { read_u32(header.add(4)) } & PF_X != 0;
         if contained && !executable { continue; }
         let start = unsafe { read_u64(header.add(16)) };
         let Some(load_end) = start.checked_add(unsafe { read_u64(header.add(40)) }) else { return false; };
         if address >= start && end <= load_end {
-            if executable { return true; }
+            if executable {
+                // A first match proves every earlier load was checked.
+                if !contained {
+                    if let Some(cache) = cache { cache.hit = Some((owner, start, load_end)); }
+                }
+                return true;
+            }
             contained = true;
         }
     }
@@ -478,7 +494,9 @@ fn symbol_address_candidate(symbol: Definition, require_definition: bool) -> boo
 
 // Allocated STT_COMMON uses the same data-address and copy-storage rules as
 // STT_OBJECT; its SHN_COMMON form is unallocated and has no loaded address.
-unsafe fn ordinary_address(objects: &[Object], symbol: Definition) -> Option<u64> {
+unsafe fn ordinary_address(
+    objects: &[Object], symbol: Definition, cache: Option<&mut FunctionLoadCache>,
+) -> Option<u64> {
     if symbol.section == SHN_ABS && matches!(symbol.kind, 0 | 1) {
         return Some(symbol.value);
     }
@@ -486,7 +504,7 @@ unsafe fn ordinary_address(objects: &[Object], symbol: Definition) -> Option<u64
     let object = &objects[symbol.owner];
     let length = symbol.size.max(1);
     let admitted = if symbol.kind == 2 {
-        unsafe { function_extent_in_executable_load(object.phdr, object.phnum, symbol.value, length) }
+        unsafe { function_extent_in_executable_load(object, symbol.owner, symbol.value, length, cache) }
     } else {
         unsafe { virtual_range_in_load(object.phdr, object.phnum, symbol.value, length) }
     };
@@ -536,10 +554,12 @@ fn is_private_runtime_symbol(name: &[u8]) -> bool {
 ///
 /// # Safety
 /// The owner and scope indices must refer to retained objects whose parsed
-/// relocation and symbol tables remain readable throughout resolution.
+/// relocation and symbol tables remain readable throughout resolution. Use
+/// the same immutable object snapshot for every lookup sharing `function_load`.
 unsafe fn word_resolution(
     scope: &SymbolScope<'_>, objects: &[Object], owner: usize,
     offset: u64, kind: u32, index: usize, addend: i64, lazy: bool,
+    function_load: Option<&mut FunctionLoadCache>,
 ) -> Option<Option<u64>> {
     if cfg!(target_arch = "aarch64") && kind == R_X86_64_PC32 { return None; }
     #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
@@ -621,11 +641,9 @@ unsafe fn word_resolution(
             let address = if index == 0 { 0 } else {
                 // SAFETY: The retained scope and the checked record and name are readable.
                 match unsafe { lookup_result_at(scope, objects, owner,
-                    requested_symbol?, requested_name, false, false, kind == R_X86_64_JUMP_SLOT) }? {
-                    SymbolLookup::Defined(symbol) => {
-                        // SAFETY: The defining object's parsed program headers are retained.
-                        unsafe { ordinary_address(objects, symbol) }?
-                    }
+                    requested_symbol?, requested_name, false, false, kind == R_X86_64_JUMP_SLOT,
+                    |symbol| ordinary_address(objects, symbol, function_load)) }? {
+                    SymbolLookup::Defined(address) => address,
                     SymbolLookup::UndefinedWeak => 0,
                     SymbolLookup::MissingStrong if lazy && matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT) => return Some(None),
                     SymbolLookup::MissingStrong => return None,
@@ -761,6 +779,8 @@ unsafe fn preflight_object_words(
     let object = &objects[owner];
     preflight_relocation_table_layout(object)?;
     let mut writable = WritableLoadCache::default();
+    let mut initial_function_load = FunctionLoadCache::default();
+    let mut function_load = scope.initial.then_some(&mut initial_function_load);
     for (table, bytes) in [(object.rela, object.relasz), (object.jmprel, object.pltrelsz)] {
         if bytes == 0 { continue; }
         if table.is_null() || bytes % ELF64_RELA_SIZE != 0 { return None; }
@@ -799,7 +819,7 @@ unsafe fn preflight_object_words(
                 unsafe { admitted_target(object, &mut writable, offset, copy.length, false) }?;
                 continue;
             }
-            let value = unsafe { word_resolution(scope, objects, owner, offset, kind, symbol, addend, lazy) }?;
+            let value = unsafe { word_resolution(scope, objects, owner, offset, kind, symbol, addend, lazy, function_load.as_deref_mut()) }?;
             let length = if kind == R_X86_64_PC32 { 4 }
                 else if cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC { 16 }
                 else { 8 };
