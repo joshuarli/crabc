@@ -29,6 +29,7 @@ import owned_pthread_stress_source as stress_source
 import owned_os_test_aio_suspend_source as aio_suspend_source
 import owned_posix_product_evidence as product_evidence
 import owned_dynamic_qualification as dynamic_qualification
+import retained_file_digest
 import source_seal
 import owned_crypt_runtime_evidence as payload_evidence
 import owned_dynamic_elf as dynamic_elf
@@ -174,8 +175,14 @@ class Reader:
             identity['base64'] = base64.b64encode(data).decode('ascii')
         return identity
 
-    def binding(self, path):
-        return {'path': self.recorded(path), 'sha256': digest(path)}
+    def binding(self, path: Path, *, digests: retained_file_digest.FileDigests | None = None) -> dict[str, str]:
+        if digests is None:
+            return {'path': self.recorded(path), 'sha256': digest(path)}
+        try:
+            value = retained_file_digest.sha256(physical(path), digests)
+        except OSError as error:
+            raise NativeObservationError('unreadable artifact: ' + str(path)) from error
+        return {'path': self.recorded(path), 'sha256': value}
 
     def bind(self, value, path, description):
         same(value, self.binding(path), description)
@@ -1459,7 +1466,8 @@ def _os_snapshot(value, data=None):
     return data
 
 
-def _os_sealed_link(reader, *, binary, receipt_path, shared, output, workload_path, link_identity, retained_object, product):
+def _os_sealed_link(reader, *, binary, receipt_path, shared, output, workload_path, link_identity,
+                    retained_object, product, runtime_digests: retained_file_digest.FileDigests | None = None):
     receipt = read_json(receipt_path)
     search = receipt_contract.validate(
         receipt, format=PRODUCT_FORMAT, label='os-test sealed receipt', fail=lambda message: require(False, message)
@@ -1478,7 +1486,8 @@ def _os_sealed_link(reader, *, binary, receipt_path, shared, output, workload_pa
         runtime += _pie_entry_objects(library)
     builtins = library / 'libcrabc-builtins.a'
     workload = {'path': workload_path, 'sha256': digest(retained_object)}
-    same(receipt['input_receipts'], [*(reader.binding(path) for path in runtime), workload, reader.binding(builtins)],
+    same(receipt['input_receipts'], [*(reader.binding(path, digests=runtime_digests) for path in runtime),
+                                     workload, reader.binding(builtins, digests=runtime_digests)],
          'os-test canonical object and product input graph')
     same(receipt['owned_runtime_inputs'], sorted(path.relative_to(product).as_posix() for path in [*runtime, builtins]),
          'os-test runtime input roster')
@@ -1513,10 +1522,11 @@ def _os_sealed_link(reader, *, binary, receipt_path, shared, output, workload_pa
 
 
 
-def _os_link_receipt(reader, event, retained_object, product):
+def _os_link_receipt(reader, event, retained_object, product, runtime_digests: retained_file_digest.FileDigests):
     _os_sealed_link(reader, binary=reader.local(event['retained_output']), receipt_path=reader.local(event['retained_receipt']),
                     shared=event['plan']['mode'] == 'shared', output=event['output'], workload_path=event['workload'],
-                    link_identity=event['link_identity'], retained_object=retained_object, product=product)
+                    link_identity=event['link_identity'], retained_object=retained_object, product=product,
+                    runtime_digests=runtime_digests)
 
 
 def _os_event_graph(reader, suite, expected, result, source_files, contract):
@@ -1683,6 +1693,7 @@ def _os_event_graph(reader, suite, expected, result, source_files, contract):
                     ('missing_optional\n', 'missing_header\n', 'incompatible\n', 'undeclared\n', 'unknown_type\n', 'compile_error\n'),
                     'os-test failed source claimed an executable observation')
     require(set(links) == set(original_objects), 'os-test successful objects and attempted links differ')
+    runtime_digests = retained_file_digest.FileDigests(hardlinks_only=False)
     for workload, rows in links.items():
         retained, compiled = original_objects[workload]
         shared = compiled['plan']['kind'] == 'source-link'
@@ -1712,7 +1723,7 @@ def _os_event_graph(reader, suite, expected, result, source_files, contract):
             output = cwd / event['plan']['output']
             same(event['output'], reader.recorded(output), 'os-test source-derived linked output')
             if event['status'] == 0:
-                _os_link_receipt(reader, event, retained, product)
+                _os_link_receipt(reader, event, retained, product, runtime_digests)
                 binary = reader.local(event['retained_output'])
                 if shared:
                     target = leaf / 'runtime' / suite / 'work' / suite / event['plan']['output']

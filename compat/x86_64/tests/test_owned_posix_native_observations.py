@@ -4,6 +4,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -1259,6 +1260,62 @@ class NativeObservationsTests(unittest.TestCase):
         with self.assertRaises(native.NativeObservationError, msg='the collector must retain source-bound compiler input modes'):
             self.collect('os-test')
         compiler_crt.chmod(compiler_mode)
+
+    def test_os_test_link_input_reuse_rejects_mutation_and_inode_replacement(self) -> None:
+        self.os_test_fixture()
+        product = self.leaf / 'products/basic'
+        runtime = product / 'usr/lib/libc.so'
+        reader = native.Reader(self.leaf, self.mount, self.product, self.root)
+        events = [json.loads(path.read_bytes()) for path in (self.leaf / 'evidence/basic/events').glob('*.json')]
+        link = next(event for event in events if event['state'] == 'link-finished'
+                    and event['plan']['kind'] == 'link' and event['status'] == 0)
+        compiled = next(event for event in events
+                        if event.get('object', {}).get('path') == link['workload'])
+        retained = reader.local(compiled['object']['retained'])
+        metadata = runtime.stat()
+        timestamps = (metadata.st_atime_ns, metadata.st_mtime_ns)
+        payload = runtime.read_bytes()
+        changed = b'x' * len(payload)
+        with patch.object(native.retained_file_digest.time, 'time_ns',
+                          return_value=metadata.st_ctime_ns + 3_000_000_000):
+            digests = native.retained_file_digest.FileDigests(hardlinks_only=False)
+        with patch.object(hashlib, 'file_digest', wraps=hashlib.file_digest) as physical_read:
+            native._os_link_receipt(reader, link, retained, product, digests)
+            hashed_inputs = physical_read.call_count
+            self.assertGreater(hashed_inputs, 0)
+            native._os_link_receipt(reader, link, retained, product, digests)
+            self.assertEqual(physical_read.call_count, hashed_inputs)
+
+        runtime.chmod(0o644)
+        runtime.write_bytes(changed)
+        os.utime(runtime, ns=(metadata.st_atime_ns, metadata.st_mtime_ns + 1_000_000_000))
+        with self.assertRaisesRegex(native.NativeObservationError, 'canonical object and product input graph'):
+            native._os_link_receipt(reader, link, retained, product, digests)
+        runtime.write_bytes(payload)
+        os.utime(runtime, ns=timestamps)
+        native._os_link_receipt(reader, link, retained, product, digests)
+
+        replacement = self.put(runtime.with_suffix('.replacement'), changed)
+        os.utime(replacement, ns=timestamps)
+        replacement.replace(runtime)
+        with self.assertRaisesRegex(native.NativeObservationError, 'canonical object and product input graph'):
+            native._os_link_receipt(reader, link, retained, product, digests)
+
+    def test_os_test_rereads_copied_runtime_inputs_after_the_link_graph(self) -> None:
+        self.os_test_fixture()
+        runtime = self.leaf / 'products/basic/usr/lib/libc.so'
+        read_graph = native._os_event_graph
+
+        def change_after_link_graph(reader, suite, expected, result, source_files, contract):
+            graph = read_graph(reader, suite, expected, result, source_files, contract)
+            if suite == 'basic':
+                payload = runtime.read_bytes()
+                runtime.write_bytes(b'x' * len(payload))
+            return graph
+
+        with patch.object(native, '_os_event_graph', side_effect=change_after_link_graph):
+            with self.assertRaisesRegex(native.NativeObservationError, 'source-bound compiler product payload'):
+                self.collect('os-test')
 
     def test_os_test_retains_matching_failed_feature_probes_without_inventing_objects(self):
         import owned_os_test as contract
