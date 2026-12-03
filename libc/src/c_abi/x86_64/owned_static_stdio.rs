@@ -527,6 +527,25 @@ const O_CREAT: c_int = 0o100;
 const O_EXCL: c_int = 0o200;
 const O_LARGEFILE: c_int = super::raw_syscall::O_LARGEFILE as c_int;
 
+/// Musl's non-cancelling `__sys_open` for FILE operations. Keep the raw
+/// result so `tmpfile` can retry without setting errno on each failed attempt.
+///
+/// # Safety
+/// `path` must point to a readable NUL-terminated string for the call.
+#[inline]
+unsafe fn open_stream_path(path: *const c_char, flags: c_int, mode: u32) -> i64 {
+    let path = path as usize as i64;
+    let flags = i64::from(flags | O_LARGEFILE);
+    let mode = i64::from(mode);
+    #[cfg(target_arch = "x86_64")]
+    // SAFETY: The caller provides a pathname valid for the syscall.
+    let result = unsafe { raw_syscall::syscall3(raw_syscall::SYS_OPEN, path, flags, mode) };
+    #[cfg(target_arch = "aarch64")]
+    // SAFETY: The caller provides a pathname valid for the syscall.
+    let result = unsafe { raw_syscall::syscall4(raw_syscall::SYS_OPENAT, -100, path, flags, mode) };
+    result
+}
+
 // Musl's `src/stdio/tmpfile.c` object.
 static_archive_member! { tmpfile_source {
     /// Retains stdio_standard.rs's kernel-entropy name generation and immediate
@@ -574,12 +593,7 @@ static_archive_member! { tmpfile_source {
             }
 
             // SAFETY: path is NUL-terminated and remains live through the syscall.
-            let descriptor = unsafe {
-                #[cfg(target_arch = "x86_64")]
-                { raw_syscall::syscall3(raw_syscall::SYS_OPEN, path.as_ptr() as usize as i64, i64::from(O_RDWR | O_CREAT | O_EXCL | O_LARGEFILE), 0o600) }
-                #[cfg(target_arch = "aarch64")]
-                { raw_syscall::syscall4(raw_syscall::SYS_OPENAT, -100, path.as_ptr() as usize as i64, i64::from(O_RDWR | O_CREAT | O_EXCL | O_LARGEFILE), 0o600) }
-            };
+            let descriptor = unsafe { open_stream_path(path.as_ptr().cast(), O_RDWR | O_CREAT | O_EXCL, 0o600) };
             if descriptor < 0 {
                 last_open_error = (-descriptor) as c_int;
                 attempt += 1;
@@ -719,7 +733,7 @@ static_archive_member! { fopen_source {
     pub unsafe extern "C" fn fopen(path: *const c_char, mode: *const c_char) -> *mut StandardStream {
         unsafe {
             let Some((flags, stream_flags)) = open_mode(mode) else { errno::set_errno(EINVAL); return ptr::null_mut(); };
-            let fd = c_status(raw_syscall::syscall4(raw_syscall::SYS_OPENAT, -100, path as i64, flags as i64, 0o666));
+            let fd = c_status(open_stream_path(path, flags, 0o666));
             if fd < 0 { return ptr::null_mut(); }
             // The descriptor was just opened with exactly `flags`, so its access
             // mode matches the stream mode and O_APPEND is already set for "a":
@@ -754,7 +768,7 @@ unsafe fn reopen_descriptor(path: *const c_char, mode: *const c_char, stream: *m
             let status_flags = flags & !(0o100 | 0o200 | 0o2000000);
             return c_status(raw_syscall::syscall3(raw_syscall::SYS_FCNTL, old_fd, 4, status_flags as i64)) >= 0;
         }
-        let replacement = c_status(raw_syscall::syscall4(raw_syscall::SYS_OPENAT, -100, path as i64, flags as i64, 0o666));
+        let replacement = c_status(open_stream_path(path, flags, 0o666));
         if replacement < 0 { return false; }
         if replacement as i64 != old_fd {
             let duplicated = c_status(raw_syscall::syscall3(raw_syscall::SYS_DUP3,
@@ -2250,7 +2264,7 @@ pub(super) unsafe fn with_readonly_file<R>(
     read: impl FnOnce(*mut StandardStream) -> R,
 ) -> Result<R, c_int> {
     debug_assert!(capacity <= BUFSIZ);
-    let fd = unsafe { c_status(raw_syscall::syscall4(raw_syscall::SYS_OPENAT, -100, path as i64, 0x80000, 0)) };
+    let fd = unsafe { c_status(open_stream_path(path, 0x80000, 0)) };
     if fd < 0 { return Err(unsafe { *errno::__errno_location() }); }
     // musl redundantly sets FD_CLOEXEC after open and ignores its result.
     unsafe { raw_syscall::syscall3(raw_syscall::SYS_FCNTL, fd as i64, 2, 1); }
