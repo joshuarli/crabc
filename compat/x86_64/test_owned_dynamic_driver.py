@@ -1430,7 +1430,7 @@ class InstalledDynamicDriverTests(unittest.TestCase):
 
     def test_producer_failure_keeps_partial_payload_private(self):
         output = Path(self.temporary.name) / "produced"
-        def fail(staged, build, *, allocator_backend, lifecycle_test_audit, profile, hardening_profile):
+        def fail(staged, build, *, allocator_backend, lifecycle_test_audit, profile, hardening_profile, musl_archive):
             self.assertEqual(allocator_backend, "accepted-c")
             self.assertFalse(lifecycle_test_audit)
             self.assertEqual(profile, "release")
@@ -1531,7 +1531,7 @@ class InstalledDynamicDriverTests(unittest.TestCase):
         for failure in ("invalid-payload", "competing-publication"):
             with self.subTest(failure=failure):
                 output = Path(self.temporary.name) / failure
-                def finish(staged, build, *, allocator_backend, lifecycle_test_audit, profile, hardening_profile):
+                def finish(staged, build, *, allocator_backend, lifecycle_test_audit, profile, hardening_profile, musl_archive):
                     self.assertEqual(allocator_backend, "accepted-c")
                     self.assertFalse(lifecycle_test_audit)
                     self.assertEqual(profile, "release")
