@@ -342,6 +342,54 @@ class SuppliedDynamicCohortIdentityTests(unittest.TestCase):
                                        installed=work / "installed", extracted=work / "second",
                                        state=state)
 
+    def test_current_admission_reuses_scoped_reader_and_rejects_changed_evidence(self) -> None:
+        checkout = self.temporary / "current"
+        work = checkout / ".work/products"
+        for label in ("installed", "second", "extracted"):
+            (work / label).mkdir(parents=True)
+        reader = checkout / "compat/x86_64/owned_dynamic_qualification.py"
+        reader.parent.mkdir(parents=True)
+        reader.write_text("reader")
+        receipt = work / "qualification.json"
+        payload = {
+            "work": ".work/products", "status": "qualified-pending-review",
+            "source_sha256": "a" * 64,
+            "products": {label: "b" * 64 for label in ("installed", "second", "extracted")},
+            **{field: False for field in RUNNER._NONPROMOTING},
+        }
+        receipt.write_text(json.dumps(payload))
+        state = self.temporary / "cohort-reader"
+        state.mkdir()
+        arguments = dict(checkout=checkout, receipt=receipt, installed=work / "installed",
+                         extracted=work / "extracted", state=state)
+        qualification = RUNNER.QUALIFICATION
+        with (
+            mock.patch.object(qualification, "ROOT", checkout),
+            mock.patch.object(qualification, "collect", return_value=payload) as collect,
+            mock.patch.object(RUNNER, "_cohort_git_context", return_value=({}, {})),
+            mock.patch.object(RUNNER, "_supplied_root_identity", return_value={}),
+            mock.patch.object(RUNNER.LUA, "command_record", return_value={"status": 0}) as command,
+        ):
+            external = RUNNER.read_cohort(**arguments)
+            command.assert_called_once()
+            collect.assert_not_called()
+            command.reset_mock()
+            with qualification.reuse_validated_receipts():
+                self.assertEqual(RUNNER.read_cohort(**arguments), external)
+                self.assertEqual(qualification.validate_receipt(receipt), payload)
+                collect.assert_called_once_with(work)
+                command.assert_not_called()
+            self.assertEqual(collect.call_count, 2)
+            with (mock.patch.object(qualification, "ROOT", self.temporary),
+                  qualification.reuse_validated_receipts()):
+                self.assertEqual(RUNNER.read_cohort(**arguments), external)
+                command.assert_called_once()
+                self.assertEqual(collect.call_count, 2)
+            with self.assertRaisesRegex(qualification.QualificationError, "stale or incomplete"):
+                with qualification.reuse_validated_receipts():
+                    RUNNER.read_cohort(**arguments)
+                    collect.return_value = {**payload, "source_sha256": "c" * 64}
+
     def test_independent_frozen_clone_reader_uses_its_own_physical_git_directory(self) -> None:
         checkout = self.temporary / "retained-source"
         subprocess.run(["git", "init", str(checkout)], check=True, capture_output=True)

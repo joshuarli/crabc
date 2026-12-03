@@ -151,11 +151,11 @@ class SourceBuildAdmissionTests(unittest.TestCase):
             with (mock.patch.object(ADMISSION.LUA, "ARCH", "aarch64"),
                   mock.patch.object(static_runner, "read_supplied"),
                   mock.patch.object(dynamic_runner, "consumer_source_seal", return_value=report["consumer_source_before"]),
-                  mock.patch.object(dynamic_runner, "validate_cohort", return_value=(cohort, {})) as reader):
+                  mock.patch.object(dynamic_runner, "read_cohort", return_value=cohort) as reader):
                 receipt = ADMISSION.write_receipt(work / "arm-admission", static_report=static, dynamic_report=dynamic)
                 ADMISSION.validate_receipt(ROOT, receipt)
                 self.assertEqual(reader.call_count, 2)
-                reader.return_value = ({**cohort, "source_sha256": "3" * 64}, {})
+                reader.return_value = {**cohort, "source_sha256": "3" * 64}
                 with self.assertRaisesRegex(ADMISSION.LUA.RunnerError, "cohort changed"):
                     ADMISSION.validate_receipt(ROOT, receipt)
 
@@ -183,7 +183,7 @@ class SourceBuildAdmissionTests(unittest.TestCase):
             dynamic.write_text(json.dumps(report))
             with (mock.patch.object(static_runner, "read_supplied"),
                   mock.patch.object(dynamic_runner, "consumer_source_seal", return_value=report["consumer_source_before"]),
-                  mock.patch.object(dynamic_runner, "validate_cohort", return_value=(cohort, {})) as reader,
+                  mock.patch.object(dynamic_runner, "read_cohort", return_value=cohort) as reader,
                   mock.patch.object(ADMISSION.QUALIFICATION, "read", return_value={
                       "source_sha256": "2" * 64, "allocator_backend": "accepted-c",
                       "build_profile": "release"}) as runtime_state):
@@ -203,15 +203,15 @@ class SourceBuildAdmissionTests(unittest.TestCase):
                 stale_cohort = {**cohort, "source_sha256": "3" * 64}
                 report["dispatcher"]["cohort"] = stale_cohort
                 dynamic.write_text(json.dumps(report))
-                reader.return_value = (stale_cohort, {})
+                reader.return_value = stale_cohort
                 with self.assertRaisesRegex(ADMISSION.LUA.RunnerError, "runtime cohort uses different source"):
                     ADMISSION.validate_receipt(ROOT, receipt)
                 report["dispatcher"]["cohort"] = cohort
                 dynamic.write_text(json.dumps(report))
-                reader.return_value = ({**cohort, "changed": True}, {})
+                reader.return_value = {**cohort, "changed": True}
                 with self.assertRaisesRegex(ADMISSION.LUA.RunnerError, "cohort changed"):
                     ADMISSION.validate_receipt(ROOT, receipt)
-                reader.return_value = (cohort, {})
+                reader.return_value = cohort
                 (work / "program").write_bytes(b"replaced")
                 with self.assertRaisesRegex(ADMISSION.LUA.RunnerError, "artifact bytes differ"):
                     ADMISSION.validate_receipt(ROOT, receipt)
@@ -253,7 +253,7 @@ class SourceBuildAdmissionTests(unittest.TestCase):
             retained = {path: path.read_bytes() for path in (static, dynamic)}
             with (mock.patch.object(static_runner, "read_supplied") as static_reader,
                   mock.patch.object(dynamic_runner, "consumer_source_seal", return_value=seal),
-                  mock.patch.object(dynamic_runner, "validate_cohort", return_value=(cohort, {})) as dynamic_reader):
+                  mock.patch.object(dynamic_runner, "read_cohort", return_value=cohort) as dynamic_reader):
                 result = ADMISSION.admit_supplied(static, dynamic)
                 self.assertEqual(static_reader.call_args.args[0].cohort_checkout, ROOT)
                 self.assertEqual(static_reader.call_args.args[0].installed_sysroot, work / "static/sysroot")

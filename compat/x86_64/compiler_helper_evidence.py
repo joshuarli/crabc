@@ -470,7 +470,9 @@ def shared_libc_archive_policy_from_product(
             "compiler-helper shared link command differs")
     require([item for item in command if "--exclude-libs" in item] == [expected["linker_option"]],
             "compiler-helper shared archive exclusion differs")
-    if manifest.get("target") == TARGET and manifest.get("build_profile", "release") == "release":
+    if manifest.get("target") == TARGET:
+        require(manifest.get("build_profile", "release") == "release",
+                "compiler-helper shared archive policy requires a release product")
         require(command.count("--gc-sections") == 1 and "--no-gc-sections" not in command,
                 "compiler-helper shared section collection differs")
         roots = [f"--undefined={name}" for name in helper_names(contract)]
