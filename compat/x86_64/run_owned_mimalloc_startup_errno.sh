@@ -55,12 +55,22 @@ for product, description in ((static, 'static product'), (dynamic, 'dynamic prod
         raise SystemExit(f'owned mimalloc startup errno {description} must be a checkout .work directory')
 PY
 
-readonly work="$(mktemp -d "$TMPDIR/owned-mimalloc-startup-errno.XXXXXX")"
+if [ "${CRABC_ALLOCATOR_STARTUP_CASE:-}" = mallocng ]; then
+    startup_label='owned allocator startup errno'
+    work_prefix=owned-allocator-startup-errno
+else
+    startup_label='owned mimalloc startup errno'
+    work_prefix=owned-mimalloc-startup-errno
+fi
+work="$(mktemp -d "$TMPDIR/$work_prefix.XXXXXX")"
+readonly work
 chmod a+rx "$work"
-printf 'owned mimalloc startup errno evidence: %s\n' "$work"
+printf '%s evidence: %s\n' "$startup_label" "$work"
 
 readonly receipt_runner=owned-mimalloc-startup-errno
-rm -rf "$ROOT/.work/x86_64/reports/native-shadow/$receipt_runner/latest"
+if [ "${CRABC_ALLOCATOR_STARTUP_CASE:-}" != mallocng ]; then
+    rm -rf "$ROOT/.work/x86_64/reports/native-shadow/$receipt_runner/latest"
+fi
 receipt_cases=()
 receipt_products=()
 static_supplied=no
@@ -78,7 +88,7 @@ publish_receipt() {
         printf '%s\n' "$status" >"$work/runner.status"
         receipt_cases+=("runner=$status:runner.status")
     fi
-    if [ "${#receipt_cases[@]}" -gt 0 ] && [ "${#receipt_products[@]}" -gt 0 ]; then
+    if [ "${CRABC_ALLOCATOR_STARTUP_CASE:-}" != mallocng ] && [ "${#receipt_cases[@]}" -gt 0 ] && [ "${#receipt_products[@]}" -gt 0 ]; then
         local -a arguments=(--runner "$receipt_runner" --work "$work" --canonical "$canonical")
         for entry in "${receipt_cases[@]}"; do arguments+=(--case "$entry"); done
         for entry in "${receipt_products[@]}"; do arguments+=(--product "$entry"); done
@@ -92,7 +102,7 @@ publish_receipt() {
         fi
     fi
     if [ "$status" -eq 0 ]; then
-        printf 'owned mimalloc startup errno: PASS (musl reference; static preinit and dynamic constructor first allocations; constructor and main errno; supplied static ET_EXEC/static-PIE when present; dynamic PIE/non-PIE through kernel and direct loader entry in isolated chroots; retained stdout/stderr/status evidence; errno after successful libc calls, first and warmed, matches the musl transcript in every mode and entry); evidence: %s\n' "$work"
+        printf '%s: PASS (musl reference; static preinit and dynamic constructor first allocations; constructor and main errno; supplied static ET_EXEC/static-PIE when present; dynamic PIE/non-PIE through kernel and direct loader entry in isolated chroots; retained stdout/stderr/status evidence; errno after successful libc calls, first and warmed, matches the musl transcript in every mode and entry); evidence: %s\n' "$startup_label" "$work"
     fi
     exit "$status"
 }
@@ -341,6 +351,10 @@ readelf -rW "$work/workload.o" >"$work/workload.relocations"
 if [ -n "$provided_static" ]; then
     static_backend="$(python3 -B -c 'import json, sys; print(json.load(open(sys.argv[1])).get("allocator_backend", "unknown"))' \
         "$provided_static/share/crabc/manifest.json")"
+    if [ "${CRABC_ALLOCATOR_STARTUP_CASE:-}" = mallocng ] && [ "$static_backend" != mallocng ]; then
+        printf 'allocator startup errno: expected mallocng static product\n' >&2
+        exit 1
+    fi
     for mode in static static-pie; do
         run_static_mode "$provided_static" "$mode"
     done
@@ -351,7 +365,19 @@ fi
 # observations apply to it.
 dynamic_backend="$(python3 -B -c 'import json, sys; print(json.load(open(sys.argv[1])).get("allocator_backend", "accepted-c"))' \
     "$provided_dynamic/share/crabc/libc-shared.provenance.json")"
-if [ "$dynamic_backend" != native-shadow ]; then
+if [ "${CRABC_ALLOCATOR_STARTUP_CASE:-}" = mallocng ]; then
+    [ "$dynamic_backend" = mallocng ] || { printf 'allocator startup errno: expected mallocng product\n' >&2; exit 1; }
+    nm -a "$provided_dynamic/usr/lib/libc.so" >"$work/dynamic-symbols.txt"
+    awk '$3 == "__crabc_mallocng_initialize" { all += 1; if ($2 == "t") local_text += 1 }
+         END { exit all == 1 && local_text == 1 ? 0 : 1 }' "$work/dynamic-symbols.txt" || {
+        printf 'allocator startup errno: missing local mallocng initializer\n' >&2
+        exit 1
+    }
+    if awk '$3 == "__crabc_x86_owned_mimalloc_process_initializer" || $3 == "__crabc_x86_owned_mimalloc_process_finalizer" { found = 1 } END { exit found ? 0 : 1 }' "$work/dynamic-symbols.txt"; then
+        printf 'allocator startup errno: unexpected mimalloc lifecycle entries\n' >&2
+        exit 1
+    fi
+elif [ "$dynamic_backend" != native-shadow ]; then
     assert_owned_lifecycle_entries "$provided_dynamic/usr/lib/libc.so" "$work/dynamic-symbols.txt"
 fi
 for mode in pie non-pie; do

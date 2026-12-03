@@ -31,6 +31,29 @@ REAL_SOURCE_DIGEST = qualification.source_seal.product_source_digest
 REAL_VALIDATE_ELF_INSPECTION = qualification.elf_inspection.validate_record
 
 
+class AllocatorCaseTests(unittest.TestCase):
+    def test_case_roster_follows_product_identity(self):
+        for backend, expected, absent in (("accepted-c", "mimalloc-startup-errno", "allocator-startup-errno"),
+                                          ("native-shadow", "mimalloc-startup-errno", "allocator-startup-errno"),
+                                          ("mallocng", "allocator-startup-errno", "mimalloc-startup-errno")):
+            with self.subTest(backend=backend), mock.patch.object(
+                qualification, "read", return_value={"allocator_backend": backend}
+            ):
+                cases = qualification.product_cases(Path("unused"))
+                self.assertIn(expected, cases)
+                self.assertNotIn(absent, cases)
+                self.assertEqual(len(cases), len(qualification.CASES))
+        with mock.patch.object(qualification, "read", return_value={"allocator_backend": "unknown"}):
+            with self.assertRaises(qualification.QualificationError):
+                qualification.product_cases(Path("unused"))
+
+    def test_wrong_backend_case_is_rejected_before_execution(self):
+        with mock.patch.object(qualification, "evidence_path", side_effect=lambda path: path), \
+                mock.patch.object(qualification, "product_cases", return_value=qualification.MALLOCNG_CASES):
+            with self.assertRaisesRegex(qualification.QualificationError, "allocator backend"):
+                qualification.run_case(Path("unused"), "installed", "mimalloc-startup-errno")
+
+
 class NativeCorpusTests(unittest.TestCase):
     def test_arm64_corpus_case_fails_without_creating_receipt(self):
         with tempfile.TemporaryDirectory() as directory, \
@@ -65,6 +88,7 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
             mock.patch.object(qualification.source_seal, "product_source_digest", return_value=self.source),
             mock.patch.object(qualification, "contract_digests", return_value={"contracts": "c" * 64}),
             mock.patch.object(qualification, "_product_identity", return_value=self.manifest),
+            mock.patch.object(qualification, "product_cases", return_value=qualification.CASES),
             mock.patch.object(qualification.source_seal, "require_clean"),
             mock.patch.object(qualification.source_seal, "revision", return_value="clean-revision"),
             # These tests exercise the catalog's transaction and publication

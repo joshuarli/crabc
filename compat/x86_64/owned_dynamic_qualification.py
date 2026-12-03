@@ -135,6 +135,23 @@ CASES = {
     "package-corpus": ("run_owned_package_corpus.sh", None),
     "cross-dso": ("run_owned_dynamic_cross_dso.sh", None),
 }
+MALLOCNG_CASE = "allocator-startup-errno"
+MALLOCNG_CASES = {MALLOCNG_CASE if name == "mimalloc-startup-errno" else name:
+                  ("run_owned_allocator_startup_errno.sh", None) if name == "mimalloc-startup-errno" else value
+                  for name, value in CASES.items()}
+ALL_CASES = {**CASES, MALLOCNG_CASE: MALLOCNG_CASES[MALLOCNG_CASE]}
+
+
+def product_cases(product: Path) -> dict[str, tuple[str, str | None]]:
+    if ARCH["work_name"] == "aarch64":
+        return CASES
+    state = read(product / "share/crabc/dynamic-product-state.json")
+    backend = state.get("allocator_backend")
+    require(isinstance(backend, str) and (backend in MATERIALIZATION_ALLOCATOR_BACKENDS or backend == "mallocng"),
+            "unsupported allocator backend for coverage cases")
+    return MALLOCNG_CASES if backend == "mallocng" else CASES
+
+
 # Both native corpus components consume the caller's exact installed product
 # and the complete frozen roster. Their private network has no interfaces up;
 # unlike DNS fixtures these applications need no live loopback service.
@@ -568,7 +585,7 @@ def retained_case_scratch(work: Path) -> Path | None:
 
 def case_command(work: Path, product: str, case: str, source_mount: str | None = None) -> list[str]:
     mount = Path(source_mount) if source_mount is not None else ROOT
-    script, _ = CASES[case]
+    script, _ = ALL_CASES[case]
     product_argument = str(mount / work.relative_to(ROOT) / product)
     if case in LOADER_CORPUS_CASES:
         scratch = retained_case_scratch(work)
@@ -674,9 +691,10 @@ def validated_resume_state(work: Path, *, contents: bool = True) -> tuple[str, d
                 require(path.is_dir() and not path.is_symlink() and path.resolve() == path,
                         f"invalid product case directory: {product}")
         names = {path.name for path in directory.iterdir()} if directory.is_dir() else set()
-        expected_names = {case + suffix for case in CASES for suffix in (".json", ".log")}
+        cases = product_cases(work / product)
+        expected_names = {case + suffix for case in cases for suffix in (".json", ".log")}
         require(names <= expected_names, f"unknown product case checkpoint: {product}")
-        for case in CASES:
+        for case in cases:
             record_path = directory / (case + ".json")
             log_path = directory / (case + ".log")
             require(not record_path.is_symlink() and not log_path.is_symlink(),
@@ -737,9 +755,10 @@ def _run_case(work: Path, product: str, case: str, source: str, manifest: str,
         require(source == source_seal.product_source_digest(ROOT) and _product_identity(work / product, source) == manifest,
                 "source or installed product changed before coverage case")
 
-    script, mode = CASES[case]
+    script, mode = ALL_CASES[case]
     environment = {key: value for key, value in os.environ.items()
-                   if not key.startswith(("CRABC_GENERAL_DYNAMIC_", "LD_"))}
+                   if not key.startswith(("CRABC_GENERAL_DYNAMIC_", "LD_"))
+                   and key != "CRABC_ALLOCATOR_STARTUP_CASE"}
     if mode:
         environment["CRABC_GENERAL_DYNAMIC_ENTRY_MODE"] = mode
     destination = work / "qualification-cases" / product
@@ -784,8 +803,9 @@ def _run_case(work: Path, product: str, case: str, source: str, manifest: str,
 
 
 def run_case(work: Path, product: str, case: str) -> None:
-    require(product in PRODUCTS and case in CASES, "unknown product or coverage case")
+    require(product in PRODUCTS and case in ALL_CASES, "unknown product or coverage case")
     work = evidence_path(work)
+    require(case in product_cases(work / product), "case does not match product allocator backend")
     destination = work / "qualification-cases" / product
     record_path, log_path = destination / (case + ".json"), destination / (case + ".log")
     for path in (destination.parent, destination):
@@ -803,8 +823,9 @@ def run_case(work: Path, product: str, case: str) -> None:
 
 
 def run_resumed_case(work: Path, product: str, case: str) -> None:
-    require(product in PRODUCTS and case in CASES, "unknown product or coverage case")
+    require(product in PRODUCTS and case in ALL_CASES, "unknown product or coverage case")
     work = evidence_path(work)
+    require(case in product_cases(work / product), "case does not match product allocator backend")
     source, manifests, missing = validated_resume_state(work)
     require((product, case) in missing, f"case is already complete: {product}/{case}")
     _run_case(work, product, case, source, manifests[product], resume=True)
@@ -829,7 +850,7 @@ def without_digests(artifacts: dict) -> dict:
 def validate_case(record: dict, product: str, case: str, source: str, manifest: str,
                   *, contents: bool = True) -> None:
     """Validate one case; without contents, check its record and artifact shape only."""
-    script, mode = CASES[case]
+    script, mode = ALL_CASES[case]
     expected = {"schema": SCHEMA, "product": product, "case": case, "script": script,
                 "entry_mode": mode, "source_sha256": source, "manifest_sha256": manifest,
                 "exit_status": 0}
@@ -950,8 +971,9 @@ def collect(work: Path) -> dict:
     for product in PRODUCTS:
         directory = work / "qualification-cases" / product
         require(directory.is_dir(), f"missing product coverage: {product}")
-        require({path.name for path in directory.iterdir()} == {case + suffix for case in CASES for suffix in (".json", ".log")}, "missing or extra coverage cases")
-        for case in CASES:
+        cases = product_cases(work / product)
+        require({path.name for path in directory.iterdir()} == {case + suffix for case in cases for suffix in (".json", ".log")}, "missing or extra coverage cases")
+        for case in cases:
             path = directory / (case + ".json")
             validate_case(read(path), product, case, source, manifests[product])
             records[relative(path)] = digest(path)
@@ -1087,7 +1109,7 @@ def main() -> int:
     )
     parser.add_argument("--work", type=Path)
     parser.add_argument("--product", choices=PRODUCTS)
-    parser.add_argument("--case", choices=CASES)
+    parser.add_argument("--case", choices=ALL_CASES)
     parser.add_argument("--receipt", type=Path)
     args = parser.parse_args()
     try:
