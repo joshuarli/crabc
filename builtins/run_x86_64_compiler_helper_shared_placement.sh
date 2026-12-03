@@ -160,8 +160,9 @@ def rows(path):
 if any(row[-1] in expected for row in rows(dynsym_path)):
     raise SystemExit('private libc helper copy leaked into dynsym')
 local = [row for row in rows(symtab_path) if row[-1] in expected]
+metadata = [policy['type'], policy['binding'], policy['visibility']]
 if (len(local) != len(expected) or {row[-1] for row in local} != expected
-        or any(row[3:6] != ['FUNC', 'LOCAL', 'DEFAULT'] or row[6] in {'UND', 'ABS'} for row in local)):
+        or any(row[3:6] != metadata or row[6] in {'UND', 'ABS'} for row in local)):
     raise SystemExit('private libc helper symtab rows differ')
 for path, label in ((libc_undefined_path, 'libc'), (loader_undefined_path, 'loader')):
     if any(line.split() and line.split()[-1] in expected for line in path.read_text(encoding='utf-8').splitlines()):

@@ -256,7 +256,7 @@ def shared_libc_compiler_helper_archive_policy() -> dict[str, object]:
     }
 
 
-def debug_shared_libc_compiler_helper_root_arguments() -> list[str]:
+def shared_libc_compiler_helper_root_arguments() -> list[str]:
     contract = load_validated_compiler_helper_contract()
     return [f"--undefined={row['name']}" for row in contract["helpers"]]
 
@@ -325,6 +325,8 @@ def shared_libc_link_command(
         f"--version-script={errno_private_aliases}",
         f"--version-script={rust_private_symbols}",
         helper_policy["linker_option"],
+        "--gc-sections", *shared_libc_compiler_helper_root_arguments(),
+        *(["--undefined=mi_bitmap_popcount"] if mimalloc_hidden_exports is not None else []),
         "-z", "relro", "-z", "now", "-z", "noexecstack", "-z", "text",
         "-z", "pack-relative-relocs",
         *(str(objects / item) for item in selected),
@@ -954,7 +956,7 @@ def build_debug_payload(output: Path, stage: Path, *, allocator_backend: str, li
                     f"--version-script={stage / 'libc-errno-private.exports'}",
                     *([f"--version-script={stage / 'libc-mimalloc-hidden.exports'}"] if accepted_c else []),
                     f"{helper_policy['linker_option']},{private_core.name}", "--gc-sections",
-                    *debug_shared_libc_compiler_helper_root_arguments(),
+                    *shared_libc_compiler_helper_root_arguments(),
                     "-z", "relro", "-z", "now", "-z", "noexecstack", "-z", "text",
                     "-z", "pack-relative-relocs",
                     *(str(objects / name) for name in selected), str(private_core),

@@ -1494,6 +1494,8 @@ class InstalledDynamicDriverTests(unittest.TestCase):
             "--version-script=/private/errno-private.exports",
             "--version-script=/private/rust-private.exports",
             "--exclude-libs=libcrabc-builtins.a",
+            "--gc-sections", *producer.shared_libc_compiler_helper_root_arguments(),
+            "--undefined=mi_bitmap_popcount",
             "-z", "relro", "-z", "now", "-z", "noexecstack", "-z", "text",
             "-z", "pack-relative-relocs",
             "/private/objects/one.o", "/private/objects/two.o",
