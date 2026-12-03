@@ -362,13 +362,20 @@ class FixedCMimallocProducerMetadataTests(unittest.TestCase):
                 with self.assertRaises(producer.ProducerMetadataError):
                     producer.account_producer_metadata(facts, static, shared, manifest)
 
-    def test_debug_provenance_without_profile_does_not_require_release_bitmap_root(self):
-        facts, static, shared, manifest = self.helper_composition_fixture()
-        manifest["build_profile"] = "debug"
-        self.assertNotIn("build_profile", shared)
-        shared["libc_shared_link_command"].remove("--undefined=mi_bitmap_popcount")
-        result = producer.account_producer_metadata(facts, static, shared, manifest)
-        self.assertEqual(result["scope"]["member_count"], 437)
+    def test_debug_manifest_cannot_exempt_release_link_policy(self):
+        for real_debug_shape in (False, True):
+            with self.subTest(real_debug_shape=real_debug_shape):
+                facts, static, shared, manifest = self.helper_composition_fixture()
+                manifest["build_profile"] = "debug"
+                self.assertNotIn("build_profile", shared)
+                command = shared["libc_shared_link_command"]
+                command.remove("--undefined=mi_bitmap_popcount")
+                if real_debug_shape:
+                    index = command.index("--exclude-libs=libcrabc-builtins.a")
+                    command[index] += ",libcrabc-source-core.a"
+                    command.append("$BUILD/libcrabc-source-core.a")
+                with self.assertRaises(producer.ProducerMetadataError):
+                    producer.account_producer_metadata(facts, static, shared, manifest)
 
     def test_helper_composition_rejects_unbound_policy_archive_or_private_copy(self):
         for field in ("source", "archive", "link-input", "manifest", "dynsym", "missing-policy",
