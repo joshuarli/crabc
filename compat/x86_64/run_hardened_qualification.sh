@@ -12,6 +12,15 @@ helper=$root/compat/x86_64/hardened_qualification_backend.py
 architecture=$(python3 -B "$helper" architecture)
 backend=$(python3 -B "$helper" select "$compatibility")
 
+fail_with_status() {
+    status=$1
+    case "$status" in
+        130) trap - INT; kill -INT "$$" ;;
+        143) trap - TERM; kill -TERM "$$" ;;
+    esac
+    exit "$status"
+}
+
 build_product() {
     builder=$1
     output=$2
@@ -24,7 +33,7 @@ build_product() {
     else
         status=$?
         cat "$log" >&2 || :
-        exit "$status"
+        fail_with_status "$status"
     fi
 }
 
@@ -44,7 +53,7 @@ if CRABC_CRT_X86_64_EVIDENCE=native CRABC_CRT_X86_64_EVIDENCE_SLICE=static-pie p
 else
     status=$?
     cat "$work/static-pie-tests.log" >&2 || :
-    exit "$status"
+    fail_with_status "$status"
 fi
 "$root/compat/x86_64/run_hardened_entry.sh" "$dynamic" "$static" "$compatibility"
 verify_products

@@ -4,6 +4,8 @@ import contextlib
 import io
 import json
 import os
+import select
+import signal
 import shutil
 import subprocess
 from pathlib import Path
@@ -207,7 +209,7 @@ fi
 """)
             fake.chmod(0o755)
             for stage in ("static", "dynamic", "crt"):
-                for failure, expected in (("term", 143), ("int", 130), ("exit", 42)):
+                for failure, expected in (("term", -signal.SIGTERM), ("int", -signal.SIGINT), ("exit", 42)):
                     with self.subTest(stage=stage, failure=failure):
                         environment = {**os.environ, "PATH": str(bindir) + ":" + os.environ["PATH"],
                                        "TMPDIR": str(work), "FAKE_FAILURE": stage, "FAKE_RESULT": failure}
@@ -216,6 +218,60 @@ fi
                         self.assertEqual(result.returncode, expected, result.stderr)
                         self.assertIn("child failure", result.stderr)
                         self.assertNotIn("hardened runtime: PASS", result.stdout)
+
+    def test_direct_wrapper_signals_stop_the_waiting_runner(self):
+        parent = ROOT / ".work/x86_64/tmp"
+        parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=parent) as directory:
+            root = Path(directory)
+            (root / "compat/x86_64").mkdir(parents=True)
+            (root / "scripts").mkdir()
+            work = root / ".work/tmp"
+            work.mkdir(parents=True)
+            product = root / ".work/product"
+            product.mkdir()
+            runner = root / "compat/x86_64/run_hardened_qualification.sh"
+            shutil.copy(ROOT / "compat/x86_64/run_hardened_qualification.sh", runner)
+            bindir = root / "bin"
+            bindir.mkdir()
+            fake = bindir / "python3"
+            fake.write_text("""#!/bin/sh
+case "$2" in
+  */hardened_qualification_backend.py)
+    case "$3" in architecture) printf '%s\n' x86_64 ;; select) printf '%s\n' accepted-c ;; esac ;;
+  */build_x86_64_owned_sysroot.py)
+    printf ready >"$FAKE_READY"
+    exec cat "$FAKE_BLOCK" ;;
+esac
+""")
+            fake.chmod(0o755)
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                with self.subTest(signal=sig):
+                    ready = root / ("ready-" + str(sig))
+                    block = root / ("block-" + str(sig))
+                    os.mkfifo(ready)
+                    os.mkfifo(block)
+                    descriptor = os.open(ready, os.O_RDONLY | os.O_NONBLOCK)
+                    environment = {**os.environ, "PATH": str(bindir) + ":" + os.environ["PATH"],
+                                   "TMPDIR": str(work), "FAKE_READY": str(ready), "FAKE_BLOCK": str(block)}
+                    process = subprocess.Popen(["sh", str(runner), str(product)], env=environment,
+                                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                               start_new_session=True)
+                    try:
+                        self.assertTrue(select.select([descriptor], [], [], 20)[0], "child did not become ready")
+                        self.assertEqual(os.read(descriptor, 5), b"ready")
+                        if sig == signal.SIGINT:
+                            os.killpg(process.pid, sig)
+                        else:
+                            os.kill(process.pid, sig)
+                        self.assertEqual(process.wait(timeout=5), -sig)
+                    finally:
+                        os.close(descriptor)
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        process.wait(timeout=5)
 
     def test_cli_formats_expected_errors_without_traceback(self):
         for error in (ValueError("wrong input"), OSError("missing file"),
