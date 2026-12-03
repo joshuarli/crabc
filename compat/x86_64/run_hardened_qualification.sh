@@ -1,77 +1,34 @@
-#!/usr/bin/env bash
-set -euo pipefail
-readonly root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+#!/bin/sh
+set -eu
+root=$(CDPATH='' cd "$(dirname "$0")/../.." && pwd)
 [ "$#" -eq 1 ] || exit 2
 case "${TMPDIR:-}" in "$root"/.work/*) ;; *) exit 2;; esac
-readonly compatibility="$1"
+compatibility=$1
 case "$compatibility" in "$root"/.work/*) ;; *) exit 2;; esac
-readonly work="$(mktemp -d "$TMPDIR/hardened-qualification.XXXXXX")"
-readonly static="$work/static"
-readonly dynamic="$work/dynamic"
-architecture_args=()
-if [ "$(python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); from native_arch import native_arch; print(native_arch()["arch"])' "$root/compat/x86_64")" = aarch64 ]; then
-    architecture_args=(--architecture aarch64)
-fi
+work=$(mktemp -d "$TMPDIR/hardened-qualification.XXXXXX")
+static=$work/static
+dynamic=$work/dynamic
+helper=$root/compat/x86_64/hardened_qualification_backend.py
+architecture=$(python3 -B "$helper" architecture)
+backend=$(python3 -B "$helper" select "$compatibility")
 
-backend="$(python3 -B - "$root" "$compatibility" <<'PYTHON'
-from pathlib import Path
-import sys
+build_product() {
+    builder=$1
+    output=$2
+    log=$3
+    set -- --profile release --hardening-profile hardened --output "$output"
+    if [ "$architecture" = aarch64 ]; then set -- "$@" --architecture aarch64; fi
+    if [ "$backend" = mallocng ]; then set -- "$@" --allocator-backend mallocng; fi
+    if ! python3 -B "$root/scripts/$builder" "$@" >"$log" 2>&1; then
+        cat "$log" >&2
+        exit 1
+    fi
+}
 
-root, product = map(Path, sys.argv[1:])
-if product.resolve(strict=True) != product:
-    raise SystemExit("compatibility product path is not physical")
-sys.path.insert(0, str(root / "compat/x86_64"))
-import owned_dynamic_qualification as qualification
-qualification.product_identity(product)
-print(qualification.read(product / "share/crabc/dynamic-product-state.json")["allocator_backend"])
-PYTHON
-)"
-allocator_args=()
-if [ "$backend" = mallocng ]; then allocator_args=(--allocator-backend mallocng); fi
-
-if ! python3 -B "$root/scripts/build_x86_64_owned_sysroot.py" "${architecture_args[@]}" "${allocator_args[@]}" --profile release --hardening-profile hardened \
-    --output "$static" >"$work/static.log" 2>&1; then
-    cat "$work/static.log" >&2
-    exit 1
-fi
-if ! python3 -B "$root/scripts/build_x86_64_owned_dynamic_sysroot.py" "${architecture_args[@]}" "${allocator_args[@]}" --profile release --hardening-profile hardened \
-    --output "$dynamic" >"$work/dynamic.log" 2>&1; then
-    cat "$work/dynamic.log" >&2
-    exit 1
-fi
-
+build_product build_x86_64_owned_sysroot.py "$static" "$work/static.log"
+build_product build_x86_64_owned_dynamic_sysroot.py "$dynamic" "$work/dynamic.log"
 verify_products() {
-    python3 -B - "$root" "$static" "$dynamic" "$compatibility" <<'PYTHON'
-import json
-from pathlib import Path
-import sys
-
-root, static, dynamic, compatibility = map(Path, sys.argv[1:])
-sys.path.insert(0, str(root / "compat/x86_64"))
-import owned_dynamic_qualification as qualification
-import owned_posix_product_evidence as evidence
-import source_seal
-
-source = source_seal.product_source_digest(root)
-qualification.product_identity(compatibility)
-for product, validate in ((static, evidence._validate_static_product), (dynamic, evidence._validate_dynamic_product)):
-    validate(product)
-    manifest = json.loads((product / "share/crabc/manifest.json").read_text())
-    if manifest.get("hardening_profile") != "hardened" or manifest.get("build_profile") != "release":
-        raise SystemExit("hardened release product identity differs")
-    if qualification.read(compatibility / "share/crabc/dynamic-product-state.json")["allocator_backend"] == "mallocng":
-        backend = (manifest if product == static else qualification.read(product / "share/crabc/dynamic-product-state.json"))
-        if backend.get("allocator_backend") != "mallocng":
-            raise SystemExit("hardened products must use the selected mallocng backend")
-    if product == static and manifest.get("source_sha256") != source:
-        raise SystemExit("hardened static product source differs")
-evidence.validate_dynamic_product_source(dynamic, source)
-products = {}
-for name, product in (("static", static), ("dynamic", dynamic), ("compatibility", compatibility)):
-    manifest = product / "share/crabc/manifest.json"
-    products[name] = {"manifest": manifest.relative_to(root).as_posix(), "sha256": qualification.digest(manifest)}
-print(json.dumps(products, sort_keys=True))
-PYTHON
+    python3 -B "$helper" verify "$static" "$dynamic" "$compatibility" "$backend"
 }
 
 verify_products >/dev/null
