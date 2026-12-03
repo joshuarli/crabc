@@ -20,6 +20,7 @@ import sys
 from typing import Any, Iterable, Mapping
 
 import owned_dynamic_receipt as receipt_contract
+import retained_file_digest
 from native_arch import native_arch
 
 
@@ -86,17 +87,11 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _sha256_walked_file(path: Path) -> str:
+def _sha256_walked_file(path: Path | str, hardlinks: retained_file_digest.HardlinkDigests | None = None) -> str:
     try:
-        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        return retained_file_digest.sha256(path, hardlinks)
     except OSError as error:
-        raise LoaderCorpusEvidenceError(f"cannot hash retained artifact: {path}") from error
-    with os.fdopen(descriptor, "rb") as stream:
-        _require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), f"hashed retained artifact is not a regular file: {path}")
-        digest = hashlib.sha256()
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+        raise LoaderCorpusEvidenceError(f"cannot hash retained artifact: {path}: {error}") from error
 
 
 def _absolute(path: Path) -> Path:
@@ -1419,7 +1414,7 @@ def _elf_has_dt_relr(path: Path, description: str) -> bool:
     return False
 
 
-def _corpus_root_entries(root: Path) -> dict[str, dict[str, object]]:
+def _corpus_root_entries(root: Path, hardlinks: retained_file_digest.HardlinkDigests | None = None) -> dict[str, dict[str, object]]:
     """Enumerate the bounded private-root entry types admitted by corpus v3."""
 
     root = _physical_directory(root, "package-corpus retained root")
@@ -1441,7 +1436,7 @@ def _corpus_root_entries(root: Path) -> dict[str, dict[str, object]]:
             mode = metadata.st_mode
             item: dict[str, object] = {"mode": stat.S_IMODE(mode)}
             if stat.S_ISREG(mode):
-                item.update(kind="file", sha256=_sha256_walked_file(child.path), size=metadata.st_size)
+                item.update(kind="file", sha256=_sha256_walked_file(child.path, hardlinks), size=metadata.st_size)
             elif stat.S_ISDIR(mode):
                 item["kind"] = "directory"
                 pending.append((child.path, relative + "/"))
@@ -1670,7 +1665,8 @@ def _validate_corpus_root(root: Path, value: object, expected_case: Any, arm: st
 
                           product_files: Mapping[str, str], oracle: Mapping[str, Any], source_mount: str,
                           checkout: Path, corpus: Any, payload_entries: Mapping[str, Mapping[str, object]],
-                          manifest: Any, payload_retention_modes: Mapping[str, int]) -> None:
+                          manifest: Any, payload_retention_modes: Mapping[str, int],
+                          hardlinks: retained_file_digest.HardlinkDigests) -> None:
     record = _keys(value, {"base_fixtures", "runtime", "execution_tree_before_sha256", "execution_tree_after_sha256", "retention_modes", "executable"},
                    f"package-corpus {expected_case.id} {arm} root")
     before = _digest(record["execution_tree_before_sha256"], "package-corpus execution tree before")
@@ -1678,7 +1674,7 @@ def _validate_corpus_root(root: Path, value: object, expected_case: Any, arm: st
     retention_modes = _retention_modes(record["retention_modes"], f"package-corpus {expected_case.id} {arm}")
     _validate_corpus_base_fixtures(root, record, manifest, retention_modes,
                                    f"package-corpus {expected_case.id} {arm}")
-    root_entries = _corpus_root_entries(root)
+    root_entries = _corpus_root_entries(root, hardlinks)
     _validate_corpus_root_layout(payload_entries, root, expected_case, arm, manifest, corpus,
                                   payload_retention_modes, retention_modes, root_entries)
     try:
@@ -1815,7 +1811,8 @@ def validate_corpus_report(report_path: Path, dynamic_product: Path, *, expected
     _validate_corpus_payload(payload_path, report["application_payload"], manifest, corpus)
     payload_retention_modes = _retention_modes(report["application_payload"]["retention_modes"],
                                                "package-corpus application payload")
-    payload_entries = _corpus_root_entries(payload_path)
+    hardlinks = retained_file_digest.HardlinkDigests()
+    payload_entries = _corpus_root_entries(payload_path, hardlinks)
     try:
         _require(_corpus_tree_sha256(corpus, payload_path, "package-corpus retained application payload",
                                      payload_retention_modes, payload_entries) == report["application_payload"]["sha256"],
@@ -1845,7 +1842,7 @@ def validate_corpus_report(report_path: Path, dynamic_product: Path, *, expected
         for arm in ("oracle", "candidate"):
             private_root = execution_root / f"{case_id}-{arm}"
             _validate_corpus_root(private_root, roots[arm], expected, arm, dynamic_product, product_files, oracle,
-                                  source_mount, checkout, corpus, payload_entries, manifest, payload_retention_modes)
+                                  source_mount, checkout, corpus, payload_entries, manifest, payload_retention_modes, hardlinks)
     _require(observed_ids == set(expected_cases), "package-corpus outcome roster differs from frozen manifest")
     return {"component": "package-corpus", "case_count": len(expected_cases),
             "product_manifest": str(manifest_path), "product_manifest_sha256": manifest_sha256,
