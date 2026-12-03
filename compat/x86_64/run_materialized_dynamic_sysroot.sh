@@ -211,16 +211,17 @@ check_basic_product() {
 
 check_runtime_suites() {
     local label="$1" stop="$2" cases runtime_case failures=0
-    cases="$(python3 -B - "$ROOT" <<'PYTHON'
+    cases="$(python3 -B - "$ROOT" "$work/$label" "$native_arch" <<'PYTHON'
+from pathlib import Path
 import sys
 sys.path.insert(0, sys.argv[1] + '/compat/x86_64')
-from owned_dynamic_qualification import ARCH, CASES
-cases = list(CASES)
-if ARCH['arch'] == 'aarch64':
+from owned_dynamic_qualification import product_cases
+cases = list(product_cases(Path(sys.argv[2])))
+if sys.argv[3] == 'aarch64':
     cases.remove('package-corpus')
 print('\n'.join(cases))
 PYTHON
-)"
+)" || return 1
     while IFS= read -r runtime_case; do
         if [ -e "$stop" ]; then
             printf 'runtime suites stopped before %s/%s: another product failed\n' "$label" "$runtime_case"

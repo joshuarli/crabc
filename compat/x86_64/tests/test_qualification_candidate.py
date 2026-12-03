@@ -709,19 +709,22 @@ class AttachmentTests(unittest.TestCase):
 
 
 class DynamicWorkPathTests(unittest.TestCase):
-    def test_materialized_dynamic_full_run_dispatches_every_product_case(self) -> None:
-        from owned_dynamic_qualification import CASES
+    def test_materialized_dynamic_full_run_dispatches_each_product_roster(self) -> None:
+        from owned_dynamic_qualification import CASES, MALLOCNG_CASES
 
         scratch = ROOT / ".work/tmp"
         scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix="materialized-full.", dir=scratch) as temporary:
-            result = subprocess.run(
-                ["bash", "-c", r'''
+        for arch in ("x86_64", "aarch64"):
+            with self.subTest(arch=arch), tempfile.TemporaryDirectory(prefix="materialized-full.", dir=scratch) as temporary:
+                result = subprocess.run(
+                    ["bash", "-c", r'''
 set -T
+uname() { printf 'Linux %s\n' "$CASE_ARCH"; }
 function /usr/local/bin/crabc-x86_64-musl-gcc() { :; }
+function /usr/local/bin/crabc-aarch64-musl-gcc() { :; }
 timeout() { :; }
 cmp() { :; }
-trap 'check_basic_product() { :; }' DEBUG
+trap 'check_basic_product() { mkdir -p "$1/share/crabc"; backend=accepted-c; if [ "$CASE_ARCH" = x86_64 ] && [ "${1##*/}" = second ]; then backend=mallocng; fi; printf "{\"allocator_backend\":\"%s\"}\n" "$backend" > "$1/share/crabc/dynamic-product-state.json"; }' DEBUG
 python3() {
     if [ "$2" = - ]; then
         command python3 "$@"
@@ -731,15 +734,20 @@ python3() {
 }
 source "$1" --work "$2"
 ''', str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
-                 str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
-                 str(Path(temporary) / "products")], cwd=ROOT,
-                env={**os.environ, "TMPDIR": str(scratch)},
-                capture_output=True, text=True, check=False)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual(
-                [line for line in result.stdout.splitlines() if line.startswith("case ")],
-                [f"case {product} {case}" for product in ("installed", "second", "extracted")
-                 for case in CASES])
+                     str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
+                     str(Path(temporary) / "products")], cwd=ROOT,
+                    env={**os.environ, "TMPDIR": str(scratch), "CASE_ARCH": arch},
+                    capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                expected = []
+                for product in ("installed", "second", "extracted"):
+                    cases = MALLOCNG_CASES if arch == "x86_64" and product == "second" else CASES
+                    if arch == "aarch64":
+                        cases = {case: value for case, value in cases.items() if case != "package-corpus"}
+                    expected.extend(f"case {product} {case}" for case in cases)
+                if arch == "aarch64":
+                    expected.extend(f"case {product} package-corpus" for product in ("installed", "second", "extracted"))
+                self.assertEqual([line for line in result.stdout.splitlines() if line.startswith("case ")], expected)
 
     def test_materialized_dynamic_prepare_propagates_final_validation_failure(self) -> None:
         scratch = ROOT / ".work/x86_64/tmp"
