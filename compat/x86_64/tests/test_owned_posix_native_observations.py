@@ -1,4 +1,5 @@
 """Finite native component evidence, with independent physical raw fixtures."""
+import base64
 import copy
 import hashlib
 import importlib.util
@@ -38,6 +39,38 @@ MODES = ('pie-kernel', 'pie-direct', 'non-pie-kernel', 'non-pie-direct')
 
 
 class NativeObservationsTests(unittest.TestCase):
+    def test_reader_binds_and_returns_the_same_bytes_per_call(self):
+        self.put(self.product / 'share/crabc/manifest.json', {'schema': 1,
+            'format': native.PRODUCT_FORMAT, 'target': native.product_evidence.TARGET})
+        reader = native.Reader(self.leaf, self.mount, self.product, self.root)
+        path = self.put(self.leaf / 'observation', b'checked bytes')
+        binding = self.binding(path)
+        relative = reader.identity(path)
+        self.raw('process', stdout=b'checked bytes')
+        original = native.read_bytes
+
+        for method in ('artifact', 'relative_artifact', 'raw'):
+            with self.subTest(method=method):
+                reads = {}
+
+                def changing_read(selected):
+                    reads[selected] = reads.get(selected, 0) + 1
+                    data = original(selected)
+                    return data if reads[selected] == 1 else b'changed on second read'
+
+                with patch.object(native, 'read_bytes', side_effect=changing_read):
+                    if method == 'artifact':
+                        identity = reader.artifact(binding, raw=True)
+                    elif method == 'relative_artifact':
+                        identity = reader.relative_artifact(relative, path, raw=True)
+                    else:
+                        data, identities = reader.raw('process')
+                        identity = identities['stdout']
+                        self.assertEqual(data['stdout'], b'checked bytes')
+                self.assertTrue(all(count == 1 for count in reads.values()))
+                self.assertEqual(base64.b64decode(identity['base64']), b'checked bytes')
+                self.assertEqual(identity['sha256'], hashlib.sha256(b'checked bytes').hexdigest())
+
     def test_binary80_math_oracle_defects_apply_only_to_x86_64(self):
         import importlib
         try:
