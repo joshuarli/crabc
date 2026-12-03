@@ -357,7 +357,7 @@ class OwnedWordexpPrunedExecutionTests(unittest.TestCase):
             ROOT, self.work, self.label, self.MODE, "normal", self.record, None,
             self.sources["candidate"], self.sources["oracle"],
             (self.base / "fixture", {"shell": "bin/sh", "shell-dependency": "lib/libfixture.so"}, {"null": "dev/null"}),
-            [], {}, {})
+            [], {}, {}, {})
 
     def prune(self):
         self.module._prune_executions(self.work, self.report)
@@ -705,6 +705,7 @@ class OwnedWordexpReconstructionTests(unittest.TestCase):
                 ROOT, self.work, "dynamic-pie-kernel-normal", "dynamic-pie-kernel", "normal", record,
                 self.product, self.work / "candidate", self.work / "oracle", self._fixture(),
                 ["lib/ld-musl-x86_64.so.1"], product_files, product_aliases,
+                self.module._product_modes(self.product, product_files),
             )
 
     def test_reconstructed_root_rejects_re_signed_consumer_runtime_fixture_and_alias(self) -> None:
@@ -758,6 +759,14 @@ class OwnedWordexpReconstructionTests(unittest.TestCase):
                 record[name] = self.module._checkout_identity(ROOT, path, name)
             with self.assertRaises(self.module.EvidenceError):
                 self.module._command_record(ROOT, self.work, "cell-candidate", record, ["/consumer"], {}, "candidate")
+
+    def test_pruned_cell_rejects_changed_product_mode(self) -> None:
+        record = self._record()
+        self.module._prune_executions(self.work, {"cells": {"dynamic-pie-kernel-normal": {"execution": record}}})
+        runtime = self.product / "runtime"
+        runtime.chmod(0o600 if self.module._mode(runtime) != 0o600 else 0o644)
+        with self.assertRaisesRegex(self.module.EvidenceError, "product file binding differs"):
+            self._validate(record)
 
 
 class OwnedWordexpReplaySealTests(unittest.TestCase):
@@ -828,7 +837,7 @@ class OwnedWordexpReplaySealTests(unittest.TestCase):
                 ROOT, self.work, "dynamic-pie-kernel-normal", "dynamic-pie-kernel", "normal", record,
                 self.product, self.work / "candidate", self.work / "oracle",
                 (self.work, {}, {"null": "dev/null"}), ["lib/ld-musl-x86_64.so.1"],
-                source_files, source_aliases,
+                source_files, source_aliases, self.module._product_modes(self.product, source_files),
             )
 
 
@@ -857,7 +866,7 @@ class OwnedWordexpReplaySealTests(unittest.TestCase):
                 ROOT, self.work, "dynamic-pie-kernel-normal", "dynamic-pie-kernel", "normal", record,
                 self.product, self.work / "candidate", self.work / "oracle",
                 (self.work, {}, {"null": "dev/null"}), ["lib/ld-musl-x86_64.so.1"],
-                source_files, source_aliases,
+                source_files, source_aliases, self.module._product_modes(self.product, source_files),
             )
 
 
