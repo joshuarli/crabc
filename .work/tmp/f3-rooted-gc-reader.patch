@@ -1,0 +1,60 @@
+diff --git a/compat/x86_64/compiler_helper_evidence.py b/compat/x86_64/compiler_helper_evidence.py
+index 7f2cd71c2..76ff2e4c7 100644
+--- a/compat/x86_64/compiler_helper_evidence.py
++++ b/compat/x86_64/compiler_helper_evidence.py
+@@ -470,6 +470,14 @@ def shared_libc_archive_policy_from_product(
+             "compiler-helper shared link command differs")
+     require([item for item in command if "--exclude-libs" in item] == [expected["linker_option"]],
+             "compiler-helper shared archive exclusion differs")
++    if manifest.get("target") == TARGET and provenance.get("build_profile", "release") == "release":
++        require(command.count("--gc-sections") == 1,
++                "compiler-helper shared section collection differs")
++        roots = [f"--undefined={name}" for name in helper_names(contract)]
++        if provenance.get("accepted_allocator") is not None:
++            roots.append("--undefined=mi_bitmap_popcount")
++        require([item for item in command if item.startswith("--undefined=")] == roots,
++                "compiler-helper shared section roots differ")
+     require([item for item in command if not item.startswith("-") and item.endswith(".a")]
+             == ["$BUILD/" + expected["archive"]],
+             "compiler-helper shared archive link input differs")
+diff --git a/compat/x86_64/tests/test_owned_mimalloc_producer_metadata.py b/compat/x86_64/tests/test_owned_mimalloc_producer_metadata.py
+index 8a943602c..f8aec991f 100644
+--- a/compat/x86_64/tests/test_owned_mimalloc_producer_metadata.py
++++ b/compat/x86_64/tests/test_owned_mimalloc_producer_metadata.py
+@@ -309,6 +309,8 @@ class FixedCMimallocProducerMetadataTests(unittest.TestCase):
+             **contract["shared_libc"],
+         }
+         shared["libc_shared_link_command"].extend([
++            "--gc-sections", *(f"--undefined={name}" for name in helpers.helper_names(contract)),
++            "--undefined=mi_bitmap_popcount",
+             "--exclude-libs=libcrabc-builtins.a", "$BUILD/libcrabc-builtins.a",
+         ])
+         manifest["files"]["usr/lib/libcrabc-builtins.a"] = "9" * 64
+@@ -337,6 +339,27 @@ class FixedCMimallocProducerMetadataTests(unittest.TestCase):
+         with self.assertRaises(producer.ProducerMetadataError):
+             producer.account_producer_metadata(facts, static, shared, manifest)
+ 
++    def test_helper_composition_rejects_missing_or_extra_section_roots(self):
++        for change in ("missing-gc", "duplicate-gc", "missing-root", "missing-bitmap", "duplicate-root", "extra-root"):
++            with self.subTest(change=change):
++                facts, static, shared, manifest = self.helper_composition_fixture()
++                command = shared["libc_shared_link_command"]
++                root = next(item for item in command if item.startswith("--undefined="))
++                if change == "missing-gc":
++                    command.remove("--gc-sections")
++                elif change == "duplicate-gc":
++                    command.append("--gc-sections")
++                elif change == "missing-root":
++                    command.remove(root)
++                elif change == "missing-bitmap":
++                    command.remove("--undefined=mi_bitmap_popcount")
++                elif change == "duplicate-root":
++                    command.append(root)
++                else:
++                    command.append("--undefined=unexpected_helper")
++                with self.assertRaises(producer.ProducerMetadataError):
++                    producer.account_producer_metadata(facts, static, shared, manifest)
++
+     def test_helper_composition_rejects_unbound_policy_archive_or_private_copy(self):
+         for field in ("source", "archive", "link-input", "manifest", "dynsym", "missing-policy",
+                       "missing-exclusion", "boolean-policy"):

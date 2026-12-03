@@ -1,0 +1,71 @@
+diff --git a/compat/allocator/mallocng_prototype/source.py b/compat/allocator/mallocng_prototype/source.py
+index c4eeafa83..71ffefc0a 100644
+--- a/compat/allocator/mallocng_prototype/source.py
++++ b/compat/allocator/mallocng_prototype/source.py
+@@ -60,6 +60,20 @@ def validate_provenance(root: Path, state: Mapping[str, object], provenance: Map
+         raise ValueError("mallocng provenance claims another allocator")
+ 
+ 
++def validate_dynamic_product_identity(root: Path, manifest: Mapping[str, object], files: Mapping[str, object],
++                                      state: Mapping[str, object], provenance: Mapping[str, object],
++                                      architecture: str) -> None:
++    """Validate mallocng identity using only manifest-bound allocator records."""
++    if architecture != "x86_64" or manifest.get("build_profile") != "release":
++        raise ValueError("mallocng product must be a native x86-64 release")
++    if manifest.get("allocator_backend") != BACKEND or COPYRIGHT not in files:
++        raise ValueError("mallocng product lacks its manifest identity or pinned musl copyright notice")
++    if ("share/crabc/dynamic-product-state.json" not in files
++            or "share/crabc/libc-shared.provenance.json" not in files):
++        raise ValueError("mallocng product lacks manifest-bound allocator state or provenance")
++    validate_provenance(root, state, provenance)
++
++
+ def build_allocator(archive: Path, work: Path, *, environment: dict[str, str] | None = None,
+                     dynamic: bool = True) -> Path:
+     pin = musl_pin(ROOT)
+diff --git a/compat/x86_64/owned_dynamic_qualification.py b/compat/x86_64/owned_dynamic_qualification.py
+index d3e10a9c4..c0c6b304b 100644
+--- a/compat/x86_64/owned_dynamic_qualification.py
++++ b/compat/x86_64/owned_dynamic_qualification.py
+@@ -301,11 +301,12 @@ def _product_identity_from_state(product: Path, manifest: dict, state: dict | No
+     )
+     if "mallocng" in (allocator_backend, manifest.get("allocator_backend")):
+         require(allocator_backend == manifest.get("allocator_backend"), "mallocng manifest and state disagree")
+-        import owned_posix_product_evidence as products
+         require(ARCH["arch"] == "x86_64", "mallocng materialization requires native x86-64")
++        files = manifest.get("files")
++        require(isinstance(files, dict), "mallocng manifest files are malformed")
+         try:
+-            products._validate_dynamic_product(product)
+-        except products.ProductEvidenceError as error:
++            mallocng.validate_dynamic_product_identity(ROOT, manifest, files, state, provenance, ARCH["arch"])
++        except ValueError as error:
+             raise QualificationError(f"installed mallocng product validation failed: {error}") from error
+     require(state.get("runtime_v1_published") is False and state.get("public_support") is False
+             and state.get("campaign_complete") is False,
+diff --git a/compat/x86_64/owned_posix_product_evidence.py b/compat/x86_64/owned_posix_product_evidence.py
+index fc2574475..31f182f3b 100644
+--- a/compat/x86_64/owned_posix_product_evidence.py
++++ b/compat/x86_64/owned_posix_product_evidence.py
+@@ -820,20 +820,14 @@ def _validate_dynamic_product_uncached(root: Path) -> tuple[Path, dict[str, str]
+ 
+ def _validate_mallocng_product(root: Path, files: Mapping[str, str], combined: dict | None,
+                                manifest: Mapping[str, object]) -> None:
+-    if ARCH != "x86_64" or manifest.get("build_profile") != "release":
+-        _fail("mallocng product must be a native x86-64 release")
+-    if manifest.get("allocator_backend") != mallocng.BACKEND or mallocng.COPYRIGHT not in files:
+-        _fail("mallocng product lacks its manifest identity or pinned musl copyright notice")
+     state = "share/crabc/dynamic-product-state.json"
+     provenance = "share/crabc/libc-shared.provenance.json"
+     placements = {} if combined is None else combined["products"]["dynamic"]["placements"]
+-    if state not in files or provenance not in files:
+-        _fail("mallocng product lacks manifest-bound allocator state or provenance")
+     state_record = _json_object(root / placements.get(state, state), "dynamic allocator state", integer_schema=False)
+     provenance_record = _json_object(root / placements.get(provenance, provenance), "dynamic allocator provenance",
+                                      integer_schema=False)
+     try:
+-        mallocng.validate_provenance(ROOT, state_record, provenance_record)
++        mallocng.validate_dynamic_product_identity(ROOT, manifest, files, state_record, provenance_record, ARCH)
+     except ValueError as error:
+         raise ProductEvidenceError(str(error)) from error
+ 

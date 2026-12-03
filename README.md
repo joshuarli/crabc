@@ -1,0 +1,1 @@
+Local F3 investigation scripts and uncommitted lane patches at vacation closeout on 2026-12-03. See docs/roadmap.md on main for accepted results and the qualification restart. These historical scripts require their original inputs. Private session records and binary observations are retained separately.

@@ -1,0 +1,87 @@
+diff --git a/compat/x86_64/owned_signal_handler_fork_probe.c b/compat/x86_64/owned_signal_handler_fork_probe.c
+index b5a83eff2..ef880aeb9 100644
+--- a/compat/x86_64/owned_signal_handler_fork_probe.c
++++ b/compat/x86_64/owned_signal_handler_fork_probe.c
+@@ -52,6 +52,33 @@ static void *observe_mask(void *unused) {
+     return NULL;
+ }
+ static int observe_c11_mask(void *unused) { observe_mask(unused);return 0; }
++static int first_mask_create(uint64_t *parent, uint64_t *child) {
++    pthread_t thread;
++    callback_mask=0;
++    if(pthread_create(&thread,NULL,observe_mask,NULL) || pthread_join(thread,NULL))return 1;
++    if(syscall(SYS_rt_sigprocmask,SIG_SETMASK,NULL,parent,8))return 2;
++    *child=callback_mask;
++    return 0;
++}
++static int first_mask_case(void) {
++    uint64_t initial, parent, child;
++    const uint64_t requested=(UINT64_C(7)<<31) | (UINT64_C(1)<<(SIGUSR1-1));
++    const uint64_t after_first=requested & ~(UINT64_C(3)<<32);
++    if(syscall(SYS_rt_sigprocmask,SIG_SETMASK,NULL,&initial,8) || initial!=requested)return 50;
++    if(first_mask_create(&parent,&child) || parent!=after_first || child!=after_first)return 51;
++    if(syscall(SYS_rt_sigprocmask,SIG_SETMASK,&requested,NULL,8))return 52;
++    if(first_mask_create(&parent,&child) || parent!=requested || child!=(requested & ~(UINT64_C(1)<<32)))return 53;
++    pid_t pid=fork();
++    if(pid<0)return 54;
++    if(!pid) {
++        if(first_mask_create(&parent,&child) || parent!=requested || child!=(requested & ~(UINT64_C(1)<<32)))_exit(55);
++        _exit(0);
++    }
++    int status;
++    if(waitpid(pid,&status,0)!=pid || status!=0)return 56;
++    puts("first-mask=unblocked application-mask=preserved subsequent-and-fork=preserved");
++    return 0;
++}
+ static int mask_case(const char *mode) {
+     /* Musl first-create setup unblocks its internal signals. Measure creation
+        after that one-time runtime initialization. */
+@@ -145,6 +172,13 @@ static int kill_during_fork_case(void) {
+ }
+ int main(int argc,char **argv) {
+     if(argc!=2) return 2;
++    if(!strcmp(argv[1],"first-mask")) {
++        const uint64_t requested=(UINT64_C(7)<<31) | (UINT64_C(1)<<(SIGUSR1-1));
++        if(syscall(SYS_rt_sigprocmask,SIG_SETMASK,&requested,NULL,8))return 57;
++        execl(argv[0],argv[0],"first-mask-exec",(char *)NULL);
++        return 58;
++    }
++    if(!strcmp(argv[1],"first-mask-exec"))return first_mask_case();
+     if(strstr(argv[1],"mask") || !strcmp(argv[1],"clone-failure"))return mask_case(argv[1]);
+     if(!strcmp(argv[1],"kill-during-fork"))return kill_during_fork_case();
+     raw=!strcmp(argv[1],"raw") || !strcmp(argv[1],"queued-raw");direct=!strcmp(argv[1],"direct");
+diff --git a/compat/x86_64/run_owned_signal_handler_fork.sh b/compat/x86_64/run_owned_signal_handler_fork.sh
+index eabea04d5..7884c958a 100755
+--- a/compat/x86_64/run_owned_signal_handler_fork.sh
++++ b/compat/x86_64/run_owned_signal_handler_fork.sh
+@@ -110,7 +110,7 @@ for source in regression/raise-race common/print; do
+     "$provided_dynamic/bin/crabc-cc-dynamic" --dynamic-pie -std=c99 -D_POSIX_C_SOURCE=200809L -fno-builtin --application-quote-include-dir "$work/libc-test-source/src/common" -c "$work/libc-test-source/src/$source.c" -o "$work/${source##*/}.o"
+ done
+ sha256sum "$ROOT/compat/x86_64/owned_signal_handler_fork_probe.c" "$work/workload.o" "$work/raise-race.o" "$work/print.o" >"$work/input.sha256"
+-readonly cases=(direct handler raw queued queued-raw default-mask explicit-mask c11-mask clone-failure kill-during-fork)
++readonly cases=(direct handler raw queued queued-raw first-mask default-mask explicit-mask c11-mask clone-failure kill-during-fork)
+ observe() {
+     local label="$1" status
+     shift
+diff --git a/libc/src/c_abi/x86_64/pthread_create_join.rs b/libc/src/c_abi/x86_64/pthread_create_join.rs
+index 002c00524..0f74cafad 100644
+--- a/libc/src/c_abi/x86_64/pthread_create_join.rs
++++ b/libc/src/c_abi/x86_64/pthread_create_join.rs
+@@ -3032,6 +3032,17 @@ unsafe fn create_selected_worker_with_attributes(
+     // `__membarrier_init` before the process can become multi-threaded.
+     #[cfg(crabc_x86_owned_runtime)]
+     if PROCESS_BECAME_THREADED.swap(1, Ordering::Relaxed) == 0 {
++        let internal_thread_signals = 3_u64 << 32;
++        // SAFETY: the kernel reads exactly eight initialized bytes from this live stack value.
++        let _ = unsafe {
++            raw_syscall::syscall4(
++                raw_syscall::SYS_RT_SIGPROCMASK,
++                1,
++                core::ptr::addr_of!(internal_thread_signals) as usize as i64,
++                0,
++                8,
++            )
++        };
+         super::membarrier::register_private_expedited();
+     }
+     // A detached child cannot release its active stack/TLS mappings itself.
