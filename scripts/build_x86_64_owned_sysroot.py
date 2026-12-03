@@ -1682,9 +1682,11 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--architecture", choices=("x86_64", "aarch64"), default="x86_64")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS, default=DEFAULT_ALLOCATOR_BACKEND)
+    parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS, default=DEFAULT_ALLOCATOR_BACKEND,
+                        help="Select the installed allocator (default: %(default)s). mallocng uses the pinned musl allocator on x86-64.")
     parser.add_argument("--allocator-lifecycle-test-audit", action="store_true")
-    parser.add_argument("--musl-archive", type=Path)
+    parser.add_argument("--musl-archive", type=Path,
+                        help="Override the cached source archive for x86-64 mallocng. The archive must match the musl_native pin.")
     parser.add_argument("--profile", choices=("release", "debug"), default="release")
     parser.add_argument("--hardening-profile", type=NativeRuntimeProfile, choices=tuple(NativeRuntimeProfile),
                         default=NativeRuntimeProfile.COMPATIBILITY)

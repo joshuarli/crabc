@@ -1262,7 +1262,8 @@ def main() -> int:
     )
     parser.add_argument("--architecture", choices=("x86_64", "aarch64"), default="x86_64")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS, default=common.DEFAULT_ALLOCATOR_BACKEND)
+    parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS, default=common.DEFAULT_ALLOCATOR_BACKEND,
+                        help="Select the installed allocator (default: %(default)s). mallocng uses the pinned musl allocator on x86-64.")
     parser.add_argument("--musl-archive", type=Path,
                         help="Override the x86-64 mallocng archive path under compat/allocator/.cache (must match the musl_native pin)")
     parser.add_argument("--allocator-lifecycle-test-audit", action="store_true")

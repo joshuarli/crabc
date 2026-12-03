@@ -1067,7 +1067,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     parser.add_argument("--through", help="run only the prefix ending at this step")
     parser.add_argument("--profile", choices=("correctness", "full"), default="correctness",
                         help="default: correctness; full includes performance for post-completion qualification")
-    parser.add_argument("--allocator-backend", choices=("accepted-c", "mallocng"), default="accepted-c")
+    parser.add_argument("--allocator-backend", choices=("accepted-c", "mallocng"), default="accepted-c",
+                        help="Select the allocator for both candidate products (default: %(default)s). mallocng qualifies the pinned musl allocator on x86-64.")
     parser.add_argument("--dry-run", action="store_true")
     values = parser.parse_args(arguments)
     try:
