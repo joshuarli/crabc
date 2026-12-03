@@ -18,6 +18,8 @@ def environment() -> dict[str, str]:
         "KACHE_HOST_CONFIG": "",
         "KACHE_LOCAL_ONLY": "1",
         "KACHE_CACHE_DIR": f"/workspace/.work/{ARCHITECTURE['work_name']}/kache",
+        # Use rustc dep-info for cache keys instead of scanning the workspace.
+        "KACHE_INPUT_PREDICTIONS": "0",
         "KACHE_AUTO_CLEAN_ORPHANED_TARGETS": "0",
         "KACHE_AUTO_CLEAN_UNUSED_UNITS_DAYS": "0",
         "KACHE_AUTO_SHARE_TARGET_FILES": "0",
