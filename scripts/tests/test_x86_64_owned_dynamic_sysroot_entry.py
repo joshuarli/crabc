@@ -65,8 +65,13 @@ class DynamicSysrootEntryTests(unittest.TestCase):
             aliases = work / "aliases.map"
             aliases.write_text("{ local: fixture_private_errno; };\n")
             rust_private = builder.shared_libc_rust_private_symbols(work)
-            command = builder.shared_libc_link_command(
-                linker, dynamic_list, None, aliases, rust_private, objects, ("libc.o", "unrelated.a"), archive, library)
+            roots = ["--undefined=" + name for name in (
+                "__addoti4", "fixture_private_helper_one", "fixture_private_helper_two",
+                "_RNvfixture_private", "_ZNfixture_privateE",
+            )]
+            with mock.patch.object(builder, "shared_libc_compiler_helper_root_arguments", return_value=roots):
+                command = builder.shared_libc_link_command(
+                    linker, dynamic_list, None, aliases, rust_private, objects, ("libc.o", "unrelated.a"), archive, library)
             command[1:1] = ["--trace", "-Map", str(map_path)]
             command.append(str(unrelated))
             trace_lines = run(command).splitlines()
@@ -125,8 +130,9 @@ class DynamicSysrootEntryTests(unittest.TestCase):
                                       "int bad_entry(void) { return foreign_dependency(); }\n")
             run(["/usr/bin/gcc", "-O2", "-fPIC", "-fno-plt", "-c", str(missing_source),
                  "-o", str(objects / "missing.o")])
-            run(builder.shared_libc_link_command(
-                linker, dynamic_list, None, aliases, rust_private, objects, ("libc.o", "missing.o"), archive, library))
+            with mock.patch.object(builder, "shared_libc_compiler_helper_root_arguments", return_value=roots):
+                run(builder.shared_libc_link_command(
+                    linker, dynamic_list, None, aliases, rust_private, objects, ("libc.o", "missing.o"), archive, library))
             self.assertEqual(builder.elf_imports(
                 builder.common.producer_tool_path(tools, "llvm-nm"), library / "libc.so"),
                 {"foreign_dependency"})
@@ -147,7 +153,7 @@ class DynamicSysrootEntryTests(unittest.TestCase):
             "member": contract["archive"]["member"],
             **contract["shared_libc"],
         })
-        self.assertEqual(builder.debug_shared_libc_compiler_helper_root_arguments(), [
+        self.assertEqual(builder.shared_libc_compiler_helper_root_arguments(), [
             f"--undefined={row['name']}" for row in contract["helpers"]
         ])
 
