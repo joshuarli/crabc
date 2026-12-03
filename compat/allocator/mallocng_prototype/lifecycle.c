@@ -83,6 +83,15 @@ int main(void)
     void *transfer = NULL;
     if (pthread_join(thread, &transfer) || !all_bytes(transfer, 503, 0x4d)) return 8;
     free(transfer);
+    const size_t ordinary_sizes[] = { 64, 4096 };
+    for (size_t i = 0; i < sizeof ordinary_sizes / sizeof ordinary_sizes[0]; i++) {
+        errno = EDOM;
+        void *allocation = malloc(ordinary_sizes[i]);
+        if (!allocation || errno != EDOM) return 15;
+        errno = ERANGE;
+        free(allocation);
+        if (errno != ERANGE) return 16;
+    }
     errno = EDOM;
     free(large);
     return errno == EDOM ? 0 : 9;
