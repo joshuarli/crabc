@@ -128,6 +128,19 @@ class NativeAllocatorDependencySelectionTests(unittest.TestCase):
         self.assertEqual(builder.parse_args([]).allocator_backend, 'accepted-c')
         self.assertEqual(builder.parse_args(['--allocator-backend', 'native-shadow']).allocator_backend, 'native-shadow')
 
+    def test_mallocng_static_selection_requires_pinned_archive_and_release_profile(self):
+        args = builder.parse_args(['--allocator-backend', 'mallocng', '--musl-archive', 'musl.tar.gz'])
+        self.assertEqual(args.musl_archive, Path('musl.tar.gz'))
+        manifest = builder.installed_manifest({}, {}, allocator_backend='mallocng')
+        self.assertEqual(manifest['allocator_backend'], 'mallocng')
+        self.assertTrue(any('pinned musl mallocng' in item for item in manifest['purity']['target_runtime_inputs']))
+        for options in ({'profile': 'debug', 'musl_archive': Path('musl.tar.gz')},
+                        {'lifecycle_test_audit': True, 'musl_archive': Path('musl.tar.gz')}):
+            with self.subTest(options=options), self.assertRaises(builder.BuildError):
+                builder.build_runtime_inputs(Path('unused'), allocator_backend='mallocng', **options)
+        with self.assertRaises(builder.BuildError):
+            builder.build_runtime_inputs(Path('unused'), musl_archive=Path('musl.tar.gz'))
+
     def test_linux_targets_have_no_cargo_c_allocator_dependency(self):
         target = MANIFEST['target']['cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64"), target_endian = "little"))']
         self.assertNotIn('libmimalloc-sys', target['dependencies'])

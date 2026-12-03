@@ -276,6 +276,10 @@ pub unsafe extern "C" fn __libc_start_main(
         startup_reject();
     }
 
+    #[cfg(crabc_mallocng_prototype)]
+    // SAFETY: startup validated the kernel vector and initialized TLS.
+    unsafe { super::allocator::initialize(vectors.auxv) };
+
     // All delimiter validation completed above. Publish the process-global
     // aliases before constructors, matching musl's startup ordering without
     // selecting an environment owner or dynamic-loader bridge.

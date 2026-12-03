@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.rust_toolchain import pinned_toolchain
 from scripts import native_build_tools
+from compat.allocator.mallocng_prototype import source as mallocng_source
 from compat.x86_64 import source_seal
 from compat.x86_64.native_runtime_profile import NativeRuntimeProfile
 from compat.x86_64.native_arch import native_arch
@@ -646,7 +647,7 @@ def global_definitions(nm: str, object_or_archive: Path) -> dict[str, str]:
 
 def rebuild_libc_archive(
     source: Path, output: Path, *, llvm_ar: str, llvm_nm: str,
-    allocator_object: Path | None = None,
+    allocator_object: Path | None = None, allocator_member: str = C_ALLOCATOR_MEMBER,
     llvm_objcopy: str | None = None, stock_runtime_libdir: Path | None = None,
     architecture: str = "x86_64",
 ) -> dict[str, object]:
@@ -667,9 +668,11 @@ def rebuild_libc_archive(
         if any(not path.is_file() for path in selected_paths):
             raise BuildError("llvm-ar did not extract every selected crabc-libc member")
         if allocator_object is not None:
-            copy_artifact(allocator_object, member_root / C_ALLOCATOR_MEMBER)
-            selected = (*selected, C_ALLOCATOR_MEMBER)
-            selected_paths = (*selected_paths, member_root / C_ALLOCATOR_MEMBER)
+            if allocator_member in members or Path(allocator_member).name != allocator_member:
+                raise BuildError("invalid or duplicate allocator member name")
+            copy_artifact(allocator_object, member_root / allocator_member)
+            selected = (*selected, allocator_member)
+            selected_paths = (*selected_paths, member_root / allocator_member)
         for path in selected_paths:
             imported = THIN_LTO_RUST_RUNTIME_MEMBER.fullmatch(path.name)
             shim = RUST_ALLOC_SHIM_MEMBER.fullmatch(path.name)
@@ -798,6 +801,8 @@ def installed_manifest(
     if len(source_sha256) != 64 or any(character not in "0123456789abcdef" for character in source_sha256):
         raise BuildError("invalid owned static source digest")
     target_inputs = list(TARGET_RUNTIME_INPUTS)
+    if allocator_backend == "mallocng":
+        target_inputs[3] = "pinned musl mallocng compiled with project glue"
     if allocator_backend in NATIVE_ALLOCATOR_BACKENDS:
         target_inputs[3] = "fixed-upstream Rust mimalloc in the selected crabc-libc Rust object"
     return {
@@ -855,7 +860,7 @@ def installed_manifest(
     }
 
 
-ALLOCATOR_BACKENDS = ("accepted-c", "native-shadow", "pinned-c-evidence", "native")
+ALLOCATOR_BACKENDS = ("accepted-c", "native-shadow", "pinned-c-evidence", "native", "mallocng")
 # The one compile-time default. Select the native allocator here only after
 # its production checks pass; no other setting changes ordinary products.
 DEFAULT_ALLOCATOR_BACKEND = "accepted-c"
@@ -1181,7 +1186,14 @@ def collect_debug_runtime_inputs(stage: Path, graph: Path, raw: Path, *, allocat
 
 def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
                          lifecycle_test_audit: bool = False, profile: str = "release",
-                         hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
+                         hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY,
+                         musl_archive: Path | None = None) -> dict[str, object]:
+    if allocator_backend == "mallocng" and (profile != "release" or lifecycle_test_audit):
+        raise BuildError("mallocng requires release profile and no lifecycle audit")
+    if allocator_backend == "mallocng" and musl_archive is None:
+        musl_archive = mallocng_source.pinned_archive(ROOT)
+    if allocator_backend != "mallocng" and musl_archive is not None:
+        raise BuildError("musl archive requires the mallocng backend")
     if profile == "debug":
         return build_debug_runtime_inputs(stage, allocator_backend=allocator_backend, lifecycle_test_audit=lifecycle_test_audit,
                                           hardening_profile=hardening_profile)
@@ -1214,7 +1226,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
     c_flags = c_allocator_target_flags()
     environment = deterministic_environment()
     environment["CARGO_BUILD_JOBS"] = "2"
-    selected_feature = "x86-owned-static-runtime" if accepted_c else "x86-owned-static-native-shadow"
+    selected_feature = "x86-owned-static-native-shadow" if allocator_backend == "native-shadow" else "x86-owned-static-runtime"
     # The explicit scalar lifecycle audit mirrors the dynamic producer's
     # development flag. It selects no allocator and exposes no pointer.
     if lifecycle_test_audit:
@@ -1259,6 +1271,9 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
         "--remap-path-prefix",
         f"{ROOT}=/crabc",
     ]
+    if allocator_backend == "mallocng":
+        cfg_index = cargo_command.index(MIMALLOC_LIFECYCLE_RUST_CFG)
+        cargo_command[cfg_index] = mallocng_source.RUST_CFG
     run(cargo_command, environment=environment)
     raw_libc = cargo_root / TARGET / "release" / "libc.a"
     if not raw_libc.is_file():
@@ -1267,11 +1282,35 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
                                           if accepted_c else (None, None))
     if allocator_object is not None:
         require_reviewed_hidden_list(allocator_object)
-    allocator_lifecycle = (owned_mimalloc_lifecycle_profile(
-        c_flags, cargo_command, allocator_object, raw_libc, llvm_nm=llvm_nm, llvm_objdump=llvm_objdump,
-    ) if allocator_object is not None else {"initialization": "owned-static-startup-before-constructors",
-                          "process_done": "same-image-fini-array-before-stdio-flush",
-                          "post_done_backing": "source-default-release-retained"})
+    if allocator_backend == "mallocng":
+        assert musl_archive is not None
+        upstream = mallocng_source.musl_pin(ROOT)
+        glue = mallocng_source.glue_digests(ROOT, static=True)
+        try:
+            allocator_object = mallocng_source.build_allocator(musl_archive, stage / "mallocng",
+                                                               environment=environment, dynamic=False)
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            raise BuildError(f"could not build pinned mallocng: {error}") from error
+        if upstream != mallocng_source.musl_pin(ROOT) or glue != mallocng_source.glue_digests(ROOT, static=True):
+            raise BuildError("mallocng source changed during compilation")
+        public = ("malloc", "free", "realloc", "calloc", "reallocarray", "aligned_alloc",
+                  "memalign", "valloc", "posix_memalign", "malloc_usable_size")
+        run([str(objcopy["path"]), *(f"--weaken-symbol={symbol}" for symbol in public), str(allocator_object)])
+        allocator_record = {"implementation": "pinned musl mallocng",
+                            "upstream": upstream,
+                            "glue_sha256": glue,
+                            "target_flags": ["-DCRABC_MALLOCNG_STATIC"],
+                            "compiler": executable_identity(Path(mallocng_source.CC), "mallocng C compiler"),
+                            "member": mallocng_source.MEMBER, "member_sha256": sha256_file(allocator_object)}
+    if accepted_c:
+        allocator_lifecycle = owned_mimalloc_lifecycle_profile(
+            c_flags, cargo_command, allocator_object, raw_libc, llvm_nm=llvm_nm, llvm_objdump=llvm_objdump)
+    elif allocator_backend == "mallocng":
+        allocator_lifecycle = {"initialization": "owned-static-startup-before-constructors"}
+    else:
+        allocator_lifecycle = {"initialization": "owned-static-startup-before-constructors",
+                               "process_done": "same-image-fini-array-before-stdio-flush",
+                               "post_done_backing": "source-default-release-retained"}
 
     crt_root = stage / "crt"
     run(
@@ -1308,6 +1347,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
         llvm_ar=llvm_ar,
         llvm_nm=llvm_nm,
         allocator_object=allocator_object,
+        allocator_member=mallocng_source.MEMBER if allocator_backend == "mallocng" else C_ALLOCATOR_MEMBER,
         llvm_objcopy=str(objcopy["path"]),
         stock_runtime_libdir=runtime_libdir,
     )
@@ -1325,7 +1365,8 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
     else:
         libc_provenance["allocator_backend"] = {
             **allocator_record,
-            "target_flags": [flag.replace(str(ROOT), "$CRABC_SOURCE") for flag in c_flags],
+            "target_flags": (allocator_record["target_flags"] if allocator_backend == "mallocng" else
+                             [flag.replace(str(ROOT), "$CRABC_SOURCE") for flag in c_flags]),
         }
         if recorded_backend == EVIDENCE_ALLOCATOR_BACKEND:
             libc_provenance["allocator_backend"]["pinned_c_evidence"] = allocator_record
@@ -1357,7 +1398,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
             "--cfg",
             "crabc_owned_static_sysroot",
             "--cfg",
-            MIMALLOC_LIFECYCLE_RUST_CFG,
+            mallocng_source.RUST_CFG if allocator_backend == "mallocng" else MIMALLOC_LIFECYCLE_RUST_CFG,
             "-C",
             "relocation-model=pic",
             "-C",
@@ -1370,6 +1411,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
             "$CRABC_SOURCE=/crabc",
         ],
         "allocator_backend": recorded_backend,
+        "mallocng_copyright": stage / "mallocng/musl/COPYRIGHT" if allocator_backend == "mallocng" else None,
         "hardening_profile": hardening_profile,
         "allocator_lifecycle_test_audit": lifecycle_test_audit,
         "crt_root": crt_root,
@@ -1457,6 +1499,8 @@ def assemble(output: Path, inputs: dict[str, object], source_sha256: str) -> dic
     copy_artifact(builtins, library_root / "libcrabc-builtins.a")
 
     metadata_root = output / "share" / "crabc"
+    if inputs.get("mallocng_copyright") is not None:
+        copy_artifact(inputs["mallocng_copyright"], output / mallocng_source.COPYRIGHT)
     copy_artifact(crt_root / "objects.json", metadata_root / "crt.provenance.json")
     copy_artifact(crt_root / "commands.json", metadata_root / "crt.commands.json")
     builtins_provenance = inputs["builtins_provenance"]
@@ -1504,7 +1548,8 @@ def assemble(output: Path, inputs: dict[str, object], source_sha256: str) -> dic
 
 def build(output: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
           lifecycle_test_audit: bool = False, profile: str = "release",
-          hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
+          hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY,
+          musl_archive: Path | None = None) -> dict[str, object]:
     assert_native_target()
     source_before_build = source_seal.product_source_digest(ROOT)
     output = validate_output_path(output)
@@ -1519,7 +1564,7 @@ def build(output: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
         temporary_root = Path(temporary)
         inputs = build_runtime_inputs(temporary_root, allocator_backend=allocator_backend,
                                       lifecycle_test_audit=lifecycle_test_audit, profile=profile,
-                                      hardening_profile=hardening_profile)
+                                      hardening_profile=hardening_profile, musl_archive=musl_archive)
         staged_output = temporary_root / "installed"
         manifest = assemble(staged_output, inputs, source_before_build)
         if source_seal.product_source_digest(ROOT) != source_before_build:
@@ -1639,6 +1684,7 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS, default=DEFAULT_ALLOCATOR_BACKEND)
     parser.add_argument("--allocator-lifecycle-test-audit", action="store_true")
+    parser.add_argument("--musl-archive", type=Path)
     parser.add_argument("--profile", choices=("release", "debug"), default="release")
     parser.add_argument("--hardening-profile", type=NativeRuntimeProfile, choices=tuple(NativeRuntimeProfile),
                         default=NativeRuntimeProfile.COMPATIBILITY)
@@ -1648,12 +1694,14 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
 def main(arguments: Sequence[str] | None = None) -> int:
     try:
         parsed = parse_args(arguments)
+        if parsed.architecture == "aarch64" and parsed.musl_archive is not None:
+            raise BuildError("musl archive selection requires x86_64")
         if parsed.architecture == "aarch64":
             manifest = build_aarch64(parsed.output, allocator_backend=parsed.allocator_backend, lifecycle_test_audit=parsed.allocator_lifecycle_test_audit, profile=parsed.profile, hardening_profile=parsed.hardening_profile)
         else:
             manifest = build(parsed.output, allocator_backend=parsed.allocator_backend,
                          lifecycle_test_audit=parsed.allocator_lifecycle_test_audit, profile=parsed.profile,
-                         hardening_profile=parsed.hardening_profile)
+                         hardening_profile=parsed.hardening_profile, musl_archive=parsed.musl_archive)
     except BuildError as error:
         print(f"x86 owned static sysroot failed: {error}", file=sys.stderr)
         return 1
