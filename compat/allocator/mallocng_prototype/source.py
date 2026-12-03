@@ -25,6 +25,11 @@ def musl_pin(root: Path) -> dict[str, str]:
     return tomllib.loads((root / "compat/upstreams.toml").read_text())["musl_native"]
 
 
+def pinned_archive(root: Path) -> Path:
+    revision = musl_pin(root)["fallback_revision"]
+    return root / "compat/allocator/.cache" / f"musl-native-{revision}.tar.gz"
+
+
 def glue_digests(root: Path) -> dict[str, str]:
     directory = GLUE.relative_to(ROOT)
     return {(directory / name).as_posix(): hashlib.sha256((root / directory / name).read_bytes()).hexdigest()
@@ -82,7 +87,7 @@ def build_allocator(archive: Path, work: Path, *, environment: dict[str, str] | 
     generated.mkdir(parents=True, exist_ok=True)
     with (generated / "alltypes.h").open("wb") as output:
         subprocess.run(
-            ["/usr/bin/sed", "-f", str(source / "tools/mkalltypes.sed"),
+            ["sed", "-f", str(source / "tools/mkalltypes.sed"),
              str(source / "arch/x86_64/bits/alltypes.h.in"),
              str(source / "include/alltypes.h.in")],
             stdout=output, env=environment, check=True,

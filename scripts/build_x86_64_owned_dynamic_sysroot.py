@@ -4,8 +4,8 @@
 Tool attestation, header provenance and Cargo archive membership classification
 are shared with the static producer. Final shared linkage is separate: every
 member is explicit. The default links only the accepted pinned C mimalloc
-object. Native shadow selects Rust mimalloc, and the x86-64 compatibility
-release build can explicitly select pinned musl mallocng.
+object. Native shadow selects Rust mimalloc, and x86-64 release builds can
+explicitly select pinned musl mallocng.
 Materialization requires separate qualification.
 """
 from __future__ import annotations
@@ -595,7 +595,7 @@ def build(output: Path, *, allocator_backend: str = common.DEFAULT_ALLOCATOR_BAC
         raise common.BuildError("unknown dynamic hardening profile")
     if allocator_backend not in ALLOCATOR_BACKENDS:
         raise common.BuildError("unknown dynamic allocator backend")
-    _validate_mallocng_options(allocator_backend, musl_archive, profile, hardening_profile, lifecycle_test_audit)
+    _validate_mallocng_options(allocator_backend, musl_archive, profile, lifecycle_test_audit)
     source_before_build = source_seal.product_source_digest(ROOT)
     output = common.validate_output_path(output)
     if not output.is_relative_to(ROOT / ".work"):
@@ -631,12 +631,10 @@ def release_libc_command(cargo: list[str], features: list[str], stage: Path, all
 
 
 def _validate_mallocng_options(allocator_backend: str, musl_archive: Path | None, profile: str,
-                              hardening_profile: common.NativeRuntimeProfile, lifecycle_test_audit: bool) -> None:
+                              lifecycle_test_audit: bool) -> None:
     if allocator_backend == mallocng.BACKEND:
-        if musl_archive is None:
-            raise common.BuildError("mallocng requires --musl-archive matching the musl_native pin")
-        if profile != "release" or hardening_profile is not common.NativeRuntimeProfile.COMPATIBILITY or lifecycle_test_audit:
-            raise common.BuildError("mallocng requires the compatibility release profile without lifecycle test audit")
+        if profile != "release" or lifecycle_test_audit:
+            raise common.BuildError("mallocng requires a release profile without lifecycle test audit")
     elif musl_archive is not None:
         raise common.BuildError("--musl-archive requires --allocator-backend mallocng")
 
@@ -648,7 +646,7 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     never a partially populated public output. The final manifest must pass
     the installed driver's exact validation before atomic no-replace rename.
     """
-    _validate_mallocng_options(allocator_backend, musl_archive, profile, hardening_profile, lifecycle_test_audit)
+    _validate_mallocng_options(allocator_backend, musl_archive, profile, lifecycle_test_audit)
     if profile == "debug":
         build_debug_payload(output, stage, allocator_backend=allocator_backend, lifecycle_test_audit=lifecycle_test_audit, hardening_profile=hardening_profile)
         return
@@ -669,11 +667,12 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     accepted_c = allocator_backend == "accepted-c"
     mallocng_provenance = None
     mallocng_object = None
-    if musl_archive is not None:
+    if allocator_backend == mallocng.BACKEND:
+        archive = mallocng.pinned_archive(ROOT) if musl_archive is None else musl_archive
         upstream = mallocng.musl_pin(ROOT)
         glue = mallocng.glue_digests(ROOT)
         try:
-            mallocng_object = mallocng.build_allocator(musl_archive, stage / "mallocng", environment=environment)
+            mallocng_object = mallocng.build_allocator(archive, stage / "mallocng", environment=environment)
         except (ValueError, subprocess.CalledProcessError) as error:
             raise common.BuildError(f"could not build pinned mallocng: {error}") from error
         if upstream != mallocng.musl_pin(ROOT) or glue != mallocng.glue_digests(ROOT):
@@ -1264,7 +1263,8 @@ def main() -> int:
     parser.add_argument("--architecture", choices=("x86_64", "aarch64"), default="x86_64")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS, default=common.DEFAULT_ALLOCATOR_BACKEND)
-    parser.add_argument("--musl-archive", type=Path, help="Pinned musl_native archive for the x86-64 mallocng backend")
+    parser.add_argument("--musl-archive", type=Path,
+                        help="Override the x86-64 mallocng archive path under compat/allocator/.cache (must match the musl_native pin)")
     parser.add_argument("--allocator-lifecycle-test-audit", action="store_true")
     parser.add_argument("--profile", choices=("release", "debug"), default="release")
     parser.add_argument("--hardening-profile", type=common.NativeRuntimeProfile, choices=tuple(common.NativeRuntimeProfile), default=common.NativeRuntimeProfile.COMPATIBILITY)
