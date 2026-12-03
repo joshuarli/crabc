@@ -1390,13 +1390,16 @@ fn exported_lookup_keeps_first_chain_record_and_rejects_its_bad_name() {
     image.symbol(2, 1, 1, 0, 1, 0x1008, 16);
     image.put_u32(IMAGE_HASH + 16, 2);
     let object = image.object(true);
-    let first = unsafe { lookup_exported(&[object], 0, b"value", &mut SymbolHashes::default()) }
+    let scope = SymbolScope {
+        indices: &[0], module_count: 0, static_tls_count: 0, initial: false, main_definition_mask: u64::MAX,
+    };
+    let first = unsafe { lookup_exported(&[object], 0, b"value", &mut SymbolHashes::default(), &scope) }
         .unwrap().unwrap();
     assert_eq!((first.value, first.size, first.binding), (0x1000, 8, 2));
 
     // A malformed first hash candidate cannot fall through to a later one.
     image.put_u32(IMAGE_SYMTAB + 24, object.strsz as u32);
-    assert!(unsafe { lookup_exported(&[object], 0, b"value", &mut SymbolHashes::default()) }.is_none());
+    assert!(unsafe { lookup_exported(&[object], 0, b"value", &mut SymbolHashes::default(), &scope) }.is_none());
 }
 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
