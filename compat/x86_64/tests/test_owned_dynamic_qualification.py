@@ -838,9 +838,9 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
         hashed = []
         original_digest = qualification.digest
 
-        def counting_digest(path, hardlinks=None):
+        def counting_digest(path):
             hashed.append(Path(path))
-            return original_digest(path, hardlinks)
+            return original_digest(path)
 
         with mock.patch.object(qualification, "digest", side_effect=counting_digest), \
              contextlib.redirect_stdout(io.StringIO()):
