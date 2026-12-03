@@ -43,6 +43,8 @@ struct SymbolScope<'a> {
     module_count: usize,
     static_tls_count: usize,
     initial: bool,
+    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+    main_definition_mask: u64,
 }
 
 impl InitialSymbolScope {
@@ -50,7 +52,10 @@ impl InitialSymbolScope {
         // Every initial module is static TLS; planning already assigned
         // exactly consecutive IDs, so no fixed DTV size bounds them here.
         SymbolScope { indices: &self.indices, module_count: usize::MAX,
-            static_tls_count: usize::MAX, initial: true }
+            static_tls_count: usize::MAX, initial: true,
+            #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+            main_definition_mask: u64::MAX,
+        }
     }
     fn from_graph(graph: &InitialGraphState) -> Option<Self> {
         let count = graph.object_count();
@@ -332,6 +337,63 @@ unsafe fn exported_record_with_hashes(
     }
 }
 
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+const MAX_INITIAL_MAIN_HASH_SIZE: usize = 128;
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+const MAX_INITIAL_MAIN_DEFINITIONS: usize = 8;
+
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+fn definition_name_bit(name: &[u8]) -> u64 {
+    1 << ((usize::from(name[0]) ^ name.len()) & 63)
+}
+
+/// Certify that a negative name test cannot hide an eligible definition or
+/// an error from a main-image SysV chain. Unclassified tables use the exact
+/// lookup path, including any lookup-time metadata failure.
+///
+/// # Safety
+/// The initial parser has admitted the full SysV table, dynsym span and
+/// string table, and they remain immutable until initial preflight completes.
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+unsafe fn initial_main_definition_mask(main: &Object) -> Option<u64> {
+    let SymbolLookupTable::Sysv { bucket_count, buckets, chains, symbol_count }
+        = main.symbol_lookup else { return None; };
+    if main.role != ObjectRole::Main || !main.versym.is_null() || main.strsz == 0
+        || bucket_count == 0 || bucket_count > MAX_INITIAL_MAIN_HASH_SIZE
+        || symbol_count == 0 || symbol_count > MAX_INITIAL_MAIN_HASH_SIZE
+    { return None; }
+    // SAFETY: The parsed, nonempty string table is readable.
+    if unsafe { main.strtab.add(main.strsz - 1).read() } != 0 { return None; }
+    for index in 0..bucket_count {
+        // SAFETY: The parser admitted every bucket in this bounded table.
+        if unsafe { read_u32(buckets.add(index).cast()) } as usize >= symbol_count { return None; }
+    }
+    let mut definitions = 0;
+    let mut mask = 0;
+    for index in 1..symbol_count {
+        // SAFETY: Each index is within the admitted chain and dynsym spans.
+        let next = unsafe { read_u32(chains.add(index).cast()) } as usize;
+        // Each nonzero link must decrease, so all walks terminate at zero.
+        if next >= index { return None; }
+        // SAFETY: The parser proved the entire span of 24-byte records.
+        let symbol = unsafe { main.symtab.add(index * 24) };
+        // SAFETY: st_name lies within the admitted record. A final NUL bounds
+        // the scan for every admitted offset, including for undefined names.
+        if unsafe { read_u32(symbol) } as usize >= main.strsz { return None; }
+        // SAFETY: These fields lie within the admitted record.
+        let defined = unsafe { read_u16(symbol.add(6)) != 0 || read_u64(symbol.add(8)) != 0 };
+        // Nonzero st_value conservatively retains canonical undefined PLTs.
+        if defined {
+            definitions += 1;
+            if definitions > MAX_INITIAL_MAIN_DEFINITIONS { return None; }
+            // SAFETY: This is the validated symbol and its admitted string table.
+            let name = unsafe { symbol_name_at(main, symbol) }?;
+            if !name.is_empty() { mask |= definition_name_bit(name); }
+        }
+    }
+    Some(mask)
+}
+
 /// Local and non-preemptible references bind in their own object. Global
 /// scope admits exported global/weak definitions, including protected ones
 /// for external references. Musl accepts the first weak definition in scope;
@@ -384,7 +446,12 @@ unsafe fn lookup_result_at<T>(
     let mut hashes = SymbolHashes::default();
     // COPY excludes main; an invalid ordinary owner must still fail lookup.
     let skipped_owner = if copy { 0 } else { usize::MAX };
-    for &owner in scope.indices {
+    let indices = scope.indices;
+    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+    let indices = if scope.main_definition_mask != u64::MAX && indices.first() == Some(&0)
+        && scope.main_definition_mask & definition_name_bit(name) == 0
+    { &indices[1..] } else { indices };
+    for &owner in indices {
         if owner == skipped_owner {
             if copy { continue; }
             return None;
@@ -892,6 +959,12 @@ unsafe fn relocate_initial_graph_inner(
     let mut private_imports = InitialPrivateImports::new(graph, objects)?;
     let initial_scope = InitialSymbolScope::from_graph(graph)?;
     let scope = initial_scope.view();
+    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+    let scope = SymbolScope {
+        // SAFETY: This is the original parsed main snapshot before any write.
+        main_definition_mask: unsafe { initial_main_definition_mask(objects.first()?) }.unwrap_or(u64::MAX),
+        ..scope
+    };
     // Every word value preflight resolves, in table order, per owner.
     let mut resolved = LoaderVec::<u64>::new();
     let mut resolved_start = LoaderVec::<usize>::new();
@@ -918,6 +991,7 @@ unsafe fn relocate_initial_graph_inner(
     }
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
     if let Some(debugger) = debugger { unsafe { debugger.relocate(); } }
+    let scope = initial_scope.view();
     let main = &objects[0];
     for index in 0..main.relasz / ELF64_RELA_SIZE {
         let entry = unsafe { main.rela.add(index * ELF64_RELA_SIZE) };
