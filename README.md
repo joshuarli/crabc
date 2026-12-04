@@ -11,7 +11,7 @@ nor a fallback.
 
 ## Current work
 
-The [active plan](plan.md) records development and qualification status.
+The [roadmap status](docs/roadmap.md#status) records development and qualification status.
 
 ## Support
 

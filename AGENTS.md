@@ -4,10 +4,9 @@ A small, auditable modern Unix runtime: a Rust `no_std` libc, dynamic linker,
 owned CRT and compiler builtins, and an idiomatic `crabc-rs` facade. Narrow
 scope must not weaken ordinary Unix semantics.
 
-## Current direction — 2026-11-27
+## Current direction
 
-Read [roadmap Status](docs/roadmap.md#status) before dispatch. The retained [active campaign plan](plan.md) contains D25 and F2 closeout until its validation dependencies are removed. The [2026-11-27 owner direction](plan.md#owner-direction-2026-11-27) runs all Mac work first, in parallel: the Rust allocator port, Linux/AArch64 feature completion in the arm64 VM, and the CRAB-7 macOS `crabc-rs` backend. The x86 side of the dual-native milestone follows on a native x86-64 host.
-Feature completeness comes first; performance and memory budgets are waived until then. See [campaign rules](docs/lanes.md#campaign-operating-rules).
+Read [roadmap Status](docs/roadmap.md#status) before dispatch; it is the resume point. F2, the dual-native correctness milestone, was accepted on 2026-12-01; F3 (optimization and full qualification) has no accepted receipt, and the roadmap is paused. The retained [active campaign plan](plan.md) holds D23, D25 and the F2 closeout until its validation dependencies are removed (CRAB-23). The default qualification profile is `correctness`; `full` is explicit. See [campaign rules](docs/lanes.md#campaign-operating-rules).
 User direction governs, then [docs/scope.md](docs/scope.md) and [COMPATIBILITY-PROFILE.md](COMPATIBILITY-PROFILE.md), then the roadmap and retained campaign plan.
 This is a local, undeployed greenfield libc: crash reproduction, fault injection, fuzzing and differential tests on repository-owned code are defensive correctness work ([local correctness work](docs/scope.md#local-correctness-work)).
 
@@ -35,7 +34,7 @@ python3 compat/x86_64/validate_parity_ledger.py
 - Provide synchronous mechanisms, not frameworks, executors, provider/plugin systems or hypothetical backends. Coarse features require a real product/dependency boundary, not a proof per symbol.
 - Expose OS mechanisms idiomatically in `crabc-rs`, not every C symbol; preserve its direct `crabc-core` path where appropriate.
 - Document concrete caller obligations for every public unsafe API; never create references with unsupported aliasing or lifetime promises.
-- Preserve selected hardening, exact upstream revisions, source mappings, licenses, raw failures and behavioral coverage. D23 waives cost gates, not correctness checks; never rewrite upstream workloads to hide a defect.
+- Preserve selected hardening, exact upstream revisions, source mappings, licenses, raw failures and behavioral coverage. D23 defers cost gates in the default `correctness` profile, not correctness checks; never rewrite upstream workloads to hide a defect.
 - Tests exercise behavior; validators check shared structure and actual evidence. No per-artifact validators, source-literal/prose-count tests, duplicate status files or report/receipt frameworks.
 - AArch64 Linux runs only natively in its arm64 Linux VM, never emulated or on a macOS bind mount. The macOS `crabc-rs` backend runs natively on macOS.
 - Do not run `./scripts/dev-x86_64.sh image` unless a plan step says so; a rebuild must be followed by a re-pin of `compat/x86_64/core_image.py`.
