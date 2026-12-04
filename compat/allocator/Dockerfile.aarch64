@@ -1,4 +1,8 @@
+FROM oci.17166969.xyz/owned-tools@sha256:be78618c72ffc8bba93ab4cab1ed965372d6a58050f749af1258f486513c2021 AS tools
 FROM alpine:3.24.1@sha256:e7a1a92a5bfeee40966aea60f0796b0e7917cc35591542701834f03a68fa3d18
+
+COPY --from=tools /opt/laputa/cmake /opt/laputa/cmake
+RUN ln -s /opt/laputa/cmake/bin/cmake /usr/bin/cmake
 
 COPY rust-toolchain.toml /tmp/rust-toolchain.toml
 
@@ -24,7 +28,6 @@ RUN apk add --no-cache \
         build-base \
         ca-certificates \
         clang \
-        cmake \
         coreutils \
         curl \
         file \
