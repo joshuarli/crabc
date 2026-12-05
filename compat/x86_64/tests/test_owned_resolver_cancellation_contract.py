@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import errno
 import inspect
+import os
 import re
 import signal
 import subprocess
@@ -109,6 +110,129 @@ class ResolverCancellationExecutionEnvironmentTests(unittest.TestCase):
             result = execute_in_root(Path('/'), ['/bin/true'], timeout=10)
         self.assertEqual((result.returncode, result.stdout, result.stderr),
                          (1, b'', b'chroot is unavailable for DNS cancellation execution\n'))
+
+
+class ResolverCancellationTimeoutStateTests(unittest.TestCase):
+    def setUp(self) -> None:
+        scratch = ROOT / '.work'
+        scratch.mkdir(parents=True, exist_ok=True)
+        self.temporary = tempfile.TemporaryDirectory(dir=scratch)
+        self.addCleanup(self.temporary.cleanup)
+        self.work = Path(self.temporary.name)
+
+    def test_timeout_records_every_blocked_thread_of_the_tree_before_the_kill(self) -> None:
+        tree = self.work / 'tree.py'
+        tree.write_text('''import ctypes, subprocess, sys, threading, time
+from pathlib import Path
+
+
+def rename(name):
+    ctypes.CDLL(None).prctl(15, name)
+
+
+def until_sleeping(stat):
+    while Path(stat).read_text().rpartition(')')[2].split()[0] != 'S':
+        time.sleep(0.01)
+
+
+rename(b'crabc-parent')
+grandchild = subprocess.Popen(
+    [sys.executable, '-c', "import ctypes,time;ctypes.CDLL(None).prctl(15,b'crabc-grandkid');print('ready',flush=True);time.sleep(600)"],
+    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+Path(sys.argv[1]).write_text(str(grandchild.pid))
+grandchild.stdout.readline()
+until_sleeping(f'/proc/{grandchild.pid}/stat')
+lock = threading.Lock()
+lock.acquire()
+renamed = threading.Event()
+locked_tid = []
+
+
+def locked():
+    rename(b'crabc-locked')
+    locked_tid.append(threading.get_native_id())
+    renamed.set()
+    lock.acquire()
+
+
+threading.Thread(target=locked, daemon=True).start()
+renamed.wait()
+until_sleeping(f'/proc/self/task/{locked_tid[0]}/stat')
+sys.stderr.write('ready\\n')
+sys.stderr.flush()
+time.sleep(600)
+''', encoding='ascii')
+        grandchild_pid = self.work / 'grandchild.pid'
+        self.addCleanup(self.kill_recorded_pid, grandchild_pid)
+        outcomes: list[dict[str, object]] = []
+        with mock.patch.object(cancellation, 'CASE_TIMEOUT_SECONDS', 8):
+            with self.assertRaises(RuntimeError) as raised:
+                cancellation.execute_case(Path('/'), self.work, outcomes, 'oracle', 'query', 'udp',
+                                          [sys.executable, str(tree), str(grandchild_pid)])
+        self.assertEqual((self.work / 'oracle-query-udp.stderr').read_bytes(), b'ready\n',
+                         'the process tree was not ready within the case bound')
+        state = self.work / 'oracle-query-udp.timeout-state.txt'
+        self.assertEqual(str(raised.exception),
+                         f'oracle-query-udp exited 124: ready\n\ntimed-out process state: {state}')
+        self.assertEqual(outcomes, [{'entry': 'oracle', 'api': 'query', 'scenario': 'udp', 'exit_status': 124}])
+        text = state.read_text()
+        processes = [int(pid) for pid in re.findall(r'^process (\d+)$', text, re.MULTILINE)]
+        self.assertEqual(processes[1:], [int(grandchild_pid.read_text())])
+        elapsed = float(re.search(r'^elapsed_monotonic_seconds: ([0-9.]+)$', text, re.MULTILINE).group(1))
+        self.assertGreaterEqual(elapsed, 8)
+        self.assertRegex(text, r'(?m)^loadavg: \d')
+        for comm in ('crabc-parent', 'crabc-locked', 'crabc-grandkid'):
+            with self.subTest(comm=comm):
+                thread = re.search(r'(?ms)^  thread \d+\n    comm: ' + comm + r'\n(.*?)(?=^  thread |^process |\Z)', text)
+                self.assertIsNotNone(thread, text)
+                self.assertRegex(thread.group(1), r'(?m)^    status\.State:\tS \(sleeping\)$')
+                self.assertRegex(thread.group(1), r'(?m)^    status\.voluntary_ctxt_switches:\t\d+$')
+                self.assertRegex(thread.group(1), r'(?m)^    stat: state=S utime=\d+ stime=\d+$')
+                for name in ('syscall', 'wchan', 'schedstat'):
+                    self.assertRegex(thread.group(1), r'(?m)^    ' + name + r': \S')
+        self.assertIn(f'  cmdline: {sys.executable} {tree} {grandchild_pid}\n', text)
+
+    @staticmethod
+    def kill_recorded_pid(path: Path) -> None:
+        if path.is_file():
+            try:
+                os.kill(int(path.read_text()), signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+    def test_unreadable_or_vanished_proc_entries_are_recorded_not_raised(self) -> None:
+        impossible = int(Path('/proc/sys/kernel/pid_max').read_text()) + 1
+        vanished = self.work / 'vanished.txt'
+        cancellation.record_process_tree(impossible, vanished, 0.5)
+        self.assertRegex(vanished.read_text(), r'(?m)^  task: error: FileNotFoundError: ')
+        real_open = open
+
+        def deny(path, *arguments, **options):
+            if str(path).endswith(('/syscall', '/wchan')):
+                raise PermissionError(13, 'Permission denied', str(path))
+            return real_open(path, *arguments, **options)
+
+        denied = self.work / 'denied.txt'
+        with mock.patch('builtins.open', deny):
+            cancellation.record_process_tree(os.getpid(), denied, 0.5)
+        self.assertRegex(denied.read_text(), r'(?m)^    syscall: error: PermissionError: ')
+        self.assertRegex(denied.read_text(), r'(?m)^    wchan: error: PermissionError: ')
+        cancellation.record_process_tree(os.getpid(), self.work / 'missing' / 'state.txt', 0.5)
+        self.assertFalse((self.work / 'missing').exists())
+
+    def test_completed_cases_write_no_timeout_state(self) -> None:
+        outcomes: list[dict[str, object]] = []
+        result = cancellation.execute_case(Path('/'), self.work, outcomes, 'oracle', 'query', 'udp',
+                                           ['/bin/sh', '-c', 'echo observed; echo noted >&2'])
+        self.assertEqual(result, (b'observed\n', b'noted\n'))
+        with self.assertRaises(RuntimeError) as raised:
+            cancellation.execute_case(Path('/'), self.work, outcomes, 'oracle', 'send', 'udp',
+                                      ['/bin/sh', '-c', 'echo failed >&2; exit 3'])
+        self.assertEqual(str(raised.exception), 'oracle-send-udp exited 3: failed\n')
+        self.assertEqual(sorted(path.name for path in self.work.iterdir()), [
+            'execution-status.json', 'oracle-query-udp.stderr', 'oracle-query-udp.stdout',
+            'oracle-send-udp.stderr', 'oracle-send-udp.stdout'])
+        self.assertEqual([row['exit_status'] for row in outcomes], [0, 3])
 
 
 @unittest.skipUnless(Path('/usr/local/bin/crabc-x86_64-musl-gcc').is_file(),
