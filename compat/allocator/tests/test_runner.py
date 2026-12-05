@@ -1385,13 +1385,13 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
     def test_direct_engine_probe_rejects_a_target_without_a_trace_schema(self) -> None:
         with self.assertRaisesRegex(
             RUNNER.HarnessError,
-            "direct Rust fundamental trace has no schema for target: riscv64gc-unknown-linux-musl",
+            "direct Rust fundamental trace has no schema for target: aarch64-apple-darwin",
         ):
             RUNNER.rust_layout_probe(
                 {"config.value": 1},
                 {"small.value": 1},
                 {key: 1 for key in RUNNER.FUNDAMENTAL_TRACE_AARCH64_EXPECTED_KEYS},
-                rust_target="riscv64gc-unknown-linux-musl",
+                rust_target="aarch64-apple-darwin",
             )
 
     def test_native_aarch64_adapter_contract_requires_static_unwind_and_native_identity(self) -> None:
