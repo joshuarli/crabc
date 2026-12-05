@@ -662,8 +662,9 @@ def check_capability_absence(path: Path, description: str) -> None:
         require(not (value & (1 << CAP_SYS_TIME_BIT)), f"{description} retains CAP_SYS_TIME in {name}")
 
 
-def check_execution_root(root: Path, work: Path, dynamic_product: Path, record: object, cell: str, action: str,
-                         executable: Path, fixtures: Mapping[str, Mapping[str, object]]) -> None:
+def check_execution_root(root: Path, work: Path, dynamic_tree: Mapping[str, object], record: object, cell: str,
+                         action: str, executable: Path, executable_tree: Mapping[str, object],
+                         fixtures: Mapping[str, Mapping[str, object]]) -> None:
     require(isinstance(record, dict) and set(record) == {"before", "after", "product-copy", "capability"},
             f"{cell}/{action} execution-root fields differ")
     execution_root = work / "roots" / cell / action
@@ -672,7 +673,7 @@ def check_execution_root(root: Path, work: Path, dynamic_product: Path, record: 
     after = snapshot_file(root, record["after"], f"{cell}/{action} after root", audit / "after.json")
     if cell.startswith("dynamic"):
         copied = snapshot_file(root, record["product-copy"], f"{cell}/{action} copied product", audit / "product-copy.json")
-        require(same_materialized_product_tree(copied, family.snapshot(dynamic_product)),
+        require(same_materialized_product_tree(copied, dynamic_tree),
                 f"{cell}/{action} product copy differs from supplied product")
         base_names = {name for name, value in copied.items()
                       if isinstance(value, dict) and value.get("kind") != "directory"}
@@ -690,7 +691,7 @@ def check_execution_root(root: Path, work: Path, dynamic_product: Path, record: 
     for snapshot, is_before in ((before, True), (after, False)):
         leaves = {name for name, value in snapshot.items() if isinstance(value, dict) and value.get("kind") != "directory"}
         require(leaves == expected_leaves | (deleted if is_before else set()), f"{cell}/{action} execution root roster differs")
-        require(snapshot.get(consumer_name) == family.snapshot(executable.parent).get(executable.name),
+        require(snapshot.get(consumer_name) == executable_tree.get(executable.name),
                 f"{cell}/{action} executed consumer differs from linked executable")
         for destination, staged_identity in action_fixtures.items():
             leaf = destination.lstrip("/")
@@ -841,12 +842,16 @@ def validate_report(root: Path, report_path: Path, *, require_static: bool = Tru
     roots = report["execution_roots"]
     expected_roots = set(execution_roots(work))
     require(isinstance(roots, dict) and set(roots) == expected_roots, "calendar execution-root roster differs")
+    executable_trees: dict[Path, dict[str, object]] = {}
     for label in sorted(expected_roots):
         cell, action = label.split("/", 1)
         role = dict((name, role) for name, role, _args, _kind in action_specs())[action]
         mode = "static" if cell == "static-et-exec" else "static-pie" if cell == "static-pie" else "dynamic-pie" if cell.startswith("dynamic-pie") else "dynamic-non-pie"
-        check_execution_root(root, work, dynamic_product, roots[label], cell, action,
-                             work / "executables" / mode / role, fixtures)
+        executable = work / "executables" / mode / role
+        if executable.parent not in executable_trees:
+            executable_trees[executable.parent] = family.snapshot(executable.parent)
+        check_execution_root(root, work, current_seal["dynamic"]["tree"], roots[label], cell, action,
+                             executable, executable_trees[executable.parent], fixtures)
     return report
 
 
