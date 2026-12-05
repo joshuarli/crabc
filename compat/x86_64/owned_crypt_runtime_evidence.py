@@ -46,20 +46,25 @@ def fail(message: str) -> None:
     raise CryptRuntimeEvidenceError(message)
 
 
-def _physical(path: Path, description: str) -> tuple[Path, os.stat_result]:
-    if ".." in path.parts:
+def _physical_spelling(path: Path, description: str) -> tuple[str, os.stat_result]:
+    if ".." in os.fspath(path).split("/"):
         fail(f"{description} has lexical parent traversal: {path}")
-    result = Path(os.path.abspath(path))
-    current = result.anchor
+    spelling = os.path.abspath(path)
     try:
-        for component in result.parts[1:-1]:
-            current = os.path.join(current, component)
-            if stat.S_ISLNK(os.lstat(current).st_mode):
+        ancestor = spelling.find("/", 1)
+        while ancestor > 0:
+            if stat.S_ISLNK(os.lstat(spelling[:ancestor]).st_mode):
                 fail(f"{description} traverses a symlink: {path}")
-        metadata = os.lstat(result)
+            ancestor = spelling.find("/", ancestor + 1)
+        metadata = os.lstat(spelling)
     except OSError as error:
         raise CryptRuntimeEvidenceError(f"{description} is unreadable: {path}") from error
-    return result, metadata
+    return spelling, metadata
+
+
+def _physical(path: Path, description: str) -> tuple[Path, os.stat_result]:
+    spelling, metadata = _physical_spelling(path, description)
+    return Path(spelling), metadata
 
 
 def absolute(path: Path, description: str) -> Path:
@@ -82,10 +87,10 @@ def regular(path: Path, description: str) -> Path:
     return path
 
 
-def _hash_regular(path: Path) -> str:
+def _hash_regular(path: Path | str) -> str:
     value = sha256()
     try:
-        with path.open("rb") as source:
+        with open(path, "rb") as source:
             for block in iter(lambda: source.read(1024 * 1024), b""):
                 value.update(block)
     except OSError as error:
@@ -98,8 +103,10 @@ def digest(path: Path) -> str:
 
 
 def file_record(path: Path, description: str) -> dict[str, str]:
-    path = regular(path, description)
-    return {"path": str(path), "sha256": _hash_regular(path)}
+    spelling, metadata = _physical_spelling(path, description)
+    if not stat.S_ISREG(metadata.st_mode):
+        fail(f"{description} is not a physical regular file: {spelling}")
+    return {"path": spelling, "sha256": _hash_regular(spelling)}
 
 
 def alias_record(path: Path, description: str) -> dict[str, str]:
@@ -170,6 +177,14 @@ def copied_file(source: Path, execution: Path, description: str) -> dict[str, di
     if source_record["sha256"] != execution_record["sha256"]:
         fail(f"{description} copy differs from source")
     return {"source": source_record, "execution": execution_record}
+
+
+def _copied_validated_file(product: Path, execution_root: Path, name: str, sha: str,
+                           description: str) -> dict[str, dict[str, str]]:
+    execution_record = file_record(execution_root / name, f"{description} copy")
+    if sha != execution_record["sha256"]:
+        fail(f"{description} copy differs from source")
+    return {"source": {"path": str(product / name), "sha256": sha}, "execution": execution_record}
 
 
 def copied_alias(source: Path, execution: Path, expected_target: str, description: str) -> dict[str, dict[str, str]]:
@@ -283,8 +298,8 @@ def record_execution_payload(
         )},
         "execution_root": str(execution_root),
         "payload": {
-            name: copied_file(product / name, execution_root / name, f"execution payload {name}")
-            for name in files
+            name: _copied_validated_file(product, execution_root, name, sha, f"execution payload {name}")
+            for name, sha in files.items()
         },
         "aliases": {
             name: copied_alias(product / name, execution_root / name, target, f"execution alias {name}")
@@ -326,9 +341,11 @@ def audit_execution_payload(
     payload = record["payload"]
     if not isinstance(payload, dict) or set(payload) != set(files):
         fail("execution payload roster drifted")
-    for name in files:
+    for name, sha in files.items():
         item = exact_record(payload[name], {"source", "execution"}, f"execution payload {name}")
-        assert_file_record(item["source"], product / name, f"execution payload {name} source")
+        source_record = exact_record(item["source"], {"path", "sha256"}, f"execution payload {name} source")
+        if source_record != {"path": str(product / name), "sha256": sha}:
+            fail(f"execution payload {name} source identity drifted")
         assert_file_record(item["execution"], execution_root / name, f"execution payload {name} copy")
         if item["source"]["sha256"] != item["execution"]["sha256"]:
             fail(f"execution payload {name} copy differs from source")
@@ -588,12 +605,11 @@ def main() -> int:
                 parsed.product, parsed.execution_root, parsed.source_consumer, parsed.execution_consumer, parsed.record,
             )
         elif parsed.action == "audit":
-            json.dump(
+            sys.stdout.write(json.dumps(
                 audit_execution_payload(
                     parsed.product, parsed.execution_root, parsed.source_consumer, parsed.execution_consumer, parsed.record,
-                ), sys.stdout, sort_keys=True, separators=(",", ":"),
-            )
-            sys.stdout.write("\n")
+                ), sort_keys=True, separators=(",", ":"),
+            ) + "\n")
         elif parsed.action == "edge-run":
             print(edge_run(parsed.work, parsed.product))
         else:

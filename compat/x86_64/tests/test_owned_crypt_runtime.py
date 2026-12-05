@@ -388,6 +388,28 @@ class OwnedCryptRuntimeTests(unittest.TestCase):
                 with self.assertRaisesRegex(evidence.CryptRuntimeEvidenceError, "execution payload .* copy identity drifted"):
                     evidence.audit_execution_payload(product, execution_root, source_consumer, copied_consumer, record)
 
+                (execution_root / "usr" / "lib" / "libc.so").write_bytes(payload.read_bytes())
+                sealed = json.loads(record.read_text(encoding="utf-8"))
+                self.assertEqual(sealed["payload"]["usr/lib/libc.so"]["source"],
+                                 {"path": str(payload), "sha256": evidence.digest(payload)})
+                for field, value in (("sha256", "0" * 64), ("path", str(fixture / "elsewhere"))):
+                    forged = json.loads(record.read_text(encoding="utf-8"))
+                    forged["payload"]["usr/lib/libc.so"]["source"][field] = value
+                    forged_record = fixture / f"forged-{field}.json"
+                    forged_record.write_text(json.dumps(forged), encoding="utf-8")
+                    with self.subTest(field=field), self.assertRaisesRegex(
+                            evidence.CryptRuntimeEvidenceError,
+                            "^execution payload usr/lib/libc.so source identity drifted$"):
+                        evidence.audit_execution_payload(product, execution_root, source_consumer, copied_consumer,
+                                                         forged_record)
+
+                (execution_root / "usr" / "lib" / "libc.so").write_bytes(b"tampered payload")
+                second = fixture / "second-execution-payload.json"
+                with self.assertRaisesRegex(evidence.CryptRuntimeEvidenceError,
+                                            "^execution payload usr/lib/libc.so copy differs from source$"):
+                    evidence.record_execution_payload(product, execution_root, source_consumer, copied_consumer, second)
+                self.assertFalse(second.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

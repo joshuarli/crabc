@@ -10,6 +10,7 @@ row cannot pass on a candidate-chosen value.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import tomllib
 
@@ -208,9 +209,22 @@ class ContractError(ValueError):
     """The frozen capability ledger no longer matches this finite component."""
 
 
+_LEDGERS: dict[tuple[str, int, int, int, int, int], dict] = {}
+
+
+def _ledger(root: Path) -> dict:
+    path = root / COVERAGE
+    metadata = os.stat(path)
+    key = (os.fspath(path), metadata.st_dev, metadata.st_ino, metadata.st_size,
+           metadata.st_mtime_ns, metadata.st_ctime_ns)
+    if (document := _LEDGERS.get(key)) is None:
+        document = _LEDGERS[key] = tomllib.loads(path.read_text(encoding="utf-8"))
+    return document
+
+
 def _records(root: Path) -> dict[str, dict]:
     try:
-        document = tomllib.loads((root / COVERAGE).read_text(encoding="utf-8"))
+        document = _ledger(root)
     except (OSError, tomllib.TOMLDecodeError) as error:
         raise ContractError("cannot read frozen capability ledger") from error
     records = document.get("capability")
