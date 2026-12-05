@@ -528,11 +528,14 @@ def _payload_files(value: object, description: str) -> dict[str, str]:
 
 def _hash_open_regular(descriptor: int, label: str) -> str:
     try:
-        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+        details = os.fstat(descriptor)
+        if not stat.S_ISREG(details.st_mode):
             _fail(f"hashed artifact is not a physical regular file: {label}")
         digest = hashlib.sha256()
-        while block := os.read(descriptor, 1 << 16):
-            digest.update(block)
+        buffer = bytearray(min(details.st_size + 1, 1 << 20))
+        view = memoryview(buffer)
+        while count := os.readv(descriptor, (buffer,)):
+            digest.update(view[:count])
     except OSError as error:
         raise ProductEvidenceError(f"cannot hash artifact: {label}") from error
     finally:
@@ -561,22 +564,23 @@ def _validate_payload_tree(root: Path, files: Mapping[str, str], *, aliases: Map
             try:
                 with os.scandir(parent) as children:
                     entries = [(f"{directory}/{child.name}" if directory else child.name, child.name,
-                                child.stat(follow_symlinks=False).st_mode) for child in children]
+                                child.is_symlink(), child.is_dir(follow_symlinks=False),
+                                child.is_file(follow_symlinks=False)) for child in children]
             except OSError as error:
                 raise ProductEvidenceError(f"cannot enumerate product payload: {root}/{directory}") from error
             try:
-                for relative, name, mode in entries:
-                    if stat.S_ISLNK(mode):
+                for relative, name, is_link, is_directory, is_regular in entries:
+                    if is_link:
                         try:
                             observed_aliases[relative] = os.readlink(name, dir_fd=parent)
                         except OSError as error:
                             raise ProductEvidenceError(f"cannot read product alias: {relative}") from error
-                    elif stat.S_ISDIR(mode):
+                    elif is_directory:
                         try:
                             pending.append((relative, os.open(name, flags | os.O_DIRECTORY, dir_fd=parent)))
                         except OSError as error:
                             raise ProductEvidenceError(f"cannot enumerate product payload: {relative}") from error
-                    elif stat.S_ISREG(mode):
+                    elif is_regular:
                         if relative != "share/crabc/manifest.json":
                             try:
                                 descriptor = os.open(name, flags | os.O_NONBLOCK, dir_fd=parent)
