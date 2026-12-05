@@ -8,10 +8,15 @@ import json
 from pathlib import Path
 import shutil
 import stat
+import sys
 import unittest
 import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "compat/x86_64"))
+import installed_compiler_translation as translation_contract  # noqa: E402
+import owned_dynamic_qualification as qualification  # noqa: E402
+import owned_os_test_aio_suspend_source as os_test_aio_suspend  # noqa: E402
 MODULE_PATH = ROOT / "compat/x86_64/owned_aio_evidence.py"
 TMP = ROOT / ".work/x86_64/test-owned-aio-evidence"
 
@@ -114,7 +119,7 @@ class OwnedAioCommandAndTrustTests(unittest.TestCase):
         }
         oracle = {"qualification": {"version": "musl-1.2.6", "runtime_sha256": "7" * 64,
                   "compiler_wrapper_sha256": "8" * 64, "pins_sha256": "9" * 64,
-                  "files": {name: "a" * 64 for name in self.evidence.qualification.ORACLE_FILES}},
+                  "files": {name: "a" * 64 for name in qualification.ORACLE_FILES}},
                   "static-libc": identity("/opt/musl/libc.a", "b"), "loader": identity("/opt/musl/ld-musl", "c")}
         external = self.evidence.expected_native_input(tools, oracle)
         changed = copy.deepcopy(tools); changed["compiler"]["sha256"] = "d" * 64
@@ -259,7 +264,7 @@ class OwnedAioBehaviorObservationTests(unittest.TestCase):
         report_path = work / "owned-aio-receipts.json"
 
         with unittest.mock.patch.object(evidence, "SOURCE_MOUNT", str(self.root)), \
-                unittest.mock.patch.object(evidence.translation_contract, "hosted_translation_flags", return_value=["-fhost"]):
+                unittest.mock.patch.object(translation_contract, "hosted_translation_flags", return_value=["-fhost"]):
             argv = ["/tools/compiler", "-nostdinc", "-isystem", str(include), "-fhost", "-fPIE",
                     "-std=c11", "-D_GNU_SOURCE", "-E", "-H", str(source)]
             (work / "installed-header-trace.stdout").write_bytes(
@@ -410,7 +415,7 @@ class OwnedAioBehaviorObservationTests(unittest.TestCase):
                         )
 
     def test_prepared_os_test_fixture_requires_exact_source_tree_and_receipt(self) -> None:
-        profile = self.evidence.os_test_aio_suspend
+        profile = os_test_aio_suspend
         fixture = self.work / self.evidence.PREPARED_OS_TEST_AIO_SUSPEND_ROOT
         receipt = self.work / self.evidence.PREPARED_OS_TEST_AIO_SUSPEND_RECEIPT
         profile.write_prepared_fixture_receipt(fixture, receipt)
@@ -454,10 +459,10 @@ class OwnedAioCatalogueEvidenceTests(unittest.TestCase):
         # This is the completed runner line: the receipt is named separately,
         # leaving the catalogue's evidence parser one physical work directory.
         log.write_text(f"owned aio: PASS; receipt: {receipt}; evidence: {leaf}\n", encoding="utf-8")
-        self.assertEqual(evidence.qualification.leaf_evidence_directories(log, str(ROOT)), {leaf})
+        self.assertEqual(qualification.leaf_evidence_directories(log, str(ROOT)), {leaf})
         log.write_text(f"owned aio: PASS; evidence: {receipt}\n", encoding="utf-8")
-        with self.assertRaises(evidence.qualification.QualificationError):
-            evidence.qualification.leaf_evidence_directories(log, str(ROOT))
+        with self.assertRaises(qualification.QualificationError):
+            qualification.leaf_evidence_directories(log, str(ROOT))
         shutil.rmtree(scratch, ignore_errors=True)
 
 
