@@ -40,7 +40,7 @@ class LoaderFamilyContractTests(unittest.TestCase):
         self.paths: dict[str, dict[str, Path]] = {}
         self.inventory_child_hashes: dict[str, str] = {}
         for product in family.PRODUCTS:
-            (self.qualification_work / product).mkdir()
+            self._write_product_state(product, family.qualification.MATERIALIZATION_ALLOCATOR_BACKEND)
             directory = self.qualification_work / "qualification-cases" / product
             directory.mkdir(parents=True)
             for case in family.qualification.CASES:
@@ -112,6 +112,11 @@ class LoaderFamilyContractTests(unittest.TestCase):
         for patcher in self.patchers:
             patcher.start()
             self.addCleanup(patcher.stop)
+
+    def _write_product_state(self, product: str, backend: str) -> None:
+        state = self.qualification_work / product / "share/crabc/dynamic-product-state.json"
+        state.parent.mkdir(parents=True, exist_ok=True)
+        state.write_text(json.dumps({"allocator_backend": backend}), encoding="utf-8")
 
     def _write_request(self) -> None:
         self.request_path.write_text(json.dumps({
@@ -297,6 +302,29 @@ class LoaderFamilyContractTests(unittest.TestCase):
         key = next(iter(self.qualification["cases"]))
         del self.qualification["cases"][key]
         with self.assertRaisesRegex(family.LoaderFamilyError, "complete current case roster"):
+            family.collect(ROOT, self.work)
+
+    @unittest.skipUnless(family.qualification.ARCH["arch"] == "x86_64", "only x86-64 products select mallocng")
+    def test_collect_requires_the_case_roster_of_each_product_allocator_backend(self) -> None:
+        for product in family.PRODUCTS:
+            self._write_product_state(product, "mallocng")
+        with self.assertRaisesRegex(family.LoaderFamilyError, "complete current case roster"):
+            family.collect(ROOT, self.work)
+        cases = {}
+        for product in family.PRODUCTS:
+            directory = self.qualification_work / "qualification-cases" / product
+            (directory / "mimalloc-startup-errno.json").rename(directory / (family.qualification.MALLOCNG_CASE + ".json"))
+            for case in family.qualification.MALLOCNG_CASES:
+                identity = family._identity(ROOT, directory / (case + ".json"), "fixture qualification case")
+                cases[identity["path"]] = identity["sha256"]
+        self.qualification["cases"] = cases
+        report = family.collect(ROOT, self.work)
+        self.assertEqual(set(report["coverage"]), {row[0] for row in family.EXPECTED_ROWS})
+        self._write_product_state("second", family.qualification.MATERIALIZATION_ALLOCATOR_BACKEND)
+        with self.assertRaisesRegex(family.LoaderFamilyError, "complete current case roster"):
+            family.collect(ROOT, self.work)
+        (self.qualification_work / "extracted/share/crabc/dynamic-product-state.json").unlink()
+        with self.assertRaisesRegex(family.LoaderFamilyError, "extracted qualification product state differs"):
             family.collect(ROOT, self.work)
 
     def test_collect_rejects_inventory_for_another_product_or_source(self) -> None:
