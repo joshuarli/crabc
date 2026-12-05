@@ -115,10 +115,10 @@ def physical_file(path: Path, description: str) -> Path:
         metadata = result.lstat()
         require(stat.S_ISREG(metadata.st_mode) and not result.is_symlink(),
                 f"{description} is not a physical regular file: {path}")
-        current = Path(result.anchor)
+        current = result.anchor
         for part in result.parts[1:]:
-            current /= part
-            require(not current.is_symlink(), f"{description} traverses a symlink: {path}")
+            current = os.path.join(current, part)
+            require(not os.path.islink(current), f"{description} traverses a symlink: {path}")
         return result
     except OSError as error:
         raise ReceiptError(f"{description} is unreadable: {path}") from error
@@ -132,10 +132,10 @@ def physical_directory(path: Path, description: str) -> Path:
         metadata = result.lstat()
         require(stat.S_ISDIR(metadata.st_mode) and not result.is_symlink(),
                 f"{description} is not a physical directory: {path}")
-        current = Path(result.anchor)
+        current = result.anchor
         for part in result.parts[1:]:
-            current /= part
-            require(not current.is_symlink(), f"{description} traverses a symlink: {path}")
+            current = os.path.join(current, part)
+            require(not os.path.islink(current), f"{description} traverses a symlink: {path}")
         return result
     except OSError as error:
         raise ReceiptError(f"{description} is unreadable: {path}") from error

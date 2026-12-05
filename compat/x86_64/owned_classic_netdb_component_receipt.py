@@ -146,10 +146,10 @@ def physical(path: Path, description: str, *, directory: bool = False) -> Path:
         require(result.exists() and not result.is_symlink(), f"{description} is not physical: {path}")
         require(result.is_dir() if directory else stat.S_ISREG(result.lstat().st_mode),
                 f"{description} has the wrong type: {path}")
-        current = Path(result.anchor)
+        current = result.anchor
         for part in result.parts[1:]:
-            current /= part
-            require(not current.is_symlink(), f"{description} traverses a symlink: {path}")
+            current = os.path.join(current, part)
+            require(not os.path.islink(current), f"{description} traverses a symlink: {path}")
         return result
     except OSError as error:
         raise ReceiptError(f"{description} is unreadable: {path}") from error
@@ -527,17 +527,19 @@ def payload_record(product: Path, execution_root: Path, source_consumer: Path, e
         copied = execution_root / relative
         mode = item.lstat().st_mode
         if stat.S_ISREG(mode):
-            require(copied.is_file() and not copied.is_symlink() and digest(item) == digest(copied),
-                    f"dynamic payload differs: {relative}")
-            entries[relative] = {"type": "file", "source": {"sha256": digest(item), "size": item.stat().st_size},
-                                 "execution": {"sha256": digest(copied), "size": copied.stat().st_size}}
+            require(copied.is_file() and not copied.is_symlink(), f"dynamic payload differs: {relative}")
+            source_digest, copied_digest = digest(item), digest(copied)
+            require(source_digest == copied_digest, f"dynamic payload differs: {relative}")
+            entries[relative] = {"type": "file", "source": {"sha256": source_digest, "size": item.stat().st_size},
+                                 "execution": {"sha256": copied_digest, "size": copied.stat().st_size}}
         elif stat.S_ISLNK(mode):
             require(copied.is_symlink() and os.readlink(item) == os.readlink(copied), f"dynamic payload alias differs: {relative}")
             entries[relative] = {"type": "symlink", "target": os.readlink(item)}
-    require(digest(source_consumer) == digest(execution_consumer), "dynamic execution consumer differs")
+    source_consumer_digest, execution_consumer_digest = digest(source_consumer), digest(execution_consumer)
+    require(source_consumer_digest == execution_consumer_digest, "dynamic execution consumer differs")
     return {"product": product.name, "payload": entries,
-            "consumer": {"source": {"sha256": digest(source_consumer), "size": source_consumer.stat().st_size},
-                         "execution": {"sha256": digest(execution_consumer), "size": execution_consumer.stat().st_size}}}
+            "consumer": {"source": {"sha256": source_consumer_digest, "size": source_consumer.stat().st_size},
+                         "execution": {"sha256": execution_consumer_digest, "size": execution_consumer.stat().st_size}}}
 
 
 def validate_report(root: Path, report_path: Path, *, require_static: bool = False) -> dict[str, object]:

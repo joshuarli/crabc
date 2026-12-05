@@ -129,10 +129,10 @@ def _physical(path: Path, description: str, *, directory: bool = False) -> Path:
         require(not result.is_symlink(), f"{description} is a symlink: {path}")
         require(stat.S_ISDIR(metadata.st_mode) if directory else stat.S_ISREG(metadata.st_mode),
                 f"{description} has the wrong type: {path}")
-        current = Path(result.anchor)
+        current = result.anchor
         for part in result.parts[1:]:
-            current /= part
-            require(not current.is_symlink(), f"{description} traverses a symlink: {path}")
+            current = os.path.join(current, part)
+            require(not os.path.islink(current), f"{description} traverses a symlink: {path}")
         return result
     except OSError as error:
         raise ResolverFamilyError(f"cannot read {description}: {path}") from error
