@@ -2,11 +2,14 @@
 """Focused source-graph regressions for the owned libc-test aggregate."""
 from __future__ import annotations
 
+import functools
 import importlib.util
 import json
 from pathlib import Path
 import os
 import tempfile
+import threading
+import time
 import unittest
 from unittest.mock import patch
 
@@ -503,6 +506,264 @@ class OwnedLibcTestGraphTests(unittest.TestCase):
 
         self.assertEqual(observed[0]["oracle_identity"], oracle_identity)
         self.assertEqual(records["functional/example"]["oracle_link"], {"status": "passed", "link": "raw-link"})
+
+    def runtime_records(self, unit_ids: list[str]) -> dict:
+        records = {}
+        for unit_id in unit_ids:
+            object_path = self.root / "objects" / f"{unit_id}.o"
+            object_path.parent.mkdir(parents=True, exist_ok=True)
+            object_path.write_bytes(unit_id.encode())
+            records[unit_id] = {
+                "id": unit_id, "kind": "runtime",
+                "candidate_translation": {"status": "passed", "object": aggregate.artifact(object_path, "object")},
+            }
+        return records
+
+    def link_campaign(self, workers: int, *, unit_ids: list[str], failing: dict[tuple[str, str], str],
+                      raising: dict[tuple[str, str], type[Exception]] | None = None,
+                      ) -> tuple[dict, list[str], object, dict[str, bytes]]:
+        """Run the runtime-link phase with fake tools that finish in reverse roster order."""
+
+        work = Path(tempfile.mkdtemp(prefix=f"work-{workers}-", dir=self.root))
+        records = self.runtime_records(unit_ids)
+        for unit_id in unit_ids:
+            (work / "units" / unit_id).parent.mkdir(parents=True, exist_ok=True)
+        active = []
+        lock = threading.Lock()
+        observed: list[str] = []
+
+        def fake_link(side: str):
+            def link(*, output, evidence, **arguments):
+                unit_id = output.relative_to(work / "links" / side).with_suffix("").as_posix()
+                with lock:
+                    active.append(unit_id)
+                try:
+                    time.sleep(0.002 * (len(unit_ids) - unit_ids.index(unit_id)))
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    evidence.parent.mkdir(parents=True, exist_ok=True)
+                    stdout = evidence.with_suffix(f".{side}-link.stdout")
+                    stderr = evidence.with_suffix(f".{side}-link.stderr")
+                    stdout.write_bytes(b"")
+                    stderr.write_text(failing.get((unit_id, side), ""))
+                    if (unit_id, side) in (raising or {}):
+                        raise raising[(unit_id, side)](f"injected fatal link error: {unit_id}")
+                    if (unit_id, side) in failing:
+                        return {"status": "failed", "record": {"stderr": {"path": str(stderr)}}, "output": None}
+                    output.write_bytes(f"{side}:{unit_id}".encode())
+                    if side == "candidate":
+                        for suffix in (".crabc-link.json", ".crabc-elf.json", ".crabc-link.map"):
+                            Path(str(output) + suffix).write_text(unit_id)
+                    elf = evidence.with_suffix(f".{side}-elf")
+                    elf.mkdir()
+                    (elf / f"{side}.header.txt").write_text(unit_id)
+                    return {"status": "passed", "output": {"path": str(output)}}
+                finally:
+                    with lock:
+                        active.remove(unit_id)
+            return link
+
+        def observe(**arguments):
+            self.assertEqual(active, [])
+            observed.append(arguments["unit_id"])
+            return {"candidate_executable": str(arguments["candidate_executable"]),
+                    "oracle_executable": str(arguments["oracle_executable"])}
+
+        outcome: object = None
+        with patch.object(aggregate, "candidate_link", side_effect=fake_link("candidate")), patch.object(
+            aggregate, "oracle_link", side_effect=fake_link("oracle")
+        ), patch.object(aggregate, "runtime_observation", side_effect=observe):
+            try:
+                outcome = aggregate.update_runtime_links(
+                    records=records, product=self.root, environment={}, work=work, common_objects=[],
+                    candidate_runner=self.root / "runtest", oracle_runner=self.root / "runtest",
+                    candidate_support={}, oracle_support={}, shell=None, echo=None, oracle_identity={},
+                    candidate_product={}, workers=workers,
+                )
+            except Exception as error:
+                outcome = ("raised", type(error).__name__, str(error))
+        tree = {path.relative_to(work).as_posix() + ("/" if path.is_dir() else ""):
+                (b"" if path.is_dir() else path.read_bytes()) for path in sorted(work.rglob("*"))}
+        report = json.loads(json.dumps(records).replace(str(work), "WORK"))
+        if isinstance(outcome, dict):
+            outcome = json.loads(json.dumps(outcome).replace(str(work), "WORK"))
+        return report, observed, outcome, tree
+
+    def test_parallel_runtime_links_keep_serial_records_tree_and_first_failure(self) -> None:
+        unit_ids = [*(f"functional/u{index:02}" for index in range(8)), *(f"regression/r{index:02}" for index in range(6))]
+        zlib = "ld.lld: error: u05.o is compressed with ELFCOMPRESS_ZLIB\n"
+        failing = {
+            ("functional/u01", "candidate"): "ld.lld: error: undefined symbol: early\n",
+            ("functional/u05", "candidate"): zlib,
+            ("regression/r04", "candidate"): zlib,
+            ("regression/r03", "oracle"): "ld: late oracle failure\n",
+        }
+        serial = self.link_campaign(1, unit_ids=unit_ids, failing=failing)
+        for workers in (2, 4, 8):
+            self.assertEqual(self.link_campaign(workers, unit_ids=unit_ids, failing=failing), serial)
+        report, observed, blocker, tree = serial
+        self.assertEqual(observed, unit_ids)
+        self.assertEqual(blocker["first_unit"], "functional/u05")
+        self.assertEqual(report["functional/u01"]["candidate_link"]["status"], "failed")
+        self.assertEqual(report["regression/r04"]["candidate_link"]["status"], "blocked")
+        self.assertEqual(report["regression/r03"]["oracle_link"]["status"], "failed")
+        self.assertNotIn("links/candidate/regression/", tree)
+        self.assertIn("links/oracle/regression/r05.exe", tree)
+
+    def test_parallel_fatal_link_error_keeps_serial_runs_and_evidence(self) -> None:
+        unit_ids = [*(f"functional/u{index:02}" for index in range(6)), *(f"regression/r{index:02}" for index in range(4))]
+        for raising in (("functional/u02", "oracle"), ("regression/r01", "candidate")):
+            serial = self.link_campaign(1, unit_ids=unit_ids, failing={}, raising={raising: aggregate.EvidenceError})
+            self.assertEqual(serial[2], ("raised", "EvidenceError", f"injected fatal link error: {raising[0]}"))
+            self.assertEqual(serial[1], unit_ids[:unit_ids.index(raising[0])])
+            for workers in (2, 4):
+                self.assertEqual(self.link_campaign(
+                    workers, unit_ids=unit_ids, failing={}, raising={raising: aggregate.EvidenceError}), serial)
+
+    def test_link_raise_keeps_the_serial_outcome_around_the_common_blocker(self) -> None:
+        unit_ids = [f"functional/u{index:02}" for index in range(8)]
+        zlib = "ld.lld: error: u.o is compressed with ELFCOMPRESS_ZLIB\n"
+        cases = {
+            "candidate raise after the blocker": (
+                {("functional/u03", "candidate"): zlib}, {("functional/u06", "candidate"): KeyError}, None),
+            "evidence raise after the blocker": (
+                {("functional/u03", "candidate"): zlib},
+                {("functional/u06", "candidate"): aggregate.EvidenceError}, None),
+            "oracle raise after the blocker": (
+                {("functional/u03", "candidate"): zlib}, {("functional/u06", "oracle"): RuntimeError},
+                "functional/u06"),
+            "oracle raise before the blocker": (
+                {("functional/u05", "candidate"): zlib}, {("functional/u02", "oracle"): RuntimeError},
+                "functional/u02"),
+            "candidate raise before the blocker": (
+                {("functional/u05", "candidate"): zlib}, {("functional/u02", "candidate"): KeyError},
+                "functional/u02"),
+            "blocker unit oracle raise": (
+                {("functional/u03", "candidate"): zlib}, {("functional/u03", "oracle"): RuntimeError},
+                "functional/u03"),
+            "two blockers": (
+                {("functional/u02", "candidate"): zlib, ("functional/u04", "candidate"): zlib}, {}, None),
+        }
+        for name, (failing, raising, fatal_unit) in cases.items():
+            with self.subTest(name):
+                serial = self.link_campaign(1, unit_ids=unit_ids, failing=failing, raising=raising)
+                if fatal_unit is None:
+                    self.assertEqual(serial[1], unit_ids)
+                    self.assertIsInstance(serial[2], dict)
+                else:
+                    self.assertEqual(serial[2][0], "raised")
+                    self.assertEqual(serial[1], unit_ids[:unit_ids.index(fatal_unit)])
+                for workers in (2, 4, 8):
+                    self.assertEqual(
+                        self.link_campaign(workers, unit_ids=unit_ids, failing=failing, raising=raising), serial)
+
+    def test_uncaught_compile_error_leaves_the_serial_tree(self) -> None:
+        units = [{"id": f"{group}/c{index:02}", "source": f"src/{group}/c{index:02}.c", "kind": "runtime"}
+                 for group in ("functional", "regression") for index in range(5)]
+
+        def compile_candidate(*, unit, output, evidence, **arguments):
+            index = units.index(unit)
+            time.sleep(0.002 * (len(units) - index))
+            output.parent.mkdir(parents=True, exist_ok=True)
+            evidence.parent.mkdir(parents=True, exist_ok=True)
+            evidence.with_suffix(".headers.stderr").write_text(unit["id"])
+            evidence.with_suffix(".headers.stdout").write_text("")
+            if unit["id"] == "functional/c03":
+                raise KeyError("injected uncaught compile error")
+            evidence.with_suffix(".compile.stdout").write_text("")
+            evidence.with_suffix(".compile.stderr").write_text("")
+            output.write_bytes(unit["id"].encode())
+            return {"candidate_translation": {"status": "passed"}}
+
+        def run(workers: int) -> tuple[str, dict[str, bytes]]:
+            work = Path(tempfile.mkdtemp(prefix=f"compile-{workers}-", dir=self.root))
+            with patch.object(aggregate, "compile_candidate", side_effect=compile_candidate):
+                with self.assertRaises(KeyError) as raised:
+                    aggregate.compile_all_units(
+                        units=units, product=self.root, compiler=self.root / "cc", environment={},
+                        prepared=self.root, generated=self.root, work=work, driver_ready=True, workers=workers,
+                    )
+            tree = {path.relative_to(work).as_posix() + ("/" if path.is_dir() else ""):
+                    (b"" if path.is_dir() else path.read_bytes()) for path in sorted(work.rglob("*"))}
+            return str(raised.exception), tree
+
+        serial = run(1)
+        self.assertNotIn("units/regression/", serial[1])
+        for workers in (2, 4, 8):
+            self.assertEqual(run(workers), serial)
+
+    def test_parallel_compile_keeps_roster_order_and_failure_records(self) -> None:
+        units = [{"id": f"functional/c{index:02}", "source": f"src/functional/c{index:02}.c", "kind": "runtime"}
+                 for index in range(12)]
+
+        def compile_candidate(*, unit, output, evidence, **arguments):
+            index = int(unit["id"][-2:])
+            time.sleep(0.002 * (len(units) - index))
+            if index == 1:
+                raise aggregate.EvidenceError("early harness failure")
+            status = "failed" if index == 10 else "passed"
+            return {"candidate_translation": {"status": status, "object": str(output)}, "evidence": str(evidence)}
+
+        def run(workers: int) -> list:
+            with patch.object(aggregate, "compile_candidate", side_effect=compile_candidate):
+                results = aggregate.compile_all_units(
+                    units=units, product=self.root, compiler=self.root / "cc", environment={},
+                    prepared=self.root, generated=self.root, work=self.root, driver_ready=True, workers=workers,
+                )
+            return list(results.items())
+
+        serial = run(1)
+        self.assertEqual([unit_id for unit_id, _ in serial], [unit["id"] for unit in units])
+        self.assertEqual(serial[1][1]["harness_error"], "early harness failure")
+        self.assertEqual(serial[10][1]["candidate_translation"]["status"], "failed")
+        for workers in (2, 4, 8):
+            self.assertEqual(run(workers), serial)
+
+    def test_crashed_worker_fails_the_build_after_every_task_settles(self) -> None:
+        settled: list[int] = []
+
+        def task(index: int) -> int:
+            time.sleep(0.001 * (20 - index))
+            settled.append(index)
+            if index in {3, 15}:
+                raise RuntimeError(f"worker crashed on {index}")
+            return index
+
+        results = aggregate.roster_ordered([functools.partial(task, index) for index in range(20)], 4)
+        self.assertEqual([next(results) for _ in range(3)], [0, 1, 2])
+        with self.assertRaisesRegex(RuntimeError, "worker crashed on 3"):
+            next(results)
+        self.assertEqual(sorted(settled), list(range(20)))
+
+    def test_killed_compiler_process_is_a_failed_record_not_a_pass(self) -> None:
+        outputs = self.root / "outputs"
+        outputs.mkdir()
+
+        def task(index: int) -> dict:
+            command = ["/bin/sh", "-c", "kill -9 $$; exit 0"] if index == 2 else ["/bin/true"]
+            return aggregate.run_capture(command, cwd=self.root, environment={"PATH": "/usr/bin:/bin"},
+                                         stdout=outputs / f"{index}.stdout", stderr=outputs / f"{index}.stderr")
+
+        records = list(aggregate.roster_ordered([functools.partial(task, index) for index in range(4)], 4))
+        self.assertEqual([record["exit_status"] for record in records], [0, 0, -9, 0])
+
+    def test_interrupted_wait_cancels_unstarted_tasks_and_joins_running_ones(self) -> None:
+        submitted: list = []
+
+        def interrupted(futures):
+            submitted.extend(futures)
+            raise KeyboardInterrupt
+
+        with patch.object(aggregate, "wait_futures", side_effect=interrupted):
+            with self.assertRaises(KeyboardInterrupt):
+                list(aggregate.roster_ordered([functools.partial(time.sleep, 0.01) for _ in range(50)], 2))
+        self.assertTrue(all(future.done() for future in submitted))
+        self.assertTrue(any(future.cancelled() for future in submitted))
+
+    def test_build_workers_follow_affinity_with_a_bound(self) -> None:
+        with patch.object(aggregate.os, "sched_getaffinity", return_value={0}):
+            self.assertEqual(aggregate.build_workers(), 1)
+        with patch.object(aggregate.os, "sched_getaffinity", return_value=set(range(64))):
+            self.assertEqual(aggregate.build_workers(), aggregate.MAX_BUILD_WORKERS)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ missing ownership into a skip.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, wait as wait_futures
+import functools
 import hashlib
 import importlib.util
 import json
@@ -22,7 +24,7 @@ import stat
 import subprocess
 import sys
 import tomllib
-from typing import Any, Iterable, Sequence
+from typing import Any, Callable, Iterable, Iterator, Sequence
 
 import owned_dynamic_receipt as receipt_contract
 import owned_posix_product_evidence as product_evidence
@@ -47,6 +49,7 @@ ORACLE_SPECS = ORACLE_ROOT / "lib/musl-gcc.specs"
 CANONICAL_INTERPRETER = f"/lib/ld-crabc-{ARCH}.so.1"
 MUSL_INTERPRETER = f"/lib/ld-musl-{ARCH}.so.1"
 SOURCE_RUNTEST_TIMEOUT_SECONDS = 5
+MAX_BUILD_WORKERS = 16
 SOURCE_RUNTEST_WRAP = ""
 EXECUTION_IDENTITY_UNIT = "regression/pthread_atfork-errno-clobber"
 EXECUTION_IDENTITY_HELPER = Path(__file__).with_name("owned_libc_test_identity.py")
@@ -2082,30 +2085,137 @@ def runtime_observation(
     return {"oracle": oracle_run, "candidate": candidate, "comparison": comparison}
 
 
+def build_workers() -> int:
+    """Bound concurrent compile/link commands by the CPUs this process may use."""
+
+    return max(1, min(len(os.sched_getaffinity(0)), MAX_BUILD_WORKERS))
+
+
+def roster_ordered(tasks: Sequence[Callable[[], Any]], workers: int) -> Iterator[Any]:
+    """Yield task results in roster order, raising the first failure in roster order.
+
+    One worker calls each task only when its result is requested, which is the
+    serial campaign. More workers finish every task before the first result is
+    yielded, so no task runs beside what the caller does with the results.
+    Interrupting the wait cancels unstarted tasks and joins the running ones.
+    """
+
+    if workers <= 1:
+        for task in tasks:
+            yield task()
+        return
+    executor = ThreadPoolExecutor(max_workers=workers)
+    try:
+        futures = [executor.submit(task) for task in tasks]
+        wait_futures(futures)
+    except BaseException:
+        executor.shutdown(wait=True, cancel_futures=True)
+        raise
+    executor.shutdown(wait=True)
+    for future in futures:
+        yield future.result()
+
+
+def translation_paths(work: Path, unit_id: str) -> list[Path]:
+    """Name every file one unit's translation may leave behind; none for an unsafe identity."""
+
+    try:
+        output = output_path(work / "objects/candidate", unit_id, ".o")
+        evidence = output_path(work / "units", unit_id, ".translation")
+    except EvidenceError:
+        return []
+    return [output, *(evidence.with_suffix(suffix) for suffix in (
+        ".headers.stdout", ".headers.stderr", ".compile.stdout", ".compile.stderr",
+    ))]
+
+
+def translation_directories(work: Path, unit_id: str) -> list[Path]:
+    return [directory for path in translation_paths(work, unit_id) for directory in path.parents if work in directory.parents]
+
+
+def discard_outputs(
+    *, work: Path, files: Iterable[Path], trees: Iterable[Path], kept: Iterable[Path], existing: set[Path],
+) -> None:
+    """Remove outputs a serial campaign would not have produced.
+
+    Files and trees are removed without following a final symlink. A
+    directory goes only when it did not exist before the phase, holds no kept
+    output, and is empty.
+    """
+
+    files = list(files)
+    trees = list(trees)
+    kept_directories = {directory for path in kept for directory in path.parents if work in directory.parents}
+    for path in files:
+        if path.is_symlink() or path.exists():
+            path.unlink()
+    for tree in trees:
+        if tree.is_symlink():
+            tree.unlink()
+        elif tree.exists():
+            shutil.rmtree(tree)
+    directories = {
+        directory for path in [*files, *trees] for directory in path.parents
+        if work in directory.parents and directory not in existing and directory not in kept_directories
+    }
+    for directory in sorted(directories, key=lambda path: len(path.parts), reverse=True):
+        if directory.is_dir() and not directory.is_symlink() and not any(directory.iterdir()):
+            directory.rmdir()
+
+
+def compile_unit(
+    *, unit: dict[str, Any], product: Path, compiler: Path, environment: dict[str, str],
+    prepared: Path, generated: Path, work: Path, driver_ready: bool,
+) -> dict[str, Any]:
+    unit_id = unit["id"]
+    output = output_path(work / "objects/candidate", unit_id, ".o")
+    evidence = output_path(work / "units", unit_id, ".translation")
+    try:
+        result = compile_candidate(
+            product=product, compiler=compiler, environment=environment, prepared=prepared,
+            generated=generated, unit=unit, output=output, evidence=evidence,
+            driver_ready=driver_ready,
+        )
+        return {**unit, **result}
+    except (EvidenceError, OSError) as error:
+        return {
+            **unit, "source": {"path": str(prepared / unit["source"])},
+            "candidate_translation": {"status": "failed", "detail": str(error), "object": None},
+            "harness_error": str(error),
+        }
+
+
 def compile_all_units(
     *, units: Sequence[dict[str, Any]], product: Path, compiler: Path, environment: dict[str, str],
-    prepared: Path, generated: Path, work: Path, driver_ready: bool,
+    prepared: Path, generated: Path, work: Path, driver_ready: bool, workers: int = 1,
 ) -> dict[str, dict[str, Any]]:
     """Translate every upstream source, retaining a record even after failures."""
 
+    tasks = [
+        functools.partial(
+            compile_unit, unit=unit, product=product, compiler=compiler, environment=environment,
+            prepared=prepared, generated=generated, work=work, driver_ready=driver_ready,
+        )
+        for unit in units
+    ]
+    existing = {directory for unit in units for directory in translation_directories(work, unit["id"]) if directory.is_dir()}
     results: dict[str, dict[str, Any]] = {}
-    for unit in units:
-        unit_id = unit["id"]
-        output = output_path(work / "objects/candidate", unit_id, ".o")
-        evidence = output_path(work / "units", unit_id, ".translation")
+    outcomes = roster_ordered(tasks, workers)
+    position = -1
+    try:
+        for position, unit in enumerate(units):
+            results[unit["id"]] = next(outcomes)
+    except BaseException as error:
         try:
-            result = compile_candidate(
-                product=product, compiler=compiler, environment=environment, prepared=prepared,
-                generated=generated, unit=unit, output=output, evidence=evidence,
-                driver_ready=driver_ready,
+            discard_outputs(
+                work=work, existing=existing,
+                kept=[path for unit in units[:position + 1] for path in translation_paths(work, unit["id"])],
+                files=[path for unit in units[position + 1:] for path in translation_paths(work, unit["id"])],
+                trees=[],
             )
-            results[unit_id] = {**unit, **result}
-        except (EvidenceError, OSError) as error:
-            results[unit_id] = {
-                **unit, "source": {"path": str(prepared / unit["source"])},
-                "candidate_translation": {"status": "failed", "detail": str(error), "object": None},
-                "harness_error": str(error),
-            }
+        except OSError as cleanup:
+            error.add_note(f"cannot remove translations after the first failure in roster order: {cleanup}")
+        raise
     return results
 
 
@@ -2188,16 +2298,63 @@ def update_runtest_links(
     return candidate_runner, oracle_runner, common_objects, candidate_blocker
 
 
+def runtime_link_paths(work: Path, unit_id: str, side: str) -> list[Path]:
+    """Name every file one runtime-target link of `side` may leave behind."""
+
+    output = output_path(work / "links" / side, unit_id, ".exe")
+    evidence = output_path(work / "units", unit_id, ".link")
+    paths = [evidence.with_suffix(f".{side}-link.stdout"), evidence.with_suffix(f".{side}-link.stderr"), output]
+    if side == "candidate":
+        paths.extend(Path(str(output) + suffix) for suffix in (".crabc-link.json", ".crabc-elf.json", ".crabc-link.map"))
+    return paths
+
+
+def discard_runtime_links(
+    *, work: Path, discarded: Iterable[tuple[str, str]], kept: Iterable[tuple[str, str]], existing: set[Path],
+) -> None:
+    """Remove links a serial campaign would not have attempted.
+
+    A parallel campaign links every target before the first run. When a serial
+    campaign would have stopped linking (a fatal error, or the common candidate
+    toolchain failure), those links are removed with every directory that
+    neither existed before the links nor holds a kept link.
+    """
+
+    discarded = list(discarded)
+    discard_outputs(
+        work=work, existing=existing,
+        kept=[output_path(work / "links" / side, unit_id, ".exe") for unit_id, side in kept],
+        files=[path for unit_id, side in discarded for path in runtime_link_paths(work, unit_id, side)],
+        trees=[output_path(work / "units", unit_id, ".link").with_suffix(f".{side}-elf") for unit_id, side in discarded],
+    )
+
+
+class LinkFailure:
+    """An exception a speculative link raised, kept until roster order reaches it."""
+
+    def __init__(self, error: Exception) -> None:
+        self.error = error
+
+
 def update_runtime_links(
     *, records: dict[str, dict[str, Any]], product: Path, environment: dict[str, str], work: Path,
     common_objects: Sequence[Path], candidate_runner: Path | None, oracle_runner: Path | None,
     candidate_support: dict[str, Path], oracle_support: dict[str, Path], shell: dict[str, Any] | None,
     echo: dict[str, Any] | None,
     oracle_identity: dict[str, Any], candidate_product: dict[str, Any],
-    candidate_blocker: dict[str, Any] | None = None,
+    candidate_blocker: dict[str, Any] | None = None, workers: int = 1,
 ) -> dict[str, Any] | None:
-    """Link and run every upstream runtime target after support edges are known."""
+    """Link and run every upstream runtime target after support edges are known.
 
+    One worker links each target just before running it. More workers finish
+    every link before the first run, so the test programs still run one at a
+    time with nothing of this campaign beside them; records, the common
+    toolchain blocker and the first fatal error keep the serial roster order.
+    A speculative link's exception is held until roster order shows whether
+    a serial campaign would have attempted that link at all.
+    """
+
+    plans: list[dict[str, Any]] = []
     for unit_id, record in records.items():
         if record["kind"] == "api":
             record["candidate_link"] = source_graph_absent("upstream api targets are compilation-only")
@@ -2217,44 +2374,105 @@ def update_runtime_links(
             record["runtime"] = blocked("runtime target has no translated object")
             continue
         roles = unit_dso_roles(unit_id)
-        candidate_initial = [candidate_support[name] for name in roles["initial"] if name in candidate_support]
-        oracle_initial = [oracle_support[name] for name in roles["initial"] if name in oracle_support]
-        candidate_missing = [name for name in roles["initial"] if name not in candidate_support]
-        oracle_missing = [name for name in roles["initial"] if name not in oracle_support]
-        candidate_output = output_path(work / "links/candidate", unit_id, ".exe")
-        oracle_output = output_path(work / "links/oracle", unit_id, ".exe")
-        if candidate_blocker is not None:
-            candidate = blocked_by_common_candidate_toolchain(candidate_blocker)
-        elif candidate_missing:
-            candidate = blocked(f"candidate initial DSO support is unavailable: {', '.join(candidate_missing)}")
+        plans.append({
+            "unit_id": unit_id, "record": record, "object": object_path, "roles": roles,
+            "candidate_initial": [candidate_support[name] for name in roles["initial"] if name in candidate_support],
+            "oracle_initial": [oracle_support[name] for name in roles["initial"] if name in oracle_support],
+            "candidate_missing": [name for name in roles["initial"] if name not in candidate_support],
+            "oracle_missing": [name for name in roles["initial"] if name not in oracle_support],
+            "candidate_output": output_path(work / "links/candidate", unit_id, ".exe"),
+            "oracle_output": output_path(work / "links/oracle", unit_id, ".exe"),
+        })
+    existing = {
+        directory for plan in plans for side in ("candidate", "oracle")
+        for path in [*runtime_link_paths(work, plan["unit_id"], side),
+                     output_path(work / "units", plan["unit_id"], ".link").with_suffix(f".{side}-elf")]
+        for directory in path.parents if work in directory.parents and directory.is_dir()
+    }
+    state: dict[str, Any] = {"blocker": candidate_blocker}
+    attempted: dict[tuple[str, str], int] = {}
+
+    speculative = workers > 1
+
+    def attempt(call: Callable[[], dict[str, Any]]) -> dict[str, Any] | LinkFailure:
+        if not speculative:
+            return call()
+        try:
+            return call()
+        except Exception as error:
+            return LinkFailure(error)
+
+    def link(index: int, plan: dict[str, Any]) -> tuple[dict[str, Any] | LinkFailure, dict[str, Any] | LinkFailure]:
+        unit_id = plan["unit_id"]
+        roles = plan["roles"]
+        if state["blocker"] is not None:
+            candidate = blocked_by_common_candidate_toolchain(state["blocker"])
+        elif plan["candidate_missing"]:
+            candidate = blocked(f"candidate initial DSO support is unavailable: {', '.join(plan['candidate_missing'])}")
         else:
-            candidate = candidate_link(
-                product=product, environment=environment, output=candidate_output,
-                evidence=output_path(work / "units", unit_id, ".link"), objects=[object_path, *common_objects],
-                application_dsos=candidate_initial, runpath=roles["runpath"], export_dynamic=roles["export_dynamic"],
-            )
-            candidate_blocker = common_candidate_toolchain_failure(unit_id, candidate) or candidate_blocker
-        if oracle_missing:
-            oracle_link_result = blocked(f"pinned-musl initial DSO support is unavailable: {', '.join(oracle_missing)}")
+            attempted[(unit_id, "candidate")] = index
+            candidate = attempt(lambda: candidate_link(
+                product=product, environment=environment, output=plan["candidate_output"],
+                evidence=output_path(work / "units", unit_id, ".link"), objects=[plan["object"], *common_objects],
+                application_dsos=plan["candidate_initial"], runpath=roles["runpath"],
+                export_dynamic=roles["export_dynamic"],
+            ))
+        if plan["oracle_missing"]:
+            oracle = blocked(f"pinned-musl initial DSO support is unavailable: {', '.join(plan['oracle_missing'])}")
         else:
-            oracle_link_result = oracle_link(
-                output=oracle_output, evidence=output_path(work / "units", unit_id, ".link"),
-                environment=environment, objects=[object_path, *common_objects], application_dsos=oracle_initial,
-                runpath=roles["runpath"], export_dynamic=roles["export_dynamic"],
+            attempted[(unit_id, "oracle")] = index
+            oracle = attempt(lambda: oracle_link(
+                output=plan["oracle_output"], evidence=output_path(work / "units", unit_id, ".link"),
+                environment=environment, objects=[plan["object"], *common_objects],
+                application_dsos=plan["oracle_initial"], runpath=roles["runpath"],
+                export_dynamic=roles["export_dynamic"],
+            ))
+        return candidate, oracle
+
+    def discard(selected: Callable[[tuple[str, str], int], bool]) -> None:
+        dropped = [key for key, index in attempted.items() if selected(key, index)]
+        for key in dropped:
+            del attempted[key]
+        if dropped:
+            discard_runtime_links(work=work, discarded=dropped, kept=list(attempted), existing=existing)
+
+    results = roster_ordered([functools.partial(link, index, plan) for index, plan in enumerate(plans)], workers)
+    position = -1
+    try:
+        for position, plan in enumerate(plans):
+            unit_id = plan["unit_id"]
+            candidate, oracle = next(results)
+            if state["blocker"] is None and (unit_id, "candidate") in attempted:
+                if isinstance(candidate, LinkFailure):
+                    discard(lambda key, index: key == (unit_id, "oracle"))
+                    raise candidate.error
+                state["blocker"] = common_candidate_toolchain_failure(unit_id, candidate)
+                if state["blocker"] is not None:
+                    discard(lambda key, index: key[1] == "candidate" and index > position)
+            elif state["blocker"] is not None and (unit_id, "candidate") not in attempted:
+                candidate = blocked_by_common_candidate_toolchain(state["blocker"])
+            if isinstance(oracle, LinkFailure):
+                raise oracle.error
+            record = plan["record"]
+            record["candidate_link"] = candidate
+            record["oracle_link"] = oracle
+            record["runtime"] = runtime_observation(
+                work=work, product=product, unit_id=unit_id, candidate_runner=candidate_runner,
+                oracle_runner=oracle_runner,
+                candidate_executable=plan["candidate_output"] if candidate.get("status") == "passed" else None,
+                oracle_executable=plan["oracle_output"] if oracle.get("status") == "passed" else None,
+                candidate_support=candidate_support, oracle_support=oracle_support,
+                external_shell=shell if unit_id in SHELL_RUNTIME_UNITS else None,
+                external_echo=echo if unit_id in ECHO_RUNTIME_UNITS else None,
+                oracle_identity=oracle_identity, candidate_product=candidate_product,
             )
-        record["candidate_link"] = candidate
-        record["oracle_link"] = oracle_link_result
-        record["runtime"] = runtime_observation(
-            work=work, product=product, unit_id=unit_id, candidate_runner=candidate_runner,
-            oracle_runner=oracle_runner,
-            candidate_executable=candidate_output if candidate.get("status") == "passed" else None,
-            oracle_executable=oracle_output if oracle_link_result.get("status") == "passed" else None,
-            candidate_support=candidate_support, oracle_support=oracle_support,
-            external_shell=shell if unit_id in SHELL_RUNTIME_UNITS else None,
-            external_echo=echo if unit_id in ECHO_RUNTIME_UNITS else None,
-            oracle_identity=oracle_identity, candidate_product=candidate_product,
-        )
-    return candidate_blocker
+    except BaseException as error:
+        try:
+            discard(lambda key, index: index > position)
+        except OSError as cleanup:
+            error.add_note(f"cannot remove links after the first failure in roster order: {cleanup}")
+        raise
+    return state["blocker"]
 
 
 def classify_unit(record: dict[str, Any]) -> str:
@@ -2369,6 +2587,7 @@ def run_campaign(product_input: Path, evidence: Path) -> dict[str, Any]:
             "copied": {"before": sealed_product_before},
         }
         product = sealed_product
+        workers = build_workers()
         compiler, compiler_environment, compiler_record = installed_compiler_contract(product)
         compiler_environment["TMPDIR"] = str(temporary)
         support = driver_support(product)
@@ -2381,7 +2600,7 @@ def run_campaign(product_input: Path, evidence: Path) -> dict[str, Any]:
         records = compile_all_units(
             units=units, product=product, compiler=compiler, environment=compiler_environment,
             prepared=prepared, generated=evidence / "generated", work=evidence,
-            driver_ready=support["complete"],
+            driver_ready=support["complete"], workers=workers,
         )
         candidate_support, oracle_support, candidate_blocker = update_support_links(
             records=records, product=product, environment=environment, work=evidence,
@@ -2403,7 +2622,7 @@ def run_campaign(product_input: Path, evidence: Path) -> dict[str, Any]:
             common_objects=common_objects, candidate_runner=candidate_runner, oracle_runner=oracle_runner,
             candidate_support=candidate_support, oracle_support=oracle_support, shell=shell, echo=echo,
             oracle_identity=oracle_before, candidate_product=sealed_product_before,
-            candidate_blocker=candidate_blocker,
+            candidate_blocker=candidate_blocker, workers=workers,
         )
         for record in records.values():
             record["status"] = classify_unit(record)
