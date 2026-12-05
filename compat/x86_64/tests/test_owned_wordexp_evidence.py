@@ -192,7 +192,7 @@ class OwnedWordexpProductCopyTests(unittest.TestCase):
         self.base = TMP_ROOT / self.id().replace(".", "-")
         shutil.rmtree(self.base, ignore_errors=True)
         self.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
-        self.product = self.base / "product"
+        self.product = self.base / "selected/product"
         for path, data, mode in ((self.product / "share/crabc/manifest.json", b"manifest\n", 0o644),
                                  (self.product / "runtime", b"selected runtime\n", 0o755),
                                  (self.product / "lib/keep", b"selected alias target\n", 0o644),
@@ -202,15 +202,18 @@ class OwnedWordexpProductCopyTests(unittest.TestCase):
             path.write_bytes(data)
             path.chmod(mode)
         (self.product / "lib/keep-alias").symlink_to("keep")
+        for directory in ("", "share", "share/crabc", "lib"):
+            (self.product / directory).chmod(0o755)
         shutil.copytree(self.product, self.base / "pristine", symlinks=True)
         try:
             self.module._make_private_null(self.base / "null-probe", "test private null probe")
         except self.module.EvidenceError as error:
             self.skipTest(f"requires a private character-device node: {error}")
-        self.sealed = self.module._SealedDynamicProduct(
-            self.product, self.module._sha(self.product / "share/crabc/manifest.json"),
-            {name: self.module._sha(self.product / name) for name in ("runtime", "lib/keep")},
-            {"lib/keep-alias": "keep"})
+        validated = (self.product, self.product / "share/crabc/manifest.json",
+                     {name: self.module._sha(self.product / name) for name in ("runtime", "lib/keep")},
+                     {"lib/keep-alias": "keep"})
+        with unittest.mock.patch.object(self.module.copies, "dynamic_product", return_value=validated):
+            self.sealed = self.module._seal_dynamic_product(self.product)
 
     def _copy_and_record(self, label: str) -> None:
         execution = self.base / "execution" / label
@@ -225,6 +228,14 @@ class OwnedWordexpProductCopyTests(unittest.TestCase):
             fixture_devices={"null": "dev/null"})
         self.module._require_sealed_product_copy(record, self.sealed)
 
+    def _restore_product(self) -> None:
+        for path in (self.product.parent, self.base / "selected-tree"):
+            if path.is_symlink():
+                path.unlink()
+            elif path.exists():
+                shutil.rmtree(path)
+        shutil.copytree(self.base / "pristine", self.product, symlinks=True)
+
     def _change_product(self, change: str) -> None:
         if change == "runtime":
             (self.product / "runtime").write_bytes(b"runtime changed after sealing\n")
@@ -233,18 +244,36 @@ class OwnedWordexpProductCopyTests(unittest.TestCase):
         elif change == "alias":
             (self.product / "lib/keep-alias").unlink()
             (self.product / "lib/keep-alias").symlink_to("../runtime")
-        else:
+        elif change == "extra":
             (self.product / "lib/extra").write_bytes(b"unsealed payload\n")
+        elif change == "runtime-mode":
+            (self.product / "runtime").chmod(0o700)
+        elif change == "directory-mode":
+            (self.product / "lib").chmod(0o700)
+        elif change == "empty-directory":
+            (self.product / "lib/empty").mkdir()
+        elif change == "symlink-root":
+            self.product.rename(self.product.with_name("product-tree"))
+            self.product.symlink_to("product-tree")
+        elif change == "symlink-ancestor":
+            self.product.parent.rename(self.base / "selected-tree")
+            self.product.parent.symlink_to("selected-tree")
+        else:
+            self.fail(f"unknown product change: {change}")
 
     def test_cell_copies_bind_the_product_validated_before_the_cells(self) -> None:
         self._copy_and_record("sealed")
         for change, message in (("runtime", "wordexp copied product runtime copy differs from source"),
                                 ("manifest", "wordexp copied manifest copy differs from source"),
                                 ("alias", "wordexp copied alias lib/keep-alias copy target differs from source"),
-                                ("extra", "execution payload file roster drifted")):
+                                ("extra", "execution payload file roster drifted"),
+                                ("runtime-mode", "wordexp copied product runtime copy mode differs from source"),
+                                ("directory-mode", "wordexp copied product directory roster or mode differs from source"),
+                                ("empty-directory", "wordexp copied product directory roster or mode differs from source"),
+                                ("symlink-root", "selected dynamic product is not a physical directory"),
+                                ("symlink-ancestor", "selected dynamic product traverses a symlink")):
             with self.subTest(change=change):
-                shutil.rmtree(self.product)
-                shutil.copytree(self.base / "pristine", self.product, symlinks=True)
+                self._restore_product()
                 self._change_product(change)
                 with self.assertRaisesRegex(self.module.EvidenceError, message):
                     self._copy_and_record(change)

@@ -292,6 +292,34 @@ def _alias_identity(root: Path, relative: str, description: str) -> dict[str, st
     return {"path": relative, "target": target}
 
 
+def _directory_modes(root: Path, description: str) -> dict[str, int]:
+    """Return every directory's permission bits, reached only through no-follow descriptors."""
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_DIRECTORY
+    modes: dict[str, int] = {}
+    try:
+        pending = [(".", os.open(root, flags))]
+    except OSError as error:
+        raise EvidenceError(f"cannot enumerate {description}: {root}") from error
+    try:
+        while pending:
+            relative, descriptor = pending.pop()
+            try:
+                modes[relative] = stat.S_IMODE(os.fstat(descriptor).st_mode)
+                with os.scandir(descriptor) as entries:
+                    children = [entry.name for entry in entries if entry.is_dir(follow_symlinks=False)]
+                for name in children:
+                    child = name if relative == "." else f"{relative}/{name}"
+                    pending.append((child, os.open(name, flags, dir_fd=descriptor)))
+            except OSError as error:
+                raise EvidenceError(f"cannot enumerate {description}: {root}/{relative}") from error
+            finally:
+                os.close(descriptor)
+    finally:
+        for _, descriptor in pending:
+            os.close(descriptor)
+    return modes
+
+
 def _walk_root(root: Path) -> tuple[set[str], set[str], set[str]]:
     files: set[str] = set()
     aliases: set[str] = set()
@@ -589,24 +617,34 @@ def _copy_private_null(source_root: Path, source_relative: str, destination_root
 class _SealedDynamicProduct(NamedTuple):
     root: Path
     manifest_sha256: str
+    manifest_mode: int
     files: dict[str, str]
+    modes: dict[str, int]
     aliases: dict[str, str]
+    directories: dict[str, int]
 
 
 def _seal_dynamic_product(product: Path) -> _SealedDynamicProduct:
-    """Validate the selected product once; the input seals bind it before and after every cell."""
+    """Validate the selected product once for all cells.
+
+    The input seals bind the product once before the first cell and once after
+    the last.  Each cell binds its copy to this seal before either program runs.
+    """
     try:
         product, manifest, files, aliases = copies.dynamic_product(product)
     except copies.CryptRuntimeEvidenceError as error:
         raise EvidenceError(str(error)) from error
-    return _SealedDynamicProduct(product, _sha(manifest), files, aliases)
+    return _SealedDynamicProduct(product, _sha(manifest), _mode(manifest), files,
+                                 {name: _mode(product / name) for name in files}, aliases,
+                                 _directory_modes(product, "selected dynamic product"))
 
 
 def _copy_dynamic_product(product: _SealedDynamicProduct, execution_root: Path) -> tuple[dict[str, str], dict[str, str]]:
     if execution_root.exists() or execution_root.is_symlink():
         fail(f"execution root already exists: {execution_root}")
+    source = _physical(product.root, "selected dynamic product", directory=True)
     try:
-        shutil.copytree(product.root, execution_root, symlinks=True, copy_function=shutil.copy2)
+        shutil.copytree(source, execution_root, symlinks=True, copy_function=shutil.copy2)
     except OSError as error:
         raise EvidenceError(f"cannot copy dynamic product into execution root") from error
     # The shared manifest checker must accept the untouched product copy before
@@ -620,6 +658,8 @@ def _copy_dynamic_product(product: _SealedDynamicProduct, execution_root: Path) 
                 fail(f"wordexp copied alias {name} copy target differs from source")
     except copies.CryptRuntimeEvidenceError as error:
         raise EvidenceError(str(error)) from error
+    if _directory_modes(execution_root, "copied dynamic product") != product.directories:
+        fail("wordexp copied product directory roster or mode differs from source")
     product_files = {"manifest": "share/crabc/manifest.json"}
     product_files.update({f"product:{name}": name for name in product.files})
     product_aliases = {f"product:{name}": name for name in product.aliases}
@@ -628,11 +668,15 @@ def _copy_dynamic_product(product: _SealedDynamicProduct, execution_root: Path) 
 
 def _require_sealed_product_copy(execution: Mapping[str, Any], product: _SealedDynamicProduct) -> None:
     """Bind each recorded product copy to the validated product before either program runs."""
-    sealed = {"manifest": ("wordexp copied manifest", product.manifest_sha256),
-              **{f"product:{name}": (f"wordexp copied product {name}", digest) for name, digest in product.files.items()}}
-    for name, (description, digest) in sealed.items():
-        if execution["product_files"][name]["sha256"] != digest:
+    sealed = {"manifest": ("wordexp copied manifest", product.manifest_sha256, product.manifest_mode),
+              **{f"product:{name}": (f"wordexp copied product {name}", digest, product.modes[name])
+                 for name, digest in product.files.items()}}
+    for name, (description, digest, mode) in sealed.items():
+        recorded = execution["product_files"][name]
+        if recorded["sha256"] != digest:
             fail(f"{description} copy differs from source")
+        if recorded["mode"] != mode:
+            fail(f"{description} copy mode differs from source")
 
 
 def _ldd_closure_candidates(text: str) -> tuple[Path, ...]:
