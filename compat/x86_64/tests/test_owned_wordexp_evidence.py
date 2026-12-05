@@ -145,36 +145,138 @@ class OwnedWordexpFileIdentityTests(unittest.TestCase):
         (root / "linked-file").symlink_to(path)
         with self.assertRaisesRegex(module.EvidenceError, "not a physical regular file"):
             module._file_identity(root, "linked-file", "test artifact")
+        (root / "linked-root").symlink_to(root, target_is_directory=True)
+        with self.assertRaisesRegex(module.EvidenceError, "traverses a symlink"):
+            module._file_identity(root / "linked-root", "physical/artifact", "test artifact")
 
     def test_file_identity_rejects_leaf_or_ancestor_replacement_during_hash(self) -> None:
-        for replacement in ("directory", "symlink-ancestor"):
-            with self.subTest(replacement=replacement):
-                module = load_module()
-                root = TMP_ROOT / self.id().replace(".", "-") / replacement
-                directory = root / "physical"
-                directory.mkdir(parents=True)
-                self.addCleanup(shutil.rmtree, root)
-                path = directory / "artifact"
-                path.write_bytes(b"sealed bytes")
-                path.chmod(0o755)
-                hash_file = module._hash_physical_file
+        for identity in ("execution", "checkout"):
+            for replacement in ("directory", "symlink-ancestor", "symlink-root"):
+                with self.subTest(identity=identity, replacement=replacement):
+                    module = load_module()
+                    base = TMP_ROOT / self.id().replace(".", "-") / identity / replacement
+                    root = base / "root"
+                    directory = root / "physical"
+                    directory.mkdir(parents=True)
+                    self.addCleanup(shutil.rmtree, base)
+                    path = directory / "artifact"
+                    path.write_bytes(b"sealed bytes")
+                    path.chmod(0o755)
+                    hash_file = module._hash_physical_file
 
-                def hash_then_replace(selected):
-                    digest = hash_file(selected)
-                    if replacement == "directory":
-                        selected.unlink()
-                        selected.mkdir(mode=0o755)
-                        selected.chmod(0o755)
-                    else:
-                        retained = root / "retained"
-                        directory.rename(retained)
-                        directory.symlink_to(retained, target_is_directory=True)
-                    return digest
+                    def hash_then_replace(selected):
+                        digest = hash_file(selected)
+                        if replacement == "directory":
+                            selected.unlink()
+                            selected.mkdir(mode=0o755)
+                            selected.chmod(0o755)
+                        else:
+                            replaced = directory if replacement == "symlink-ancestor" else root
+                            retained = base / "retained"
+                            replaced.rename(retained)
+                            replaced.symlink_to(retained, target_is_directory=True)
+                        return digest
 
-                message = "not a physical regular file" if replacement == "directory" else "traverses a symlink"
-                with unittest.mock.patch.object(module, "_hash_physical_file", side_effect=hash_then_replace):
-                    with self.assertRaisesRegex(module.EvidenceError, message):
-                        module._file_identity(root, "physical/artifact", "test artifact")
+                    message = "not a physical regular file" if replacement == "directory" else "traverses a symlink"
+                    with unittest.mock.patch.object(module, "_hash_physical_file", side_effect=hash_then_replace):
+                        with self.assertRaisesRegex(module.EvidenceError, message):
+                            if identity == "execution":
+                                module._file_identity(root, "physical/artifact", "test artifact")
+                            else:
+                                module._checkout_identity(ROOT, path, "test artifact")
+
+
+class OwnedWordexpProductCopyTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.module = load_module()
+        self.base = TMP_ROOT / self.id().replace(".", "-")
+        shutil.rmtree(self.base, ignore_errors=True)
+        self.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
+        self.product = self.base / "selected/product"
+        for path, data, mode in ((self.product / "share/crabc/manifest.json", b"manifest\n", 0o644),
+                                 (self.product / "runtime", b"selected runtime\n", 0o755),
+                                 (self.product / "lib/keep", b"selected alias target\n", 0o644),
+                                 (self.base / "consumer", b"linked consumer\n", 0o755),
+                                 (self.base / "fixture-shell", b"fixture shell\n", 0o755)):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            path.chmod(mode)
+        (self.product / "lib/keep-alias").symlink_to("keep")
+        for directory in ("", "share", "share/crabc", "lib"):
+            (self.product / directory).chmod(0o755)
+        shutil.copytree(self.product, self.base / "pristine", symlinks=True)
+        try:
+            self.module._make_private_null(self.base / "null-probe", "test private null probe")
+        except self.module.EvidenceError as error:
+            self.skipTest(f"requires a private character-device node: {error}")
+        validated = (self.product, self.product / "share/crabc/manifest.json",
+                     {name: self.module._sha(self.product / name) for name in ("runtime", "lib/keep")},
+                     {"lib/keep-alias": "keep"})
+        with unittest.mock.patch.object(self.module.copies, "dynamic_product", return_value=validated):
+            self.sealed = self.module._seal_dynamic_product(self.product)
+
+    def _copy_and_record(self, label: str) -> None:
+        execution = self.base / "execution" / label
+        product_files, product_aliases = self.module._copy_dynamic_product(self.sealed, execution)
+        shutil.copy2(self.base / "consumer", execution / "consumer")
+        (execution / "bin").mkdir()
+        shutil.copy2(self.base / "fixture-shell", execution / "bin/sh")
+        self.module._make_private_null(execution / "dev/null", "test private null fixture")
+        record = self.module.record_execution_root(
+            execution, product_files=product_files, product_aliases=product_aliases,
+            consumers={"candidate": "consumer"}, fixture_files={"shell": "bin/sh"},
+            fixture_devices={"null": "dev/null"})
+        self.module._require_sealed_product_copy(record, self.sealed)
+
+    def _restore_product(self) -> None:
+        for path in (self.product.parent, self.base / "selected-tree"):
+            if path.is_symlink():
+                path.unlink()
+            elif path.exists():
+                shutil.rmtree(path)
+        shutil.copytree(self.base / "pristine", self.product, symlinks=True)
+
+    def _change_product(self, change: str) -> None:
+        if change == "runtime":
+            (self.product / "runtime").write_bytes(b"runtime changed after sealing\n")
+        elif change == "manifest":
+            (self.product / "share/crabc/manifest.json").write_bytes(b"manifest changed after sealing\n")
+        elif change == "alias":
+            (self.product / "lib/keep-alias").unlink()
+            (self.product / "lib/keep-alias").symlink_to("../runtime")
+        elif change == "extra":
+            (self.product / "lib/extra").write_bytes(b"unsealed payload\n")
+        elif change == "runtime-mode":
+            (self.product / "runtime").chmod(0o700)
+        elif change == "directory-mode":
+            (self.product / "lib").chmod(0o700)
+        elif change == "empty-directory":
+            (self.product / "lib/empty").mkdir()
+        elif change == "symlink-root":
+            self.product.rename(self.product.with_name("product-tree"))
+            self.product.symlink_to("product-tree")
+        elif change == "symlink-ancestor":
+            self.product.parent.rename(self.base / "selected-tree")
+            self.product.parent.symlink_to("selected-tree")
+        else:
+            self.fail(f"unknown product change: {change}")
+
+    def test_cell_copies_bind_the_product_validated_before_the_cells(self) -> None:
+        self._copy_and_record("sealed")
+        for change, message in (("runtime", "wordexp copied product runtime copy differs from source"),
+                                ("manifest", "wordexp copied manifest copy differs from source"),
+                                ("alias", "wordexp copied alias lib/keep-alias copy target differs from source"),
+                                ("extra", "execution payload file roster drifted"),
+                                ("runtime-mode", "wordexp copied product runtime copy mode differs from source"),
+                                ("directory-mode", "wordexp copied product directory roster or mode differs from source"),
+                                ("empty-directory", "wordexp copied product directory roster or mode differs from source"),
+                                ("symlink-root", "selected dynamic product is not a physical directory"),
+                                ("symlink-ancestor", "selected dynamic product traverses a symlink")):
+            with self.subTest(change=change):
+                self._restore_product()
+                self._change_product(change)
+                with self.assertRaisesRegex(self.module.EvidenceError, message):
+                    self._copy_and_record(change)
 
 
 class OwnedWordexpDiagnosticTests(unittest.TestCase):
