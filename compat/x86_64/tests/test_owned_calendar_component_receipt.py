@@ -483,6 +483,30 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
         with self.assertRaisesRegex(self.module.CalendarReceiptError, "product copy differs from supplied product"):
             self.validate()
 
+    def test_rehashed_root_consumer_cannot_differ_from_linked_executable(self) -> None:
+        record = self.report_value()
+        value = record["execution_roots"]["dynamic-pie-kernel/calendar"]["after"]
+        assert isinstance(value, dict)
+        path = self.root / str(value["path"])
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+        consumer = next(name for name in snapshot if name.startswith("consumer-"))
+        snapshot[consumer]["sha256"] = "0" * 64
+        self.write_json(path, snapshot)
+        self.rewrite_identity(value)
+        self.rewrite_report(record)
+        with self.assertRaisesRegex(self.module.CalendarReceiptError, "executed consumer differs from linked executable"):
+            self.validate()
+
+    def test_reader_reuses_the_sealed_product_tree_and_each_executable_directory(self) -> None:
+        snapshot = self.module.family.snapshot
+        with mock.patch.object(self.module.family, "snapshot", side_effect=snapshot) as observed:
+            self.validate()
+        observed_roots = [call.args[0] for call in observed.call_args_list]
+        self.assertNotIn(self.dynamic, observed_roots)
+        self.assertEqual(sorted(observed_roots), sorted(set(observed_roots)))
+        self.assertTrue(observed_roots)
+        self.assertTrue(all(path.parent == self.work / "executables" for path in observed_roots))
+
     def test_tzif_specification_check_never_runs_the_known_defect_oracle(self) -> None:
         plan = self.module.command_plan(self.root, self.work, self.static, self.dynamic, self.tools)
         self.assertNotIn("oracle-tzif-check", plan)
