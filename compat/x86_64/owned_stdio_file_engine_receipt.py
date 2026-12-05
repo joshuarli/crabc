@@ -815,14 +815,17 @@ def validate_link(work: Path, commands: Mapping[str, Mapping[str, object]], link
             stem + " link raw output differs")  # type: ignore[union-attr]
 
 
-def payload_audit(work: Path, command: Mapping[str, object], product: Path, root: Path, source: Path,
-                  consumer: Path, record: Path, label: str) -> None:
+def payload_audit(product: Path, root: Path, source: Path, consumer: Path, record: Path, label: str) -> bytes:
     try:
         actual = copies.audit_execution_payload(product, root, source, consumer, record)
     except Exception as error:
         raise ReceiptError(label + " payload audit failed") from error
+    return canonical(actual)
+
+
+def require_payload_audit(command: Mapping[str, object], expected: bytes, label: str) -> None:
     stdout = command["stdout"]
-    require(isinstance(stdout, Path) and stdout.read_bytes() == canonical(actual), label + " payload audit differs")
+    require(isinstance(stdout, Path) and stdout.read_bytes() == expected, label + " payload audit differs")
 
 
 
@@ -998,8 +1001,9 @@ def validate_commands(checkout: Path, work: Path, report: Mapping[str, Any], sou
                           "--execution-consumer", str(consumer), "--record", str(record)]
             for phase, command in (("before", before), ("after", after)):
                 require_argv(command, audit_argv, f"{role} dynamic {linkage} payload {phase} audit")
-            payload_audit(work, before, dynamic_product, root, executable, consumer, record,
-                          f"{role} dynamic {linkage} before")
+            audited = payload_audit(dynamic_product, root, executable, consumer, record,
+                                    f"{role} dynamic {linkage} before")
+            require_payload_audit(before, audited, f"{role} dynamic {linkage} before")
             for entry, cell in (("kernel", f"dynamic-{linkage}-kernel"), ("direct", f"dynamic-{linkage}-direct")):
                 run = commands[f"{role}-{linkage}-{entry}"]
                 scratch = root / "scratch/stream"
@@ -1014,8 +1018,7 @@ def validate_commands(checkout: Path, work: Path, report: Mapping[str, Any], sou
                     expected_effect = work / f"stdio.file-backends-{cell}-exit"
                     require(effect == expected_effect and effect.read_bytes() == metadata["side_effect"],
                             f"{role} {cell} ordinary-exit side effect differs")
-            payload_audit(work, after, dynamic_product, root, executable, consumer, record,
-                          f"{role} dynamic {linkage} after")
+            require_payload_audit(after, audited, f"{role} dynamic {linkage} after")
             if metadata["side_effect"] is None:
                 cleanup = commands[f"{role}-{linkage}-cleanup"]
                 expected_stems.add(f"{role}-{linkage}-cleanup")

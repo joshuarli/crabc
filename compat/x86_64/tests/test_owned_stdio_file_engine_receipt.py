@@ -691,6 +691,24 @@ class OwnedStdioFileEngineReceiptTests(unittest.TestCase):
         with self.assertRaisesRegex(receipt.ReceiptError, "process-streams dynamic pie before payload audit"):
             self.validate()
 
+    def test_each_execution_root_is_audited_once_for_both_retained_audits(self) -> None:
+        self.validate()
+        roots = [call.args[1].name for call in receipt.copies.audit_execution_payload.call_args_list]
+        self.assertEqual(sorted(roots), sorted(f"dynamic-{role}-{linkage}-root" for role in receipt.SCOPE
+                                               for linkage in ("pie", "non-pie")))
+
+    def test_recomputed_hashes_cannot_forge_only_the_after_payload_audit(self) -> None:
+        path = self.fixture.work / "stdio.wide-stream-non-pie-copy-audit-after.stdout"
+        path.write_bytes(b'{"linkage":"forged","role":"forged"}\n')
+        self.fixture.refresh("payloads", "commands")
+        with self.assertRaisesRegex(receipt.ReceiptError, "wide-stream dynamic non-pie after payload audit differs"):
+            self.validate()
+
+    def test_payload_audit_failure_names_the_first_audited_root(self) -> None:
+        receipt.copies.audit_execution_payload.side_effect = RuntimeError("audit failed")
+        with self.assertRaisesRegex(receipt.ReceiptError, "file-backends dynamic pie before payload audit failed"):
+            self.validate()
+
     def test_recomputed_hashes_cannot_forge_ordinary_exit_side_effect(self) -> None:
         path = self.fixture.side_effects["stdio.file-backends:dynamic-pie-kernel"]
         path.write_bytes(b"forged exit\n")
