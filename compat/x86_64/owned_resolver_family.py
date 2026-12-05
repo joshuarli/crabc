@@ -731,20 +731,17 @@ def write_assessment(root: Path, request_path: Path, output_path: Path) -> Path:
     parent = _physical(output.parent, "resolver family assessment parent", directory=True)
     require(parent.is_relative_to(root / ".work"), "resolver family assessment parent escapes .work")
     assessment = collect(root, request_path)
-    _write_assessment_file(output, assessment)
-    return output
-
-
-def _write_assessment_file(output: Path, assessment: Mapping[str, object]) -> None:
     try:
         with output.open("x", encoding="utf-8") as stream:
             stream.write(json.dumps(assessment, indent=2, sort_keys=True, allow_nan=False) + "\n")
         output.chmod(0o444)
     except OSError as error:
         raise ResolverFamilyError(f"cannot write resolver family assessment: {error}") from error
+    return output
 
 
-def _retained_assessment(root: Path, assessment_path: Path) -> tuple[dict[str, Any], Path]:
+def validate_assessment(root: Path, assessment_path: Path) -> dict[str, object]:
+    root = _physical(root, "checkout root", directory=True)
     assessment = _request_file(root, assessment_path, "resolver family assessment")
     retained = _read_json(assessment, "resolver family assessment")
     require(retained.get("schema") == SCHEMA, "resolver family assessment schema differs")
@@ -753,40 +750,9 @@ def _retained_assessment(root: Path, assessment_path: Path) -> tuple[dict[str, A
             "resolver family assessment request identity differs")
     request = _relative_file(root, request_record["path"], "resolver family assessment request", below_work=True)
     require(_identity(root, request) == request_record, "resolver family assessment request changed")
-    return retained, request
-
-
-def validate_assessment(root: Path, assessment_path: Path) -> dict[str, object]:
-    root = _physical(root, "checkout root", directory=True)
-    retained, request = _retained_assessment(root, assessment_path)
     reconstructed = collect(root, request.relative_to(root))
     require(source_seal.same_evidence(retained, reconstructed), "resolver family assessment does not reconstruct")
     return reconstructed
-
-
-def write_complete_assessment(root: Path, request_path: Path, output_path: Path) -> Path:
-    """Write the assessment, check its retained bytes, and require full evidence.
-
-    One reader replay produces the assessment; the retained file must read
-    back to that replay through the same checks `validate_assessment` applies
-    to its own replay. An incomplete assessment stays retained for its gaps.
-    """
-
-    root = _physical(root, "checkout root", directory=True)
-    output = root / output_path
-    require(not output_path.is_absolute() and output.is_relative_to(root / ".work"),
-            "resolver family assessment output must be below checkout .work")
-    require(not output.exists(), "resolver family assessment output already exists")
-    parent = _physical(output.parent, "resolver family assessment parent", directory=True)
-    require(parent.is_relative_to(root / ".work"), "resolver family assessment parent escapes .work")
-    assessment = collect(root, request_path)
-    _write_assessment_file(output, assessment)
-    retained, request = _retained_assessment(root, output_path)
-    require(request == _request_file(root, request_path, "resolver family request"),
-            "resolver family assessment request changed")
-    require(source_seal.same_evidence(retained, assessment), "resolver family assessment does not reconstruct")
-    require(assessment["family_complete"] is True, "resolver family remains incomplete; see retained gaps")
-    return output
 
 
 PLAN_SCHEMA = "crabc.x86_64-owned-resolver-family-plan/v1"
@@ -1115,10 +1081,6 @@ def main() -> int:
     write = commands.add_parser("write-assessment", help="write one immutable non-promoting assessment")
     write.add_argument("--request", type=Path, required=True)
     write.add_argument("--output", type=Path, required=True)
-    complete = commands.add_parser("write-complete-assessment",
-                                   help="write one immutable assessment and require full evidence")
-    complete.add_argument("--request", type=Path, required=True)
-    complete.add_argument("--output", type=Path, required=True)
     validate = commands.add_parser("validate", help="reconstruct an assessment and require full evidence")
     validate.add_argument("--assessment", type=Path, required=True)
     values = parser.parse_args()
@@ -1131,10 +1093,6 @@ def main() -> int:
             return 0
         if values.command == "write-assessment":
             print(write_assessment(ROOT, values.request, values.output))
-            return 0
-        if values.command == "write-complete-assessment":
-            print(write_complete_assessment(ROOT, values.request, values.output))
-            print("resolver family evidence is complete; promotion remains independent")
             return 0
         assessment = validate_assessment(ROOT, values.assessment)
         require(assessment["family_complete"] is True,

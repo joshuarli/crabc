@@ -5865,8 +5865,10 @@ PY_RESOLVER_FAMILY_PLAN
         --elf-facts "${path[elf_facts_report]}" --base-inventory "${path[inventory_report]}" \
         --receipt-dir "${path[alias]}"
 
-    run_in_container python3 -B /workspace/compat/x86_64/owned_resolver_family.py write-complete-assessment \
+    run_in_container python3 -B /workspace/compat/x86_64/owned_resolver_family.py write-assessment \
         --request "${path[request]#/workspace/}" --output "${path[assessment]#/workspace/}"
+    run_in_container python3 -B /workspace/compat/x86_64/owned_resolver_family.py validate \
+        --assessment "${path[assessment]#/workspace/}"
 }
 
 run_lua_dynamic_source_build_probe() {
