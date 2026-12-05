@@ -158,7 +158,9 @@ def digest(path: Path | str) -> str:
         mode = os.lstat(path).st_mode
         if not stat.S_ISREG(mode):
             fail(f"hashed artifact is not a physical regular file: {path}")
-        with open(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb", buffering=0) as stream:
+        with open(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb", buffering=0) as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                fail(f"hashed artifact is not a physical regular file: {path}")
             return hashlib.sha256(stream.readall()).hexdigest()
     except OSError as error:
         raise EvidenceError(f"cannot hash artifact: {path}") from error
