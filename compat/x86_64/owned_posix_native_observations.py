@@ -19,6 +19,7 @@ from pathlib import Path
 import posixpath
 import re
 import shlex
+import stat
 import tomllib
 
 import owned_dynamic_receipt as receipt_contract
@@ -90,16 +91,50 @@ def keys(value, expected, description):
     return value
 
 
+def _unlinked_status(path: Path) -> os.stat_result | None:
+    # /proc/self/fd names the node the kernel reached; it equals the request
+    # only when no component of the request was a symbolic link.
+    try:
+        descriptor = os.open(path, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
+    except OSError:
+        return None
+    try:
+        metadata = os.fstat(descriptor)
+        if stat.S_ISLNK(metadata.st_mode) or os.readlink(f'/proc/self/fd/{descriptor}') != str(path):
+            return None
+        return metadata
+    except OSError:
+        return None
+    finally:
+        os.close(descriptor)
+
+
 def physical(path, *, directory=False):
     path = Path(path)
     require('..' not in path.parts, 'physical path has parent traversal')
     path = path.absolute()
+    metadata = _unlinked_status(path)
+    if metadata is not None and (stat.S_ISDIR if directory else stat.S_ISREG)(metadata.st_mode):
+        return path
     try:
         require(path.resolve(strict=True) == path, 'artifact traverses a symlink: ' + str(path))
         require(path.is_dir() if directory else path.is_file(), 'artifact has wrong node type: ' + str(path))
     except OSError as error:
         raise NativeObservationError('missing or unreadable artifact: ' + str(path)) from error
     return path
+
+
+def under(path: Path, base: Path) -> bool:
+    """Return ``path.is_relative_to(base)``."""
+    prefix = base.parts
+    return path.parts[:len(prefix)] == prefix if prefix else not path.anchor
+
+
+def relative(path: Path, base: Path) -> Path:
+    """Return ``path.relative_to(base)``."""
+    if not under(path, base):
+        return path.relative_to(base)
+    return path.with_segments(*path.parts[len(base.parts):])
 
 
 def read_bytes(path):
@@ -148,22 +183,22 @@ class Reader:
 
     def recorded(self, path):
         path = Path(path).absolute()
-        require(path.is_relative_to(self.root) and '..' not in path.parts, 'recorded artifact escapes checkout')
-        return str(self.mount / path.relative_to(self.root))
+        require(under(path, self.root) and '..' not in path.parts, 'recorded artifact escapes checkout')
+        return str(self.mount / relative(path, self.root))
 
     def local(self, value, *, within=None):
         require(isinstance(value, str) and str(Path(value)) == value and '..' not in Path(value).parts,
                 'invalid recorded artifact path')
         path = Path(value)
-        require(path.is_relative_to(self.mount), 'recorded artifact is outside source mount')
-        result = self.root / path.relative_to(self.mount)
-        require(result.is_relative_to(within or self.leaf), 'recorded artifact escapes its evidence owner')
+        require(under(path, self.mount), 'recorded artifact is outside source mount')
+        result = self.root / relative(path, self.mount)
+        require(under(result, within or self.leaf), 'recorded artifact escapes its evidence owner')
         return physical(result)
 
     def artifact(self, value, *, within=None, raw=False):
         path = self.local(value['path'], within=within)
         data = read_bytes(path)
-        identity = self._identity(path, data, source=not path.is_relative_to(self.leaf), raw=raw)
+        identity = self._identity(path, data, source=not under(path, self.leaf), raw=raw)
         same(value, {'path': self.recorded(path), 'sha256': identity['sha256']}, 'retained artifact')
         return identity
 
@@ -191,7 +226,7 @@ class Reader:
         return self._identity(path, read_bytes(path), source=source, raw=raw)
 
     def _identity(self, path, data, *, source=False, raw=False):
-        result = {'path': Path(path).relative_to(self.root if source else self.leaf).as_posix(),
+        result = {'path': relative(Path(path), self.root if source else self.leaf).as_posix(),
                   'sha256': hashlib.sha256(data).hexdigest(), 'byte_length': len(data)}
         if raw:
             result['base64'] = base64.b64encode(data).decode('ascii')
@@ -1660,7 +1695,7 @@ def _os_event_graph(reader, suite, expected, result, source_files, contract):
                 for name in names:
                     recorded = posixpath.normpath(posixpath.join(reader.recorded(cwd), name))
                     path = reader.local(recorded)
-                    require(path.is_relative_to(source_root) or path.is_relative_to(product / 'usr/include'), 'os-test foreign header dependency')
+                    require(under(path, source_root) or under(path, product / 'usr/include'), 'os-test foreign header dependency')
                     headers[recorded] = digest(path)
                 same(dependencies['headers'], headers, 'os-test complete retained header closure')
             else:
