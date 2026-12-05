@@ -2162,5 +2162,68 @@ class NativeObservationsTests(unittest.TestCase):
         self.assertEqual(files['a'], hashlib.sha256(b'missing-target').hexdigest())
 
 
+class PhysicalPathTests(unittest.TestCase):
+    def setUp(self):
+        self.base = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.base)
+
+    @staticmethod
+    def resolved(path, directory):
+        path = Path(path)
+        if '..' in path.parts:
+            return 'physical path has parent traversal'
+        path = path.absolute()
+        try:
+            if path.resolve(strict=True) != path:
+                return 'artifact traverses a symlink: ' + str(path)
+            if not (path.is_dir() if directory else path.is_file()):
+                return 'artifact has wrong node type: ' + str(path)
+        except OSError:
+            return 'missing or unreadable artifact: ' + str(path)
+        return path
+
+    @staticmethod
+    def observed(path, directory):
+        try:
+            return native.physical(path, directory=directory)
+        except native.NativeObservationError as error:
+            return str(error)
+
+    def test_physical_matches_per_component_symlink_resolution(self):
+        file = self.base / 'real/file'
+        file.parent.mkdir()
+        file.write_bytes(b'bytes')
+        (self.base / 'linked').symlink_to('real')
+        (self.base / 'file-link').symlink_to(file)
+        (self.base / 'dangling').symlink_to('missing')
+        (self.base / 'loop').symlink_to('loop')
+        os.mkfifo(self.base / 'fifo')
+        self.assertEqual(self.observed(file, False), file)
+        self.assertEqual(self.observed(self.base / 'linked/file', False),
+                         'artifact traverses a symlink: ' + str(self.base / 'linked/file'))
+        for path in (file, file.parent, self.base / 'linked/file', self.base / 'linked', self.base / 'file-link',
+                     self.base / 'dangling', self.base / 'dangling/file', self.base / 'loop', self.base / 'missing',
+                     file / 'below-file', self.base / 'fifo', self.base / 'real/./file', self.base / 'real/../real/file'):
+            for directory in (False, True):
+                with self.subTest(path=path, directory=directory):
+                    self.assertEqual(self.observed(path, directory), self.resolved(path, directory))
+
+    def test_ancestor_helpers_match_pathlib(self):
+        paths = [Path(value) for value in ('/', '//', '/a', '/a/b', '/ab/c', '//a/b', '/a/../b',
+                                           '.', '..', 'a', 'a/b', 'ab', 'a/..')]
+        for path in paths:
+            for base in paths:
+                with self.subTest(path=path, base=base):
+                    self.assertEqual(native.under(path, base), path.is_relative_to(base))
+                    try:
+                        expected = path.relative_to(base)
+                    except ValueError as error:
+                        with self.assertRaises(ValueError) as raised:
+                            native.relative(path, base)
+                        self.assertEqual(str(raised.exception), str(error))
+                    else:
+                        self.assertEqual(native.relative(path, base), expected)
+
+
 if __name__ == '__main__':
     unittest.main()
