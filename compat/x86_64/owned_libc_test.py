@@ -153,16 +153,13 @@ def require(value: object, message: str) -> None:
         fail(message)
 
 
-def digest(path: Path) -> str:
+def digest(path: Path | str) -> str:
     try:
-        mode = path.lstat().st_mode
+        mode = os.lstat(path).st_mode
         if not stat.S_ISREG(mode):
             fail(f"hashed artifact is not a physical regular file: {path}")
-        result = hashlib.sha256()
-        with path.open("rb") as stream:
-            for block in iter(lambda: stream.read(1024 * 1024), b""):
-                result.update(block)
-        return result.hexdigest()
+        with open(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb", buffering=0) as stream:
+            return hashlib.sha256(stream.readall()).hexdigest()
     except OSError as error:
         raise EvidenceError(f"cannot hash artifact: {path}") from error
 
@@ -1849,9 +1846,9 @@ def copied_product_payload_at_root(root: Path, expected: dict[str, Any]) -> dict
     manifest = root / "share/crabc/manifest.json"
     if digest(manifest) != identity["manifest_sha256"]:
         fail("candidate execution root manifest differs from its sealed product")
+    root_text = os.fspath(root)
     for relative, expected_hash in identity["files"].items():
-        path = root / relative
-        if digest(path) != expected_hash:
+        if digest(os.path.join(root_text, relative)) != expected_hash:
             fail(f"candidate execution root payload differs: {relative}")
     for relative, expected_target in identity["aliases"].items():
         path = root / relative
