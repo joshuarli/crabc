@@ -961,7 +961,10 @@ def retain_completed_application_payload(manifest: ManifestSpec, payload: Path, 
             if relative in protected or completed_sha256.get(relative) != digest:
                 continue
             source = payload / relative
-            original = source.lstat()
+            try:
+                original = source.lstat()
+            except (FileNotFoundError, NotADirectoryError):
+                continue
             if not stat.S_ISREG(original.st_mode) or stat.S_IMODE(original.st_mode) & 0o444 != 0o444:
                 continue
             target = completed / relative
