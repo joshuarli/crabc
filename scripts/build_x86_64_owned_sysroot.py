@@ -183,6 +183,10 @@ def write_json(path: Path, value: object) -> None:
     path.chmod(0o644)
 
 
+def cargo_build_jobs() -> str:
+    return str(len(os.sched_getaffinity(0)))
+
+
 def deterministic_environment() -> dict[str, str]:
     """Return the complete producer environment, never a filtered caller copy.
 
@@ -1238,7 +1242,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
     accepted_c = allocator_backend == "accepted-c"
     c_flags = c_allocator_target_flags()
     environment = deterministic_environment()
-    environment["CARGO_BUILD_JOBS"] = "2"
+    environment["CARGO_BUILD_JOBS"] = cargo_build_jobs()
     selected_feature = "x86-owned-static-native-shadow" if allocator_backend == "native-shadow" else "x86-owned-static-runtime"
     # The explicit scalar lifecycle audit mirrors the dynamic producer's
     # development flag. It selects no allocator and exposes no pointer.

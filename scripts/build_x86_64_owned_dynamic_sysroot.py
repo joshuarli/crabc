@@ -657,7 +657,7 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     recorded_backend = allocator_backend
     allocator_backend = common.backend_selection(allocator_backend, lifecycle_test_audit)
     environment = common.deterministic_environment()
-    environment["CARGO_BUILD_JOBS"] = "2"
+    environment["CARGO_BUILD_JOBS"] = common.cargo_build_jobs()
     tools = common.resolve_pinned_producer_tools()
     rustup = tools["rustup"]["path"]
     ar = common.producer_tool_path(tools, "llvm-ar")
@@ -777,7 +777,7 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     (library / "crabc-dynamic-attach.o").chmod(0o644)
     common.copy_artifact(builtins, library / builtins.name)
     loader_env = common.deterministic_environment()
-    loader_env["CARGO_BUILD_JOBS"] = "2"
+    loader_env["CARGO_BUILD_JOBS"] = common.cargo_build_jobs()
     loader_env["RUSTFLAGS"] = loader_rustflags(hardening_profile)
     # Every process touches nearly all interpreter text, so it is optimized
     # for size: opt-level s cuts it from 135 to 81 KiB (54 KiB of PSS per
