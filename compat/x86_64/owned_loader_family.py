@@ -288,10 +288,15 @@ def _qualification(root: Path, path: Path) -> tuple[dict[str, Any], Path, dict[s
             "qualification does not bind its preparation")
     cases = record["cases"]
     require(isinstance(cases, dict), "dynamic qualification case receipt map differs")
-    expected_case_paths = {
-        (work / "qualification-cases" / product / (case + ".json")).relative_to(root).as_posix()
-        for product in PRODUCTS for case in qualification.CASES
-    }
+    expected_case_paths: set[str] = set()
+    for product in PRODUCTS:
+        try:
+            product_cases = qualification.product_cases(work / product)
+        except (qualification.QualificationError, OSError, ValueError) as error:
+            raise LoaderFamilyError(f"{product} qualification product state differs: {error}") from error
+        expected_case_paths.update(
+            (work / "qualification-cases" / product / (case + ".json")).relative_to(root).as_posix()
+            for case in product_cases)
     require(set(cases) == expected_case_paths, "dynamic qualification is not the complete current case roster")
     return record, work, preparation["oracle"]
 
