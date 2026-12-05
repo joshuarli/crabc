@@ -7,14 +7,18 @@ import contextlib
 import importlib.util
 import io
 import json
+import multiprocessing
 import os
 import shutil
+import signal
 import stat
 from pathlib import Path
 import sys
 import subprocess
 import tarfile
 import tempfile
+import threading
+import time
 import unittest
 from unittest import mock
 
@@ -736,6 +740,103 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
                 self.assertEqual(collect.call_count, 3)
             self.assertEqual(collect.call_count, 4)
 
+    def collect_with_workers(self, workers, validate=None):
+        patches = [mock.patch.object(qualification, "case_validation_workers", return_value=workers)]
+        if validate is not None:
+            real = qualification.validate_case
+            patches.append(mock.patch.object(
+                qualification, "validate_case",
+                side_effect=lambda record, product, case, *args, **kwargs: (
+                    validate(product, case), real(record, product, case, *args, **kwargs))[1]))
+        with contextlib.ExitStack() as stack:
+            for patch in patches:
+                stack.enter_context(patch)
+            return qualification.collect(self.work)
+
+    def collect_failure(self, workers, validate=None):
+        with self.assertRaises(Exception) as caught:
+            self.collect_with_workers(workers, validate)
+        return type(caught.exception), str(caught.exception)
+
+    def test_parallel_case_validation_returns_the_serial_receipt(self):
+        serial = self.collect_with_workers(1)
+        parallel = self.collect_with_workers(4)
+        self.assertEqual(json.dumps(parallel), json.dumps(serial))
+        self.assertEqual(multiprocessing.active_children(), [])
+
+    def test_parallel_case_validation_reports_the_first_failing_case_in_roster_order(self):
+        (self.work / "qualification-cases/installed/cycle.log").write_bytes(b"changed early log")
+        late = self.work / "qualification-cases/extracted/cross-dso.json"
+        late.write_text(json.dumps({**qualification.read(late), "exit_status": 1}))
+        serial = self.collect_failure(1)
+        self.assertEqual(serial, (qualification.QualificationError, "coverage log hash mismatch"))
+        for slow in ("cycle", "cross-dso"):
+            with self.subTest(slow=slow):
+                failure = self.collect_failure(4, lambda product, case: time.sleep(1) if case == slow else None)
+                self.assertEqual(failure, serial)
+        (self.work / "qualification-cases/second/io-cancellation.json").unlink()
+        self.assertEqual(self.collect_failure(1), serial)
+        self.assertEqual(self.collect_failure(4), serial)
+        self.assertEqual(multiprocessing.active_children(), [])
+
+    def test_killed_case_worker_fails_validation(self):
+        def validate(product, case):
+            if (product, case) == ("second", "fork"):
+                os.kill(os.getpid(), signal.SIGKILL)
+
+        with self.assertRaisesRegex(qualification.QualificationError, "case validation worker exited before"):
+            self.collect_with_workers(4, validate)
+        self.assertEqual(multiprocessing.active_children(), [])
+
+    def test_interrupted_case_validation_leaves_no_worker(self):
+        def validate(product, case):
+            if (product, case) == ("installed", "fork"):
+                os.kill(os.getppid(), signal.SIGINT)
+            time.sleep(0.05)
+
+        with self.assertRaises(KeyboardInterrupt):
+            self.collect_with_workers(4, validate)
+        self.assertEqual(multiprocessing.active_children(), [])
+
+    def test_terminated_validation_parent_takes_its_workers_with_it(self):
+        started = self.root / "started-workers"
+        started.mkdir()
+
+        def validate(product, case):
+            (started / str(os.getpid())).touch()
+            time.sleep(60)
+
+        parent = multiprocessing.get_context("fork").Process(target=self.collect_with_workers, args=(4, validate))
+        parent.start()
+        deadline = time.monotonic() + 30
+        while len(list(started.iterdir())) < 4:
+            self.assertLess(time.monotonic(), deadline, "case workers did not start")
+            time.sleep(0.05)
+        parent.terminate()
+        parent.join()
+
+        def running(pid):
+            try:
+                state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+            except FileNotFoundError:
+                return False
+            return state != "Z"
+
+        workers = [int(path.name) for path in started.iterdir()]
+        while any(running(pid) for pid in workers):
+            self.assertLess(time.monotonic(), deadline, "case workers outlived their parent")
+            time.sleep(0.05)
+
+    def test_case_workers_fork_only_from_a_single_threaded_process(self):
+        release = threading.Event()
+        thread = threading.Thread(target=release.wait)
+        thread.start()
+        try:
+            self.assertEqual(qualification.case_validation_workers(), 1)
+        finally:
+            release.set()
+            thread.join()
+
     def test_receipt_reuse_revalidates_artifact_at_exit(self):
         path = self.put("qualification.json", qualification.collect(self.work))
         with self.assertRaises(qualification.QualificationError):
@@ -923,18 +1024,19 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
 
     def test_finish_hashes_each_leaf_artifact_once_and_writes_the_receipt(self):
         artifact = self.work / "leaf-artifacts/installed-cycle/consumer"
-        hashed = []
+        hashed = self.root / "hashed-paths"
         original_digest = qualification.digest
 
         def counting_digest(path, hardlinks=None, metadata=None):
-            hashed.append(Path(path))
+            with hashed.open("a") as paths:
+                paths.write(f"{path}\n")
             return original_digest(path, hardlinks, metadata)
 
         with mock.patch.object(qualification, "digest", side_effect=counting_digest), \
              contextlib.redirect_stdout(io.StringIO()):
             receipt = qualification.finish(self.work)
 
-        self.assertEqual(hashed.count(artifact), 1)
+        self.assertEqual(hashed.read_text().splitlines().count(str(artifact)), 1)
         self.assertEqual(json.loads((self.work / "qualification.json").read_text()), receipt)
 
     def test_finish_rejects_a_narrowed_mode_before_widening_permissions(self):

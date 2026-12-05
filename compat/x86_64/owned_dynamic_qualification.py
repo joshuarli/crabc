@@ -10,21 +10,27 @@ completion or platform promotion. All generated state remains below .work.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from contextlib import contextmanager
 from contextvars import ContextVar
 import copy
+import ctypes
 import hashlib
 import importlib.util
 import json
+import multiprocessing
 import os
 import re
 from pathlib import Path
 import shutil
+import signal
 import stat
 import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import tomllib
 
 import owned_dynamic_elf as elf_inspection
@@ -40,6 +46,7 @@ from compat.allocator.mallocng_prototype import source as mallocng
 SCHEMA = "crabc.x86_64-owned-dynamic-qualification/v1"
 PRODUCTS = ("installed", "second", "extracted")
 ARCH = native_arch()
+CASE_VALIDATION_WORKER_LIMIT = 8
 PUBLICATION = ROOT / ".work" / ARCH["work_name"] / "owned-dynamic-qualification.json"
 MATERIALIZATION_ALLOCATOR_BACKEND = "accepted-c"
 # Materialized products can record only a backend selected by the owned builder.
@@ -976,21 +983,108 @@ def validate_archive(path: Path, product: Path) -> None:
                 require(value.hexdigest() == expected[member.name], "package payload differs")
 
 
+def case_roster(work: Path) -> tuple[list[tuple[str, str, Path]], Exception | None]:
+    """List every product's cases in validation order.
+
+    A product whose coverage directory is invalid ends the roster; its failure
+    is returned so the caller raises it only after every earlier case passed.
+    """
+    roster = []
+    for product in PRODUCTS:
+        directory = work / "qualification-cases" / product
+        try:
+            require(directory.is_dir(), f"missing product coverage: {product}")
+            cases = product_cases(work / product)
+            require({path.name for path in directory.iterdir()} == {case + suffix for case in cases for suffix in (".json", ".log")}, "missing or extra coverage cases")
+        except Exception as error:
+            return roster, error
+        roster.extend((product, case, directory / (case + ".json")) for case in cases)
+    return roster, None
+
+
+def validate_roster_case(product: str, case: str, path: Path, source: str, manifest: str) -> tuple[str, str]:
+    validate_case(read(path), product, case, source, manifest)
+    return relative(path), digest(path)
+
+
+def _validate_roster_case_in_worker(product: str, case: str, path: Path, source: str,
+                                    manifest: str) -> tuple[str, str] | None:
+    try:
+        return validate_roster_case(product, case, path, source, manifest)
+    except Exception:
+        return None
+
+
+def case_validation_workers() -> int:
+    """Fork workers only from a single-threaded process."""
+    if threading.active_count() != 1:
+        return 1
+    return min(len(os.sched_getaffinity(0)), CASE_VALIDATION_WORKER_LIMIT)
+
+
+def _start_case_worker(parent: int) -> None:
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    # Linux PR_SET_PDEATHSIG (1): the kernel kills this worker when the parent that forked it exits.
+    if ctypes.CDLL(None, use_errno=True).prctl(1, signal.SIGKILL, 0, 0, 0) != 0:
+        raise OSError(ctypes.get_errno(), "cannot bind the case validation worker to its parent")
+    if os.getppid() != parent:
+        os._exit(1)
+
+
+def validated_cases(roster: list[tuple[str, str, Path]], source: str, manifests: dict[str, str]) -> dict[str, str]:
+    """Validate the roster's cases, in forked workers when more than one CPU is available.
+
+    Records keep roster order. The first case in roster order that fails is
+    validated again in this process, so its own exception propagates. A worker
+    that exits abnormally fails validation; no worker outlives this call.
+    """
+    records = {}
+    workers = min(case_validation_workers(), len(roster))
+    if workers <= 1:
+        for product, case, path in roster:
+            name, value = validate_roster_case(product, case, path, source, manifests[product])
+            records[name] = value
+        return records
+    context = multiprocessing.get_context("fork")
+    others = set(multiprocessing.active_children())
+
+    def kill_workers() -> None:
+        for process in multiprocessing.active_children():
+            if process not in others:
+                process.kill()
+
+    executor = ProcessPoolExecutor(workers, mp_context=context, initializer=_start_case_worker,
+                                   initargs=(os.getpid(),))
+    try:
+        futures = [executor.submit(_validate_roster_case_in_worker, product, case, path, source, manifests[product])
+                   for product, case, path in roster]
+        for (product, case, path), future in zip(roster, futures):
+            try:
+                outcome = future.result()
+            except BrokenProcessPool as error:
+                raise QualificationError(f"case validation worker exited before {product}/{case} was validated") from error
+            if outcome is None:
+                kill_workers()
+                validate_roster_case(product, case, path, source, manifests[product])
+                raise QualificationError(f"case validation failed in a worker but passed again: {product}/{case}")
+            records[outcome[0]] = outcome[1]
+    except BaseException:
+        kill_workers()
+        raise
+    finally:
+        executor.shutdown(wait=True, cancel_futures=True)
+    return records
+
+
 def collect(work: Path) -> dict:
     work = evidence_path(work)
     source = source_seal.product_source_digest(ROOT)
     manifests = {product: _product_identity(work / product, source) for product in PRODUCTS}
     require(len(set(manifests.values())) == 1, "three product manifests differ")
-    records = {}
-    for product in PRODUCTS:
-        directory = work / "qualification-cases" / product
-        require(directory.is_dir(), f"missing product coverage: {product}")
-        cases = product_cases(work / product)
-        require({path.name for path in directory.iterdir()} == {case + suffix for case in cases for suffix in (".json", ".log")}, "missing or extra coverage cases")
-        for case in cases:
-            path = directory / (case + ".json")
-            validate_case(read(path), product, case, source, manifests[product])
-            records[relative(path)] = digest(path)
+    roster, roster_failure = case_roster(work)
+    records = validated_cases(roster, source, manifests)
+    if roster_failure is not None:
+        raise roster_failure
     archives = {relative(work / name): digest(work / name) for name in ("runtime.tar", "second-runtime.tar")}
     require(len(set(archives.values())) == 1, "independent product archives differ")
     validate_archive(work / "runtime.tar", work / "installed")
