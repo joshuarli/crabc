@@ -2208,6 +2208,14 @@ class PhysicalPathTests(unittest.TestCase):
                 with self.subTest(path=path, directory=directory):
                     self.assertEqual(self.observed(path, directory), self.resolved(path, directory))
 
+    def test_embedded_null_keeps_the_per_component_error(self):
+        path = self.base / 'real\0file'
+        with self.assertRaises(ValueError) as expected:
+            path.resolve(strict=True)
+        with self.assertRaises(ValueError) as raised:
+            native.physical(path)
+        self.assertEqual(str(raised.exception), str(expected.exception))
+
     def test_ancestor_helpers_match_pathlib(self):
         paths = [Path(value) for value in ('/', '//', '/a', '/a/b', '/ab/c', '//a/b', '/a/../b',
                                            '.', '..', 'a', 'a/b', 'ab', 'a/..')]

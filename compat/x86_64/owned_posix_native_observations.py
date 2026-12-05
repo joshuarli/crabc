@@ -96,7 +96,7 @@ def _unlinked_status(path: Path) -> os.stat_result | None:
     # only when no component of the request was a symbolic link.
     try:
         descriptor = os.open(path, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
-    except OSError:
+    except (OSError, ValueError):
         return None
     try:
         metadata = os.fstat(descriptor)
