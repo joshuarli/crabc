@@ -18,7 +18,7 @@ import subprocess
 import sys
 import tempfile
 from contextlib import contextmanager, nullcontext
-from dataclasses import dataclass
+from typing import NamedTuple
 
 # Installed tools are immutable payload, including when callers do not set a
 # Python environment policy. Importing the shared checks must not create a
@@ -223,6 +223,10 @@ def validate(root: Path) -> dict:
         record = json.loads(manifest.read_text())
     except (ValueError, OSError) as error:
         raise shared.DriverError(f"invalid dynamic manifest: {error}") from error
+    return _validate_product(root, record)
+
+
+def _validate_product(root: Path, record: object) -> dict:
     profile = shared.profile_from_manifest(record)
     arm = record.get("format") == "crabc-aarch64-owned-dynamic-sysroot-v1"
     aliases_expected = profile.aliases_for_architecture("aarch64") if arm else profile.aliases
@@ -294,7 +298,10 @@ def validate_combined(root: Path) -> dict:
     embedded dynamic product manifest names is installed unchanged at its own
     path; only product metadata may move within ``share/crabc/``.
     """
-    record = json.loads((root / MANIFEST).read_text())
+    return _validate_combined(root, json.loads((root / MANIFEST).read_text()))
+
+
+def _validate_combined(root: Path, record: object) -> dict:
     profile = shared.profile_from_manifest(record)
     arm = record.get("format") == "crabc-aarch64-owned-sysroot-v1"
     architecture = "aarch64" if arm else "x86_64"
@@ -367,14 +374,16 @@ def validate_installation(root: Path) -> dict:
     contract, which reports a missing or malformed manifest itself.
     """
     manifest = root / MANIFEST
-    identity = None
-    if manifest.is_file() and not manifest.is_symlink():
-        try:
-            record = json.loads(manifest.read_text())
-        except (ValueError, OSError):
-            record = None
-        identity = record.get("format") if isinstance(record, dict) else None
-    return validate_combined(root) if identity in (COMBINED_FORMAT, "crabc-aarch64-owned-sysroot-v1") else validate(root)
+    if not manifest.is_file() or manifest.is_symlink():
+        return validate(root)
+    try:
+        record = json.loads(manifest.read_text())
+    except (ValueError, OSError):
+        return validate(root)
+    identity = record.get("format") if isinstance(record, dict) else None
+    if identity in (COMBINED_FORMAT, "crabc-aarch64-owned-sysroot-v1"):
+        return _validate_combined(root, record)
+    return _validate_product(root, record)
 
 
 def run(command: list[str], temporary: Path) -> str:
@@ -458,8 +467,7 @@ def dso_metadata(path: Path, temporary: Path) -> tuple[str, list[str]]:
     return name, needed
 
 
-@dataclass(frozen=True)
-class ApplicationDso:
+class ApplicationDso(NamedTuple):
     """One caller-owned closure node admitted by the installed driver."""
 
     path: Path

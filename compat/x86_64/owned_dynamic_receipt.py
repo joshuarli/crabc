@@ -10,10 +10,9 @@ consumers continue to accept only schemas 1 and 2.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 import re
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, NamedTuple
 
 
 EXECUTABLE_WEAK_IMPORT_FLAGS = ("-z", "dynamic-undefined-weak")
@@ -51,8 +50,7 @@ def is_reserved_application_dso_name(name: object, *, architecture: str = "x86_6
     return type(name) is str and name in RESERVED_APPLICATION_DSO_NAMES
 
 
-@dataclass(frozen=True)
-class ApplicationDso:
+class ApplicationDso(NamedTuple):
     """One schema-3 closure node, bound to a physical validation input."""
 
     name: str
@@ -62,8 +60,7 @@ class ApplicationDso:
     needed: tuple[str, ...]
 
 
-@dataclass(frozen=True)
-class SearchContract:
+class SearchContract(NamedTuple):
     """Normalized schema-specific search/hash facts and optional DSO closure."""
 
     schema: int
