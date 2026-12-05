@@ -12,9 +12,10 @@ import socket
 import struct
 import subprocess
 import sys
+import time
 
 from owned_classic_netdb import checked, fixture_module, physical
-from owned_resolver_cancellation_root import execute_in_root
+from owned_resolver_cancellation_root import execute_in_root, record_process_tree
 import source_seal
 from native_arch import native_arch
 
@@ -49,6 +50,7 @@ SOURCE_LATER_ERRNOS = {
     for api, scenario in (('modern-dual', 'masked-dual-mixed-tcp'),
                           ('modern-dual', 'masked-udp-to-tcp'))
 }
+CASE_TIMEOUT_SECONDS = 10
 PROVIDERS = frozenset(('res_query', 'res_send', 'gethostbyname_r', 'getaddrinfo', 'getnameinfo'))
 
 
@@ -101,6 +103,33 @@ def compare_observation(api: str, scenario: str, expected: dict[str, int], oracl
     return None
 
 
+def execute_case(execution: Path, work: Path, outcomes: list[dict[str, object]], label: str,
+                 api: str, scenario: str, argv: list[str]) -> tuple[bytes, bytes]:
+    """Run one case, retain its raw evidence and status, and fail on a nonzero exit."""
+    name = f'{label}-{api}-{scenario}'
+    state = work / (name+'.timeout-state.txt')
+    captured: list[Path] = []
+    started = time.monotonic()
+
+    def capture(pid: int) -> None:
+        record_process_tree(pid, state, time.monotonic()-started)
+        captured.append(state)
+
+    try:
+        result = execute_in_root(execution, argv, timeout=CASE_TIMEOUT_SECONDS, on_timeout=capture)
+        status, stdout, stderr = result.returncode, result.stdout, result.stderr
+    except subprocess.TimeoutExpired as error:
+        status, stdout, stderr = 124, error.stdout or b'', error.stderr or b''
+    (work / (name+'.stdout')).write_bytes(stdout)
+    (work / (name+'.stderr')).write_bytes(stderr)
+    outcomes.append({'entry': label, 'api': api, 'scenario': scenario, 'exit_status': status})
+    (work / 'execution-status.json').write_text(json.dumps(outcomes, indent=2)+'\n')
+    if status:
+        pointer = f'\ntimed-out process state: {state}' if captured and state.is_file() else ''
+        raise RuntimeError(f'{name} exited {status}: {stderr.decode(errors="replace")}{pointer}')
+    return stdout, stderr
+
+
 def run(work: Path, static: Path | None, dynamic: Path | None) -> None:
     fixture = fixture_module()
     fixture.require_native_loopback_container()
@@ -137,17 +166,7 @@ def run(work: Path, static: Path | None, dynamic: Path | None) -> None:
     def execute(label: str, entry: list[str]) -> None:
         for api, scenario in CASES:
             name = f'{label}-{api}-{scenario}'
-            try:
-                result = execute_in_root(execution, [*entry, scenario, api], timeout=10)
-                status, stdout, stderr = result.returncode, result.stdout, result.stderr
-            except subprocess.TimeoutExpired as error:
-                status, stdout, stderr = 124, error.stdout or b'', error.stderr or b''
-            (work / (name+'.stdout')).write_bytes(stdout)
-            (work / (name+'.stderr')).write_bytes(stderr)
-            outcomes.append({'entry': label, 'api': api, 'scenario': scenario, 'exit_status': status})
-            (work / 'execution-status.json').write_text(json.dumps(outcomes, indent=2)+'\n')
-            if status:
-                raise RuntimeError(f'{name} exited {status}: {stderr.decode(errors="replace")}')
+            stdout, stderr = execute_case(execution, work, outcomes, label, api, scenario, [*entry, scenario, api])
             current = observation(stdout)
             if label == 'oracle':
                 oracle[(api, scenario)] = (current, stderr)
