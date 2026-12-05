@@ -9,6 +9,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -25,6 +26,13 @@ assert SPEC is not None and SPEC.loader is not None
 RUNNER = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = RUNNER
 SPEC.loader.exec_module(RUNNER)
+
+
+def retain_sealed(payload: Path, completed: Path) -> str:
+    _, payload_files = RUNNER.tree_seal(payload, "payload")
+    seal, completed_files = RUNNER.tree_seal(completed, "completed root")
+    RUNNER.retain_completed_application_payload(RUNNER.load_manifest(), payload, completed, payload_files, completed_files)
+    return seal
 
 
 class NativeManifestTests(unittest.TestCase):
@@ -573,6 +581,40 @@ class PrivatePayloadTests(unittest.TestCase):
             self.assertFalse((payload / "dev/null").exists())
 
 
+@unittest.skipUnless(Path("/usr/bin/readelf").is_file(), "the pinned ELF inspector is unavailable")
+class ElfClosureAuditTests(unittest.TestCase):
+    def test_shared_inspections_still_check_each_root(self) -> None:
+        executable = Path(os.path.realpath(sys.executable))
+        dynamic = subprocess.run(["/usr/bin/readelf", "-dW", str(executable)], check=True, stdout=subprocess.PIPE).stdout
+        libc = f"libc.musl-{RUNNER.ARCH}.so.1".encode()
+        dependencies = [name.decode() for name in re.findall(rb"Shared library: \[([^]]+)\]", dynamic) if name != libc]
+        self.assertTrue(dependencies)
+        program = executable.read_bytes()
+        interpreter = RUNNER.CANONICAL_INTERPRETER.encode()
+        foreign = program.replace(interpreter, interpreter.replace(b"musl", b"fake"))
+        self.assertNotEqual(foreign, program)
+        inspections: dict[str, tuple[bytes, bytes]] = {}
+        with tempfile.TemporaryDirectory() as temporary:
+            def root(name: str, contents: bytes, providers: list[str]) -> Path:
+                path = Path(temporary) / name
+                (path / "usr/bin").mkdir(parents=True)
+                (path / "usr/lib").mkdir()
+                (path / "usr/bin/program").write_bytes(contents)
+                for provider in providers:
+                    (path / "usr/lib" / provider).write_bytes(b"package provider")
+                return path
+
+            records = RUNNER.audit_application_elf_closure(root("complete", program, dependencies), ("/usr/lib",),
+                                                           readelf_by_sha256=inspections)
+            self.assertEqual([record["path"] for record in records], ["/usr/bin/program"])
+            with self.assertRaisesRegex(RUNNER.CorpusError, "outside the frozen payload"):
+                RUNNER.audit_application_elf_closure(root("unresolved", program, []), ("/usr/lib",),
+                                                     readelf_by_sha256=inspections)
+            with self.assertRaisesRegex(RUNNER.CorpusError, "interpreter differs"):
+                RUNNER.audit_application_elf_closure(root("foreign", foreign, dependencies), ("/usr/lib",),
+                                                     readelf_by_sha256=inspections)
+
+
 class CompletedPayloadRetentionTests(unittest.TestCase):
     def test_corpus_transaction_retains_payload_only_after_each_private_execution(self) -> None:
         scratch = RUNNER.ROOT / ".work/x86_64/tmp/corpus-retention-tests"
@@ -653,9 +695,8 @@ class CompletedPayloadRetentionTests(unittest.TestCase):
             self.assertFalse(source.samefile(completed / "program"))
             self.assertFalse(source.samefile(active / "program"))
             (active / "program").write_bytes(b"private active mutation")
-            seal = RUNNER.tree_sha256(completed, "completed root")
+            seal = retain_sealed(payload, completed)
             metadata = (completed / "program").stat()
-            RUNNER.retain_completed_application_payload(RUNNER.load_manifest(), payload, completed)
             self.assertTrue(source.samefile(completed / "program"))
             self.assertFalse(source.samefile(active / "program"))
             self.assertEqual((active / "program").read_bytes(), b"private active mutation")
@@ -686,8 +727,7 @@ class CompletedPayloadRetentionTests(unittest.TestCase):
             (completed / "runtime").write_bytes(b"private runtime")
             (payload / "alias").symlink_to("changed")
             (completed / "alias").symlink_to("changed")
-            seal = RUNNER.tree_sha256(completed, "completed root")
-            RUNNER.retain_completed_application_payload(RUNNER.load_manifest(), payload, completed)
+            seal = retain_sealed(payload, completed)
             for name in ("changed", "mode", "restricted", "fixture-linked"):
                 self.assertFalse((payload / name).samefile(completed / name))
             self.assertTrue((completed / "fixture-linked").samefile(completed / "fixture-alias"))
@@ -716,8 +756,7 @@ class CompletedPayloadRetentionTests(unittest.TestCase):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(b"runtime bytes")
                     path.chmod(0o755)
-            seal = RUNNER.tree_sha256(completed, "completed root")
-            RUNNER.retain_completed_application_payload(RUNNER.load_manifest(), payload, completed)
+            seal = retain_sealed(payload, completed)
             self.assertFalse((payload / "branch/file").samefile(outside / "file"))
             for name in protected:
                 self.assertFalse((payload / name.lstrip("/")).samefile(completed / name.lstrip("/")))
@@ -736,7 +775,7 @@ class CompletedPayloadRetentionTests(unittest.TestCase):
             seal = RUNNER.tree_sha256(completed, "completed root")
             with mock.patch.object(RUNNER.os, "link", side_effect=OSError("link unavailable")):
                 with self.assertRaisesRegex(OSError, "link unavailable"):
-                    RUNNER.retain_completed_application_payload(RUNNER.load_manifest(), payload, completed)
+                    retain_sealed(payload, completed)
             self.assertEqual(RUNNER.tree_sha256(completed, "retained root"), seal)
             self.assertEqual(list(completed.iterdir()), [completed / "program"])
 
@@ -752,7 +791,7 @@ class CompletedPayloadRetentionTests(unittest.TestCase):
                 (root / "program").write_bytes(b"authenticated executable")
                 (root / "program").chmod(0o755)
             os.chown(completed / "program", 1, 1)
-            RUNNER.retain_completed_application_payload(RUNNER.load_manifest(), payload, completed)
+            retain_sealed(payload, completed)
             self.assertFalse((payload / "program").samefile(completed / "program"))
             metadata = (completed / "program").stat()
             self.assertEqual((metadata.st_uid, metadata.st_gid), (1, 1))
@@ -965,7 +1004,8 @@ class NativeInvocationBoundaryTests(unittest.TestCase):
                  mock.patch.object(RUNNER, "audit_application_elf_closure", return_value=[]), \
                  mock.patch.object(RUNNER, "tree_sha256", return_value="payload-seal"), \
                  mock.patch.multiple(RUNNER, stage_execution_root=lambda *args: {},
-                                     retain_completed_application_payload=lambda *args: None), \
+                                     retain_completed_application_payload=lambda *args: None,
+                                     tree_seal=mock.Mock(return_value=("payload-seal", {}))), \
                  mock.patch.object(RUNNER, "copy_runtime", return_value={}), \
                  mock.patch.object(RUNNER, "create_fixture"), \
                  mock.patch.object(RUNNER, "assert_base_image_fixtures", return_value={}), \

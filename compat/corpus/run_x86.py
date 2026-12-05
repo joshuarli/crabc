@@ -555,11 +555,17 @@ def make_tree_readable(root: Path) -> dict[str, int]:
 
 def tree_sha256(root: Path, label: str, *, retention_modes: Mapping[str, int] | None = None,
                 file_sha256: Mapping[str, str] | None = None) -> str:
+    return tree_seal(root, label, retention_modes=retention_modes, file_sha256=file_sha256)[0]
+
+
+def tree_seal(root: Path, label: str, *, retention_modes: Mapping[str, int] | None = None,
+              file_sha256: Mapping[str, str] | None = None) -> tuple[str, dict[str, str]]:
     """Hash a tree, optionally reconstructing its pre-retention permissions.
 
     Only an exact recorded read/traverse-bit addition can be reconstructed.
     Missing paths, symlink/device overrides, unchanged modes, or any other
     permission change fail instead of hiding drift in retained evidence.
+    The second value maps each sealed regular file to its content digest.
     """
     root = require_physical_directory(root, label)
     if retention_modes is None:
@@ -572,6 +578,7 @@ def tree_sha256(root: Path, label: str, *, retention_modes: Mapping[str, int] | 
                 or type(mode) is not int or not 0 <= mode <= 0o7777):
             fail(f"{label} has an invalid retained mode entry")
     observed_modes: set[str] = set()
+    regular_files: dict[str, str] = {}
     digest = hashlib.sha256()
     pending = [(os.fspath(root), "")]
     while pending:
@@ -594,6 +601,7 @@ def tree_sha256(root: Path, label: str, *, retention_modes: Mapping[str, int] | 
             digest.update(relative + b"\0" + str(permissions).encode("ascii") + b"\0")
             if stat.S_ISREG(mode):
                 file_digest = file_sha256[relative_path] if file_sha256 is not None and relative_path in file_sha256 else sha256_file(child, label)
+                regular_files[relative_path] = file_digest
                 digest.update(b"regular\0" + bytes.fromhex(file_digest))
             elif stat.S_ISDIR(mode):
                 digest.update(b"directory\0")
@@ -606,7 +614,7 @@ def tree_sha256(root: Path, label: str, *, retention_modes: Mapping[str, int] | 
                 fail(f"{label} has an unsupported payload type: {child}")
     if observed_modes != set(retention_modes):
         fail(f"{label} retained modes name an absent path")
-    return digest.hexdigest()
+    return digest.hexdigest(), regular_files
 
 
 def stream_snapshot(value: bytes) -> dict[str, object]:
@@ -927,10 +935,13 @@ def stage_execution_root(manifest: ManifestSpec, payload: Path, destination: Pat
     return staged
 
 
-def retain_completed_application_payload(manifest: ManifestSpec, payload: Path, completed: Path) -> None:
+def retain_completed_application_payload(manifest: ManifestSpec, payload: Path, completed: Path,
+                                         payload_sha256: Mapping[str, str], completed_sha256: Mapping[str, str]) -> None:
     """Share unchanged APK bytes only after the private process boundary exits.
 
     The caller must have observed the runner and every owned descendant exit.
+    The digest maps are the regular files of the payload seal and of the
+    completed root's post-execution seal; the caller reseals the root after.
     Active roots always receive independent copies. Only readable, unchanged
     ordinary payload files can share storage; runtime inputs, private fixtures,
     changed permissions, and files linked to another private node stay separate.
@@ -942,36 +953,38 @@ def retain_completed_application_payload(manifest: ManifestSpec, payload: Path, 
     protected = {path.lstrip("/") for path in (
         CANONICAL_INTERPRETER, CANONICAL_LIBC, "/lib/libc.so", f"/usr/lib/libc.musl-{ARCH}.so.1",
         *manifest.base_fixtures, *manifest.base_image_files)}
-    for source in payload.rglob("*"):
-        original = source.lstat()
-        if not stat.S_ISREG(original.st_mode) or stat.S_IMODE(original.st_mode) & 0o444 != 0o444:
-            continue
-        relative = source.relative_to(payload)
-        if relative.as_posix() in protected:
-            continue
-        target = completed / relative
-        if target.parent.resolve() != target.parent:
-            continue
-        try:
-            retained = target.lstat()
-        except (FileNotFoundError, NotADirectoryError):
-            continue
-        if (not stat.S_ISREG(retained.st_mode) or retained.st_nlink != 1
-                or (retained.st_mode, retained.st_uid, retained.st_gid, retained.st_size)
-                != (original.st_mode, original.st_uid, original.st_gid, original.st_size)):
-            continue
-        if sha256_file(source, "application payload") != sha256_file(target, "completed application payload"):
-            continue
-        # Replacement is atomic so a failed link never removes retained bytes.
-        # These modes already include every bit the later readability pass adds.
-        with tempfile.TemporaryDirectory(prefix=".retained-payload-", dir=target.parent) as temporary:
-            link = Path(temporary) / "payload"
+    physical_parents: dict[Path, bool] = {}
+    # Replacement is atomic so a failed link never removes retained bytes.
+    with tempfile.TemporaryDirectory(prefix=".retained-payload-", dir=completed.parent) as temporary:
+        link = Path(temporary) / "payload"
+        for relative, digest in payload_sha256.items():
+            if relative in protected or completed_sha256.get(relative) != digest:
+                continue
+            source = payload / relative
+            original = source.lstat()
+            if not stat.S_ISREG(original.st_mode) or stat.S_IMODE(original.st_mode) & 0o444 != 0o444:
+                continue
+            target = completed / relative
+            if target.parent not in physical_parents:
+                physical_parents[target.parent] = target.parent.resolve() == target.parent
+            if not physical_parents[target.parent]:
+                continue
+            try:
+                retained = target.lstat()
+            except (FileNotFoundError, NotADirectoryError):
+                continue
+            if (not stat.S_ISREG(retained.st_mode) or retained.st_nlink != 1
+                    or (retained.st_mode, retained.st_uid, retained.st_gid, retained.st_size)
+                    != (original.st_mode, original.st_uid, original.st_gid, original.st_size)):
+                continue
+            # These modes already include every bit the later readability pass adds.
             os.link(source, link, follow_symlinks=False)
             os.replace(link, target)
 
 
 def audit_application_elf_closure(
     root: Path, library_dirs: Sequence[str], runtime: Mapping[str, object] | None = None,
+    readelf_by_sha256: dict[str, tuple[bytes, bytes]] | None = None,
 ) -> list[dict[str, object]]:
     """Prove every package ELF dependency resolves inside this finite root.
 
@@ -980,21 +993,37 @@ def audit_application_elf_closure(
     The sole omitted dependency is musl's libc SONAME, which must resolve to
     the separately sealed runtime installed at ``CANONICAL_LIBC``.
     """
+    if readelf_by_sha256 is None:
+        readelf_by_sha256 = {}
+    digests: dict[Path, str] = {}
+
+    def digest(path: Path, label: str) -> str:
+        if path not in digests:
+            digests[path] = sha256_file(path, label)
+        return digests[path]
+
     records: list[dict[str, object]] = []
     for directory, _, names in os.walk(root, followlinks=False):
         for name in sorted(names):
             path = Path(directory) / name
             try:
-                if path.is_symlink() or not stat.S_ISREG(path.lstat().st_mode) or path.read_bytes()[:4] != b"\x7fELF":
+                if path.is_symlink() or not stat.S_ISREG(path.lstat().st_mode):
                     continue
+                with path.open("rb") as stream:
+                    if stream.read(4) != b"\x7fELF":
+                        continue
             except OSError as error:
                 raise CorpusError(f"cannot inspect package payload ELF: {path}") from error
-            dynamic = subprocess.run(["/usr/bin/readelf", "-dW", str(path)], check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            headers = subprocess.run(["/usr/bin/readelf", "-lW", str(path)], check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            if dynamic.returncode != 0 or headers.returncode != 0:
-                fail(f"cannot inspect package payload ELF: {path.relative_to(root)}")
-            needed = tuple(re.findall(rb"Shared library: \[([^]]+)\]", dynamic.stdout))
-            raw_search_paths = re.findall(rb"Library (?:rpath|runpath): \[([^]]*)\]", dynamic.stdout, flags=re.IGNORECASE)
+            elf_sha256 = digest(path, "package ELF")
+            if elf_sha256 not in readelf_by_sha256:
+                dynamic = subprocess.run(["/usr/bin/readelf", "-dW", str(path)], check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                headers = subprocess.run(["/usr/bin/readelf", "-lW", str(path)], check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                if dynamic.returncode != 0 or headers.returncode != 0:
+                    fail(f"cannot inspect package payload ELF: {path.relative_to(root)}")
+                readelf_by_sha256[elf_sha256] = (dynamic.stdout, headers.stdout)
+            dynamic_tags, program_headers = readelf_by_sha256[elf_sha256]
+            needed = tuple(re.findall(rb"Shared library: \[([^]]+)\]", dynamic_tags))
+            raw_search_paths = re.findall(rb"Library (?:rpath|runpath): \[([^]]*)\]", dynamic_tags, flags=re.IGNORECASE)
             search_paths: list[str] = []
             for raw_path in raw_search_paths:
                 try:
@@ -1004,7 +1033,7 @@ def audit_application_elf_closure(
                 if any(value not in library_dirs for value in values):
                     fail(f"package payload ELF declares a library path outside the frozen closure: {path.relative_to(root)}")
                 search_paths.extend(values)
-            if b"Requesting program interpreter:" in headers.stdout and CANONICAL_INTERPRETER.encode("ascii") not in headers.stdout:
+            if b"Requesting program interpreter:" in program_headers and CANONICAL_INTERPRETER.encode("ascii") not in program_headers:
                 fail(f"package executable interpreter differs from canonical musl path: {path.relative_to(root)}")
             providers: dict[str, dict[str, str]] = {}
             for soname_bytes in needed:
@@ -1019,7 +1048,7 @@ def audit_application_elf_closure(
                         providers[soname] = {"kind": "sealed-runtime", "path": CANONICAL_LIBC}
                     else:
                         libc = root / CANONICAL_LIBC.lstrip("/")
-                        if sha256_file(libc, "private runtime libc") != runtime["libc"]["sha256"]:
+                        if digest(libc, "private runtime libc") != runtime["libc"]["sha256"]:
                             fail("package libc SONAME does not resolve to sealed runtime bytes")
                         providers[soname] = {"kind": "sealed-runtime", "path": CANONICAL_LIBC, "sha256": runtime["libc"]["sha256"]}
                     continue
@@ -1035,8 +1064,8 @@ def audit_application_elf_closure(
                     break
                 if located is None or virtual_provider is None:
                     fail(f"package ELF dependency is outside the frozen payload: {soname}")
-                providers[soname] = {"kind": "package-payload", "path": virtual_provider, "sha256": sha256_file(located, f"package DSO {soname}")}
-            records.append({"path": "/" + path.relative_to(root).as_posix(), "sha256": sha256_file(path, "package ELF"), "search_paths": search_paths, "needed": providers})
+                providers[soname] = {"kind": "package-payload", "path": virtual_provider, "sha256": digest(located, f"package DSO {soname}")}
+            records.append({"path": "/" + path.relative_to(root).as_posix(), "sha256": elf_sha256, "search_paths": search_paths, "needed": providers})
     if not records:
         fail("finite application payload has no ELF objects")
     return records
@@ -1381,8 +1410,9 @@ def run(manifest: ManifestSpec, archive_dir: Path, index: Path, dynamic_sysroot:
     try:
         payload = temporary_root / "application-payload"
         stage_application_payload(manifest, archive_dir, payload)
-        elf_graph = audit_application_elf_closure(payload, manifest.package_library_dirs)
-        payload_seal = tree_sha256(payload, "finite application payload")
+        readelf_by_sha256: dict[str, tuple[bytes, bytes]] = {}
+        elf_graph = audit_application_elf_closure(payload, manifest.package_library_dirs, readelf_by_sha256=readelf_by_sha256)
+        payload_seal, payload_files = tree_seal(payload, "finite application payload")
         outcomes: list[dict[str, object]] = []
         for case in cases:
             side_results: dict[str, ProcessResult] = {}
@@ -1395,15 +1425,15 @@ def run(manifest: ManifestSpec, archive_dir: Path, index: Path, dynamic_sysroot:
                 if assert_base_image_fixtures(manifest, root) != base_fixtures:
                     fail(f"{case.id} {side} private base fixture changed before execution")
                 assert_runtime_boundary(root, runtime)
-                audit_application_elf_closure(root, manifest.package_library_dirs, runtime)
+                audit_application_elf_closure(root, manifest.package_library_dirs, runtime, readelf_by_sha256)
                 before = tree_sha256(root, f"{case.id} {side} pre-execution root")
                 elf = executable_elf_record(root, case)
                 side_results[side] = execute_case(root, case)
                 if assert_base_image_fixtures(manifest, root) != base_fixtures:
                     fail(f"{case.id} {side} private base fixture changed during execution")
                 assert_runtime_boundary(root, runtime)
-                after = tree_sha256(root, f"{case.id} {side} post-execution root")
-                retain_completed_application_payload(manifest, payload, root)
+                after, after_files = tree_seal(root, f"{case.id} {side} post-execution root")
+                retain_completed_application_payload(manifest, payload, root, payload_files, after_files)
                 if tree_sha256(root, f"{case.id} {side} retained root") != after:
                     fail(f"{case.id} {side} completed payload retention changed its tree")
                 roots[side] = {"base_fixtures": base_fixtures, "runtime": runtime, "execution_tree_before_sha256": before, "execution_tree_after_sha256": after, "executable": elf}
