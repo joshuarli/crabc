@@ -87,9 +87,10 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _sha256_walked_file(path: Path | str, hardlinks: retained_file_digest.FileDigests | None = None) -> str:
+def _sha256_walked_file(path: Path | str, hardlinks: retained_file_digest.FileDigests | None = None,
+                        metadata: os.stat_result | None = None) -> str:
     try:
-        return retained_file_digest.sha256(path, hardlinks)
+        return retained_file_digest.sha256(path, hardlinks, metadata)
     except OSError as error:
         raise LoaderCorpusEvidenceError(f"cannot hash retained artifact: {path}: {error}") from error
 
@@ -314,7 +315,7 @@ def _loader_tree_entries(path: Path, digests: retained_file_digest.FileDigests |
         if stat.S_ISLNK(mode):
             data.update(kind="symlink", target=os.readlink(item))
         elif stat.S_ISREG(mode):
-            data.update(kind="file", sha256=_sha256_walked_file(item, digests), size=metadata.st_size)
+            data.update(kind="file", sha256=_sha256_walked_file(item, digests, metadata), size=metadata.st_size)
         elif stat.S_ISDIR(mode):
             data.update(kind="directory")
         else:
@@ -323,14 +324,15 @@ def _loader_tree_entries(path: Path, digests: retained_file_digest.FileDigests |
     return entries
 
 
-def _validate_retained_loader_tree(path: Path, seal: object, description: str) -> list[dict[str, object]]:
+def _validate_retained_loader_tree(path: Path, seal: object, description: str,
+                                   digests: retained_file_digest.FileDigests | None = None) -> list[dict[str, object]]:
     value = _keys(seal, {"entries", "sha256"}, description)
     entries = value["entries"]
     _digest(value["sha256"], f"{description} hash")
     _require(isinstance(entries, list), f"{description} entries are not a list")
     canonical = json.dumps(entries, sort_keys=True, separators=(",", ":")).encode()
     _require(hashlib.sha256(canonical).hexdigest() == value["sha256"], f"{description} seal hash differs")
-    actual = _loader_tree_entries(path)
+    actual = _loader_tree_entries(path, digests)
     _require(len(entries) == len(actual), f"{description} entry roster differs")
     for expected, observed in zip(entries, actual):
         _require(isinstance(expected, dict), f"{description} has a non-object entry")
@@ -1151,7 +1153,8 @@ def _validate_loader_behavior(name: str, case: Mapping[str, Any], raw_records: _
 def _validate_loader_case(root: Path, source_mount: str, report_root: Path, product: Path,
                           product_files: Mapping[str, str], product_digests: retained_file_digest.FileDigests,
                           oracle: Mapping[str, Any], producer_linker: Mapping[str, str],
-                          name: str, value: object) -> None:
+                          name: str, value: object,
+                          tree_digests: retained_file_digest.FileDigests | None = None) -> None:
     loader = _loader()
     case = _require_case(value, name, loader)
     _require(case["status"] == "pass" and case["result"] == "pass", f"loader case {name} did not pass")
@@ -1166,7 +1169,8 @@ def _validate_loader_case(root: Path, source_mount: str, report_root: Path, prod
     roots = _keys(case["execution_roots"], {"oracle", "candidate"}, f"loader case {name} roots")
     for arm in ("oracle", "candidate"):
         retained_root = report_root / "cases" / name / (arm + "-root")
-        root_entries = _validate_retained_loader_tree(retained_root, roots[arm], f"loader case {name} {arm} root")
+        root_entries = _validate_retained_loader_tree(retained_root, roots[arm], f"loader case {name} {arm} root",
+                                                      tree_digests)
         _validate_loader_execution_root(root, retained_root, source_mount, product, oracle, producer_linker, name, case, loader, arm,
                                         root_entries, product_digests)
     _require(_hash_within(report_root / "cases" / name / "oracle-root", MUSL_LOADER, "loader oracle") == oracle["libc_sha256"],
@@ -1201,8 +1205,13 @@ def _loader_producer_linker(value: object) -> dict[str, str]:
 
 
 def validate_loader_report(report_path: Path, dynamic_product: Path, *, expected_oracle: Mapping[str, object],
-                           root: Path = ROOT) -> dict[str, object]:
-    """Validate one complete retained 21-case synthetic-loader report."""
+                           root: Path = ROOT,
+                           digests: retained_file_digest.FileDigests | None = None) -> dict[str, object]:
+    """Validate one complete retained 21-case synthetic-loader report.
+
+    ``digests`` lets a caller that already hashed this retained tree in the
+    same validation share its stable physical-file digests.
+    """
 
     checkout = _checked_root(root)
     report_path = _physical_file(report_path, "synthetic-loader report")
@@ -1242,10 +1251,10 @@ def validate_loader_report(report_path: Path, dynamic_product: Path, *, expected
     producer_linker = _loader_producer_linker(report["producer_linker_before"])
     _require(report["producer_linker_after"] == producer_linker,
              "synthetic-loader pinned producer linker changed during execution")
-    product_digests = retained_file_digest.FileDigests(hardlinks_only=False)
+    product_digests = digests if digests is not None else retained_file_digest.FileDigests(hardlinks_only=False)
     for name in LOADER_CASES:
         _validate_loader_case(checkout, source_mount, report_root, dynamic_product, product_files, product_digests,
-                              oracle, producer_linker, name, report["cases"][name])
+                              oracle, producer_linker, name, report["cases"][name], digests)
     _require(loader_tree_seal(dynamic_product) == product_seal,
              "synthetic-loader supplied product changed during validation")
     return {"component": "synthetic-loader", "case_count": len(LOADER_CASES),
@@ -1447,7 +1456,8 @@ def _corpus_root_entries(root: Path, hardlinks: retained_file_digest.FileDigests
             mode = metadata.st_mode
             item: dict[str, object] = {"mode": stat.S_IMODE(mode)}
             if stat.S_ISREG(mode):
-                item.update(kind="file", sha256=_sha256_walked_file(child.path, hardlinks), size=metadata.st_size)
+                item.update(kind="file", sha256=_sha256_walked_file(child.path, hardlinks, metadata),
+                            size=metadata.st_size)
             elif stat.S_ISDIR(mode):
                 item["kind"] = "directory"
                 pending.append((child.path, relative + "/"))
@@ -1778,8 +1788,13 @@ def _validate_corpus_payload(root: Path, record: object, manifest: Any, corpus: 
 
 
 def validate_corpus_report(report_path: Path, dynamic_product: Path, *, expected_oracle: Mapping[str, object],
-                           root: Path = ROOT) -> dict[str, object]:
-    """Validate one complete retained 34-case owned package-corpus report."""
+                           root: Path = ROOT,
+                           digests: retained_file_digest.FileDigests | None = None) -> dict[str, object]:
+    """Validate one complete retained 34-case owned package-corpus report.
+
+    ``digests`` lets a caller that already hashed this retained tree in the
+    same validation share its stable physical-file digests.
+    """
 
     checkout = _checked_root(root)
     report_path = _physical_file(report_path, "package-corpus report")
@@ -1822,7 +1837,7 @@ def validate_corpus_report(report_path: Path, dynamic_product: Path, *, expected
     _validate_corpus_payload(payload_path, report["application_payload"], manifest, corpus)
     payload_retention_modes = _retention_modes(report["application_payload"]["retention_modes"],
                                                "package-corpus application payload")
-    hardlinks = retained_file_digest.FileDigests(hardlinks_only=True)
+    hardlinks = digests if digests is not None else retained_file_digest.FileDigests(hardlinks_only=True)
     payload_entries = _corpus_root_entries(payload_path, hardlinks)
     try:
         _require(_corpus_tree_sha256(corpus, payload_path, "package-corpus retained application payload",

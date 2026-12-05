@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -400,6 +401,25 @@ class OwnedLoaderCorpusEvidenceTests(unittest.TestCase):
         identity = evidence.validate_loader_report(report, self.product, expected_oracle=self.expected_oracle, root=ROOT)
         self.assertEqual(identity["case_count"], len(evidence.LOADER_CASES))
         self.assertEqual(identity["product_manifest_sha256"], sha256(self.product / "share/crabc/manifest.json"))
+
+    def test_shared_digest_table_rereads_a_retained_file_changed_after_its_first_hash(self) -> None:
+        report = self._loader_report()
+        digest = evidence.retained_file_digest
+        with mock.patch.object(digest.time, "time_ns", return_value=time.time_ns() + 3_000_000_000):
+            shared = digest.FileDigests(hardlinks_only=False)
+        evidence.validate_loader_report(report, self.product, expected_oracle=self.expected_oracle, root=ROOT,
+                                        digests=shared)
+        self.assertTrue(shared.values)
+        case = evidence.LOADER_CASES[0]
+        retained = report.parent / "cases" / case / "oracle-root/usr/lib/libc.so"
+        before = retained.stat()
+        retained.write_bytes(b"PINNED MUSL RUNTIME\n")
+        os.utime(retained, ns=(before.st_atime_ns, before.st_mtime_ns))
+        self.assertEqual(retained.stat().st_size, before.st_size)
+        with self.assertRaisesRegex(evidence.LoaderCorpusEvidenceError,
+                                    f"loader case {case} oracle root entry usr/lib/libc.so differs"):
+            evidence.validate_loader_report(report, self.product, expected_oracle=self.expected_oracle, root=ROOT,
+                                            digests=shared)
 
     def test_loader_reader_checks_product_membership_during_each_case(self) -> None:
         report = self._loader_report()

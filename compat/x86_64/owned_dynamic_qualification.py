@@ -185,9 +185,10 @@ def require(condition: bool, message: str) -> None:
         raise QualificationError(message)
 
 
-def digest(path: Path | str, hardlinks: retained_file_digest.FileDigests | None = None) -> str:
+def digest(path: Path | str, hardlinks: retained_file_digest.FileDigests | None = None,
+           metadata: os.stat_result | None = None) -> str:
     try:
-        return retained_file_digest.sha256(path, hardlinks)
+        return retained_file_digest.sha256(path, hardlinks, metadata)
     except OSError as error:
         raise QualificationError(f"missing or unsafe evidence: {path}") from error
 
@@ -471,7 +472,8 @@ def make_retained_evidence_readable(root: Path) -> None:
     This mutates only the exact admitted evidence tree. Symlinks are described
     but never followed and special nodes stay unchanged. Regular-file execute
     and write bits and directory write bits stay intact. Runtime permissions have already
-    been tested before this retention policy runs.
+    been tested before this retention policy runs. A node that already has its
+    bits is left untouched, so its change time still dates its last write.
     """
     root = evidence_path(root)
     require(root.is_dir() and not root.is_symlink(), "retained evidence root must be a physical directory")
@@ -481,13 +483,15 @@ def make_retained_evidence_readable(root: Path) -> None:
         require(path.is_relative_to(root), "retained evidence escapes its exact root")
         mode = path.lstat().st_mode
         if stat.S_ISDIR(mode):
-            os.chmod(path, stat.S_IMODE(mode) | 0o555, follow_symlinks=False)
+            if stat.S_IMODE(mode) & 0o555 != 0o555:
+                os.chmod(path, stat.S_IMODE(mode) | 0o555, follow_symlinks=False)
             pending.extend(path.iterdir())
-        elif stat.S_ISREG(mode):
+        elif stat.S_ISREG(mode) and stat.S_IMODE(mode) & 0o444 != 0o444:
             os.chmod(path, stat.S_IMODE(mode) | 0o444, follow_symlinks=False)
 
 
-def artifact_snapshot(log: Path, source_mount: str, *, contents: bool = True) -> dict:
+def artifact_snapshot(log: Path, source_mount: str, *, contents: bool = True,
+                      digests: retained_file_digest.FileDigests | None = None) -> dict:
     """Seal post-execution evidence, including derived ELF and link receipts.
 
     Without contents the snapshot keeps every entry's type, mode and link
@@ -496,7 +500,7 @@ def artifact_snapshot(log: Path, source_mount: str, *, contents: bool = True) ->
     directories = leaf_evidence_directories(log, source_mount)
     require(directories, "leaf did not identify retained artifact evidence")
     result = {}
-    hardlinks = retained_file_digest.FileDigests(hardlinks_only=True)
+    hardlinks = digests if digests is not None else retained_file_digest.FileDigests(hardlinks_only=True)
     for directory in sorted(directories):
         entries = {}
         pending = [(os.fspath(directory), "")]
@@ -505,10 +509,11 @@ def artifact_snapshot(log: Path, source_mount: str, *, contents: bool = True) ->
             with os.scandir(current) as children:
                 for child in children:
                     name = child.name if not parent else f"{parent}/{child.name}"
-                    mode = child.stat(follow_symlinks=False).st_mode
+                    metadata = child.stat(follow_symlinks=False)
+                    mode = metadata.st_mode
                     entry = {"mode": stat.S_IMODE(mode), "type": stat.S_IFMT(mode)}
                     if stat.S_ISREG(mode) and contents:
-                        entry["sha256"] = digest(child.path, hardlinks)
+                        entry["sha256"] = digest(child.path, hardlinks, metadata)
                     elif stat.S_ISLNK(mode):
                         entry["target"] = os.readlink(child.path)
                     entries[name] = entry
@@ -635,7 +640,8 @@ def validate_dns_isolation(log: Path, source_mount: str, temporary: Path) -> Non
 
 
 def validate_loader_corpus_case(work: Path, product: str, case: str, log: Path,
-                               source_mount: str, manifest: str) -> None:
+                               source_mount: str, manifest: str, *,
+                               digests: retained_file_digest.FileDigests | None = None) -> None:
     """Require full native corpus evidence for the exact supplied product.
 
     A successful subprocess and a sealed artifact tree do not establish that
@@ -660,7 +666,7 @@ def validate_loader_corpus_case(work: Path, product: str, case: str, log: Path,
     expected_oracle = {key: oracle[key] for key in oracle_keys}
     validate = native.validate_loader_report if case == "loader-synthetic" else native.validate_corpus_report
     try:
-        validate(report, supplied, root=ROOT, expected_oracle=expected_oracle)
+        validate(report, supplied, root=ROOT, expected_oracle=expected_oracle, digests=digests)
     except native.LoaderCorpusEvidenceError as error:
         raise QualificationError(f"{case} evidence rejected: {error}") from error
 
@@ -780,8 +786,9 @@ def _run_case(work: Path, product: str, case: str, source: str, manifest: str,
     source_after = source_seal.product_source_digest(ROOT)
     require(source_after == source and _product_identity(work / product, source_after) == manifest,
             "source or installed product changed during coverage case")
+    digests = retained_file_digest.FileDigests(hardlinks_only=False)
     if case in LOADER_CORPUS_CASES:
-        validate_loader_corpus_case(work, product, case, log, str(ROOT), manifest)
+        validate_loader_corpus_case(work, product, case, log, str(ROOT), manifest, digests=digests)
     isolation = {}
     if case in DNS_CASES:
         validate_dns_isolation(log, str(ROOT), temporary)
@@ -789,7 +796,7 @@ def _run_case(work: Path, product: str, case: str, source: str, manifest: str,
         isolation["isolation_temporary"] = str(temporary)
     elif case in LOADER_CORPUS_CASES:
         isolation["isolation_command"] = command
-    artifacts = artifact_snapshot(log, str(ROOT))
+    artifacts = artifact_snapshot(log, str(ROOT), digests=digests)
     pruned = execution_root_digests(case, artifacts)
     if pruned:
         artifacts = prune_execution_roots(artifacts, pruned)
@@ -848,8 +855,12 @@ def without_digests(artifacts: dict) -> dict:
 
 
 def validate_case(record: dict, product: str, case: str, source: str, manifest: str,
-                  *, contents: bool = True) -> None:
-    """Validate one case; without contents, check its record and artifact shape only."""
+                  *, contents: bool = True, digests: retained_file_digest.FileDigests | None = None) -> None:
+    """Validate one case; without contents, check its record and artifact shape only.
+
+    The leaf snapshot and the native loader/corpus reader walk the same
+    retained files; one ``digests`` table hashes each stable file once.
+    """
     script, mode = ALL_CASES[case]
     expected = {"schema": SCHEMA, "product": product, "case": case, "script": script,
                 "entry_mode": mode, "source_sha256": source, "manifest_sha256": manifest,
@@ -872,11 +883,14 @@ def validate_case(record: dict, product: str, case: str, source: str, manifest: 
                 "leaf artifact evidence changed")
         return
     require(digest(log) == record["log_sha256"], "coverage log hash mismatch")
-    require(artifact_snapshot(log, record["source_mount"]) == record["artifacts"], "leaf artifact evidence changed")
+    if digests is None:
+        digests = retained_file_digest.FileDigests(hardlinks_only=False)
+    require(artifact_snapshot(log, record["source_mount"], digests=digests) == record["artifacts"],
+            "leaf artifact evidence changed")
     if case in DNS_CASES:
         validate_dns_isolation(log, record["source_mount"], temporary)
     elif case in LOADER_CORPUS_CASES:
-        validate_loader_corpus_case(work, product, case, log, record["source_mount"], manifest)
+        validate_loader_corpus_case(work, product, case, log, record["source_mount"], manifest, digests=digests)
 
 
 def base_evidence(work: Path, manifests: dict[str, str]) -> dict[str, str]:

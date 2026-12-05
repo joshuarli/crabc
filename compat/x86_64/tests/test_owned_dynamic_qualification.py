@@ -926,9 +926,9 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
         hashed = []
         original_digest = qualification.digest
 
-        def counting_digest(path, hardlinks=None):
+        def counting_digest(path, hardlinks=None, metadata=None):
             hashed.append(Path(path))
-            return original_digest(path, hardlinks)
+            return original_digest(path, hardlinks, metadata)
 
         with mock.patch.object(qualification, "digest", side_effect=counting_digest), \
              contextlib.redirect_stdout(io.StringIO()):
@@ -1252,7 +1252,8 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
                  side_effect=qualification.QualificationError("partial corpus receipt")) as validate:
             with self.assertRaisesRegex(qualification.QualificationError, "partial corpus"):
                 qualification.run_case(self.work, "installed", case)
-            validate.assert_called_once_with(self.work, "installed", case, log, str(self.root), self.manifest)
+            validate.assert_called_once_with(self.work, "installed", case, log, str(self.root), self.manifest,
+                                             digests=mock.ANY)
         self.assertFalse(record.exists())
         self.assertTrue(log.is_file())
 

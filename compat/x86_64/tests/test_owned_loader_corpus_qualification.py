@@ -67,7 +67,7 @@ class NativeLoaderCorpusQualificationTests(unittest.TestCase):
                 qualification.validate_loader_corpus_case(self.work, "installed", case,
                     self.log, str(self.root), self.digest)
                 method.assert_called_once_with(self.report, self.product, root=self.root,
-                    expected_oracle=self.oracle)
+                    expected_oracle=self.oracle, digests=None)
 
     def test_partial_or_false_native_report_cannot_be_replaced_by_exit_status(self):
         reader = self.reader("full native roster did not pass")
