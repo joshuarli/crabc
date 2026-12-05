@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 27
+Next: 31
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -38,6 +38,15 @@ Next: 27
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
+### CRAB-27 · P2 · Dynamic reproducibility build takes the first build's compiled libc from kache
+
+- **Area:** Product reproducibility · qualification
+- **Where:** scripts/native_build_tools.py `environment()` (`RUSTC_WRAPPER=/usr/local/bin/kache`, `KACHE_CACHE_DIR=.work/<arch>/kache`); scripts/build_x86_64_owned_dynamic_sysroot.py; libc/build.rs:82 and libc/src/c_abi/x86_64/static_archive_member.rs:40
+- **Problem:** `dynamic-products` builds the installed product and then a second one to compare with it. In the `83e219ecb` run the second build's crabc-libc (`c`) was a kache `local_hit` in 18 s under the same key `2323d728…` as the first build's 289 s miss. Every dependency, build script, the builtins, the CRT objects and both attachment objects also hit; only `ldso` compiled, because its `--emit=dep-info` output is not cacheable. The comparison therefore shows that the cache returns what it stored, not that two compilations agree. The static reproduction does recompile libc, but by accident: it `include!`s `$OUT_DIR/musl_objects/<stem>.rs`, and `OUT_DIR` sits under a random stage tempdir, so its key changes on every build. Events are in Lisa's `.work/wt/f3-release-integrated/.work/x86_64/kache/events.jsonl`.
+- **Recommendation:** Give the second build its own empty `KACHE_CACHE_DIR` (or no wrapper) so it compiles, and decide whether that cost (about 5 minutes of libc compile at Lisa's usual load) belongs in the `correctness` profile. Acceptance: the second build's kache events record misses for crabc-libc and the products still compare equal.
+- **Fix with:** root-cause
+- **Effort:** S
+
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
 
 - **Area:** compat · qualification
@@ -45,6 +54,33 @@ Next: 27
 - **Problem:** POSIX admission receipts name artifacts under .work/<arch>/tmp (for example tmp/owned-crypt-runtime.*/profile-request.json). promotion-closure runs the ledger in a read-only container whose private tmp hides them, so its replay fails (missing or unreadable artifact), and any tmp cleanup would invalidate a retained candidate. Found while fixing step 85 (db31816bd). Qualification state: at `0d62e6011` fresh POSIX and text-family producers retain their companion evidence under the candidate. On Lisa the crypt collector passed with global tmp empty and rejected individual mutations to the request, command, compiler identity, product header and raw output. Its native inputs and evidence are retained at `~/qualification-evidence/crabc/0d62e60111dca3c426d73af29d3e634008ffb6d6/crypt-replay.tar`. The installed atomic companion also passed replay after scratch cleanup. Close this issue after read-only `promotion-closure` accepts the complete corrected candidate from a durable copy with global tmp empty.
 - **Recommendation:** Have the producers keep admission inputs below the run work root instead of tmp, then make promotion-closure replay them; add a test that replays receipts with tmp empty.
 - **Fix with:** root-cause
+- **Effort:** M
+
+### CRAB-28 · P3 · Two qualification cases failed once each under host load and did not reproduce
+
+- **Area:** Qualification · asynchronous I/O, package corpus
+- **Where:** the `aio` dynamic case `dynamic-non-pie-direct` row `fresh-signal`; the package corpus `sqlite3` case and its 12 s case timeout
+- **Problem:** On Lisa at load 20–28 on 8 CPUs, `aio` failed once with `fresh-signal-handler-close-pending=observed attempt=126`, and `sqlite3` hit its 12 s timeout once while the disk was busy. Both passed when rerun. Either one fails a multi-hour fresh run, and the evidence does not say whether the aio row is a lost signal or a stalled host.
+- **Recommendation:** On recurrence keep the case's work directory, then rerun the retained binary under CPU and disk saturation to separate a runtime race from a scheduling stall. Fix a race in its owner; do not widen a bound to hide one. For `sqlite3`, decide whether 12 s is a correctness bound or a hang guard.
+- **Fix with:** root-cause
+- **Effort:** M
+
+### CRAB-29 · P3 · Product builds pin CARGO_BUILD_JOBS=2 without a recorded reason
+
+- **Area:** Product build
+- **Where:** scripts/build_x86_64_owned_sysroot.py `build_runtime_inputs`; scripts/build_x86_64_owned_dynamic_sysroot.py `build_staged_payload` (two sites); parked branch `perf/product-builds` at `eb17e0272`
+- **Problem:** `2170211dc` bounded the producers' Cargo concurrency and gave no reason. Two from-scratch static mallocng builds with empty kache directories, at 2 and at 8 jobs, produced byte-identical products (1,172 files, same `libc.a` and manifest) in 121.6 s and 82.3 s at load 11–15. `eb17e0272` switches the three sites to the process's CPU count. It was not merged: the dynamic sites have no identity build of their own, and the three dynamic product chains run in parallel beside timing-limited cases, so more build threads raise contention exactly there.
+- **Recommendation:** State why the bound exists. If it is neither memory nor contention with the cases, run the 2-versus-N identity build for the dynamic product and merge `eb17e0272`.
+- **Fix with:** none
+- **Effort:** S
+
+### CRAB-30 · P3 · Repeated qualification work that only a contract change can remove
+
+- **Area:** Qualification harness
+- **Where:** compat/x86_64/owned_text_math_locale_stdio_family.py; the text-locale-numeric and pthread family aggregates; the regex reader; compat/x86_64/crabc_cc_owned_dynamic.py and crabc_cc_static.py; `_write_json` in the collectors
+- **Problem:** The wall-time lanes removed redundant work that left every check and message intact. They reported, and did not take, work that a step repeats by contract: the text family replays every reader a second time; the text-locale-numeric aggregate is collected three times and the pthread family validated three times; the regex reader re-runs its oracle; the musl oracle is traced once per product; every compiler-driver call compiles about 150 KB of product Python from source (about 110 ms, roughly 17,000 calls a run) because the product ships no bytecode; collectors `fsync` every JSON file; and the reproducibility builds run one after another.
+- **Recommendation:** Decide each one as a contract question (what the step promises), not as a performance patch. Measure the step first; several are under a minute.
+- **Fix with:** architect
 - **Effort:** M
 
 ### CRAB-23 · P4 · Validators and the parity ledger read plan.md, blocking its move into the roadmap
