@@ -67,6 +67,25 @@ printf 'owned differential evidence: %s\n' "$work"
 # supplied dynamic driver. Later links receive only its retained ET_REL object.
 python3 -B "$HELPER" record-compile --dynamic "$provided_dynamic" --work "$work"
 
+# Bash marks coprocess descriptors close-on-exec and the saved runner streams
+# are closed again, so compilers and contained workloads inherit no extra fd.
+exec {runner_stdin}<&0 {runner_stdout}>&1
+coproc HELPER_SERVER {
+    exec python3 -B "$HELPER" serve --requests 3 --replies 4 \
+        3<&0 4>&1 0<&"$runner_stdin" 1>&"$runner_stdout" {runner_stdin}<&- {runner_stdout}>&-
+}
+exec {runner_stdin}<&- {runner_stdout}>&-
+
+served_helper() {
+    local status
+    if [ -n "${HELPER_SERVER[1]-}" ] && printf '%s\0' "$#" "$@" >&"${HELPER_SERVER[1]}" &&
+        IFS= read -r status <&"${HELPER_SERVER[0]}"; then
+        return "$status"
+    fi
+    printf 'owned differential: evidence helper server stopped before answering %s\n' "$1" >&2
+    return 1
+}
+
 run_in_root() {
     local root="$1" prefix="$2" status=0
     shift 2
@@ -83,14 +102,14 @@ prepare_file_root() {
     local root="$1" executable="$2" copy_record="$3" root_record="$4"
     mkdir "$root"
     cp -a -- "$executable" "$root/consumer"
-    python3 -B "$HELPER" record-file-copy --source "$executable" --copy "$root/consumer" \
+    served_helper record-file-copy --source "$executable" --copy "$root/consumer" \
         --record "$copy_record"
     mkdir "$root/tmp"
     chmod 1777 "$root/tmp"
     # ``$work`` can inherit its group directory's setgid bit.  The contained
     # workload contract is exactly sticky world-writable 1777, not 3777.
     chmod g-s "$root/tmp"
-    python3 -B "$HELPER" attest-file-root --source "$executable" --root "$root" --phase pre \
+    served_helper attest-file-root --source "$executable" --root "$root" --phase pre \
         --record "$root_record"
 }
 
@@ -100,21 +119,21 @@ prepare_dynamic_root() {
     cp -a -- "$provided_dynamic/." "$root/"
     # Validate the copied product before the disposable application is added;
     # its manifest and every payload mode then bind the runtime actually used.
-    python3 -B "$HELPER" record-product-copy --kind dynamic --source "$provided_dynamic" \
+    served_helper record-product-copy --kind dynamic --source "$provided_dynamic" \
         --copy "$root" --record "$product_record"
     cp -a -- "$executable" "$root/consumer"
-    python3 -B "$HELPER" record-file-copy --source "$executable" --copy "$root/consumer" \
+    served_helper record-file-copy --source "$executable" --copy "$root/consumer" \
         --record "$file_record"
     mkdir "$root/tmp"
     chmod 1777 "$root/tmp"
     chmod g-s "$root/tmp"
-    python3 -B "$HELPER" attest-dynamic-root --source "$provided_dynamic" --root "$root" \
+    served_helper attest-dynamic-root --source "$provided_dynamic" --root "$root" \
         --executable "$executable" --phase pre --record "$root_record"
 }
 
 compare_case() {
     local case="$1" reference_prefix="$2" candidate_label="$3" candidate_prefix="$4"
-    python3 -B "$HELPER" compare --case "$case" --reference-label musl \
+    served_helper compare --case "$case" --reference-label musl \
         --reference-status "$reference_prefix.status" --reference-stdout "$reference_prefix.stdout" \
         --reference-stderr "$reference_prefix.stderr" --candidate-label "$candidate_label" \
         --candidate-status "$candidate_prefix.status" --candidate-stdout "$candidate_prefix.stdout" \
@@ -142,7 +161,7 @@ run_static_case() {
         --record "$work/links/$case-static-$mode.json"
     prepare_file_root "$root" "$candidate" "$work/copies/$case-static-$mode-executable.json" "$root_pre"
     run_in_root "$root" "$prefix" /consumer
-    python3 -B "$HELPER" attest-file-root --source "$candidate" --root "$root" --phase post \
+    served_helper attest-file-root --source "$candidate" --root "$root" --phase post \
         --record "$root_post"
     compare_case "$case" "$reference_prefix" "static-$mode" "$prefix"
 }
@@ -171,7 +190,7 @@ run_dynamic_case() {
         else
             run_in_root "$root" "$prefix" /consumer
         fi
-        python3 -B "$HELPER" attest-dynamic-root --source "$provided_dynamic" --root "$root" \
+        served_helper attest-dynamic-root --source "$provided_dynamic" --root "$root" \
             --executable "$candidate" --phase post \
             --record "$work/copies/$case-dynamic-$mode-$entry-root-post.json"
         compare_case "$case" "$reference_prefix" "dynamic-$mode-$entry" "$prefix"
@@ -190,7 +209,7 @@ for case in "${CASES[@]}"; do
     prepare_file_root "$reference_root" "$oracle" "$work/copies/$case-musl-executable.json" \
         "$work/copies/$case-musl-root-pre.json"
     run_in_root "$reference_root" "$reference_prefix" /consumer
-    python3 -B "$HELPER" attest-file-root --source "$oracle" --root "$reference_root" --phase post \
+    served_helper attest-file-root --source "$oracle" --root "$reference_root" --phase post \
         --record "$work/copies/$case-musl-root-post.json"
 
     if [ -n "$provided_static" ]; then
@@ -200,6 +219,10 @@ for case in "${CASES[@]}"; do
     run_dynamic_case "$case" pie "$reference_prefix"
     run_dynamic_case "$case" non-pie "$reference_prefix"
 done
+
+server_process=$HELPER_SERVER_PID
+eval "exec ${HELPER_SERVER[1]}>&-"
+wait "$server_process"
 
 summary_arguments=(summarize --work "$work")
 if [ -n "$provided_static" ]; then

@@ -271,6 +271,121 @@ class OwnedDifferentialTests(unittest.TestCase):
             with self.assertRaisesRegex(helper.EvidenceError, "not a physical regular file"):
                 helper.tree_file_digest(fifo)
 
+    def test_served_commands_answer_exactly_like_separate_helper_processes(self) -> None:
+        with self.temporary_directory() as directory:
+            root = Path(directory)
+            for side, status, stdout in (("reference", "0\n", b"foundational: errno=2 x\n"),
+                                         ("same", "0\n", b"foundational: errno=2 x\n"),
+                                         ("other", "1\n", b"foundational: errno=3 x\n")):
+                (root / f"{side}.status").write_text(status)
+                (root / f"{side}.stdout").write_bytes(stdout)
+                (root / f"{side}.stderr").write_bytes(b"")
+            (root / "site").mkdir()
+            (root / "site/sitecustomize.py").write_text(
+                "import json, os\n"
+                "if os.environ.get('INJECT_UNEXPECTED_ERROR'):\n"
+                "    def dump(*arguments, **keywords):\n"
+                "        raise RuntimeError('injected unexpected error')\n"
+                "    json.dump = dump\n"
+            )
+
+            def compare(record: Path, candidate: str = "same") -> list[str]:
+                return ["compare", "--case", "foundational", "--reference-label", "musl",
+                        "--reference-status", str(root / "reference.status"),
+                        "--reference-stdout", str(root / "reference.stdout"),
+                        "--reference-stderr", str(root / "reference.stderr"),
+                        "--candidate-label", "dynamic-pie-kernel",
+                        "--candidate-status", str(root / f"{candidate}.status"),
+                        "--candidate-stdout", str(root / f"{candidate}.stdout"),
+                        "--candidate-stderr", str(root / f"{candidate}.stderr"),
+                        "--record", str(record)]
+
+            def requests(records: Path) -> list[list[str]]:
+                records.mkdir()
+                return [
+                    compare(records / "pass.json"),
+                    compare(records / "fail.json", "other"),
+                    compare(records / "pass.json"),
+                    compare(records / "absent/record.json")[:-2],
+                    compare(records / "unexpected.json"),
+                    ["record-file-copy", "--source", str(root / "same.stdout"), "--copy",
+                     str(root / "other.stdout"), "--record", str(records / "copy.json")],
+                ]
+
+            environment = {**os.environ, "PYTHONPATH": str(root / "site")}
+            unexpected = {**environment, "INJECT_UNEXPECTED_ERROR": "1"}
+            direct = []
+            for index, arguments in enumerate(requests(root / "direct")):
+                with (root / "direct.out").open("w+b") as stdout, (root / "direct.err").open("w+b") as stderr:
+                    completed = subprocess.run(
+                        ["python3", "-B", str(HELPER), *arguments], cwd=ROOT, stdin=subprocess.DEVNULL,
+                        stdout=stdout, stderr=stderr, env=unexpected if index == 4 else environment, check=False,
+                    )
+                    stdout.seek(0)
+                    stderr.seek(0)
+                    direct.append((completed.returncode, stdout.read(), stderr.read()))
+
+            served = []
+            for index, arguments in enumerate(requests(root / "served")):
+                request_read, request_write = os.pipe()
+                reply_read, reply_write = os.pipe()
+                with (root / "served.out").open("w+b") as stdout, (root / "served.err").open("w+b") as stderr:
+                    process = subprocess.Popen(
+                        ["python3", "-B", str(HELPER), "serve", "--requests", str(request_read),
+                         "--replies", str(reply_write)], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=stdout,
+                        stderr=stderr, pass_fds=(request_read, reply_write),
+                        env=unexpected if index == 4 else environment,
+                    )
+                    os.close(request_read)
+                    os.close(reply_write)
+                    with os.fdopen(request_write, "wb") as request, os.fdopen(reply_read, "rb") as reply:
+                        request.write(b"".join(field.encode() + b"\0" for field in [str(len(arguments)), *arguments]))
+                        request.flush()
+                        status = int(reply.readline())
+                    self.assertEqual(process.wait(timeout=60), 0)
+                    stdout.seek(0)
+                    stderr.seek(0)
+                    served.append((status, stdout.read(), stderr.read()))
+
+            normalized = [(status, out.replace(b"/served/", b"/direct/"), err.replace(b"/served/", b"/direct/"))
+                          for status, out, err in served]
+            self.assertEqual(normalized, direct)
+            self.assertEqual([status for status, _, _ in direct], [0, 1, 1, 2, 1, 1])
+            self.assertIn(b"RuntimeError: injected unexpected error", direct[4][2])
+            for name in ("pass.json", "fail.json"):
+                self.assertEqual((root / "served" / name).read_bytes(), (root / "direct" / name).read_bytes())
+
+    def test_one_server_answers_requests_in_order_and_stops_at_end_of_input(self) -> None:
+        with self.temporary_directory() as directory:
+            root = Path(directory)
+            (root / "a").write_bytes(b"payload\n")
+            (root / "b").write_bytes(b"payload\n")
+            records = [root / f"copy-{index}.json" for index in range(3)]
+            fields: list[str] = []
+            for record in records:
+                arguments = ["record-file-copy", "--source", str(root / "a"), "--copy", str(root / "b"),
+                             "--record", str(record)]
+                fields.extend([str(len(arguments)), *arguments])
+            fields.extend(["1", "validate-summary"])
+            request_read, request_write = os.pipe()
+            reply_read, reply_write = os.pipe()
+            process = subprocess.Popen(
+                ["python3", "-B", str(HELPER), "serve", "--requests", str(request_read), "--replies", str(reply_write)],
+                cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                pass_fds=(request_read, reply_write),
+            )
+            os.close(request_read)
+            os.close(reply_write)
+            with os.fdopen(request_write, "wb") as request:
+                request.write(b"".join(field.encode() + b"\0" for field in fields))
+            with os.fdopen(reply_read, "rb") as reply:
+                answers = reply.read()
+            _, stderr = process.communicate(timeout=60)
+            self.assertEqual(answers, b"0\n0\n0\n")
+            self.assertEqual(process.returncode, 1)
+            self.assertIn(b"does not serve this command", stderr)
+            self.assertTrue(all(record.is_file() for record in records))
+
     def test_runner_is_a_consumer_only_non_promoting_component(self) -> None:
         runner = RUNNER.read_text(encoding="utf-8")
         for required in (

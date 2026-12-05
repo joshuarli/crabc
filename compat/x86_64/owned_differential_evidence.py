@@ -21,7 +21,8 @@ import re
 import stat
 import subprocess
 import sys
-from typing import Any
+import types
+from typing import Any, BinaryIO
 
 
 sys.dont_write_bytecode = True
@@ -1320,6 +1321,91 @@ def command_validate_summary(arguments: argparse.Namespace) -> int:
     return 0
 
 
+SERVED_COMMANDS = frozenset({
+    "record-product-copy", "record-file-copy", "attest-file-root", "attest-dynamic-root", "compare",
+})
+
+
+def read_field(stream: BinaryIO) -> bytes | None:
+    field = bytearray()
+    while (byte := stream.read(1)) != b"\0":
+        if not byte:
+            if field:
+                fail("evidence helper request ended inside a field")
+            return None
+        field += byte
+    return bytes(field)
+
+
+def read_request(stream: BinaryIO) -> list[str] | None:
+    """Read one argument vector: its decimal length, then each argument, all NUL-terminated."""
+
+    count = read_field(stream)
+    if count is None:
+        return None
+    if re.fullmatch(rb"[0-9]+", count) is None:
+        fail("evidence helper request has no argument count")
+    arguments = []
+    for _ in range(int(count)):
+        field = read_field(stream)
+        if field is None:
+            fail("evidence helper request ended before its last argument")
+        arguments.append(os.fsdecode(field))
+    if not arguments or arguments[0] not in SERVED_COMMANDS:
+        fail(f"evidence helper does not serve this command: {arguments[:1]}")
+    return arguments
+
+
+def exit_status(error: SystemExit) -> int:
+    """Map SystemExit exactly as the interpreter does for a script's exit status."""
+
+    if error.code is None:
+        return 0
+    if isinstance(error.code, int):
+        return error.code
+    print(error.code, file=sys.stderr)
+    return 1
+
+
+def serve(requests: BinaryIO, replies: BinaryIO) -> int:
+    """Run the runner's served commands in this process, one request at a time.
+
+    Each request runs `main` with the same argv a separate `python3 -B HELPER`
+    process would receive and answers with the status that process would exit
+    with. Its stdout and stderr are the runner's own, flushed before the answer.
+    An unexpected exception is printed through sys.excepthook with the script's
+    entry frame in place of this loop, as the interpreter prints it at exit.
+    """
+
+    entry = sys._getframe()
+    while entry.f_back is not None:
+        entry = entry.f_back
+    program = sys.argv[0]
+    while (arguments := read_request(requests)) is not None:
+        sys.argv = [program, *arguments]
+        try:
+            status = main()
+        except SystemExit as error:
+            status = exit_status(error)
+        except Exception as error:
+            trace = error.__traceback__
+            error.__traceback__ = types.TracebackType(
+                trace.tb_next if trace is not None else None, entry, entry.f_lasti, entry.f_lineno,
+            )
+            sys.excepthook(type(error), error, error.__traceback__)
+            status = 1
+        sys.stdout.flush()
+        sys.stderr.flush()
+        replies.write(f"{status}\n".encode("ascii"))
+        replies.flush()
+    return 0
+
+
+def command_serve(arguments: argparse.Namespace) -> int:
+    with os.fdopen(arguments.requests, "rb", buffering=0) as requests, os.fdopen(arguments.replies, "wb") as replies:
+        return serve(requests, replies)
+
+
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     commands = result.add_subparsers(dest="command", required=True)
@@ -1413,6 +1499,14 @@ def parser() -> argparse.ArgumentParser:
     )
     validate_summary_command.add_argument("--work", type=Path, required=True)
     validate_summary_command.set_defaults(handler=command_validate_summary)
+
+    served = commands.add_parser(
+        "serve",
+        help="answer the runner's copy, root and comparison commands without one interpreter per command",
+    )
+    served.add_argument("--requests", type=int, required=True)
+    served.add_argument("--replies", type=int, required=True)
+    served.set_defaults(handler=command_serve)
     return result
 
 
