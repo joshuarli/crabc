@@ -852,6 +852,11 @@ def validate_report(root: Path, report_path: Path, *, require_static: bool = Tru
             executable_trees[executable.parent] = family.snapshot(executable.parent)
         check_execution_root(root, work, current_seal["dynamic"]["tree"], roots[label], cell, action,
                              executable, executable_trees[executable.parent], fixtures)
+    # Every root was compared with the tree sealed before the retained links
+    # were validated; one closing snapshot keeps a product changed since then
+    # from passing.
+    require(family.snapshot(dynamic_product) == current_seal["dynamic"]["tree"],
+            "dynamic calendar product differs from the tree its execution roots were compared with")
     return report
 
 

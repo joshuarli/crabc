@@ -502,10 +502,26 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
         with mock.patch.object(self.module.family, "snapshot", side_effect=snapshot) as observed:
             self.validate()
         observed_roots = [call.args[0] for call in observed.call_args_list]
-        self.assertNotIn(self.dynamic, observed_roots)
-        self.assertEqual(sorted(observed_roots), sorted(set(observed_roots)))
-        self.assertTrue(observed_roots)
-        self.assertTrue(all(path.parent == self.work / "executables" for path in observed_roots))
+        self.assertEqual(observed_roots[-1], self.dynamic)
+        executable_roots = observed_roots[:-1]
+        self.assertEqual(sorted(executable_roots), sorted(set(executable_roots)))
+        self.assertTrue(executable_roots)
+        self.assertTrue(all(path.parent == self.work / "executables" for path in executable_roots))
+
+    def test_product_changed_after_the_seal_fails_the_closing_snapshot(self) -> None:
+        snapshot = self.module.family.snapshot
+
+        def changed_after_seal(path, *args, **kwargs):
+            tree = snapshot(path, *args, **kwargs)
+            if path == self.dynamic:
+                leaf = next(name for name, value in tree.items() if isinstance(value, dict) and "sha256" in value)
+                tree = {**tree, leaf: {**tree[leaf], "sha256": "0" * 64}}
+            return tree
+
+        with mock.patch.object(self.module.family, "snapshot", side_effect=changed_after_seal):
+            with self.assertRaisesRegex(self.module.CalendarReceiptError,
+                                        "differs from the tree its execution roots were compared with"):
+                self.validate()
 
     def test_tzif_specification_check_never_runs_the_known_defect_oracle(self) -> None:
         plan = self.module.command_plan(self.root, self.work, self.static, self.dynamic, self.tools)
