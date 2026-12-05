@@ -245,6 +245,32 @@ class OwnedDifferentialTests(unittest.TestCase):
             with self.assertRaisesRegex(helper.EvidenceError, "tmp is not empty"):
                 helper.file_root_identity(source, execution_root)
 
+    def test_runtime_copy_entries_compare_bytes_without_following_final_links(self) -> None:
+        helper = load_helper()
+        with self.temporary_directory() as temporary:
+            root = Path(temporary)
+            source = root / "source"
+            copied = root / "copied"
+            for tree in (source, copied):
+                (tree / "usr/lib").mkdir(parents=True)
+                (tree / "usr/lib/libc.so").write_bytes(b"payload\n")
+            entries = helper.tree_entries(copied, "copied tree")
+            self.assertEqual(list(entries), ["usr", "usr/lib", "usr/lib/libc.so"])
+            helper.require_same_entry(source / "usr/lib/libc.so", entries["usr/lib/libc.so"], "usr/lib/libc.so")
+            (copied / "usr/lib/libc.so").write_bytes(b"payloaD\n")
+            with self.assertRaisesRegex(helper.EvidenceError, "entry bytes differ: usr/lib/libc.so"):
+                helper.require_same_entry(source / "usr/lib/libc.so", copied / "usr/lib/libc.so", "usr/lib/libc.so")
+            outside = root / "outside"
+            outside.write_bytes(b"payload\n")
+            link = copied / "usr/lib/link"
+            link.symlink_to(outside)
+            with self.assertRaisesRegex(helper.EvidenceError, "traverses a symlink"):
+                helper.tree_file_digest(link)
+            fifo = copied / "fifo"
+            os.mkfifo(fifo)
+            with self.assertRaisesRegex(helper.EvidenceError, "not a physical regular file"):
+                helper.tree_file_digest(fifo)
+
     def test_runner_is_a_consumer_only_non_promoting_component(self) -> None:
         runner = RUNNER.read_text(encoding="utf-8")
         for required in (
