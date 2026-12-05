@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -289,6 +290,44 @@ class OwnedCryptRuntimeTests(unittest.TestCase):
                         "linkage": mode,
                     })
                     self.assertEqual(json.loads(identity.read_text(encoding="utf-8"))["linkage"], mode)
+
+    def test_path_helpers_reject_symlink_hops_and_wrong_node_kinds(self) -> None:
+        evidence = load_evidence()
+        scratch = ROOT / ".work" / "x86_64" / "tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="owned-crypt-paths.", dir=scratch) as temporary:
+            fixture = Path(temporary)
+            real = fixture / "real"
+            (real / "nested").mkdir(parents=True)
+            payload = real / "nested" / "payload"
+            payload.write_bytes(b"payload\n")
+            (fixture / "hop").symlink_to(real)
+            (real / "alias").symlink_to("nested/payload")
+            hashed = hashlib.sha256(b"payload\n").hexdigest()
+
+            self.assertEqual(evidence.file_record(payload, "payload"), {"path": str(payload), "sha256": hashed})
+            self.assertEqual(evidence.digest(payload), hashed)
+            self.assertEqual(evidence.directory(real / "nested", "nested"), real / "nested")
+            self.assertEqual(evidence.alias_record(real / "alias", "alias"),
+                             {"path": str(real / "alias"), "target": "nested/payload"})
+            hop = fixture / "hop" / "nested" / "payload"
+            for label, call, path, message in (
+                ("record hop", evidence.file_record, hop, "payload traverses a symlink"),
+                ("directory hop", evidence.directory, fixture / "hop" / "nested", "payload traverses a symlink"),
+                ("alias hop", evidence.alias_record, fixture / "hop" / "alias", "payload traverses a symlink"),
+                ("regular alias", evidence.regular, real / "alias", "payload is not a physical regular file"),
+                ("regular directory", evidence.file_record, real / "nested", "payload is not a physical regular file"),
+                ("directory file", evidence.directory, payload, "payload is not a physical directory"),
+                ("alias file", evidence.alias_record, payload, "payload is not a symbolic link"),
+                ("missing", evidence.file_record, real / "missing", "payload is unreadable"),
+                ("lexical", evidence.file_record, real / "nested" / ".." / "nested" / "payload",
+                 "payload has lexical parent traversal"),
+            ):
+                with self.subTest(label=label):
+                    with self.assertRaisesRegex(evidence.CryptRuntimeEvidenceError, "^" + message):
+                        call(path, "payload")
+            with self.assertRaisesRegex(evidence.CryptRuntimeEvidenceError, "^hashed artifact traverses a symlink"):
+                evidence.digest(hop)
 
     def test_execution_payload_seals_manifest_aliases_and_consumers(self) -> None:
         """A copied dynamic root cannot exchange an alias, payload, or consumer."""
