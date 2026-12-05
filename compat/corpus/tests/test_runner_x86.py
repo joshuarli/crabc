@@ -35,6 +35,39 @@ def retain_sealed(payload: Path, completed: Path) -> str:
     return seal
 
 
+def private_transaction(campaign: Path, execution: Path, stage_payload: object, execute: object) -> ExitStack:
+    patches = {
+        "require_native_environment": mock.Mock(),
+        "private_campaign_parent": mock.Mock(return_value=campaign),
+        "source_identity": mock.Mock(return_value={"source": "same"}),
+        "apk_identity": mock.Mock(return_value={"tool": "same"}),
+        "verify_inputs": mock.Mock(return_value={"identity": {"input": "same"}}),
+        "oracle_source_identity": mock.Mock(return_value={"oracle": "same"}),
+        "validate_product": mock.Mock(return_value={"product": "same"}),
+        "input_identity": mock.Mock(return_value={"input": "same"}),
+        "stage_application_payload": stage_payload,
+        "audit_application_elf_closure": mock.Mock(return_value=[]),
+        "stage_base_image_fixtures": mock.Mock(return_value={}),
+        "assert_base_image_fixtures": mock.Mock(return_value={}),
+        "copy_runtime": mock.Mock(return_value={}),
+        "create_fixture": mock.Mock(),
+        "assert_runtime_boundary": mock.Mock(),
+        "executable_elf_record": mock.Mock(return_value={}),
+        "execute_case": execute,
+    }
+    original_mkdtemp = RUNNER.tempfile.mkdtemp
+
+    def private_directory(*args: object, **kwargs: object) -> str:
+        if kwargs.get("prefix") == "owned-package-corpus-":
+            return str(execution)
+        return original_mkdtemp(*args, **kwargs)
+
+    with ExitStack() as stack:
+        stack.enter_context(mock.patch.multiple(RUNNER, **patches))
+        stack.enter_context(mock.patch.object(RUNNER.tempfile, "mkdtemp", side_effect=private_directory))
+        return stack.pop_all()
+
+
 class NativeManifestTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -638,35 +671,7 @@ class CompletedPayloadRetentionTests(unittest.TestCase):
                 observed.append(root)
                 return RUNNER.ProcessResult(0, b"", b"")
 
-            patches = {
-                "require_native_environment": mock.Mock(),
-                "private_campaign_parent": mock.Mock(return_value=campaign),
-                "source_identity": mock.Mock(return_value={"source": "same"}),
-                "apk_identity": mock.Mock(return_value={"tool": "same"}),
-                "verify_inputs": mock.Mock(return_value={"identity": {"input": "same"}}),
-                "oracle_source_identity": mock.Mock(return_value={"oracle": "same"}),
-                "validate_product": mock.Mock(return_value={"product": "same"}),
-                "input_identity": mock.Mock(return_value={"input": "same"}),
-                "stage_application_payload": stage_payload,
-                "audit_application_elf_closure": mock.Mock(return_value=[]),
-                "stage_base_image_fixtures": mock.Mock(return_value={}),
-                "assert_base_image_fixtures": mock.Mock(return_value={}),
-                "copy_runtime": mock.Mock(return_value={}),
-                "create_fixture": mock.Mock(),
-                "assert_runtime_boundary": mock.Mock(),
-                "executable_elf_record": mock.Mock(return_value={}),
-                "execute_case": execute,
-            }
-            original_mkdtemp = RUNNER.tempfile.mkdtemp
-
-            def private_directory(*args: object, **kwargs: object) -> str:
-                if kwargs.get("prefix") == "owned-package-corpus-":
-                    return str(execution)
-                return original_mkdtemp(*args, **kwargs)
-
-            with ExitStack() as stack:
-                stack.enter_context(mock.patch.multiple(RUNNER, **patches))
-                stack.enter_context(mock.patch.object(RUNNER.tempfile, "mkdtemp", side_effect=private_directory))
+            with private_transaction(campaign, execution, stage_payload, execute):
                 report = RUNNER.run(manifest, campaign / "archives", campaign / "index",
                                     campaign / "product", campaign, (case,))
             self.assertTrue(report["passed"])
@@ -676,6 +681,40 @@ class CompletedPayloadRetentionTests(unittest.TestCase):
             for side in ("oracle", "candidate"):
                 record = report["outcomes"][0]["roots"][side]
                 self.assertEqual(record["execution_tree_before_sha256"], record["execution_tree_after_sha256"])
+
+    def test_payload_file_vanishing_after_its_seal_fails_the_final_payload_reseal(self) -> None:
+        scratch = RUNNER.ROOT / ".work/x86_64/tmp/corpus-retention-tests"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+            campaign = Path(temporary)
+            execution = campaign / "execution"
+            execution.mkdir()
+            payload = execution / "application-payload"
+            case = dataclasses.replace(RUNNER.load_manifest().cases[0], path="/program")
+            observed = []
+
+            def stage_payload(_manifest: object, _archives: Path, destination: Path) -> None:
+                destination.mkdir()
+                for name in ("data", "program"):
+                    (destination / name).write_bytes(b"authenticated " + name.encode())
+                    (destination / name).chmod(0o755)
+
+            def execute(root: Path, _case: object) -> object:
+                if not observed:
+                    (payload / "data").unlink()
+                observed.append(root)
+                return RUNNER.ProcessResult(0, b"", b"")
+
+            stderr = io.StringIO()
+            with private_transaction(campaign, execution, stage_payload, execute), \
+                 mock.patch.object(RUNNER, "select_cases", return_value=(case,)), \
+                 mock.patch.object(sys, "stderr", stderr):
+                self.assertEqual(RUNNER.main(["--dynamic-sysroot", "product", "--work", temporary, "--quiet"]), 2)
+            self.assertEqual(stderr.getvalue(), f"owned {RUNNER.ARCH} package corpus: "
+                             "finite application payload changed during private executions\n")
+            self.assertEqual(len(observed), 2)
+            self.assertEqual((observed[0] / "data").read_bytes(), b"authenticated data")
+            self.assertTrue((observed[0] / "program").samefile(payload / "program"))
 
     def test_completed_payload_sharing_preserves_independent_active_roots(self) -> None:
         scratch = RUNNER.ROOT / ".work/x86_64/tmp/corpus-retention-tests"
@@ -696,6 +735,7 @@ class CompletedPayloadRetentionTests(unittest.TestCase):
             self.assertFalse(source.samefile(active / "program"))
             (active / "program").write_bytes(b"private active mutation")
             seal = retain_sealed(payload, completed)
+            self.assertEqual(list(completed.parent.glob(".retained-payload-*")), [])
             metadata = (completed / "program").stat()
             self.assertTrue(source.samefile(completed / "program"))
             self.assertFalse(source.samefile(active / "program"))
@@ -778,6 +818,7 @@ class CompletedPayloadRetentionTests(unittest.TestCase):
                     retain_sealed(payload, completed)
             self.assertEqual(RUNNER.tree_sha256(completed, "retained root"), seal)
             self.assertEqual(list(completed.iterdir()), [completed / "program"])
+            self.assertEqual(list(completed.parent.glob(".retained-payload-*")), [])
 
     @unittest.skipUnless(os.geteuid() == 0, "ownership changes require root")
     def test_retention_preserves_distinct_private_file_ownership(self) -> None:
