@@ -20,9 +20,6 @@ use gimli::{
 use gimli::{Evaluation, EvaluationResult, Location, Value};
 use libc::{dl_iterate_phdr, dl_phdr_info, PF_R, PF_X, PT_LOAD};
 
-#[cfg(target_pointer_width = "32")]
-use libc::Elf32_Phdr as Elf_Phdr;
-#[cfg(target_pointer_width = "64")]
 use libc::Elf64_Phdr as Elf_Phdr;
 
 use super::arch::*;

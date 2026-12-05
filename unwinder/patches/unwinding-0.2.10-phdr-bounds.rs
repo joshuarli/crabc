@@ -19,9 +19,6 @@ use gimli::{BaseAddresses, EhFrame, EhFrameHdr, Pointer, Reader, UnwindSection};
 use gimli::NativeEndian;
 use libc::{PF_R, PT_DYNAMIC, PT_GNU_EH_FRAME, PT_LOAD};
 
-#[cfg(target_pointer_width = "32")]
-use libc::Elf32_Phdr as Elf_Phdr;
-#[cfg(target_pointer_width = "64")]
 use libc::Elf64_Phdr as Elf_Phdr;
 
 pub struct PhdrFinder(());

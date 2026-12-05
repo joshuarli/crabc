@@ -90,16 +90,13 @@ pub extern "C" fn toupper_l(c: c_int, _loc: locale_t) -> c_int {
 // musl's glibc-compatibility ctype locators expose tables covering the
 // signed-char range through 255.  The returned table pointer is biased by
 // 128, so callers may index it directly with any value in [-128, 255].
-// Keep the table encoding (including the endian-dependent byte swap) exactly
+// Keep the table encoding (including the little-endian byte swap) exactly
 // as musl does: the 16-bit class bits are part of this ABI, not an internal
 // representation of the is* functions above.
 
 #[inline]
 const fn cabi_ctype_b_x(value: u16) -> u16 {
-    #[cfg(target_endian = "little")]
-    { value.rotate_left(8) }
-    #[cfg(target_endian = "big")]
-    { value }
+    value.rotate_left(8)
 }
 
 const fn cabi_ctype_b_value(c: i32) -> u16 {
