@@ -6,8 +6,8 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
-import sys
 from native_arch import native_arch
+from owned_resolver_cancellation import execute_in_root
 
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = native_arch()
@@ -37,7 +37,6 @@ def main() -> None:
     if not work.is_relative_to(ROOT / ".work") or options.work.is_symlink():
         raise RuntimeError("network evidence must use a physical checkout .work directory")
     execution = work / "execution-root"
-    witness = ROOT / "compat/x86_64/run_pthread_wait_witness.py"
     entries = [("oracle", ["/oracle"])]
     if options.static:
         entries += [(mode, ["/" + mode]) for mode in ("static-et-exec", "static-pie")]
@@ -52,10 +51,8 @@ def main() -> None:
         for scenario in SCENARIOS:
             for api in APIS:
                 name = f"network-{label}-{api}-{scenario}"
-                command = [sys.executable, "-B", str(witness), str(execution),
-                           *entry, scenario, api]
                 try:
-                    result = subprocess.run(command, capture_output=True, timeout=10)
+                    result = execute_in_root(execution, [*entry, scenario, api], timeout=10)
                     status, stdout, stderr = result.returncode, result.stdout, result.stderr
                 except subprocess.TimeoutExpired as error:
                     status, stdout, stderr = 124, error.stdout or b"", error.stderr or b""

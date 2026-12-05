@@ -51,6 +51,21 @@ SOURCE_LATER_ERRNOS = {
 PROVIDERS = frozenset(('res_query', 'res_send', 'gethostbyname_r', 'getaddrinfo', 'getnameinfo'))
 
 
+def execute_in_root(execution: Path, argv: list[str], *, timeout: float,
+                    environment: dict[str, str] | None = None) -> subprocess.CompletedProcess[bytes]:
+    chroot = shutil.which('chroot')
+    if chroot is None:
+        raise RuntimeError('chroot is unavailable for DNS cancellation execution')
+    proc_fd = os.open('/proc', os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        return subprocess.run([chroot, str(execution), *argv], capture_output=True, timeout=timeout,
+                              pass_fds=(proc_fd,),
+                              env={**(os.environ if environment is None else environment),
+                                   'CRABC_TEST_PROC_FD': str(proc_fd)})
+    finally:
+        os.close(proc_fd)
+
+
 def prepare(work: Path) -> None:
     for kind, builder in (('static', 'build_x86_64_owned_sysroot.py'), ('dynamic', 'build_x86_64_owned_dynamic_sysroot.py')):
         architecture = [] if NATIVE['arch'] == 'x86_64' else ['--architecture', NATIVE['arch']]
@@ -126,7 +141,6 @@ def run(work: Path, static: Path | None, dynamic: Path | None) -> None:
     execution = work / 'execution-root'
     (execution / 'etc').mkdir(parents=True)
     shutil.copy2(work / 'oracle', execution / 'oracle')
-    witness = ROOT / 'compat/x86_64/run_pthread_wait_witness.py'
     outcomes = []
     oracle = {}
     ordinary_differences = []
@@ -137,9 +151,8 @@ def run(work: Path, static: Path | None, dynamic: Path | None) -> None:
     def execute(label: str, entry: list[str]) -> None:
         for api, scenario in CASES:
             name = f'{label}-{api}-{scenario}'
-            command = [sys.executable, '-B', str(witness), str(execution), *entry, scenario, api]
             try:
-                result = subprocess.run(command, capture_output=True, timeout=10)
+                result = execute_in_root(execution, [*entry, scenario, api], timeout=10)
                 status, stdout, stderr = result.returncode, result.stdout, result.stderr
             except subprocess.TimeoutExpired as error:
                 status, stdout, stderr = 124, error.stdout or b'', error.stderr or b''
@@ -175,8 +188,8 @@ def run(work: Path, static: Path | None, dynamic: Path | None) -> None:
         environment = os.environ.copy()
         if fallback: environment['CRABC_TEST_NO_FASTOPEN'] = '1'
         else: environment.pop('CRABC_TEST_NO_FASTOPEN', None)
-        result = subprocess.run([sys.executable, '-B', str(witness), str(execution), '/oracle-tcp-transition', 'tcp', 'query'],
-                                capture_output=True, timeout=10, env=environment)
+        result = execute_in_root(execution, ['/oracle-tcp-transition', 'tcp', 'query'], timeout=10,
+                                 environment=environment)
         (work / (label+'.stdout')).write_bytes(result.stdout)
         (work / (label+'.stderr')).write_bytes(result.stderr)
         lines = result.stderr.decode().splitlines()
