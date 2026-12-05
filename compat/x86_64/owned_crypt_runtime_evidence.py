@@ -46,46 +46,43 @@ def fail(message: str) -> None:
     raise CryptRuntimeEvidenceError(message)
 
 
-def absolute(path: Path, description: str) -> Path:
-    """Make an existing path absolute after rejecting lexical and symlink hops."""
-
+def _physical(path: Path, description: str) -> tuple[Path, os.stat_result]:
     if ".." in path.parts:
         fail(f"{description} has lexical parent traversal: {path}")
     result = Path(os.path.abspath(path))
-    current = Path(result.anchor)
+    current = result.anchor
     try:
         for component in result.parts[1:-1]:
-            current /= component
-            if stat.S_ISLNK(current.lstat().st_mode):
+            current = os.path.join(current, component)
+            if stat.S_ISLNK(os.lstat(current).st_mode):
                 fail(f"{description} traverses a symlink: {path}")
-        result.lstat()
+        metadata = os.lstat(result)
     except OSError as error:
         raise CryptRuntimeEvidenceError(f"{description} is unreadable: {path}") from error
-    return result
+    return result, metadata
+
+
+def absolute(path: Path, description: str) -> Path:
+    """Make an existing path absolute after rejecting lexical and symlink hops."""
+
+    return _physical(path, description)[0]
 
 
 def directory(path: Path, description: str) -> Path:
-    path = absolute(path, description)
-    try:
-        if not stat.S_ISDIR(path.lstat().st_mode):
-            fail(f"{description} is not a physical directory: {path}")
-    except OSError as error:
-        raise CryptRuntimeEvidenceError(f"{description} is unreadable: {path}") from error
+    path, metadata = _physical(path, description)
+    if not stat.S_ISDIR(metadata.st_mode):
+        fail(f"{description} is not a physical directory: {path}")
     return path
 
 
 def regular(path: Path, description: str) -> Path:
-    path = absolute(path, description)
-    try:
-        if not stat.S_ISREG(path.lstat().st_mode):
-            fail(f"{description} is not a physical regular file: {path}")
-    except OSError as error:
-        raise CryptRuntimeEvidenceError(f"{description} is unreadable: {path}") from error
+    path, metadata = _physical(path, description)
+    if not stat.S_ISREG(metadata.st_mode):
+        fail(f"{description} is not a physical regular file: {path}")
     return path
 
 
-def digest(path: Path) -> str:
-    path = regular(path, "hashed artifact")
+def _hash_regular(path: Path) -> str:
     value = sha256()
     try:
         with path.open("rb") as source:
@@ -96,16 +93,20 @@ def digest(path: Path) -> str:
     return value.hexdigest()
 
 
+def digest(path: Path) -> str:
+    return _hash_regular(regular(path, "hashed artifact"))
+
+
 def file_record(path: Path, description: str) -> dict[str, str]:
     path = regular(path, description)
-    return {"path": str(path), "sha256": digest(path)}
+    return {"path": str(path), "sha256": _hash_regular(path)}
 
 
 def alias_record(path: Path, description: str) -> dict[str, str]:
-    path = absolute(path, description)
+    path, metadata = _physical(path, description)
+    if not stat.S_ISLNK(metadata.st_mode):
+        fail(f"{description} is not a symbolic link: {path}")
     try:
-        if not stat.S_ISLNK(path.lstat().st_mode):
-            fail(f"{description} is not a symbolic link: {path}")
         return {"path": str(path), "target": os.readlink(path)}
     except OSError as error:
         raise CryptRuntimeEvidenceError(f"{description} is unreadable: {path}") from error
