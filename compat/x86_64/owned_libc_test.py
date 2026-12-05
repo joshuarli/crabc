@@ -2116,6 +2116,53 @@ def roster_ordered(tasks: Sequence[Callable[[], Any]], workers: int) -> Iterator
         yield future.result()
 
 
+def translation_paths(work: Path, unit_id: str) -> list[Path]:
+    """Name every file one unit's translation may leave behind; none for an unsafe identity."""
+
+    try:
+        output = output_path(work / "objects/candidate", unit_id, ".o")
+        evidence = output_path(work / "units", unit_id, ".translation")
+    except EvidenceError:
+        return []
+    return [output, *(evidence.with_suffix(suffix) for suffix in (
+        ".headers.stdout", ".headers.stderr", ".compile.stdout", ".compile.stderr",
+    ))]
+
+
+def translation_directories(work: Path, unit_id: str) -> list[Path]:
+    return [directory for path in translation_paths(work, unit_id) for directory in path.parents if work in directory.parents]
+
+
+def discard_outputs(
+    *, work: Path, files: Iterable[Path], trees: Iterable[Path], kept: Iterable[Path], existing: set[Path],
+) -> None:
+    """Remove outputs a serial campaign would not have produced.
+
+    Files and trees are removed without following a final symlink. A
+    directory goes only when it did not exist before the phase, holds no kept
+    output, and is empty.
+    """
+
+    files = list(files)
+    trees = list(trees)
+    kept_directories = {directory for path in kept for directory in path.parents if work in directory.parents}
+    for path in files:
+        if path.is_symlink() or path.exists():
+            path.unlink()
+    for tree in trees:
+        if tree.is_symlink():
+            tree.unlink()
+        elif tree.exists():
+            shutil.rmtree(tree)
+    directories = {
+        directory for path in [*files, *trees] for directory in path.parents
+        if work in directory.parents and directory not in existing and directory not in kept_directories
+    }
+    for directory in sorted(directories, key=lambda path: len(path.parts), reverse=True):
+        if directory.is_dir() and not directory.is_symlink() and not any(directory.iterdir()):
+            directory.rmdir()
+
+
 def compile_unit(
     *, unit: dict[str, Any], product: Path, compiler: Path, environment: dict[str, str],
     prepared: Path, generated: Path, work: Path, driver_ready: bool,
@@ -2151,9 +2198,24 @@ def compile_all_units(
         )
         for unit in units
     ]
+    existing = {directory for unit in units for directory in translation_directories(work, unit["id"]) if directory.is_dir()}
     results: dict[str, dict[str, Any]] = {}
-    for unit, result in zip(units, roster_ordered(tasks, workers)):
-        results[unit["id"]] = result
+    outcomes = roster_ordered(tasks, workers)
+    position = -1
+    try:
+        for position, unit in enumerate(units):
+            results[unit["id"]] = next(outcomes)
+    except BaseException as error:
+        try:
+            discard_outputs(
+                work=work, existing=existing,
+                kept=[path for unit in units[:position + 1] for path in translation_paths(work, unit["id"])],
+                files=[path for unit in units[position + 1:] for path in translation_paths(work, unit["id"])],
+                trees=[],
+            )
+        except OSError as cleanup:
+            error.add_note(f"cannot remove translations after the first failure in roster order: {cleanup}")
+        raise
     return results
 
 
@@ -2247,11 +2309,6 @@ def runtime_link_paths(work: Path, unit_id: str, side: str) -> list[Path]:
     return paths
 
 
-def link_directories(work: Path, unit_id: str, side: str) -> list[Path]:
-    output = output_path(work / "links" / side, unit_id, ".exe")
-    return [directory for directory in output.parents if work in directory.parents]
-
-
 def discard_runtime_links(
     *, work: Path, discarded: Iterable[tuple[str, str]], kept: Iterable[tuple[str, str]], existing: set[Path],
 ) -> None:
@@ -2259,28 +2316,24 @@ def discard_runtime_links(
 
     A parallel campaign links every target before the first run. When a serial
     campaign would have stopped linking (a fatal error, or the common candidate
-    toolchain failure), the later links are removed with every directory that
+    toolchain failure), those links are removed with every directory that
     neither existed before the links nor holds a kept link.
     """
 
     discarded = list(discarded)
-    kept_directories = {directory for unit_id, side in kept for directory in link_directories(work, unit_id, side)}
-    for unit_id, side in discarded:
-        for path in runtime_link_paths(work, unit_id, side):
-            if path.is_symlink() or path.exists():
-                path.unlink()
-        observations = output_path(work / "units", unit_id, ".link").with_suffix(f".{side}-elf")
-        if observations.is_symlink():
-            observations.unlink()
-        elif observations.exists():
-            shutil.rmtree(observations)
-    directories = {
-        directory for unit_id, side in discarded for directory in link_directories(work, unit_id, side)
-        if directory not in existing and directory not in kept_directories
-    }
-    for directory in sorted(directories, key=lambda path: len(path.parts), reverse=True):
-        if directory.is_dir() and not directory.is_symlink() and not any(directory.iterdir()):
-            directory.rmdir()
+    discard_outputs(
+        work=work, existing=existing,
+        kept=[output_path(work / "links" / side, unit_id, ".exe") for unit_id, side in kept],
+        files=[path for unit_id, side in discarded for path in runtime_link_paths(work, unit_id, side)],
+        trees=[output_path(work / "units", unit_id, ".link").with_suffix(f".{side}-elf") for unit_id, side in discarded],
+    )
+
+
+class LinkFailure:
+    """An exception a speculative link raised, kept until roster order reaches it."""
+
+    def __init__(self, error: Exception) -> None:
+        self.error = error
 
 
 def update_runtime_links(
@@ -2297,6 +2350,8 @@ def update_runtime_links(
     every link before the first run, so the test programs still run one at a
     time with nothing of this campaign beside them; records, the common
     toolchain blocker and the first fatal error keep the serial roster order.
+    A speculative link's exception is held until roster order shows whether
+    a serial campaign would have attempted that link at all.
     """
 
     plans: list[dict[str, Any]] = []
@@ -2330,12 +2385,24 @@ def update_runtime_links(
         })
     existing = {
         directory for plan in plans for side in ("candidate", "oracle")
-        for directory in link_directories(work, plan["unit_id"], side) if directory.is_dir()
+        for path in [*runtime_link_paths(work, plan["unit_id"], side),
+                     output_path(work / "units", plan["unit_id"], ".link").with_suffix(f".{side}-elf")]
+        for directory in path.parents if work in directory.parents and directory.is_dir()
     }
     state: dict[str, Any] = {"blocker": candidate_blocker}
     attempted: dict[tuple[str, str], int] = {}
 
-    def link(index: int, plan: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    speculative = workers > 1
+
+    def attempt(call: Callable[[], dict[str, Any]]) -> dict[str, Any] | LinkFailure:
+        if not speculative:
+            return call()
+        try:
+            return call()
+        except Exception as error:
+            return LinkFailure(error)
+
+    def link(index: int, plan: dict[str, Any]) -> tuple[dict[str, Any] | LinkFailure, dict[str, Any] | LinkFailure]:
         unit_id = plan["unit_id"]
         roles = plan["roles"]
         if state["blocker"] is not None:
@@ -2344,22 +2411,22 @@ def update_runtime_links(
             candidate = blocked(f"candidate initial DSO support is unavailable: {', '.join(plan['candidate_missing'])}")
         else:
             attempted[(unit_id, "candidate")] = index
-            candidate = candidate_link(
+            candidate = attempt(lambda: candidate_link(
                 product=product, environment=environment, output=plan["candidate_output"],
                 evidence=output_path(work / "units", unit_id, ".link"), objects=[plan["object"], *common_objects],
                 application_dsos=plan["candidate_initial"], runpath=roles["runpath"],
                 export_dynamic=roles["export_dynamic"],
-            )
+            ))
         if plan["oracle_missing"]:
             oracle = blocked(f"pinned-musl initial DSO support is unavailable: {', '.join(plan['oracle_missing'])}")
         else:
             attempted[(unit_id, "oracle")] = index
-            oracle = oracle_link(
+            oracle = attempt(lambda: oracle_link(
                 output=plan["oracle_output"], evidence=output_path(work / "units", unit_id, ".link"),
                 environment=environment, objects=[plan["object"], *common_objects],
                 application_dsos=plan["oracle_initial"], runpath=roles["runpath"],
                 export_dynamic=roles["export_dynamic"],
-            )
+            ))
         return candidate, oracle
 
     def discard(selected: Callable[[tuple[str, str], int], bool]) -> None:
@@ -2376,11 +2443,16 @@ def update_runtime_links(
             unit_id = plan["unit_id"]
             candidate, oracle = next(results)
             if state["blocker"] is None and (unit_id, "candidate") in attempted:
+                if isinstance(candidate, LinkFailure):
+                    discard(lambda key, index: key == (unit_id, "oracle"))
+                    raise candidate.error
                 state["blocker"] = common_candidate_toolchain_failure(unit_id, candidate)
                 if state["blocker"] is not None:
                     discard(lambda key, index: key[1] == "candidate" and index > position)
             elif state["blocker"] is not None and (unit_id, "candidate") not in attempted:
                 candidate = blocked_by_common_candidate_toolchain(state["blocker"])
+            if isinstance(oracle, LinkFailure):
+                raise oracle.error
             record = plan["record"]
             record["candidate_link"] = candidate
             record["oracle_link"] = oracle
