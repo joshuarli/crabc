@@ -6,7 +6,7 @@ scope must not weaken ordinary Unix semantics.
 
 ## Current direction
 
-Read [roadmap Status](docs/roadmap.md#status) before dispatch; it is the resume point. F2, the dual-native correctness milestone, was accepted on 2026-12-01; F3 (optimization and full qualification) has no accepted receipt, and the roadmap is paused. The retained [active campaign plan](plan.md) holds D23, D25 and the F2 closeout until its validation dependencies are removed (CRAB-23). The default qualification profile is `correctness`; `full` is explicit. See [campaign rules](docs/lanes.md#campaign-operating-rules).
+Read [roadmap Status](docs/roadmap.md#status) before dispatch; it is the resume point. F2, the dual-native correctness milestone, was accepted on 2026-12-01; F3 (optimization and full qualification) has no accepted receipt; the roadmap resumed on 2026-12-05 and Status records the run in progress. The retained [active campaign plan](plan.md) holds D23, D25 and the F2 closeout until its validation dependencies are removed (CRAB-23). The default qualification profile is `correctness`; `full` is explicit. See [campaign rules](docs/lanes.md#campaign-operating-rules).
 User direction governs, then [docs/scope.md](docs/scope.md) and [COMPATIBILITY-PROFILE.md](COMPATIBILITY-PROFILE.md), then the roadmap and retained campaign plan.
 This is a local, undeployed greenfield libc: crash reproduction, fault injection, fuzzing and differential tests on repository-owned code are defensive correctness work ([local correctness work](docs/scope.md#local-correctness-work)).
 
