@@ -10,12 +10,10 @@ link is validated before os-test removes its intermediate object.
 """
 from __future__ import annotations
 
-import argparse
 import hashlib
 import importlib.util
 import json
 import os
-import platform
 from pathlib import Path
 import shutil
 import shlex
@@ -38,8 +36,9 @@ OS_TEST_TREE = "68fd4eef88d0e52b55c7cc2a73659b1e439d33fe"
 DEFAULT_SUITES = (
     "include", "namespace", "basic", "io", "limits", "malloc", "process", "pty", "signal", "stdio",
 )
-ARCH = native_arch()["arch"]
-MUSL_COMPILER = native_arch()["oracle"]
+NATIVE = native_arch(os.uname().machine)
+ARCH = NATIVE["arch"]
+MUSL_COMPILER = NATIVE["oracle"]
 COMPILE_ONLY_SUITES = frozenset({"include", "namespace"})
 # One whole-suite Make bound, used only as a hang guard: os-test's run.sh has no
 # per-case limit. The owned side compiles each case twice, scans dependencies
@@ -624,7 +623,24 @@ def retain_file(source: Path, destination: Path) -> str:
     return str(destination)
 
 
+def generated_adapter_arguments(arguments: list[str]) -> tuple[Path, Path, Path, Path, list[str]] | None:
+    """Return the fields of the exact adapter command ``make_commands`` spells, else None.
+
+    Make starts the adapter for every compile and link. Reading this one fixed
+    spelling directly yields what argument parsing yields for it, without
+    loading the parser; every other spelling still goes through
+    ``parse_arguments`` and ``adapter``.
+    """
+    if (len(arguments) < 10 or arguments[0:2] != ["--adapter", "--product"] or arguments[3] != "--source-root"
+            or arguments[5] != "--evidence" or arguments[7] != "--runtime-root" or arguments[9] != "--"
+            or any(value.startswith("-") for value in arguments[2:9:2]) or "--" in arguments[10:]):
+        return None
+    return Path(arguments[2]), Path(arguments[4]), Path(arguments[6]), Path(arguments[8]), arguments[10:]
+
+
 def adapter(arguments: list[str]) -> int:
+    import argparse
+
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--adapter", action="store_true")
     parser.add_argument("--product", required=True, type=Path)
@@ -633,13 +649,17 @@ def adapter(arguments: list[str]) -> int:
     parser.add_argument("--runtime-root", required=True, type=Path)
     parser.add_argument("remaining", nargs=argparse.REMAINDER)
     values = parser.parse_args(arguments)
-    product = values.product.resolve(strict=True)
-    source_root = values.source_root.resolve(strict=True)
-    evidence_root = values.evidence.resolve(strict=True)
-    runtime_root = values.runtime_root.resolve(strict=True)
     raw = values.remaining
     if raw[:1] == ["--"]:
         raw = raw[1:]
+    return run_adapter(values.product, values.source_root, values.evidence, values.runtime_root, raw)
+
+
+def run_adapter(product: Path, source_root: Path, evidence_root: Path, runtime_root: Path, raw: list[str]) -> int:
+    product = product.resolve(strict=True)
+    source_root = source_root.resolve(strict=True)
+    evidence_root = evidence_root.resolve(strict=True)
+    runtime_root = runtime_root.resolve(strict=True)
     base: dict[str, Any] = {"schema": ADAPTER_SCHEMA, "raw_command": raw, "cwd": str(Path.cwd())}
     try:
         plan = target_plan(raw, product)
@@ -745,6 +765,22 @@ def install_execution_wrapper(output: Path, source_root: Path, runtime_root: Pat
             "runtime_cwd": "/work/" + suite_directory}
 
 
+def link_evidence_reader():
+    """Import the sealed-link reader so the runner's bytecode cache serves every module it loads.
+
+    The shared compiler helpers turn bytecode writes off for the whole process
+    when imported, so the modules the reader imports after them are imported
+    here first, in the reader's own resolution order, with writes restored.
+    """
+    sys.path.insert(0, str(HERE))
+    previous = sys.dont_write_bytecode
+    import owned_posix_product_evidence as evidence
+    for name in ("compat.x86_64.native_runtime_profile", "crabc_cc_static", "owned_dynamic_elf", "crabc_cc_owned_dynamic"):
+        importlib.import_module(name)
+        sys.dont_write_bytecode = previous
+    return evidence
+
+
 def complete_link(base: dict[str, Any], event_id: str, command: list[str], object_path: Path, plan: dict[str, Any], product: Path,
                   evidence_root: Path, runtime_root: Path, source_root: Path, environment: dict[str, str], source_event: dict[str, Any] | None = None) -> int:
     object_path = object_path.resolve(strict=True)
@@ -760,8 +796,7 @@ def complete_link(base: dict[str, Any], event_id: str, command: list[str], objec
     event_path(evidence_root, event_id, "link.stderr").write_bytes(stderr)
     if status == 0:
         try:
-            sys.path.insert(0, str(HERE))
-            import owned_posix_product_evidence as evidence
+            evidence = link_evidence_reader()
             linkage = "pie" if plan["mode"] == "pie" else "shared"
             # Shared objects have no process ELF contract; preserve the receipt
             # separately and validate the dynamic executable links exactly.
@@ -818,6 +853,8 @@ def copied_tree(source: Path, destination: Path, *, discard_git: bool = False, b
 
 
 def copied_product(source: Path, destination: Path) -> None:
+    import platform
+
     if platform.system() == "Linux" and platform.machine() == "aarch64":
         from run_owned_calendar_component import copy_product
         copy_product(source, destination)
@@ -1532,6 +1569,8 @@ def run_profile(values: argparse.Namespace) -> int:
 
 
 def parse_arguments(arguments: list[str]) -> argparse.Namespace:
+    import argparse
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adapter", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--product", type=Path, help=argparse.SUPPRESS)
@@ -1555,8 +1594,11 @@ def parse_arguments(arguments: list[str]) -> argparse.Namespace:
 
 
 def main(arguments: list[str]) -> int:
-    values = parse_arguments(arguments)
+    generated = generated_adapter_arguments(arguments)
+    values = parse_arguments(arguments) if generated is None else None
     try:
+        if generated is not None:
+            return run_adapter(*generated)
         return adapter(arguments) if values.adapter else run_profile(values)
     except RunnerError as error:
         print(f"owned os-test: {error}", file=sys.stderr)

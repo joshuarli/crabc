@@ -21,11 +21,10 @@ descriptors only through that segment reported by ``dl_iterate_phdr``.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 from pathlib import Path
 import struct
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, NamedTuple
 
 SCHEMA = "crabc.x86_64-owned-dynamic-elf-inspection/v2"
 
@@ -76,8 +75,7 @@ def _require(condition: bool, message: str) -> None:
         raise InspectionError(message)
 
 
-@dataclass(frozen=True)
-class Expectation:
+class Expectation(NamedTuple):
     """The declared link contract one final output must physically satisfy."""
 
     mode: str

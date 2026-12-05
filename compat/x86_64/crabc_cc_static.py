@@ -20,14 +20,11 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import stat
 import subprocess
 import sys
-import tempfile
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
+from typing import NamedTuple, Sequence
 
 sys.dont_write_bytecode = True
 if Path(__file__).resolve().parent.name in ("bin", "crabc"):
@@ -55,6 +52,7 @@ COMBINED_SYSROOT_FORMAT = "crabc-x86-64-owned-sysroot-v1"
 COMBINED_STATIC_MANIFEST = "share/crabc/static/manifest.json"
 PRODUCT_METADATA_PREFIX = "share/crabc/"
 COMBINED_UNINSTALLED_STATIC_PATHS = frozenset({"usr/lib/Scrt1.o"})
+SHA256_DIGEST = re.compile("[0-9a-f]{64}")
 
 ELF_MAGIC = b"\x7fELF"
 ELFCLASS64 = 2
@@ -75,8 +73,7 @@ class DriverError(RuntimeError):
     """The invocation would escape the installed owned-static boundary."""
 
 
-@dataclass(frozen=True)
-class StaticMode:
+class StaticMode(NamedTuple):
     """One target-ELF mode and the CRT object which owns its entry path."""
 
     identifier: str
@@ -219,6 +216,8 @@ def installed_tree(root: Path) -> tuple[dict[str, str], dict[str, str], list[str
     links: dict[str, str] = {}
     other: list[str] = []
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
+    buffer = bytearray(1 << 18)
+    view = memoryview(buffer)
     pending = [("", os.open(root, flags | os.O_DIRECTORY))]
     try:
         while pending:
@@ -226,21 +225,22 @@ def installed_tree(root: Path) -> tuple[dict[str, str], dict[str, str], list[str
             try:
                 with os.scandir(parent) as children:
                     entries = [(f"{directory}/{child.name}" if directory else child.name, child.name,
-                                child.stat(follow_symlinks=False).st_mode) for child in children]
-                for relative, name, mode in entries:
-                    if stat.S_ISLNK(mode):
+                                child.is_symlink(), child.is_dir(follow_symlinks=False),
+                                child.is_file(follow_symlinks=False)) for child in children]
+                for relative, name, is_link, is_directory, is_regular in entries:
+                    if is_link:
                         links[relative] = os.readlink(name, dir_fd=parent)
-                    elif stat.S_ISDIR(mode):
+                    elif is_directory:
                         pending.append((relative, os.open(name, flags | os.O_DIRECTORY, dir_fd=parent)))
-                    elif stat.S_ISREG(mode):
+                    elif is_regular:
                         descriptor = os.open(name, flags | os.O_NONBLOCK, dir_fd=parent)
                         try:
                             if not stat.S_ISREG(os.fstat(descriptor).st_mode):
                                 other.append(relative)
                                 continue
                             digest = hashlib.sha256()
-                            while block := os.read(descriptor, 1 << 16):
-                                digest.update(block)
+                            while count := os.readv(descriptor, (buffer,)):
+                                digest.update(view[:count])
                             regular[relative] = digest.hexdigest()
                         finally:
                             os.close(descriptor)
@@ -255,11 +255,8 @@ def installed_tree(root: Path) -> tuple[dict[str, str], dict[str, str], list[str
 
 
 def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
     with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def load_manifest(path: Path, description: str) -> dict:
@@ -282,14 +279,10 @@ def payload_hashes(files: object, description: str) -> dict[str, str]:
     for relative, expected_hash in files.items():
         if not isinstance(relative, str) or not isinstance(expected_hash, str):
             raise DriverError(f"owned {description} has an invalid payload hash record")
-        candidate = Path(relative)
-        if (
-            candidate.is_absolute()
-            or not candidate.parts
-            or any(part in {"", ".", ".."} for part in candidate.parts)
-        ):
+        parts = [part for part in relative.split("/") if part not in ("", ".")]
+        if relative.startswith("/") or not parts or ".." in parts:
             raise DriverError(f"owned {description} has an unsafe payload path: {relative}")
-        if len(expected_hash) != 64 or any(character not in "0123456789abcdef" for character in expected_hash):
+        if SHA256_DIGEST.fullmatch(expected_hash) is None:
             raise DriverError(f"owned {description} has an invalid payload hash: {relative}")
         result[relative] = expected_hash
     return result
@@ -413,7 +406,13 @@ def validate_manifest_payload(root: Path, *, architecture: str = "x86_64") -> No
     manifested loader aliases, are exact.
     """
 
-    manifest = load_manifest(root / MANIFEST_RELATIVE_PATH, "manifest")
+    _validate_manifest_payload(root, load_manifest(root / MANIFEST_RELATIVE_PATH, "manifest"),
+                               architecture=architecture)
+
+
+def _validate_manifest_payload(root: Path, manifest: dict, *, architecture: str) -> dict[str, str]:
+    """Validate the installed tree against its loaded manifest and return the manifest's files."""
+
     combined_format = "crabc-aarch64-owned-sysroot-v1" if architecture == "aarch64" else COMBINED_SYSROOT_FORMAT
     if manifest.get("format") == combined_format:
         files, links = combined_manifest_payload(root, manifest, architecture=architecture)
@@ -439,6 +438,7 @@ def validate_manifest_payload(root: Path, *, architecture: str = "x86_64") -> No
     for relative, expected_hash in files.items():
         if observed_hashes[relative] != expected_hash:
             raise DriverError(f"owned manifest payload hash mismatch: {relative}")
+    return files
 
 
 def validate_crt_provenance(root: Path, receipt_path: str, profile: NativeRuntimeProfile,
@@ -455,19 +455,26 @@ def validate_crt_provenance(root: Path, receipt_path: str, profile: NativeRuntim
 def validate_installed_runtime(root: Path, *, architecture: str = "x86_64") -> NativeRuntimeProfile:
     """Fail before source translation if the installed static boundary is absent."""
 
-    validate_manifest_payload(root, architecture=architecture)
+    return _validate_installed_runtime(root, load_manifest(root / MANIFEST_RELATIVE_PATH, "manifest"),
+                                       architecture=architecture)
+
+
+def _validate_installed_runtime(root: Path, manifest: dict, *, architecture: str = "x86_64") -> NativeRuntimeProfile:
+    """Validate the installed static boundary against its already loaded tree manifest."""
+
+    files = _validate_manifest_payload(root, manifest, architecture=architecture)
     include = root / "usr" / "include"
     if not include.is_dir() or include.is_symlink():
         raise DriverError(f"owned installed headers are missing or unsafe: {include}")
     for relative in REQUIRED_RUNTIME_PATHS:
         require_regular(root / relative, relative)
-    manifest = load_manifest(root / MANIFEST_RELATIVE_PATH, "manifest")
     receipt_path = "share/crabc/crt.provenance.json"
     combined_format = "crabc-aarch64-owned-sysroot-v1" if architecture == "aarch64" else COMBINED_SYSROOT_FORMAT
     if manifest.get("format") == combined_format:
         receipt_path = manifest["products"]["static"]["placements"].get(receipt_path)
         manifest = load_manifest(root / COMBINED_STATIC_MANIFEST, "embedded static manifest")
-    if not isinstance(receipt_path, str) or "share/crabc/crt.provenance.json" not in static_product_payload_files(manifest, architecture=architecture):
+        files = static_product_payload_files(manifest, architecture=architecture) if isinstance(receipt_path, str) else {}
+    if not isinstance(receipt_path, str) or "share/crabc/crt.provenance.json" not in files:
         raise DriverError("installed CRT provenance is not bound to the static product")
     profile = profile_from_manifest(manifest)
     validate_crt_provenance(root, receipt_path, profile)
@@ -553,8 +560,7 @@ def plan_record(root: Path, mode: StaticMode, *, architecture: str = "x86_64") -
     }
 
 
-@dataclass(frozen=True)
-class Invocation:
+class Invocation(NamedTuple):
     mode: StaticMode
     compile_only: bool
     print_link_plan: bool
@@ -1123,6 +1129,8 @@ def run_link_with_receipt(
 
 
 def compiler() -> str:
+    import shutil
+
     path = shutil.which("gcc", path=clean_environment()["PATH"])
     if path is None:
         raise DriverError("the fixed-image source translator gcc is unavailable")
@@ -1197,6 +1205,8 @@ def execute(root: Path, invocation: Invocation) -> None:
         compile_source(root, invocation.mode, source, output, invocation.compiler_flags)
         return
 
+    import tempfile
+
     with tempfile.TemporaryDirectory(prefix="crabc-cc-static.") as temporary:
         temporary_root = Path(temporary)
         output = invocation.output or Path("a.out")
@@ -1238,7 +1248,7 @@ def execute(root: Path, invocation: Invocation) -> None:
 
 
 def execute_aarch64(root: Path, arguments: Sequence[str], manifest: dict) -> None:
-    validate_installed_runtime(root, architecture="aarch64")
+    _validate_installed_runtime(root, manifest, architecture="aarch64")
     cortex_flag = "-Wl,--fix-cortex-a53-843419"
     if arguments.count(cortex_flag) > 1:
         raise DriverError("duplicate cortex-a53 linker option")
@@ -1262,6 +1272,8 @@ def execute_aarch64(root: Path, arguments: Sequence[str], manifest: dict) -> Non
     if invocation.link_receipt is not None:
         validate_receipt_output_disjoint(root, output, invocation.link_receipt)
     validate_application_output_disjoint(output, (*sources, *inputs))
+    import tempfile
+
     with tempfile.TemporaryDirectory(prefix="crabc-aarch64-cc.") as temporary:
         objects = list(inputs)
         for index, source in enumerate(sources):
@@ -1298,7 +1310,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
                 raise DriverError("aarch64 sysroot target mismatch")
             execute_aarch64(root, sys.argv[1:] if arguments is None else arguments, manifest)
             return 0
-        profile = validate_installed_runtime(root)
+        profile = _validate_installed_runtime(root, manifest)
         execute(root, parse_invocation(sys.argv[1:] if arguments is None else arguments,
                                        hardening_profile=profile))
     except DriverError as error:
