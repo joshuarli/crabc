@@ -194,9 +194,14 @@ def _retained_file(root: Path, source_mount: str, value: object, description: st
     return _physical_file(path, description)
 
 
+_LOADED_MODULES: dict[str, Any] = {}
+
+
 def _load_module(name: str, relative: str) -> Any:
     path = ROOT / relative
     _physical_file(path, f"{name} source")
+    if name in _LOADED_MODULES:
+        return _LOADED_MODULES[name]
     directory = str(path.parent)
     if directory not in sys.path:
         sys.path.insert(0, directory)
@@ -205,6 +210,7 @@ def _load_module(name: str, relative: str) -> Any:
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
+    _LOADED_MODULES[name] = module
     return module
 
 
@@ -912,9 +918,8 @@ def _validate_loader_execution_root(checkout: Path, execution_root: Path, source
     entries = {entry["path"]: entry for entry in root_entries}
     _require(len(entries) == len(root_entries), "retained loader root has duplicate paths")
     expected: dict[str, str] = {}
-    product_entries = _loader_tree_entries(product, product_digests)
     if arm == "candidate":
-        for product_entry in product_entries:
+        for product_entry in _loader_tree_entries(product, product_digests):
             relative = product_entry["path"]
             retained = entries.get(relative)
             _require(retained is not None and retained.get("kind") == product_entry.get("kind"),
