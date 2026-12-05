@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import errno
 import inspect
+import re
+import signal
 import subprocess
 import tempfile
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -16,6 +19,7 @@ PROBE = ROOT / 'compat/x86_64/owned_resolver_cancellation_probe.c'
 sys.path.insert(0, str(ROOT / 'compat/x86_64'))
 import owned_resolver_cancellation as cancellation  # noqa: E402
 import owned_resolver_cancellation_receipt as receipt  # noqa: E402
+from owned_resolver_cancellation_root import execute_in_root  # noqa: E402
 
 
 BASE_OBSERVATION = {
@@ -91,11 +95,20 @@ class ResolverCancellationExecutionEnvironmentTests(unittest.TestCase):
         argv = ['/bin/sh', '-c', 'grep -E "^Sig(Ign|Blk|Cgt):" /proc/self/status; readlink /proc/self/fd/$CRABC_TEST_PROC_FD; exit 7']
         witness = subprocess.run([sys.executable, '-B', str(ROOT / 'compat/x86_64/run_pthread_wait_witness.py'), '/', *argv],
                                  capture_output=True, timeout=10)
-        direct = cancellation.execute_in_root(Path('/'), argv, timeout=10)
+        direct = execute_in_root(Path('/'), argv, timeout=10)
         self.assertEqual((witness.returncode, witness.stderr), (7, b''))
         self.assertIn(b'/proc\n', witness.stdout)
         self.assertEqual((direct.returncode, direct.stdout, direct.stderr),
                          (witness.returncode, witness.stdout, witness.stderr))
+        ignored = int(re.search(rb'^SigIgn:\t([0-9a-f]+)$', direct.stdout, re.MULTILINE).group(1), 16)
+        self.assertEqual(ignored & (1 << (signal.SIGPIPE - 1) | 1 << (signal.SIGXFSZ - 1)),
+                         1 << (signal.SIGPIPE - 1) | 1 << (signal.SIGXFSZ - 1))
+
+    def test_missing_chroot_is_a_raw_failure_record(self) -> None:
+        with mock.patch('owned_resolver_cancellation_root.shutil.which', return_value=None):
+            result = execute_in_root(Path('/'), ['/bin/true'], timeout=10)
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (1, b'', b'chroot is unavailable for DNS cancellation execution\n'))
 
 
 @unittest.skipUnless(Path('/usr/local/bin/crabc-x86_64-musl-gcc').is_file(),
@@ -135,10 +148,7 @@ int __wrap_accept(int fd,struct sockaddr *peer,socklen_t *size) {
             for scenario in ('masked-dual-mixed-tcp', 'masked-udp-to-tcp',
                              cancellation.POST_TCP_LATER_EAGAIN_CASE[1]):
                 with self.subTest(scenario=scenario):
-                    result = subprocess.run([
-                        sys.executable, '-B', str(ROOT / 'compat/x86_64/run_pthread_wait_witness.py'),
-                        str(execution), '/oracle', scenario, 'modern-dual',
-                    ], capture_output=True, timeout=10)
+                    result = execute_in_root(execution, ['/oracle', scenario, 'modern-dual'], timeout=10)
                     self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))
                     dedicated = scenario == cancellation.POST_TCP_LATER_EAGAIN_CASE[1]
                     expected_order = ['udp-truncated', 'tcp-accept'] if dedicated else [

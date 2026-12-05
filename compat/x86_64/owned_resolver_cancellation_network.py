@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 from native_arch import native_arch
-from owned_resolver_cancellation import execute_in_root
+from owned_resolver_cancellation_root import execute_in_root
 
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = native_arch()

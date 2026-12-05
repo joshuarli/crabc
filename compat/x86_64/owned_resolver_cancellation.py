@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 from owned_classic_netdb import checked, fixture_module, physical
+from owned_resolver_cancellation_root import execute_in_root
 import source_seal
 from native_arch import native_arch
 
@@ -49,21 +50,6 @@ SOURCE_LATER_ERRNOS = {
                           ('modern-dual', 'masked-udp-to-tcp'))
 }
 PROVIDERS = frozenset(('res_query', 'res_send', 'gethostbyname_r', 'getaddrinfo', 'getnameinfo'))
-
-
-def execute_in_root(execution: Path, argv: list[str], *, timeout: float,
-                    environment: dict[str, str] | None = None) -> subprocess.CompletedProcess[bytes]:
-    chroot = shutil.which('chroot')
-    if chroot is None:
-        raise RuntimeError('chroot is unavailable for DNS cancellation execution')
-    proc_fd = os.open('/proc', os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        return subprocess.run([chroot, str(execution), *argv], capture_output=True, timeout=timeout,
-                              pass_fds=(proc_fd,), restore_signals=False,
-                              env={**(os.environ if environment is None else environment),
-                                   'CRABC_TEST_PROC_FD': str(proc_fd)})
-    finally:
-        os.close(proc_fd)
 
 
 def prepare(work: Path) -> None:
