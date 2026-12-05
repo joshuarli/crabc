@@ -53,8 +53,7 @@ def relative(root: Path, path: Path) -> str:
 
 def write_new(path: Path, value: object) -> None:
     with path.open("x", encoding="utf-8") as output:
-        json.dump(value, output, sort_keys=True, indent=2)
-        output.write("\n")
+        output.write(json.dumps(value, sort_keys=True, indent=2) + "\n")
 
 
 def read(path: Path) -> object:
@@ -89,9 +88,10 @@ def make_retained_evidence_readable(work: Path) -> None:
         path = pending.pop()
         mode = path.lstat().st_mode
         if stat.S_ISDIR(mode):
-            path.chmod(stat.S_IMODE(mode) | 0o555, follow_symlinks=False)
+            if stat.S_IMODE(mode) | 0o555 != stat.S_IMODE(mode):
+                path.chmod(stat.S_IMODE(mode) | 0o555, follow_symlinks=False)
             pending.extend(path.iterdir())
-        elif stat.S_ISREG(mode):
+        elif stat.S_ISREG(mode) and stat.S_IMODE(mode) | 0o444 != stat.S_IMODE(mode):
             path.chmod(stat.S_IMODE(mode) | 0o444, follow_symlinks=False)
 
 
@@ -145,13 +145,14 @@ def file_identity(root: Path, path: Path) -> dict:
     return {"path": relative(root, path), "sha256": package.sha256_file(path), "size": path.stat().st_size}
 
 
-def tree_identity(product: Path) -> dict:
+def tree_identity(product: Path, checkout_digest: str) -> dict:
     """Compare the package owner's normalized modes, including directories."""
     entries = package.source_entries(product)
-    package.validate_installed_tree(product, entries)
+    payload = package.validate_installed_tree(product, entries, checkout_digest)
     return {name.as_posix(): ({"kind": "directory", "mode": 0o755} if path.is_dir() else
             {"kind": "file", "mode": package.normalized_mode(path),
-             "sha256": package.sha256_file(path), "size": path.stat().st_size})
+             "sha256": payload[name.as_posix()] if name.as_posix() in payload else package.sha256_file(path),
+             "size": path.stat().st_size})
             for name, path in entries}
 
 
@@ -169,6 +170,7 @@ def collect(root: Path, work: Path) -> dict:
     """
     work = physical(root, work)
     current = source_seal.seal(root)
+    checkout_digest = source_seal.product_source_digest(package.ROOT)
     source = read(work / "source-before.json")
     for name in ("source-before.json", "source-after.json"):
         require(source_seal.same_product(read(work / name), current), f"source seal changed: {name}")
@@ -198,7 +200,7 @@ def collect(root: Path, work: Path) -> dict:
     products = {}
     for label, product in product_paths(work).items():
         physical(root, product)
-        tree = tree_identity(product)
+        tree = tree_identity(product, checkout_digest)
         manifest_path = product / package.MANIFEST_RELATIVE_PATH
         manifest = read(manifest_path)
         require(isinstance(manifest, dict), f"invalid manifest: {label}")
@@ -225,8 +227,9 @@ def collect(root: Path, work: Path) -> dict:
     scratch = physical(root, root / ".work" / native_arch()["work_name"] / "tmp")
     scratch.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".verify-static-package.", dir=scratch) as temporary:
-        extracted = package.extract_archive(work / "archives/primary.tar.xz", Path(temporary) / "extraction")
-        require(tree_identity(extracted) == primary["tree"], "archive payload differs from primary")
+        extracted = package.extract_archive(work / "archives/primary.tar.xz", Path(temporary) / "extraction",
+                                            checkout_digest)
+        require(tree_identity(extracted, checkout_digest) == primary["tree"], "archive payload differs from primary")
     require(source_seal.same_product(source_seal.seal(root), current), "source changed during preparation validation")
     return {"schema": SCHEMA, "status": "prepared-unqualified", "work": relative(root, work),
             "source": source, "source_seals": {name: file_identity(root, work / name)
