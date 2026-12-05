@@ -24,13 +24,9 @@ ROOT = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import owned_crypt_runtime_evidence as copies
-import installed_compiler_translation as translation_contract
-import owned_posix_product_evidence as products
-import owned_dynamic_qualification as qualification
-import owned_os_test_aio_suspend_source as os_test_aio_suspend
+from native_arch import native_arch
 
-ARCH = qualification.ARCH
+ARCH = native_arch()
 SCHEMA = "crabc.x86_64-owned-aio-receipts/v1"
 EXPECTED_SCHEMA = "crabc.x86_64-owned-aio-expected-native-inputs/v1"
 SOURCE_MOUNT = "/workspace"
@@ -151,6 +147,7 @@ def _physical(path: Path, description: str, *, directory: bool | None = None) ->
 
 def supplied_product(root: Path, raw: Path, family: str) -> str:
     """Validate the original spelling before canonicalization can hide aliases."""
+    import owned_posix_product_evidence as products
     root = _physical(root, "checkout", directory=True)
     product = _physical(raw, f"supplied {family} product", directory=True)
     work = _physical(root / ".work", "checkout .work", directory=True)
@@ -250,6 +247,7 @@ def _driver_tools(dynamic: Path, static: Path | None) -> dict[str, Any]:
     return result
 
 def _product(root: Path, path: Path, family: str) -> dict[str, Any]:
+    import owned_posix_product_evidence as products
     path = _physical(path, f"{family} product", directory=True)
     try:
         manifest, files = (products._validate_dynamic_product(path) if family == "dynamic" else products._validate_static_product(path))
@@ -259,6 +257,7 @@ def _product(root: Path, path: Path, family: str) -> dict[str, Any]:
             "files": dict(sorted(files.items()))}
 
 def _oracle(root: Path, work: Path) -> dict[str, Any]:
+    import owned_dynamic_qualification as qualification
     try:
         qualified = qualification.capture_oracle(work)
         qualification.require_live_oracle(work, qualified)
@@ -271,6 +270,7 @@ def _oracle(root: Path, work: Path) -> dict[str, Any]:
 
 def _oracle_after(work: Path, before: Mapping[str, Any]) -> dict[str, Any]:
     """Re-observe native oracle bytes without replacing the retained copy."""
+    import owned_dynamic_qualification as qualification
     try:
         qualification.require_live_oracle(work, dict(before["qualification"]))
     except qualification.QualificationError as error:
@@ -363,6 +363,7 @@ def _tool_record(value: object, description: str) -> dict[str, Any]:
     return value
 
 def _check_input(root: Path, work: Path, value: object, *, after: bool) -> tuple[Path, Path | None, dict[str, Any], dict[str, Any]]:
+    import owned_dynamic_qualification as qualification
     _source_record(root, value)
     products_record = _exact(value["products"], {"dynamic", "static"}, "AIO input products")
     dynamic = _local(root, _exact(products_record["dynamic"], {"root", "manifest", "files"}, "dynamic product record")["root"], "dynamic product", directory=True)
@@ -436,6 +437,7 @@ def _command(root: Path, work: Path, label: str, expected_argv: list[str], expec
     return record
 
 def _expected_root(root: Path, work: Path, mode: str, dynamic: Path | None) -> tuple[Path, dict[str, Path], dict[str, Path], dict[str, str]]:
+    import owned_crypt_runtime_evidence as copies
     if mode == "oracle":
         execution = work / "oracle-root"; candidates = {key: work / f"oracle-{key}" if key != "workload" else work / "oracle" for key in ORACLE_CASES}
         return execution, candidates, {}, {}
@@ -509,6 +511,7 @@ def _validate_execution_record(root: Path, work: Path, mode: str, dynamic: Path 
 
 def _link(root: Path, work: Path, product: Path, obj: Path, binary: Path, receipt: Path, linkage: str,
           tools: Mapping[str, Any], *, retained: bool) -> dict[str, Any]:
+    import owned_posix_product_evidence as products
     try:
         receipt_value = _read(receipt, "AIO link receipt")
         actual_linker = receipt_value.get("resolved_linker") if isinstance(receipt_value, dict) else None
@@ -632,6 +635,7 @@ def _candidate_expected(consumer: str, arguments: str) -> bytes:
     fail(f"unknown AIO candidate consumer: {consumer}")
 
 def _validate_header(root: Path, work: Path, dynamic: Path, tools: Mapping[str, Any]) -> dict[str, Any]:
+    import installed_compiler_translation as translation_contract
     expected = [tools["compiler"]["path"], "-nostdinc", "-isystem", _mounted(root, dynamic / "usr/include"),
                 *translation_contract.hosted_translation_flags(dynamic), "-fPIE", "-std=c11", "-D_GNU_SOURCE",
                 "-E", "-H", _mounted(root, root / PROBES["workload"])]
@@ -650,6 +654,7 @@ def _validate_header(root: Path, work: Path, dynamic: Path, tools: Mapping[str, 
 
 def _prepared_os_test_aio_suspend_source(work: Path) -> Path:
     """Verify the sealed standalone derivative before it can be compiled."""
+    import owned_os_test_aio_suspend_source as os_test_aio_suspend
     fixture_root = _physical(work / PREPARED_OS_TEST_AIO_SUSPEND_ROOT,
                              "prepared os-test aio_suspend source root", directory=True)
     expected_files = os_test_aio_suspend.prepared_fixture_files()
@@ -680,6 +685,7 @@ def _probe_source(root: Path, work: Path, key: str) -> Path:
 
 
 def _compile_commands(root: Path, work: Path, dynamic: Path, tools: Mapping[str, Any]) -> dict[str, Any]:
+    import owned_os_test_aio_suspend_source as os_test_aio_suspend
     result = {}
     for key in COMPILED_PROBES:
         source = _probe_source(root, work, key)
