@@ -36,7 +36,7 @@ RUN apk add --no-cache --repository=https://mirror.17166969.xyz/current/alpine/v
     && rustup target add --toolchain "${RUST_TOOLCHAIN}" x86_64-unknown-linux-musl \
     && test "$(rustc +"${RUST_TOOLCHAIN}" -vV | sed -n 's/^host: //p')" = x86_64-unknown-linux-musl \
     && if cargo +"${RUST_TOOLCHAIN}" -Vv | grep -Ei '^(libgit2|libcurl):.*(openssl|libressl|boringssl|aws-lc|gnutls|mbedtls)'; then echo 'non-Graviola TLS provider in cargo' >&2; exit 1; fi \
-    && if ldd "$(command -v cargo)" | grep -E 'lib(ssl|crypto)'; then echo 'libssl or libcrypto in cargo closure' >&2; exit 1; fi \
+    && if ldd "$(rustup which --toolchain "${RUST_TOOLCHAIN}" cargo)" | grep -E 'lib(ssl|crypto)'; then echo 'libssl or libcrypto in cargo closure' >&2; exit 1; fi \
     && python3 -c 'import ssl; assert ssl.OPENSSL_VERSION.startswith("Rustls "), ssl.OPENSSL_VERSION' \
     && cargo +"${RUST_TOOLCHAIN}" --version \
     && rustc +"${RUST_TOOLCHAIN}" --version \

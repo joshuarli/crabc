@@ -64,7 +64,7 @@ RUN apk add --no-cache --repository=https://mirror.17166969.xyz/current/alpine/v
     && cargo +"$RUST_TOOLCHAIN" miri --version \
     && cmake --version \
     && if cargo +"$RUST_TOOLCHAIN" -Vv | grep -Ei '^(libgit2|libcurl):.*(openssl|libressl|boringssl|aws-lc|gnutls|mbedtls)'; then echo 'non-Graviola TLS provider in cargo' >&2; exit 1; fi \
-    && if ldd "$(command -v cargo)" | grep -E 'lib(ssl|crypto)'; then echo 'libssl or libcrypto in cargo closure' >&2; exit 1; fi \
+    && if ldd "$(rustup which --toolchain "$RUST_TOOLCHAIN" cargo)" | grep -E 'lib(ssl|crypto)'; then echo 'libssl or libcrypto in cargo closure' >&2; exit 1; fi \
     && python3 -c 'import ssl; assert ssl.OPENSSL_VERSION.startswith("Rustls "), ssl.OPENSSL_VERSION' \
     && for package in openssl openssl-dev libssl3 libcrypto3 aws-lc aws-lc-dev ca-certificates python3 rustup cmake; do \
         if apk info -e "$package" >/dev/null 2>&1; then echo "unexpected package: $package" >&2; exit 1; fi; \
