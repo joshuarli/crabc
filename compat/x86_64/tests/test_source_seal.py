@@ -6,6 +6,7 @@ import contextlib
 import copy
 import importlib.util
 import io
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -135,7 +136,7 @@ class ProductDigestTests(unittest.TestCase):
         files = {}
         for name in source_seal.product_files(self.root) + ("compat/x86_64/run_case.sh",):
             path = self.root / name
-            files[name] = ((0o777, b"lib.rs") if name == "libc/src/link.rs"
+            files[name] = ((os.lstat(path).st_mode & 0o777, b"lib.rs") if name == "libc/src/link.rs"
                            else (path.stat().st_mode & 0o777, path.read_bytes()))
         self.assertEqual(source_seal.product_source_digest(self.root), source_seal.product_source_digest_of(files))
         before = source_seal.product_source_digest(self.root)

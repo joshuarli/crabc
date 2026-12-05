@@ -145,7 +145,7 @@ def file_identity(root: Path, path: Path) -> dict:
     return {"path": relative(root, path), "sha256": package.sha256_file(path), "size": path.stat().st_size}
 
 
-def tree_identity(product: Path, checkout_digest: str) -> dict:
+def tree_identity(product: Path, checkout_digest: str | None = None) -> dict:
     """Compare the package owner's normalized modes, including directories."""
     entries = package.source_entries(product)
     payload = package.validate_installed_tree(product, entries, checkout_digest)
