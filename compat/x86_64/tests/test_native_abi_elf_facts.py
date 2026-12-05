@@ -41,6 +41,13 @@ class CompleteElfFactTests(unittest.TestCase):
             base['inputs'][key] = {'payload_files': payloads}
         with mock.patch.object(header_authority, 'LINUX_UAPI_HEADER_MANIFEST_SHA256', UAPI_MANIFEST_SHA256):
             facts._require_product_artifact_rosters(base)
+            for key in ('static_product', 'dynamic_product'):
+                base['inputs'][key]['payload_files'][facts.inventory.product_evidence.mallocng.COPYRIGHT] = 'b' * 64
+            facts._require_product_artifact_rosters(base)
+            base['inputs']['static_product']['payload_files']['share/crabc/mimalloc.COPYRIGHT'] = 'c' * 64
+            with self.assertRaisesRegex(facts.inventory.InventoryError,
+                                        'candidate-static classified placement roster differs from manifest'):
+                facts._require_product_artifact_rosters(base)
 
     def test_final_exec_and_pie_headers_keep_exact_distinct_type_contracts(self):
         descriptions = {'REL': 'REL (Relocatable file)', 'DYN': 'DYN (Shared object file)',

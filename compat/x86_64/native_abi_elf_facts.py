@@ -178,8 +178,10 @@ def _require_product_artifact_rosters(base: Mapping[str, Any]) -> None:
     for owner in ('candidate-static', 'candidate-dynamic'):
         product = base['inputs']['static_product' if owner == 'candidate-static' else 'dynamic_product']
         headers = _installed_header_placements(product['payload_files'])
+        notice = inventory.product_evidence.mallocng.COPYRIGHT
+        allocator_notice = (notice,) if notice in product['payload_files'] else ()
         expected = [*(item.relative for item in ARTIFACTS if item.owner == owner),
-                    *NON_ELF_REQUIRED[owner], *NON_ELF_METADATA[owner], *headers]
+                    *NON_ELF_REQUIRED[owner], *NON_ELF_METADATA[owner], *allocator_notice, *headers]
         require(len(expected) == len(set(expected)), f'{owner} placement classifications overlap')
         require(set(product['payload_files']) == set(expected),
                 f'{owner} classified placement roster differs from manifest')
