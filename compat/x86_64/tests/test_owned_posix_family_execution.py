@@ -400,6 +400,39 @@ class FamilyMatrixTests(unittest.TestCase):
                 '--static-sysroot', str(self.products[label]['static']), str(self.products[label]['dynamic'])])
             self.assertEqual(record['runs'][label]['fixture']['dynamic_product'], dynamic)
 
+    def test_retention_and_receipt_bytes_survive_a_restrictive_umask(self):
+        import owned_posix_static_products as static_products
+        previous = os.umask(0o077)
+        self.addCleanup(os.umask, previous)
+        path = self.execute()
+        for value in (execution.read(path), {'b': ['\u00e9', 1.5, None], 'a': {'z': True}}):
+            expected = self.root / '.work/expected.json'
+            expected.unlink(missing_ok=True)
+            static_products.write_new(expected, value)
+            written = self.root / '.work/written.json'
+            written.unlink(missing_ok=True)
+            execution.write_new(written, value)
+            self.assertEqual(written.read_bytes(), expected.read_bytes())
+        self.assertEqual(path.read_bytes(), (json.dumps(execution.read(path), sort_keys=True, indent=2) + '\n').encode())
+        for node in [self.run, *self.run.rglob('*')]:
+            mode = node.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                self.assertEqual(stat.S_IMODE(mode) & 0o555, 0o555, node)
+            elif stat.S_ISREG(mode):
+                self.assertEqual(stat.S_IMODE(mode) & 0o444, 0o444, node)
+
+    def test_failed_matrix_collection_still_retains_readable_evidence(self):
+        previous = os.umask(0o077)
+        self.addCleanup(os.umask, previous)
+        runner = self.root / 'runner.sh'
+        runner.write_text(runner.read_text() +
+            'case "$TMPDIR" in *reproduction*) printf "different object\\n" > "$leaf/workload.o" ;; esac\n')
+        with self.assertRaisesRegex(execution.ExecutionError, 'object bytes'):
+            self.execute()
+        self.assertFalse((self.run / 'execution.json').exists())
+        for name in ('request.json', 'source-before.json', 'source-after.json', 'runs/primary/fixture/receipt.json'):
+            self.assertEqual(stat.S_IMODE((self.run / name).stat().st_mode) & 0o444, 0o444, name)
+
     def test_missing_product_or_changed_scalar_receipt_is_rejected(self):
         path = self.execute()
         record = execution.read(path)

@@ -115,6 +115,11 @@ def same_json(left: object, right: object) -> bool:
     return static_products.same_json(left, right)
 
 
+def write_new(path: Path, value: object) -> None:
+    with path.open('x', encoding='utf-8') as output:
+        output.write(json.dumps(value, sort_keys=True, indent=2) + '\n')
+
+
 def snapshot(directory: Path) -> dict:
     """Seal retained fixture nodes without opening FIFOs or following links.
 
@@ -580,8 +585,21 @@ def execute(root: Path, work: Path, static_preparation: Path, dynamic_qualificat
     require(all(workload.dynamic_case in dynamic.CASES for workload in roster
                 if workload.product_scope != 'static'), 'unregistered dynamic family workload')
     work.mkdir(parents=True)
-    static_products.write_new(work / 'request.json', request)
-    static_products.write_new(work / 'source-before.json', inputs['source'])
+    write_new(work / 'request.json', request)
+    write_new(work / 'source-before.json', inputs['source'])
+    try:
+        _execute_matrix(root, work, inputs, products, payloads, roster)
+        result = collect(root, work)
+        path = work / 'execution.json'
+        write_new(path, result)
+    finally:
+        static_products.make_retained_evidence_readable(work)
+    return path
+
+
+def _execute_matrix(root: Path, work: Path, inputs: dict, products: Mapping[str, Mapping[str, Path]],
+                    payloads: dict, roster) -> None:
+    import owned_dynamic_qualification as dynamic
     try:
         for label in PAIRS:
             for workload in roster:
@@ -608,19 +626,13 @@ def execute(root: Path, work: Path, static_preparation: Path, dynamic_qualificat
                 record = collect_step(root, work, label, workload, products[label], str(root))
                 require(same_json(product_payloads(root, products), payloads),
                         'product payload changed during workload observation')
-                static_products.write_new(step / 'receipt.json', record)
+                write_new(step / 'receipt.json', record)
                 print(f'POSIX matrix {label}/{workload.id}: PASS', flush=True)
     finally:
         try:
-            static_products.write_new(work / 'source-after.json', source_seal.seal(root))
+            write_new(work / 'source-after.json', source_seal.seal(root))
         except (static_products.PreparationError, source_seal.SourceSealError) as error:
-            static_products.write_new(work / 'source-after-error.json', {'error': str(error)})
-        static_products.make_retained_evidence_readable(work)
-    result = collect(root, work)
-    path = work / 'execution.json'
-    static_products.write_new(path, result)
-    static_products.make_retained_evidence_readable(work)
-    return path
+            write_new(work / 'source-after-error.json', {'error': str(error)})
 
 
 _receipt_cache: ContextVar[dict | None] = ContextVar('receipt_cache', default=None)
