@@ -17,7 +17,9 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from owned_posix_product_evidence import ProductEvidenceError, _validate_dynamic_product
+from owned_posix_product_evidence import (
+    ProductEvidenceError, _product_validation_is_reused, _validate_dynamic_product,
+)
 
 
 EXECUTION_PAYLOAD_SCHEMA = "crabc.x86_64-owned-crypt-runtime-execution-payload/v1"
@@ -291,6 +293,9 @@ def record_execution_payload(
     source_consumer = regular(source_consumer, "source consumer")
     execution_consumer = regular(execution_consumer, "execution consumer")
     assert_execution_tree(execution_root, files, aliases, execution_consumer)
+    # Only a validation this call made stands in for hashing the source again;
+    # inside a caller's reuse scope the digests may predate this call.
+    reused = _product_validation_is_reused(product)
     record = {
         "schema": EXECUTION_PAYLOAD_SCHEMA,
         "product": {"root": str(product), "manifest": copied_file(
@@ -298,7 +303,8 @@ def record_execution_payload(
         )},
         "execution_root": str(execution_root),
         "payload": {
-            name: _copied_validated_file(product, execution_root, name, sha, f"execution payload {name}")
+            name: (copied_file(product / name, execution_root / name, f"execution payload {name}") if reused else
+                   _copied_validated_file(product, execution_root, name, sha, f"execution payload {name}"))
             for name, sha in files.items()
         },
         "aliases": {
@@ -341,11 +347,15 @@ def audit_execution_payload(
     payload = record["payload"]
     if not isinstance(payload, dict) or set(payload) != set(files):
         fail("execution payload roster drifted")
+    reused = _product_validation_is_reused(product)
     for name, sha in files.items():
         item = exact_record(payload[name], {"source", "execution"}, f"execution payload {name}")
-        source_record = exact_record(item["source"], {"path", "sha256"}, f"execution payload {name} source")
-        if source_record != {"path": str(product / name), "sha256": sha}:
-            fail(f"execution payload {name} source identity drifted")
+        if reused:
+            assert_file_record(item["source"], product / name, f"execution payload {name} source")
+        else:
+            source_record = exact_record(item["source"], {"path", "sha256"}, f"execution payload {name} source")
+            if source_record != {"path": str(product / name), "sha256": sha}:
+                fail(f"execution payload {name} source identity drifted")
         assert_file_record(item["execution"], execution_root / name, f"execution payload {name} copy")
         if item["source"]["sha256"] != item["execution"]["sha256"]:
             fail(f"execution payload {name} copy differs from source")

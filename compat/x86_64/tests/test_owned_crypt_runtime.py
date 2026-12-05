@@ -410,6 +410,24 @@ class OwnedCryptRuntimeTests(unittest.TestCase):
                     evidence.record_execution_payload(product, execution_root, source_consumer, copied_consumer, second)
                 self.assertFalse(second.exists())
 
+                # Inside a caller's reuse scope the validated digests may predate
+                # the call, so the source is hashed again.
+                (execution_root / "usr" / "lib" / "libc.so").write_bytes(payload.read_bytes())
+                scope = sys.modules["owned_posix_product_evidence"]._reuse_product_validations
+                with scope({product}):
+                    evidence.audit_execution_payload(product, execution_root, source_consumer, copied_consumer, record)
+                    payload.write_bytes(b"product changed inside the scope\n")
+                    with self.assertRaisesRegex(evidence.CryptRuntimeEvidenceError,
+                                                "^execution payload usr/lib/libc.so source identity drifted$"):
+                        evidence.audit_execution_payload(product, execution_root, source_consumer, copied_consumer,
+                                                         record)
+                    third = fixture / "third-execution-payload.json"
+                    with self.assertRaisesRegex(evidence.CryptRuntimeEvidenceError,
+                                                "^execution payload usr/lib/libc.so copy differs from source$"):
+                        evidence.record_execution_payload(product, execution_root, source_consumer, copied_consumer,
+                                                          third)
+                    self.assertFalse(third.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

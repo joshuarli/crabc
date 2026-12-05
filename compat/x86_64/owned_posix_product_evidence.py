@@ -852,6 +852,12 @@ def _reuse_product_validations(products: set[Path]):
         _product_validation_cache.reset(token)
 
 
+def _product_validation_is_reused(root: Path) -> bool:
+    """Whether a caller's scope may answer for this root without hashing it again."""
+    state = _product_validation_cache.get()
+    return state is not None and root in state[0]
+
+
 def _validated_product(root: Path, kind: str, validate) -> tuple[Path, dict[str, str]]:
     state = _product_validation_cache.get()
     if state is None or root not in state[0]:
