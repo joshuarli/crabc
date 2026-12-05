@@ -121,6 +121,32 @@ class TargetAdapterPlanTests(unittest.TestCase):
         ])
         self.assertIn("'", compiler)
 
+    def test_generated_adapter_command_is_read_without_the_parser_as_the_parser_reads_it(self) -> None:
+        root = ROOT / ".work/x86_64/owned os-test; no-shell"
+        [(_, command), _] = RUNNER.make_commands("basic", root / "source path", RUNNER.ADAPTER_LAUNCHER, root / "product path",
+                                                 root / "evidence path", root / "runtime path", 1, root / "bytecode path")
+        compiler = shlex.split(next(value[3:] for value in command if value.startswith("CC=")))
+        generated = compiler[compiler.index("--adapter"):]
+        for tool in (["-c", "basic/a.c", "-o", "basic/a.o"], ["basic/a.o", "-o", "basic/a", "-lm"], []):
+            arguments = [*generated, *tool]
+            expected = (root / "product path", root / "source path", root / "evidence path", root / "runtime path", tool)
+            with self.subTest(tool=tool, reader="direct"), mock.patch.object(RUNNER, "run_adapter", return_value=0) as direct:
+                self.assertEqual(RUNNER.generated_adapter_arguments(arguments), expected)
+                self.assertEqual(RUNNER.main(arguments), 0)
+                direct.assert_called_once_with(*expected)
+            with self.subTest(tool=tool, reader="parser"), mock.patch.object(RUNNER, "run_adapter", return_value=0) as parsed:
+                self.assertEqual(RUNNER.adapter(arguments), 0)
+                parsed.assert_called_once_with(*expected)
+        for other in (
+            [*generated[:-1], "cc"],
+            ["--adapter", "--product=" + generated[2], *generated[3:], "cc"],
+            [generated[0], *generated[3:5], *generated[1:3], *generated[5:], "cc"],
+            [*generated, "cc", "--", "x"],
+            [*generated[:2], "-leading-dash", *generated[3:], "cc"],
+        ):
+            with self.subTest(other=other):
+                self.assertIsNone(RUNNER.generated_adapter_arguments(other))
+
 
 class EvidenceContractTests(unittest.TestCase):
     def test_ttyname_proc_capture_retains_each_side_without_overwriting_raw_streams(self) -> None:
