@@ -112,11 +112,24 @@ run_in_root() {
 # directory, descriptor-flag and file-status calls and no more mappings.
 readonly PROFILE_BASELINE=fnmatch-escaped
 readonly PROFILE_WORKLOAD=glob-corpus
+# The bound only stops a hung trace; the comparison below is the check. A
+# trace that does not run to a zero exit is reported as such, because a cut
+# transcript otherwise reads as a syscall difference.
 trace_in_root() {
     local root="$1" transcript="$2"
     shift 2
-    timeout 120 env -i PATH="$PATH" HOME=/fixture/home \
+    timeout 600 env -i PATH="$PATH" HOME=/fixture/home \
         strace -f -qq -o "$transcript" chroot "$root" "$@" >/dev/null 2>&1
+}
+
+complete_trace_in_root() {
+    local label="$1" status=0
+    shift
+    trace_in_root "$@" || status=$?
+    if [[ "$status" -ne 0 ]]; then
+        printf 'owned pattern %s: trace did not complete (status %s): %s\n' "$label" "$status" "$2" >&2
+        return 1
+    fi
 }
 
 profile_directory_streams() {
@@ -124,8 +137,8 @@ profile_directory_streams() {
     shift 2
     cp "$work/oracle" "$root/oracle-consumer"
     for selector in "$PROFILE_BASELINE" "$PROFILE_WORKLOAD"; do
-        trace_in_root "$root" "$work/$label-musl-$selector.strace" /oracle-consumer "$selector"
-        trace_in_root "$root" "$work/$label-$selector.strace" "$@" "$selector"
+        complete_trace_in_root "$label" "$root" "$work/$label-musl-$selector.strace" /oracle-consumer "$selector" || return 1
+        complete_trace_in_root "$label" "$root" "$work/$label-$selector.strace" "$@" "$selector" || return 1
     done
     if ! python3 -B "$ROOT/compat/x86_64/owned_syscall_profile.py" compare /oracle-consumer \
         "$work/$label-musl-$PROFILE_BASELINE.strace" "$work/$label-musl-$PROFILE_WORKLOAD.strace" \
