@@ -512,10 +512,11 @@ class OwnedStaticSysrootPackageTests(unittest.TestCase):
             original_validate = package.validate_installed_tree
 
             def validate_then_create_competing_directory(
-                validated_source: Path, entries: list[tuple[Path, Path]]
-            ) -> None:
-                original_validate(validated_source, entries)
+                validated_source: Path, entries: list[tuple[Path, Path]], checkout_digest: str | None = None
+            ) -> dict[str, str]:
+                payload = original_validate(validated_source, entries, checkout_digest)
                 destination.mkdir()
+                return payload
 
             with mock.patch.object(
                 package,

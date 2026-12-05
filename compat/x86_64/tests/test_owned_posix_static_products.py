@@ -273,8 +273,31 @@ class StaticPreparationTests(unittest.TestCase):
         self.assertEqual((self.work / "steps/failure.stdout").read_text(), "out\n")
         self.assertEqual((self.work / "steps/failure.stderr").read_text(), "err\n")
 
+    def test_file_dso_receipt_checks_the_prepared_tree_through_the_package_owner(self):
+        spec = importlib.util.spec_from_file_location(
+            "owned_stdio_file_dso_receipt", ROOT / "compat/x86_64/owned_stdio_file_dso_receipt.py")
+        dso_receipt = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dso_receipt)
+        static = preparation.product_paths(self.work)["primary"]
+        dynamic = self.root / ".work/dynamic"
+        (dynamic / "share/crabc").mkdir(parents=True)
+        (dynamic / "share/crabc/dynamic-product-state.json").write_text(json.dumps({"build_profile": "debug"}))
+        (dynamic / "share/crabc/libc-shared.provenance.json").write_text("{}")
+        reached = AssertionError("prepared tree accepted")
+        with (mock.patch.object(dso_receipt.products, "_validate_static_product", return_value=(None, {})),
+              mock.patch.object(dso_receipt.products, "_validate_dynamic_product", return_value=(None, {})),
+              mock.patch.object(dso_receipt.products, "validate_debug_product_source", side_effect=reached)):
+            with self.assertRaisesRegex(dso_receipt.ReceiptError, "prepared tree accepted"):
+                dso_receipt.selected_products(self.root, self.receipt, static, dynamic)
+            record = json.loads(self.receipt.read_text())
+            record["products"]["primary"]["tree"]["usr/lib/libc.a"]["size"] += 1
+            self.receipt.write_text(json.dumps(record))
+            with self.assertRaisesRegex(dso_receipt.ReceiptError, "prepared static product bytes differ"):
+                dso_receipt.selected_products(self.root, self.receipt, static, dynamic)
+
 
 class StaticPreparationDispatchTests(unittest.TestCase):
+
     def test_native_shadow_opt_in_reaches_both_product_frontends(self):
         scratch = ROOT / ".work/x86_64"
         scratch.mkdir(parents=True, exist_ok=True)

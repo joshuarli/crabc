@@ -25,6 +25,7 @@ import argparse
 import ast
 from collections.abc import Mapping
 from dataclasses import dataclass
+import errno
 import hashlib
 import json
 import os
@@ -137,6 +138,16 @@ def _resolve(names: frozenset[str], importer: str, level: int, name: str) -> str
     return None
 
 
+_MODULE_IMPORTS: dict[tuple[str, bytes], tuple[tuple[int, str, tuple[str, ...]], ...]] = {}
+
+
+def _parsed_imports(relative: str, source: bytes) -> tuple[tuple[int, str, tuple[str, ...]], ...]:
+    key = (relative, source)
+    if key not in _MODULE_IMPORTS:
+        _MODULE_IMPORTS[key] = tuple(_module_level_imports(ast.parse(source, filename=relative)))
+    return _MODULE_IMPORTS[key]
+
+
 def _python_closure(names: frozenset[str], read: Callable[[str], bytes]) -> frozenset[str]:
     seen: set[str] = set()
     pending = []
@@ -149,10 +160,10 @@ def _python_closure(names: frozenset[str], read: Callable[[str], bytes]) -> froz
             continue
         seen.add(relative)
         try:
-            tree = ast.parse(read(relative), filename=relative)
+            imports = _parsed_imports(relative, read(relative))
         except (OSError, SyntaxError, ValueError) as error:
             raise SourceSealError(f"product module cannot be parsed: {relative}: {error}") from error
-        for level, module, members in _module_level_imports(tree):
+        for level, module, members in imports:
             for name in (module, *(f"{module}.{member}" if module else member for member in members)):
                 resolved = _resolve(names, relative, level, name)
                 if resolved is not None:
@@ -194,8 +205,20 @@ def product_source_digest(root: Path) -> str:
     def entry(name: str) -> tuple[str, int, bytes]:
         path = root / name
         try:
-            mode = path.lstat().st_mode
-            data = os.fsencode(os.readlink(path)) if stat.S_ISLNK(mode) else path.read_bytes()
+            try:
+                descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            except OSError as error:
+                if error.errno != errno.ELOOP:
+                    raise
+                return name, stat.S_IMODE(path.lstat().st_mode), os.fsencode(os.readlink(path))
+            try:
+                mode = os.fstat(descriptor).st_mode
+                if stat.S_ISDIR(mode):
+                    raise IsADirectoryError(errno.EISDIR, os.strerror(errno.EISDIR), str(path))
+                with open(descriptor, "rb", closefd=False) as stream:
+                    data = stream.read()
+            finally:
+                os.close(descriptor)
         except OSError as error:
             raise SourceSealError(f"product input cannot be read: {name}: {error}") from error
         return name, stat.S_IMODE(mode), data
@@ -303,12 +326,16 @@ PATH_ARGUMENTS = {
     "symlinkat": ((1, 2),),
     "fanotify_mark": ((3, 4),),
 }
+ARGUMENT_LIMITS = {name: 1 + max(max(position, -1 if descriptor is None else descriptor)
+                                  for descriptor, position in specification)
+                   for name, specification in PATH_ARGUMENTS.items()}
 FORKS = frozenset({"clone", "clone3", "fork", "vfork"})
 PATHLESS = frozenset({"exit", "exit_group", "getcwd", "kill", "pidfd_open", "pidfd_send_signal", "setns",
                       "rt_sigqueueinfo", "rt_tgsigqueueinfo", "tgkill", "tkill", "unshare", "wait4", "waitid"})
 OPENS = frozenset({"creat", "open", "openat", "openat2"})
 LINE = re.compile(r"^(?P<name>[a-z0-9_]+)\((?P<arguments>.*)\)\s+=\s+(?P<result>-?\d+|0x[0-9a-f]+)"
                   r"(?:<(?P<path>(?:[^>\\]|\\.)*)>)?")
+ARGUMENT_SYNTAX = re.compile(r'[\\",()\[\]{}]')
 DESCRIPTOR = re.compile(r"^(?:AT_FDCWD|-?\d+)(?:<(?P<path>(?:[^>\\]|\\.)*)>)?$")
 ESCAPE = re.compile(rb"\\(x[0-9a-fA-F]{2}|[0-7]{1,3}|.)")
 SIMPLE_ESCAPES = {b"n": b"\n", b"t": b"\t", b"r": b"\r", b"v": b"\v", b"f": b"\f", b"a": b"\a", b"b": b"\b"}
@@ -323,9 +350,12 @@ class Access:
     program: str
 
 
-def _split_arguments(text: str) -> list[str]:
+def _split_arguments(text: str, limit: int) -> list[str]:
+    """Split the leading `limit` top-level arguments; the last one keeps any remainder."""
+
     arguments, depth, start, index, quoted = [], 0, 0, 0, False
-    while index < len(text):
+    while (special := ARGUMENT_SYNTAX.search(text, index)) is not None:
+        index = special.start()
         character = text[index]
         if quoted:
             if character == "\\":
@@ -340,6 +370,8 @@ def _split_arguments(text: str) -> list[str]:
             depth -= 1
         elif character == "," and depth == 0:
             arguments.append(text[start:index].strip())
+            if len(arguments) == limit:
+                return arguments
             start = index + 1
         index += 1
     arguments.append(text[start:].strip())
@@ -399,12 +431,12 @@ def traced_accesses(trace: Path, root_cwd: str) -> list[Access]:
     files = {int(path.name.rsplit(".", 1)[1]): path for path in trace.parent.glob(trace.name + ".*")}
     require(bool(files), f"strace wrote no trace: {trace}")
     children: set[int] = set()
-    lines = {}
+    calls = {}
     for pid, path in files.items():
-        lines[pid] = path.read_text(encoding="utf-8", errors="surrogateescape").splitlines()
-        for line in lines[pid]:
-            match = LINE.match(line)
-            if match is not None and match.group("name") in FORKS:
+        calls[pid] = [match for line in path.read_text(encoding="utf-8", errors="surrogateescape").splitlines()
+                      if (match := LINE.match(line)) is not None]
+        for match in calls[pid]:
+            if match.group("name") in FORKS:
                 children.add(int(match.group("result"), 0))
     roots = sorted(pid for pid in files if pid not in children)
     require(bool(roots), "trace has no root process")
@@ -414,12 +446,8 @@ def traced_accesses(trace: Path, root_cwd: str) -> list[Access]:
     while order:
         pid = order.pop()
         program, cwd = state[pid]
-        for line in lines.get(pid, ()):
-            match = LINE.match(line)
-            if match is None:
-                continue
+        for match in calls.get(pid, ()):
             name, result = match.group("name"), match.group("result")
-            arguments = _split_arguments(match.group("arguments"))
             if name in FORKS:
                 child = int(result, 0)
                 state[child] = (program, cwd)
@@ -428,9 +456,10 @@ def traced_accesses(trace: Path, root_cwd: str) -> list[Access]:
             if name in PATHLESS:
                 continue
             if name == "fchdir":
-                cwd = _descriptor_path(arguments[0], cwd) or cwd
+                cwd = _descriptor_path(_split_arguments(match.group("arguments"), 1)[0], cwd) or cwd
                 continue
-            require(name in PATH_ARGUMENTS, f"trace has an unclassified path syscall: {line}")
+            require(name in PATH_ARGUMENTS, f"trace has an unclassified path syscall: {match.string}")
+            arguments = _split_arguments(match.group("arguments"), ARGUMENT_LIMITS[name])
             paths = []
             for descriptor, position in PATH_ARGUMENTS[name]:
                 value = _string(arguments[position]) if position < len(arguments) else None
@@ -463,15 +492,15 @@ def out_of_set(root: Path, accesses: Iterable[Access], allowed: Iterable[str]) -
     prefix = str(root).rstrip("/") + "/"
     result: dict[str, Access] = {}
     for access in accesses:
-        if not access.path.startswith(prefix) or os.path.isdir(access.path):
+        if not access.path.startswith(prefix):
             continue
         name = access.path[len(prefix):]
         parts = name.split("/")
         if (parts[0] in GUARD_EXCLUDED_TOP or "__pycache__" in parts
                 or any(name.startswith(cache + "/") for cache in GUARD_PINNED_CACHES)):
             continue
-        if name not in allowed:
-            result.setdefault(name, access)
+        if name not in allowed and name not in result and not os.path.isdir(access.path):
+            result[name] = access
     return result
 
 

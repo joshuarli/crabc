@@ -6,6 +6,7 @@ import contextlib
 import copy
 import importlib.util
 import io
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -128,6 +129,20 @@ class ProductDigestTests(unittest.TestCase):
                 after = source_seal.product_source_digest(self.root)
                 self.assertNotEqual(after, before)
                 before = after
+
+    def test_a_symlinked_product_input_digests_its_link_text(self) -> None:
+        link = self.root / "libc/src/link.rs"
+        link.symlink_to("lib.rs")
+        files = {}
+        for name in source_seal.product_files(self.root) + ("compat/x86_64/run_case.sh",):
+            path = self.root / name
+            files[name] = ((os.lstat(path).st_mode & 0o777, b"lib.rs") if name == "libc/src/link.rs"
+                           else (path.stat().st_mode & 0o777, path.read_bytes()))
+        self.assertEqual(source_seal.product_source_digest(self.root), source_seal.product_source_digest_of(files))
+        before = source_seal.product_source_digest(self.root)
+        link.unlink()
+        link.symlink_to("../src/lib.rs")
+        self.assertNotEqual(source_seal.product_source_digest(self.root), before)
 
     def test_a_mode_change_on_a_product_input_changes_the_digest(self) -> None:
         before = source_seal.product_source_digest(self.root)

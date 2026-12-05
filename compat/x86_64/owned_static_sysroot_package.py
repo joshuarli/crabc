@@ -179,8 +179,12 @@ def relative_payload_path(value: str, description: str) -> str:
     return path.as_posix()
 
 
-def manifest_payload_hashes(manifest: object) -> dict[str, str]:
-    """Validate the installed static-sysroot identity and return its file hashes."""
+def manifest_payload_hashes(manifest: object, checkout_digest: str | None = None) -> dict[str, str]:
+    """Validate the installed static-sysroot identity and return its file hashes.
+
+    `checkout_digest` is the current checkout's product source digest when the
+    caller has just computed it; otherwise it is computed here.
+    """
 
     if not isinstance(manifest, Mapping):
         raise PackageError("installed manifest is not an object")
@@ -193,7 +197,7 @@ def manifest_payload_hashes(manifest: object) -> dict[str, str]:
     if (not isinstance(source_sha256, str) or len(source_sha256) != 64
             or any(character not in "0123456789abcdef" for character in source_sha256)):
         raise PackageError("installed manifest source seal is missing or invalid")
-    if source_sha256 != source_seal.product_source_digest(ROOT):
+    if source_sha256 != (source_seal.product_source_digest(ROOT) if checkout_digest is None else checkout_digest):
         raise PackageError("installed manifest source seal differs from the current checkout")
     if arm and (manifest.get("schema"), manifest.get("build_profile")) != (1, "release"):
         raise PackageError("aarch64 static product identity differs")
@@ -263,8 +267,9 @@ def source_entries(source: Path) -> list[tuple[Path, Path]]:
     return entries
 
 
-def validate_installed_tree(source: Path, entries: list[tuple[Path, Path]]) -> None:
-    """Require a package source to be exactly the manifest-bound static tree."""
+def validate_installed_tree(source: Path, entries: list[tuple[Path, Path]],
+                            checkout_digest: str | None = None) -> dict[str, str]:
+    """Require a package source to be exactly the manifest-bound static tree; return its verified payload hashes."""
 
     regular_files = {
         relative.as_posix(): path for relative, path in entries if path.is_file()
@@ -277,7 +282,7 @@ def validate_installed_tree(source: Path, entries: list[tuple[Path, Path]]) -> N
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise PackageError("source tree installed manifest is unreadable") from error
-    expected_hashes = manifest_payload_hashes(manifest)
+    expected_hashes = manifest_payload_hashes(manifest, checkout_digest)
     observed = set(regular_files) - {manifest_key}
     expected = set(expected_hashes)
     undeclared = sorted(observed - expected)
@@ -296,6 +301,7 @@ def validate_installed_tree(source: Path, entries: list[tuple[Path, Path]]) -> N
         require_regular_file(source / relative, f"source tree required payload {relative}")
     if normalized_mode(source / "bin/crabc-cc") != 0o755:
         raise PackageError("source tree sealed static driver mode is not executable")
+    return expected_hashes
 
 
 def archive_member(relative: Path) -> str:
@@ -515,7 +521,7 @@ def materialize_checked_members(
         target.chmod(0o755 if member.mode & 0o111 else 0o644)
 
 
-def extract_archive(archive: Path, destination: Path) -> Path:
+def extract_archive(archive: Path, destination: Path, checkout_digest: str | None = None) -> Path:
     """Safely materialize the one regular-file package root into destination."""
 
     archive = prospective_path(archive, "archive")
@@ -538,7 +544,7 @@ def extract_archive(archive: Path, destination: Path) -> Path:
                 materialize_checked_members(input_archive, members, staged_destination)
                 root = staged_destination / ARCHIVE_ROOT
                 entries = source_entries(root)
-                validate_installed_tree(root, entries)
+                validate_installed_tree(root, entries, checkout_digest)
                 publish_noreplace(staged_destination, destination, "extraction destination")
     except PackageError:
         raise

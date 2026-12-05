@@ -513,15 +513,16 @@ def copy_regular_tree(source: Path, destination: Path) -> dict[str, str]:
         relative = path.relative_to(source)
         validate_relative_path(relative)
         target = destination / relative
-        if path.is_symlink():
+        mode = entry_mode(path)
+        if stat.S_ISLNK(mode):
             raise BuildError(f"source tree contains a symlink: {relative}")
-        if path.is_dir():
+        if stat.S_ISDIR(mode):
             target.mkdir(exist_ok=False)
             target.chmod(0o755)
-        elif path.is_file():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, target)
-            target.chmod(0o644)
+        elif stat.S_ISREG(mode):
+            with path.open("rb") as input_file, target.open("wb") as output_file:
+                shutil.copyfileobj(input_file, output_file)
+                os.fchmod(output_file.fileno(), 0o644)
             records[relative.as_posix()] = sha256_file(target)
         else:
             raise BuildError(f"source tree contains a non-regular entry: {relative}")
@@ -770,18 +771,30 @@ def install_static_driver(destination: Path) -> None:
     copy_artifact(NATIVE_PROFILE_SOURCE, destination.parent.parent / NATIVE_PROFILE_PATH)
 
 
-def regular_file_hashes(root: Path, *, exclude: frozenset[str] = frozenset()) -> dict[str, str]:
-    result: dict[str, str] = {}
+def entry_mode(path: Path) -> int:
+    """The entry's own type and mode; 0, a non-regular entry, when it cannot be examined."""
+
+    try:
+        return path.lstat().st_mode
+    except (OSError, ValueError):
+        return 0
+
+
+def regular_files(root: Path) -> list[tuple[str, Path]]:
+    result: list[tuple[str, Path]] = []
     for path in sorted(root.rglob("*")):
-        if path.is_symlink():
+        mode = entry_mode(path)
+        if stat.S_ISLNK(mode):
             raise BuildError(f"installed tree contains a symlink: {path.relative_to(root)}")
-        if path.is_file():
-            relative = path.relative_to(root).as_posix()
-            if relative not in exclude:
-                result[relative] = sha256_file(path)
-        elif not path.is_dir():
+        if stat.S_ISREG(mode):
+            result.append((path.relative_to(root).as_posix(), path))
+        elif not stat.S_ISDIR(mode):
             raise BuildError(f"installed tree contains a non-regular entry: {path.relative_to(root)}")
     return result
+
+
+def regular_file_hashes(root: Path, *, exclude: frozenset[str] = frozenset()) -> dict[str, str]:
+    return {relative: sha256_file(path) for relative, path in regular_files(root) if relative not in exclude}
 
 
 def installed_manifest(
@@ -1539,9 +1552,9 @@ def assemble(output: Path, inputs: dict[str, object], source_sha256: str) -> dic
                                   lifecycle_test_audit=inputs["libc_provenance"].get("allocator_lifecycle_test_audit", False))
     manifest["build_profile"] = inputs.get("build_profile", "release")
     write_json(manifest_path, manifest)
-    installed_hashes = regular_file_hashes(output)
+    installed_files = {relative for relative, _ in regular_files(output)}
     expected = set(payload_hashes) | {manifest_path.relative_to(output).as_posix()}
-    if set(installed_hashes) != expected:
+    if installed_files != expected:
         raise BuildError("installed tree changed while writing its manifest")
     return manifest
 
