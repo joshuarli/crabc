@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 from owned_classic_netdb import checked, fixture_module, physical
+from owned_resolver_cancellation_root import execute_in_root
 import source_seal
 from native_arch import native_arch
 
@@ -126,7 +127,6 @@ def run(work: Path, static: Path | None, dynamic: Path | None) -> None:
     execution = work / 'execution-root'
     (execution / 'etc').mkdir(parents=True)
     shutil.copy2(work / 'oracle', execution / 'oracle')
-    witness = ROOT / 'compat/x86_64/run_pthread_wait_witness.py'
     outcomes = []
     oracle = {}
     ordinary_differences = []
@@ -137,9 +137,8 @@ def run(work: Path, static: Path | None, dynamic: Path | None) -> None:
     def execute(label: str, entry: list[str]) -> None:
         for api, scenario in CASES:
             name = f'{label}-{api}-{scenario}'
-            command = [sys.executable, '-B', str(witness), str(execution), *entry, scenario, api]
             try:
-                result = subprocess.run(command, capture_output=True, timeout=10)
+                result = execute_in_root(execution, [*entry, scenario, api], timeout=10)
                 status, stdout, stderr = result.returncode, result.stdout, result.stderr
             except subprocess.TimeoutExpired as error:
                 status, stdout, stderr = 124, error.stdout or b'', error.stderr or b''
@@ -175,8 +174,8 @@ def run(work: Path, static: Path | None, dynamic: Path | None) -> None:
         environment = os.environ.copy()
         if fallback: environment['CRABC_TEST_NO_FASTOPEN'] = '1'
         else: environment.pop('CRABC_TEST_NO_FASTOPEN', None)
-        result = subprocess.run([sys.executable, '-B', str(witness), str(execution), '/oracle-tcp-transition', 'tcp', 'query'],
-                                capture_output=True, timeout=10, env=environment)
+        result = execute_in_root(execution, ['/oracle-tcp-transition', 'tcp', 'query'], timeout=10,
+                                 environment=environment)
         (work / (label+'.stdout')).write_bytes(result.stdout)
         (work / (label+'.stderr')).write_bytes(result.stderr)
         lines = result.stderr.decode().splitlines()

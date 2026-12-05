@@ -146,6 +146,13 @@ def read_json_bytes(value: bytes, description: str) -> object:
         raise ReceiptError(f"{description} is not valid JSON") from error
 
 
+def require_no_symlink_component(result: Path, description: str, path: Path) -> None:
+    current = result.anchor
+    for part in result.parts[1:]:
+        current = os.path.join(current, part)
+        require(not os.path.islink(current), f"{description} traverses a symlink: {path}")
+
+
 def physical_directory(path: Path, description: str) -> Path:
     """Return a directory only when every path component is non-symlinked."""
 
@@ -153,10 +160,7 @@ def physical_directory(path: Path, description: str) -> Path:
         result = Path(os.path.abspath(path))
         require(result.exists() and result.is_dir() and not result.is_symlink(),
                 f"{description} is not a physical directory: {path}")
-        current = Path(result.anchor)
-        for part in result.parts[1:]:
-            current /= part
-            require(not current.is_symlink(), f"{description} traverses a symlink: {path}")
+        require_no_symlink_component(result, description, path)
         return result
     except OSError as error:
         raise ReceiptError(f"{description} is unreadable: {path}") from error
@@ -169,10 +173,7 @@ def physical_file(path: Path, description: str) -> Path:
         result = Path(os.path.abspath(path))
         require(result.exists() and not result.is_symlink() and stat.S_ISREG(result.lstat().st_mode),
                 f"{description} is not a physical regular file: {path}")
-        current = Path(result.anchor)
-        for part in result.parts[1:]:
-            current /= part
-            require(not current.is_symlink(), f"{description} traverses a symlink: {path}")
+        require_no_symlink_component(result, description, path)
         return result
     except OSError as error:
         raise ReceiptError(f"{description} is unreadable: {path}") from error
@@ -306,13 +307,20 @@ def receipt_tree_identity(root: Path, *, excluded: frozenset[str] = frozenset())
 
 def assert_tree_identity(
     root: Path, value: object, description: str, expected: Path, *, excluded: frozenset[str] = frozenset(),
+    observed: dict[Path, dict[str, object]] | None = None,
 ) -> Path:
     require(isinstance(value, dict) and set(value) == {"path", "entry_count", "sha256"},
             f"{description} tree identity fields differ")
     path = mounted_path(root, value["path"], description, directory=True)
     expected = physical_directory(expected, description)
     require(path == expected, f"{description} tree identity path differs")
-    require(value == {"path": str(Path(SOURCE_MOUNT) / path.relative_to(root)), **receipt_tree_identity(path, excluded=excluded)},
+    if observed is None:
+        identity = receipt_tree_identity(path, excluded=excluded)
+    else:
+        if path not in observed:
+            observed[path] = receipt_tree_identity(path, excluded=excluded)
+        identity = observed[path]
+    require(value == {"path": str(Path(SOURCE_MOUNT) / path.relative_to(root)), **identity},
             f"{description} tree identity differs from physical tree")
     return path
 
@@ -975,6 +983,7 @@ def compare_product_copy(product: Path, execution_root: Path, label: str) -> Non
 
 def execution_record(
     root: Path, state: Path, receipt: Mapping[str, object], label: str, expected_argv: Sequence[str], execution_root: Path,
+    observed_roots: dict[Path, dict[str, object]] | None = None,
 ) -> tuple[dict[str, object], tuple[object, bytes, bytes]]:
     executions = receipt["executions"]
     require(isinstance(executions, dict) and label in executions, f"resolver retained execution is absent: {label}")
@@ -989,7 +998,7 @@ def execution_record(
     argv = read_json_bytes(argv_path.read_bytes(), f"{label} execution argv")
     status = read_json_bytes(status_path.read_bytes(), f"{label} execution status")
     require(argv == list(expected_argv) and type(status) in {int, str}, f"resolver execution argv or status is invalid: {label}")
-    assert_tree_identity(root, record["root"], f"{label} execution root", execution_root)
+    assert_tree_identity(root, record["root"], f"{label} execution root", execution_root, observed=observed_roots)
     stdout = stdout_path.read_bytes()
     stderr = stderr_path.read_bytes()
     return {"exit_status": status, "stdout": stream_record(stdout), "stderr": stream_record(stderr)}, (status, stdout, stderr)
@@ -1204,8 +1213,11 @@ def validate_executions(
         expected_chroots.update({f"{arm}-static-et-exec", f"{arm}-static-pie", f"{arm}-dynamic-pie", f"{arm}-dynamic-non-pie"})
     require(isinstance(chroots, dict) and set(chroots) == expected_chroots, "resolver chroot roster differs")
 
+    observed_roots: dict[Path, dict[str, object]] = {}
+    compared_copies: set[tuple[Path, Path]] = set()
     reference_root = state / "chroots/reference"
-    reference_outcome, reference_raw = execution_record(root, state, receipt, "reference", ["/workload"], reference_root)
+    reference_outcome, reference_raw = execution_record(root, state, receipt, "reference", ["/workload"], reference_root,
+                                                        observed_roots)
     require(execution["reference"] == reference_outcome, "resolver reference raw outcome differs")
     require(chroots["reference"] == chroot_layout(root, reference_root, dynamic=False), "resolver reference chroot layout differs")
     require(chroots["reference"]["binary"] == file_identity(root, reference_root / "workload") and
@@ -1217,7 +1229,7 @@ def validate_executions(
     for label in labels:
         arm, mode, root_name, argv = candidate_execution_info(label)
         execution_root = state / "chroots" / root_name
-        outcome, raw = execution_record(root, state, receipt, label, argv, execution_root)
+        outcome, raw = execution_record(root, state, receipt, label, argv, execution_root, observed_roots)
         raw_candidates[label] = raw
         require(candidates[label] == outcome, f"resolver {label} raw outcome differs")
         dynamic = mode.startswith("dynamic")
@@ -1231,8 +1243,9 @@ def validate_executions(
                 (execution_root / "etc/resolv.conf").read_bytes() ==
                 b"# crabc native resolver-network fixture\nnameserver 127.0.0.1\nnameserver 127.0.0.2\nnameserver 127.0.0.3\nsearch search.test\noptions ndots:1 timeout:1 attempts:1\n",
                 f"resolver {label} conventional-file fixture differs")
-        if dynamic:
+        if dynamic and (products[arm]["dynamic"], execution_root) not in compared_copies:
             compare_product_copy(products[arm]["dynamic"], execution_root, label)
+            compared_copies.add((products[arm]["dynamic"], execution_root))
 
     expected_reference = reference_raw[0] == 0 and reference_raw[1] == EXPECTED_STDOUT and reference_raw[2] == b""
     expected_candidates = {
