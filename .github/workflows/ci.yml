@@ -42,6 +42,10 @@ jobs:
         run: ./scripts/dev-x86_64.sh ci-image
       - name: test
         run: make test
+      - uses: laputa-systems/buildlib/setup@93bc21bee5531eab4793e7a66649767d8bdd4337 # v0.13.0
+        with:
+          tools: cpython
+          lock: .github/tools.lock.json
       - name: Qualification evidence regressions
         run: >-
           python3 -B -m unittest
