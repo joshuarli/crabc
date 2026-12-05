@@ -212,6 +212,33 @@ class OwnedResolverFamilyTests(unittest.TestCase):
         with self.assertRaisesRegex(family.ResolverFamilyError, "request changed"):
             family.validate_assessment(ROOT, written.relative_to(ROOT))
 
+    def test_complete_assessment_is_written_once_and_requires_full_evidence(self) -> None:
+        def valid_reader(_root: Path, _paths: dict[str, Path]) -> dict[str, object]:
+            return {"replayed": True}
+
+        def valid_cohort_reader(_root: Path, _paths: dict[str, Path], _replays: object) -> dict[str, object]:
+            return {"replayed": True}
+
+        readers = {identifier: valid_reader for identifier in family.READERS}
+        complete_request = self._request(self._all_reader_request())
+        output = self.work / "complete.json"
+        with mock.patch.dict(family.READERS, readers), \
+                mock.patch.object(family, "_resolver_family_cohort_reader", valid_cohort_reader):
+            written = family.write_complete_assessment(
+                ROOT, complete_request.relative_to(ROOT), output.relative_to(ROOT))
+            self.assertEqual(written, output)
+            self.assertEqual(output.stat().st_mode & 0o777, 0o444)
+            self.assertTrue(family.validate_assessment(ROOT, output.relative_to(ROOT))["family_complete"])
+            with self.assertRaisesRegex(family.ResolverFamilyError, "already exists"):
+                family.write_complete_assessment(ROOT, complete_request.relative_to(ROOT), output.relative_to(ROOT))
+
+        incomplete = self.work / "incomplete.json"
+        with self.assertRaisesRegex(family.ResolverFamilyError, "remains incomplete; see retained gaps"):
+            family.write_complete_assessment(ROOT, self._request({}).relative_to(ROOT), incomplete.relative_to(ROOT))
+        retained = family.validate_assessment(ROOT, incomplete.relative_to(ROOT))
+        self.assertFalse(retained["family_complete"])
+        self.assertEqual(json.loads(incomplete.read_text(encoding="utf-8")), retained)
+
     def _cohort(self) -> tuple[dict[str, object], dict[str, dict[str, dict[str, object]]]]:
         source = {"revision": "r" * 40, "content_sha256": "c" * 64}
         products = {

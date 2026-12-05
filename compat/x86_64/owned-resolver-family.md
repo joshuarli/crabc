@@ -129,8 +129,10 @@ own commands—and writes nothing else. Single-pair components use the primary
 pair, the network receipt uses primary plus extracted, and the protocol table
 uses all three. The public network report is
 `compat/reports/resolver-network/x86_64/family-NEW_DIR.json`. The run ends with
-`write-assessment` and `validate`, so a successful command leaves a complete
-read-only `assessment.json`.
+`write-complete-assessment`: one replay of every reader writes the read-only
+`assessment.json`, the retained bytes must read back to that replay, and the
+command fails unless the family is complete, so a successful command leaves a
+complete assessment.
 
 `libc.resolver` becomes `foundation-verified` only through
 `require_resolver_family_admission` in `validate_parity_ledger.py`: every

@@ -261,7 +261,7 @@ class OwnedResolverDispatchTests(unittest.TestCase):
             self.assertEqual([role(run) for run in runs], [
                 "plan", "run_x86_64.py", "owned_classic_netdb.py", "owned_resolver_cancellation.py",
                 "owned_resolver_cancellation_network.py", "owned_protocol_database.py", "run_loader_debug_abi.sh", "native_abi_inventory.py",
-                "native_abi_elf_facts.py", "run_owned_resolver_alias_contract.sh", "write-assessment", "validate",
+                "native_abi_elf_facts.py", "run_owned_resolver_alias_contract.sh", "write-complete-assessment",
             ])
             primary_static = "/workspace/.work/x86_64/cohort/primary-static"
             primary_dynamic = "/workspace/.work/x86_64/cohort/primary-dynamic"
@@ -294,7 +294,6 @@ class OwnedResolverDispatchTests(unittest.TestCase):
             self.assertEqual(alias[alias.index("--receipt-dir") + 1], family_root + "/alias")
             self.assertEqual(runs[10][-4:], ["--request", ".work/x86_64/family/request.json",
                                             "--output", ".work/x86_64/family/assessment.json"])
-            self.assertEqual(runs[11][-2:], ["--assessment", ".work/x86_64/family/assessment.json"])
 
 
 if __name__ == "__main__":
