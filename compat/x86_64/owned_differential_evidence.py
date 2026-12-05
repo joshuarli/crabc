@@ -11,6 +11,7 @@ interpret a raw mismatch as a compatibility normalization.
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import importlib.util
 import json
@@ -107,6 +108,32 @@ def digest(path: Path) -> str:
     result = hashlib.sha256()
     try:
         with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                result.update(block)
+    except OSError as error:
+        raise EvidenceError(f"cannot hash artifact: {path}") from error
+    return result.hexdigest()
+
+
+def tree_file_digest(path: Path) -> str:
+    """Hash one regular tree entry whose ancestors the caller's tree walk admitted.
+
+    The caller checks the tree root as physical and lists entries without
+    following directory symlinks, so only the final component needs a
+    no-follow open instead of a fresh lstat walk of every ancestor.
+    """
+
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError as error:
+        if error.errno == errno.ELOOP:
+            fail(f"hashed artifact traverses a symlink: {path}")
+        raise EvidenceError(f"cannot hash artifact: {path}") from error
+    result = hashlib.sha256()
+    try:
+        with os.fdopen(descriptor, "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                fail(f"hashed artifact is not a physical regular file: {path}")
             for block in iter(lambda: stream.read(1024 * 1024), b""):
                 result.update(block)
     except OSError as error:
@@ -648,7 +675,8 @@ def tree_entries(root: Path, description: str) -> dict[str, Path]:
         entries = sorted(root.rglob("*"))
     except OSError as error:
         raise EvidenceError(f"cannot enumerate {description}: {root}") from error
-    return {entry.relative_to(root).as_posix(): entry for entry in entries}
+    prefix = len(str(root)) + 1
+    return {str(entry)[prefix:]: entry for entry in entries}
 
 
 def entry_type(mode: int) -> str:
@@ -672,7 +700,7 @@ def require_same_entry(source: Path, copied: Path, relative: str) -> None:
     if stat.S_IMODE(source_mode) != stat.S_IMODE(copied_mode):
         fail(f"runtime copy entry mode differs: {relative}")
     if stat.S_ISREG(source_mode):
-        if digest(source) != digest(copied):
+        if tree_file_digest(source) != tree_file_digest(copied):
             fail(f"runtime copy entry bytes differ: {relative}")
     elif stat.S_ISLNK(source_mode):
         try:

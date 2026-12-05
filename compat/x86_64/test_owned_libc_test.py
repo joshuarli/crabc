@@ -320,6 +320,29 @@ class OwnedLibcTestGraphTests(unittest.TestCase):
         self.assertTrue((self.root / ".work/sealed/lib/ld-musl-x86_64.so.1").is_symlink())
         self.assertEqual(os.readlink(self.root / ".work/sealed/lib/ld-musl-x86_64.so.1"), "ld-crabc-x86_64.so.1")
 
+    def test_execution_root_payload_check_rejects_changed_or_unphysical_payload(self) -> None:
+        product = self.materialized_product()
+        with patch.object(aggregate, "ROOT", self.root):
+            expected = aggregate.validate_product(product)
+        aggregate.copied_product_payload_at_root(product, expected)
+        libc = product / "usr/lib/libc.so"
+        libc.write_bytes(b"LIBC\n")
+        with self.assertRaisesRegex(aggregate.EvidenceError, "payload differs: usr/lib/libc.so"):
+            aggregate.copied_product_payload_at_root(product, expected)
+        libc.unlink()
+        outside = self.root / "libc"
+        outside.write_bytes(b"libc\n")
+        libc.symlink_to(outside)
+        with self.assertRaisesRegex(aggregate.EvidenceError, "not a physical regular file"):
+            aggregate.copied_product_payload_at_root(product, expected)
+        libc.unlink()
+        os.mkfifo(libc)
+        with self.assertRaisesRegex(aggregate.EvidenceError, "not a physical regular file"):
+            aggregate.copied_product_payload_at_root(product, expected)
+        libc.unlink()
+        with self.assertRaisesRegex(aggregate.EvidenceError, "cannot hash artifact"):
+            aggregate.copied_product_payload_at_root(product, expected)
+
     def test_control_shell_copy_preserves_candidate_loader_alias(self) -> None:
         root = self.root / "runtime"
         (root / "lib").mkdir(parents=True)
