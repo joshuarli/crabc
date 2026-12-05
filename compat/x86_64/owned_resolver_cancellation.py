@@ -59,7 +59,7 @@ def execute_in_root(execution: Path, argv: list[str], *, timeout: float,
     proc_fd = os.open('/proc', os.O_RDONLY | os.O_DIRECTORY)
     try:
         return subprocess.run([chroot, str(execution), *argv], capture_output=True, timeout=timeout,
-                              pass_fds=(proc_fd,),
+                              pass_fds=(proc_fd,), restore_signals=False,
                               env={**(os.environ if environment is None else environment),
                                    'CRABC_TEST_PROC_FD': str(proc_fd)})
     finally:

@@ -86,6 +86,18 @@ class ResolverCancellationObservationContractTests(unittest.TestCase):
         ))
 
 
+class ResolverCancellationExecutionEnvironmentTests(unittest.TestCase):
+    def test_root_execution_matches_the_proc_witness_process_state(self) -> None:
+        argv = ['/bin/sh', '-c', 'grep -E "^Sig(Ign|Blk|Cgt):" /proc/self/status; readlink /proc/self/fd/$CRABC_TEST_PROC_FD; exit 7']
+        witness = subprocess.run([sys.executable, '-B', str(ROOT / 'compat/x86_64/run_pthread_wait_witness.py'), '/', *argv],
+                                 capture_output=True, timeout=10)
+        direct = cancellation.execute_in_root(Path('/'), argv, timeout=10)
+        self.assertEqual((witness.returncode, witness.stderr), (7, b''))
+        self.assertIn(b'/proc\n', witness.stdout)
+        self.assertEqual((direct.returncode, direct.stdout, direct.stderr),
+                         (witness.returncode, witness.stdout, witness.stderr))
+
+
 @unittest.skipUnless(Path('/usr/local/bin/crabc-x86_64-musl-gcc').is_file(),
                      'requires the pinned native musl oracle image')
 class ResolverCancellationReplyOrderTests(unittest.TestCase):
