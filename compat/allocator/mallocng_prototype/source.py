@@ -83,6 +83,7 @@ def build_allocator(archive: Path, work: Path, *, environment: dict[str, str] | 
     root_name = "musl-" + pin["fallback_revision"]
     source = work / "musl"
     source.mkdir(parents=True, exist_ok=True)
+    directories = {source}
     with tarfile.open(fileobj=io.BytesIO(archive_bytes), mode="r:gz") as tar:
         for member in tar:
             path = Path(member.name)
@@ -92,7 +93,9 @@ def build_allocator(archive: Path, work: Path, *, environment: dict[str, str] | 
             if ".." in relative.parts:
                 raise ValueError("invalid musl archive member")
             target = source / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.parent not in directories:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                directories.add(target.parent)
             contents = tar.extractfile(member)
             if contents is None:
                 raise ValueError("unreadable musl archive member")
