@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from typing import Any, Mapping
+from typing import Any, Mapping, NamedTuple
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -194,21 +194,21 @@ def fail(message: str) -> None:
 def _physical(path: Path, description: str, *, directory: bool | None = None) -> Path:
     if ".." in path.parts:
         fail(f"{description} has lexical parent traversal: {path}")
-    path = Path(os.path.abspath(path))
-    current = Path(path.anchor)
+    spelling = os.path.abspath(path)
     try:
-        for component in path.parts[1:-1]:
-            current /= component
-            if stat.S_ISLNK(current.lstat().st_mode):
-                fail(f"{description} traverses a symlink: {path}")
-        mode = path.lstat().st_mode
+        ancestor = spelling.find("/", 1)
+        while ancestor > 0:
+            if stat.S_ISLNK(os.lstat(spelling[:ancestor]).st_mode):
+                fail(f"{description} traverses a symlink: {spelling}")
+            ancestor = spelling.find("/", ancestor + 1)
+        mode = os.lstat(spelling).st_mode
     except OSError as error:
-        raise EvidenceError(f"{description} is unreadable: {path}") from error
+        raise EvidenceError(f"{description} is unreadable: {spelling}") from error
     if directory is True and not stat.S_ISDIR(mode):
-        fail(f"{description} is not a physical directory: {path}")
+        fail(f"{description} is not a physical directory: {spelling}")
     if directory is False and not stat.S_ISREG(mode):
-        fail(f"{description} is not a physical regular file: {path}")
-    return path
+        fail(f"{description} is not a physical regular file: {spelling}")
+    return Path(spelling)
 
 
 def _relative(value: str, description: str) -> str:
@@ -244,10 +244,8 @@ def _mode(path: Path) -> int:
 def _file_identity(root: Path, relative: str, description: str) -> dict[str, Any]:
     relative = _relative(relative, description)
     path = _physical(root / relative, description, directory=False)
-    try:
-        path.relative_to(root)
-    except ValueError as error:
-        raise EvidenceError(f"{description} escapes execution root") from error
+    if not str(path).startswith(os.path.join(root, "")):
+        fail(f"{description} escapes execution root")
     return {"path": relative, "sha256": _hash_physical_file(path), "mode": _mode(path)}
 
 
@@ -302,8 +300,9 @@ def _walk_root(root: Path) -> tuple[set[str], set[str], set[str]]:
         entries = sorted(root.rglob("*"))
     except OSError as error:
         raise EvidenceError(f"cannot enumerate execution root: {root}") from error
+    prefix = len(os.path.join(root, ""))
     for path in entries:
-        relative = path.relative_to(root).as_posix()
+        relative = str(path)[prefix:]
         try:
             mode = path.lstat().st_mode
         except OSError as error:
@@ -430,7 +429,10 @@ def _write_json(path: Path, value: object) -> None:
 
 
 def _mounted(root: Path, path: Path) -> str:
-    path = _physical(path, "recorded checkout artifact")
+    return _mounted_physical(root, _physical(path, "recorded checkout artifact"))
+
+
+def _mounted_physical(root: Path, path: Path) -> str:
     try:
         return str(Path(SOURCE_MOUNT) / path.relative_to(root))
     except ValueError as error:
@@ -439,7 +441,7 @@ def _mounted(root: Path, path: Path) -> str:
 
 def _checkout_identity(root: Path, path: Path, description: str) -> dict[str, Any]:
     path = _physical(path, description, directory=False)
-    return {"path": _mounted(root, path), "sha256": _sha(path), "mode": _mode(path)}
+    return {"path": _mounted_physical(root, path), "sha256": _hash_physical_file(path), "mode": _mode(path)}
 
 
 def _tool_identity(path: Path, description: str) -> dict[str, Any]:
@@ -584,30 +586,53 @@ def _copy_private_null(source_root: Path, source_relative: str, destination_root
     _null_device_identity(destination_root, destination_relative, description)
 
 
-def _copy_dynamic_product(product: Path, execution_root: Path) -> tuple[dict[str, str], dict[str, str]]:
-    product, manifest, files, aliases = copies.dynamic_product(product)
+class _SealedDynamicProduct(NamedTuple):
+    root: Path
+    manifest_sha256: str
+    files: dict[str, str]
+    aliases: dict[str, str]
+
+
+def _seal_dynamic_product(product: Path) -> _SealedDynamicProduct:
+    """Validate the selected product once; the input seals bind it before and after every cell."""
+    try:
+        product, manifest, files, aliases = copies.dynamic_product(product)
+    except copies.CryptRuntimeEvidenceError as error:
+        raise EvidenceError(str(error)) from error
+    return _SealedDynamicProduct(product, _sha(manifest), files, aliases)
+
+
+def _copy_dynamic_product(product: _SealedDynamicProduct, execution_root: Path) -> tuple[dict[str, str], dict[str, str]]:
     if execution_root.exists() or execution_root.is_symlink():
         fail(f"execution root already exists: {execution_root}")
     try:
-        shutil.copytree(product, execution_root, symlinks=True, copy_function=shutil.copy2)
+        shutil.copytree(product.root, execution_root, symlinks=True, copy_function=shutil.copy2)
     except OSError as error:
         raise EvidenceError(f"cannot copy dynamic product into execution root") from error
     # The shared manifest checker must accept the untouched product copy before
     # a consumer or external fixture enters the root.  Do not recover from a
     # failed exact-tree assertion: a product copy mismatch is fatal evidence.
     try:
-        copies.assert_execution_tree(execution_root, files, aliases, execution_root / "share/crabc/manifest.json")
-        copies.copied_file(manifest, execution_root / "share/crabc/manifest.json", "wordexp copied manifest")
-        for name in files:
-            copies.copied_file(product / name, execution_root / name, f"wordexp copied product {name}")
-        for name, target in aliases.items():
-            copies.copied_alias(product / name, execution_root / name, target, f"wordexp copied alias {name}")
+        copies.assert_execution_tree(execution_root, product.files, product.aliases,
+                                     execution_root / "share/crabc/manifest.json")
+        for name, target in product.aliases.items():
+            if copies.alias_record(execution_root / name, f"wordexp copied alias {name} copy")["target"] != target:
+                fail(f"wordexp copied alias {name} copy target differs from source")
     except copies.CryptRuntimeEvidenceError as error:
         raise EvidenceError(str(error)) from error
     product_files = {"manifest": "share/crabc/manifest.json"}
-    product_files.update({f"product:{name}": name for name in files})
-    product_aliases = {f"product:{name}": name for name in aliases}
+    product_files.update({f"product:{name}": name for name in product.files})
+    product_aliases = {f"product:{name}": name for name in product.aliases}
     return product_files, product_aliases
+
+
+def _require_sealed_product_copy(execution: Mapping[str, Any], product: _SealedDynamicProduct) -> None:
+    """Bind each recorded product copy to the validated product before either program runs."""
+    sealed = {"manifest": ("wordexp copied manifest", product.manifest_sha256),
+              **{f"product:{name}": (f"wordexp copied product {name}", digest) for name, digest in product.files.items()}}
+    for name, (description, digest) in sealed.items():
+        if execution["product_files"][name]["sha256"] != digest:
+            fail(f"{description} copy differs from source")
 
 
 def _ldd_closure_candidates(text: str) -> tuple[Path, ...]:
@@ -1048,7 +1073,7 @@ def _validate_temporary_fixture(execution_root: Path, *, retained: bool = False)
 
 
 def _run_wordexp_case(work: Path, root: Path, *, label: str, mode: str, case: str, candidate: Path, oracle: Path,
-                      dynamic_product: Path | None, fixture_source: Path, fixture_files: Mapping[str, str],
+                      dynamic_product: _SealedDynamicProduct | None, fixture_source: Path, fixture_files: Mapping[str, str],
                       fixture_devices: Mapping[str, str]) -> dict[str, Any]:
     shell_case, arguments, expected_stdout, comparison = _case_spec(case)
     execution = work / "execution" / label
@@ -1077,6 +1102,8 @@ def _run_wordexp_case(work: Path, root: Path, *, label: str, mode: str, case: st
         consumers={"candidate": consumer_name, "oracle": "oracle"}, fixture_files=copied_fixture,
         fixture_devices=copied_devices,
     )
+    if dynamic_product is not None:
+        _require_sealed_product_copy(execution_record, dynamic_product)
     def invocation(program: str, direct: bool) -> list[str]:
         prefix = ["/usr/bin/timeout", "20", "/usr/sbin/chroot", str(execution)]
         if direct:
@@ -1267,7 +1294,7 @@ def collect(dynamic: Path | None, static: Path | None) -> Path:
                            str(workload), "-o", str(oracle)], environment=evidence_environment(work))
         _physical(oracle, "pinned-musl wordexp oracle", directory=False)
         links: dict[str, Any] = {}
-        candidates: dict[str, tuple[Path, Path | None]] = {}
+        candidates: dict[str, tuple[Path, _SealedDynamicProduct | None]] = {}
         if static is not None and static_driver is not None:
             for mode, flag, linkage in (("static-et-exec", "-static", "static"), ("static-pie", "-static-pie", "static-pie")):
                 binary = work / MODE_SPECS[mode][2]
@@ -1277,6 +1304,7 @@ def collect(dynamic: Path | None, static: Path | None) -> Path:
                 links[mode] = _link_validate(ROOT, work, static, workload, binary, linkage, mode)
                 links[mode]["command"] = command
                 candidates[mode] = (binary, None)
+        sealed_dynamic = _seal_dynamic_product(dynamic)
         for mode, flag, linkage in (("dynamic-pie-kernel", "--dynamic-pie", "pie"),
                                     ("dynamic-non-pie-kernel", "--dynamic-non-pie", "non-pie")):
             base = "dynamic-pie" if linkage == "pie" else "dynamic-non-pie"
@@ -1286,7 +1314,7 @@ def collect(dynamic: Path | None, static: Path | None) -> Path:
             links[base] = _link_validate(ROOT, work, dynamic, workload, binary, linkage, base)
             links[base]["command"] = command
             for entry in (f"{base}-kernel", f"{base}-direct"):
-                candidates[entry] = (binary, dynamic)
+                candidates[entry] = (binary, sealed_dynamic)
         sealed_linker = {"path": tools_before["linker"]["path"], "sha256": tools_before["linker"]["sha256"]}
         if any(link["linker"] != sealed_linker for link in links.values()):
             fail("installed link receipt differs from the pre-sealed linker")

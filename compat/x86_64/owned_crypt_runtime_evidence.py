@@ -229,8 +229,9 @@ def assert_execution_tree(
         entries = sorted(execution_root.rglob("*"))
     except OSError as error:
         raise CryptRuntimeEvidenceError("cannot enumerate execution root") from error
+    prefix = len(os.path.join(execution_root, ""))
     for entry in entries:
-        name = entry.relative_to(execution_root).as_posix()
+        name = str(entry)[prefix:]
         try:
             mode = entry.lstat().st_mode
         except OSError as error:
