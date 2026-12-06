@@ -168,6 +168,14 @@ C-backend static archive gives each entry its own member with musl's binding.
 libc.so keeps musl's bindings. Checked by
 `./scripts/dev-x86_64.sh owned-allocator-override` (native shadow) and
 `./scripts/dev-x86_64.sh owned-static-replacement` (default static product).
+The mallocng static archive binds the family weak for the same reason: the
+build links mallocng and its glue into one `mallocng.o` member and weakens the
+public entries, so the nine entries musl defines strong are `W` there.
+[native-abi-exports-mallocng.json](../x86_64/native-abi-exports-mallocng.json)
+records this binding and the other allocator symbol differences as a reviewed
+static delta over `native-abi-exports.json`;
+`./scripts/dev-x86_64.sh native-abi-exports check REPORT` applies it to an
+inventory whose product records the mallocng backend.
 
 ### `CRABC-MI-METADATA-RELEASE-EXCLUSIVE-ARENA-THEAP` — accepted integration boundary
 
