@@ -31,6 +31,12 @@ STATIC_CATEGORIES = ("extra", "missing", "class_differences")
 STATIC_ENTRY_KEYS = frozenset({"name", "nm_type", "count"})
 CLASS_DIFFERENCE_KEYS = frozenset({"name", "reference", "candidate"})
 ARM_STATIC_DELTA = ROOT / "compat/x86_64/native-abi-exports-aarch64.json"
+MALLOCNG_STATIC_DELTA = ROOT / "compat/x86_64/native-abi-exports-mallocng.json"
+BASELINE_BACKEND = inventory.dynamic_materialization.MATERIALIZATION_ALLOCATOR_BACKEND
+MALLOCNG_BACKEND = inventory.dynamic_materialization.mallocng.BACKEND
+X86_TARGET = "x86_64-unknown-linux-musl"
+NAME_DELTA_ROSTERS = ("extra_add", "extra_remove", "missing_add", "missing_remove")
+CLASS_DELTA_ROSTERS = ("class_differences_add", "class_differences_remove")
 
 
 class ExportsError(RuntimeError):
@@ -121,6 +127,59 @@ def project(report: object) -> dict[str, Any]:
     return _categories(triage["shared_dynamic"], triage["static_archive"], "report", from_report=True)
 
 
+def allocator_backend(report: object) -> str:
+    """Return the allocator backend the report's selected product state records."""
+    recorded = []
+    for path in (("product_provenance", "dynamic_materialization", "state"),
+                 ("inputs", "dynamic_product", "materialization_state", "state")):
+        value = report
+        for key in path:
+            value = value.get(key) if isinstance(value, dict) else None
+        recorded.append(value.get("allocator_backend") if isinstance(value, dict) else None)
+    backend = recorded[0]
+    require(isinstance(backend, str) and backend and recorded[1] == backend,
+            "native ABI inventory report records no single allocator backend")
+    require(backend in (BASELINE_BACKEND, MALLOCNG_BACKEND),
+            f"no reviewed native export delta for allocator backend {backend}")
+    return backend
+
+
+def load_mallocng_delta(path: Path | None = None) -> dict[str, Any]:
+    path = MALLOCNG_STATIC_DELTA if path is None else path
+    try:
+        delta = inventory.read_json(path, "reviewed mallocng static delta")
+    except inventory.InventoryError as error:
+        raise ExportsError(f"reviewed mallocng static delta is invalid: {error}") from error
+    require(type(delta) is dict and set(delta) == {"schema", "target", "backend", *NAME_DELTA_ROSTERS, *CLASS_DELTA_ROSTERS}
+            and delta["schema"] == 1 and delta["target"] == X86_TARGET and delta["backend"] == MALLOCNG_BACKEND,
+            "reviewed mallocng static delta contract drifted")
+    for key in NAME_DELTA_ROSTERS:
+        rows = delta[key]
+        require(type(rows) is list and all(type(name) is str and name for name in rows)
+                and rows == sorted(set(rows)), f"reviewed mallocng {key} roster differs")
+        require(not any(name.startswith(UNREVIEWED_STATIC_PREFIXES) for name in rows),
+                "reviewed mallocng named roster differs")
+    for key in CLASS_DELTA_ROSTERS:
+        rows = _objects(delta[key], f"reviewed mallocng {key}", keys=CLASS_DIFFERENCE_KEYS)
+        require(all(type(row["name"]) is str and row["name"] and not row["name"].startswith(UNREVIEWED_STATIC_PREFIXES)
+                    and all(type(side) is list and side and all(type(item) is str and item for item in side)
+                            for side in (row["reference"], row["candidate"])) for row in rows)
+                and [_key(row) for row in rows] == sorted({_key(row) for row in rows}),
+                f"reviewed mallocng {key} roster differs")
+    return delta
+
+
+def _apply_mallocng_delta(tracked: dict[str, Any], delta: Mapping[str, Any]) -> None:
+    for category in STATIC_CATEGORIES:
+        baseline = {_key(item): item for item in tracked["static_archive"][category]}
+        removed = {_key(item) for item in delta[category + "_remove"]}
+        added = {_key(item): item for item in delta[category + "_add"]}
+        require(removed <= baseline.keys() and not (added.keys() & baseline.keys()),
+                f"reviewed mallocng static {category} contract drifted")
+        merged = {key: item for key, item in baseline.items() if key not in removed} | added
+        tracked["static_archive"][category] = sorted(merged.values(), key=_key)
+
+
 def load_tracked(path: Path | None = None) -> dict[str, Any]:
     path = TRACKED_PATH if path is None else path
     try:
@@ -134,8 +193,12 @@ def load_tracked(path: Path | None = None) -> dict[str, Any]:
 
 def differences(report_path: Path, *, tracked_path: Path | None = None) -> dict[str, dict[str, list[Any]]]:
     tracked = load_tracked(tracked_path)
-    current = project(load_report(report_path))
-    if TARGET == "aarch64-unknown-linux-musl":
+    report = load_report(report_path)
+    current = project(report)
+    if allocator_backend(report) == MALLOCNG_BACKEND:
+        require(TARGET == X86_TARGET, f"no reviewed mallocng static delta for {TARGET}")
+        _apply_mallocng_delta(tracked, load_mallocng_delta())
+    elif TARGET == "aarch64-unknown-linux-musl":
         try:
             delta = inventory.read_json(ARM_STATIC_DELTA, "reviewed native ARM static delta")
         except inventory.InventoryError as error:
@@ -190,13 +253,38 @@ def check(report_path: Path, *, tracked_path: Path | None = None, stream: Any = 
 
 def update(report_path: Path, *, tracked_path: Path | None = None) -> Path:
     require(TARGET == "x86_64-unknown-linux-musl", "reviewed x86 export delta requires native x86 collection")
+    report = load_report(report_path)
+    current = project(report)
+    if allocator_backend(report) == MALLOCNG_BACKEND:
+        return _update_mallocng(current, tracked_path)
     tracked_path = TRACKED_PATH if tracked_path is None else tracked_path
-    tracked = {"schema": SCHEMA, "target": TARGET, **project(load_report(report_path))}
+    tracked = {"schema": SCHEMA, "target": TARGET, **current}
     try:
         tracked_path.write_bytes((json.dumps(tracked, sort_keys=True, indent=2) + "\n").encode("utf-8"))
     except OSError as error:
         raise ExportsError(f"cannot write reviewed native x86 export delta: {tracked_path}") from error
     return tracked_path
+
+
+def _update_mallocng(current: Mapping[str, Any], tracked_path: Path | None) -> Path:
+    tracked = load_tracked(tracked_path)
+    for category in DYNAMIC_CATEGORIES:
+        require({_key(item) for item in tracked["shared_dynamic"][category]}
+                == {_key(item) for item in current["shared_dynamic"][category]},
+                f"mallocng shared dynamic {category} differs from the reviewed x86 delta; "
+                "the mallocng delta covers the static archive only")
+    delta: dict[str, Any] = {"schema": 1, "target": X86_TARGET, "backend": MALLOCNG_BACKEND}
+    for category in STATIC_CATEGORIES:
+        baseline = {_key(item): item for item in tracked["static_archive"][category]}
+        observed = {_key(item): item for item in current["static_archive"][category]}
+        order = _key if category == "class_differences" else None
+        delta[category + "_add"] = sorted((observed[key] for key in observed.keys() - baseline.keys()), key=order)
+        delta[category + "_remove"] = sorted((baseline[key] for key in baseline.keys() - observed.keys()), key=order)
+    try:
+        MALLOCNG_STATIC_DELTA.write_bytes((json.dumps(delta, sort_keys=True, indent=2) + "\n").encode("utf-8"))
+    except OSError as error:
+        raise ExportsError(f"cannot write reviewed mallocng static delta: {MALLOCNG_STATIC_DELTA}") from error
+    return MALLOCNG_STATIC_DELTA
 
 
 def main(argv: Sequence[str] | None = None) -> int:
