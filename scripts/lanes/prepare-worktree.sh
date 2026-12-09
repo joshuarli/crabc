@@ -196,6 +196,44 @@ def digest(path):
     return value.hexdigest()
 
 
+def seed_mallocng(pin):
+    relative = Path("compat/allocator/.cache") / f"musl-native-{pin['fallback_revision']}.tar.gz"
+    archive = root / relative
+    source = primary / relative
+    cache = archive.parent
+    if not cache.exists() and not cache.is_symlink():
+        cache.mkdir(parents=True)
+    physical_directory(cache, "mallocng source cache")
+    if archive.exists() or archive.is_symlink():
+        require(not archive.is_symlink() and archive.is_file(),
+                f"mallocng archive is not a regular file: {archive}")
+        require(digest(archive) == pin["sha256"], f"mallocng archive differs from its pin: {archive}")
+        return
+
+    staging = None
+    try:
+        with tempfile.NamedTemporaryFile("wb", dir=cache, prefix=f".{archive.name}.", delete=False) as output:
+            staging = Path(output.name)
+            if source.exists() or source.is_symlink():
+                physical_directory(source.parent, "primary mallocng source cache")
+                require(not source.is_symlink() and source.is_file(),
+                        f"primary mallocng archive is not a regular file: {source}")
+                with source.open("rb") as stream:
+                    shutil.copyfileobj(stream, output)
+            else:
+                with urllib.request.urlopen(pin["source"], timeout=30) as response:
+                    shutil.copyfileobj(response, output)
+        require(digest(staging) == pin["sha256"], "staged mallocng archive differs from its pin")
+        os.replace(staging, archive)
+    finally:
+        if staging is not None:
+            staging.unlink(missing_ok=True)
+
+
+if work_name == "x86_64":
+    seed_mallocng(pins["musl_native"])
+
+
 if lua_archive.exists() or lua_archive.is_symlink():
     require(not lua_archive.is_symlink() and lua_archive.is_file(),
             f"Lua archive seed is not a regular file: {lua_archive}")
