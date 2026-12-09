@@ -1,4 +1,4 @@
-"""Keep generated Lua seeds inside the dispatcher’s physical work boundary."""
+"""Check source and cache preparation in fresh worktrees."""
 
 from __future__ import annotations
 
@@ -14,6 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LUA_ARCHIVE = b"pinned Lua source archive fixture\n"
+MALLOCNG_ARCHIVE = b"pinned mallocng source archive fixture\n"
+MALLOCNG_REVISION = "1234567890abcdef1234567890abcdef12345678"
+MALLOCNG_CACHE_PATH = Path("compat/allocator/.cache") / f"musl-native-{MALLOCNG_REVISION}.tar.gz"
 
 
 class PrepareWorktreeTests(unittest.TestCase):
@@ -47,7 +50,7 @@ class PrepareWorktreeTests(unittest.TestCase):
         primary = self.primary
         self._git(primary, "init", "-q")
         (primary / ".gitignore").write_text(
-            ".work/\ncompat/lua/.cache/\ncompat/corpus/.cache/\n", encoding="utf-8")
+            ".work/\ncompat/lua/.cache/\ncompat/corpus/.cache/\ncompat/allocator/.cache/\n", encoding="utf-8")
 
         for directory in ("scripts/lanes", "compat/lua", "compat/corpus", "compat/x86_64"):
             (primary / directory).mkdir(parents=True, exist_ok=True)
@@ -96,11 +99,16 @@ class PrepareWorktreeTests(unittest.TestCase):
         for section, directory in (("os_test", "os-test"), ("libc_test", "libc-test")):
             repository = self.scratch / directory
             oracle_repositories.append((section, self._create_oracle(repository), repository))
+        self.mallocng_source = self.scratch / "mallocng-source.tar.gz"
+        self.mallocng_source.write_bytes(MALLOCNG_ARCHIVE)
         (primary / "compat/upstreams.toml").write_text(
             "\n".join(
                 f'[{section}]\nrevision = "{revision}"\nrepository = {json.dumps(str(repository))}'
                 for section, revision, repository in oracle_repositories
-            ) + "\n",
+            ) + "\n[musl_native]\n"
+            f'fallback_revision = "{MALLOCNG_REVISION}"\n'
+            f'source = "{self.mallocng_source.as_uri()}"\n'
+            f'sha256 = "{hashlib.sha256(MALLOCNG_ARCHIVE).hexdigest()}"\n',
             encoding="utf-8",
         )
 
@@ -181,6 +189,37 @@ class PrepareWorktreeTests(unittest.TestCase):
         self.assertTrue(allocator_manifest.is_file(),
                         "fetched core registry was not copied into allocator Cargo home")
         self.assertEqual(allocator_manifest.read_text(encoding="utf-8"), "locked base64ct fixture\n")
+
+    def _prepare(self) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["sh", str(self.lane / "scripts/lanes/prepare-worktree.sh")],
+            cwd=self.lane, capture_output=True, text=True, check=False,
+        )
+
+    def test_seeds_mallocng_from_primary_cache_and_reuses_local_copy(self) -> None:
+        cached = self.primary / MALLOCNG_CACHE_PATH
+        cached.parent.mkdir(parents=True)
+        cached.write_bytes(MALLOCNG_ARCHIVE)
+        self.mallocng_source.unlink()
+
+        prepared = self._prepare()
+        self.assertEqual(prepared.returncode, 0, prepared.stderr)
+        cached.unlink()
+        repeated = self._prepare()
+        self.assertEqual(repeated.returncode, 0, repeated.stderr)
+        self.assertEqual((self.lane / MALLOCNG_CACHE_PATH).read_bytes(), MALLOCNG_ARCHIVE)
+
+    def test_fetches_mallocng_from_pinned_source_without_primary_cache(self) -> None:
+        prepared = self._prepare()
+        self.assertEqual(prepared.returncode, 0, prepared.stderr)
+        self.assertEqual((self.lane / MALLOCNG_CACHE_PATH).read_bytes(), MALLOCNG_ARCHIVE)
+
+    def test_rejects_mismatched_mallocng_archive_without_publishing_it(self) -> None:
+        self.mallocng_source.write_bytes(b"wrong archive")
+        prepared = self._prepare()
+        self.assertEqual(prepared.returncode, 1)
+        self.assertIn("staged mallocng archive differs from its pin", prepared.stderr)
+        self.assertEqual(list((self.lane / MALLOCNG_CACHE_PATH).parent.iterdir()), [])
 
     def test_clones_verified_primary_oracle_with_different_owner(self) -> None:
         repository = self.scratch / "libc-test"

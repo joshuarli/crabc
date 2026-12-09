@@ -92,15 +92,6 @@ Next: 33
 - **Fix with:** test-audit
 - **Effort:** M
 
-### CRAB-32 · P3 · prepare-worktree.sh does not seed the pinned mallocng source
-
-- **Area:** Qualification setup
-- **Where:** scripts/lanes/prepare-worktree.sh (allocator cache loop copies only `mimalloc-3.5.0.*`); compat/upstreams.toml `[musl_native]`
-- **Problem:** In a fresh worktree prepared by the script, `qualification-candidate --allocator-backend mallocng` stops at preflight with "pinned mallocng source is missing or changed: compat/allocator/.cache/musl-native-7813e9119eb5fe681b6750b8a033a0490bca0941.tar.gz". The 2026-12-05 acceptance run needed the archive copied by hand from an older worktree.
-- **Recommendation:** Have the script copy the archive named by `[musl_native]` from the primary checkout when present and fetch it otherwise, checking the pinned sha256. Acceptance: a fresh worktree passes the mallocng preflight after the script alone.
-- **Fix with:** none
-- **Effort:** S
-
 ### CRAB-23 · P4 · Validators and the parity ledger read plan.md, blocking its move into the roadmap
 
 - **Area:** Qualification harness tests
