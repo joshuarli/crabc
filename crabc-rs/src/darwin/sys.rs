@@ -64,7 +64,6 @@ pub(crate) const O_DIRECTORY: c_int = 0x0010_0000;
 pub(crate) const O_SYMLINK: c_int = 0x0020_0000;
 pub(crate) const O_DSYNC: c_int = 0x0040_0000;
 pub(crate) const O_CLOEXEC: c_int = 0x0100_0000;
-pub(crate) const O_CLOFORK: c_int = 0x0800_0000;
 pub(crate) const O_NOFOLLOW_ANY: c_int = 0x2000_0000;
 pub(crate) const O_EXEC: c_int = 0x4000_0000;
 
@@ -697,7 +696,6 @@ unsafe extern "C" {
     pub(crate) unsafe fn close(fd: c_int) -> c_int;
     pub(crate) unsafe fn dup(fd: c_int) -> c_int;
     pub(crate) unsafe fn dup2(fd: c_int, fd2: c_int) -> c_int;
-    pub(crate) unsafe fn dup3(fd: c_int, fd2: c_int, flags: c_int) -> c_int;
     pub(crate) unsafe fn fcntl(fd: c_int, cmd: c_int, ...) -> c_int;
     pub(crate) unsafe fn ioctl(fd: c_int, request: c_ulong, ...) -> c_int;
 
@@ -710,7 +708,7 @@ unsafe extern "C" {
     pub(crate) unsafe fn pwrite(fd: c_int, buf: *const c_void, nbyte: usize, offset: off_t) -> isize;
     pub(crate) unsafe fn pwritev(fd: c_int, iov: *const Iovec, iovcnt: c_int, offset: off_t) -> isize;
 
-    pub(crate) unsafe fn pipe2(fds: *mut c_int, flags: c_int) -> c_int;
+    pub(crate) unsafe fn pipe(fds: *mut c_int) -> c_int;
 
     pub(crate) unsafe fn access(path: *const c_char, mode: c_int) -> c_int;
     pub(crate) unsafe fn faccessat(fd: c_int, path: *const c_char, mode: c_int, flag: c_int) -> c_int;

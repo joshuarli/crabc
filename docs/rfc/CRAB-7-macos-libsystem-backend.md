@@ -17,8 +17,8 @@ RFC. The backend's current boundary and module status live in the
 3. Option (a): set `FD_CLOEXEC` immediately after creation and name the fork
    race in each affected type's docs.
 4. `users` and `resolver` are absent on Darwin through D3.
-5. macOS 27 or newer, Apple Silicon only (owner decision; supersedes the
-   proposed macOS 13).
+5. macOS 26.6 or newer, Apple Silicon only (owner decision 2026-12-09;
+   supersedes macOS 27, which superseded the proposed macOS 13).
 6. Ported modules are source-compatible across both targets, enforced by
    building the facade's examples for both.
 7. D3 ports `timezone` and `LocalCalendar`: every TZif file macOS ships
@@ -70,8 +70,8 @@ without a portability framework.
   layouts on Darwin. A facade type that stores a Linux value directly, such as
   a `bitflags` type with Linux bit values, needs per-target constants.
 - **Atomic close-on-exec is partial.** Darwin has `O_CLOEXEC` and
-  `F_DUPFD_CLOEXEC`, and macOS 27 adds `pipe2` and `dup3`, but there is no
-  `SOCK_CLOEXEC` or `accept4`. A wrapper that sets close-on-exec with `fcntl`
+  `F_DUPFD_CLOEXEC`, but macOS 26 has no `pipe2`, `dup3`, `SOCK_CLOEXEC` or
+  `accept4`. A wrapper that sets close-on-exec with `fcntl`
   after creation can race with a concurrent `fork` or `exec`. The facade must
   not hide this gap behind a fallback (see open question 3).
 - **Project rules still apply.** [STYLE.md §37](../../STYLE.md) requires
@@ -116,7 +116,7 @@ outcome.
 
 | Class | Modules | Darwin notes |
 | --- | --- | --- |
-| Port, core | `fd`, `io`, `fs` (openat-family, `fstatat`, directories, links, permissions, times), `pipe`, `path`, `buffer`, `collections`, `numeric`, `param` subset | No `statx` (use `fstatat`); macOS 27's `pipe2` creates pipes with atomic close-on-exec |
+| Port, core | `fd`, `io`, `fs` (openat-family, `fstatat`, directories, links, permissions, times), `pipe`, `path`, `buffer`, `collections`, `numeric`, `param` subset | No `statx` (use `fstatat`); macOS 26 has no `pipe2` or `dup3`, so `pipe_with` and `dup3` set close-on-exec with `fcntl` after creation |
 | Port, process and time | `process` (`posix_spawn`, wait, identity, limits), `signal`, `time` (`clock_gettime`, sleeps), `rand` (`getentropy`) | No `pidfd`, `clone` or `prctl`; `posix_spawn` with `POSIX_SPAWN_CLOEXEC_DEFAULT` covers spawning; the CRAB-2 `Child` ownership contract carries over unchanged |
 | Port, networking | `net` (sockets, addresses, messages), `netdb` file snapshots | No `SOCK_CLOEXEC`/`accept4`/`mmsg`; `netdb` snapshots still parse caller bytes or `/etc` files, but `/etc/hosts` is not the authoritative macOS name service |
 | Port, terminals | `termios`, `pty` (`posix_openpt`) | Different `termios` layout and control-character indices |
@@ -185,7 +185,10 @@ assumptions above:
 - macOS 27 provides `pipe2` and `dup3`. With `O_CLOEXEC` and
   `F_DUPFD_CLOEXEC`, every descriptor the D1 modules create gets
   close-on-exec atomically, so decision 3's workaround first applies to the
-  D2 socket constructors.
+  D2 socket constructors. Superseded 2026-12-09: with the macOS 26.6 floor,
+  `pipe_with` and `dup3` also use decision 3(a), and `O_CLOFORK` (also
+  macOS 27, silently ignored by macOS 26) is removed from the Darwin flag
+  types.
 - `compat/crabc-rs/coverage.toml` gets no Darwin column, because its readers
   reject any change to its pinned digest.
 
@@ -268,7 +271,7 @@ Darwin differences and absent items. The findings that shape the port:
   for a zero input rate, rejects terminal requests on a master until its
   slave has been opened once, answers terminal requests on `/dev/null` with
   `ENODEV`, and admits an unprivileged reopen of an exclusive slave.
-- **Pseudoterminals.** `posix_openpt` accepts `O_CLOEXEC` on macOS 27.
+- **Pseudoterminals.** `posix_openpt` accepts `O_CLOEXEC` on macOS 26.
   Darwin has no `TIOCGPTPEER`, so `PtyPair::open` opens the slave by its
   `ptsname_r` name while it holds the master. XNU's `TIOCSCTTY` has no steal
   form; taking another session's terminal fails with `EPERM`, whatever

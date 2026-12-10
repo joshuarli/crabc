@@ -15,10 +15,7 @@ bitflags::bitflags! {
     pub struct DupFlags: u32 {
         /// `O_CLOEXEC`: set close-on-exec on the new descriptor.
         const CLOEXEC = sys::O_CLOEXEC.cast_unsigned();
-        /// `O_CLOFORK`: set close-on-fork on the new descriptor.
-        const CLOFORK = sys::O_CLOFORK.cast_unsigned();
-
-        /// Preserve unknown flag bits for libSystem validation.
+        /// Preserve unknown flag bits so [`dup3`] can reject them.
         const _ = !0;
     }
 }
@@ -69,14 +66,23 @@ pub fn dup2<Fd: AsFd>(fd: Fd, new: &mut OwnedFd) -> Result<()> {
 
 /// `dup3(fd, new, flags)`: replace the descriptor held by `new` with flags.
 ///
-/// macOS 27 provides `dup3`, so close-on-exec is applied atomically. Equal
-/// descriptors fail with [`Errno::INVAL`], as on Linux.
-#[inline]
+/// macOS 26 has no `dup3`, so this is `dup2` followed by `fcntl(F_SETFD)`.
+/// A `fork` on another thread between the two calls gives its child a copy
+/// of the new descriptor without close-on-exec, which a later `exec` in that
+/// child keeps open. Equal descriptors and bits outside [`DupFlags`] fail
+/// with [`Errno::INVAL`] before anything changes, as on Linux.
 pub fn dup3<Fd: AsFd>(fd: Fd, new: &mut OwnedFd, flags: DupFlags) -> Result<()> {
-    // SAFETY: as for `dup2`; libSystem validates the flag word.
-    let result =
-        unsafe { sys::dup3(fd.as_fd().as_raw_fd(), new.as_raw_fd(), flags.bits().cast_signed()) };
-    errno::check(result).map(|_| ())
+    let (fd, target) = (fd.as_fd().as_raw_fd(), new.as_raw_fd());
+    if fd == target || !DupFlags::CLOEXEC.contains(flags) {
+        return Err(Errno::INVAL);
+    }
+    // SAFETY: as for `dup2`.
+    errno::check(unsafe { sys::dup2(fd, target) })?;
+    if flags.contains(DupFlags::CLOEXEC) {
+        // SAFETY: `F_SETFD` takes one `int` and touches no caller memory.
+        errno::check(unsafe { sys::fcntl(target, sys::F_SETFD, sys::FD_CLOEXEC) })?;
+    }
+    Ok(())
 }
 
 /// `fcntl(fd, F_GETFD)`: read descriptor flags.

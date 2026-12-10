@@ -48,7 +48,7 @@ the `errno` part of this rule.
 
 ## Darwin backend
 
-On `aarch64-apple-darwin` (macOS 27 or newer, Apple Silicon), `crabc-rs`
+On `aarch64-apple-darwin` (macOS 26.6 or newer, Apple Silicon), `crabc-rs`
 builds a libSystem backend in place of `crabc-core`, as
 [CRAB-7](../rfc/CRAB-7-macos-libsystem-backend.md) decides. `crabc-core` is a
 Linux-only dependency and is not built for macOS.
@@ -106,12 +106,13 @@ Rust application
   descriptors or with Darwin `fstatat` and `O_SEARCH` directories, and
   `shm` validates names once and maps them to `/dev/shm/<name>` or to
   `/<name>`.
-- **Close-on-exec.** macOS 27 provides `O_CLOEXEC`, `F_DUPFD_CLOEXEC`,
-  `pipe2` and `dup3`, so the `fd`, `io`, `fs` and `pipe` constructors set
-  close-on-exec atomically. The macOS 27 SDK still has no `SOCK_CLOEXEC`,
-  `SOCK_NONBLOCK` or `accept4`, so `net::socket`, `socketpair`, `accept_with`
-  and `acceptfrom_with` create the descriptor and then set the requested
-  `SocketFlags` with `fcntl`, as decision 3(a) of CRAB-7 chooses. A `fork` on
+- **Close-on-exec.** macOS 26 provides `O_CLOEXEC` and `F_DUPFD_CLOEXEC`,
+  so the `fd`, `fs` and `fcntl_dupfd_cloexec` constructors set close-on-exec
+  atomically. It has no `pipe2`, `dup3`, `O_CLOFORK`, `SOCK_CLOEXEC`,
+  `SOCK_NONBLOCK` or `accept4`, so `pipe::pipe_with`, `io::dup3`,
+  `net::socket`, `socketpair`, `accept_with` and `acceptfrom_with` create the
+  descriptor and then set the requested flags with `fcntl`, as decision 3(a)
+  of CRAB-7 chooses; the Darwin flag types have no `CLOFORK`. A `fork` on
   another thread between creation and that call gives its child a copy
   without close-on-exec, which survives the child's `exec`; `SocketFlags::CLOEXEC`
   and each of those constructors name this race. `process::PreparedExec`

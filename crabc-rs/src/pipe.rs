@@ -4,8 +4,9 @@
 //! the shared `crabc-core` syscall seam. No public C ABI or TLS `errno` state
 //! is involved.
 //!
-//! On Darwin, [`pipe`] and [`pipe_with`] call libSystem `pipe2`, which macOS
-//! 27 provides, so close-on-exec is atomic there as well. Darwin's
+//! On Darwin, [`pipe`] and [`pipe_with`] call libSystem `pipe`, then set the
+//! requested flags with `fcntl`: macOS 26 has no `pipe2`, so close-on-exec is
+//! not atomic there ([`pipe_with`] documents the `fork` race). Darwin's
 //! [`PIPE_BUF`] is 512 bytes and [`PipeFlags`] has no packet-mode `DIRECT`
 //! flag. The Linux splice family (`SpliceFlags`, `IoSliceRaw`, `tee`,
 //! `splice`, `vmsplice`) and `fcntl_getpipe_size` have no Darwin counterpart

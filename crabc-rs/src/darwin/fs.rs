@@ -99,8 +99,6 @@ bitflags::bitflags! {
         const EVTONLY = sys::O_EVTONLY.cast_unsigned();
         /// `O_SYMLINK`: open a final symbolic link itself.
         const SYMLINK = sys::O_SYMLINK.cast_unsigned();
-        /// `O_CLOFORK`: close the descriptor in the child of a fork.
-        const CLOFORK = sys::O_CLOFORK.cast_unsigned();
         /// `O_NOFOLLOW_ANY`: reject a symbolic link in any path component.
         const NOFOLLOW_ANY = sys::O_NOFOLLOW_ANY.cast_unsigned();
         /// `O_EXEC`: open for execute only.

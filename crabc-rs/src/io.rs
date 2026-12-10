@@ -5,9 +5,10 @@
 //! TLS `errno`.
 //!
 //! On Darwin the same operations call libSystem and read `errno` immediately
-//! after a failure. macOS 27 provides `dup3`, so [`dup3`] and
-//! [`fcntl_dupfd_cloexec`] set close-on-exec atomically there too. These
-//! Linux interfaces have no Darwin counterpart and are absent:
+//! after a failure. [`fcntl_dupfd_cloexec`] sets close-on-exec atomically
+//! there too, but macOS 26 has no `dup3`, so Darwin's [`dup3`] sets it with
+//! `fcntl` after `dup2` and documents the `fork` race. These Linux interfaces
+//! have no Darwin counterpart and are absent:
 //!
 //! - `ReadWriteFlags`, `preadv2` and `pwritev2`: Darwin's `preadv`/`pwritev`
 //!   take no per-call `RWF_*` flag word.
