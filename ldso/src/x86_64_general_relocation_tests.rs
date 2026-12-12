@@ -6,7 +6,7 @@ unsafe fn word_value(
     kind: u32, index: usize, addend: i64,
 ) -> Option<u64> {
     // SAFETY: The fixture supplies its own readable mappings and scope.
-    unsafe { word_resolution(scope, objects, owner, 0, kind, index, addend, false) }?
+    unsafe { word_resolution(scope, objects, owner, 0, kind, index, addend, false, None) }?
 }
 
 unsafe fn preflight_object(scope: &SymbolScope<'_>, objects: &[Object], owner: usize) -> Option<()> {
@@ -1036,17 +1036,17 @@ fn function_definition_extent_keeps_load_order_and_executable_admission() {
         owner: 0, value: 0x1000, size: 8, kind: 2,
         binding: 1, visibility: 0, section: 1,
     };
-    assert_eq!(unsafe { ordinary_address(&objects, function) },
+    assert_eq!(unsafe { ordinary_address(&objects, function, None) },
                Some(provider.data.as_ptr() as u64));
     provider.put_u32(56 + 4, PF_R | PF_W);
-    assert!(unsafe { ordinary_address(&objects, function) }.is_none());
-    assert_eq!(unsafe { ordinary_address(&objects, Definition { kind: 1, ..function }) },
+    assert!(unsafe { ordinary_address(&objects, function, None) }.is_none());
+    assert_eq!(unsafe { ordinary_address(&objects, Definition { kind: 1, ..function }, None) },
                Some(provider.data.as_ptr() as u64));
     provider.put_u32(56 + 4, PF_R | PF_W | PF_X);
     provider.put_u32(4, PF_R);
     provider.put_u64(16, u64::MAX - 4);
     provider.put_u64(40, 16);
-    assert!(unsafe { ordinary_address(&objects, function) }.is_none());
+    assert!(unsafe { ordinary_address(&objects, function, None) }.is_none());
 
     // A later malformed non-executable load is irrelevant after an ordinary
     // load has matched; a malformed executable load still blocks resolution.
@@ -1063,10 +1063,35 @@ fn function_definition_extent_keeps_load_order_and_executable_admission() {
     overlap.put_u64(112 + 40, 8);
     let mut object = overlap.object(true);
     object.phnum = 3;
-    assert_eq!(unsafe { ordinary_address(&[object], function) },
+    assert_eq!(unsafe { ordinary_address(&[object], function, None) },
                Some(overlap.data.as_ptr() as u64));
     overlap.put_u32(56 + 4, PF_R | PF_X);
-    assert!(unsafe { ordinary_address(&[object], function) }.is_none());
+    assert!(unsafe { ordinary_address(&[object], function, None) }.is_none());
+}
+
+#[test]
+fn function_load_cache_checks_the_extent_and_defining_object() {
+    let executable = Image::new();
+    let mut data_only = Image::new();
+    data_only.put_u32(56 + 4, PF_R | PF_W);
+    let objects = [executable.object(true), data_only.object(true)];
+    let function = Definition {
+        owner: 0, value: 0x1000, size: 8, kind: 2,
+        binding: 1, visibility: 0, section: 1,
+    };
+    let mut cache = FunctionLoadCache::default();
+    assert_eq!(unsafe { ordinary_address(&objects, function, Some(&mut cache)) },
+               Some(objects[0].base + 0x1000));
+    let adjacent = Definition { value: 0x1008, ..function };
+    assert_eq!(unsafe { ordinary_address(&objects, adjacent, Some(&mut cache)) },
+               Some(objects[0].base + 0x1008));
+    let crosses_load = Definition { value: 0x11f8, size: 16, ..function };
+    assert!(unsafe { ordinary_address(&objects, crosses_load, Some(&mut cache)) }.is_none());
+    let foreign = Definition { owner: 1, ..function };
+    assert!(unsafe { ordinary_address(&objects, foreign, Some(&mut cache)) }.is_none());
+    let data = Definition { kind: 1, ..foreign };
+    assert_eq!(unsafe { ordinary_address(&objects, data, Some(&mut cache)) },
+               Some(objects[1].base + 0x1000));
 }
 
 #[test]
@@ -1119,7 +1144,7 @@ fn canonical_plt_address_preserves_pointer_identity_without_self_binding() {
     }
     let scope = SymbolScope { indices: &[0], ..scope };
     assert_eq!(unsafe { word_resolution(&scope, &objects, 0, 0x1000,
-        R_X86_64_JUMP_SLOT, 1, 0, true) }, Some(None));
+        R_X86_64_JUMP_SLOT, 1, 0, true, None) }, Some(None));
     assert!(unsafe { word_value(&scope, &objects, 0, R_X86_64_JUMP_SLOT, 1, 0) }.is_none());
     for (kind, value) in [(2, 0), (1, 0x600), (6, 0x600)] {
         main.symbol(1, kind, 1, 0, 0, value, 0);

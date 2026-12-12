@@ -195,7 +195,7 @@ impl PreparedRetry {
             let object = objects.get(record.owner)?;
             if !matches!(record.kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT) || record.symbol == 0 { return None; }
             unsafe { write_target(object, record.offset, 8, true) }?;
-            match unsafe { word_resolution(&scope, objects, record.owner, record.offset, record.kind, record.symbol, record.addend, true) }? {
+            match unsafe { word_resolution(&scope, objects, record.owner, record.offset, record.kind, record.symbol, record.addend, true, None) }? {
                 None => prepared.pending.push(record)?,
                 Some(value) => {
                     let address = runtime_address(object.base, record.offset)?;
