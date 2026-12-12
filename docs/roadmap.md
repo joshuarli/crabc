@@ -1,56 +1,149 @@
 # Roadmap
 
-This is the single plan for this repository: all current and future work, and the handoff for resuming it. Campaigns are sections below, and their items interleave in **Sequence**. "Resume the roadmap" means continue from **Status**.
-
 ## Status
 
-**Resumed 2026-12-05** after the 2026-12-03 pause. Resume prompt: “resume the roadmap”. F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed all 86 correctness steps and seven gates on both native architectures. Main ships C mimalloc. F3 has no accepted correctness or release receipt on main. No vacation merge was made.
+**Owner direction, 2026-12-12: crabc is the native userspace runtime for XSH and
+Asterinas, not a general-purpose musl replacement.** Optimize for those two
+consumers on modern Linux and the Asterinas Linux ABI. Radically reduce the
+surface to what they actually need; preserve correctness for everything retained.
+A musl-compatible product is historical evidence, not a permanent second product.
+No general-purpose allocator, drop-in binary compatibility, or libc feature
+parity objective. This direction supersedes all conflicting earlier campaign,
+scope, allocator, parity and performance rules. No new runtime qualification is
+claimed by this roadmap change.
 
-**Native macOS facade (2026-12-09): qualified on macOS 26.6.2 arm64.** The owner lowered CRAB-7's floor from macOS 27 to macOS 26.6 the same day. macOS 26 libSystem has no `pipe2` or `dup3` (an earlier run against the Xcode 27 SDK crashed at `pipe2` in 13 test binaries), and its kernel silently ignores `O_CLOFORK`. Darwin `pipe::pipe_with` and `io::dup3` now create the descriptor with `pipe`/`dup2` and set the requested flags with `fcntl`, CRAB-7 decision 3(a). Each documents its `fork` race and rejects unknown flags with `EINVAL`. `CLOFORK` is removed from the Darwin flag types. With the default Xcode 26.6 (SDK 26.5), `cargo test --locked -p crabc-rs --target aarch64-apple-darwin --no-fail-fast` passes: 256 test binaries, 396 tests (including a new Darwin `dup3` test), none failing; no binary imports `pipe2` or `dup3`.
-The 857f2ee3a mallocng correctness attempt ended INCOMPLETE on 2026-12-04 at step 41 `resolver-family`: both products install `share/crabc/mallocng.COPYRIGHT`, which the ELF fact roster did not classify. `83e219ecb` fixes that. A resume from step 41 then failed step 47 `loader-family` because the roster check compared every product with the mimalloc case roster; `acf634f30` takes the roster from each product's recorded allocator backend. Steps 41–51 passed on that resume. Step 52 `combined-sysroot` re-runs the whole dynamic qualification (three products, 77 cases each, about three hours at that revision) and failed once on a timed-out resolver cancellation case (CRAB-28). The resume was not continued: it could not be accepted (`fresh` is false) and only one qualification runs on Lisa at a time. Its work tree stays in Lisa's `.work/wt/f3-release-integrated` until the acceptance run passes.
-**Acceptance run (started 2026-12-05 22:53 UTC).** `lane/f3-mallocng-rooted` is at `21900bdfefcc7ca240213165280b00985f224092`. The candidate command below runs in Lisa's `.work/wt/f3-acceptance`, a fresh worktree prepared with `scripts/lanes/prepare-worktree.sh` plus the pinned mallocng archive (CRAB-32). Log, PID and start time: `~/qualification-evidence/crabc/21900bdfefcc7ca240213165280b00985f224092-acceptance-1/`. First command on resume: `ssh lisa 'tail -5 ~/qualification-evidence/crabc/21900bdfefcc7ca240213165280b00985f224092-acceptance-1/qualification.log'`, then check the recorded PID. A run interrupted and restarted at the same revision stays `fresh`; any commit after a step ran does not. If a step fails for a cause in the repository, fix it on `integration/qualification-wall-time`, resume to find later failures, then run once more from an empty work directory at the final head. If it fails on a timeout, read `~/qualification-evidence/crabc/host/stallmon.log` for that second first: it records scheduling overshoot, fsync latency, load and memory once a second, and prints the busiest processes when either delay passes two seconds.
-Run one qualification at a time on Lisa and keep other crabc work off it while one runs. At load 35–40 a scout run at `3ebb22e17` failed three `pattern` cases because the glob-corpus trace was cut at its 120-second bound and the cut transcript read as a syscall difference; `6ec522a76` raises the bound to 600 seconds as a hang guard and names an incomplete trace. Other sessions share Lisa: tell them before a run starts and when it ends, and ask before an engine restart, which stops every container.
-**Qualification wall time (landed 2026-12-05).** Steps 0–40 took 7.5 hours at `83e219ecb`. Measured cause: Python harness overhead, not the programs under test (108 `wordexp` cases took 25 minutes with 2.2 minutes of execution; receipt-only `publish`/`admit` steps took 4–12 minutes). Fourteen lanes are merge commits on origin `integration/qualification-wall-time` (Lisa worktree `.work/wt/perf-integration`), each merged after an independent review, and `lane/f3-mallocng-rooted` was fast-forwarded to that head. Twelve remove redundant validation, hashing and copying and keep every check and its failure text: wordexp case setup, os-test collector, package corpus, payload audit walk, dynamic driver, resolver readers, FILE and calendar readers, payload record and audit, static product assembly and source seal, compiler drivers with the os-test adapter, the dynamic-qualification receipt check, and the libc-test and differential runners. Two add concurrency where no test program runs beside it: the 231 case validations of the receipt check run in forked workers (265 s to 57 s a call, about 14 calls a run, byte-identical receipts), and the libc-test campaign compiles and links on threads while its test programs stay serial (749 s to 374 s a campaign, two campaigns a run, byte-identical evidence). The lanes' own estimates sum to roughly three to four and a half hours a run; the acceptance run is the first end-to-end measurement. Per-step durations: status mtime minus `invocation.json` mtime under `.work/x86_64/feature-complete/steps/`; per-container CPU attribution: Lisa's `~/repos/crabc/.work/tmp/qsample/acceptance-1.json`.
-Parked, each an origin branch without a checkout. `perf/posix-family`: it moves the permission walk ahead of `collect` without an end-to-end proof that `execution.json` is unchanged, for about 25 seconds; retry only with that proof. `perf/product-builds` at `eb17e0272`: lifts `CARGO_BUILD_JOBS=2`; cause and retry condition are in CRAB-29. `perf/libc-test-parallel-build` at `a459d4a0b`: its commit `14b84c081` answers 115 differential helper commands from one long-lived process for one to three minutes a run. It reviewed clean, but a long-lived helper turns any per-process memo in the evidence modules into a cache across validations; retry only if the helper modules are shown to hold no such state by construction. The branch's other two commits are merged.
-Rulings for these lanes: the resolver family keeps its second independent collect; the product ships no `.pyc`; no persistent or stat-keyed validation cache, and no result reused across validations outside a mechanism's documented scope; `CARGO_BUILD_JOBS=2` is lifted only if the product is byte-identical at another job count; a trace or case bound that guards against a hang may be raised with a named failure, and a correctness bound may not; concurrency is allowed for pure validation and for build phases, never beside a timing-limited test program. The Python suite's failures at the head equal those at `acf634f30` test for test (CRAB-31).
-For a fresh Lisa checkout run `git fetch origin lane/f3-mallocng-rooted && git worktree add --detach .work/wt/f3-acceptance origin/lane/f3-mallocng-rooted`, then in it `scripts/lanes/prepare-worktree.sh`, then copy `compat/allocator/.cache/musl-native-7813e9119eb5fe681b6750b8a033a0490bca0941.tar.gz` from `.work/wt/f3-release-integrated` (or fetch the `[musl_native]` source in `compat/upstreams.toml`; preflight checks its sha256). `full-inputs.json` for the `full` profile is kept at `~/qualification-evidence/crabc/host/full-inputs.json`, and the facade sources it names are in the primary checkout's `.work/x86_64/native-facade-inputs`. Lisa retains the x86 image export in `~/qualification-evidence/crabc/b90714a07533f16c9ab3fde875d56104b6d1c42b/core-image.tar`; it is loaded in Lisa's engine.
-Use `./scripts/dev-x86_64.sh qualification-candidate --allocator-backend mallocng --work .work/x86_64/feature-complete --profile correctness --inputs .work/x86_64/inputs.json`. After it passes: retain the product's seven-gate receipt; run three admitted quiet-host C attempts and the full native facade, and replay raw evidence; then run the same candidate command with `--profile full --inputs .work/x86_64/full-inputs.json` and complete the CRAB-26 restored read-only replay. A full-budget C attempt refuses to start unless Lisa's one-minute load is at most 1.0 with at most two runnable tasks, so arrange a quiet window with the other sessions first. See [C collector](../compat/perf/README.md) and [facade runner](../compat/perf/native/x86_64.md).
-Parked loader candidates `lane/f3-main-negative-lookup-buckets-main` at `efd3a2e07` and `lane/f3-main-negative-lookup-buckets` at `f7f091e4f` have identical loader trees. Inspect Lisa’s `buckets-shipping-x86-exact` under `~/qualification-evidence/crabc/f3-main-negative-lookup-857f2ee3a/`. ARM passed 175 tests per profile; retry the installed build with `--architecture aarch64`, run scope and CRT, and measure peak/PSS before integration. Mac evidence in the same directory includes PARKED.md.
-Historical alternatives and supporting branches are parked on origin. Revisit only to reproduce an earlier comparison or resume its separate image/toolchain work: `feat/arm64-graviola-inputs`, `fix/arm64-builder-owned-inputs-current`, `lane/conform`, `lane/docs`, `lane/f3-accounting-cost`, `lane/f3-collector-smoke`, `lane/f3-descriptor`, `lane/f3-fixed-accounting-replay`, `lane/f3-fold-private-imports`, `lane/f3-hardened-failures`, `lane/f3-main-negative-lookup`, `lane/f3-main-negative-lookup-index`, `lane/f3-main-negative-lookup-main`, `lane/f3-main-negative-lookup-sysv-match`, `lane/f3-mallocng-current`, `lane/f3-mallocng-dynamic-install`, `lane/f3-mallocng-qualification`, `lane/f3-product-roster`, `lane/f3-serial-corpus-mallocng-check`, `lane/f3-startup-apply`, `lane/mallocng-crt-arrays`, `lane/mallocng-startup-case`, `prototype/f3-mallocng`, `stuf148/core-image`.
-Vacation archives on origin: `archive/crabc-f3-scratch`, `archive/crabc-vacation-arm64-builder-owned-inputs`, `archive/crabc-vacation-arm64-builder-owned-inputs-current`, `archive/crabc-vacation-f3-main-negative-lookup`, `archive/crabc-vacation-f3-main-negative-lookup-index`. These preserve four dirty lane snapshots and small investigation sources. The Mac's private `~/qualification-evidence/crabc/vacation-20261203/` holds the lane extras, original scratch, and ARM engine setup inputs. The Mac deleted its local scratch and private ARM engine on 2026-12-03 after verifying the archives. Only the primary checkout remains. Lisa kept both existing attempts running. The prior detailed checkpoints remain in `git show 002b8e312:docs/roadmap.md`.
+F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
+correctness gates on both native Linux architectures. Main ships C mimalloc;
+F3 has no accepted correctness/release receipt on main. Preserve those facts,
+raw failures, branches, pins, and receipts. Stop dispatching general F3 parity
+and allocator promotion work; checkpoint any in-flight run rather than discard
+its evidence. Do not wait for full F3 or finish the Rust mimalloc port/mallocng
+promotion before beginning this campaign. Existing correctness regressions that
+affect retained scope remain open. The [previous roadmap](https://github.com/joshuarli/crabc/blob/aeecc2cba227ca6f70bf7c4f8851d22b3c54ba2e/docs/roadmap.md)
+is the exact handoff for old runs, not a second active queue. The retained
+[plan](../plan.md) and historical validators describe F0–F3 only until migrated.
 
-## Earlier qualification and measurements
+## Native product contract
 
-**F3 active 2026-12-01.** The zlib 1.3.1 downstream smoke passed. Lisa's x86 candidate at `929fa284a` found a realtime adjustment query that returned `EPERM` in the native container. The fix in `74cf6782e` uses the pinned musl syscall for that query. It passed the native x86 and arm64 `owned-legacy-time` differential across static, static PIE and dynamic products. Lisa's `0a6eecbcf` run then passed static qualification and all 231 dynamic cases. It was stopped before publication when the descriptor change below produced a new libc. Its original output is retained under `.work/x86_64/feature-complete-0a6eecbcf`. Lisa admitted all 86 steps for `315597e9b`. Static qualification, all 231 dynamic cases and dynamic-product publication passed. The POSIX family, crypt, atomic and wordexp profiles, and wordexp inputs passed. Native POSIX qualification passed all five components. Lisa stopped that superseded product during POSIX receipt publication and retained its incomplete summary. The replacement correctness candidate at `c69147e97` passed the 86-step preflight and started in Lisa's `.work/wt/f3-current-check`. Its log is `.work/tmp/f3-current-correctness.log` relative to that checkout. Four family rows require this exact `feature-complete` work directory.
+- Primary products: the Rust-native mechanisms XSH actually uses, plus the
+  smallest owned C ABI, headers, CRT, builtins, loader, unwinder and sysroot
+  required by XSH and the selected Asterinas userspace/boot closure. Retain only
+  justified static, static PIE and dynamic modes. Do not assume a kernel-space
+  allocator or link libc into the Asterinas kernel; crabc targets its userspace.
+- Linux x86-64 and AArch64 little-endian only, with the Asterinas architecture
+  matrix driven by actual bootable targets. Use modern Linux as the development
+  and differential host. Audit the current 5.10 floor; choose a modern minimum
+  from deployed XSH targets and Asterinas syscall support, not a version number
+  alone. Do not silently assume clone3, rseq, futex2, pidfd, vDSO, or newer
+  madvise behavior on Asterinas. Probe and test necessary facilities; prefer
+  simple shared mechanisms to speculative fallbacks or kernel-specific forks.
+- Own the native ABI, interpreter identity, public layouts, and toolchain
+  target/configuration. Rebuild consumers from source; no promise of musl or
+  glibc binary compatibility or long-term ABI stability during this campaign.
+  Keep standard C/POSIX semantics for retained standard interfaces, Linux UAPI
+  for kernel boundaries, and explicit contracts for native extensions. Use
+  pinned musl for differential regressions where comparable; glibc, LLVM libc,
+  Bionic, Ouma and Eyra may inform algorithms and tests, not set the scope or
+  become production dependencies. Preserve MIT/Apache-2.0 and donor notices;
+  study Ouma's hardening ideas without importing LGPLv3 code.
+- Non-goals: arbitrary Alpine package compatibility, full POSIX/GNU symbol
+  parity, general locales/encodings, NSS/PAM, broad crypto/math/regex/catalog
+  expansion, legacy architectures, general-purpose malloc, new portability
+  layers, general async runtime, and unneeded dynamic loading/interop features.
+  None of these is an automatic deletion list: keep a dependency-required
+  mechanism even if it is not used directly by XSH. Freeze existing macOS
+  crabc-rs facade expansion; retain only the parts required by XSH's actual
+  macOS workflow. No macOS libc.
+- No ambient system libc in owned Linux/Asterinas artifacts. Maintain hardening
+  and fail-closed behavior at the retained boundary; do not confuse a Rust
+  implementation with a safe C FFI contract. Reduce unsafe surface, duplicate
+  machinery, code and dependencies in proportion to the consumer closure.
 
-If Alpine has dropped another pinned APK, seed the cache from the verified x86 corpus on Threadripper and rerun `python3 -B compat/corpus/fetch_x86.py`. Lisa's preflight passed after restoring `python3-3.14.10-r1.apk` this way and checking all 59 archive hashes.
+## Sequence
 
-The stopped Threadripper run at `cc34be086` passed static products and built the installed, second and extracted dynamic products. It stopped during dynamic qualification. Lisa's run at `4e9a9935a` passed dynamic qualification and the POSIX differential, then stopped during POSIX os-test. Both wrote incomplete summaries. Both runs predate the fixed F3 candidate.
+Run independent lanes concurrently; one integration owner reviews and merges
+small tested changes. N0 and N1 can begin immediately; later removal and
+promotion require their evidence. No broad new compatibility campaign.
 
-**Next slice.** Obtain a same-product correctness receipt and rerun the release collector on quiet Lisa. Across focused runs, independent replay passed the instruction bound for all seven network rows. Each loopback row matched musl’s marked syscall count. At `648fe9a1c`, Threadripper produced matched-LLVM instruction records for 107 of 114 rows. The 20-second watchdog expired during a TCP instruction trial. The timed or syscall diagnostics for three loopback rows also failed, so `perf-c check` rejected the attempt as partial. On Lisa, a focused `perf-c run --implementation-smoke --cpu 7 --timeout 60 --workload loopback_tcp_ipv4_4k` completed the 31 pairs at three iteration counts. Independent replay passed the instruction row, and the syscall check passed. At `4c062a0be`, the private echo peer generates the same 4,096-byte packets using a byte translation. Threadripper completed all 186 TCP/IPv4 trials with the original 20-second watchdog. Raw replay passed the instruction row, and the syscall check passed. The full profile needs a correctness receipt for the same product, three complete C attempts and the full native facade run. Public x86 promotion remains a separate decision.
+| Lane | Work | Exit |
+| --- | --- | --- |
+| N0 — Consumer closure (P0) | Refresh/pin [XSH](https://github.com/laputa-systems/xsh) and [Asterinas](https://github.com/laputa-systems/asterinas) heads. Map XSH binaries, PID1 and coreutils workloads, Rust std/FFI and transitive C dependencies, build/link modes, Asterinas initramfs and selected userspace executables. Inspect imports, relocations, headers, runtime traces, error paths and syscalls, including optional features actually enabled. Classify each current capability as required, internal dependency, parked or removable. | One small machine-readable consumer closure plus reproducible build/run commands and named kernel gaps; consumer pins and closure diff recorded. |
+| N1 — XSH allocator (P0) | Temporarily vendor the actual XSH allocator, then adapt to crabc's owned primitives. See allocator contract below. | Standalone donor tests plus native allocator lifecycle and C/Rust ABI tests pass; no libc recursion or hidden dependency. |
+| N2 — Native ABI and kernel boundary (P0) | Establish distinct native interpreter/sysroot identity and a minimal shared Linux/Asterinas ABI; measure syscall and memory semantics on both, propose targeted Asterinas improvements where a missing facility is valuable. Simplify loader/CRT/TLS/thread/process paths against N0. | Rebuilt XSH starts and executes the selected corpus with no foreign runtime. Required kernel semantics pass on Linux and Asterinas; unverified facilities remain named blockers. |
+| N3 — Cut scope (P0) | Prune unsupported public symbols, headers, facade APIs, dependencies, build modes, backends and tests only after dependency/ABI closure and runtime checks. Migrate the old parity/receipt dispatch to consumer-driven acceptance, keeping useful independent correctness tests and old reproducible evidence. Delete dead implementations rather than maintain a compatibility fork. | Smaller product and maintenance surface, no dangling symbols or references; removed capabilities explicitly recorded, existing relevant failures not hidden. |
+| N4 — Performance and hardening (P1) | Profile actual XSH/Asterinas workload, improve allocator, startup, mappings, threads, TLS, exec, IPC, and filesystem paths. Explore CFI, hardened jump/exit metadata, W^X/RELRO, CET/PAC/BTI where toolchain and kernel support them, prioritizing real threats and measurable cost. | End-to-end improvements and relevant stress/fault tests; no unsupported mitigation claims. |
+| N5 — Integration and promotion (P0) | Source-build and boot selected Asterinas userspace with crabc; run XSH system scripts and substantial workload corpus, including init/PID1 if selected. Remove temporary backend after a shared-source decision and promote only with recorded results. | Clean pinned artifacts, independent replay, explicit architecture/feature support matrix and no unresolved required safety/correctness blockers. |
 
-The startup and allocator failures persist. The launcher-corrected startup trials at `c961961fb` averaged 135,411 candidate and 70,259 reference instructions, above the 1.10× cap. `allocator_64` made 23 whole-process syscalls against 11, and `memchr_guard63` made 22 against 14. Reproduce with the installed dynamic product and `perf-c counts --row startup --row allocator_64 --row memchr_guard63`.
+## Allocator: XSH-first, Asterinas-aware
 
-In a separate policy probe at `f5c48052e`, the unmodified C mimalloc backend made 14 marked and 23 whole-process calls for 100,000 allocation pairs. Pinned musl made 0 and 11. With `MIMALLOC_USE_NUMA_NODES=1`, crabc made 9 and 18. Adding `MIMALLOC_PURGE_DELAY=-1` gave 9 and 17. Disabling arena allocation with one node gave 10 and 19. All crabc settings made 8 whole-process calls on the startup-only control. The page map is allocated separately from caller-supplied arena storage, and both heap initializers obtain entropy. Keep the release limits and selected backend. An alternative must demonstrate zero marked calls and at most 11 whole-process calls on the installed product, including normal heap growth and secure initialization.
+The authorized starting point is [XSH's `crates/xsh-allocator`](https://github.com/laputa-systems/xsh/tree/master/crates/xsh-allocator),
+not a new general-purpose malloc or further mimalloc-port fidelity work.
+It is a no_std MIT Rust extraction of Bun's bitmap allocator, with out-of-line
+metadata, remote-free bitmaps, heaps, and scavenging. Its own provenance
+explicitly says it is an application allocator using libc/pthread and not
+qualified for interposition. Its small alloc/free microbenchmark can be slower
+than mimalloc; optimize measured consumer behavior rather than assume a win.
 
-The separate x86-64 dynamic prototype on `prototype/f3-mallocng` at `8bd99a268` uses pinned musl mallocng, kernel-provided entropy and writable load-page gaps from the permanent main image and merged interpreter. On Lisa, its 100,000-pair `allocator_64` workload matched musl at zero marked and 11 whole-process syscalls. Shipping mimalloc measured 14 and 23. The comparison at `5e4e55fec` also runs 50,000 pairs at 4,096 bytes. Both mallocng and musl made 2,119 marked calls (1,060 mappings and 1,059 unmaps), or 2,130 whole-process calls. Shipping mimalloc again made 14 and 23. Allocating with a fixed 4 KiB bootstrap page had taken 2,139 marked calls. The PIE and non-PIE constructor, thread, fork and interposition fixtures passed through kernel and direct entry. All seven existing native allocator fork scenarios matched the musl transcript, including the 64-fork loop and 600-thread credential rendezvous. The prototype requires CRT initialization and returns EAGAIN for full fork from an unrecognized thread image. Its scope is the compatibility-profile dynamic build on native x86-64. The release backend and limits remain selected. To reproduce, build the normal owned dynamic sysroot and its sibling build stage, stage the startup and allocator rows with `perf-c counts`, then run the prototype branch’s `compat/allocator/mallocng_prototype/build.py` and `check.py` inside the pinned image (both provide examples via `--help`).
+1. Pin an exact XSH commit and vendor only the required allocator source,
+   tests, LICENSE and PROVENANCE (including upstream Bun/mimalloc notices).
+   Record local patches; no runtime git dependency or indefinite duplicated
+   fork. Keep the donor's platform-independent algorithms initially; Linux-only
+   adaptation may remove Windows/macOS pieces from the crabc copy.
+2. Make a crabc-owned OS/VM and thread backend with explicit initialization,
+   page-size/auxv handling, mappings, protection, purging, entropy, errno,
+   locks, TLS, thread exit, fork and teardown. Use crabc-core/direct syscall
+   boundaries; never call exported malloc, libc pthread allocation paths,
+   dynamic TLS requiring allocation, std/alloc or logging that recurses.
+   Audit the donor's first-allocation atfork-registration race and concurrent
+   remote-free lifetime invariants; do not inherit assumptions silently.
+3. Exercise early CRT/loader allocation before TLS, static and required dynamic
+   startup, constructor/destructor reentry, pthread lifecycle, remote frees,
+   multithreaded fork and child allocation, OOM, errno, zero-size/alignment,
+   checked calloc overflow, realloc failure ownership, invalid/double-free
+   detection and metadata isolation. Test selected C malloc-family contracts
+   and Rust GlobalAlloc/Layout paths independently. C++ allocation only if
+   N0 requires it. Never claim safe arbitrary raw-pointer use.
+4. Benchmark the same XSH corpus and Asterinas processes against current XSH
+   allocator, crabc C mimalloc and pinned musl/mallocng where runnable. Capture
+   allocation sizes/lifetimes, short-lived commands, pipelines, shell
+   interpreter churn, long-lived PID1, concurrent tasks, cross-thread frees,
+   fork/exec, cold first allocation, syscalls, faults, VM reservations,
+   committed/resident/private memory, reclaim latency and P50/P95/P99 time.
+   Tune arena/slab/run sizing, reserve/commit policy, metadata, thread caches
+   and scavenger scheduling to measured page/VM costs and memory pressure.
+   Prefer lazy/no background thread for short-lived workloads if evidence
+   supports it; preserve liveness and bounded retention. Do not tune solely
+   for Bun/JS or synthetic malloc loops; do not add generic allocator features
+   without a target workload.
+5. Keep the shipping backend as a temporary correctness/rollback baseline
+   during integration, not a permanent configurable allocator zoo. Promote
+   only after both C and Rust paths meet the retained safety contracts and
+   actual workload targets. Then remove obsolete backend/port qualification
+   machinery that has no consumer purpose. Converge on one maintained source
+   with XSH (shared crate or upstreamed common core with thin OS adapters),
+   deciding ownership with evidence; do not modify XSH or Asterinas from this
+   crabc-only campaign without separate authorization.
 
-On Lisa, the shipping correctness run at `c69147e97` reached step 42, `c-abi-compat-family`. The native allocator policy’s musl control exited 72 because the container rejected syscall number -1 as an x32 request with EPERM. At `2a2e4cd1b`, the fixture requests an unassigned native syscall and still requires ENOSYS. Resuming the same qualification directory admitted all ten C ABI components. The installed, second-build and extracted loader inventories and the loader-family assessment then passed. The revised static musl fixture exited zero on Lisa in the pinned x86 image and on native AArch64 in the fleet’s musl 1.2.6 toolchain image (`8a372c6a`) using Clang and mold. The AArch64 run exercised the complete basic allocator fixture; the architecture’s full campaign receipt remains at its previously accepted revision.
+## Acceptance and measurement
 
-The combined sysroot and ABI public-data checks passed on Lisa. Step 66 then stopped in the musl passwd fixture because the launcher had inherited an open descriptor for `/dev/null`. The probes at `7f8545efd` compare descriptor flags before and after account lookups. They require exactly one new close-on-exec cursor in the observed range and check its closure. The passwd and group suites passed with an extra inherited descriptor and closed standard input. Negative controls detected both a leaked cursor and a missing close-on-exec flag. The canonical run then passed the passwd, exec, temporary-file, signal and network-database alias checks. At the same revision, all six correctness gates through the Lua source-build gate passed. The seventh gate, capability accounting, exceeded its 1,800-second deadline while validating retained evidence. The C and Rust full performance runs still require a passing capability-accounting receipt.
+Use the existing focused test and performance harnesses where useful; simplify
+them rather than create another receipt framework. First establish pinned
+baseline workloads and run-to-run variance. Ratchet end-to-end runtime,
+startup, private memory and allocator retention, measuring instructions and
+syscalls as diagnostics rather than hard universal musl ceilings. Propose
+per-workload numerical budgets after baseline collection; require meaningful
+wins on representative target workloads and no unexplained material regressions.
+Use same hardware, kernel, build mode and workload for comparisons; report
+Linux and Asterinas separately. Security/correctness is never traded for speed.
 
-On Lisa at `1e70c368b`, the static and dynamic Lua source builds, their admission and publication, and the first six correctness gates passed. Accounting then rejected the resolver/POSIX source join after 1,052 seconds. Both receipts named the same product digest. The POSIX receipt retained the build revision while the resolver reader returned the current revision. At `f134b5766`, the ledger compares the product digest and every other seal field except the valid Git revision, and still checks the matrix and product receipt identities. The change passed the focused native tests. The first fresh run at that revision stopped during static product preparation when the x86 builder changes from PR #13 landed. Lisa is qualifying the merged revision `b90714a07` in `~/repos/crabc/.work/wt/f3-final-qualified`. Its product digest is `7368d7ba…0b3ef5fe`. Preflight accepted all 86 steps, and the structural ledger check passed. Its native log is `.work/tmp/f3-candidate-b90714a07.log` relative to that checkout.
+Every retained boundary needs source and runtime evidence, including error
+paths; missing PMU, KVM or native architecture access blocks only the affected
+claim, not source work or other tests. Prefer cloud/native Linux and use
+Asterinas VM/KVM where available; an ordinary Linux test is not an Asterinas
+boot test. Maintain explicit blockers; no simulated or stale receipt is a
+substitute. Promotion is an owner decision on recorded evidence, not feature
+counts or a green historical F2 receipt.
 
-Threadripper's `perf-c run --implementation-smoke` at `62021ac8d` completed the 114-row roster. `perf-c check` accepted the evidence and reported release blockers. It collected raw instructions for both startup binaries and 49 loops. Of those loops only `open_close` exceeded the bound, at 240 instructions per iteration against 203 for matched musl.
-
-At `315597e9b`, `open`, `openat` and `close` pass their live argument words into the shared cancellation point. On Threadripper, `perf-c counts --row open_close` measured 216.00 instructions per iteration against 203.00 for matched musl (1.064×, limit 1.10×). Both issued one open, one fcntl and one close per iteration. On native x86-64 and arm64, all ten cancellation fixtures passed against pinned musl for static, static PIE and both PIE and non-PIE dynamic executables through kernel and direct entry. Reproduce with `owned-dynamic-io-cancellation --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT` through the native dispatcher.
-
-On native x86-64, `9f8bddddf` reduced `stdio_format_parse` from 10,230 to 9,486 instructions per operation against musl's 8,871. The instruction bound passed but five excess allocator `access` calls remain. At `844043a0c`, `strstr_empty` passed at 28 instructions per operation against musl's 31, down from 35. The installed PIE and non-PIE products matched pinned musl through kernel and direct entry for the printf matrix and the substring regression fixture at their respective revisions. Reproduce with `perf-c counts --row stdio_format_parse --row strstr_empty`.
-
-At `2250f9e38`, the two `short31_unaligned` rows passed after the string scanner began checking the first three vectors individually. Native `strlen` took 89 instructions per operation against 124 for musl, and `strstr` took 562 against 608. At `9bf8e964d`, limiting the pthread-key exit scan reduced the paired upper instruction ratio for `pthread_create_join_tls` from 1.182× to 0.832×. Five excess allocator `access` calls remain. The installed static, static PIE and four dynamic entries matched musl for join, timer and fork behavior, including a destructor setting another key on its last pass. Reproduce with `perf-c counts --row pthread_create_join_tls`, `owned-pthread-join-cancel` and `owned-posix-timers`.
-
-At `2fc4dd0f2` the resolver reads its monotonic deadlines through the existing libc clock path. At `f5c48052e` the single and paired DNS queries also use that path for their realtime query IDs. For 1,000 TCP-fallback lookups on Lisa, the intermediate product made 1,000 clock syscalls and the final product made zero. The earlier Threadripper run made 5,000. The final dual-family workload and both musl controls also made zero. The twelve installed and extracted resolver-network entries matched musl, and the independent physical receipt replay passed. Reproduce with `owned-resolver-network` and a focused `perf-c run --implementation-smoke` selecting `resolver_dns_dual` and `resolver_dns_tcp`. At the final revision, the marked totals were 26,014 versus 26,000 for TCP and 28,014 versus 28,000 for dual-family. The fixed 14 calls match allocator initialization. The paired upper instruction ratios were 1.331 and 1.259 respectively against a 1.10 limit.
-
-At `5cbea96cc`, filtering impossible text matches lowered the TCP and dual-family upper ratios to 1.185 and 1.148. At `c69147e97`, `fgets` copies already-buffered bytes up to the newline or destination limit. Independent replay on Lisa passed TCP at 0.830, dual-family at 0.835 and hosts at 0.625. The three marked syscall totals remained 14 above musl. The installed and extracted resolver products matched musl in all twelve entries, and the FILE engine passed ten six-configuration rows, allocator interposition and the eleven-case shared-library differential. Reproduce with `owned-stdio-file-engine`, `owned-resolver-network` and `perf-c run --implementation-smoke` selecting all three resolver rows.
-
-`lane/f3-opt` is integrated. The pre-existing `lane/conform` Cargo mirror experiment and `lane/docs` mdtool cleanup remain parked outside F3. The allocator source-map and parity ledger still reference [plan.md](../plan.md).
+Resume at N0/N1: refresh consumer pins, inventory imports and kernel
+requirements, and stage the allocator donor as an isolated lane. No work on
+expanding musl parity, speculative portability or generic allocator coverage.

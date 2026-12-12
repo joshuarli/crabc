@@ -1,5 +1,12 @@
 # Compatibility profile
 
+> **2026-12-12 native campaign:** [the roadmap](docs/roadmap.md) is the governing
+> owner direction. The historical F0–F3 compatibility contracts below are
+> retained for old evidence and validator migration only; they do not authorize
+> new parity work, fixed allocator-port completion or release promotion.
+> Retained semantics, safety and raw evidence still apply. New native
+> acceptance is consumer-driven; see the roadmap.
+
 This file defines deliberate observable limits, not implementation progress.
 [AGENTS.md](AGENTS.md) owns engineering policy; [plan.md](plan.md) owns the
 active completion contract. [COMPATIBILITY.md](COMPATIBILITY.md) contains

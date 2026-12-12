@@ -1,5 +1,12 @@
 # Performance methodology
 
+> **2026-12-12 native campaign:** [the roadmap](../roadmap.md) is the governing
+> owner direction. The historical F0–F3 compatibility contracts below are
+> retained for old evidence and validator migration only; they do not authorize
+> new parity work, fixed allocator-port completion or release promotion.
+> Retained semantics, safety and raw evidence still apply. New native
+> acceptance is consumer-driven; see the roadmap.
+
 This document owns measurement policy and optimization doctrine. Harness
 commands and report layout live in
 [`compat/perf/README.md`](../../compat/perf/README.md); active sequencing and

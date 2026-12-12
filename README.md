@@ -4,14 +4,16 @@ A small Rust `no_std` Unix runtime: a libc, a dynamic linker, owned
 application CRT and compiler helpers, and `crabc-rs`, an idiomatic Rust facade
 over the same OS mechanisms.
 
-The goal is exact modern Unix behavior without an unlimited historical libc
-surface. The compatibility oracle is the exact `[musl_native]` snapshot in
-[`compat/upstreams.toml`](compat/upstreams.toml); glibc is neither an oracle
-nor a fallback.
+The goal is an unusually fast, small, auditable native runtime for
+[XSH](https://github.com/laputa-systems/xsh) and
+[Asterinas](https://github.com/laputa-systems/asterinas) userspace on modern Linux
+and its compatible kernel ABI. The native ABI and consumer closure drive scope,
+not blanket musl parity. The pinned musl snapshot remains a historical and
+comparative reference; no ambient system libc is a production fallback.
 
 ## Current work
 
-The [roadmap status](docs/roadmap.md#status) records development and qualification status.
+The [native roadmap](docs/roadmap.md#status) governs current work: narrow the consumer closure, adapt XSH's allocator and qualify the resulting runtime on Linux and Asterinas. Existing products and support below describe the pre-transition implementation, not a qualified native successor.
 
 ## Support
 

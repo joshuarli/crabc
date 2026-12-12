@@ -1,5 +1,12 @@
 # Scope and product boundaries
 
+> **2026-12-12 native campaign:** [the roadmap](roadmap.md) is the governing
+> owner direction. The historical F0–F3 compatibility contracts below are
+> retained for old evidence and validator migration only; they do not authorize
+> new parity work, fixed allocator-port completion or release promotion.
+> Retained semantics, safety and raw evidence still apply. New native
+> acceptance is consumer-driven; see the roadmap.
+
 What crabc builds, what it deliberately does not, and which source decides a
 disagreement. [AGENTS.md](../AGENTS.md) carries the one-line form of each rule;
 this file owns the detail. [plan.md](../plan.md) owns the active work.

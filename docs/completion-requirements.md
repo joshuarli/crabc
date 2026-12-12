@@ -1,5 +1,12 @@
 # Completion requirements
 
+> **2026-12-12 native campaign:** [the roadmap](roadmap.md) is the governing
+> owner direction. The historical F0–F3 compatibility contracts below are
+> retained for old evidence and validator migration only; they do not authorize
+> new parity work, fixed allocator-port completion or release promotion.
+> Retained semantics, safety and raw evidence still apply. New native
+> acceptance is consumer-driven; see the roadmap.
+
 The active milestone is full feature completeness of the selected native
 x86-64 runtime, using the accepted pinned C allocator. [plan.md](../plan.md)
 sequences the work and [scope.md](scope.md) bounds the product. This file

@@ -1,6 +1,13 @@
 # crabc plan
 
-This is the only active plan. The owner's 2026-11-12 direction is binding:
+> **2026-12-12 native campaign:** [the roadmap](docs/roadmap.md) is the governing
+> owner direction. The historical F0–F3 compatibility contracts below are
+> retained for old evidence and validator migration only; they do not authorize
+> new parity work, fixed allocator-port completion or release promotion.
+> Retained semantics, safety and raw evidence still apply. New native
+> acceptance is consumer-driven; see the roadmap.
+
+This is the retained F0–F3 plan for historical validation. The owner's 2026-11-12 direction governed that campaign:
 **finish the selected feature surface first, waive every performance and memory
 budget until then, and run a continuously replenished parallel campaign.** It
 supersedes the S0–S5/R2–R4 scheduling rules and serial defaults in shared campaign

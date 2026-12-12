@@ -6,9 +6,16 @@ scope must not weaken ordinary Unix semantics.
 
 ## Current direction
 
-Read [roadmap Status](docs/roadmap.md#status) before dispatch; it is the resume point. F2, the dual-native correctness milestone, was accepted on 2026-12-01; F3 (optimization and full qualification) has no accepted receipt; the roadmap resumed on 2026-12-05 and Status records the run in progress. The retained [active campaign plan](plan.md) holds D23, D25 and the F2 closeout until its validation dependencies are removed (CRAB-23). The default qualification profile is `correctness`; `full` is explicit. See [campaign rules](docs/lanes.md#campaign-operating-rules).
-User direction governs, then [docs/scope.md](docs/scope.md) and [COMPATIBILITY-PROFILE.md](COMPATIBILITY-PROFILE.md), then the roadmap and retained campaign plan.
-This is a local, undeployed greenfield libc: crash reproduction, fault injection, fuzzing and differential tests on repository-owned code are defensive correctness work ([local correctness work](docs/scope.md#local-correctness-work)).
+Read [roadmap Status](docs/roadmap.md#status) before dispatch. The owner's
+2026-12-12 direction makes XSH and Asterinas the sole scope drivers.
+The native campaign supersedes F0–F3; preserve their evidence, not their parity
+or allocator promotion obligations. The roadmap is the single active plan.
+User direction governs, then the native roadmap, then retained scope and
+compatibility documents only where consistent with it. See
+[campaign rules](docs/lanes.md#campaign-operating-rules) for parallel integration.
+This is a local, undeployed greenfield libc: crash reproduction, fault
+injection, fuzzing and differential tests on repository-owned code are
+defensive correctness work ([local correctness work](docs/scope.md#local-correctness-work)).
 
 ## Commands
 
@@ -26,15 +33,15 @@ python3 compat/x86_64/validate_parity_ledger.py
 
 ## Invariants
 
-- Linux, little-endian, kernel 5.10 or newer; no older-kernel fallbacks, new architectures or portability layers.
-- The exact `[musl_native]` snapshot in `compat/upstreams.toml` is the native C/POSIX oracle for both targets; glibc is neither oracle nor fallback, rustix is a test oracle only, and candidate artifacts borrow no ambient musl, CRT, runtime, header or loader input.
-- Do not invent allocators; preserve the port's source and provenance and the selected C backend's unchanged upstream source. A historical milestone does not authorize native-default promotion.
+- Modern Linux and the Asterinas userspace ABI, little-endian x86-64/AArch64 only. Audit the kernel floor against actual consumers; no speculative portability layers.
+- Own the native ABI. Standards, Linux UAPI and tested consumer requirements govern retained behavior; musl, glibc and rustix are comparative test references only, never ambient runtime inputs.
+- Temporarily vendor and adapt XSH's allocator as authorized by the roadmap; tune it for XSH and Asterinas userspace, not generic malloc parity. Preserve donor provenance and the current backend as a temporary baseline; require native lifecycle and workload evidence before promotion.
 - Never implement cryptographic primitives locally; attributed musl `random` is the sole legacy exception, never for security or entropy.
 - Support only `C`, `POSIX` and `C.UTF-8` locales; unsupported names fail honestly. Consume conventional system files; no NSS/PAM plugins, bundled databases or DNS beyond the selected bounded profile.
 - Provide synchronous mechanisms, not frameworks, executors, provider/plugin systems or hypothetical backends. Coarse features require a real product/dependency boundary, not a proof per symbol.
 - Expose OS mechanisms idiomatically in `crabc-rs`, not every C symbol; preserve its direct `crabc-core` path where appropriate.
 - Document concrete caller obligations for every public unsafe API; never create references with unsupported aliasing or lifetime promises.
-- Preserve selected hardening, exact upstream revisions, source mappings, licenses, raw failures and behavioral coverage. D23 defers cost gates in the default `correctness` profile, not correctness checks; never rewrite upstream workloads to hide a defect.
+- Preserve retained hardening, exact upstream revisions, source mappings, licenses, raw failures and relevant behavioral coverage. Historical F0–F3 gates are not native promotion requirements; never rewrite workloads to hide a defect.
 - Tests exercise behavior; validators check shared structure and actual evidence. No per-artifact validators, source-literal/prose-count tests, duplicate status files or report/receipt frameworks.
 - AArch64 Linux runs only natively in its arm64 Linux VM, never emulated or on a macOS bind mount. The macOS `crabc-rs` backend runs natively on macOS.
 - Do not run `./scripts/dev-x86_64.sh image` unless a plan step says so; a rebuild must be followed by a re-pin of `compat/x86_64/core_image.py`.
@@ -46,7 +53,7 @@ python3 compat/x86_64/validate_parity_ledger.py
 | --- | --- |
 | Build and installation | [docs/build-and-install.md](docs/build-and-install.md) |
 | Development workflow | [docs/development.md](docs/development.md) |
-| Roadmap and resume status | [docs/roadmap.md](docs/roadmap.md); retained active campaign: [plan.md](plan.md) |
+| Roadmap and resume status | [docs/roadmap.md](docs/roadmap.md); historical qualification: [plan.md](plan.md) |
 | Scope, oracles, dependencies and safety | [docs/scope.md](docs/scope.md) |
 | Selected behavior and hardening | [COMPATIBILITY-PROFILE.md](COMPATIBILITY-PROFILE.md) |
 | Active feature completion and allocator obligations | [docs/completion-requirements.md](docs/completion-requirements.md) |
