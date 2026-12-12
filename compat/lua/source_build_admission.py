@@ -335,7 +335,7 @@ def require_current_supplied_products(
                                else "crabc-aarch64-owned-static-sysroot-v1")
             require(manifest.get("format") == expected_format, "Lua qualification product architecture differs")
         backends.add(manifest.get("allocator_backend"))
-    require(len(backends) == 1 and backends <= {"accepted-c", "native-shadow"},
+    require(len(backends) == 1 and backends <= {"accepted-c", "native-shadow", "mallocng"},
             "Lua qualification products use different or invalid allocator backends")
 
 

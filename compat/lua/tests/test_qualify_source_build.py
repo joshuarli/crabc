@@ -153,6 +153,25 @@ class QualificationCaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(QUALIFY.LUA.RunnerError, message):
                     QUALIFY.require_current_products(args, SOURCE)
 
+    def test_mallocng_cohort_is_admitted_and_never_mixed(self) -> None:
+        import argparse
+        args = argparse.Namespace(**{name.replace("-", "_"): Path("/cohort/" + name)
+            for name in ("static-installed-sysroot", "static-rebuilt-sysroot", "static-extracted-sysroot",
+                         "dynamic-installed-sysroot", "dynamic-extracted-sysroot")})
+        good = {"source_sha256": SOURCE["source_sha256"], "allocator_backend": "mallocng", "build_profile": "release"}
+        for dynamic, message in ((good, None), ({**good, "allocator_backend": "accepted-c"}, "different or invalid")):
+            with (self.subTest(message=message),
+                  mock.patch.object(QUALIFY.LUA, "ARCH", "x86_64"),
+                  mock.patch.object(QUALIFY.LUA, "owned_static_sysroot", return_value=(None, None, None, good)),
+                  mock.patch.object(QUALIFY.DYNAMIC, "owned_dynamic_sysroot", return_value=(None, None, None, dynamic)),
+                  mock.patch.object(QUALIFY.PRODUCT, "product_identity"),
+                  mock.patch.object(QUALIFY.PRODUCT, "read", return_value=dynamic)):
+                if message is None:
+                    QUALIFY.require_current_products(args, SOURCE)
+                else:
+                    with self.assertRaisesRegex(QUALIFY.LUA.RunnerError, message):
+                        QUALIFY.require_current_products(args, SOURCE)
+
     def test_open_transitive_prerequisites_refuse_before_any_lua_build(self) -> None:
         report = campaign({"sysroot.owned-artifact": "planned", "compat.loader-corpus": "planned"})
         with (
