@@ -1,21 +1,25 @@
 # Native consumer and build closure (N0)
 
-Source feasibility pass, 2026-12-12. The [roadmap](../roadmap.md#status) owns
-active status and spending. This record is evidence for that decision.
+Source feasibility pass and executable replay, 2026-12-12. The
+[roadmap](../roadmap.md#status) owns active status and spending. This record is
+evidence for that decision.
 
-**Decision: HOLD.** Source and build-interface closure advanced; executable
-closure did not pass. The pinned native builder stopped before compilation
-because Docker is absent. There is no owned XSH executable, final link map,
-runtime trace, guest run, measured cost attribution or baseline from this pass.
-No current capability is approved for deletion and no allocator, ABI or
-compiler adaptation is promoted.
+**Result: the Linux static proof passed; Forge is held.** An unchanged,
+release-shaped XSH links against the existing owned static product through one
+bounded linker-admission change. That XSH matches an LLVM+musl control on every
+selected row, and the same hashed executable runs its smoke rows on an Asterinas
+guest. The pinned Forge release cannot build the `-Z build-std` product. The
+owner waived timing and performance gates on 2026-12-12, so cost attribution is
+structural only. See [executable replay](#executable-replay-2026-12-12). No
+current capability is approved for deletion and no allocator, ABI or compiler
+adaptation is promoted.
 
 ## Inputs and selected products
 
 | Input | Exact reviewed revision | Meaning |
 | --- | --- | --- |
 | crabc | `59de8ac5468382bca7ea19586a579647f424b17a` | Implementation and campaign before this documentation change. |
-| [XSH][xsh] | `120482655f235559b9ac030b0689c06cc7f9fa03` | Refreshed `master`; unchanged from the earlier review snapshot. |
+| [XSH][xsh] | `120482655f235559b9ac030b0689c06cc7f9fa03` | Refreshed `master`; unchanged from the earlier review snapshot. The replay used [`5cfbcda1b38030662a7b9135a9b4e225c169f90a`][xsh-replay]; its manifests, lockfile, `build.rs`, allocator selection, target/dist recipes, `.cargo` and toolchain are identical to this pin. |
 | [Asterinas][asterinas] | `1b328a52a952e491095ba6634916c790b4ac78c2` | Refreshed `main`; includes the latest documented Forge binary128 hold. |
 | [Forge][forge] | `aaf861b4359779e39baf840737882b4073bbb10c` | Released main source, also pinned by XSH's tool lock; distinct from Asterinas's experimental Forge branches. |
 
@@ -177,7 +181,9 @@ source-built static LTO/backtrace paths. Its ordinary stock-static std rows
 are debug-only; its main release std rows are dynamic. Thus tooling exists,
 but no prior F2 receipt establishes release-shaped static XSH.
 
-Source-demonstrated interface gaps, **not observed XSH build failures**:
+Source-demonstrated interface gaps. The replay observed each one in rustc's
+actual final link and closed it with the bounded admission described under
+[executable replay](#owned-link-admission):
 
 | Existing restriction | XSH input that needs an explicit decision |
 | --- | --- |
@@ -282,7 +288,9 @@ together. No Forge source or consumer release selection changed in this pass.
 
 ## Execution, acceptance budgets and bounded replay
 
-Observed cloud environment: Linux/x86-64 with gcc/binutils, Python and strace;
+The first attempt ran in a cloud environment that could not execute it; the
+[replay](#executable-replay-2026-12-12) ran on a native x86-64 host. Observed
+cloud environment: Linux/x86-64 with gcc/binutils, Python and strace;
 no Docker/Podman, Cargo/rustc/rustup, Forge, QEMU, perf or `/dev/kvm`.
 No local installed crabc sysroot was present. The existing pinned command was
 attempted, not replaced with a hosted build:
@@ -310,7 +318,7 @@ Use its existing [workloads][xsh-core-cases] and [runner][xsh-core-runner]:
 # Run from the pinned XSH checkout; XSH/XSHT name audited binaries.
 # N0_WORK is a fresh repository-owned scratch directory.
 "$XSH" bench/consolidation/xsh/startup.xsh
-"$XSH" examples/sqlite-settings.xsh -- "$N0_WORK/settings.sqlite"
+"$XSH" examples/sqlite-settings.xsh --database "$N0_WORK/settings.sqlite"
 "$XSHT" test tests/xsh/stdlib/sqlite.xsh
 "$XSHT" test tests/xsh/stdlib/numeric.xsh
 "$XSHT" test tests/xsh/stdlib/regex.xsh
@@ -373,32 +381,216 @@ allocator cohorts and label warm/cold caches and build profiles.
 
 | Decision input | Current result | Candidate gate once baseline exists |
 | --- | --- | --- |
-| Exact behavior and owned static inputs | Unmeasured/unbuilt | Required; no foreign target runtime or competing CRT/provider. |
-| Priority startup, JSON, spawn/pipeline and selected corpus time/CPU | No baseline or variance | Roadmap proposal: >=10% on one preselected important row, no >5% regression on priority rows, with a baseline-derived absolute noise allowance where needed. |
-| Named burst/idle/pressure memory and tail latency | No baseline | Roadmap proposal: >=25% memory improvement; predeclare the workload/idle interval and reject material memory or P95/P99 regressions. |
-| Runtime versus allocator versus application/kernel attribution | Unmeasured | Explain which replaced component accounts for the gain before expanding runtime investment. |
-| Forge clean/warm/no-change/edit build cost | Unmeasured | Declare separate per-build budgets after baseline; test product/backend/header changes and cache correctness before sharing stores. |
-| Same static executable on Asterinas | Not run | CRT/TLS then selected XSH behavior; explicit kernel capability refusals and support matrix. |
+| Exact behavior and owned static inputs | Passed on the selected rows; [replay](#executable-replay-2026-12-12) | Required; no foreign target runtime or competing CRT/provider. |
+| Priority startup, JSON, spawn/pipeline and selected corpus time/CPU | Waived by the owner, 2026-12-12 | Roadmap proposal: >=10% on one preselected important row, no >5% regression on priority rows, with a baseline-derived absolute noise allowance where needed. |
+| Named burst/idle/pressure memory and tail latency | Waived by the owner, 2026-12-12 | Roadmap proposal: >=25% memory improvement; predeclare the workload/idle interval and reject material memory or P95/P99 regressions. |
+| Runtime versus allocator versus application/kernel attribution | Structural only: replaced components and allocator ownership | Explain which replaced component accounts for the gain before expanding runtime investment. |
+| Forge clean/warm/no-change/edit build cost | Not reached: the pinned release cannot build the product (FRG-1) | Declare separate per-build budgets after baseline; test product/backend/header changes and cache correctness before sharing stores. |
+| Same static executable on Asterinas | Witness, startup and SQLite pass on a lane-built kernel; the locked kernel is not cached | CRT/TLS then selected XSH behavior; explicit kernel capability refusals and support matrix. |
 
 The percentages remain proposals, not ratified budgets or measured wins.
 No numeric guest/build budget can honestly be selected from these absent
 baselines. A maintenance/security-only benefit needs the roadmap's explicit
 alternative decision.
 
-**Remaining work estimate, conditional on the pinned environment being ready:**
-roughly 0.5–1 active worker-hour to establish controls and the CRT witness,
-2–4 hours for one bounded native-input/profile/Forge admission experiment,
-and 1–2 hours for initial smoke/attribution and the guest witness if its pinned
-boot inputs are available. These are planning ranges, not guarantees or a new
-spending grant. Reconcile them against the existing two-pass/eight-hour
-aggregate cap; stop if admission requires broad toolchain/runtime repair.
-The cost of unresolved runtime behavior and full promotion is not estimable
-before a real artifact exists. Keep Linux progress independent of guest holds.
+**Spend:** the replay took about 1.2 active worker-hours in one pass, inside the
+two-pass/eight-hour cap. Admission did not need broad toolchain or runtime
+repair.
 
 The next result is either concrete owned artifact/behavior/cost evidence with
 a separately reviewed go decision, or a retained first failure and HOLD/STOP.
 No allocator adaptation, incompatible ABI, scope deletion, Forge cutover,
 whole-kernel rebuild campaign or new acceptance framework follows automatically.
+
+## Executable replay (2026-12-12)
+
+The replay ran on a native x86-64 Alpine host (Linux 7.2.9, 32 CPUs, KVM)
+inside the pinned core image
+`sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394`,
+from crabc `1983f920e761eaf23313ef74ff537f95c113dcfc` plus the admission
+change below, committed as `7b951e065`. A forced relink with that commit
+reproduced the owned executable bit for bit. The host was heavily shared (load average about 45), and the
+owner waived timing and performance gates, so no duration below is a
+measurement.
+
+### Owned inputs and the CRT/TLS witness
+
+`./scripts/dev-x86_64.sh owned-posix-static-products WORK` built the
+primary, reproduction and extracted static products. They use the default
+`accepted-c` allocator backend; the primary manifest sha256 is
+`4c710f749b390477f7bed55d466137939623611899aae42791f7c9d20425776f` and its
+`libc.a` is `056c94e7…`. `python3 -B unwinder/build.py --output DIR` built
+the unwind provider (`48c22269…`). In a fresh checkout, run
+`scripts/lanes/rust-check.sh cargo fetch --locked` first; without it the
+product build fails resolving `base64ct` offline.
+
+`bin/crabc-cc` built
+[`owned_static_startup_tls_probe.c`](../../compat/x86_64/owned_static_startup_tls_probe.c)
+as both ET_EXEC and static PIE; both print `hi` and exit 0.
+
+### Build recipe
+
+The XSH graph is built from a checkout of the replay pin inside the work root,
+with `CARGO_HOME` there. `cargo fetch --locked` and
+`cargo fetch --locked -Zbuild-std=std --target x86_64-unknown-linux-musl`
+populate it. Every build then runs:
+
+```sh
+cargo build --locked --offline --profile dist -Z build-std=std \
+  --target x86_64-unknown-linux-musl -p xsh --bin xsh \
+  --no-default-features --features FEATURES
+```
+
+These variables are common to the owned and control builds:
+
+| Variable | Value |
+| --- | --- |
+| `CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS` | XSH's [target flags][xsh-targets]: `-Zlocation-detail=none -Zunstable-options -Cpanic=immediate-abort -C target-cpu=x86-64-v3 -C target-feature=+crt-static` and the two `__isoc23` `--defsym` aliases plus `--build-id=sha1` |
+| `CFLAGS_x86_64_unknown_linux_musl` | `-march=x86-64-v3` |
+| `CARGO_UNSTABLE_TARGET_APPLIES_TO_HOST`, `CARGO_TARGET_APPLIES_TO_HOST`, `CARGO_UNSTABLE_HOST_CONFIG`, `CARGO_HOST_LINKER` | `true`, `false`, `true`, `/usr/local/bin/crabc-x86_64-mold-gcc`: host build scripts and proc-macros keep the image's host linker, so the owned linker sees only target links |
+
+The **control** is normal XSH (`net,ssh,tools,allocator-mimalloc`) linked by
+`crabc-x86_64-mold-gcc` with Rust's self-contained musl. A compiler driver
+needs the `-Wl,` spelling of the three direct linker arguments, which is XSH's
+own [mold driver translation][xsh-targets]; the direct spelling fails with
+`gcc: error: unrecognized command-line option '--defsym=…'`.
+
+The **owned** build (`net,ssh,tools`, which selects `std::alloc::System`)
+adds `-C link-self-contained=no` to the Rust flags and sets:
+
+| Variable | Value |
+| --- | --- |
+| `CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER` | `unwinder/owned_rust_link.py` |
+| `CRABC_OWNED_RUST_CARGO_TARGET`, `CRABC_OWNED_RUST_CARGO_PROFILE`, `CRABC_OWNED_RUST_CARGO_STD` | the Cargo target directory, `dist`, `build-std` |
+| `CRABC_OWNED_RUST_LINK_MODE`, `CRABC_OWNED_RUST_PRODUCT` | `static`, the primary product root |
+| `CRABC_OWNED_RUST_PROVIDER`, `CRABC_OWNED_RUST_STOCK_LIBDIR`, `CRABC_OWNED_RUST_CHANNEL` | the provider archive, the pinned toolchain's target `lib` directory, `nightly-2026-11-09` |
+| `AR_x86_64_unknown_linux_musl` | the pinned toolchain's `llvm-ar` |
+| `CC_x86_64_unknown_linux_musl` | a wrapper running `/usr/bin/gcc -nostdinc -isystem PRODUCT/usr/include -isystem "$(gcc -print-file-name=include)" "$@"` |
+
+The C wrapper exists because `bin/crabc-cc` is a sealed link seed that rejects
+`-I`, `-fPIC` and similar flags, so it cannot serve Cargo build scripts. Owned
+headers precede the compiler's own header directory, which supplies only
+compiler intrinsics. All 137 target C compilations (SQLite, lzma, zstd, BLAKE3
+and XSH's numeric/startup C) used it.
+
+### Owned-link admission
+
+rustc's final link spelled the static PIE as `-static-pie`, passed the fat-LTO
+object plus five LTO-residue rlibs that carry only bundled native members, and
+added `-Wl,--strip-all` and the three direct options. The existing route
+rejected the `dist` profile, every native member and every one of those
+options. [`owned_rust_link.py`](../../unwinder/owned_rust_link.py) now admits
+only:
+
+- the `dist` profile;
+- `--defsym=__isoc23_NAME=NAME` aliases, exactly `--build-id=sha1`, and
+  `-Wl,--strip-all`, passed to mold and recorded in the receipt;
+- Cargo rlib members that are x86-64 relocatable ELF objects and define no
+  global symbol, weak or strong, that the owned CRT, `libc.a` or builtins
+  define. Lazy archive extraction would let such a definition silently shadow
+  the owned runtime. Each native member's name and sha256 is recorded.
+
+### Artifact facts
+
+| Fact | Owned `xsh` | Control `xsh` |
+| --- | --- | --- |
+| sha256 | `550debb2822b4b3c434bddbbca927050ca3e2dc50d77fa1d07717dcd2eee5386` | `0da273197b08fd1bdc68f602549e74ef7cc772a744343ac2ebe1936e5d0c900a` |
+| Size | 30,885,744 bytes | 31,132,584 bytes |
+| ELF | Static PIE, no `INTERP` or `NEEDED`, `BIND_NOW`, RELRO, TLS segment, SHA-1 build ID | Static PIE |
+| Runtime inputs | `rcrt1.o`, `crti.o`, `libc.a`, `libcrabc-builtins.a`, `crtn.o`, and `crabc-unwind.o` extracted from the provider | Rust self-contained musl CRT and `libc.a`, Rust `compiler_builtins`, Rust's unwinder |
+| Allocator | One provider: `libc.a(mimalloc-v3.5.0-static.o)` serves Rust (`System` → `malloc`) and C | Rust uses `libmimalloc-sys`; C, including SQLite, uses musl `malloc` |
+| Application native members | 110: XSH 2, BLAKE3 4 (assembly), SQLite 1, zstd 26, lzma 77; none defines an owned-runtime symbol | Same sources, plus `allocator_commit.o` |
+
+The owned link trace names no self-contained musl, ambient libc, `libgcc`,
+`libunwind` or Rust `compiler_builtins` (omitted and recorded). The link
+receipt is written beside the linker output as
+`xsh.crabc-owned-rust-link.json`.
+
+### Behavior
+
+The rows ran in [XSH's pinned test image][xsh-test-image]
+(`oci.17166969.xyz/xsh/test@sha256:ac0dd7fc…`) as uid 1000, from a git
+checkout of the replay pin, with a per-variant scratch `HOME`. `xsht` spawns
+the `xsh` beside its own executable, so each variant's `xsh` and `xsht` share
+a directory. Each variant's `xsht` (`native-tests`, plus
+`allocator-mimalloc` for the control) was built with the same recipe.
+
+| Row | Owned | Control |
+| --- | --- | --- |
+| Startup script | `ready\n`, exit 0 | same |
+| SQLite example | `1 rows updated\nfeature = enabled\n`, exit 0 | same |
+| `stdlib/sqlite.xsh` | 20/20 | 20/20 |
+| `stdlib/numeric.xsh` | 5/5 | 5/5 |
+| `stdlib/regex.xsh` | 6/6 | 6/6 |
+| `stdlib/process.xsh` | 38/38 | 38/38 |
+| `stdlib/fs.xsh` | 29/29 | 29/29 |
+| `stdlib/unix_process.xsh` | 31 passed, 1 failed, 2 skipped | same |
+| `stdlib/unix_poll.xsh` | 7/7 | 7/7 |
+| Thread work-list case | pass | pass |
+| Both network redirect cases (Perl present) | pass | pass |
+
+The `unix_process` failure, `test_unix_write_fd_writes_one_chunk_and_reports_errors`,
+is a harness selection, not a runtime difference. Its child script calls
+`test.error_kind`, and the `test` module exists only in an `xsh` built with
+`native-tests`, which the distribution feature set excludes. The two skips
+require root. Neither the `core_bench` timing rows nor the comparative
+spawn/pipeline runner ran: timing is waived and the runner's image was absent.
+
+### Asterinas guest
+
+The same owned executable ran as `/init` under QEMU/KVM (Q35, `-no-reboot`,
+`console=ttyS0 earlycon loglevel=error panic=-1`). The initramfs came from
+Asterinas's own [newc writer][guest-initramfs]. The serial log shows the
+witness printing `hi`, the XSH startup script printing `ready`, and the
+SQLite example printing its exact output on the guest's tmpfs. Each run ends
+with "The init process terminates with code 0". Arguments after `--` follow
+the init path, which Asterinas already supplies as `argv[0]`.
+
+The kernel is **not** a locked qualification input: it is another lane's
+`asterinas-osdk-bin.elf` built at `e723039cbad5159d84fba20f5452061de518df63`
+(sha256 `1692e76d3a95aab32f73a8fbf00263d5de335628b0b0b225497eb0cf503344f4`,
+features `pvh_boot,xfs_rw_experimental`). The locked kernel
+`target/qualification/inputs/cache/asterinas-kernel` was not cached on either
+host. This is functional evidence on one kernel build, not guest support.
+
+### Forge accounting
+
+The candidate used Forge `release-aaf861b4359779e39baf840737882b4073bbb10c`
+(XSH's tool-lock asset, sha256 `655e5a08…`; backend `e8e4a2a0…`) with the
+owned build's inputs, a fresh target directory, an isolated `FORGE_HOME` and
+`--no-store`. Forge declines a backend under a directory another user owns,
+so the container copies the release to a root-owned path before running.
+
+With `--no-llvm-fallback`, Forge fails in the build-std `compiler_builtins`
+unit. It hands Intel-syntax `global_asm!` with `//` comments
+(`__rust_probestack`) to GNU as 2.45.1, which rejects them. Allowing fallback
+fails identically, because Forge does not retreat to LLVM for that unit. Until
+the failure, its timing log routed 25 build-script binaries and 24 libraries
+through Forge, and 7 proc-macros plus 3 libraries (`proc_macro2`, `thiserror`,
+`compiler_builtins`) through LLVM. A one-file crate reproduces the defect,
+which is filed as [Forge FRG-1](https://github.com/laputa-systems/forge/pull/4).
+No Forge-built XSH exists, so there is no Forge/LLVM product comparison and no
+cache-identity result.
+
+### Cost attribution and proposed decision
+
+Timing and performance gates are waived, so this pass records which components
+the owned build replaces, not what they cost:
+
+- **Runtime:** crabc replaces the CRT, libc, compiler helpers and unwinder.
+  Static admission needed one bounded linker change and a target C header
+  boundary. No crabc runtime defect appeared in the selected rows.
+- **Allocator:** the existing product already gives XSH one allocator for Rust
+  and C. Normal XSH splits them between mimalloc and musl. Nothing in this
+  artifact motivates adapting the donor allocator; its case rests on memory
+  evidence, which is waived.
+- **Compiler:** LLVM remains the distribution control. Forge work for this
+  product starts with FRG-1 and a rerun of the same candidate.
+
+Proposed for owner review: keep the static XSH path; hold allocator adaptation,
+runtime expansion and Forge distribution claims; and rerun the guest rows on
+the locked qualification kernel. Scope deletion still needs the evidence listed
+under [required closure](#required-closure-and-current-family-dispositions).
 
 [xsh]: https://github.com/laputa-systems/xsh/tree/120482655f235559b9ac030b0689c06cc7f9fa03
 [asterinas]: https://github.com/laputa-systems/asterinas/tree/1b328a52a952e491095ba6634916c790b4ac78c2
@@ -445,3 +637,5 @@ whole-kernel rebuild campaign or new acceptance framework follows automatically.
 [xsh-thread-case]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/tests/xsh/par-map-work-list.xsh
 [xsh-net-cases]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/tests/xsh/stdlib/net_redirects.xsh
 [xsh-performance]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/dev/performance/README.md
+[xsh-replay]: https://github.com/laputa-systems/xsh/tree/5cfbcda1b38030662a7b9135a9b4e225c169f90a
+[xsh-test-image]: https://github.com/laputa-systems/xsh/blob/5cfbcda1b38030662a7b9135a9b4e225c169f90a/dev/images.lock

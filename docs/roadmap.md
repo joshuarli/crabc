@@ -19,15 +19,30 @@ consumer evidence requires it. XSH and the selected Asterinas userspace remain
 the runtime scope drivers. [Forge integration](#forge-integration) is part of
 N0–N5, not a new general toolchain or portability campaign.
 
-**N0 source pass, 2026-12-12: HOLD.** The
-[consumer/build closure evidence](evidence/native-consumer-closure.md) pins
-XSH, Asterinas and Forge, classifies the current families, identifies required
-C/ABI/kernel boundaries and records the attempted build's environment blocker.
-No owned XSH executable, guest run or cost baseline was produced. The owned
-Rust link adapter also has source-demonstrated gaps for XSH's C archives,
-`dist` profile and distribution flags. Restore the pinned build environment
-and execute the bounded N0 replay; this is not an N1–N5 go decision, a completed
-runtime closure, or permission to delete scope.
+**Owner waiver, 2026-12-12: timing and performance gates are waived until
+further notice.** N0 decisions use behavior, link/ELF and structural cost
+evidence; no timing, RSS or sampled-attribution result is required or claimed.
+
+**N0 executable replay, 2026-12-12: Linux static proof PASS; Forge HOLD.** The
+[replay](evidence/native-consumer-closure.md#executable-replay-2026-12-12)
+covers the Linux static path, the guest and Forge:
+
+- **Linux static:** an unchanged, release-shaped XSH links against the existing
+  owned static product through a bounded admission in `owned_rust_link.py`
+  (the `dist` profile, three closed linker spellings, and Cargo-bundled native
+  members that cannot shadow the owned runtime). It matches an LLVM+musl control
+  on every selected row.
+- **Guest:** the same hashed executable runs its startup and SQLite rows as
+  Asterinas `/init`, on a lane-built kernel rather than the locked
+  qualification kernel.
+- **Forge:** the pinned release cannot build the `-Z build-std` product
+  ([FRG-1](https://github.com/laputa-systems/forge/pull/4)), so there is no
+  Forge/LLVM product comparison.
+
+Proposed, pending owner review: keep this static path; hold allocator
+adaptation, runtime expansion and Forge distribution claims; rerun the guest
+rows on the locked kernel. This is not yet an N1–N5 go decision or permission to
+delete scope.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;
