@@ -145,14 +145,14 @@ class DebugRouteTests(unittest.TestCase):
             linker = {'path': '/tool/mold', 'sha256': 'a' * 64}
             fields = ('schema format target mode rust_requested_mode std_origin cargo_profile product '
                       'native_requests unwind_requests provider_archive provider_members_extracted '
-                      'application_dsos omitted_compiler_builtins linker_plugin_options lto_materialization '
-                      'unused_search_paths application_inputs resolved_linker command resolved_input_trace '
+                      'application_dsos omitted_compiler_builtins linker_plugin_options link_options '
+                      'lto_materialization unused_search_paths application_inputs resolved_linker command resolved_input_trace '
                       'dynamic segments output').split()
             receipt = dict.fromkeys(fields)
             receipt.update(schema=1, format='crabc-owned-rust-cargo-link/v1', target=GATE.TARGET,
                            mode='dynamic', rust_requested_mode='pie', product={'root': '/selected/dynamic'},
                            resolved_linker=linker, application_inputs=[], application_dsos=[],
-                           provider_archive=None, lto_materialization=None,
+                           provider_archive=None, lto_materialization=None, link_options=[],
                            command=['--fix-cortex-a53-843419'] if GATE.ARCH == 'aarch64' else [], resolved_input_trace=[],
                            output={'path': str(output), 'sha256': GATE.hashlib.sha256(b'linked').hexdigest()})
             context = SimpleNamespace(toolchain={'native_compiler_tools': {}}, products={
@@ -162,6 +162,10 @@ class DebugRouteTests(unittest.TestCase):
                  mock.patch.object(GATE.owned_rust_link, '_product_inputs', return_value=[]), \
                  mock.patch.object(GATE.owned_rust_link, 'validate_trace'):
                 GATE._validate_cargo_link_receipt(context, receipt, root / 'receipt', selected_product='development')
+                receipt['link_options'] = ['--defsym=malloc=fixture_malloc']
+                with self.assertRaisesRegex(GATE.GateError, 'linker options'):
+                    GATE._validate_cargo_link_receipt(context, receipt, root / 'receipt', selected_product='development')
+                receipt['link_options'] = []
                 receipt['product']['root'] = '/other/dynamic'
                 with self.assertRaises(GATE.GateError):
                     GATE._validate_cargo_link_receipt(context, receipt, root / 'receipt', selected_product='development')

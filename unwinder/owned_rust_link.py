@@ -29,7 +29,8 @@ import shutil
 import stat
 import subprocess
 import sys
-from typing import Iterable
+import tempfile
+from typing import Iterable, Mapping
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import native_build_tools
@@ -76,6 +77,12 @@ CARGO_PROFILE_ENV = "CRABC_OWNED_RUST_CARGO_PROFILE"
 CARGO_APPLICATION_DSOS_ENV = "CRABC_OWNED_RUST_APPLICATION_DSOS"
 CARGO_UNWIND_REQUESTS = frozenset({"-lunwind", "-lgcc_s", "-lgcc", "-lgcc_eh"})
 CARGO_PLUGIN_OPTION = re.compile(r"-plugin-opt=(?:O[0-3]|mcpu=[A-Za-z0-9_.-]+)\Z")
+CARGO_PROFILES = frozenset({"debug", "release", "dist"})
+# A consumer may alias the ISO C23 redirect names that glibc-shaped headers emit
+# for its C dependencies to the owned libc definition of the same function.
+ISOC23_ALIAS = re.compile(r"--defsym=__isoc23_([a-z][a-z0-9_]*)=\1\Z")
+CARGO_LINK_OPTIONS = {"--build-id=sha1": "--build-id=sha1", "-Wl,--strip-all": "--strip-all"}
+AR_MAGIC = b"!<arch>\n"
 BITCODE_MAGIC = b"BC\xc0\xde"
 
 
@@ -723,6 +730,105 @@ def delegate_host_build_script(arguments: list[str], output: Path) -> None:
         stream.write("\n")
 
 
+def cargo_link_option(argument: str) -> str | None:
+    """Return the direct linker option one admitted Cargo argument requests."""
+
+    if ISOC23_ALIAS.fullmatch(argument):
+        return argument
+    return CARGO_LINK_OPTIONS.get(argument)
+
+
+def admitted_direct_link_option(option: str) -> bool:
+    """Whether a recorded direct linker option is one ``cargo_link_option`` yields."""
+
+    return ISOC23_ALIAS.fullmatch(option) is not None or option in CARGO_LINK_OPTIONS.values()
+
+
+def archive_members(path: Path) -> list[tuple[str, bytes]]:
+    """Read the members of one System V/GNU ``ar`` archive in order."""
+
+    data = physical_regular(path, "Cargo archive").read_bytes()
+    if not data.startswith(AR_MAGIC):
+        raise LinkError(f"Cargo archive is not an ar archive: {path}")
+    offset, long_names, members = len(AR_MAGIC), b"", []
+    while offset < len(data):
+        header = data[offset:offset + 60]
+        if len(header) != 60 or header[58:60] != b"`\n":
+            raise LinkError(f"malformed ar member header in {path}")
+        raw_name = header[:16].decode("ascii").rstrip()
+        size = int(header[48:58].decode("ascii"))
+        body = data[offset + 60:offset + 60 + size]
+        if len(body) != size:
+            raise LinkError(f"truncated ar member in {path}")
+        offset += 60 + size + (size & 1)
+        if raw_name in {"/", "/SYM64/"}:
+            continue
+        if raw_name == "//":
+            long_names = body
+            continue
+        if raw_name.startswith("/") and raw_name[1:].isdigit():
+            start = int(raw_name[1:])
+            end = long_names.find(b"/\n", start)
+            if end < 0:
+                raise LinkError(f"malformed ar long member name in {path}")
+            name = long_names[start:end].decode("utf-8")
+        elif raw_name.endswith("/") and not raw_name.startswith("#1/"):
+            name = raw_name[:-1]
+        else:
+            raise LinkError(f"unsupported ar member name spelling in {path}: {raw_name}")
+        members.append((name, body))
+    return members
+
+
+def global_definitions(nm: Path, paths: Iterable[Path]) -> dict[str, set[str]]:
+    """Map each defined global symbol, weak or strong, to the inputs that define it."""
+
+    definitions: dict[str, set[str]] = {}
+    for line in run([nm, "-A", "-g", "--defined-only", *paths]).splitlines():
+        location, _, fields = line.rpartition(": ")
+        parts = fields.split()
+        if len(parts) < 2:
+            continue
+        definitions.setdefault(parts[-1], set()).add(location)
+    return definitions
+
+
+def audit_cargo_archive(path: Path, nm: Path, runtime_definitions: Mapping[str, set[str]],
+                        scratch: Path) -> dict[str, object]:
+    """Admit a Cargo rlib whose native members cannot replace the owned runtime.
+
+    Cargo bundles a crate's native static libraries, such as compiled C and
+    assembly, into its rlib beside Rust's own ``.rcgu.o`` members, which may be
+    ELF or LLVM bitcode. A native member that defines, even weakly, a symbol the
+    owned CRT, libc or builtins define would silently shadow the owned runtime
+    under lazy archive extraction, so it is rejected.
+    """
+
+    record = _record_input(path)
+    names, native = [], []
+    with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+        extracted: list[Path] = []
+        for index, (name, body) in enumerate(archive_members(path)):
+            names.append(name)
+            if name in METADATA_MEMBERS or name.endswith(".rcgu.o"):
+                continue
+            header = body[:20]
+            if (header[:4] != b"\x7fELF" or header[4:5] != b"\x02" or header[16:18] != b"\x01\x00"
+                    or header[18:20] != ELF_MACHINE):
+                raise LinkError(f"Cargo archive member is not {ELF_DESCRIPTION} relocatable ELF: {path}({name})")
+            member = Path(temporary) / f"{index}.o"
+            member.write_bytes(body)
+            extracted.append(member)
+            native.append({"name": name, "sha256": hashlib.sha256(body).hexdigest()})
+        if extracted:
+            conflicts = sorted(set(global_definitions(nm, extracted)) & set(runtime_definitions))
+            if conflicts:
+                raise LinkError(f"Cargo archive redefines owned runtime symbols: {path}: {', '.join(conflicts[:8])}")
+    record["members"] = names
+    record["native_members"] = native
+    return record
+
+
 def audit_rust_archive(path: Path, ar: Path) -> list[str]:
     physical_regular(path, "Rust archive")
     members = run([ar, "t", path]).splitlines()
@@ -761,10 +867,23 @@ def _product_inputs(root: Path, mode: str, *, static_pie: bool = False) -> list[
 def link_command(
     *, linker: Path, root: Path, mode: str, provider: Path | None, objects: list[Path], archives: list[Path], output: Path,
     export_dynamic: bool, rust_mode: str = "executable", version_script: Path | None = None,
-    no_undefined_version: bool = False,
+    no_undefined_version: bool = False, link_options: tuple[str, ...] = (),
 ) -> list[str]:
     """Return the entire native command; there are no library-search holes."""
 
+    command = _link_command(
+        linker=linker, root=root, mode=mode, provider=provider, objects=objects, archives=archives,
+        output=output, export_dynamic=export_dynamic, rust_mode=rust_mode, version_script=version_script,
+        no_undefined_version=no_undefined_version,
+    )
+    command[1:1] = link_options
+    return command
+
+
+def _link_command(
+    *, linker: Path, root: Path, mode: str, provider: Path | None, objects: list[Path], archives: list[Path], output: Path,
+    export_dynamic: bool, rust_mode: str, version_script: Path | None, no_undefined_version: bool,
+) -> list[str]:
     runtime = _product_inputs(root, mode, static_pie=rust_mode == "static-pie")
     rust_inputs = [*map(str, archives), *( [str(provider)] if provider is not None else [] )]
     if rust_mode == "static-pie":
@@ -883,7 +1002,7 @@ def parse_cargo_arguments(
 
     if std_origin not in {"build-std", "stock"}:
         raise LinkError(f"unsupported Cargo standard-library origin: {std_origin}")
-    if profile not in {"debug", "release"}:
+    if profile not in CARGO_PROFILES:
         raise LinkError(f"unsupported Cargo consumer profile: {profile}")
     cargo_profile_root = cargo_target / TARGET / profile
     archive_roots = [cargo_profile_root / "build", cargo_profile_root / "deps"]
@@ -894,6 +1013,7 @@ def parse_cargo_arguments(
     search_paths: list[Path] = []
     native_requests: list[str] = []
     plugin_options: list[str] = []
+    link_options: list[str] = []
     declared_dsos = {f"-l{path.name.removeprefix('lib').removesuffix('.so')}": path for path in application_dsos}
     dsos: list[Path] = []
     compiler_builtins: Path | None = None
@@ -940,6 +1060,10 @@ def parse_cargo_arguments(
             dsos.append(declared_dsos[argument])
         elif argument in CANONICAL_FLAGS or (ARCH == "aarch64" and argument == CORTEX_A53_843419):
             pass
+        elif (option := cargo_link_option(argument)) is not None:
+            if option in link_options:
+                raise LinkError(f"duplicate linker option: {argument}")
+            link_options.append(option)
         elif argument.endswith(".rlib"):
             # A build-std graph admits no stock target archive at all.
             archive = confined(argument, archive_roots, "Cargo Rust archive")
@@ -973,6 +1097,7 @@ def parse_cargo_arguments(
         "native_requests": native_requests,
         "unwind_requests": unwind_requests,
         "plugin_options": plugin_options,
+        "link_options": link_options,
         "compiler_builtins": compiler_builtins,
         "application_dsos": dsos,
         "output": output,
@@ -1054,7 +1179,6 @@ def link_cargo(arguments: list[str]) -> None:
     manifest, manifest_files = _read_product(root, mode)
     rust_sysroot = Path(run(["/opt/cargo/bin/rustup", "run", os.environ["CRABC_OWNED_RUST_CHANNEL"], "rustc", "--print", "sysroot"]).strip())
     linker = physical_regular(native_build_tools.MOLD, "image-owned mold linker")
-    ar = physical_regular(rust_sysroot / "lib/rustlib" / TARGET / "bin/llvm-ar", "pinned Rust llvm-ar")
     objects, archives, dsos = parsed["objects"], parsed["archives"], parsed["application_dsos"]
     assert isinstance(objects, list) and isinstance(archives, list) and isinstance(dsos, list)
     if dsos and mode != "dynamic":
@@ -1065,7 +1189,10 @@ def link_cargo(arguments: list[str]) -> None:
     if "llvm-bitcode" in kinds and not plugin_options:
         raise LinkError("LLVM bitcode Rust input requires rustc's linker-plugin options")
     input_records = [{**_record_input(path), "kind": kind} for path, kind in zip(objects, kinds)]
-    input_records.extend(_record_input(archive, members=audit_rust_archive(archive, ar)) for archive in archives)
+    nm = physical_regular(rust_sysroot / "lib/rustlib" / TARGET / "bin/llvm-nm", "pinned Rust llvm-nm")
+    runtime_definitions = global_definitions(nm, _product_inputs(root, mode, static_pie=rust_mode == "static-pie"))
+    input_records.extend(audit_cargo_archive(archive, nm, runtime_definitions, output.parent) for archive in archives)
+    link_options = tuple(parsed["link_options"])  # type: ignore[arg-type]
     selected_provider = provider if parsed["unwind_requests"] else None
     lto_materialization = None
     link_objects, link_archives = objects, archives
@@ -1075,6 +1202,7 @@ def link_cargo(arguments: list[str]) -> None:
     command = link_command(
         linker=linker, root=root, mode=mode, provider=selected_provider, objects=link_objects,
         archives=[*link_archives, *dsos], output=output, export_dynamic=False, rust_mode=str(rust_mode),
+        link_options=link_options,
     )
     if ARCH == "aarch64" and CORTEX_A53_843419 in arguments:
         command.insert(1, "--fix-cortex-a53-843419")
@@ -1107,6 +1235,7 @@ def link_cargo(arguments: list[str]) -> None:
             _record_input(parsed["compiler_builtins"]) if parsed["compiler_builtins"] is not None else None  # type: ignore[arg-type]
         ),
         "linker_plugin_options": list(plugin_options),
+        "link_options": list(link_options),
         "lto_materialization": lto_materialization,
         "unused_search_paths": [str(path) for path in parsed["search_paths"]],  # type: ignore[union-attr]
         "application_inputs": input_records,

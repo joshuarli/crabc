@@ -659,6 +659,78 @@ class CargoConsumerLinkContract(unittest.TestCase):
         with self.assertRaises(linker.LinkError):
             linker.parse_cargo_arguments(arguments, self.cargo, self.stock, "build-std", profile="unknown")
 
+    def test_distribution_profile_admits_only_the_finite_linker_option_spellings(self):
+        import shutil
+        release = self.cargo / linker.TARGET / "release"
+        dist = self.cargo / linker.TARGET / "dist"
+        shutil.copytree(release, dist)
+
+        def parse(extra):
+            arguments = self.arguments(mode="-static-pie", unwind="-lunwind", extra=extra)
+            arguments = [argument.replace(str(release), str(dist)) for argument in arguments]
+            return linker.parse_cargo_arguments(arguments, self.cargo, self.stock, "build-std", profile="dist")
+
+        requested = ("-Wl,--strip-all", "--defsym=__isoc23_sscanf=sscanf", "--defsym=__isoc23_strtol=strtol",
+                     "--build-id=sha1")
+        parsed = parse(requested)
+        self.assertTrue(parsed["output"].is_relative_to(dist))
+        options = ("--strip-all", *requested[1:])
+        self.assertEqual(parsed["link_options"], list(options))
+        self.assertTrue(all(linker.admitted_direct_link_option(option) for option in options))
+        command = linker.link_command(
+            linker=Path("/pinned/mold"), root=Path("/owned"), mode="static", provider=None,
+            objects=parsed["objects"], archives=parsed["archives"], output=parsed["output"],
+            export_dynamic=False, rust_mode="static-pie", link_options=options,
+        )
+        self.assertEqual(command[1:1 + len(options)], list(options))
+        self.assertIn("-pie", command)
+        for rejected in (
+            ("--defsym=__isoc23_sscanf=system",), ("--defsym=malloc=fixture_malloc",),
+            ("-Wl,--defsym=__isoc23_sscanf=sscanf",), ("--build-id=md5",), ("--build-id=sha1", "--build-id=sha1"),
+        ):
+            with self.subTest(rejected=rejected), self.assertRaisesRegex(linker.LinkError, "unrecognized|duplicate"):
+                parse(rejected)
+
+    @unittest.skipUnless(Path("/opt/cargo/bin/rustup").is_file() and Path("/usr/bin/gcc").is_file(), "requires pinned native image")
+    def test_cargo_archive_native_members_cannot_shadow_the_owned_runtime(self):
+        from scripts.rust_toolchain import pinned_toolchain
+        repository = Path(__file__).resolve().parents[2]
+        tools = Path("/opt/rustup/toolchains") / f"{pinned_toolchain(repository)}-{linker.TARGET}/lib/rustlib/{linker.TARGET}/bin"
+        work = Path(self.temporary.name)
+
+        def compile_archive(name, source, extra=(), flags="crs"):
+            c_file = work / f"{name}.c"
+            c_file.write_text(source)
+            obj = work / f"{name}_with_a_long_member_name.o"
+            subprocess.run(["/usr/bin/gcc", "-O2", "-c", str(c_file), "-o", str(obj)], check=True)
+            archive = work / f"lib{name}-0123456789abcdef.rlib"
+            subprocess.run([str(tools / "llvm-ar"), flags, str(archive), str(obj), *map(str, extra)], check=True)
+            return archive
+
+        runtime = compile_archive("runtime", "unsigned long strlen(const char *s) { return s ? 1 : 0; }\n")
+        nm = tools / "llvm-nm"
+        definitions = linker.global_definitions(nm, [runtime])
+        self.assertIn("strlen", definitions)
+        bitcode = work / "fixture-0123456789abcdef.fixture.cgu.0.rcgu.o"
+        bitcode.write_bytes(linker.BITCODE_MAGIC + b"\x00" * 12)
+        admitted = compile_archive("native", "int fixture_native_value(void) { return 7; }\n",
+                                   extra=(bitcode,), flags="crS")
+        record = linker.audit_cargo_archive(admitted, nm, definitions, work)
+        self.assertEqual(record["members"], ["native_with_a_long_member_name.o", bitcode.name])
+        self.assertEqual([member["name"] for member in record["native_members"]],
+                         ["native_with_a_long_member_name.o"])
+        self.assertEqual(record["sha256"], linker.sha256(admitted))
+        for name, binding in (("strong", ""), ("weak", "__attribute__((weak)) ")):
+            shadowing = compile_archive(name, f"{binding}unsigned long strlen(const char *s) {{ return 0; }}\n")
+            with self.subTest(binding=name), self.assertRaisesRegex(
+                    linker.LinkError, "redefines owned runtime symbols: .*strlen"):
+                linker.audit_cargo_archive(shadowing, nm, definitions, work)
+        text = work / "notes.txt"
+        text.write_text("not an object\n")
+        foreign = compile_archive("foreign", "int fixture_other(void) { return 1; }\n", extra=(text,))
+        with self.assertRaisesRegex(linker.LinkError, f"not {linker.ELF_DESCRIPTION} relocatable ELF"):
+            linker.audit_cargo_archive(foreign, nm, definitions, work)
+
     def test_unwind_request_is_recorded_and_rust_unwind_bindings_stay_in_the_graph(self):
         for request in ("-lgcc_s", "-lunwind"):
             parsed = self.parse(self.arguments(unwind=request))

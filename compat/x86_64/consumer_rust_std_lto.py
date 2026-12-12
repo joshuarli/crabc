@@ -488,7 +488,7 @@ def _validate_cargo_link_receipt(context: Context, receipt: object, path: Path, 
     expected = {
         "schema", "format", "target", "mode", "rust_requested_mode", "std_origin", "cargo_profile",
         "product", "native_requests", "unwind_requests", "provider_archive", "provider_members_extracted",
-        "application_dsos", "omitted_compiler_builtins", "linker_plugin_options", "lto_materialization",
+        "application_dsos", "omitted_compiler_builtins", "linker_plugin_options", "link_options", "lto_materialization",
         "unused_search_paths", "application_inputs", "resolved_linker", "command", "resolved_input_trace",
         "dynamic", "segments", "output",
     }
@@ -564,10 +564,14 @@ def _validate_cargo_link_receipt(context: Context, receipt: object, path: Path, 
         )
         final_objects, final_archives = [lowered], list(dsos)
         audited_archives = frozenset()
+    link_options = receipt["link_options"]
+    require(isinstance(link_options, list) and len(set(link_options)) == len(link_options)
+            and all(isinstance(option, str) and owned_rust_link.admitted_direct_link_option(option)
+                    for option in link_options), "owned Rust Cargo linker options are not admitted")
     expected_command = owned_rust_link.link_command(
         linker=Path(expected_linker["path"]), root=Path(product["root"]), mode=mode, provider=provider,
         objects=final_objects, archives=final_archives, output=output, export_dynamic=False,
-        rust_mode=requested_mode,
+        rust_mode=requested_mode, link_options=tuple(link_options),
     )
     # The pinned aarch64 musl target's gnu-cc pre-link arguments always
     # include this erratum option.  Do not infer it from the receipt itself.
