@@ -1342,19 +1342,64 @@ fn sysv_hash_matches_elf_name_vectors() {
 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
 #[test]
+fn initial_main_name_mask_keeps_hidden_duplicates_and_custom_chain_order() {
+    let bucket = IMAGE_HASH + 8;
+    let chains = IMAGE_HASH + 12;
+    let mut main = Image::new();
+    main.symbol(1, 1, 2, 0, 1, IMAGE_DATA as u64, 8);
+    main.symbol(2, 1, 2, 2, 1, IMAGE_DATA as u64 + 8, 8);
+    let mut library = Image::new();
+    library.symbol(1, 1, 1, 0, 1, IMAGE_DATA as u64, 8);
+
+    // Both records spell "value". The hidden first record retains the
+    // exact lookup's ordering, so the library supplies the definition.
+    main.put_u32(bucket, 2);
+    main.put_u32(chains + 2 * 4, 1);
+    let objects = [main.object(false), library.object(true)];
+    // SAFETY: The test owns complete, readable lookup tables in both images.
+    let mask = unsafe { initial_main_definition_mask(&objects[0]) }.unwrap();
+    assert_eq!(mask, definition_name_bit(b"value"));
+    let scope = SymbolScope {
+        indices: &[0, 1], module_count: 0, static_tls_count: 0, initial: true,
+        main_definition_mask: mask,
+    };
+    // SAFETY: Both scope entries refer to the live test images.
+    let definition = unsafe { lookup(&scope, &objects, 1, 1, false, false) }.unwrap().unwrap();
+    assert_eq!(definition.owner, 1);
+
+    // A valid ascending chain puts the weak main definition first. The
+    // certificate leaves this ordering to the original SysV walker.
+    main.put_u32(bucket, 1);
+    main.put_u32(chains + 2 * 4, 0);
+    main.put_u32(chains + 4, 2);
+    let objects = [main.object(false), library.object(true)];
+    // SAFETY: Both scope entries still refer to complete test images.
+    let mask = unsafe { initial_main_definition_mask(&objects[0]) };
+    assert_eq!(mask, None);
+    let scope = SymbolScope { main_definition_mask: mask.unwrap_or(u64::MAX), ..scope };
+    // SAFETY: The parsed records in both test images remain live.
+    let definition = unsafe { lookup(&scope, &objects, 1, 1, false, false) }.unwrap().unwrap();
+    assert_eq!(definition.owner, 0);
+}
+
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+#[test]
 fn exported_lookup_keeps_first_chain_record_and_rejects_its_bad_name() {
     let mut image = Image::new();
     image.symbol(1, 1, 2, 0, 1, 0x1000, 8);
     image.symbol(2, 1, 1, 0, 1, 0x1008, 16);
     image.put_u32(IMAGE_HASH + 16, 2);
     let object = image.object(true);
-    let first = unsafe { lookup_exported(&[object], 0, b"value", &mut SymbolHashes::default()) }
+    let scope = SymbolScope {
+        indices: &[0], module_count: 0, static_tls_count: 0, initial: false, main_definition_mask: u64::MAX,
+    };
+    let first = unsafe { lookup_exported(&[object], 0, b"value", &mut SymbolHashes::default(), &scope) }
         .unwrap().unwrap();
     assert_eq!((first.value, first.size, first.binding), (0x1000, 8, 2));
 
     // A malformed first hash candidate cannot fall through to a later one.
     image.put_u32(IMAGE_SYMTAB + 24, object.strsz as u32);
-    assert!(unsafe { lookup_exported(&[object], 0, b"value", &mut SymbolHashes::default()) }.is_none());
+    assert!(unsafe { lookup_exported(&[object], 0, b"value", &mut SymbolHashes::default(), &scope) }.is_none());
 }
 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]

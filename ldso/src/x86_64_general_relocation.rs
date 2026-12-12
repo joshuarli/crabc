@@ -120,7 +120,7 @@ pub(super) unsafe fn find_runtime_symbol<'a>(
         #[cfg(feature = "x86_64-owned-dynamic-runtime")]
         // The scope already supplied this object, so an indexed lookup through
         // the one-element slice adds no validation to its retained record.
-        let Some((_, record)) = (unsafe { exported_record_with_hashes(object, name, &mut hashes) })? else {
+        let Some((_, record)) = (unsafe { exported_record_with_hashes(object, name, &mut hashes, None) })? else {
             continue;
         };
         #[cfg(feature = "x86_64-owned-dynamic-runtime")]
@@ -255,10 +255,11 @@ impl SymbolHashes {
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
 #[inline(always)]
 unsafe fn lookup_exported(
-    objects: &[Object], owner: usize, name: &[u8], hashes: &mut SymbolHashes,
+    objects: &[Object], owner: usize, name: &[u8], hashes: &mut SymbolHashes, scope: &SymbolScope<'_>,
 ) -> Option<Option<Definition>> {
     let object = objects.get(owner)?;
-    let Some((_, symbol)) = (unsafe { exported_record_with_hashes(object, name, hashes) })? else { return Some(None); };
+    let Some((_, symbol)) = (unsafe { exported_record_with_hashes(object, name, hashes, Some((scope, owner))) })?
+        else { return Some(None); };
     Some(Some(unsafe { definition_at(owner, symbol) }))
 }
 
@@ -266,7 +267,7 @@ unsafe fn lookup_exported(
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
 #[inline(always)]
 unsafe fn exported_index(object: &Object, name: &[u8]) -> Option<Option<usize>> {
-    unsafe { exported_record_with_hashes(object, name, &mut SymbolHashes::default()) }
+    unsafe { exported_record_with_hashes(object, name, &mut SymbolHashes::default(), None) }
         .map(|found| found.map(|(index, _)| index))
 }
 
@@ -280,7 +281,7 @@ unsafe fn exported_index(object: &Object, name: &[u8]) -> Option<Option<usize>> 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
 #[inline(always)]
 unsafe fn exported_record_with_hashes(
-    object: &Object, name: &[u8], hashes: &mut SymbolHashes,
+    object: &Object, name: &[u8], hashes: &mut SymbolHashes, scope_owner: Option<(&SymbolScope<'_>, usize)>,
 ) -> Option<Option<(usize, *const u8)>> {
     let candidate_matches = |index: usize| -> Option<Option<*const u8>> {
         let symbol = unsafe { object.symtab.add(index.checked_mul(24)?) };
@@ -324,6 +325,13 @@ unsafe fn exported_record_with_hashes(
             }
         }
         SymbolLookupTable::Sysv { bucket_count, buckets, chains, symbol_count } => {
+            if let Some((scope, 0)) = scope_owner {
+                if scope.main_definition_mask != u64::MAX
+                    && scope.main_definition_mask & definition_name_bit(name) == 0
+                {
+                    return Some(None);
+                }
+            }
             if bucket_count == 0 || symbol_count == 0 { return Some(None); }
             let mut index = unsafe { read_u32(buckets.add((hashes.sysv(name) as usize) % bucket_count).cast()) } as usize;
             for _ in 0..symbol_count {
@@ -446,18 +454,13 @@ unsafe fn lookup_result_at<T>(
     let mut hashes = SymbolHashes::default();
     // COPY excludes main; an invalid ordinary owner must still fail lookup.
     let skipped_owner = if copy { 0 } else { usize::MAX };
-    let indices = scope.indices;
-    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-    let indices = if scope.main_definition_mask != u64::MAX && indices.first() == Some(&0)
-        && scope.main_definition_mask & definition_name_bit(name) == 0
-    { &indices[1..] } else { indices };
-    for &owner in indices {
+    for &owner in scope.indices {
         if owner == skipped_owner {
             if copy { continue; }
             return None;
         }
         #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-        if let Some(found) = unsafe { lookup_exported(objects, owner, name, &mut hashes) }? {
+        if let Some(found) = unsafe { lookup_exported(objects, owner, name, &mut hashes, scope) }? {
             if !symbol_address_candidate(found, require_definition || tls || copy)
                 || !matches!(found.binding, 1 | 2 | STB_GNU_UNIQUE)
                 || !matches!(found.visibility, 0 | 3)
