@@ -33,16 +33,16 @@ covers the Linux static path, the guest and Forge:
   members that cannot shadow the owned runtime). It matches an LLVM+musl control
   on every selected row.
 - **Guest:** the same hashed executable runs its startup and SQLite rows as
-  Asterinas `/init`, on a lane-built kernel rather than the locked
-  qualification kernel.
+  Asterinas `/init` on a kernel built at Asterinas `main` with the
+  qualification recipe. Asterinas's own input lock has drifted, so this is not
+  the locked qualification kernel.
 - **Forge:** the pinned release cannot build the `-Z build-std` product
-  ([FRG-1](https://github.com/laputa-systems/forge/pull/4)), so there is no
-  Forge/LLVM product comparison.
+  ([FRG-1](https://github.com/laputa-systems/forge/blob/main/TODO.md)), so there is no Forge/LLVM product comparison.
 
-Proposed, pending owner review: keep this static path; hold allocator
-adaptation, runtime expansion and Forge distribution claims; rerun the guest
-rows on the locked kernel. This is not yet an N1–N5 go decision or permission to
-delete scope.
+**Owner decision, 2026-12-12:** keep this static XSH path; hold allocator
+adaptation, runtime expansion and Forge distribution claims. LLVM remains the
+distribution control; rerun the Forge candidate once FRG-1 is fixed. This is not
+an N1–N5 go decision or permission to delete scope.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;

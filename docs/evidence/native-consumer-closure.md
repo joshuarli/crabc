@@ -386,7 +386,7 @@ allocator cohorts and label warm/cold caches and build profiles.
 | Named burst/idle/pressure memory and tail latency | Waived by the owner, 2026-12-12 | Roadmap proposal: >=25% memory improvement; predeclare the workload/idle interval and reject material memory or P95/P99 regressions. |
 | Runtime versus allocator versus application/kernel attribution | Structural only: replaced components and allocator ownership | Explain which replaced component accounts for the gain before expanding runtime investment. |
 | Forge clean/warm/no-change/edit build cost | Not reached: the pinned release cannot build the product (FRG-1) | Declare separate per-build budgets after baseline; test product/backend/header changes and cache correctness before sharing stores. |
-| Same static executable on Asterinas | Witness, startup and SQLite pass on a lane-built kernel; the locked kernel is not cached | CRT/TLS then selected XSH behavior; explicit kernel capability refusals and support matrix. |
+| Same static executable on Asterinas | Witness, startup and SQLite pass on an Asterinas `main` kernel and a lane-built kernel | CRT/TLS then selected XSH behavior; explicit kernel capability refusals and support matrix. |
 
 The percentages remain proposals, not ratified budgets or measured wins.
 No numeric guest/build budget can honestly be selected from these absent
@@ -546,12 +546,21 @@ SQLite example printing its exact output on the guest's tmpfs. Each run ends
 with "The init process terminates with code 0". Arguments after `--` follow
 the init path, which Asterinas already supplies as `argv[0]`.
 
-The kernel is **not** a locked qualification input: it is another lane's
+Two kernels ran these rows with identical results. The first was another lane's
 `asterinas-osdk-bin.elf` built at `e723039cbad5159d84fba20f5452061de518df63`
 (sha256 `1692e76d3a95aab32f73a8fbf00263d5de335628b0b0b225497eb0cf503344f4`,
-features `pvh_boot,xfs_rw_experimental`). The locked kernel
-`target/qualification/inputs/cache/asterinas-kernel` was not cached on either
-host. This is functional evidence on one kernel build, not guest support.
+features `pvh_boot,xfs_rw_experimental`). The second was built at Asterinas
+`main` [`dd6cc02a3207f7ca92dd5cbd748c96671f5a4f0f`][asterinas-main] with the
+qualification lock's own recipe in its `asterinas/dev` image
+(`cargo osdk build --boot-method=vmm-direct --strip-elf --features=pvh_boot`
+with the `loglevel=error`, `earlycon` and `console=ttyS0` kernel
+arguments). Its sha256 is
+`fdd83111cf036153d3ba473f05d508b14cd02082d2d54814a781876e693716ba`.
+
+Neither is the locked qualification kernel. Asterinas's input lock has drifted
+from its own tree (source-tree and `rust-toolchain.toml` hashes), so that
+kernel cannot be rebuilt without regenerating the lock. This is functional
+evidence on a recorded `main` kernel, not guest support.
 
 ### Forge accounting
 
@@ -568,7 +577,7 @@ fails identically, because Forge does not retreat to LLVM for that unit. Until
 the failure, its timing log routed 25 build-script binaries and 24 libraries
 through Forge, and 7 proc-macros plus 3 libraries (`proc_macro2`, `thiserror`,
 `compiler_builtins`) through LLVM. A one-file crate reproduces the defect,
-which is filed as [Forge FRG-1](https://github.com/laputa-systems/forge/pull/4).
+which is filed as [Forge FRG-1](https://github.com/laputa-systems/forge/blob/main/TODO.md).
 No Forge-built XSH exists, so there is no Forge/LLVM product comparison and no
 cache-identity result.
 
@@ -587,9 +596,8 @@ the owned build replaces, not what they cost:
 - **Compiler:** LLVM remains the distribution control. Forge work for this
   product starts with FRG-1 and a rerun of the same candidate.
 
-Proposed for owner review: keep the static XSH path; hold allocator adaptation,
-runtime expansion and Forge distribution claims; and rerun the guest rows on
-the locked qualification kernel. Scope deletion still needs the evidence listed
+The owner decided on 2026-12-12 to keep the static XSH path and to hold
+allocator adaptation, runtime expansion and Forge distribution claims. Scope deletion still needs the evidence listed
 under [required closure](#required-closure-and-current-family-dispositions).
 
 [xsh]: https://github.com/laputa-systems/xsh/tree/120482655f235559b9ac030b0689c06cc7f9fa03
@@ -638,4 +646,5 @@ under [required closure](#required-closure-and-current-family-dispositions).
 [xsh-net-cases]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/tests/xsh/stdlib/net_redirects.xsh
 [xsh-performance]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/dev/performance/README.md
 [xsh-replay]: https://github.com/laputa-systems/xsh/tree/5cfbcda1b38030662a7b9135a9b4e225c169f90a
+[asterinas-main]: https://github.com/laputa-systems/asterinas/tree/dd6cc02a3207f7ca92dd5cbd748c96671f5a4f0f
 [xsh-test-image]: https://github.com/laputa-systems/xsh/blob/5cfbcda1b38030662a7b9135a9b4e225c169f90a/dev/images.lock
