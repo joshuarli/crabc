@@ -4,11 +4,13 @@ Source feasibility pass and executable replay, 2026-12-12. The
 [roadmap](../roadmap.md#status) owns active status and spending. This record is
 evidence for that decision.
 
-**Result: the Linux static proof passed; Forge is held.** An unchanged,
-release-shaped XSH links against the existing owned static product through one
-bounded linker-admission change. That XSH matches an LLVM+musl control on every
-selected row, and the same hashed executable runs its smoke rows on an Asterinas
-guest. The pinned Forge release cannot build the `-Z build-std` product. The
+**Result: the Linux static proof passed, and the Forge candidate passed after
+FRG-1.** An unchanged, release-shaped XSH links against the existing owned
+static product through one bounded linker-admission change. That XSH matches an
+LLVM+musl control on every selected row, and the same hashed executable runs its
+smoke rows on an Asterinas guest. The pinned Forge release could not build the
+`-Z build-std` product. Once FRG-1 was fixed, Forge built it with no LLVM
+fallback, and the result matched on the same rows. The
 owner waived timing and performance gates on 2026-12-12, so cost attribution is
 structural only. See [executable replay](#executable-replay-2026-12-12). No
 current capability is approved for deletion and no allocator, ABI or compiler
@@ -385,7 +387,7 @@ allocator cohorts and label warm/cold caches and build profiles.
 | Priority startup, JSON, spawn/pipeline and selected corpus time/CPU | Waived by the owner, 2026-12-12 | Roadmap proposal: >=10% on one preselected important row, no >5% regression on priority rows, with a baseline-derived absolute noise allowance where needed. |
 | Named burst/idle/pressure memory and tail latency | Waived by the owner, 2026-12-12 | Roadmap proposal: >=25% memory improvement; predeclare the workload/idle interval and reject material memory or P95/P99 regressions. |
 | Runtime versus allocator versus application/kernel attribution | Structural only: replaced components and allocator ownership | Explain which replaced component accounts for the gain before expanding runtime investment. |
-| Forge clean/warm/no-change/edit build cost | Not reached: the pinned release cannot build the product (FRG-1) | Declare separate per-build budgets after baseline; test product/backend/header changes and cache correctness before sharing stores. |
+| Forge clean/warm/no-change/edit build cost | Waived by the owner, 2026-12-12. Forge builds the product after FRG-1; cache identity is untested (`--no-store`) | Declare separate per-build budgets after baseline; test product/backend/header changes and cache correctness before sharing stores. |
 | Same static executable on Asterinas | Witness, startup and SQLite pass on an Asterinas `main` kernel and a lane-built kernel | CRT/TLS then selected XSH behavior; explicit kernel capability refusals and support matrix. |
 
 The percentages remain proposals, not ratified budgets or measured wins.
@@ -393,7 +395,8 @@ No numeric guest/build budget can honestly be selected from these absent
 baselines. A maintenance/security-only benefit needs the roadmap's explicit
 alternative decision.
 
-**Spend:** the replay took about 1.2 active worker-hours in one pass, inside the
+**Spend:** the replay took about 1.2 active worker-hours in one pass. The
+FRG-1 fix and the Forge rerun took about 0.8 more, inside the
 two-pass/eight-hour cap. Admission did not need broad toolchain or runtime
 repair.
 
@@ -570,16 +573,42 @@ owned build's inputs, a fresh target directory, an isolated `FORGE_HOME` and
 `--no-store`. Forge declines a backend under a directory another user owns,
 so the container copies the release to a root-owned path before running.
 
-With `--no-llvm-fallback`, Forge fails in the build-std `compiler_builtins`
-unit. It hands Intel-syntax `global_asm!` with `//` comments
-(`__rust_probestack`) to GNU as 2.45.1, which rejects them. Allowing fallback
-fails identically, because Forge does not retreat to LLVM for that unit. Until
-the failure, its timing log routed 25 build-script binaries and 24 libraries
-through Forge, and 7 proc-macros plus 3 libraries (`proc_macro2`, `thiserror`,
-`compiler_builtins`) through LLVM. A one-file crate reproduces the defect,
-which is filed as [Forge FRG-1](https://github.com/laputa-systems/forge/blob/main/TODO.md).
-No Forge-built XSH exists, so there is no Forge/LLVM product comparison and no
-cache-identity result.
+With `--no-llvm-fallback`, the release fails in the build-std
+`compiler_builtins` unit. It hands Intel-syntax `global_asm!` with `//`
+comments (`__rust_probestack`) to GNU as 2.45.1, which reads `//` as division.
+Allowing fallback fails identically, because Forge does not retreat to LLVM for
+that unit. A one-file crate reproduces the defect, which was filed as Forge
+FRG-1.
+
+[Forge `82b48be`][forge-frg1] fixes it. It strips LLVM's `//` and `/* */`
+comments, outside string literals, from `global_asm!`, `naked_asm!` and x86
+`asm!` text before the system assembler sees it. A regression test fails on
+the release backend and passes on the fix. The rerun used that commit's backend,
+built locally by Forge's own [`buildlib.sh`][forge-release] against
+`nightly-2026-11-09` (backend `71afc2dd…`, `forge` `42e0e420…`; not a
+published release). Everything else matched the first candidate:
+`--no-store --no-llvm-fallback`, a fresh target directory, the owned linker
+and inputs.
+
+The `xsh` build succeeded. Its timing log routes 244 units through Forge: 25
+build scripts, 217 libraries, `std`, `compiler_builtins` and the `xsh`
+binary. It routes 10 through LLVM: 7 proc-macros plus the host `proc_macro`,
+`proc_macro2` and `thiserror` libraries they load. Forge does not fall back
+for any target unit. `xsht` (`native-tests`) was built the same way.
+
+| Fact | Forge `xsh` | Owned LLVM `xsh` |
+| --- | --- | --- |
+| sha256 | `284d318c9049a133d3123baf4260eee032106002c7257299827916e1799c527d` | `550debb2…` |
+| Size | 32,169,328 bytes | 30,885,744 bytes |
+| ELF | Static PIE, no `INTERP` or `NEEDED`, `BIND_NOW`, RELRO, TLS segment, SHA-1 build ID | same |
+| Link inputs | 198 application inputs (Rust objects and 195 rlibs); the `dist` profile's `lto = "fat"` produced no single LTO object | One fat-LTO object and five residue rlibs |
+| Runtime inputs and allocator | Same owned CRT, `libc.a`, builtins and provider; one allocator member, `libc.a(mimalloc-v3.5.0-static.o)` | same |
+| Native members | 111: the LLVM build's 110 plus `graviola…rcgu.forge-helpers.asm.o`, which Forge emits into the `graviola` rlib; none defines an owned-runtime symbol | 110 |
+
+Every behavior row matched the owned and control builds, including the same
+`unix_process` harness failure. Startup and SQLite also passed as `/init` on
+the Asterinas `main` kernel (`fdd83111…`). Cache identity was not tested,
+and build cost is waived.
 
 ### Cost attribution and proposed decision
 
@@ -593,8 +622,10 @@ the owned build replaces, not what they cost:
   and C. Normal XSH splits them between mimalloc and musl. Nothing in this
   artifact motivates adapting the donor allocator; its case rests on memory
   evidence, which is waived.
-- **Compiler:** LLVM remains the distribution control. Forge work for this
-  product starts with FRG-1 and a rerun of the same candidate.
+- **Compiler:** LLVM remains the distribution control. After FRG-1, Forge
+  builds the same product against the owned runtime and matches on the
+  selected rows. Two Forge questions are still open: cache identity, and why
+  the Forge link receives no fat-LTO object.
 
 The owner decided on 2026-12-12 to keep the static XSH path and to hold
 allocator adaptation, runtime expansion and Forge distribution claims. Scope deletion still needs the evidence listed
@@ -603,6 +634,7 @@ under [required closure](#required-closure-and-current-family-dispositions).
 [xsh]: https://github.com/laputa-systems/xsh/tree/120482655f235559b9ac030b0689c06cc7f9fa03
 [asterinas]: https://github.com/laputa-systems/asterinas/tree/1b328a52a952e491095ba6634916c790b4ac78c2
 [forge]: https://github.com/laputa-systems/forge/tree/aaf861b4359779e39baf840737882b4073bbb10c
+[forge-frg1]: https://github.com/laputa-systems/forge/pull/5
 [xsh-manifest]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/Cargo.toml
 [xsh-lock]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/Cargo.lock
 [xsh-dist]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/dev/dist.xsh

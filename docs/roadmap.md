@@ -23,7 +23,7 @@ N0–N5, not a new general toolchain or portability campaign.
 further notice.** N0 decisions use behavior, link/ELF and structural cost
 evidence; no timing, RSS or sampled-attribution result is required or claimed.
 
-**N0 executable replay, 2026-12-12: Linux static proof PASS; Forge HOLD.** The
+**N0 executable replay, 2026-12-12: Linux static proof PASS; Forge PASS after FRG-1.** The
 [replay](evidence/native-consumer-closure.md#executable-replay-2026-12-12)
 covers the Linux static path, the guest and Forge:
 
@@ -36,13 +36,17 @@ covers the Linux static path, the guest and Forge:
   Asterinas `/init` on a kernel built at Asterinas `main` with the
   qualification recipe. Asterinas's own input lock has drifted, so this is not
   the locked qualification kernel.
-- **Forge:** the pinned release cannot build the `-Z build-std` product
-  ([FRG-1](https://github.com/laputa-systems/forge/blob/main/TODO.md)), so there is no Forge/LLVM product comparison.
+- **Forge:** the pinned release could not build the `-Z build-std` product
+  (FRG-1). With [the fix](https://github.com/laputa-systems/forge/pull/5),
+  Forge builds it with no LLVM fallback for any target unit, links it with the
+  owned runtime, and matches on every selected row and both guest rows. Cache
+  identity is untested; no Forge release includes the fix yet.
 
 **Owner decision, 2026-12-12:** keep this static XSH path; hold allocator
 adaptation, runtime expansion and Forge distribution claims. LLVM remains the
 distribution control; rerun the Forge candidate once FRG-1 is fixed. This is not
-an N1–N5 go decision or permission to delete scope.
+an N1–N5 go decision or permission to delete scope. The rerun passed the same
+day. The hold on Forge distribution claims stands until the owner revisits it.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;
