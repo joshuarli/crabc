@@ -48,7 +48,7 @@ pub(in super::super) unsafe fn relocate_new(objects: &[Object], indices: &[usize
     for owner in first_new..objects.len() {
         let object = &objects[owner];
         // SAFETY: The caller retains the mapped objects and owns new mappings.
-        unsafe { preflight_object_words(&scope, objects, owner, lazy && !object.bind_now, None, |word| {
+        unsafe { preflight_object_words(&scope, objects, owner, lazy && !object.bind_now, None, |_| &scope, |word| {
             words.push(word)?;
             deferred_count += usize::from(word.value.is_none());
             Some(())

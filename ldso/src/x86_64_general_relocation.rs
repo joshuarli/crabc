@@ -332,6 +332,67 @@ unsafe fn exported_record_with_hashes(
     }
 }
 
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+const MAX_INITIAL_MAIN_SYMBOLS: usize = 128;
+
+/// Certify that ordinary initial lookup of a main symbol marked in the
+/// result cannot find a provider or encounter an error in the main hash
+/// chain. Other lookups use the entire scope.
+///
+/// # Safety
+/// The parser admitted the complete SysV table, dynsym span and string
+/// table, and all remain immutable during initial preflight.
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+unsafe fn initial_main_symbol_misses(main: &Object) -> Option<[u64; 2]> {
+    let SymbolLookupTable::Sysv { bucket_count, buckets, chains, symbol_count }
+        = main.symbol_lookup else { return None; };
+    if main.role != ObjectRole::Main || !main.versym.is_null() || main.strsz == 0
+        || bucket_count == 0 || bucket_count > MAX_INITIAL_MAIN_SYMBOLS
+        || symbol_count == 0 || symbol_count > MAX_INITIAL_MAIN_SYMBOLS
+    { return None; }
+    // SAFETY: The admitted nonempty string table contains this byte.
+    if unsafe { main.strtab.add(main.strsz - 1).read() } != 0 { return None; }
+    for index in 0..bucket_count {
+        // SAFETY: The parser admitted every bucket in this bounded table.
+        if unsafe { read_u32(buckets.add(index).cast()) } as usize >= symbol_count { return None; }
+    }
+    let mut definitions = 0;
+    let mut defined_initials = [0u64; 4];
+    let mut initials = [0u8; MAX_INITIAL_MAIN_SYMBOLS];
+    for (index, initial) in initials[..symbol_count].iter_mut().enumerate().skip(1) {
+        // SAFETY: Each index is within the admitted chain and dynsym spans.
+        let next = unsafe { read_u32(chains.add(index).cast()) } as usize;
+        // Each nonzero link must decrease, so all walks terminate at zero.
+        if next >= index { return None; }
+        // SAFETY: The parser admitted the entire span of 24-byte records.
+        let symbol = unsafe { main.symtab.add(index * 24) };
+        // SAFETY: st_name lies within the admitted record.
+        let offset = unsafe { read_u32(symbol) } as usize;
+        if offset >= main.strsz { return None; }
+        // SAFETY: This offset is inside the readable table. The table's
+        // final NUL bounds all admitted names, including undefined ones.
+        *initial = unsafe { main.strtab.add(offset).read() };
+        // SAFETY: Both fields lie within the admitted record.
+        let section = unsafe { read_u16(symbol.add(6)) };
+        let value = unsafe { read_u64(symbol.add(8)) };
+        // Nonzero st_value conservatively retains canonical undefined PLTs.
+        if section != 0 || value != 0 {
+            definitions += 1;
+            if definitions > 8 { return None; }
+            let byte = usize::from(*initial);
+            defined_initials[byte / 64] |= 1 << (byte % 64);
+        }
+    }
+    let mut misses = [0; 2];
+    for (index, &initial) in initials[..symbol_count].iter().enumerate().skip(1) {
+        let byte = usize::from(initial);
+        if byte != 0 && defined_initials[byte / 64] & (1 << (byte % 64)) == 0 {
+            misses[index / 64] |= 1 << (index % 64);
+        }
+    }
+    Some(misses)
+}
+
 /// Local and non-preemptible references bind in their own object. Global
 /// scope admits exported global/weak definitions, including protected ones
 /// for external references. Musl accepts the first weak definition in scope;
@@ -742,10 +803,11 @@ struct PreparedWord {
 ///
 /// # Safety
 /// The object's parsed tables and all objects in its scope must remain readable.
-unsafe fn preflight_object_words(
-    scope: &SymbolScope<'_>, objects: &[Object], owner: usize, lazy: bool,
+unsafe fn preflight_object_words<'scope>(
+    scope: &'scope SymbolScope<'scope>, objects: &[Object], owner: usize, lazy: bool,
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
     mut private_imports: Option<&mut InitialPrivateImports>,
+    lookup_scope: impl Fn(usize) -> &'scope SymbolScope<'scope>,
     mut record_word: impl FnMut(PreparedWord) -> Option<()>,
 ) -> Option<()> {
     let object = &objects[owner];
@@ -796,7 +858,7 @@ unsafe fn preflight_object_words(
                 unsafe { admitted_target(object, &mut writable, offset, copy.length, false) }?;
                 continue;
             }
-            let value = unsafe { word_resolution(scope, objects, owner, offset, kind, symbol, addend, lazy,
+            let value = unsafe { word_resolution(lookup_scope(symbol), objects, owner, offset, kind, symbol, addend, lazy,
                 function_load.as_deref_mut(),
                 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
                 private_imports.as_deref_mut(),
@@ -897,9 +959,26 @@ unsafe fn relocate_initial_graph_inner(
     let mut resolved_start = LoaderVec::<usize>::new();
     for owner in 0..scope.indices.len() {
         resolved_start.push(resolved.len())?;
+        #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+        if owner == 0 {
+            // SAFETY: The original main snapshot remains admitted and unchanged.
+            if let Some(misses) = unsafe { initial_main_symbol_misses(&objects[0]) } {
+                let without_main = SymbolScope { indices: &scope.indices[1..], ..scope };
+                unsafe { preflight_object_words(&scope, objects, owner, false, Some(&mut private_imports),
+                    |symbol| {
+                        if symbol < MAX_INITIAL_MAIN_SYMBOLS
+                            && misses[symbol / 64] & (1 << (symbol % 64)) != 0
+                        { &without_main } else { &scope }
+                    },
+                    |word| resolved.push(word.value?),
+                ) }?;
+                continue;
+            }
+        }
         unsafe { preflight_object_words(&scope, objects, owner, false,
             #[cfg(feature = "x86_64-owned-dynamic-runtime")]
             Some(&mut private_imports),
+            |_| &scope,
             |word| resolved.push(word.value?),
         ) }?;
     }
