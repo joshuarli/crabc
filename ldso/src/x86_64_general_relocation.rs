@@ -174,7 +174,8 @@ unsafe fn terminated_name_equals(string: *const u8, available: usize, name: &[u8
         // SAFETY: The byte at index `name.len()` is inside the checked table tail.
         && unsafe { string.add(name.len()).read() } == 0
         // SAFETY: The same check admits the preceding `name.len()` bytes.
-        && unsafe { core::slice::from_raw_parts(string, name.len()) } == name
+        && (core::ptr::eq(string, name.as_ptr())
+            || unsafe { core::slice::from_raw_parts(string, name.len()) } == name)
 }
 
 /// Match a private import name while retaining bounded-name validation for

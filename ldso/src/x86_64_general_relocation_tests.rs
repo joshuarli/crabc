@@ -1408,6 +1408,19 @@ fn local_protected_hidden_and_undefined_weak_references_keep_distinct_scopes() {
     assert_eq!(unsafe { word_value(&scope, &objects, 0, R_64, 1, 7) }, Some(7));
 }
 
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+#[test]
+fn same_address_symbol_name_still_requires_a_bounded_terminator() {
+    let name = b"symbol\0";
+    let shared = &name[..6];
+    assert!(unsafe { terminated_name_equals(name.as_ptr(), name.len(), shared) });
+    assert!(!unsafe { terminated_name_equals(name.as_ptr(), shared.len(), shared) });
+    let unterminated = b"symbolx";
+    assert!(!unsafe { terminated_name_equals(unterminated.as_ptr(), unterminated.len(), &unterminated[..6]) });
+    assert!(unsafe { terminated_name_equals(name.as_ptr(), name.len(), b"symbol") });
+    assert!(!unsafe { terminated_name_equals(name.as_ptr(), name.len(), b"symboL") });
+}
+
 #[test]
 fn symbol_name_scan_stops_at_the_string_table_page_boundary() {
     let bytes = (PAGE * 2) as usize;
