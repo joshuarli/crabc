@@ -27,7 +27,9 @@ HIDDEN void __crabc_mallocng_initialize(const uintptr_t *auxv)
     if (!random) __builtin_trap();
     memcpy(&__crabc_mallocng_secret, random + 8, sizeof __crabc_mallocng_secret);
     __crabc_mallocng_secret_ready = 1;
+#ifndef CRABC_MALLOCNG_STATIC
     __crabc_mallocng_donate_gaps(auxv);
+#endif
 }
 
 __attribute__((weak)) void *malloc(size_t n)
