@@ -4,7 +4,10 @@ import json
 from pathlib import Path
 import sys
 
-import native_arch
+# Qualification cases run with PYTHONSAFEPATH=1, which omits this script's
+# directory from sys.path; name it so sibling imports still resolve.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import native_arch  # noqa: E402
 import owned_dynamic_qualification as qualification
 import owned_posix_product_evidence as evidence
 import source_seal

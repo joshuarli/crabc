@@ -289,7 +289,8 @@ esac
         for arguments in (("unknown",), ("select", str(ROOT / ".work/absent-hardened-product"))):
             with self.subTest(arguments=arguments):
                 result = subprocess.run([sys.executable, "-B", str(script), *arguments],
-                                        capture_output=True, text=True, check=False, timeout=30)
+                                        capture_output=True, text=True, check=False, timeout=30,
+                                        env={**os.environ, "PYTHONSAFEPATH": "1"})
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("hardened qualification:", result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
