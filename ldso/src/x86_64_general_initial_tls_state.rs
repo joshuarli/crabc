@@ -648,6 +648,23 @@ impl GeneralInitialTlsState {
         Ok(has_tls)
     }
 
+    /// # Safety
+    /// The debugger targets were prepared against this transaction before any
+    /// relocation and the transaction still exclusively owns its mappings.
+    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+    pub(super) unsafe fn relocate_planned_objects(
+        &mut self, debugger: &super::x86_64_debugger::PreparedInitialDebugger,
+    ) -> Result<bool, GeneralInitialTlsStateError> {
+        if self.phase != GeneralInitialTlsPhase::Planned {
+            return Err(GeneralInitialTlsStateError::InvalidPhase);
+        }
+        let (graph, objects) = self.loader.discovery_mut().map_err(map_loader_state_error)?;
+        // SAFETY: This phase still privately owns the full planned graph.
+        Ok(unsafe {
+            super::x86_64_general_relocation::relocate_initial_graph_with_debugger(graph, objects, debugger)
+        }.is_some())
+    }
+
     /// Records that every admitted object was fully relocated before copying
     /// any TLS template into the main thread.
     pub(crate) fn mark_relocated(&mut self) -> Result<(), GeneralInitialTlsStateError> {

@@ -332,6 +332,55 @@ unsafe fn exported_record_with_hashes(
     }
 }
 
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+const MAX_INITIAL_MAIN_HASH_SIZE: usize = 128;
+
+/// Keep each whole bucket chain that could contain a provider. A chain
+/// containing only undefined symbols has the same lookup value as a zero
+/// head if all of its name and termination checks are already proven.
+///
+/// # Safety
+/// The parser admitted the complete SysV table, dynsym span and string
+/// table, and all remain immutable during initial preflight.
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+unsafe fn initial_main_provider_buckets(main: &Object) -> Option<[u32; MAX_INITIAL_MAIN_HASH_SIZE]> {
+    let SymbolLookupTable::Sysv { bucket_count, buckets, chains, symbol_count }
+        = main.symbol_lookup else { return None; };
+    if main.role != ObjectRole::Main || !main.versym.is_null() || main.strsz == 0
+        || bucket_count == 0 || bucket_count > MAX_INITIAL_MAIN_HASH_SIZE
+        || symbol_count == 0 || symbol_count > MAX_INITIAL_MAIN_HASH_SIZE
+    { return None; }
+    // SAFETY: This is the last byte of an admitted, nonempty table.
+    if unsafe { main.strtab.add(main.strsz - 1).read() } != 0 { return None; }
+    let mut provider = [false; MAX_INITIAL_MAIN_HASH_SIZE];
+    for index in 1..symbol_count {
+        // SAFETY: Each index is within the admitted chain and dynsym spans.
+        let next = unsafe { read_u32(chains.add(index).cast()) } as usize;
+        // The successor has already been classified; all walks end at zero.
+        if next >= index { return None; }
+        // SAFETY: The parser admitted the entire span of 24-byte records.
+        let symbol = unsafe { main.symtab.add(index * 24) };
+        // SAFETY: st_name lies within the admitted record. A final NUL bounds
+        // all admitted offsets, including for undefined names.
+        if unsafe { read_u32(symbol) } as usize >= main.strsz { return None; }
+        // SAFETY: Both fields lie within the admitted record.
+        let section = unsafe { read_u16(symbol.add(6)) };
+        let value = unsafe { read_u64(symbol.add(8)) };
+        // Nonzero st_value conservatively retains canonical undefined PLTs.
+        provider[index] = provider[next] || section != 0 || value != 0;
+    }
+    let mut retained = [0; MAX_INITIAL_MAIN_HASH_SIZE];
+    let mut pruned = false;
+    for (index, slot) in retained[..bucket_count].iter_mut().enumerate() {
+        // SAFETY: This index is within the admitted bucket array.
+        let head = unsafe { read_u32(buckets.add(index).cast()) };
+        if head as usize >= symbol_count { return None; }
+        if provider[head as usize] { *slot = head; }
+        else { pruned |= head != 0; }
+    }
+    pruned.then_some(retained)
+}
+
 /// Local and non-preemptible references bind in their own object. Global
 /// scope admits exported global/weak definitions, including protected ones
 /// for external references. Musl accepts the first weak definition in scope;
@@ -872,32 +921,52 @@ unsafe fn apply_resolved_word_relocations(object: &Object, values: &[u64]) -> Op
 /// table ranges were validated by parsing, destinations remain writable, and
 /// the caller exclusively owns mappings and metadata until this returns.
 pub(super) unsafe fn relocate_initial_graph(graph: &InitialGraphState, objects: &[Object]) -> Option<()> {
-    unsafe { relocate_initial_graph_inner(graph, objects, #[cfg(feature = "x86_64-owned-dynamic-runtime")] None) }
+    let initial_scope = InitialSymbolScope::from_graph(graph)?;
+    let scope = initial_scope.view();
+    let (resolved, resolved_start) = unsafe { preflight_initial_words(graph, objects, &scope) }?;
+    unsafe { apply_initial_words(objects, &scope, &resolved, &resolved_start,
+        #[cfg(feature = "x86_64-owned-dynamic-runtime")] None) }
 }
 
 #[cfg(feature = "x86_64-owned-dynamic-runtime")]
 pub(super) unsafe fn relocate_initial_graph_with_debugger(
-    graph: &InitialGraphState, objects: &[Object],
+    graph: &InitialGraphState, objects: &mut [Object],
     debugger: &super::x86_64_debugger::PreparedInitialDebugger,
 ) -> Option<()> {
-    unsafe { relocate_initial_graph_inner(graph, objects, Some(debugger)) }
-}
-
-unsafe fn relocate_initial_graph_inner(
-    graph: &InitialGraphState, objects: &[Object],
-    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-    debugger: Option<&super::x86_64_debugger::PreparedInitialDebugger>,
-) -> Option<()> {
-    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-    let mut private_imports = InitialPrivateImports::new(graph, objects)?;
     let initial_scope = InitialSymbolScope::from_graph(graph)?;
     let scope = initial_scope.view();
+    let main = objects.first_mut()?;
+    let original = main.symbol_lookup;
+    // SAFETY: This is the original admitted startup snapshot.
+    let retained = unsafe { initial_main_provider_buckets(main) };
+    if let (Some(retained), SymbolLookupTable::Sysv { bucket_count, chains, symbol_count, .. })
+        = (&retained, original)
+    {
+        main.symbol_lookup = SymbolLookupTable::Sysv {
+            bucket_count, buckets: retained.as_ptr(), chains, symbol_count,
+        };
+    }
+    // SAFETY: The replacement, if installed, lives across this read-only
+    // preflight and is semantically equivalent for the admitted main table.
+    let prepared = unsafe { preflight_initial_words(graph, objects, &scope) };
+    if retained.is_some() { objects[0].symbol_lookup = original; }
+    let (resolved, resolved_start) = prepared?;
+    // SAFETY: Every word was admitted. Only the original metadata remains.
+    unsafe { apply_initial_words(objects, &scope, &resolved, &resolved_start, Some(debugger)) }
+}
+
+#[inline(never)]
+unsafe fn preflight_initial_words(
+    graph: &InitialGraphState, objects: &[Object], scope: &SymbolScope<'_>,
+) -> Option<(LoaderVec<u64>, LoaderVec<usize>)> {
+    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+    let mut private_imports = InitialPrivateImports::new(graph, objects)?;
     // Every word value preflight resolves, in table order, per owner.
     let mut resolved = LoaderVec::<u64>::new();
     let mut resolved_start = LoaderVec::<usize>::new();
     for owner in 0..scope.indices.len() {
         resolved_start.push(resolved.len())?;
-        unsafe { preflight_object_words(&scope, objects, owner, false,
+        unsafe { preflight_object_words(scope, objects, owner, false,
             #[cfg(feature = "x86_64-owned-dynamic-runtime")]
             Some(&mut private_imports),
             |word| resolved.push(word.value?),
@@ -906,6 +975,14 @@ unsafe fn relocate_initial_graph_inner(
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
     private_imports.complete(objects)?;
     resolved_start.push(resolved.len())?;
+    Some((resolved, resolved_start))
+}
+
+unsafe fn apply_initial_words(
+    objects: &[Object], scope: &SymbolScope<'_>, resolved: &[u64], resolved_start: &[usize],
+    #[cfg(feature = "x86_64-owned-dynamic-runtime")]
+    debugger: Option<&super::x86_64_debugger::PreparedInitialDebugger>,
+) -> Option<()> {
     // Libraries first, main last, matching musl. All copies form the final
     // phase so their source data includes ordinary symbol/relative fixups.
     // Word values come from preflight; a linker never points a relocation at
@@ -923,7 +1000,7 @@ unsafe fn relocate_initial_graph_inner(
         let entry = unsafe { main.rela.add(index * ELF64_RELA_SIZE) };
         let info = unsafe { read_u64(entry.add(8)) };
         if info as u32 != R_COPY { continue; }
-        let copy = unsafe { copy_relocation(&scope, objects, 0, read_u64(entry), (info >> 32) as usize, read_i64(entry.add(16))) }?;
+        let copy = unsafe { copy_relocation(scope, objects, 0, read_u64(entry), (info >> 32) as usize, read_i64(entry.add(16))) }?;
         for index in 0..usize::try_from(copy.length).ok()? {
             unsafe { *(copy.destination as *mut u8).add(index) = *(copy.source as *const u8).add(index) };
         }
