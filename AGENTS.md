@@ -9,7 +9,7 @@ scope must not weaken ordinary Unix semantics.
 Read [roadmap Status](docs/roadmap.md#status) before dispatch. The owner's
 2026-12-12 direction makes XSH and Asterinas the sole scope drivers.
 The native campaign supersedes F0–F3; preserve their evidence, not their parity
-or allocator promotion obligations. The roadmap is the single active plan.
+or allocator promotion obligations. The roadmap is the single active plan. Respect its N0 investment gate and bounded feasibility tranche; no full allocator adaptation, ABI change or scope deletion before the relevant evidence and go decision.
 User direction governs, then the native roadmap, then retained scope and
 compatibility documents only where consistent with it. See
 [campaign rules](docs/lanes.md#campaign-operating-rules) for parallel integration.

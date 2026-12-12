@@ -23,12 +23,80 @@ affect retained scope remain open. The [previous roadmap](https://github.com/jos
 is the exact handoff for old runs, not a second active queue. The retained
 [plan](../plan.md) and historical validators describe F0–F3 only until migrated.
 
+## Investment gate (N0, before substantial implementation)
+
+Review inputs (refresh and repin at execution): [XSH
+`120482655f235559b9ac030b0689c06cc7f9fa03`](https://github.com/laputa-systems/xsh/tree/120482655f235559b9ac030b0689c06cc7f9fa03)
+and [Asterinas
+`fd0d526b707a2630840570248888c5985e737ed9`](https://github.com/laputa-systems/asterinas/tree/fd0d526b707a2630840570248888c5985e737ed9).
+These are review snapshots, not tested crabc consumer pins.
+
+- XSH is a Rust/std program already using laputa-rustix (including direct
+  Linux mechanisms), libc, bundled SQLite and other transitive dependencies.
+  Its default Linux Rust allocator is **mimalloc**; `allocator-bun` is an
+  experimental GlobalAlloc selection, not its C malloc. See [Cargo.toml](https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/Cargo.toml),
+  [entrypoint](https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/src/lib.rs)
+  and [allocator results](https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/docs/roadmap.md#bun-derived-allocator-experiment).
+  Switching libc alone does not switch Rust allocations or accelerate syscall
+  paths that already bypass libc. Do not port all of rustix or Rust std to
+  crabc-rs; require evidence of a missing mechanism, safety benefit or hot path.
+- The December 10 XSH verification-build comparison (busy x86 VM) found Bun
+  startup 5.53 vs 4.85 ms, JSON 77.72 vs 97.53 ms, usr sync 583.75 vs 642.49 ms
+  and burst RSS after two idle seconds 28,392 vs 145,676 KiB. These are
+  promising but mixed exploratory results, not quiet-host release evidence.
+  Reuse XSH's existing workload/oracle suite and current release comparator
+  before adapting the allocator. If a donor fix belongs upstream, record it;
+  do not fork XSH's active optimization campaign.
+- Asterinas is a kernel, not intrinsically a libc consumer. Target an
+  explicitly selected, separately built XSH/Laputa guest userspace, beginning
+  with a minimal initramfs and an executable smoke witness. Asterinas's
+  [existing roadmap](https://github.com/laputa-systems/asterinas/blob/fd0d526b707a2630840570248888c5985e737ed9/docs/roadmap.md)
+  (P17, LC-26–32/36) requires pinned musl Laputa/XSH and existing glibc kernel
+  differential lanes; its regular initramfs uses BusyBox/Nix. Keep those
+  controls unchanged. Do not port AsterNixOS, BusyBox, Hydrogen, LTP, the
+  entire Laputa package corpus or the kernel's allocator. Extend the native
+  guest image only by named boot/runtime requirements. Same executable across
+  kernels isolates kernel differences; different runtimes on the same kernel
+  isolate runtime differences. Never use a crabc workaround to pass a kernel
+  conformance test that failed under musl.
+- First demonstrate an unchanged, pinned release-shaped XSH build against the
+  existing crabc static sysroot on x86-64 Linux, then run its minimal script,
+  bundled SQLite, filesystem/process/thread/network smoke and representative
+  short-command/corpus oracles. Disable conflicting application allocator
+  exports for the system-allocator variant; keep normal XSH as control.
+  Audit link maps, ELF, archive members, imports and compiler invocations
+  (including Rust self-contained CRT selection, `libc` layouts, libunwind,
+  compiler helpers and C build scripts); prove no ambient musl/glibc or
+  duplicate allocator/CRT was linked. A hosted Rust executable, an ABI
+  symbol count or a successful link alone is insufficient.
+- Run that identical static artifact on Asterinas if a boot environment is
+  available; first run a tiny syscall/CRT/TLS witness to separate kernel
+  defects from runtime defects. Reuse Asterinas qualification profiles and
+  existing PVH/QEMU guest machinery. TCG is acceptable for functional
+  evidence, not comparative native timing; KVM/native access missing is a
+  named blocker, not permission to claim guest support.
+- Before dispatch beyond N0, record a small ranked required-capability list,
+  actual runtime/allocator cost attribution (sampling or bounded diagnostic
+  counters), static-link and guest witnesses, baseline results, candidate
+  numerical budgets, estimated remaining work and a go/hold/stop decision.
+  Default spend cap for the first decision: two bounded exploratory passes,
+  at most eight aggregate active worker-hours, no broad qualification or
+  toolchain rewrite; a missing environment or unbuilt artifact is a hold,
+  not grounds to extend the budget automatically. Isolate Linux work if
+  Asterinas is blocked; reauthorize the next investment tranche explicitly.
+  If the existing static sysroot needs extensive fixes or little measurable
+  runtime cost is attributable to crabc, stop and reassess narrower
+  allocator/facade integration rather than expanding the libc project.
+
 ## Native product contract
 
 - Primary products: the Rust-native mechanisms XSH actually uses, plus the
   smallest owned C ABI, headers, CRT, builtins, loader, unwinder and sysroot
-  required by XSH and the selected Asterinas userspace/boot closure. Retain only
-  justified static, static PIE and dynamic modes. Do not assume a kernel-space
+  required by XSH and the selected Asterinas userspace/boot closure. Start with
+  the current static sysroot and static PIE if supported/required for ASLR;
+  no dynamic-loader development until a named consumer cannot be served by
+  static linkage. Park rather than destroy existing dynamic evidence until
+  closure is established. Do not assume a kernel-space
   allocator or link libc into the Asterinas kernel; crabc targets its userspace.
 - Linux x86-64 and AArch64 little-endian only, with the Asterinas architecture
   matrix driven by actual bootable targets. Use modern Linux as the development
@@ -38,7 +106,14 @@ is the exact handoff for old runs, not a second active queue. The retained
   madvise behavior on Asterinas. Probe and test necessary facilities; prefer
   simple shared mechanisms to speculative fallbacks or kernel-specific forks.
 - Own the native ABI, interpreter identity, public layouts, and toolchain
-  target/configuration. Rebuild consumers from source; no promise of musl or
+  target/configuration. Existing interpreter names are already distinct
+  (`ld-crabc-x86_64.so.1` and `ld-crabc-aarch64.so.1`). Preserve the current
+  musl-shaped layouts, triples and symbols wherever sufficient to build
+  unmodified Rust std, libc bindings and C dependencies against owned inputs.
+  Independent product identity does not require incompatible layouts or a new
+  Rust target triple. Change ABI only for a concrete safety/performance win,
+  with verified compiler/headers/bindings and migration cost; no speculative
+  Rust fork. Rebuild consumers from source; no promise of musl or
   glibc binary compatibility or long-term ABI stability during this campaign.
   Keep standard C/POSIX semantics for retained standard interfaces, Linux UAPI
   for kernel boundaries, and explicit contracts for native extensions. Use
@@ -61,15 +136,18 @@ is the exact handoff for old runs, not a second active queue. The retained
 
 ## Sequence
 
-Run independent lanes concurrently; one integration owner reviews and merges
-small tested changes. N0 and N1 can begin immediately; later removal and
-promotion require their evidence. No broad new compatibility campaign.
+Run independent evidence tasks concurrently; one integration owner reviews and
+merges small tested changes. N0 is the initial funded feasibility tranche.
+N1 donor inspection, baseline and a small dependency-cycle proof may run
+alongside it within that cap; full adaptation requires the N0 decision.
+N2–N5 require their stated prerequisites and a funded go decision.
+No broad new compatibility campaign.
 
 | Lane | Work | Exit |
 | --- | --- | --- |
-| N0 — Consumer closure (P0) | Refresh/pin [XSH](https://github.com/laputa-systems/xsh) and [Asterinas](https://github.com/laputa-systems/asterinas) heads. Map XSH binaries, PID1 and coreutils workloads, Rust std/FFI and transitive C dependencies, build/link modes, Asterinas initramfs and selected userspace executables. Inspect imports, relocations, headers, runtime traces, error paths and syscalls, including optional features actually enabled. Classify each current capability as required, internal dependency, parked or removable. | One small machine-readable consumer closure plus reproducible build/run commands and named kernel gaps; consumer pins and closure diff recorded. |
+| N0 — Feasibility and consumer closure (P0) | Apply the investment gate above; refresh/pin [XSH](https://github.com/laputa-systems/xsh) and [Asterinas](https://github.com/laputa-systems/asterinas) heads. Map XSH binaries, PID1 and coreutils workloads, Rust std/FFI and transitive C dependencies, build/link modes, Asterinas initramfs and selected userspace executables. Inspect imports, relocations, headers, runtime traces, error paths and syscalls, including optional features actually enabled. Classify each current capability as required, internal dependency, parked or removable. | Investment-gate decision, consumer closure, executable witnesses or named blockers, cost attribution and acceptance budgets. |
 | N1 — XSH allocator (P0) | Temporarily vendor the actual XSH allocator, then adapt to crabc's owned primitives. See allocator contract below. | Standalone donor tests plus native allocator lifecycle and C/Rust ABI tests pass; no libc recursion or hidden dependency. |
-| N2 — Native ABI and kernel boundary (P0) | Establish distinct native interpreter/sysroot identity and a minimal shared Linux/Asterinas ABI; measure syscall and memory semantics on both, propose targeted Asterinas improvements where a missing facility is valuable. Simplify loader/CRT/TLS/thread/process paths against N0. | Rebuilt XSH starts and executes the selected corpus with no foreign runtime. Required kernel semantics pass on Linux and Asterinas; unverified facilities remain named blockers. |
+| N2 — Native ABI and kernel boundary (P0) | Qualify existing native sysroot identity and the minimal shared Linux/Asterinas ABI; only introduce incompatible changes if justified; measure syscall and memory semantics on both, propose targeted Asterinas improvements where a missing facility is valuable. Simplify loader/CRT/TLS/thread/process paths against N0. | Rebuilt XSH starts and executes the selected corpus with no foreign runtime. Required kernel semantics pass on Linux and Asterinas; unverified facilities remain named blockers. |
 | N3 — Cut scope (P0) | Prune unsupported public symbols, headers, facade APIs, dependencies, build modes, backends and tests only after dependency/ABI closure and runtime checks. Migrate the old parity/receipt dispatch to consumer-driven acceptance, keeping useful independent correctness tests and old reproducible evidence. Delete dead implementations rather than maintain a compatibility fork. | Smaller product and maintenance surface, no dangling symbols or references; removed capabilities explicitly recorded, existing relevant failures not hidden. |
 | N4 — Performance and hardening (P1) | Profile actual XSH/Asterinas workload, improve allocator, startup, mappings, threads, TLS, exec, IPC, and filesystem paths. Explore CFI, hardened jump/exit metadata, W^X/RELRO, CET/PAC/BTI where toolchain and kernel support them, prioritizing real threats and measurable cost. | End-to-end improvements and relevant stress/fault tests; no unsupported mitigation claims. |
 | N5 — Integration and promotion (P0) | Source-build and boot selected Asterinas userspace with crabc; run XSH system scripts and substantial workload corpus, including init/PID1 if selected. Remove temporary backend after a shared-source decision and promote only with recorded results. | Clean pinned artifacts, independent replay, explicit architecture/feature support matrix and no unresolved required safety/correctness blockers. |
@@ -78,7 +156,7 @@ promotion require their evidence. No broad new compatibility campaign.
 
 The authorized starting point is [XSH's `crates/xsh-allocator`](https://github.com/laputa-systems/xsh/tree/master/crates/xsh-allocator),
 not a new general-purpose malloc or further mimalloc-port fidelity work.
-It is a no_std MIT Rust extraction of Bun's bitmap allocator, with out-of-line
+It is an experimental no_std MIT Rust extraction of Bun's bitmap allocator, with out-of-line
 metadata, remote-free bitmaps, heaps, and scavenging. Its own provenance
 explicitly says it is an application allocator using libc/pthread and not
 qualified for interposition. Its small alloc/free microbenchmark can be slower
@@ -96,15 +174,39 @@ than mimalloc; optimize measured consumer behavior rather than assume a win.
    dynamic TLS requiring allocation, std/alloc or logging that recurses.
    Audit the donor's first-allocation atfork-registration race and concurrent
    remote-free lifetime invariants; do not inherit assumptions silently.
+   In particular, current Linux reserve uses MAP_NORESERVE, access changes
+   use mprotect, purge uses madvise, and the donor uses pthread keys, atfork,
+   compiler TLS and a scavenger thread. Verify actual guest semantics and
+   limits (page granularity, zero-after-discard, lazy physical backing,
+   fork/COW, futex waits, OOM/overcommit and VM accounting). The donor's two
+   4-MiB emergency pools, large reserved arenas, optional huge-page paths,
+   JavaScript-specific failure policy and diagnostics are candidates for
+   removal or retuning, not invariants. Never infer resident or guaranteed
+   committed memory from address reservation or mprotect alone.
 3. Exercise early CRT/loader allocation before TLS, static and required dynamic
    startup, constructor/destructor reentry, pthread lifecycle, remote frees,
    multithreaded fork and child allocation, OOM, errno, zero-size/alignment,
    checked calloc overflow, realloc failure ownership, invalid/double-free
-   detection and metadata isolation. Test selected C malloc-family contracts
+   detection and metadata isolation. Make bootstrap ownership explicit: a
+   bounded raw-mapping or static bootstrap path with defined free/realloc
+   ownership and transition to normal heap, no second permanent heap.
+   Register fork/thread hooks before concurrent allocation; no allocation in
+   child repair or failure reporting, no unwinding across GlobalAlloc/C.
+   Verify allocator interposition/visibility, C/Rust ownership boundaries,
+   aligned allocation, malloc/free/realloc and errno contracts, no duplicate
+   global allocator or conflicting mi_* symbols, and untrusted environment
+   handling in secure execution. Test selected C malloc-family contracts
    and Rust GlobalAlloc/Layout paths independently. C++ allocation only if
    N0 requires it. Never claim safe arbitrary raw-pointer use.
 4. Benchmark the same XSH corpus and Asterinas processes against current XSH
-   allocator, crabc C mimalloc and pinned musl/mallocng where runnable. Capture
+   allocator, crabc C mimalloc and pinned musl/mallocng where runnable. Use
+   a controlled matrix: unchanged XSH on musl + default mimalloc, same
+   musl + donor; owned crabc + existing backend and equivalent XSH allocation
+   selection; then crabc + integrated donor with XSH routing Rust allocations
+   through the same provider. A same-runtime allocator comparison and a
+   same-allocator runtime comparison are separate; pin exact mimalloc
+   versions or report version effects. Check C/SQLite allocation separately.
+   Capture
    allocation sizes/lifetimes, short-lived commands, pipelines, shell
    interpreter churn, long-lived PID1, concurrent tasks, cross-thread frees,
    fork/exec, cold first allocation, syscalls, faults, VM reservations,
@@ -130,9 +232,18 @@ Use the existing focused test and performance harnesses where useful; simplify
 them rather than create another receipt framework. First establish pinned
 baseline workloads and run-to-run variance. Ratchet end-to-end runtime,
 startup, private memory and allocator retention, measuring instructions and
-syscalls as diagnostics rather than hard universal musl ceilings. Propose
-per-workload numerical budgets after baseline collection; require meaningful
-wins on representative target workloads and no unexplained material regressions.
+syscalls as diagnostics rather than hard universal musl ceilings. Predeclare
+per-workload numerical budgets after baseline collection but before candidate
+optimization. As initial proposed investment thresholds, require a reproducible
+>=10% elapsed/CPU improvement on at least one preselected important workload or
+>=25% improvement in post-idle/peak memory on a named pressure workload, with
+no >5% elapsed/CPU regression on priority rows (or a baseline-derived absolute
+noise allowance for sub-ms cases), no material growth in memory/footprint or
+P95/P99 latency, and exact behavior. A security/maintenance-only win may justify
+an explicitly approved alternative gate, not a silent waiver. Thresholds are
+proposals to ratify at N0, not measurements or universal release requirements.
+Use balanced interleaved release builds, warm/cold/cache-labeled runs, sufficient
+samples and raw results; no aggregate score hiding per-row regressions.
 Use same hardware, kernel, build mode and workload for comparisons; report
 Linux and Asterinas separately. Security/correctness is never traded for speed.
 
@@ -144,6 +255,8 @@ boot test. Maintain explicit blockers; no simulated or stale receipt is a
 substitute. Promotion is an owner decision on recorded evidence, not feature
 counts or a green historical F2 receipt.
 
-Resume at N0/N1: refresh consumer pins, inventory imports and kernel
-requirements, and stage the allocator donor as an isolated lane. No work on
+Resume at N0: refresh consumer pins, inventory imports and kernel requirements,
+prove static linkage and bound potential value. N1 may inspect/stage the donor
+and run the baseline within the N0 cap; no full allocator or ABI rewrite before
+the investment decision. No work on
 expanding musl parity, speculative portability or generic allocator coverage.
