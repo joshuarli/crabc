@@ -1,5 +1,11 @@
 # Campaign lanes
 
+> **2026-12-12 native campaign:** [the roadmap](roadmap.md#status) owns active
+> dispatch, including the N0 investment decision and Forge integration. The
+> F0–F3 queue, allocator-port permissions, cost waivers and architecture order
+> below are historical. Reuse file ownership, isolated worktrees and focused
+> checks where consistent with the roadmap; do not restart historical lanes.
+
 [plan.md](../plan.md) owns the active feature-completion campaign. The owner's
 2026-11-12 direction replaces the serial simplification campaign: finish the
 selected native x86-64 runtime with sustained parallel implementation,
@@ -202,6 +208,11 @@ follow-up. Feature completion itself does not promote a backend, a target or a
 public-support claim.
 
 ## Campaign operating rules
+
+> For current work, follow [roadmap Status](roadmap.md#status) and its
+> [N0 investment gate](roadmap.md#investment-gate-n0-before-substantial-implementation).
+> The rules below describe the superseded feature-completion campaign; they
+> do not waive native feasibility measurements or authorize work beyond N0.
 
 **Feature completeness first; all performance and memory budgets waived until
 then; independent work runs in parallel.** The owner's D23/D24 decisions in

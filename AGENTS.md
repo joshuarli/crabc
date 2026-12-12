@@ -7,7 +7,9 @@ scope must not weaken ordinary Unix semantics.
 ## Current direction
 
 Read [roadmap Status](docs/roadmap.md#status) before dispatch. The owner's
-2026-12-12 direction makes XSH and Asterinas the sole scope drivers.
+2026-12-12 direction makes XSH and Asterinas the runtime scope drivers.
+Forge is the shared compiler/build integration workstream: coevolve its
+codegen, owned-sysroot integration and cache correctness with these consumers.
 The native campaign supersedes F0–F3; preserve their evidence, not their parity
 or allocator promotion obligations. The roadmap is the single active plan. Respect its N0 investment gate and bounded feasibility tranche; no full allocator adaptation, ABI change or scope deletion before the relevant evidence and go decision.
 User direction governs, then the native roadmap, then retained scope and
@@ -54,6 +56,7 @@ python3 compat/x86_64/validate_parity_ledger.py
 | Build and installation | [docs/build-and-install.md](docs/build-and-install.md) |
 | Development workflow | [docs/development.md](docs/development.md) |
 | Roadmap and resume status | [docs/roadmap.md](docs/roadmap.md); historical qualification: [plan.md](plan.md) |
+| Native consumer/build closure and N0 evidence | [docs/evidence/native-consumer-closure.md](docs/evidence/native-consumer-closure.md), [Forge integration](docs/roadmap.md#forge-integration) |
 | Scope, oracles, dependencies and safety | [docs/scope.md](docs/scope.md) |
 | Selected behavior and hardening | [COMPATIBILITY-PROFILE.md](COMPATIBILITY-PROFILE.md) |
 | Active feature completion and allocator obligations | [docs/completion-requirements.md](docs/completion-requirements.md) |

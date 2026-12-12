@@ -12,6 +12,23 @@ parity objective. This direction supersedes all conflicting earlier campaign,
 scope, allocator, parity and performance rules. No new runtime qualification is
 claimed by this roadmap change.
 
+**Owner addition, 2026-12-12: Forge integration and coevolution are in scope.**
+Use the shared Forge compiler/build path already used by XSH and Asterinas;
+improve its concrete crabc integration, codegen and cache correctness where
+consumer evidence requires it. XSH and the selected Asterinas userspace remain
+the runtime scope drivers. [Forge integration](#forge-integration) is part of
+N0–N5, not a new general toolchain or portability campaign.
+
+**N0 source pass, 2026-12-12: HOLD.** The
+[consumer/build closure evidence](evidence/native-consumer-closure.md) pins
+XSH, Asterinas and Forge, classifies the current families, identifies required
+C/ABI/kernel boundaries and records the attempted build's environment blocker.
+No owned XSH executable, guest run or cost baseline was produced. The owned
+Rust link adapter also has source-demonstrated gaps for XSH's C archives,
+`dist` profile and distribution flags. Restore the pinned build environment
+and execute the bounded N0 replay; this is not an N1–N5 go decision, a completed
+runtime closure, or permission to delete scope.
+
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;
 F3 has no accepted correctness/release receipt on main. Preserve those facts,
@@ -25,11 +42,14 @@ is the exact handoff for old runs, not a second active queue. The retained
 
 ## Investment gate (N0, before substantial implementation)
 
-Review inputs (refresh and repin at execution): [XSH
+Source-reviewed inputs (refresh and repin before executable replay): [XSH
 `120482655f235559b9ac030b0689c06cc7f9fa03`](https://github.com/laputa-systems/xsh/tree/120482655f235559b9ac030b0689c06cc7f9fa03)
 and [Asterinas
-`fd0d526b707a2630840570248888c5985e737ed9`](https://github.com/laputa-systems/asterinas/tree/fd0d526b707a2630840570248888c5985e737ed9).
-These are review snapshots, not tested crabc consumer pins.
+`1b328a52a952e491095ba6634916c790b4ac78c2`](https://github.com/laputa-systems/asterinas/tree/1b328a52a952e491095ba6634916c790b4ac78c2),
+plus [Forge `aaf861b4359779e39baf840737882b4073bbb10c`](https://github.com/laputa-systems/forge/tree/aaf861b4359779e39baf840737882b4073bbb10c).
+These are source snapshots, not tested crabc consumer/toolchain pins. Use
+Forge's exact consumer-pinned release assets and backend compiler identity;
+the upstream-facing README is not the Laputa release lock.
 
 - XSH is a Rust/std program already using laputa-rustix (including direct
   Linux mechanisms), libc, bundled SQLite and other transitive dependencies.
@@ -50,7 +70,7 @@ These are review snapshots, not tested crabc consumer pins.
 - Asterinas is a kernel, not intrinsically a libc consumer. Target an
   explicitly selected, separately built XSH/Laputa guest userspace, beginning
   with a minimal initramfs and an executable smoke witness. Asterinas's
-  [existing roadmap](https://github.com/laputa-systems/asterinas/blob/fd0d526b707a2630840570248888c5985e737ed9/docs/roadmap.md)
+  [existing roadmap](https://github.com/laputa-systems/asterinas/blob/1b328a52a952e491095ba6634916c790b4ac78c2/docs/roadmap.md)
   (P17, LC-26–32/36) requires pinned musl Laputa/XSH and existing glibc kernel
   differential lanes; its regular initramfs uses BusyBox/Nix. Keep those
   controls unchanged. Do not port AsterNixOS, BusyBox, Hydrogen, LTP, the
@@ -59,6 +79,13 @@ These are review snapshots, not tested crabc consumer pins.
   kernels isolates kernel differences; different runtimes on the same kernel
   isolate runtime differences. Never use a crabc workaround to pass a kernel
   conformance test that failed under musl.
+- Audit the existing Forge paths in both consumers, exact backend/rustc and
+  release pins, host/target routing, build-std, native C inputs, owned-linker
+  selection and cache invalidation. Establish an LLVM control and an explicit
+  Forge candidate with the same product inputs; record target-crate LLVM
+  fallbacks. XSH currently keeps distribution and coverage builds on LLVM,
+  so ordinary Forge development success is not distribution qualification.
+  This inspection and a bounded integration proof share the N0 spend cap.
 - First demonstrate an unchanged, pinned release-shaped XSH build against the
   existing crabc static sysroot on x86-64 Linux, then run its minimal script,
   bundled SQLite, filesystem/process/thread/network smoke and representative
@@ -134,6 +161,62 @@ These are review snapshots, not tested crabc consumer pins.
   implementation with a safe C FFI contract. Reduce unsafe surface, duplicate
   machinery, code and dependencies in proportion to the consumer closure.
 
+## Forge integration
+
+Forge is a shared compiler backend and Cargo/build integration dependency,
+not another userspace runtime consumer. Improve the common
+[laputa-systems/forge](https://github.com/laputa-systems/forge) source rather
+than maintain a crabc-private backend. Coordinate tested revisions across the
+crabc sysroot, XSH products and Asterinas kernel/guest builds; a Forge-built
+kernel does not prove a Forge-built crabc userspace, or the reverse.
+
+1. **N0: pin and prove the interface.** Record the Forge source/release,
+   backend digest, matching rustc identity, target and actual per-crate codegen.
+   Reuse the consumers' Buildlib tool locks and Forge entry points. Preserve
+   the current LLVM distribution control. Start with existing no_std/CRT/TLS
+   and Rust-consumer fixtures, then the unchanged XSH product recipe; qualify
+   `build-std`, `dist`, panic strategy, CPU flags, static PIE and LTO explicitly.
+   Differences or LLVM fallback are labeled, never silently called equivalent.
+   Do not bump the pinned compiler, rebuild the core image or broaden the
+   toolchain merely to obtain a first green Forge result.
+2. **N2: close owned inputs through Forge.** Forge must honor the selected
+   crabc linker, CRT, headers, libc, builtins and required unwind provider.
+   Disable automatic musl/self-contained target inputs for the owned path.
+   Separate host build scripts/proc-macros from target objects, and route every
+   target C/assembly build through the audited compiler/archiver environment.
+   Reuse crabc's existing link/member/ELF checks; add only bounded support for
+   the actual consumer's native archives, profiles and flags. Include crabc's
+   direct rustc CRT/builtins producers in backend accounting; a Cargo wrapper
+   does not change them. Reuse Asterinas FG-1–FG-3 for kernel codegen/boot work.
+   Forge backend defects belong in Forge with reduced correctness tests; runtime/ABI defects
+   belong in crabc. Preserve raw failures and consumer semantics.
+3. **N2/N3: make cache identity follow product identity.** Initially use fresh
+   Cargo target directories and isolated Forge stores (or `--no-store`) for
+   each runtime, allocator and codegen cohort. Prove that changed headers, CRT,
+   libc/allocator, linker helpers, backend or effective flags invalidate the
+   affected objects and final link before sharing caches. Audit inputs selected
+   indirectly through crabc linker environment, not just paths in rustc argv.
+   Reuse Forge's existing store and diagnostics; do not add a second cache or
+   receipt framework.
+4. **N4: measure build and runtime improvements separately.** Compare cold,
+   warm, no-change and bounded-edit builds with the same pinned source and
+   product settings, recording wall/CPU time, memory and cache state. Runtime
+   measurements keep codegen fixed when comparing runtimes or allocators,
+   then vary Forge/LLVM on one fixed runtime/provider. Preserve per-workload
+   behavior and tail-latency evidence; a faster build is not a faster program.
+   Set build-time budgets from its own baseline, separate from runtime budgets.
+5. **N5: promote a coherent integration.** Replay clean and cached builds from
+   recorded Forge/compiler/product pins and inspect resolved target inputs.
+   Run the selected native Linux and Asterinas consumers, keeping existing
+   musl/glibc and LLVM controls. State the architecture, codegen, feature and
+   fallback matrix. Share/upstream common Forge fixes and pin their release;
+   do not remove an established control or claim full Forge coverage because
+   a wrapper command succeeded.
+
+These are consumer-driven integration obligations within the native gates.
+They do not authorize a compiler rewrite, generic Cargo compatibility project,
+new target platform or automatic N0 budget extension.
+
 ## Sequence
 
 Run independent evidence tasks concurrently; one integration owner reviews and
@@ -145,12 +228,12 @@ No broad new compatibility campaign.
 
 | Lane | Work | Exit |
 | --- | --- | --- |
-| N0 — Feasibility and consumer closure (P0) | Apply the investment gate above; refresh/pin [XSH](https://github.com/laputa-systems/xsh) and [Asterinas](https://github.com/laputa-systems/asterinas) heads. Map XSH binaries, PID1 and coreutils workloads, Rust std/FFI and transitive C dependencies, build/link modes, Asterinas initramfs and selected userspace executables. Inspect imports, relocations, headers, runtime traces, error paths and syscalls, including optional features actually enabled. Classify each current capability as required, internal dependency, parked or removable. | Investment-gate decision, consumer closure, executable witnesses or named blockers, cost attribution and acceptance budgets. |
+| N0 — Feasibility and consumer closure (P0) | Apply the investment gate above; refresh/pin XSH, Asterinas and Forge. Map binaries, PID1/coreutils, Rust std/FFI and transitive C dependencies, exact Forge/LLVM recipes, build/link/cache inputs and selected guest executables. Inspect imports, relocations, headers, runtime traces, error paths and syscalls, including enabled optional features. Classify current capabilities as required, internal dependency, parked or removable. | Investment-gate decision, consumer/build closure, executable witnesses or named blockers, cost attribution and proposed runtime/build budgets. |
 | N1 — XSH allocator (P0) | Temporarily vendor the actual XSH allocator, then adapt to crabc's owned primitives. See allocator contract below. | Standalone donor tests plus native allocator lifecycle and C/Rust ABI tests pass; no libc recursion or hidden dependency. |
-| N2 — Native ABI and kernel boundary (P0) | Qualify existing native sysroot identity and the minimal shared Linux/Asterinas ABI; only introduce incompatible changes if justified; measure syscall and memory semantics on both, propose targeted Asterinas improvements where a missing facility is valuable. Simplify loader/CRT/TLS/thread/process paths against N0. | Rebuilt XSH starts and executes the selected corpus with no foreign runtime. Required kernel semantics pass on Linux and Asterinas; unverified facilities remain named blockers. |
+| N2 — Native ABI, Forge and kernel boundary (P0) | Qualify the existing native sysroot, Forge codegen/owned-input/cache integration and minimal shared Linux/Asterinas ABI; introduce incompatible changes only if justified. Measure syscall and memory semantics on both kernels; propose targeted kernel improvements where valuable. Simplify loader/CRT/TLS/thread/process paths against N0. | Rebuilt XSH executes the selected corpus with no foreign runtime; Forge/LLVM inputs and fallbacks are explicit, cache invalidation is demonstrated. Required kernel semantics pass; unverified facilities remain named blockers. |
 | N3 — Cut scope (P0) | Prune unsupported public symbols, headers, facade APIs, dependencies, build modes, backends and tests only after dependency/ABI closure and runtime checks. Migrate the old parity/receipt dispatch to consumer-driven acceptance, keeping useful independent correctness tests and old reproducible evidence. Delete dead implementations rather than maintain a compatibility fork. | Smaller product and maintenance surface, no dangling symbols or references; removed capabilities explicitly recorded, existing relevant failures not hidden. |
-| N4 — Performance and hardening (P1) | Profile actual XSH/Asterinas workload, improve allocator, startup, mappings, threads, TLS, exec, IPC, and filesystem paths. Explore CFI, hardened jump/exit metadata, W^X/RELRO, CET/PAC/BTI where toolchain and kernel support them, prioritizing real threats and measurable cost. | End-to-end improvements and relevant stress/fault tests; no unsupported mitigation claims. |
-| N5 — Integration and promotion (P0) | Source-build and boot selected Asterinas userspace with crabc; run XSH system scripts and substantial workload corpus, including init/PID1 if selected. Remove temporary backend after a shared-source decision and promote only with recorded results. | Clean pinned artifacts, independent replay, explicit architecture/feature support matrix and no unresolved required safety/correctness blockers. |
+| N4 — Performance and hardening (P1) | Profile actual XSH/Asterinas workloads and improve allocator, startup, mappings, threads, TLS, exec, IPC and filesystem paths. Measure Forge cold/warm/edit build costs separately; improve shared codegen where consumer evidence warrants it. Explore CFI, hardened jump/exit metadata, W^X/RELRO and CET/PAC/BTI where toolchain and kernel support them, prioritizing real threats and measurable cost. | End-to-end runtime and separately reported build improvements, relevant stress/fault tests and backend-specific hardening evidence; no unsupported mitigation claims. |
+| N5 — Integration and promotion (P0) | Source-build through the pinned Forge integration and boot selected Asterinas userspace with crabc; run XSH scripts and substantial corpus, including init/PID1 if selected. Replay with clean/cached inputs and retained LLVM/runtime controls. Remove temporary backend after a shared-source decision and promote only on recorded results. | Coherent Forge/compiler/runtime pins, clean artifacts, independent replay, explicit architecture/codegen/feature matrix and no unresolved required safety/correctness blockers. |
 
 ## Allocator: XSH-first, Asterinas-aware
 
@@ -255,8 +338,9 @@ boot test. Maintain explicit blockers; no simulated or stale receipt is a
 substitute. Promotion is an owner decision on recorded evidence, not feature
 counts or a green historical F2 receipt.
 
-Resume at N0: refresh consumer pins, inventory imports and kernel requirements,
-prove static linkage and bound potential value. N1 may inspect/stage the donor
-and run the baseline within the N0 cap; no full allocator or ABI rewrite before
-the investment decision. No work on
+Resume the [held N0 executable pass](evidence/native-consumer-closure.md):
+restore the pinned environment, refresh consumer/Forge pins, close the bounded
+link-admission gaps, prove static linkage and bound potential value. N1 may
+inspect/stage the donor and run the baseline within the N0 cap; no full
+allocator or ABI rewrite before the investment decision. No work on
 expanding musl parity, speculative portability or generic allocator coverage.
