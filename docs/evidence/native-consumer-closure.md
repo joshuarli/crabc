@@ -905,6 +905,12 @@ deliberate wrong-status controls (12 cases total). This compares runtime
 and allocator together, not libc in isolation. It does not qualify disk
 persistence, full lifecycle, KVM, or promotion.
 
+The subsequent [ext2 restart diagnostic](https://github.com/laputa-systems/asterinas/blob/d0c80727436ae1c443d93b4b0178bd9c643ef7db/docs/forge-pvh-xsh-ext2.md)
+confirmed exact XSH record readback in fresh VMs on LLVM and native Forge.
+Both fresh readers then returned EIO unmounting the read-only block device.
+This is a shared kernel/device lifecycle issue, not a Crabc or Forge
+regression finding; full disk qualification remains open.
+
 ### Cost attribution and proposed decision
 
 The [measurement pass](#measurement-pass) puts numbers on the replaced
