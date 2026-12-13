@@ -4,9 +4,8 @@
 # One C object compiled by the installed dynamic driver is linked unchanged by
 # pinned musl, the owned static ET_EXEC/static-PIE drivers, and owned dynamic
 # PIE/non-PIE drivers. It reads ARCH_GET_FS/ARCH_GET_GS and performs only
-# non-mutating invalid arch_prctl calls; iopl/ioperm retain their invalid-only
-# EINVAL-versus-EPERM fingerprint. No success case grants I/O access and the
-# runner requests no capability or seccomp exception.
+# non-mutating invalid arch_prctl calls. The runner requests no capability or
+# seccomp exception.
 set -euo pipefail
 ulimit -c 0
 
@@ -14,7 +13,6 @@ readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
 readonly PROBE="$ROOT/compat/x86_64/libc_kernel_admin_probe.c"
 readonly ARCH_SOURCE="$ROOT/libc/src/c_abi/x86_64/arch_prctl.rs"
-readonly IO_SOURCE="$ROOT/libc/src/c_abi/x86_64/io_permissions.rs"
 readonly STATIC_PROVIDER_READER="$ROOT/compat/x86_64/kernel_admin_static_provider_reader.py"
 readonly INTERPRETER=/lib/ld-crabc-x86_64.so.1
 
@@ -76,7 +74,7 @@ assert_provider_symbols() {
 from pathlib import Path
 import sys
 
-expected = {"arch_prctl", "iopl", "ioperm"}
+expected = {"arch_prctl"}
 seen = set()
 for line in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
     fields = line.split()
@@ -106,21 +104,9 @@ assert_provider_instructions() {
         )
     fi
 
-    for symbol in arch_prctl iopl ioperm; do
-        case "$symbol" in
-            arch_prctl)
-                immediate='\$0x9e(,|[[:space:]]|$)'
-                raw_helper_suffix=syscall2
-                ;;
-            iopl)
-                immediate='\$0xac(,|[[:space:]]|$)'
-                raw_helper_suffix=syscall1
-                ;;
-            ioperm)
-                immediate='\$0xad(,|[[:space:]]|$)'
-                raw_helper_suffix=syscall3
-                ;;
-        esac
+    for symbol in arch_prctl; do
+        immediate='\$0x9e(,|[[:space:]]|$)'
+        raw_helper_suffix=syscall2
         report="$work/$label-$symbol.disassembly"
         if [ -n "$inspection_dir" ]; then
             inspected_artifact="$(nm -A --defined-only "$inspection_dir"/* |
@@ -149,10 +135,6 @@ assert_provider_instructions() {
             grep -Fq "$raw_helper_symbol" "$report" ||
                 fail "$label $symbol does not call its raw $raw_helper_suffix helper"
         fi
-        if [ "$symbol" != arch_prctl ] &&
-            grep -Eq '(^|[[:space:]])(in|out)([bwl])?([[:space:]]|$)|(^|[[:space:]])(ins|outs)[bwl]([[:space:]]|$)' "$report"; then
-            fail "$label $symbol unexpectedly contains a port-I/O instruction"
-        fi
     done
 }
 
@@ -164,7 +146,7 @@ assert_executable_shape() {
     readelf --program-headers --wide "$binary" >"$programs"
     readelf --dynamic --wide "$binary" >"$dynamic" || true
     readelf --symbols --wide "$binary" >"$symbols"
-    for symbol in arch_prctl iopl ioperm; do
+    for symbol in arch_prctl; do
         grep -Eq "[[:space:]]${symbol}$" "$symbols" ||
             fail "$mode executable does not retain $symbol"
     done
@@ -213,8 +195,7 @@ capture_status() {
     status=$?
     set -e
     printf '%s\n' "$status" >"$work/$label.status"
-    (( status <= 85 && (status & ~85) == 0 )) ||
-        fail "$label exited $status instead of an I/O errno fingerprint"
+    [ "$status" -eq 0 ] || fail "$label exited $status instead of 0"
     printf 'kernel-admin-observations-ok\n' | cmp - "$work/$label.stdout" ||
         fail "$label did not complete every kernel-administration observation"
     [ ! -s "$work/$label.stderr" ] || fail "$label wrote unexpected diagnostics"
@@ -258,7 +239,7 @@ if [ -n "$provided_static" ]; then
     provided_dynamic="$(realpath "$provided_dynamic")"
 fi
 [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
-for path in "$PROBE" "$ARCH_SOURCE" "$IO_SOURCE" "$STATIC_PROVIDER_READER"; do
+for path in "$PROBE" "$ARCH_SOURCE" "$STATIC_PROVIDER_READER"; do
     [ -f "$path" ] || fail "missing source input: $path"
 done
 
@@ -271,15 +252,13 @@ mkdir -p "$work/root"
 
 for marker in \
     'src/linux/arch_prctl.c::arch_prctl' 'SYS_ARCH_PRCTL' \
-    'pub unsafe extern "C" fn arch_prctl' 'ARCH_GET_FS' 'ARCH_GET_GS' \
-    'src/linux/iopl.c::iopl' 'src/linux/ioperm.c::ioperm'; do
-    grep -Fq "$marker" "$ARCH_SOURCE" "$IO_SOURCE" "$PROBE" ||
+    'pub unsafe extern "C" fn arch_prctl' 'ARCH_GET_FS' 'ARCH_GET_GS'; do
+    grep -Fq "$marker" "$ARCH_SOURCE" "$PROBE" ||
         fail "kernel-administration inputs omit $marker"
 done
 
 # Both product builders select the owned runtime. Its dependency graph makes
-# arch_prctl, iopl, and ioperm unconditional x86-64 owners; the focused
-# I/O-only archive remains a separate selected profile.
+# arch_prctl an unconditional x86-64 owner.
 if [ -n "$provided_static" ]; then
     readonly static_product="$provided_static"
     readonly dynamic_product="$provided_dynamic"
@@ -296,7 +275,7 @@ fi
 # roots disabled; the installed driver below compiles the one candidate object.
 gcc -std=c11 -nostdinc -isystem "$dynamic_product/usr/include" -H -E "$PROBE" \
     >/dev/null 2>"$work/header-trace"
-for header in errno.h stdint.h stdio.h sys/io.h sys/syscall.h bits/syscall.h; do
+for header in errno.h stdint.h stdio.h sys/syscall.h bits/syscall.h; do
     grep -Fq "$dynamic_product/usr/include/$header" "$work/header-trace" ||
         fail "installed workload omitted <$header>"
 done
@@ -354,4 +333,4 @@ receipt_arguments+=(--product "probe=$PROBE" --product "workload=$work/workload.
 python3 -B "$ROOT/compat/x86_64/native_shadow_receipt.py" write "${receipt_arguments[@]}"
 python3 -B "$STATIC_PROVIDER_READER" --read
 printf '%s\n' \
-    "x86 owned kernel administration: PASS (same object; pinned musl, static/static-PIE, dynamic PIE/non-PIE kernel/direct; ARCH_GET_FS/GS, non-mutating failures, invalid iopl/ioperm only); evidence: $work"
+    "x86 owned kernel administration: PASS (same object; pinned musl, static/static-PIE, dynamic PIE/non-PIE kernel/direct; ARCH_GET_FS/GS and non-mutating failures); evidence: $work"

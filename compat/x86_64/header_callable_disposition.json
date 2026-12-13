@@ -391,6 +391,20 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/prng/random.c"
+    },
+    {
+      "declarations": [],
+      "headers": [],
+      "id": "n3-cut-io-permissions-v1",
+      "members": [
+        "ioperm",
+        "iopl"
+      ],
+      "private_exports": [],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer changes x86 I/O privilege or port permissions; the sys/io.h inline port-I/O functions and arch_prctl stay.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 sys/io.h and src/linux/{iopl,ioperm}.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -1141,8 +1155,6 @@
         "inotify_init1",
         "inotify_rm_watch",
         "ioctl",
-        "ioperm",
-        "iopl",
         "isalnum",
         "isalnum_l",
         "isalpha",
@@ -1997,9 +2009,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1456,
+    "candidate_external_callable_count": 1454,
     "declared_unverified_feature_callable_count": 295,
-    "default_static_callable_count": 1112,
+    "default_static_callable_count": 1110,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -2008,8 +2020,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 70,
-    "missing_reference_declaration_record_count": 394,
+    "missing_reference_declaration_name_count": 72,
+    "missing_reference_declaration_record_count": 408,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

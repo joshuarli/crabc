@@ -84,7 +84,7 @@ execve fanotify_init fanotify_mark fexecve fpathconf get_current_dir_name
 getdomainname getdtablesize getegid getentropy geteuid getgid getgroups
 gethostname getitimer getlogin_r getpagesize getpgid getpgrp getpid getppid
 getpriority getrandom getresgid getresuid getrlimit getrusage getsid getuid
-init_module ioperm iopl isastream kill killpg klogctl mincore mlock mlock2
+init_module isastream kill killpg klogctl mincore mlock mlock2
 mount munlock nice pathconf pivot_root posix_madvise posix_spawn
 posix_spawn_file_actions_addchdir_np posix_spawn_file_actions_addclose
 posix_spawn_file_actions_adddup2 posix_spawn_file_actions_addfchdir_np

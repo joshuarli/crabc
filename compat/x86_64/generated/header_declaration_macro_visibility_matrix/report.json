@@ -52498,9 +52498,9 @@
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -52508,7 +52508,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/io.h",
-      "matched_identity_count": 19,
+      "matched_identity_count": 17,
       "profile": "c11-gnu",
       "reference": {
         "count": 19,
@@ -52519,15 +52519,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -52535,7 +52544,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/io.h",
-      "matched_identity_count": 19,
+      "matched_identity_count": 17,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 19,
@@ -52546,15 +52555,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -52562,7 +52580,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/io.h",
-      "matched_identity_count": 19,
+      "matched_identity_count": 17,
       "profile": "c11-strict",
       "reference": {
         "count": 19,
@@ -52573,15 +52591,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -52589,7 +52616,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/io.h",
-      "matched_identity_count": 19,
+      "matched_identity_count": 17,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 19,
@@ -52600,15 +52627,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -52616,7 +52652,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/io.h",
-      "matched_identity_count": 19,
+      "matched_identity_count": 17,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 19,
@@ -52627,15 +52663,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -52643,7 +52688,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/io.h",
-      "matched_identity_count": 19,
+      "matched_identity_count": 17,
       "profile": "c11-bsd",
       "reference": {
         "count": 19,
@@ -52654,15 +52699,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -52670,7 +52724,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/io.h",
-      "matched_identity_count": 19,
+      "matched_identity_count": 17,
       "profile": "cxx17-strict",
       "reference": {
         "count": 19,
@@ -52681,7 +52735,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -74156,7 +74219,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 286385,
+    "matched_identity_count": 286371,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -74171,7 +74234,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_identity_count": 8870,
+    "scope_cut_identity_count": 8884,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,

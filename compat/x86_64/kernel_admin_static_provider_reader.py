@@ -22,7 +22,7 @@ EXECUTIONS = ('static', 'static-pie', 'dynamic-pie-kernel', 'dynamic-pie-direct'
               'dynamic-non-pie-kernel', 'dynamic-non-pie-direct')
 SUCCESS = b'kernel-admin-observations-ok\n'
 
-PROVIDERS = ("arch_prctl", "iopl", "ioperm")
+PROVIDERS = ("arch_prctl",)
 REQUIRED_METADATA = ("FUNC", "GLOBAL", "DEFAULT")
 
 
@@ -116,11 +116,10 @@ def validate_component(root: Path = ROOT) -> shadow.Receipt:
     header_paths = re.findall(r'^\.+ (.+)$', header_trace, re.MULTILINE)
     if (not header_paths or any(not path.startswith(include) for path in header_paths)
             or any(include + header not in header_paths
-                   for header in ('errno.h', 'stdint.h', 'stdio.h', 'sys/io.h', 'sys/syscall.h', 'bits/syscall.h'))):
+                   for header in ('errno.h', 'stdint.h', 'stdio.h', 'sys/syscall.h', 'bits/syscall.h'))):
         raise ValueError('kernel-admin header trace has missing or ambient inputs')
     for label in ('static-archive', 'shared-libc'):
-        for provider, number, helper in (('arch_prctl', '9e', 'syscall2'), ('iopl', 'ac', 'syscall1'),
-                                        ('ioperm', 'ad', 'syscall3')):
+        for provider, number, helper in (('arch_prctl', '9e', 'syscall2'),):
             body = (logs / f'{label}-{provider}.disassembly').read_text()
             if not re.search(r'\$0x' + number + r'(,|\s|$)', body):
                 raise ValueError('kernel-admin provider syscall number differs')
@@ -130,15 +129,9 @@ def validate_component(root: Path = ROOT) -> shadow.Receipt:
                 if (not re.search(r'\s+syscall(?:\s|$)', helper_body)
                         or not any('raw_syscall' in name and helper in name and name in body for name in names)):
                     raise ValueError('kernel-admin raw syscall transfer differs')
-            if provider != 'arch_prctl' and re.search(r'(^|\s)(in|out)([bwl])?(\s|$)|(^|\s)(ins|outs)[bwl](\s|$)', body):
-                raise ValueError('kernel-admin provider contains a port-I/O instruction')
     original = (logs / 'oracle.status').read_bytes()
-    try:
-        status = int(original)
-    except ValueError as error:
-        raise ValueError('kernel-admin oracle status is malformed') from error
-    if original != f'{status}\n'.encode() or not 0 <= status <= 85 or status & ~85:
-        raise ValueError('kernel-admin oracle is not an I/O errno fingerprint')
+    if original != b'0\n':
+        raise ValueError('kernel-admin oracle did not exit 0')
     for label in ('oracle', *EXECUTIONS):
         if ((logs / (label + '.status')).read_bytes() != original
                 or (logs / (label + '.stdout')).read_bytes() != SUCCESS

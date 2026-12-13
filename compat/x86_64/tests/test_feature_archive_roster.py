@@ -285,7 +285,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
             ("x86-memory-special", {"explicit_bzero", "swab"}),
             ("x86-netdb-setent", {"sethostent", "setnetent"}),
             ("x86-sched-rr-interval", {"sched_rr_get_interval"}),
-            ("x86-io-permissions", {"ioperm", "iopl"}),
             ("x86-math-long-double-completion", {"exp10l", "fdiml", "pow10l"}),
             ("x86-filesystem-traversal", {"ftw", "nftw"}),
             (
@@ -398,11 +397,8 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         )
         archives = ROSTER.load_feature_archive_roster()
         identifiers = {archive.identifier for archive in archives}
-        for retired in ("x86-kernel-admin", "x86-io-permissions"):
-            with self.subTest(retired=retired):
-                self.assertNotIn(retired, identifiers)
-        for symbol in ("arch_prctl", "ioperm", "iopl"):
-            self.assertIn(symbol, static_exports)
+        self.assertNotIn("x86-kernel-admin", identifiers)
+        self.assertIn("arch_prctl", static_exports)
         self.assertEqual(
             tuple(
                 name
@@ -487,8 +483,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
             "_fini",
             "_init",
             "arch_prctl",
-            "ioperm",
-            "iopl",
         )
         self.assertEqual(
             tuple(name for name in expected_inherited if name in inherited),

@@ -561,7 +561,7 @@ applicability = "applicable"
 
 # This x86-only pair compares the pinned public sys/io.h entry point and its
 # private bits/io.h inline implementation. It deliberately inspects generated
-# objects instead of executing port I/O: privilege, iopl/ioperm linkage, and
+# objects instead of executing port I/O: privilege and
 # kernel-administration behavior stay outside header evidence.
 [sys_io_header_profile_matrix]
 id = "x86-sys-io-header-profile-matrix"
@@ -572,7 +572,7 @@ header_class = "pinned-non-uapi"
 subject_headers = ["sys/io.h", "bits/io.h"]
 profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
 row_count = 7
-scope = "The fixed x86 sys/io.h and bits/io.h header pair across seven isolated C11/C++17 profiles, compiled through pinned musl and raw-GCC project-header-first roots, checks iopl/ioperm declarations, twelve header-local in/out and repeated string-I/O inline forms, musl operand and direction-flag compiler constraints, C++ C linkage, no external inline-helper reference, and named object-code instructions. It inspects objects only and does not execute port I/O. This excludes iopl/ioperm artifact linkage and runtime behavior, system.kernel-admin capability, all-header closure, runtime completion, family promotion, and public support."
+scope = "The fixed x86 sys/io.h and bits/io.h header pair across seven isolated C11/C++17 profiles, compiled through pinned musl and raw-GCC project-header-first roots, checks twelve header-local in/out and repeated string-I/O inline forms, musl operand and direction-flag compiler constraints, C++ C linkage, no external inline-helper reference, and named object-code instructions. It inspects objects only and does not execute port I/O. This excludes runtime behavior, system.kernel-admin capability, all-header closure, runtime completion, family promotion, and public support."
 
 [[sys_io_header_profile_matrix.row]]
 profile = "c11-gnu"
@@ -1837,7 +1837,7 @@ state = "partial-verified"
 scope = "sys/io.h/bits/io.h x86 port-I/O inline declaration compiler-constraint and C++ C-linkage subset"
 owner = "libc.headers-layouts"
 evidence = ["x86-sys-io-header-profile-matrix"]
-description = "The selected x86 sys/io.h and bits/io.h C/C++ matrix proves seven isolated pinned-musl/project profile rows for iopl/ioperm declarations and the twelve header-local in/out and repeated string-I/O inline forms, preserving musl operand/direction-flag constraints, requested C++ C linkage, absence of an external inline helper, and named object instructions only. It never executes port I/O and excludes iopl/ioperm artifact linkage or runtime behavior, kernel-administration capability, all-header closure, runtime completion, and header-family promotion."
+description = "The selected x86 sys/io.h and bits/io.h C/C++ matrix proves seven isolated pinned-musl/project profile rows for the twelve header-local in/out and repeated string-I/O inline forms, preserving musl operand/direction-flag constraints, requested C++ C linkage, absence of an external inline helper, and named object instructions only. It never executes port I/O and excludes runtime behavior, kernel-administration capability, all-header closure, runtime completion, and header-family promotion."
 
 [[abi_facet]]
 id = "epoll-header-profile-matrix"

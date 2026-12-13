@@ -586,8 +586,6 @@ inotify_init
 inotify_init1
 inotify_rm_watch
 ioctl
-ioperm
-iopl
 isalnum
 isalnum_l
 isalpha

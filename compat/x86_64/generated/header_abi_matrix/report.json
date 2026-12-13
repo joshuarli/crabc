@@ -62697,9 +62697,9 @@
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -62710,7 +62710,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 19,
+        "matched_count": 17,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -62724,13 +62724,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm",
+          "signature": "int (unsigned long, unsigned long, int)|mangled=ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl",
+          "signature": "int (int)|mangled=iopl"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -62741,7 +62752,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 19,
+        "matched_count": 17,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -62755,13 +62766,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm",
+          "signature": "int (unsigned long, unsigned long, int)|mangled=ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl",
+          "signature": "int (int)|mangled=iopl"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -62772,7 +62794,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 19,
+        "matched_count": 17,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -62786,13 +62808,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm",
+          "signature": "int (unsigned long, unsigned long, int)|mangled=ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl",
+          "signature": "int (int)|mangled=iopl"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -62803,7 +62836,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 19,
+        "matched_count": 17,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -62817,13 +62850,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm",
+          "signature": "int (unsigned long, unsigned long, int)|mangled=ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl",
+          "signature": "int (int)|mangled=iopl"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -62834,7 +62878,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 19,
+        "matched_count": 17,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -62848,13 +62892,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm",
+          "signature": "int (unsigned long, unsigned long, int)|mangled=ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl",
+          "signature": "int (int)|mangled=iopl"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -62865,7 +62920,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 19,
+        "matched_count": 17,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -62879,13 +62934,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm",
+          "signature": "int (unsigned long, unsigned long, int)|mangled=ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl",
+          "signature": "int (int)|mangled=iopl"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 19,
+        "count": 17,
         "kind_counts": {
-          "function": 14,
+          "function": 12,
           "macro": 5
         }
       },
@@ -62896,7 +62962,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 19,
+        "matched_count": 17,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -62910,7 +62976,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ioperm",
+          "signature": "int (unsigned long, unsigned long, int)|mangled=ioperm"
+        },
+        {
+          "kind": "function",
+          "name": "iopl",
+          "signature": "int (int)|mangled=iopl"
+        }
+      ]
     },
     {
       "candidate": {

@@ -5572,7 +5572,6 @@ def validate_header_layout_foundation_manifest(
         and all(
             phrase in sys_io_scope
             for phrase in (
-                "iopl/ioperm declarations",
                 "twelve header-local",
                 "musl operand",
                 "direction-flag",
@@ -5580,7 +5579,6 @@ def validate_header_layout_foundation_manifest(
                 "no external inline-helper reference",
                 "object-code instructions",
                 "does not execute port I/O",
-                "iopl/ioperm artifact linkage",
                 "system.kernel-admin capability",
                 "all-header closure",
                 "runtime completion",
@@ -5647,13 +5645,11 @@ def validate_header_layout_foundation_manifest(
         and all(
             phrase in sys_io_matrix_evidence[0]["scope"]
             for phrase in (
-                "iopl/ioperm declarations",
                 "twelve header-local",
                 "operand/DF",
                 "C++ C linkage",
                 "object code only",
                 "never executes port I/O",
-                "iopl/ioperm artifact linkage",
                 "kernel-admin capability",
                 "all-header closure",
                 "runtime completion",

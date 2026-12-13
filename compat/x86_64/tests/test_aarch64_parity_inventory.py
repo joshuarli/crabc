@@ -107,11 +107,11 @@ class AArch64ParityInventoryTests(unittest.TestCase):
                 "capability_ledger digest drifted",
             ),
             (
-                lambda record: record["transitions"].append(dict(record["transitions"][-1])),
+                lambda record: record["transitions"].append(dict(record["transitions"][-1], scope_cuts=[])),
                 "does not change the capability ledger",
             ),
             (
-                lambda record: record["transitions"][-1].update(scope_cuts=["unrecorded-cut"]),
+                lambda record: record["transitions"][-2].update(scope_cuts=["unrecorded-cut"]),
                 "must name exactly the recorded scope cuts",
             ),
             (lambda record: record["transitions"][-1].update(capability_count=222), "capability count drifted"),
@@ -131,6 +131,14 @@ class AArch64ParityInventoryTests(unittest.TestCase):
                 with patch.object(inventory, "FROZEN_BASELINE_PATH", changed):
                     with self.assertRaisesRegex(inventory.InventoryError, message):
                         inventory.validate_frozen_baseline()
+
+    def test_only_cuts_of_unmeasured_callables_may_leave_the_ledger_unchanged(self) -> None:
+        # ioperm and iopl were never part of the measured AArch64 boundary;
+        # every other recorded cut removes a measured symbol or a header.
+        self.assertTrue(inventory.x86_only_scope_cut("n3-cut-io-permissions-v1"))
+        self.assertFalse(inventory.x86_only_scope_cut("n3-cut-clock-administration-v1"))
+        self.assertFalse(inventory.x86_only_scope_cut("n3-cut-wordexp-v1"))
+        self.assertFalse(inventory.x86_only_scope_cut("unrecorded-cut"))
 
     def test_inventory_counts_capabilities_against_the_settled_transition(self) -> None:
         scratch = ROOT / ".work" / "tmp"

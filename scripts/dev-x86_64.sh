@@ -2377,7 +2377,6 @@ general facade admission, or C ABI support claim.
   libc-ns-skiprr  run the static x86 crabc-libc DNS resource-record span slice
   libc-nameser-wire-aggregate  run the static x86 crabc-libc nameser wire/data composition slice
   libc-nameser-message-parser  run the static x86 crabc-libc nameserver message-parser slice
-  libc-io-permissions  run the opt-in static x86 iopl/ioperm negative-path slice
   libc-personality  run the static x86 process-personality slice
   libc-sched-getaffinity  run the static x86 GNU scheduler-affinity observation slice
   libc-sched-setaffinity  run the static x86 GNU scheduler-affinity mutation slice
@@ -4462,10 +4461,6 @@ run_libc_personality_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_personality.sh
 }
 
-run_libc_io_permissions_probe() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_io_permissions.sh
-}
-
 run_libc_alarm_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_alarm.sh
 }
@@ -6316,7 +6311,7 @@ case "$command" in
     libc-psignal|libc-process-signal) ;;
     libc-h-errno|libc-resolver-runtime) ;;
     libc-legacy-misc) ;;
-    libc-timerfd|libc-signalfd|libc-sigpause|libc-sigisemptyset|libc-sigandset-sigorset|libc-sigpending|libc-sigrtmax|libc-sigrtmin|libc-sched-getscheduler|libc-sched-rr-interval|libc-alarm|libc-ualarm|libc-interval-timers|libc-usleep|libc-sigaddset-sigdelset-sigfillset|libc-sched-getparam|libc-sched-setparam|libc-sched-setscheduler|libc-sched-getaffinity|libc-sched-setaffinity|libc-setfsuid|libc-setfsgid|libc-personality|libc-io-permissions) ;;
+    libc-timerfd|libc-signalfd|libc-sigpause|libc-sigisemptyset|libc-sigandset-sigorset|libc-sigpending|libc-sigrtmax|libc-sigrtmin|libc-sched-getscheduler|libc-sched-rr-interval|libc-alarm|libc-ualarm|libc-interval-timers|libc-usleep|libc-sigaddset-sigdelset-sigfillset|libc-sched-getparam|libc-sched-setparam|libc-sched-setscheduler|libc-sched-getaffinity|libc-sched-setaffinity|libc-setfsuid|libc-setfsgid|libc-personality) ;;
     libc-sched-cpucount|libc-sched-getcpu|libc-sched-priority-bounds|libc-sched-yield|libc-sched-get-priority-max|libc-sched-get-priority-min) ;;
     sched-cpu-set-source-form) ;;
     libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
@@ -10073,11 +10068,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-nameser-message-parser takes no arguments"
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_nameser_message_parser.sh
-        ;;
-    libc-io-permissions)
-        [ "$#" -eq 0 ] || fail "libc-io-permissions takes no arguments"
-        ensure_image
-        run_libc_io_permissions_probe
         ;;
     libc-personality)
         [ "$#" -eq 0 ] || fail "libc-personality takes no arguments"

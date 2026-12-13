@@ -249,8 +249,8 @@ and strong-wrapper ELF shapes explicit; it does not widen headers or resolve
 the ABI-differential family.
 
 [kernel-admin-abi.md](kernel-admin-abi.md) records the owned native
-`arch_prctl`/`iopl`/`ioperm` provider component, its pinned-musl source mapping,
-same-object product matrix, and the invalid-only privilege boundary. It remains
+`arch_prctl` provider component, its pinned-musl source mapping,
+and same-object product matrix. It remains
 private component evidence and does not complete kernel administration or a
 runtime family.
 

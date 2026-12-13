@@ -13,8 +13,6 @@
 
 #include <sys/io.h>
 
-typedef int (*iopl_signature)(int);
-typedef int (*ioperm_signature)(unsigned long, unsigned long, int);
 typedef void (*outb_signature)(unsigned char, unsigned short);
 typedef void (*outw_signature)(unsigned short, unsigned short);
 typedef void (*outl_signature)(unsigned int, unsigned short);
@@ -24,10 +22,6 @@ typedef unsigned int (*inl_signature)(unsigned short);
 typedef void (*outs_signature)(unsigned short, const void *, unsigned long);
 typedef void (*ins_signature)(unsigned short, void *, unsigned long);
 
-_Static_assert(__builtin_types_compatible_p(__typeof__(&iopl), iopl_signature),
-               "iopl declaration");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&ioperm), ioperm_signature),
-               "ioperm declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&outb), outb_signature),
                "outb inline declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&outw), outw_signature),
@@ -53,8 +47,6 @@ _Static_assert(__builtin_types_compatible_p(__typeof__(&insw), ins_signature),
 _Static_assert(__builtin_types_compatible_p(__typeof__(&insl), ins_signature),
                "insl inline declaration");
 
-static iopl_signature crabc_x86_iopl_reference __attribute__((used)) = iopl;
-static ioperm_signature crabc_x86_ioperm_reference __attribute__((used)) = ioperm;
 static volatile unsigned char crabc_x86_inb_result;
 static volatile unsigned short crabc_x86_inw_result;
 static volatile unsigned int crabc_x86_inl_result;

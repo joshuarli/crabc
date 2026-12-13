@@ -1397,7 +1397,7 @@
       "capability_count": 9,
       "contract_state": "implemented-foundation",
       "id": "libc.posix-runtime",
-      "verified_artifact_count": 168,
+      "verified_artifact_count": 167,
       "verified_slice_count": 9
     },
     {
@@ -1854,6 +1854,16 @@
         "scope_cuts": [
           "n3-cut-bsd-random-v1"
         ]
+      },
+      {
+        "capability_count": 217,
+        "capability_ledger_sha256": "6721383169fc2d5f43c35fe1386b342e355638885788e93bd4aeeff2f7cf87fa",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: x86 I/O permission calls (ioperm, iopl) removed; sys/io.h inline port I/O and arch_prctl retained",
+        "scope_cuts": [
+          "n3-cut-io-permissions-v1"
+        ]
       }
     ]
   },
@@ -2291,10 +2301,6 @@
     {
       "family": "libc.posix-runtime",
       "id": "static-c-intmax-arithmetic"
-    },
-    {
-      "family": "libc.posix-runtime",
-      "id": "static-c-iopl-ioperm"
     },
     {
       "family": "libc.posix-runtime",
@@ -3310,7 +3316,7 @@
     "aarch64_capability_ledger": "6721383169fc2d5f43c35fe1386b342e355638885788e93bd4aeeff2f7cf87fa",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "4ce560d8eeb1fa7948e9d6059157adbb493e75a183d390c120cba79ceed62239"
+    "x86_static_c_exports": "2f38243d009f14ffe68db4d05d071a3de26658bf0c91b9f8ada9d86126da9772"
   },
   "unsupported_contracts": [
     {
@@ -3322,7 +3328,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1284,
+    "selected_static_export_count": 1282,
     "selected_static_exports_in_aarch64_dynamic_candidate_set": 1217
   }
 }

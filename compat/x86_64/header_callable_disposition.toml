@@ -297,3 +297,12 @@ source_oracle = "Pinned musl 1.2.6 stdlib.h and src/prng/random.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer seeds or switches BSD lagged-Fibonacci generator state; rand, srand and rand_r stay as the C PRNG surface."
 headers = []
 members = ["initstate", "random", "setstate", "srandom"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-io-permissions-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 sys/io.h and src/linux/{iopl,ioperm}.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer changes x86 I/O privilege or port permissions; the sys/io.h inline port-I/O functions and arch_prctl stay."
+headers = []
+members = ["ioperm", "iopl"]

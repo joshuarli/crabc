@@ -1031,8 +1031,6 @@
         "inotify_init1",
         "inotify_rm_watch",
         "ioctl",
-        "ioperm",
-        "iopl",
         "isalnum",
         "isalnum_l",
         "isalpha",
@@ -11083,36 +11081,6 @@
         "sys/mount.h",
         "sys/mtio.h",
         "sys/stropts.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 15,
-      "name": "ioperm",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned long, unsigned long, int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 14,
-      "name": "iopl",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int)",
-      "visible_from_headers": [
-        "sys/io.h"
       ]
     },
     {
@@ -41519,36 +41487,6 @@
         "sys/mount.h",
         "sys/mtio.h",
         "sys/stropts.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 15,
-      "name": "ioperm",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned long, unsigned long, int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 14,
-      "name": "iopl",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int)",
-      "visible_from_headers": [
-        "sys/io.h"
       ]
     },
     {
@@ -71987,36 +71925,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 15,
-      "name": "ioperm",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned long, unsigned long, int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 14,
-      "name": "iopl",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "ctype.h",
       "line": 16,
       "name": "isalnum",
@@ -98312,36 +98220,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 15,
-      "name": "ioperm",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned long, unsigned long, int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 14,
-      "name": "iopl",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "ctype.h",
       "line": 16,
       "name": "isalnum",
@@ -123446,36 +123324,6 @@
         "sys/mount.h",
         "sys/mtio.h",
         "sys/stropts.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 15,
-      "name": "ioperm",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned long, unsigned long, int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 14,
-      "name": "iopl",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int)",
-      "visible_from_headers": [
-        "sys/io.h"
       ]
     },
     {
@@ -152291,36 +152139,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 15,
-      "name": "ioperm",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned long, unsigned long, int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 14,
-      "name": "iopl",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "ctype.h",
       "line": 16,
       "name": "isalnum",
@@ -183375,36 +183193,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 15,
-      "name": "ioperm",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned long, unsigned long, int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/io.h",
-      "line": 14,
-      "name": "iopl",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int)",
-      "visible_from_headers": [
-        "sys/io.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "ctype.h",
       "line": 16,
       "name": "isalnum",
@@ -205434,6 +205222,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 12,
+      "name": "ioperm",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 11,
+      "name": "iopl",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 133,
       "name": "jrand48",
@@ -206348,6 +206162,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 12,
+      "name": "ioperm",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 11,
+      "name": "iopl",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
       ]
     },
     {
@@ -207071,6 +206911,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 12,
+      "name": "ioperm",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 11,
+      "name": "iopl",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 42,
       "name": "lfind",
@@ -207521,6 +207387,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 12,
+      "name": "ioperm",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 11,
+      "name": "iopl",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
       ]
     },
     {
@@ -208068,6 +207960,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 12,
+      "name": "ioperm",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 11,
+      "name": "iopl",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
       ]
     },
     {
@@ -208933,6 +208851,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 12,
+      "name": "ioperm",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 11,
+      "name": "iopl",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
       ]
     },
     {
@@ -209905,6 +209849,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 12,
+      "name": "ioperm",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/io.h",
+      "line": 11,
+      "name": "iopl",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/io.h"
       ]
     },
     {
@@ -434233,18 +434203,18 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 18921,
+      "external": 18907,
       "inline": 518,
       "macro": 5202,
-      "missing": 394
+      "missing": 408
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 295,
-      "default_static": 1112,
+      "default_static": 1110,
       "unprovided": 11,
       "verified_feature_archives": 38
     },
-    "candidate_external_callable_count": 1456,
+    "candidate_external_callable_count": 1454,
     "candidate_public_header_count": 183,
     "complete": false,
     "incomplete_reasons": [
