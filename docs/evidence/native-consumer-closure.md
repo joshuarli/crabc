@@ -628,7 +628,10 @@ the owned build replaces, not what they cost:
   the Forge link receives no fat-LTO object.
 
 The owner decided on 2026-12-12 to keep the static XSH path and to hold
-allocator adaptation, runtime expansion and Forge distribution claims. Scope deletion still needs the evidence listed
+allocator adaptation, runtime expansion and Forge distribution claims. After the
+Forge rerun passed, the owner lifted the Forge hold the same day. Forge may be
+named the distribution codegen for this product within the evidence above, and
+LLVM remains the retained control. Scope deletion still needs the evidence listed
 under [required closure](#required-closure-and-current-family-dispositions).
 
 [xsh]: https://github.com/laputa-systems/xsh/tree/120482655f235559b9ac030b0689c06cc7f9fa03

@@ -46,7 +46,14 @@ covers the Linux static path, the guest and Forge:
 adaptation, runtime expansion and Forge distribution claims. LLVM remains the
 distribution control; rerun the Forge candidate once FRG-1 is fixed. This is not
 an N1–N5 go decision or permission to delete scope. The rerun passed the same
-day. The hold on Forge distribution claims stands until the owner revisits it.
+day.
+
+**Owner decision, 2026-12-12 (after the rerun):** lift the hold on Forge
+distribution claims. Forge may be named the distribution codegen for this static
+XSH product, within the recorded evidence: no fallback on target units, the
+selected Linux rows, and guest startup and SQLite. LLVM stays the retained
+control. Cache identity and the missing fat-LTO object remain open, and
+allocator adaptation and runtime expansion stay held.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;
