@@ -610,6 +610,7 @@ def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
         "symbol_count": len(candidate),
         "classified_symbol_count": len(symbol_owners),
         "unclassified_symbol_count": len(missing_symbols),
+        "scope_cut_symbol_count": len(scope_cut & set(candidate)),
         "unclassified_capability_count": 0,
         "classification_counts": dict(sorted(classification_counts.items())),
         "status_counts": dict(sorted(status_counts.items())),

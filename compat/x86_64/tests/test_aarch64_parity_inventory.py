@@ -132,6 +132,15 @@ class AArch64ParityInventoryTests(unittest.TestCase):
                     with self.assertRaisesRegex(inventory.InventoryError, message):
                         inventory.validate_frozen_baseline()
 
+    def test_inventory_counts_capabilities_against_the_settled_transition(self) -> None:
+        scratch = ROOT / ".work" / "tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+            changed = self.changed_frozen_record(directory, lambda record: record.update(capability_count=1))
+            with patch.object(inventory, "FROZEN_BASELINE_PATH", changed):
+                report = inventory.build_inventory()
+        self.assertEqual(report["baseline"]["capability_count"], settled_capability_count())
+
     def test_frozen_baseline_record_captures_the_settlement_identity(self) -> None:
         frozen = inventory.validate_frozen_baseline()
         self.assertEqual(

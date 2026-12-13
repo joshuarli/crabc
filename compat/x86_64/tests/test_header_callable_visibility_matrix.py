@@ -126,12 +126,15 @@ class HeaderCallableVisibilityMatrixTests(unittest.TestCase):
         self.assertEqual(headers["stdatomic.h"].cxx_linkage, "no-callable-surface")
         self.assertEqual(
             report["summary"]["comparison_counts"],
-            {
-                "candidate-only-reviewed-project-c-abi-extension": 56,
-                "candidate-only-reviewed-native-callable-extension": 28,
-                "matched": 1252,
-                "oracle-not-applicable": 1,
-            },
+            MATRIX.load_scope_cut_record().comparison_counts(
+                {
+                    "candidate-only-reviewed-project-c-abi-extension": 56,
+                    "candidate-only-reviewed-native-callable-extension": 28,
+                    "matched": 1252,
+                    "oracle-not-applicable": 1,
+                },
+                7,
+            ),
         )
         self.assertEqual(report["summary"]["candidate_only_callable_count"], 28)
         self.assertEqual(report["summary"]["reference_only_callable_count"], 0)

@@ -661,17 +661,16 @@ def subtract_scope_cut_rows(baseline: Mapping[str, Any], record: ScopeCutRecord)
     """Move each recorded scope-cut header's baseline-matched rows to the scope-cut comparison."""
 
     expected = copy.deepcopy(dict(baseline))
-    cut_rows = len(record.headers) * int(baseline["profile_count"])
+    profile_count = int(baseline["profile_count"])
     expected["candidate_public_header_count"] -= len(record.headers)
-    for key in ("comparison_counts", "source_form_comparison_counts"):
-        if key in expected:
-            counts = dict(expected[key])
-            counts["matched"] -= cut_rows
-            if cut_rows:
-                counts["scope-cut"] = cut_rows
-            expected[key] = dict(sorted(counts.items()))
+    try:
+        for key in ("comparison_counts", "source_form_comparison_counts"):
+            if key in expected:
+                expected[key] = record.comparison_counts(expected[key], profile_count)
+    except HeaderCallableDispositionError as error:
+        raise LedgerError(str(error)) from error
     if "comparable_row_count" in expected:
-        expected["comparable_row_count"] -= cut_rows
+        expected["comparable_row_count"] -= len(record.headers) * profile_count
     return expected
 
 

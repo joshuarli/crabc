@@ -153,8 +153,9 @@ class HeaderCallableDispositionTests(unittest.TestCase):
             summary["unprovided_callable_count"],
         )
         self.assertEqual(summary["undispositioned_candidate_callable_count"], 0)
-        self.assertEqual(summary["missing_reference_declaration_name_count"], 0)
-        self.assertEqual(summary["missing_reference_declaration_record_count"], 0)
+        scope_cut = DISPOSITION.load_scope_cut_record()
+        self.assertEqual(summary["missing_reference_declaration_name_count"], len(scope_cut.callables))
+        self.assertEqual(summary["missing_reference_declaration_record_count"] == 0, not scope_cut.callables)
         self.assertEqual(summary["undispositioned_missing_reference_name_count"], 0)
         self.assertTrue(summary["missing_reference_declaration_routing_complete"])
         self.assertTrue(summary["header_ownership_routing_complete"])
@@ -479,11 +480,8 @@ class HeaderCallableDispositionTests(unittest.TestCase):
         self.assertFalse(unix_mechanisms & deferred)
 
     def test_owned_filesystem_mechanisms_are_planned_owned_static_providers(self) -> None:
-        contract = DISPOSITION.load_contract()
         report = json.loads(CHECKED_REPORT.read_text(encoding="utf-8"))
 
-        self.assertEqual(contract.missing_reference_declaration_groups, ())
-        self.assertEqual(report["missing_reference_declaration_groups"], [])
         filesystem_mechanisms = {
             "fallocate",
             "fchmodat",
@@ -509,6 +507,7 @@ class HeaderCallableDispositionTests(unittest.TestCase):
         }
         self.assertTrue(filesystem_mechanisms <= providers["x86-owned-static-runtime"])
         self.assertFalse(filesystem_mechanisms & deferred)
+        self.assertFalse(filesystem_mechanisms & DISPOSITION.load_scope_cut_record().callables)
         self.assertFalse(
             filesystem_mechanisms
             & set(report["primary_disposition"]["default_static"]["members"])
@@ -637,6 +636,27 @@ class HeaderCallableDispositionTests(unittest.TestCase):
             "atomic_thread_fence",
         ):
             self.assertIn(symbol, default_static)
+
+    def test_cut_headers_move_their_matched_rows_to_the_scope_cut_comparison(self) -> None:
+        group = DISPOSITION.MissingReferenceDeclarationGroup(
+            identifier="scope-cut-ether",
+            semantic_family="libc.c-abi-compat",
+            resolution="scope-cut",
+            source_oracle="Pinned musl 1.2.6 netinet/ether.h",
+            reason="No consumer references the entry points.",
+            headers=("netinet/ether.h",),
+            members=("ether_aton",),
+        )
+        record = DISPOSITION.ScopeCutRecord((group,))
+        baseline = {"matched": 1252, "oracle-not-applicable": 1}
+
+        self.assertEqual(
+            record.comparison_counts(baseline, 7),
+            {"matched": 1245, "oracle-not-applicable": 1, "scope-cut": 7},
+        )
+        self.assertEqual(DISPOSITION.ScopeCutRecord().comparison_counts(baseline, 7), baseline)
+        with self.assertRaises(DISPOSITION.HeaderCallableDispositionError):
+            record.comparison_counts({"matched": 6}, 7)
 
     def test_zero_missing_reference_names_do_not_complete_header_declaration_parity(self) -> None:
         contract = DISPOSITION.load_contract()

@@ -208,12 +208,15 @@ class HeaderDeclarationMacroVisibilityMatrixTests(unittest.TestCase):
 
         self.assertEqual(
             report["summary"]["comparison_counts"],
-            {
-                "candidate-only-reviewed-native-callable-extension": 28,
-                "candidate-only-reviewed-project-c-abi-extension": 56,
-                "matched": 1252,
-                "oracle-not-applicable": 1,
-            },
+            MATRIX.header_abi_matrix.scope_cut_record().comparison_counts(
+                {
+                    "candidate-only-reviewed-native-callable-extension": 28,
+                    "candidate-only-reviewed-project-c-abi-extension": 56,
+                    "matched": 1252,
+                    "oracle-not-applicable": 1,
+                },
+                7,
+            ),
         )
         self.assertEqual(
             report["summary"]["reviewed_native_callable_extension_identity_count"], 28
@@ -221,7 +224,10 @@ class HeaderDeclarationMacroVisibilityMatrixTests(unittest.TestCase):
         self.assertEqual(
             report["summary"]["reviewed_native_callable_extension_row_count"], 28
         )
-        self.assertEqual(report["summary"]["matched_identity_count"], 295255)
+        self.assertEqual(
+            report["summary"]["matched_identity_count"],
+            295255 - report["summary"]["scope_cut_identity_count"],
+        )
         self.assertEqual(report["summary"]["source_form_difference_count"], 2)
         self.assertEqual(report["summary"]["source_form_difference_row_count"], 2)
         self.assertEqual(report["summary"]["source_form_only_difference_row_count"], 2)

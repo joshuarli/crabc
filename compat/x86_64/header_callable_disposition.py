@@ -124,6 +124,18 @@ class ScopeCutRecord:
     def headers(self) -> frozenset[str]:
         return frozenset(header for group in self.groups for header in group.headers)
 
+    def comparison_counts(self, baseline: Mapping[str, int], profile_count: int) -> dict[str, int]:
+        """Move each cut header's rows from the pinned baseline's matched rows to the scope-cut comparison."""
+
+        cut_rows = len(self.headers) * profile_count
+        counts = dict(baseline)
+        counts["matched"] -= cut_rows
+        if counts["matched"] < 0:
+            raise HeaderCallableDispositionError("recorded scope-cut headers exceed the pinned baseline's matched rows")
+        if cut_rows:
+            counts[MISSING_REFERENCE_RESOLUTION] = cut_rows
+        return dict(sorted(counts.items()))
+
 
 @dataclass(frozen=True)
 class DispositionContract:

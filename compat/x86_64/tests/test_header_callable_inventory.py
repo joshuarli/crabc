@@ -490,11 +490,13 @@ class HeaderCallableInventoryTests(unittest.TestCase):
 
         self.assertEqual(report["schema"], INVENTORY.SCHEMA)
         self.assertEqual(report["summary"]["pinned_public_header_count"], 183)
-        self.assertEqual(report["summary"]["candidate_public_header_count"], 191)
+        self.assertEqual(
+            report["summary"]["candidate_public_header_count"], 191 - len(INVENTORY.scope_cut_record().headers)
+        )
         self.assertFalse(report["summary"]["complete"])
         self.assertEqual(
             set(report["summary"]["callable_classification_counts"]),
-            {"external", "inline", "macro"},
+            {"external", "inline", "macro"} | ({"missing"} if INVENTORY.scope_cut_record().callables else set()),
         )
         complement = report["static_export_complement"]["members"]
         self.assertEqual(complement, sorted(complement))

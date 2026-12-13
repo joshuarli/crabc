@@ -616,7 +616,7 @@ def build_inventory() -> dict[str, Any]:
         )
     require(set(owners) == set(baseline_capabilities), "x86 ledger no longer maps every AArch64 capability exactly once")
     require(
-        len(owners) == frozen_baseline["capability_count"],
+        len(owners) == settled_capability_ledger(frozen_baseline)[1],
         "x86 ledger no longer maps the frozen AArch64 capability count exactly once",
     )
 
