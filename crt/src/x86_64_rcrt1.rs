@@ -25,7 +25,10 @@ _start:
     mov r15, rsp
     xor ebp, ebp
     and rsp, -16
-    sub rsp, 96
+    sub rsp, 112
+    xor eax, eax
+    mov QWORD PTR [rsp + 96], rax
+    mov QWORD PTR [rsp + 104], rax
 
     // Walk argc, argv, envp, then auxv for AT_PHDR/AT_PHENT/AT_PHNUM.
     mov rax, QWORD PTR [r15]
@@ -735,11 +738,21 @@ _start:
     // Inputs: rdi = runtime start address, rsi = nonzero byte length, edx =
     // nonzero when the target must be writable. This is intentionally an
     // internal jump helper so it cannot use a call stack, GOT, or TLS.
+    // [rsp + 96, rsp + 104) holds the last writable PT_LOAD runtime range a
+    // writable request matched, so relocation targets avoid a header scan.
 .Lstatic_pie_require_load_range:
     test rsi, rsi
     jz .Lstatic_pie_fail
     add rsi, rdi
     jc .Lstatic_pie_fail
+    test edx, edx
+    jz .Lstatic_pie_require_load_range_scan
+    cmp rdi, QWORD PTR [rsp + 96]
+    jb .Lstatic_pie_require_load_range_scan
+    cmp rsi, QWORD PTR [rsp + 104]
+    ja .Lstatic_pie_require_load_range_scan
+    jmp r11
+.Lstatic_pie_require_load_range_scan:
     mov r8, r12
     xor r9d, r9d
 .Lstatic_pie_require_load_range_next:
@@ -763,6 +776,11 @@ _start:
     jb .Lstatic_pie_require_load_range_advance
     cmp rsi, rcx
     ja .Lstatic_pie_require_load_range_advance
+    test edx, edx
+    jz .Lstatic_pie_require_load_range_found
+    mov QWORD PTR [rsp + 96], rax
+    mov QWORD PTR [rsp + 104], rcx
+.Lstatic_pie_require_load_range_found:
     jmp r11
 .Lstatic_pie_require_load_range_advance:
     add r8, 56

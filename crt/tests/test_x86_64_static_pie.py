@@ -197,6 +197,22 @@ def corrupt_first_relative_relocation(path: Path) -> Path:
     raise AssertionError("RELA static PIE has no R_X86_64_RELATIVE entry to corrupt")
 
 
+def retarget_last_relative_relocation(path: Path, target: int, suffix: str) -> Path:
+    data, program_headers = elf_layout(path)
+    tags = dynamic_tags(data, program_headers)
+    table = virtual_offset(program_headers, tags[DT_RELA])
+    relative = [offset for offset in range(table, table + tags[DT_RELASZ], 24)
+                if struct.unpack_from("<Q", data, offset + 8)[0] & 0xFFFFFFFF == R_X86_64_RELATIVE]
+    if len(relative) < 2:
+        raise AssertionError("fixture needs an earlier relative relocation to precede the retargeted one")
+    mutable = bytearray(data)
+    struct.pack_into("<Q", mutable, relative[-1], target)
+    changed = path.with_name(path.name + suffix)
+    changed.write_bytes(mutable)
+    changed.chmod(0o755)
+    return changed
+
+
 def duplicate_relro_header(path: Path) -> Path:
     data, headers = elf_layout(path)
     relro = next(index for index, header in enumerate(headers) if header[0] == 0x6474e552)
@@ -774,6 +790,18 @@ class X86_64StaticPieTests(unittest.TestCase):
                         [str(malformed)], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False
                     )
                     self.assertEqual(rejected.returncode, 127, rejected.stderr.decode(errors="replace"))
+                    _, headers = elf_layout(executable)
+                    read_only = next(header for header in headers if header[0] == PT_LOAD and not header[1] & 2)
+                    writable = [header for header in headers if header[0] == PT_LOAD and header[1] & 2][-1]
+                    for target, suffix in (((read_only[3] + 7) & -8, ".read-only-target"),
+                                           ((writable[3] + writable[6] + 7) & -8, ".past-writable-target")):
+                        retargeted = subprocess.run(
+                            [str(retarget_last_relative_relocation(executable, target, suffix))],
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+                            preexec_fn=disable_core_dump,
+                        )
+                        self.assertEqual(retargeted.returncode, 127, f"{suffix}: {retargeted.stderr.decode(errors='replace')}")
+                        self.assertEqual(retargeted.stdout, b"")
 
     def test_static_pie_bundle_consumes_owned_crt_and_rust_builtins_only(self) -> None:
         if os.environ.get("CRABC_CRT_X86_64_EVIDENCE_SLICE") != "bundle":
