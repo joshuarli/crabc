@@ -76,10 +76,11 @@ host, with instruction, fault and syscall counts and sampled attribution.
 - Peak RSS is 14–31% higher. Burst and idle memory show no difference.
 - XSH references 239 of `libc.a`'s 3,009 public symbols.
 
-**Proposed decision, awaiting the owner:** narrow go, no expansion. Maintain
-the static sysroot. Run N3 against the referenced set once Asterinas has had
-the same check, plus the single N4 startup fix (CRAB-33). Drop N1 and broad N4.
-Scope N2 to qualifying the existing sysroot.
+**Owner decision, 2026-12-12 (after the measurement pass): narrow go, no
+expansion.** Maintain the static sysroot. Run N3 against the referenced set
+once Asterinas userspace has had the same check. Run the single N4 startup
+fix (CRAB-33) and re-measure startup. Drop N1 and broad N4. Scope N2 to
+qualifying the existing sysroot for XSH and Asterinas, with no new ABI.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;

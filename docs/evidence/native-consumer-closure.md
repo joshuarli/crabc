@@ -773,7 +773,7 @@ improves by 10% or more, startup regresses by more than 5%, and memory misses
 the 25% budget in the wrong direction on peak RSS. The two rows that clear 10%,
 traversal and sort, were not preselected priorities.
 
-**Proposed decision (awaiting the owner): narrow go, no expansion.** Keep and
+**Owner decision, 2026-12-12: narrow go, no expansion.** Keep and
 maintain the static sysroot. Run N3, cutting scope against the 239 referenced
 symbols once Asterinas userspace has had the same check. Run one targeted N4
 item, the CRT relocation check, and re-measure startup. Drop N1, and drop
