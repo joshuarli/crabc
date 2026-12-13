@@ -38,12 +38,12 @@ Next: 34
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### CRAB-33 · P2 · Static-PIE startup rescans program headers for every relocation
+### CRAB-33 · P3 · AArch64 static-PIE startup rescans program headers for every relocation
 
 - **Area:** CRT / static-PIE startup
-- **Where:** crt/src/x86_64_rcrt1.rs:173-215 (and the AArch64 counterpart in crt/src/aarch64_rcrt1.rs:180-211)
-- **Problem:** The hardened relocation pass validates each `R_X86_64_RELATIVE` target by scanning the program headers for its writable `PT_LOAD`. For release XSH (10,156 relocations) that loop is 41% of startup user instructions, about 540 K against about 100 K for musl's `_start_c`. Owned XSH startup costs 1.34 M user instructions against 0.52 M for the control, and 0.75 ms CPU against 0.63 ms (median of 20 alternating pairs, ratio range 1.00–1.35). See docs/evidence/native-consumer-closure.md#measurement-pass.
-- **Recommendation:** Keep the validation but make it cost O(1) per relocation, for example by resolving the writable segment bounds once and checking each target against them. Re-measure startup instructions and the startup row against the control.
+- **Where:** crt/src/aarch64_rcrt1.rs:645-682 (`.Lstatic_pie_require_load_range_common`)
+- **Problem:** The AArch64 bootstrap validates each RELA/RELR target by scanning the program headers for a writable `PT_LOAD`, the cost the x86-64 bootstrap had until `perf(crt): cache the writable segment in static-pie relocation checks`. On x86-64 that scan was 41% of release XSH startup instructions; the fix cut startup from 1.34 M to 0.78 M user instructions. See docs/evidence/native-consumer-closure.md#measurement-pass. The AArch64 cost is unmeasured, and no native arm64 devbox currently exists to test a change.
+- **Recommendation:** Port the x86-64 one-entry writable-segment cache (two stack slots below the aligned entry stack, filled only by writable matches, checked before the scan). Run `crt/tests` static-PIE cases, including the retargeted read-only and past-writable relocation cases, natively on arm64.
 - **Fix with:** make-it-fast
 - **Effort:** S
 

@@ -67,8 +67,9 @@ stands in for fat LTO, and the store relinks every time; store and
 control `xsh` binaries were compared in 20 alternating pairs on the native
 host, with instruction, fault and syscall counts and sampled attribution.
 
-- Startup is 19% slower in CPU. About half of the gap is the CRT's
-  per-relocation program-header scan ([CRAB-33](../TODO.md)).
+- Startup was 19% slower in CPU. Most of the gap was the CRT's
+  per-relocation program-header scan. Fixed on x86-64: owned startup is now
+  level with the control. The AArch64 scan remains ([CRAB-33](../TODO.md)).
 - JSON, spawn and pipeline show no measurable difference.
 - Traversal (−16%) and sort (−11%) improve. The gains come from crabc's string
   routines and from the allocator's configuration, which cuts page faults
@@ -79,8 +80,9 @@ host, with instruction, fault and syscall counts and sampled attribution.
 **Owner decision, 2026-12-12 (after the measurement pass): narrow go, no
 expansion.** Maintain the static sysroot. Run N3 against the referenced set
 once Asterinas userspace has had the same check. Run the single N4 startup
-fix (CRAB-33) and re-measure startup. Drop N1 and broad N4. Scope N2 to
-qualifying the existing sysroot for XSH and Asterinas, with no new ABI.
+fix and re-measure startup (done on x86-64; AArch64 remains as CRAB-33).
+Drop N1 and broad N4. Scope N2 to qualifying the existing sysroot for XSH and
+Asterinas, with no new ABI.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;

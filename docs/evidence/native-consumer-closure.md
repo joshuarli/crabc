@@ -386,7 +386,7 @@ allocator cohorts and label warm/cold caches and build profiles.
 | Decision input | Current result | Candidate gate once baseline exists |
 | --- | --- | --- |
 | Exact behavior and owned static inputs | Passed on the selected rows; [replay](#executable-replay-2026-12-12) | Required; no foreign target runtime or competing CRT/provider. |
-| Priority startup, JSON, spawn/pipeline and selected corpus time/CPU | [Measured](#measurement-pass): startup 1.19× owned/control (regression, CRT relocation check); JSON, spawn and pipeline no measurable difference; traversal 0.84× and sort 0.89× | Roadmap proposal: >=10% on one preselected important row, no >5% regression on priority rows, with a baseline-derived absolute noise allowance where needed. |
+| Priority startup, JSON, spawn/pipeline and selected corpus time/CPU | [Measured](#measurement-pass): startup 1.19× owned/control, 0.96× after the CRT relocation fix; JSON, spawn and pipeline no measurable difference; traversal 0.84× and sort 0.89× | Roadmap proposal: >=10% on one preselected important row, no >5% regression on priority rows, with a baseline-derived absolute noise allowance where needed. |
 | Named burst/idle/pressure memory and tail latency | Burst/idle: no measurable difference (177.7 vs 183.8 MB median, overlapping ranges); peak RSS 14–31% higher owned on JSON, traversal, awk and sort; tail latency not measured | Roadmap proposal: >=25% memory improvement; predeclare the workload/idle interval and reject material memory or P95/P99 regressions. |
 | Runtime versus allocator versus application/kernel attribution | Sampled and counted: CRT relocation check (startup), crabc string routines (traversal), allocator configuration (page faults and RSS), spawn disposition queries (syscalls only) | Explain which replaced component accounts for the gain before expanding runtime investment. |
 | Forge clean/warm/no-change/edit build cost | Waived by the owner, 2026-12-12. Forge builds the product after FRG-1; the store is reproducible and relinks through the owned linker, but store and `--no-store` output differ (FRG-2) | Declare separate per-build budgets after baseline; test product/backend/header changes and cache correctness before sharing stores. |
@@ -693,15 +693,21 @@ budget.
 
 **Attribution.**
 
-- **Startup regression: crabc's CRT.** The owned `rcrt1` checks every
+- **Startup regression: crabc's CRT.** The owned `rcrt1` checked every
   static-PIE relocation against the program headers. For each of `xsh`'s
-  10,156 `R_X86_64_RELATIVE` entries it scans the headers for the
+  10,156 `R_X86_64_RELATIVE` entries it scanned the headers for the
   containing writable `PT_LOAD` ([`crt/src/x86_64_rcrt1.rs`](../../crt/src/x86_64_rcrt1.rs)).
-  This hardened loop is 41% of owned startup instructions, about 540 K.
-  musl's `_start_c` takes about 100 K. It explains about half of the
-  0.8 M-instruction startup gap. The rest is spread over the allocator, libc
-  and application code. The fix is local, for example deciding the writable
-  range once, and keeps the check.
+  Sampling put 41% of owned startup instructions, about 540 K, in that loop,
+  against about 100 K for musl's `_start_c`.
+
+  **Fixed on x86-64.** The bootstrap now keeps the last writable segment a
+  target matched and scans only on a miss, so every target is still checked.
+  Relinked against a product rebuilt with the fix, owned startup fell from
+  1.34 M to 0.78 M user instructions (control 0.52 M), closing two thirds of
+  the gap. Its CPU fell by a median 16.5% (0.72–0.96 across 20 rotating rounds
+  of 20 invocations) and is now level with the control (0.96, 0.84–1.06). The
+  relinked binary passes the startup and SQLite rows. The AArch64 bootstrap
+  still scans ([CRAB-33](../../TODO.md)).
 - **Traversal gain: crabc's string routines and allocator.** In the control,
   musl's `memcpy` and `memcmp` take 12.5% of traversal samples; in the owned
   build `memcpy` takes 3%. Owned traversal also needs 9% fewer instructions
@@ -753,8 +759,8 @@ components:
   boundary, and no crabc runtime defect appeared in the selected rows. Measured
   effect: one gain and one regression, both attributed. crabc's string
   routines account for part of the 16% traversal gain. The hardened
-  relocation check in the CRT accounts for about half of the 19% startup
-  regression, and that fix is local.
+  relocation check in the CRT caused most of the 19% startup regression. With
+  it fixed on x86-64, startup is level with the control.
 - **Allocator:** the product already gives XSH one allocator for Rust and C.
   Its mimalloc 3.5.0 configuration cuts page faults about tenfold, which buys
   11% CPU on sort, and costs 14–31% more peak RSS. Burst and idle memory show
