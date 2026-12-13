@@ -1415,7 +1415,7 @@
       "capability_count": 9,
       "contract_state": "implemented-foundation",
       "id": "libc.posix-runtime",
-      "verified_artifact_count": 170,
+      "verified_artifact_count": 169,
       "verified_slice_count": 9
     },
     {
@@ -1781,6 +1781,16 @@
         "reason": "N3 scope cut: remove ecvt, fcvt and gcvt from numeric.parse-float-locale.",
         "scope_cuts": [
           "n3-cut-decimal-conversions-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "61360b1d3d37c73f9b60e2c422b3ce03e9f1d1f1a4e80d5e197d6d674e41f75b",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove the rand48 family from random.state.",
+        "scope_cuts": [
+          "n3-cut-rand48-v1"
         ]
       }
     ]
@@ -2251,10 +2261,6 @@
     {
       "family": "libc.posix-runtime",
       "id": "static-c-login-name"
-    },
-    {
-      "family": "libc.posix-runtime",
-      "id": "static-c-lrand48"
     },
     {
       "family": "libc.posix-runtime",
@@ -3247,10 +3253,10 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "c7d6f3dddc54bd00e644b855b68eb393eb962e065d145b50dbd80936ad431ad2",
+    "aarch64_capability_ledger": "61360b1d3d37c73f9b60e2c422b3ce03e9f1d1f1a4e80d5e197d6d674e41f75b",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "6c49afd21c5af54d8317559079786d13f74a69b135021f4cabcb31e3ea791bc2"
+    "x86_static_c_exports": "07601bea5873c85d7e5497832d52986bb289879353266b1616f313b79334c634"
   },
   "unsupported_contracts": [
     {
@@ -3262,7 +3268,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1299,
-    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1232
+    "selected_static_export_count": 1290,
+    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1223
   }
 }

@@ -818,7 +818,6 @@
         "dn_expand",
         "dn_skipname",
         "dngettext",
-        "drand48",
         "drem",
         "dremf",
         "dup",
@@ -836,7 +835,6 @@
         "epoll_ctl",
         "epoll_pwait",
         "epoll_wait",
-        "erand48",
         "erf",
         "erfc",
         "erfcf",
@@ -1108,13 +1106,11 @@
         "j1f",
         "jn",
         "jnf",
-        "jrand48",
         "kill",
         "killpg",
         "labs",
         "lchmod",
         "lchown",
-        "lcong48",
         "ldexp",
         "ldexpf",
         "ldexpl",
@@ -1154,7 +1150,6 @@
         "logf",
         "logl",
         "longjmp",
-        "lrand48",
         "lremovexattr",
         "lrint",
         "lrintf",
@@ -1202,7 +1197,6 @@
         "modfl",
         "mprotect",
         "mq_setattr",
-        "mrand48",
         "msgctl",
         "msgget",
         "msgrcv",
@@ -1235,7 +1229,6 @@
         "nice",
         "nl_langinfo",
         "nl_langinfo_l",
-        "nrand48",
         "ns_get16",
         "ns_get32",
         "ns_initparse",
@@ -1444,7 +1437,6 @@
         "sched_setscheduler",
         "sched_yield",
         "secure_getenv",
-        "seed48",
         "seekdir",
         "select",
         "sem_destroy",
@@ -1541,7 +1533,6 @@
         "sqrt",
         "sqrtf",
         "sqrtl",
-        "srand48",
         "sscanf",
         "stat",
         "statfs",
@@ -2073,7 +2064,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 119,
+      "line": 110,
       "name": "_Exit",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -2641,7 +2632,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 115,
+      "line": 106,
       "name": "abort",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -3043,7 +3034,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 109,
+      "line": 100,
       "name": "aligned_alloc",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -3242,7 +3233,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 117,
+      "line": 108,
       "name": "at_quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -3401,7 +3392,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 116,
+      "line": 107,
       "name": "atexit",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -3697,7 +3688,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 137,
+      "line": 128,
       "name": "bsearch",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -4761,7 +4752,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 132,
+      "line": 123,
       "name": "clearenv",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -6204,22 +6195,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 11,
-      "name": "drand48",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (void)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 236,
       "name": "drem",
@@ -6571,22 +6546,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 12,
-      "name": "erand48",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 293,
       "name": "erf",
@@ -6892,7 +6851,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 118,
+      "line": 109,
       "name": "exit",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -9309,7 +9268,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 122,
+      "line": 113,
       "name": "getenv",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -9666,7 +9625,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 102,
+      "line": 93,
       "name": "getloadavg",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -10375,7 +10334,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 148,
+      "line": 139,
       "name": "getsubopt",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -10675,7 +10634,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 154,
+      "line": 145,
       "name": "grantpt",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -11227,7 +11186,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 98,
+      "line": 89,
       "name": "initstate",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -12280,22 +12239,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 9,
-      "name": "jrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "signal.h",
       "line": 213,
       "name": "kill",
@@ -12413,22 +12356,6 @@
       "type": "int (void)",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 13,
-      "name": "lcong48",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -13185,22 +13112,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 5,
-      "name": "lrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/xattr.h",
       "line": 24,
       "name": "lremovexattr",
@@ -13446,7 +13357,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 140,
+      "line": 131,
       "name": "mblen",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -13566,7 +13477,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 143,
+      "line": 134,
       "name": "mbstowcs",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -13581,7 +13492,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 141,
+      "line": 132,
       "name": "mbtowc",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -13793,7 +13704,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 149,
+      "line": 140,
       "name": "mkdtemp",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -13872,7 +13783,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 151,
+      "line": 142,
       "name": "mkostemp",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -13887,7 +13798,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 171,
+      "line": 162,
       "name": "mkostemps",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -13902,7 +13813,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 150,
+      "line": 141,
       "name": "mkstemp",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -13917,7 +13828,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 170,
+      "line": 161,
       "name": "mkstemps",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -13932,7 +13843,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 169,
+      "line": 160,
       "name": "mktemp",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -14234,22 +14145,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 7,
-      "name": "mrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -14766,22 +14661,6 @@
       "type": "char *(nl_item, locale_t)",
       "visible_from_headers": [
         "langinfo.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 8,
-      "name": "nrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -15345,7 +15224,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 112,
+      "line": 103,
       "name": "posix_memalign",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -15360,7 +15239,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 185,
+      "line": 176,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -17450,7 +17329,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 155,
+      "line": 146,
       "name": "ptsname",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -17529,7 +17408,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 129,
+      "line": 120,
       "name": "putenv",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -17688,7 +17567,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 138,
+      "line": 129,
       "name": "qsort",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -17703,7 +17582,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 175,
+      "line": 166,
       "name": "qsort_r",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -17718,7 +17597,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 120,
+      "line": 111,
       "name": "quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -17799,7 +17678,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 97,
+      "line": 88,
       "name": "random",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -17934,7 +17813,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 174,
+      "line": 165,
       "name": "reallocarray",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -17949,7 +17828,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 159,
+      "line": 150,
       "name": "realpath",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -18852,22 +18731,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 10,
-      "name": "seed48",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "unsigned short *(unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "dirent.h",
       "line": 47,
       "name": "seekdir",
@@ -19320,7 +19183,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 125,
+      "line": 116,
       "name": "setenv",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -19508,7 +19371,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 183,
+      "line": 174,
       "name": "setkey",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -19822,7 +19685,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 99,
+      "line": 90,
       "name": "setstate",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -20882,24 +20745,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 6,
-      "name": "srand48",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (long)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 96,
+      "line": 87,
       "name": "srandom",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -22090,7 +21937,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 135,
+      "line": 126,
       "name": "system",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23471,7 +23318,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 184,
+      "line": 175,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23486,7 +23333,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 126,
+      "line": 117,
       "name": "unsetenv",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -24666,7 +24513,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 144,
+      "line": 135,
       "name": "wcstombs",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -24815,7 +24662,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 142,
+      "line": 133,
       "name": "wctomb",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -28721,7 +28568,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "stdlib.h",
-      "line": 167,
+      "line": 158,
       "macro_form": "function-like",
       "name": "WCOREDUMP",
       "profile": "c11-bsd",
@@ -28753,7 +28600,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "stdlib.h",
-      "line": 168,
+      "line": 159,
       "macro_form": "function-like",
       "name": "WIFCONTINUED",
       "profile": "c11-bsd",
@@ -32677,7 +32524,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 119,
+      "line": 110,
       "name": "_Exit",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -33261,7 +33108,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 115,
+      "line": 106,
       "name": "abort",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -33663,7 +33510,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 109,
+      "line": 100,
       "name": "aligned_alloc",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -33862,7 +33709,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 117,
+      "line": 108,
       "name": "at_quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -34021,7 +33868,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 116,
+      "line": 107,
       "name": "atexit",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -34338,7 +34185,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 137,
+      "line": 128,
       "name": "bsearch",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -35404,7 +35251,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 132,
+      "line": 123,
       "name": "clearenv",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -36882,22 +36729,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 11,
-      "name": "drand48",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (void)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 236,
       "name": "drem",
@@ -37268,22 +37099,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 12,
-      "name": "erand48",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 293,
       "name": "erf",
@@ -37608,7 +37423,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 118,
+      "line": 109,
       "name": "exit",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -40254,7 +40069,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 122,
+      "line": 113,
       "name": "getenv",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -40611,7 +40426,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 102,
+      "line": 93,
       "name": "getloadavg",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -41358,7 +41173,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 148,
+      "line": 139,
       "name": "getsubopt",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -41707,7 +41522,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 154,
+      "line": 145,
       "name": "grantpt",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -42259,7 +42074,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 98,
+      "line": 89,
       "name": "initstate",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -43312,22 +43127,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 9,
-      "name": "jrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "signal.h",
       "line": 213,
       "name": "kill",
@@ -43445,22 +43244,6 @@
       "type": "int (void)",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 13,
-      "name": "lcong48",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -44233,22 +44016,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 5,
-      "name": "lrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/xattr.h",
       "line": 24,
       "name": "lremovexattr",
@@ -44494,7 +44261,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 140,
+      "line": 131,
       "name": "mblen",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -44614,7 +44381,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 143,
+      "line": 134,
       "name": "mbstowcs",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -44629,7 +44396,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 141,
+      "line": 132,
       "name": "mbtowc",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -44894,7 +44661,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 149,
+      "line": 140,
       "name": "mkdtemp",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -44973,7 +44740,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 151,
+      "line": 142,
       "name": "mkostemp",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -44988,7 +44755,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 171,
+      "line": 162,
       "name": "mkostemps",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -45003,7 +44770,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 150,
+      "line": 141,
       "name": "mkstemp",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -45018,7 +44785,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 170,
+      "line": 161,
       "name": "mkstemps",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -45033,7 +44800,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 169,
+      "line": 160,
       "name": "mktemp",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -45350,22 +45117,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 7,
-      "name": "mrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -45897,22 +45648,6 @@
       "type": "char *(nl_item, locale_t)",
       "visible_from_headers": [
         "langinfo.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 8,
-      "name": "nrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -46476,7 +46211,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 112,
+      "line": 103,
       "name": "posix_memalign",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -46491,7 +46226,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 185,
+      "line": 176,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -48827,7 +48562,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 155,
+      "line": 146,
       "name": "ptsname",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -48842,7 +48577,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 162,
+      "line": 153,
       "name": "ptsname_r",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -48921,7 +48656,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 129,
+      "line": 120,
       "name": "putenv",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -49155,7 +48890,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 138,
+      "line": 129,
       "name": "qsort",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -49170,7 +48905,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 175,
+      "line": 166,
       "name": "qsort_r",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -49185,7 +48920,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 120,
+      "line": 111,
       "name": "quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -49266,7 +49001,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 97,
+      "line": 88,
       "name": "random",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -49423,7 +49158,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 174,
+      "line": 165,
       "name": "reallocarray",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -49438,7 +49173,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 159,
+      "line": 150,
       "name": "realpath",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -50452,7 +50187,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 180,
+      "line": 171,
       "name": "secure_getenv",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -50460,22 +50195,6 @@
       "tree": "candidate",
       "type": "char *(const char *)",
       "visible_from_headers": [
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 10,
-      "name": "seed48",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "unsigned short *(unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
         "stdlib.h"
       ]
     },
@@ -50980,7 +50699,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 125,
+      "line": 116,
       "name": "setenv",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -51168,7 +50887,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 183,
+      "line": 174,
       "name": "setkey",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -51536,7 +51255,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 99,
+      "line": 90,
       "name": "setstate",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -52729,24 +52448,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 6,
-      "name": "srand48",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (long)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 96,
+      "line": 87,
       "name": "srandom",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -53535,7 +53238,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 191,
+      "line": 182,
       "name": "strtod_l",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -53565,7 +53268,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 190,
+      "line": 181,
       "name": "strtof_l",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -53673,7 +53376,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 192,
+      "line": 183,
       "name": "strtold_l",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -54076,7 +53779,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 135,
+      "line": 126,
       "name": "system",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55494,7 +55197,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 184,
+      "line": 175,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55509,7 +55212,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 126,
+      "line": 117,
       "name": "unsetenv",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -56743,7 +56446,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 144,
+      "line": 135,
       "name": "wcstombs",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -56892,7 +56595,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 142,
+      "line": 133,
       "name": "wctomb",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -61215,7 +60918,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "stdlib.h",
-      "line": 167,
+      "line": 158,
       "macro_form": "function-like",
       "name": "WCOREDUMP",
       "profile": "c11-gnu",
@@ -61247,7 +60950,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "stdlib.h",
-      "line": 168,
+      "line": 159,
       "macro_form": "function-like",
       "name": "WIFCONTINUED",
       "profile": "c11-gnu",
@@ -65217,7 +64920,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 119,
+      "line": 110,
       "name": "_Exit",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -65740,7 +65443,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 115,
+      "line": 106,
       "name": "abort",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -66112,7 +65815,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 109,
+      "line": 100,
       "name": "aligned_alloc",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -66294,7 +65997,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 117,
+      "line": 108,
       "name": "at_quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -66453,7 +66156,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 116,
+      "line": 107,
       "name": "atexit",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -66692,7 +66395,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 137,
+      "line": 128,
       "name": "bsearch",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -69055,21 +68758,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 11,
-      "name": "drand48",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (void)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 43,
       "name": "dup",
@@ -69335,21 +69023,6 @@
       "type": "int (int, struct epoll_event *, int, int)",
       "visible_from_headers": [
         "sys/epoll.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 12,
-      "name": "erand48",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
       ]
     },
     {
@@ -69641,7 +69314,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 118,
+      "line": 109,
       "name": "exit",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -71696,7 +71369,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 122,
+      "line": 113,
       "name": "getenv",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -72530,7 +72203,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 148,
+      "line": 139,
       "name": "getsubopt",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -74196,21 +73869,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 9,
-      "name": "jrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "signal.h",
       "line": 213,
       "name": "kill",
@@ -74291,21 +73949,6 @@
       "type": "int (void)",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 13,
-      "name": "lcong48",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
       ]
     },
     {
@@ -75001,21 +74644,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 5,
-      "name": "lrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/xattr.h",
       "line": 24,
       "name": "lremovexattr",
@@ -75225,7 +74853,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 140,
+      "line": 131,
       "name": "mblen",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -75345,7 +74973,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 143,
+      "line": 134,
       "name": "mbstowcs",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -75360,7 +74988,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 141,
+      "line": 132,
       "name": "mbtowc",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -75539,7 +75167,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 149,
+      "line": 140,
       "name": "mkdtemp",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -75586,7 +75214,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 151,
+      "line": 142,
       "name": "mkostemp",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -75601,7 +75229,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 150,
+      "line": 141,
       "name": "mkstemp",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -75903,21 +75531,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 7,
-      "name": "mrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h"
       ]
     },
     {
@@ -76415,21 +76028,6 @@
       "type": "char *(nl_item, locale_t)",
       "visible_from_headers": [
         "langinfo.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 8,
-      "name": "nrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
       ]
     },
     {
@@ -76993,7 +76591,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 112,
+      "line": 103,
       "name": "posix_memalign",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -79188,7 +78786,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 138,
+      "line": 129,
       "name": "qsort",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -79203,7 +78801,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 120,
+      "line": 111,
       "name": "quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -80217,21 +79815,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 10,
-      "name": "seed48",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "unsigned short *(unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/select.h",
       "line": 32,
       "name": "select",
@@ -80616,7 +80199,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 125,
+      "line": 116,
       "name": "setenv",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -81790,21 +81373,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 6,
-      "name": "srand48",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (long)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 121,
       "name": "sscanf",
@@ -82821,7 +82389,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 135,
+      "line": 126,
       "name": "system",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -84108,7 +83676,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 126,
+      "line": 117,
       "name": "unsetenv",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -85115,7 +84683,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 144,
+      "line": 135,
       "name": "wcstombs",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -85249,7 +84817,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 142,
+      "line": 133,
       "name": "wctomb",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -92425,7 +91993,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 119,
+      "line": 110,
       "name": "_Exit",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -92906,7 +92474,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 115,
+      "line": 106,
       "name": "abort",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -93278,7 +92846,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 109,
+      "line": 100,
       "name": "aligned_alloc",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -93440,7 +93008,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 117,
+      "line": 108,
       "name": "at_quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -93599,7 +93167,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 116,
+      "line": 107,
       "name": "atexit",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -93838,7 +93406,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 137,
+      "line": 128,
       "name": "bsearch",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -96063,21 +95631,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 11,
-      "name": "drand48",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (void)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 43,
       "name": "dup",
@@ -96328,21 +95881,6 @@
       "type": "int (int, struct epoll_event *, int, int)",
       "visible_from_headers": [
         "sys/epoll.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 12,
-      "name": "erand48",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
       ]
     },
     {
@@ -96634,7 +96172,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 118,
+      "line": 109,
       "name": "exit",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -98498,7 +98036,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 122,
+      "line": 113,
       "name": "getenv",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -100557,21 +100095,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 9,
-      "name": "jrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/klog.h",
       "line": 8,
       "name": "klogctl",
@@ -100631,21 +100154,6 @@
       "type": "int (void)",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 13,
-      "name": "lcong48",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
       ]
     },
     {
@@ -101321,21 +100829,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 5,
-      "name": "lrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/xattr.h",
       "line": 24,
       "name": "lremovexattr",
@@ -101545,7 +101038,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 140,
+      "line": 131,
       "name": "mblen",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -101650,7 +101143,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 143,
+      "line": 134,
       "name": "mbstowcs",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -101665,7 +101158,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 141,
+      "line": 132,
       "name": "mbtowc",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -102151,21 +101644,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 7,
-      "name": "mrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/msg.h",
       "line": 44,
       "name": "msgctl",
@@ -102623,21 +102101,6 @@
       "type": "char *(nl_item, locale_t)",
       "visible_from_headers": [
         "langinfo.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 8,
-      "name": "nrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
       ]
     },
     {
@@ -105202,7 +104665,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 138,
+      "line": 129,
       "name": "qsort",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -105217,7 +104680,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 120,
+      "line": 111,
       "name": "quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -106193,21 +105656,6 @@
       "visible_from_headers": [
         "pthread.h",
         "sched.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 10,
-      "name": "seed48",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "unsigned short *(unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h"
       ]
     },
     {
@@ -107451,21 +106899,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 6,
-      "name": "srand48",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (long)",
-      "visible_from_headers": [
-        "lrand48.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 121,
       "name": "sscanf",
@@ -108275,7 +107708,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 135,
+      "line": 126,
       "name": "system",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -110147,7 +109580,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 144,
+      "line": 135,
       "name": "wcstombs",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -110266,7 +109699,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 142,
+      "line": 133,
       "name": "wctomb",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -117364,7 +116797,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 119,
+      "line": 110,
       "name": "_Exit",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -117917,7 +117350,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 115,
+      "line": 106,
       "name": "abort",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -118289,7 +117722,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 109,
+      "line": 100,
       "name": "aligned_alloc",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -118471,7 +117904,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 117,
+      "line": 108,
       "name": "at_quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -118630,7 +118063,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 116,
+      "line": 107,
       "name": "atexit",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -118869,7 +118302,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 137,
+      "line": 128,
       "name": "bsearch",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -121237,22 +120670,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 11,
-      "name": "drand48",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (void)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 43,
       "name": "dup",
@@ -121572,22 +120989,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 12,
-      "name": "erand48",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 293,
       "name": "erf",
@@ -121874,7 +121275,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 118,
+      "line": 109,
       "name": "exit",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -123974,7 +123375,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 122,
+      "line": 113,
       "name": "getenv",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -124857,7 +124258,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 148,
+      "line": 139,
       "name": "getsubopt",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -125139,7 +124540,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 154,
+      "line": 145,
       "name": "grantpt",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -125628,7 +125029,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 98,
+      "line": 89,
       "name": "initstate",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -126614,22 +126015,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 9,
-      "name": "jrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "signal.h",
       "line": 213,
       "name": "kill",
@@ -126731,22 +126116,6 @@
       "type": "int (void)",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 13,
-      "name": "lcong48",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -127461,22 +126830,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 5,
-      "name": "lrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/xattr.h",
       "line": 24,
       "name": "lremovexattr",
@@ -127686,7 +127039,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 140,
+      "line": 131,
       "name": "mblen",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -127806,7 +127159,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 143,
+      "line": 134,
       "name": "mbstowcs",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -127821,7 +127174,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 141,
+      "line": 132,
       "name": "mbtowc",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -128017,7 +127370,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 149,
+      "line": 140,
       "name": "mkdtemp",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -128096,7 +127449,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 151,
+      "line": 142,
       "name": "mkostemp",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -128111,7 +127464,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 150,
+      "line": 141,
       "name": "mkstemp",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -128413,22 +127766,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 7,
-      "name": "mrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (void)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -128945,22 +128282,6 @@
       "type": "char *(nl_item, locale_t)",
       "visible_from_headers": [
         "langinfo.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 8,
-      "name": "nrand48",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -129524,7 +128845,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 112,
+      "line": 103,
       "name": "posix_memalign",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -129539,7 +128860,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 185,
+      "line": 176,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -131557,7 +130878,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 155,
+      "line": 146,
       "name": "ptsname",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -131636,7 +130957,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 129,
+      "line": 120,
       "name": "putenv",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -131764,7 +131085,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 138,
+      "line": 129,
       "name": "qsort",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -131779,7 +131100,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 120,
+      "line": 111,
       "name": "quick_exit",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -131860,7 +131181,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 97,
+      "line": 88,
       "name": "random",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -131995,7 +131316,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 159,
+      "line": 150,
       "name": "realpath",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -132823,22 +132144,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 10,
-      "name": "seed48",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "unsigned short *(unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "dirent.h",
       "line": 47,
       "name": "seekdir",
@@ -133239,7 +132544,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 125,
+      "line": 116,
       "name": "setenv",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -133386,7 +132691,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 183,
+      "line": 174,
       "name": "setkey",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -133678,7 +132983,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 99,
+      "line": 90,
       "name": "setstate",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -134677,24 +133982,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 6,
-      "name": "srand48",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (long)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 96,
+      "line": 87,
       "name": "srandom",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -135782,7 +135071,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 135,
+      "line": 126,
       "name": "system",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -137103,7 +136392,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 184,
+      "line": 175,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -137118,7 +136407,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 126,
+      "line": 117,
       "name": "unsetenv",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -138125,7 +137414,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 144,
+      "line": 135,
       "name": "wcstombs",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -138274,7 +137563,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 142,
+      "line": 133,
       "name": "wctomb",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -145515,7 +144804,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 119,
+      "line": 110,
       "name": "_Exit",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -146099,7 +145388,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 115,
+      "line": 106,
       "name": "abort",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -146501,7 +145790,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 109,
+      "line": 100,
       "name": "aligned_alloc",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -146700,7 +145989,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 117,
+      "line": 108,
       "name": "at_quick_exit",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -146859,7 +146148,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 116,
+      "line": 107,
       "name": "atexit",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -147086,7 +146375,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 137,
+      "line": 128,
       "name": "bsearch",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -148152,7 +147441,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 132,
+      "line": 123,
       "name": "clearenv",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -149630,22 +148919,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 11,
-      "name": "drand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double ()",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 236,
       "name": "drem",
@@ -150016,22 +149289,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 12,
-      "name": "erand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 293,
       "name": "erf",
@@ -150356,7 +149613,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 118,
+      "line": 109,
       "name": "exit",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -153002,7 +152259,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 122,
+      "line": 113,
       "name": "getenv",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -153359,7 +152616,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 102,
+      "line": 93,
       "name": "getloadavg",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -154122,7 +153379,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 148,
+      "line": 139,
       "name": "getsubopt",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -154471,7 +153728,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 154,
+      "line": 145,
       "name": "grantpt",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -155023,7 +154280,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 98,
+      "line": 89,
       "name": "initstate",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -156076,22 +155333,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 9,
-      "name": "jrand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "signal.h",
       "line": 213,
       "name": "kill",
@@ -156209,22 +155450,6 @@
       "type": "int ()",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 13,
-      "name": "lcong48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -156997,22 +156222,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 5,
-      "name": "lrand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long ()",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/xattr.h",
       "line": 24,
       "name": "lremovexattr",
@@ -157258,7 +156467,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 140,
+      "line": 131,
       "name": "mblen",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -157378,7 +156587,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 143,
+      "line": 134,
       "name": "mbstowcs",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -157393,7 +156602,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 141,
+      "line": 132,
       "name": "mbtowc",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -157658,7 +156867,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 149,
+      "line": 140,
       "name": "mkdtemp",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -157737,7 +156946,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 151,
+      "line": 142,
       "name": "mkostemp",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -157752,7 +156961,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 171,
+      "line": 162,
       "name": "mkostemps",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -157767,7 +156976,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 150,
+      "line": 141,
       "name": "mkstemp",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -157782,7 +156991,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 170,
+      "line": 161,
       "name": "mkstemps",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -157797,7 +157006,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 169,
+      "line": 160,
       "name": "mktemp",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -158114,22 +157323,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 7,
-      "name": "mrand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long ()",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -158661,22 +157854,6 @@
       "type": "char *(nl_item, locale_t)",
       "visible_from_headers": [
         "langinfo.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 8,
-      "name": "nrand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -159240,7 +158417,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 112,
+      "line": 103,
       "name": "posix_memalign",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -159255,7 +158432,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 185,
+      "line": 176,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -161591,7 +160768,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 155,
+      "line": 146,
       "name": "ptsname",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -161606,7 +160783,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 162,
+      "line": 153,
       "name": "ptsname_r",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -161685,7 +160862,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 129,
+      "line": 120,
       "name": "putenv",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -161919,7 +161096,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 138,
+      "line": 129,
       "name": "qsort",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -161934,7 +161111,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 175,
+      "line": 166,
       "name": "qsort_r",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -161949,7 +161126,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 120,
+      "line": 111,
       "name": "quick_exit",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -162030,7 +161207,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 97,
+      "line": 88,
       "name": "random",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -162187,7 +161364,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 174,
+      "line": 165,
       "name": "reallocarray",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -162202,7 +161379,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 159,
+      "line": 150,
       "name": "realpath",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -163216,7 +162393,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 180,
+      "line": 171,
       "name": "secure_getenv",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -163224,22 +162401,6 @@
       "tree": "candidate",
       "type": "char *(const char *)",
       "visible_from_headers": [
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 10,
-      "name": "seed48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "unsigned short *(unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
         "stdlib.h"
       ]
     },
@@ -163744,7 +162905,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 125,
+      "line": 116,
       "name": "setenv",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -163932,7 +163093,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 183,
+      "line": 174,
       "name": "setkey",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -164300,7 +163461,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 99,
+      "line": 90,
       "name": "setstate",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -165493,24 +164654,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 6,
-      "name": "srand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (long)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 96,
+      "line": 87,
       "name": "srandom",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166299,7 +165444,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 191,
+      "line": 182,
       "name": "strtod_l",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166329,7 +165474,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 190,
+      "line": 181,
       "name": "strtof_l",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166437,7 +165582,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 192,
+      "line": 183,
       "name": "strtold_l",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166840,7 +165985,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 135,
+      "line": 126,
       "name": "system",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -168258,7 +167403,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 184,
+      "line": 175,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -168273,7 +167418,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 126,
+      "line": 117,
       "name": "unsetenv",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -169507,7 +168652,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 144,
+      "line": 135,
       "name": "wcstombs",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -169656,7 +168801,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 142,
+      "line": 133,
       "name": "wctomb",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -173919,7 +173064,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "stdlib.h",
-      "line": 167,
+      "line": 158,
       "macro_form": "function-like",
       "name": "WCOREDUMP",
       "profile": "cxx17-gnu",
@@ -173951,7 +173096,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "stdlib.h",
-      "line": 168,
+      "line": 159,
       "macro_form": "function-like",
       "name": "WIFCONTINUED",
       "profile": "cxx17-gnu",
@@ -177210,7 +176355,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 119,
+      "line": 110,
       "name": "_Exit",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -177794,7 +176939,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 115,
+      "line": 106,
       "name": "abort",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -178196,7 +177341,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 109,
+      "line": 100,
       "name": "aligned_alloc",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -178395,7 +177540,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 117,
+      "line": 108,
       "name": "at_quick_exit",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -178554,7 +177699,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 116,
+      "line": 107,
       "name": "atexit",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -178781,7 +177926,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 137,
+      "line": 128,
       "name": "bsearch",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -179847,7 +178992,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 132,
+      "line": 123,
       "name": "clearenv",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -181325,22 +180470,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 11,
-      "name": "drand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double ()",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 236,
       "name": "drem",
@@ -181711,22 +180840,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 12,
-      "name": "erand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "double (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 293,
       "name": "erf",
@@ -182051,7 +181164,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 118,
+      "line": 109,
       "name": "exit",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -184697,7 +183810,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 122,
+      "line": 113,
       "name": "getenv",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -185054,7 +184167,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 102,
+      "line": 93,
       "name": "getloadavg",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -185817,7 +184930,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 148,
+      "line": 139,
       "name": "getsubopt",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -186166,7 +185279,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 154,
+      "line": 145,
       "name": "grantpt",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -186718,7 +185831,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 98,
+      "line": 89,
       "name": "initstate",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -187771,22 +186884,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 9,
-      "name": "jrand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "signal.h",
       "line": 213,
       "name": "kill",
@@ -187904,22 +187001,6 @@
       "type": "int ()",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 13,
-      "name": "lcong48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -188692,22 +187773,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 5,
-      "name": "lrand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long ()",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/xattr.h",
       "line": 24,
       "name": "lremovexattr",
@@ -188953,7 +188018,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 140,
+      "line": 131,
       "name": "mblen",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -189073,7 +188138,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 143,
+      "line": 134,
       "name": "mbstowcs",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -189088,7 +188153,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 141,
+      "line": 132,
       "name": "mbtowc",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -189353,7 +188418,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 149,
+      "line": 140,
       "name": "mkdtemp",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -189432,7 +188497,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 151,
+      "line": 142,
       "name": "mkostemp",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -189447,7 +188512,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 171,
+      "line": 162,
       "name": "mkostemps",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -189462,7 +188527,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 150,
+      "line": 141,
       "name": "mkstemp",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -189477,7 +188542,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 170,
+      "line": 161,
       "name": "mkstemps",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -189492,7 +188557,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 169,
+      "line": 160,
       "name": "mktemp",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -189809,22 +188874,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 7,
-      "name": "mrand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long ()",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -190356,22 +189405,6 @@
       "type": "char *(nl_item, locale_t)",
       "visible_from_headers": [
         "langinfo.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 8,
-      "name": "nrand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "long (unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
       ]
     },
     {
@@ -190935,7 +189968,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 112,
+      "line": 103,
       "name": "posix_memalign",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -190950,7 +189983,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 185,
+      "line": 176,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193286,7 +192319,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 155,
+      "line": 146,
       "name": "ptsname",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193301,7 +192334,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 162,
+      "line": 153,
       "name": "ptsname_r",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193380,7 +192413,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 129,
+      "line": 120,
       "name": "putenv",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193614,7 +192647,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 138,
+      "line": 129,
       "name": "qsort",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193629,7 +192662,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 175,
+      "line": 166,
       "name": "qsort_r",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193644,7 +192677,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 120,
+      "line": 111,
       "name": "quick_exit",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193725,7 +192758,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 97,
+      "line": 88,
       "name": "random",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193882,7 +192915,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 174,
+      "line": 165,
       "name": "reallocarray",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193897,7 +192930,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 159,
+      "line": 150,
       "name": "realpath",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -194911,7 +193944,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 180,
+      "line": 171,
       "name": "secure_getenv",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -194919,22 +193952,6 @@
       "tree": "candidate",
       "type": "char *(const char *)",
       "visible_from_headers": [
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 10,
-      "name": "seed48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "unsigned short *(unsigned short *)",
-      "visible_from_headers": [
-        "lrand48.h",
         "stdlib.h"
       ]
     },
@@ -195439,7 +194456,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 125,
+      "line": 116,
       "name": "setenv",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -195627,7 +194644,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 183,
+      "line": 174,
       "name": "setkey",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -195995,7 +195012,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 99,
+      "line": 90,
       "name": "setstate",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -197188,24 +196205,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "lrand48.h",
-      "line": 6,
-      "name": "srand48",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (long)",
-      "visible_from_headers": [
-        "lrand48.h",
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 96,
+      "line": 87,
       "name": "srandom",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -197994,7 +196995,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 191,
+      "line": 182,
       "name": "strtod_l",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -198024,7 +197025,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 190,
+      "line": 181,
       "name": "strtof_l",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -198132,7 +197133,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 192,
+      "line": 183,
       "name": "strtold_l",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -198535,7 +197536,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 135,
+      "line": 126,
       "name": "system",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -199953,7 +198954,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 184,
+      "line": 175,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -199968,7 +198969,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 126,
+      "line": 117,
       "name": "unsetenv",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -201202,7 +200203,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 144,
+      "line": 135,
       "name": "wcstombs",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -201351,7 +200352,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 142,
+      "line": 133,
       "name": "wctomb",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -205614,7 +204615,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "stdlib.h",
-      "line": 167,
+      "line": 158,
       "macro_form": "function-like",
       "name": "WCOREDUMP",
       "profile": "cxx17-strict",
@@ -205646,7 +204647,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "stdlib.h",
-      "line": 168,
+      "line": 159,
       "macro_form": "function-like",
       "name": "WIFCONTINUED",
       "profile": "cxx17-strict",
@@ -208931,6 +207932,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 128,
+      "name": "drand48",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 177,
       "name": "endusershell",
@@ -208943,6 +207957,19 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 129,
+      "name": "erand48",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -209170,8 +208197,34 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
+      "line": 133,
+      "name": "jrand48",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
       "line": 125,
       "name": "l64a",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 136,
+      "name": "lcong48",
       "profile": "c11-bsd",
       "reference_classification": "external",
       "tree": "comparison",
@@ -209195,6 +208248,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 130,
+      "name": "lrand48",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 40,
       "name": "lsearch",
@@ -209203,6 +208269,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 132,
+      "name": "mrand48",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 131,
+      "name": "nrand48",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -209221,6 +208313,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 135,
+      "name": "seed48",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -209233,6 +208338,19 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 134,
+      "name": "srand48",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -209266,6 +208384,19 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
+      "line": 128,
+      "name": "drand48",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
       "line": 156,
       "name": "ecvt",
       "profile": "c11-gnu",
@@ -209290,6 +208421,19 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 129,
+      "name": "erand48",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -209582,8 +208726,34 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
+      "line": 133,
+      "name": "jrand48",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
       "line": 125,
       "name": "l64a",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 136,
+      "name": "lcong48",
       "profile": "c11-gnu",
       "reference_classification": "external",
       "tree": "comparison",
@@ -209607,6 +208777,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 130,
+      "name": "lrand48",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 40,
       "name": "lsearch",
@@ -209615,6 +208798,19 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 132,
+      "name": "mrand48",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -209635,6 +208831,19 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 131,
+      "name": "nrand48",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -209673,6 +208882,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 135,
+      "name": "seed48",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -209685,6 +208907,19 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 134,
+      "name": "srand48",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -210109,6 +209344,32 @@
       "declaring_header": "stdlib.h",
       "line": 126,
       "name": "a64l",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 128,
+      "name": "drand48",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 129,
+      "name": "erand48",
       "profile": "c11-xopen-700",
       "reference_classification": "external",
       "tree": "comparison",
@@ -210307,8 +209568,34 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
+      "line": 133,
+      "name": "jrand48",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
       "line": 125,
       "name": "l64a",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 136,
+      "name": "lcong48",
       "profile": "c11-xopen-700",
       "reference_classification": "external",
       "tree": "comparison",
@@ -210332,6 +209619,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 130,
+      "name": "lrand48",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 40,
       "name": "lsearch",
@@ -210345,6 +209645,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 132,
+      "name": "mrand48",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 131,
+      "name": "nrand48",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
@@ -210353,6 +209679,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 135,
+      "name": "seed48",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 134,
+      "name": "srand48",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -210386,6 +209738,19 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
+      "line": 128,
+      "name": "drand48",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
       "line": 156,
       "name": "ecvt",
       "profile": "cxx17-gnu",
@@ -210410,6 +209775,19 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 129,
+      "name": "erand48",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -210702,8 +210080,34 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
+      "line": 133,
+      "name": "jrand48",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
       "line": 125,
       "name": "l64a",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 136,
+      "name": "lcong48",
       "profile": "cxx17-gnu",
       "reference_classification": "external",
       "tree": "comparison",
@@ -210727,6 +210131,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 130,
+      "name": "lrand48",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 40,
       "name": "lsearch",
@@ -210735,6 +210152,19 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 132,
+      "name": "mrand48",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -210755,6 +210185,19 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 131,
+      "name": "nrand48",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -210793,6 +210236,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 135,
+      "name": "seed48",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -210805,6 +210261,19 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 134,
+      "name": "srand48",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -210838,6 +210307,19 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
+      "line": 128,
+      "name": "drand48",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
       "line": 156,
       "name": "ecvt",
       "profile": "cxx17-strict",
@@ -210862,6 +210344,19 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 129,
+      "name": "erand48",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -211154,8 +210649,34 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
+      "line": 133,
+      "name": "jrand48",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
       "line": 125,
       "name": "l64a",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 136,
+      "name": "lcong48",
       "profile": "cxx17-strict",
       "reference_classification": "external",
       "tree": "comparison",
@@ -211179,6 +210700,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 130,
+      "name": "lrand48",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 40,
       "name": "lsearch",
@@ -211187,6 +210721,19 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 132,
+      "name": "mrand48",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -211207,6 +210754,19 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 131,
+      "name": "nrand48",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -211245,6 +210805,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 135,
+      "name": "seed48",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -211257,6 +210830,19 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 134,
+      "name": "srand48",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -417070,13 +416656,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lrand48.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "malloc.h",
       "profile": "c11-bsd",
       "status": "ok",
@@ -418394,13 +417973,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "locale.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "lrand48.h",
       "profile": "c11-gnu",
       "status": "ok",
       "tree": "candidate"
@@ -419730,13 +419302,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lrand48.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "malloc.h",
       "profile": "c11-posix-2008",
       "status": "ok",
@@ -421054,13 +420619,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "locale.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "lrand48.h",
       "profile": "c11-strict",
       "status": "ok",
       "tree": "candidate"
@@ -422390,13 +421948,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lrand48.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "malloc.h",
       "profile": "c11-xopen-700",
       "status": "ok",
@@ -423720,13 +423271,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lrand48.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "malloc.h",
       "profile": "cxx17-gnu",
       "status": "ok",
@@ -425044,13 +424588,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "locale.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "lrand48.h",
       "profile": "cxx17-strict",
       "status": "ok",
       "tree": "candidate"
@@ -435459,19 +434996,19 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19162,
+      "external": 19099,
       "inline": 518,
       "macro": 5202,
-      "missing": 171
+      "missing": 216
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 307,
-      "default_static": 1135,
+      "default_static": 1126,
       "unprovided": 11,
       "verified_feature_archives": 41
     },
-    "candidate_external_callable_count": 1494,
-    "candidate_public_header_count": 190,
+    "candidate_external_callable_count": 1485,
+    "candidate_public_header_count": 189,
     "complete": false,
     "incomplete_reasons": [
       "one or more pinned-musl callable names are absent from the candidate inventory",
@@ -435479,7 +435016,7 @@
     ],
     "pinned_public_header_count": 183,
     "profile_run_counts": {
-      "ok": 2610,
+      "ok": 2603,
       "oracle-not-applicable": 1
     },
     "static_export_complement_count": 359

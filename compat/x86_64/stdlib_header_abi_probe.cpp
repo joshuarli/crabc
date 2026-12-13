@@ -191,20 +191,15 @@ __attribute__((used)) static crabc_rand_r_signature crabc_stdlib_cxx_rand_r =
 using crabc_realpath_signature = char *(*)(const char *__restrict,
     char *__restrict);
 using crabc_putenv_signature = int (*)(char *);
-using crabc_drand48_signature = double (*)(void);
 
 static_assert(__is_same(decltype(&realpath), crabc_realpath_signature),
     "realpath C++ declaration");
 static_assert(__is_same(decltype(&putenv), crabc_putenv_signature),
     "putenv C++ declaration");
-static_assert(__is_same(decltype(&drand48), crabc_drand48_signature),
-    "drand48 C++ declaration");
 __attribute__((used)) static crabc_realpath_signature
     crabc_stdlib_cxx_realpath = &realpath;
 __attribute__((used)) static crabc_putenv_signature crabc_stdlib_cxx_putenv =
     &putenv;
-__attribute__((used)) static crabc_drand48_signature crabc_stdlib_cxx_drand48 =
-    &drand48;
 #endif
 
 #if defined(CRABC_STDLIB_GNU) || defined(CRABC_STDLIB_BSD)

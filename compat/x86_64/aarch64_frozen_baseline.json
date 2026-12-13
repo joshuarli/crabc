@@ -146,6 +146,16 @@
       "scope_cuts": [
         "n3-cut-decimal-conversions-v1"
       ]
+    },
+    {
+      "capability_count": 220,
+      "capability_ledger_sha256": "61360b1d3d37c73f9b60e2c422b3ce03e9f1d1f1a4e80d5e197d6d674e41f75b",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: remove the rand48 family from random.state.",
+      "scope_cuts": [
+        "n3-cut-rand48-v1"
+      ]
     }
   ]
 }

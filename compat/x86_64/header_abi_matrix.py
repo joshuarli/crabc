@@ -1828,7 +1828,7 @@ def validate_checked_report(
     ]
     require(profiles == expected_profiles, "checked header ABI matrix profile roster changed")
     rows = report["rows"]
-    require(isinstance(rows, list) and len(rows) == 1337, "checked header ABI matrix row count changed")
+    require(isinstance(rows, list) and len(rows) == 1330, "checked header ABI matrix row count changed")
     pinned_headers = callable_inventory.load_headers(contract.public_headers)
     candidate_headers = callable_inventory.candidate_header_paths(
         ROOT / "include", pinned_headers, scope_cut_headers=scope_cut.headers

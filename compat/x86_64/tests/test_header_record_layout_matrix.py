@@ -410,7 +410,7 @@ Layout: <ASTRecordLayout
     def test_checked_report_is_finite_non_promoting_and_hash_bound(self) -> None:
         report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
         MATRIX.validate_checked_report(report, MATRIX.load_contract())
-        self.assertEqual(report["summary"]["row_count"], 1337)
+        self.assertEqual(report["summary"]["row_count"], 1330)
         self.assertEqual(report["summary"]["profile_count"], 7)
         self.assertFalse(report["summary"]["complete"])
         self.assertNotIn("mismatch", report["summary"]["comparison_counts"])

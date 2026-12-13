@@ -685,7 +685,7 @@ def generic_reports(foundation: Mapping[str, Any]) -> list[dict[str, Any]]:
             )
         else:
             require(summary.get("profile_count") == 7, f"generic report {identifier} profile count drifted")
-            require(summary.get("row_count") == 1337, f"generic report {identifier} row count drifted")
+            require(summary.get("row_count") == 1330, f"generic report {identifier} row count drifted")
         # Each generic matrix deliberately has broader scope than one header
         # dimension (for example, it can mention archive or runtime work).
         # Header completion therefore consumes the checked dimension-specific

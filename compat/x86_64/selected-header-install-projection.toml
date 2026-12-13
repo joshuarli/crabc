@@ -1,7 +1,7 @@
 # Private x86 installed-header projection for the pinned musl pathname surface.
 #
 # The repository `include/` tree remains shared source material.  It contains
-# eight project-only non-bits paths which remain present there for their named
+# seven project-only non-bits paths which remain present there for their named
 # in-tree callers, but do not enter this x86 selected installation surface.
 # This is an isolated header-consumer proof, not a C ABI/provider, runtime,
 # sysroot, product, family-promotion, or public-support claim.
@@ -13,20 +13,20 @@ oracle = "Pinned musl 1.2.6"
 source_header_root = "include"
 pinned_public_inventory = "compat/x86_64/public_headers.txt"
 selected_public_header_count = 183
-excluded_project_only_header_count = 8
+excluded_project_only_header_count = 7
 profile_count = 7
 projection_row_count = 1281
 bits_policy = "retain-all-project-bits-private-headers"
 source_tree_mutation = false
-negative_scope = "This private projection materializes only the pinned 183-path x86 selected header surface plus project bits/** implementation headers, and compiles empty C11/C++17 consumers. It neither removes the eight source-only paths from the shared repository include tree nor proves declarations, layouts, callable providers, archive linkage, runtime behavior, a complete sysroot, product closure, family promotion, or public x86 support."
+negative_scope = "This private projection materializes only the pinned 183-path x86 selected header surface plus project bits/** implementation headers, and compiles empty C11/C++17 consumers. It neither removes the seven source-only paths from the shared repository include tree nor proves declarations, layouts, callable providers, archive linkage, runtime behavior, a complete sysroot, product closure, family promotion, or public x86 support."
 
 [work_package]
 target_family = "libc.headers-layouts"
 target_obligation = "project-only-extension-policy"
-blocker = "The shared source include tree has eight project-only non-bits paths beyond the pinned musl 183-path public inventory, so a private x86 selected install surface must classify and exclude them before it can be consumed as a target-owned header input."
+blocker = "The shared source include tree has seven project-only non-bits paths beyond the pinned musl 183-path public inventory, so a private x86 selected install surface must classify and exclude them before it can be consumed as a target-owned header input."
 prerequisites = ["oracle.musl-toolchain", "libc.errno-tls"]
 dependents = ["libc.headers-layouts", "static product header/sysroot prerequisites"]
-baseline = "Pinned musl 1.2.6 public_headers.txt has 183 paths; repository include/ has those paths plus eight source-only non-bits headers; Linux 5.10 UAPI remains hash-pinned."
+baseline = "Pinned musl 1.2.6 public_headers.txt has 183 paths; repository include/ has those paths plus seven source-only non-bits headers; Linux 5.10 UAPI remains hash-pinned."
 ownership = ["compat/x86_64/selected-header-install-projection.toml", "compat/x86_64/selected_header_install_projection.py", "compat/x86_64/run_selected_header_install_projection.sh"]
 focused_evidence_command = "./scripts/dev-x86_64.sh selected-header-install-projection"
 family_aggregate = "./scripts/dev-x86_64.sh campaign-family libc.headers-layouts"
@@ -60,15 +60,6 @@ canonical_surface = "no pinned musl public wrapper"
 capability_family = "system.kernel-admin"
 provider_state = "unprovided"
 reason = "This local Linux ABI header has no pinned-musl public-wrapper counterpart."
-
-[[excluded_header]]
-path = "lrand48.h"
-disposition = "excluded-from-x86-selected-install-surface"
-origin = "project-only standalone alias"
-canonical_surface = "stdlib.h conditional declarations"
-capability_family = "random.state"
-provider_state = "default static"
-reason = "stdlib.h owns the feature-gated random-state declarations; the alias is not selected by musl."
 
 [[excluded_header]]
 path = "pthread_atfork.h"

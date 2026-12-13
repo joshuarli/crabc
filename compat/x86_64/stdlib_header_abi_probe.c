@@ -177,15 +177,12 @@ typedef char *(*crabc_realpath_signature)(const char *restrict,
     char *restrict);
 typedef int (*crabc_putenv_signature)(char *);
 typedef int (*crabc_clearenv_signature)(void);
-typedef double (*crabc_drand48_signature)(void);
 typedef int (*crabc_posix_openpt_signature)(int);
 
 _Static_assert(CRABC_TYPE_IS(__typeof__(&realpath),
     crabc_realpath_signature), "realpath declaration");
 _Static_assert(CRABC_TYPE_IS(__typeof__(&putenv), crabc_putenv_signature),
     "putenv declaration");
-_Static_assert(CRABC_TYPE_IS(__typeof__(&drand48), crabc_drand48_signature),
-    "drand48 declaration");
 _Static_assert(CRABC_TYPE_IS(__typeof__(&posix_openpt),
     crabc_posix_openpt_signature), "posix_openpt declaration");
 #endif

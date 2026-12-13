@@ -3,7 +3,7 @@
 # This freezes the direct-public-include comparison boundary without claiming
 # general header ABI parity. `header_callable_inventory.json` owns compiler
 # collection; this contract only defines how its already-observed callable
-# surfaces are compared, how the eight project-only paths stay explicit, and
+# surfaces are compared, how the seven project-only paths stay explicit, and
 # how one exact reviewed native callable extension retains its raw difference.
 schema = "crabc.x86_64-header-callable-feature-visibility-matrix/v2"
 target = "x86_64-unknown-linux-musl"
@@ -13,7 +13,7 @@ inventory = "compat/x86_64/header_callable_inventory.json"
 public_headers = "compat/x86_64/public_headers.txt"
 generated_report = "compat/x86_64/generated/header_callable_visibility_matrix/report.json"
 pinned_public_header_count = 183
-candidate_public_header_count = 191
+candidate_public_header_count = 190
 callable_extension_contract = "compat/x86_64/header_callable_extension_contract.toml"
 profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
 
@@ -98,24 +98,6 @@ capability_owner = "system.kernel-admin"
 x86_family = "libc.c-abi-compat"
 provider_state = "owned-runtime"
 evidence = ["include/linux/capability.h", "libc/src/c_abi/x86_64/owned_linux_control.rs", "compat/x86_64/owned_linux_control_probe.c", "compat/x86_64/project_header_extension_probe.c", "compat/x86_64/project_header_extension_probe.cpp", "compat/x86_64/run_project_header_extension_policy.sh", "Pinned musl 1.2.6 src/linux/cap.c", "compat/crabc-rs/coverage.toml#system.kernel-admin"]
-removal_requires_abi_decision = true
-
-[[project_only_header]]
-path = "lrand48.h"
-disposition = "retained-reviewed-project-c-abi-extension"
-origin = "standalone-alias"
-observed_profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
-retained_profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
-c_surface = "callable-declarations"
-cxx_surface = "callable-declarations"
-cxx_linkage = "extern-c"
-canonical_headers = ["stdlib.h"]
-canonical_visibility = "stdlib.h gates the lrand48 family to X/Open, GNU, and BSD forms; this standalone path is currently unconditional."
-declared_symbols = ["drand48", "erand48", "jrand48", "lcong48", "lrand48", "mrand48", "nrand48", "seed48", "srand48"]
-capability_owner = "random.state"
-x86_family = "libc.posix-runtime"
-provider_state = "default-static"
-evidence = ["include/lrand48.h", "include/stdlib.h", "libc/src/c_abi/x86_64/lrand48.rs", "Pinned musl 1.2.6 src/prng/__seed48.c, __rand48_step.c, drand48.c, lrand48.c, mrand48.c, lcong48.c, seed48.c, srand48.c", "compat/crabc-rs/coverage.toml#random.state"]
 removal_requires_abi_decision = true
 
 [[project_only_header]]

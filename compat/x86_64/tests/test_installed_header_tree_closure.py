@@ -22,8 +22,8 @@ class InstalledHeaderTreeClosureTests(unittest.TestCase):
         self,
         *,
         cut_headers: tuple[str, ...] = (),
-        record_count: int = 1337,
-        candidate_count: int = 191,
+        record_count: int = 1330,
+        candidate_count: int = 190,
     ) -> subprocess.CompletedProcess[str]:
         """Run the real runner over a fixture whose closure child reports the given counts."""
 
@@ -120,22 +120,22 @@ exec {real_mktemp} "$@"
 
     def test_a_recorded_scope_cut_header_lowers_the_expected_closure(self) -> None:
         result = self.run_installed_runner(
-            cut_headers=("example.h",), record_count=1330, candidate_count=190
+            cut_headers=("example.h",), record_count=1323, candidate_count=189
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("(1330 records;", result.stdout)
+        self.assertIn("(1323 records;", result.stdout)
 
     def test_an_unrecorded_missing_header_fails_the_closure(self) -> None:
-        # The closure child saw a smaller tree (1330 records) but no cut is recorded.
-        result = self.run_installed_runner(record_count=1330, candidate_count=190)
+        # The closure child saw a smaller tree (1323 records) but no cut is recorded.
+        result = self.run_installed_runner(record_count=1323, candidate_count=189)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("lost the 1337-row contract", result.stderr)
+        self.assertIn("lost the 1330-row contract", result.stderr)
 
     def test_a_recorded_cut_the_closure_did_not_apply_fails(self) -> None:
         # A header is recorded as cut, yet the child still enumerated the full roster.
         result = self.run_installed_runner(cut_headers=("example.h",))
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("lost the 1330-row contract", result.stderr)
+        self.assertIn("lost the 1323-row contract", result.stderr)
 
     def test_runner_is_executable_and_shell_valid(self) -> None:
         result = subprocess.run(
@@ -155,10 +155,10 @@ exec {real_mktemp} "$@"
         for phrase in (
             "readonly CANDIDATE_CLOSURE_RUNNER=",
             "readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183",
-            "readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=191",
+            "readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=190",
             "--scope-cut-headers",
             "readonly EXPECTED_PROFILE_COUNT=7",
-            "readonly BASELINE_RECORD_COUNT=1337",
+            "readonly BASELINE_RECORD_COUNT=1330",
             "readonly -a ORACLE_NOT_APPLICABLE_ROWS=(aio.h:c11-strict aio.h:cxx17-strict)",
             "materialize_header_tree",
             'installed_include="$materialized_project/usr/include"',

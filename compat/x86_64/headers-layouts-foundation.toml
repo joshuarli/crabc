@@ -277,7 +277,7 @@ owner = "libc.headers-layouts"
 target_obligation = "project-only-extension-policy"
 command = "./scripts/dev-x86_64.sh selected-header-install-projection"
 selected_public_header_count = 183
-excluded_project_only_header_count = 8
+excluded_project_only_header_count = 7
 profile_count = 7
 projection_row_count = 1281
 bits_policy = "retain-all-project-bits-private-headers"
@@ -285,12 +285,12 @@ source_tree_mutation = false
 callable_provider_closure = false
 family_promotion = false
 public_support = false
-description = "The private selected x86 install projection materializes exactly the 183 pinned-musl public paths plus project-private bits/** headers, rejects all eight classified source-only non-bits paths, and compiles the resulting 1,281 C11/C++17 empty-TU rows under isolated raw-GCC roots. It preserves the shared source include tree and does not select declarations, callable providers, archive linkage, runtime behavior, a complete sysroot, family promotion, or public x86 support."
+description = "The private selected x86 install projection materializes exactly the 183 pinned-musl public paths plus project-private bits/** headers, rejects all seven classified source-only non-bits paths, and compiles the resulting 1,281 C11/C++17 empty-TU rows under isolated raw-GCC roots. It preserves the shared source include tree and does not select declarations, callable providers, archive linkage, runtime behavior, a complete sysroot, family promotion, or public x86 support."
 
 [profile_matrix]
 # A row is one resolved header pathname in one language/feature profile. The
 # class-level obligations below expand to every such row without copying the
-# 191 pathnames into this planning contract. `oracle-required` records an
+# 190 pathnames into this planning contract. `oracle-required` records an
 # unmeasured applicability result; `mixed-applicability` records a class with
 # exactly enumerated oracle-not-applicable rows and all remaining rows
 # applicable. The final per-header matrix still classifies every row as
@@ -1447,7 +1447,7 @@ candidate = "compile-ok"
 applicability = "applicable"
 
 # This is a live, source-derived empty-TU include diagnostic, not a frozen
-# baseline. Its command resolves the full seven-profile 1,337-row public
+# baseline. Its command resolves the full seven-profile 1,330-row public
 # header consumer matrix after any header change. The two explicitly named
 # pinned-musl non-applicable rows are source behavior, not a candidate waiver:
 # the candidate arm must still compile them. The surrounding family remains
@@ -1460,9 +1460,9 @@ command = "./scripts/dev-x86_64.sh candidate-header-closure"
 required_result = "pass"
 profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
 pinned_public_header_count = 183
-candidate_public_header_count = 191
-candidate_only_header_count = 8
-record_count = 1337
+candidate_public_header_count = 190
+candidate_only_header_count = 7
+record_count = 1330
 oracle_not_applicable_rows = ["aio.h:c11-strict", "aio.h:cxx17-strict"]
 scope = "Raw-GCC project-header-first and pinned-musl reference empty-TU C11/C++17 seven-profile include closure with only raw-GCC builtin and pinned Linux 5.10 UAPI roots. Exactly aio.h:c11-strict and aio.h:cxx17-strict are pinned-musl oracle-not-applicable because its aio.h embeds incomplete struct sigevent without a POSIX/GNU feature request; the candidate still compiles them. This is not feature-visibility, declaration/layout/linkage/runtime/installed-header/public-support evidence."
 
@@ -1480,9 +1480,9 @@ command = "./scripts/dev-x86_64.sh header-declaration-macro-visibility-matrix"
 required_result = "checked-finite-report"
 profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
 pinned_public_header_count = 183
-candidate_public_header_count = 191
-record_count = 1337
-comparison_counts = { candidate-only-reviewed-native-callable-extension = 28, candidate-only-reviewed-project-c-abi-extension = 56, matched = 1252, oracle-not-applicable = 1 }
+candidate_public_header_count = 190
+record_count = 1330
+comparison_counts = { candidate-only-reviewed-native-callable-extension = 28, candidate-only-reviewed-project-c-abi-extension = 49, matched = 1252, oracle-not-applicable = 1 }
 identity_difference_counts = { candidate_only = 0, reference_only = 0 }
 source_form_difference_count = 2
 source_form_difference_row_count = 2
@@ -1498,8 +1498,8 @@ command = "./scripts/dev-x86_64.sh header-callable-visibility-matrix"
 required_result = "checked-finite-report"
 profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
 pinned_public_header_count = 183
-candidate_public_header_count = 191
-record_count = 1337
+candidate_public_header_count = 190
+record_count = 1330
 scope = "Compiler-derived direct-public-include callable name-and-class visibility across all seven C11/C++17 profiles. It records every current pinned-musl/project difference and project-only current surface, including 28 reviewed native callable extension rows for tgkill across seven transitive header roots and four visible profiles. It excludes prototype and macro-replacement equality, typedefs, records, constants, noncallable ABI, archive linkage, runtime behavior, family promotion, and public support."
 
 # This checked compiler-derived report is the first finite comparison layer for
@@ -1515,9 +1515,9 @@ command = "./scripts/dev-x86_64.sh header-abi-matrix"
 required_result = "checked-finite-report"
 profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
 pinned_public_header_count = 183
-candidate_public_header_count = 191
-record_count = 1337
-comparison_counts = { candidate-only-reviewed-native-callable-extension = 28, candidate-only-reviewed-project-c-abi-extension = 56, matched = 1250, mismatch = 2, oracle-not-applicable = 1 }
+candidate_public_header_count = 190
+record_count = 1330
+comparison_counts = { candidate-only-reviewed-native-callable-extension = 28, candidate-only-reviewed-project-c-abi-extension = 49, matched = 1250, mismatch = 2, oracle-not-applicable = 1 }
 mismatch_fact_counts = { candidate_only_count = 0, incompatible_count = 2, reference_only_count = 0 }
 scope = "Compiler-derived direct-public-include source declaration forms: function signatures with emitted linkage spellings, named typedefs, named record shapes, enum values, variables, and macro replacement forms across all seven C11/C++17 profiles. There are 1,250 matching rows, two exact sys/membarrier.h C++ source-form differences, and 28 reviewed native callable extension rows preserving the candidate-only tgkill signature and C linkage. One C11 strict aio.h row remains oracle-not-applicable. It does not classify raw spelling differences as ABI differences or prove record byte layouts, anonymous declarations, archive linkage, runtime behavior, family promotion, or public support."
 
@@ -1530,9 +1530,9 @@ command = "./scripts/dev-x86_64.sh header-record-layout-matrix"
 required_result = "checked-finite-report"
 profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
 pinned_public_header_count = 183
-candidate_public_header_count = 191
-record_count = 1337
-comparison_counts = { candidate-only-reviewed-project-c-abi-extension = 56, matched = 1280, oracle-not-applicable = 1 }
+candidate_public_header_count = 190
+record_count = 1330
+comparison_counts = { candidate-only-reviewed-project-c-abi-extension = 49, matched = 1280, oracle-not-applicable = 1 }
 candidate_record_count = 2615
 reference_record_count = 2562
 candidate_record_categories = { anonymous-only = 452, incomplete = 118 }
@@ -1771,8 +1771,8 @@ linkage_owners = ["current-static-c-exports", "header-callable-disposition", "no
 [[header_class]]
 id = "project-only-extensions"
 origin = "explicit-project-only"
-paths = ["daemon.h", "dn_expand.h", "linux/capability.h", "lrand48.h", "pthread_atfork.h", "stdatomic.h", "strverscmp.h", "sys/module.h"]
-expected_count = 8
+paths = ["daemon.h", "dn_expand.h", "linux/capability.h", "pthread_atfork.h", "stdatomic.h", "strverscmp.h", "sys/module.h"]
+expected_count = 7
 language_profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
 future_feature_profiles = []
 abi_facets = ["project-only-extension-policy", "candidate-tree-presence", "candidate-transitive-closure", "cxx17-consumability", "feature-visibility", "callable-feature-visibility", "callable-prototype-layout", "record-byte-layout-matrix", "callable-linkage-ownership"]
@@ -1926,7 +1926,7 @@ state = "partial-verified"
 scope = "project-only-extensions"
 owner = "libc.c-abi-compat"
 evidence = ["project-only-header-classification", "x86-selected-header-install-projection"]
-description = "The eight project-only source headers are reviewed candidate-only C-ABI extensions, not musl pathname matches or family closure. Their canonical header feature gates remain unchanged; direct C/C++ type and owned-product linkage evidence records their declared provider boundary, while `<stdatomic.h>` remains intentionally empty in C++17. The private 183-path x86 selected install projection continues to exclude all eight paths. This slice does not promote AArch64, runtime families, or public x86 support."
+description = "The seven project-only source headers are reviewed candidate-only C-ABI extensions, not musl pathname matches or family closure. Their canonical header feature gates remain unchanged; direct C/C++ type and owned-product linkage evidence records their declared provider boundary, while `<stdatomic.h>` remains intentionally empty in C++17. The private 183-path x86 selected install projection continues to exclude all seven paths. This slice does not promote AArch64, runtime families, or public x86 support."
 
 [[abi_facet]]
 id = "candidate-transitive-closure"
@@ -1934,7 +1934,7 @@ state = "partial-verified"
 scope = "all-pinned-and-project-only-public-headers"
 owner = "libc.headers-layouts"
 evidence = ["isolated-candidate-header-closure"]
-description = "The seven-profile 1,337-row live candidate-header diagnostic may not borrow pinned musl private bits headers. It records exactly two pinned-musl aio.h strict-profile oracle-not-applicable rows while still requiring candidate compilation; its empty-TU closure result cannot complete feature visibility, ABI, or linkage work."
+description = "The seven-profile 1,330-row live candidate-header diagnostic may not borrow pinned musl private bits headers. It records exactly two pinned-musl aio.h strict-profile oracle-not-applicable rows while still requiring candidate compilation; its empty-TU closure result cannot complete feature visibility, ABI, or linkage work."
 
 [[abi_facet]]
 id = "cxx17-consumability"
@@ -1950,7 +1950,7 @@ state = "partial-verified"
 scope = "all-pinned-and-project-only-public-headers"
 owner = "libc.headers-layouts"
 evidence = ["all-header-declaration-macro-feature-visibility-matrix"]
-description = "The checked derived 1,337-row matrix compares compiler-visible named declaration and macro identities across the full C11/C++17 profile cross-product. All 1,280 comparable rows match pinned musl in identity and source form; project-only and oracle-not-applicable surface dispositions retain checked candidate fact summaries and digests. It excludes declaration-form equality, layouts, linkage, runtime, and promotion closure."
+description = "The checked derived 1,330-row matrix compares compiler-visible named declaration and macro identities across the full C11/C++17 profile cross-product. All 1,280 comparable rows match pinned musl in identity and source form; project-only and oracle-not-applicable surface dispositions retain checked candidate fact summaries and digests. It excludes declaration-form equality, layouts, linkage, runtime, and promotion closure."
 
 [[abi_facet]]
 id = "callable-feature-visibility"
@@ -1958,7 +1958,7 @@ state = "partial-verified"
 scope = "all-pinned-and-project-only-public-headers"
 owner = "libc.headers-layouts"
 evidence = ["all-header-callable-feature-visibility-matrix"]
-description = "The compiler-derived 1,337-row matrix records direct consumer-visible callable name/class differences across the full C11/C++17 profile cross-product and preserves project-only surface dispositions. It excludes prototype, macro-replacement, noncallable ABI, archive linkage, runtime, generic feature-visibility, and promotion closure."
+description = "The compiler-derived 1,330-row matrix records direct consumer-visible callable name/class differences across the full C11/C++17 profile cross-product and preserves project-only surface dispositions. It excludes prototype, macro-replacement, noncallable ABI, archive linkage, runtime, generic feature-visibility, and promotion closure."
 
 [[abi_facet]]
 id = "callable-prototype-layout"
@@ -1966,7 +1966,7 @@ state = "partial-verified"
 scope = "all-pinned-and-project-only-public-headers"
 owner = "libc.headers-layouts"
 evidence = ["generated-x86-prototype-layout-matrix"]
-description = "The checked compiler-derived 1,337-row matrix records callable source declaration forms and emitted linkage spellings plus named declaration facts against pinned musl. It does not classify raw spelling differences as ABI differences; record byte layouts, anonymous declarations, full constants/feature semantics, archive linkage, runtime behavior, and closure remain required."
+description = "The checked compiler-derived 1,330-row matrix records callable source declaration forms and emitted linkage spellings plus named declaration facts against pinned musl. It does not classify raw spelling differences as ABI differences; record byte layouts, anonymous declarations, full constants/feature semantics, archive linkage, runtime behavior, and closure remain required."
 
 [[abi_facet]]
 id = "record-byte-layout-matrix"
@@ -1974,7 +1974,7 @@ state = "partial-verified"
 scope = "all-pinned-and-project-only-public-headers"
 owner = "libc.headers-layouts"
 evidence = ["all-header-record-byte-layout-matrix"]
-description = "The checked compiler-derived 1,337-row matrix records complete named record size, alignment, and named field offsets against pinned musl, while preserving incomplete, anonymous-only, bit-field, flexible-tail, and non-addressable facts. It has zero current comparable byte-layout mismatch rows; physical declaration ownership prevents a wrapper's include context from claiming a transitive record. The remaining oracle-not-applicable and project-only rows, plus archive linkage, runtime behavior, family promotion, and public support, remain outside this partial matrix."
+description = "The checked compiler-derived 1,330-row matrix records complete named record size, alignment, and named field offsets against pinned musl, while preserving incomplete, anonymous-only, bit-field, flexible-tail, and non-addressable facts. It has zero current comparable byte-layout mismatch rows; physical declaration ownership prevents a wrapper's include context from claiming a transitive record. The remaining oracle-not-applicable and project-only rows, plus archive linkage, runtime behavior, family promotion, and public support, remain outside this partial matrix."
 
 [[abi_facet]]
 id = "callable-linkage-ownership"

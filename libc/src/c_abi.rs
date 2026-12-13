@@ -42,8 +42,6 @@ unsafe fn cabi_release_c_allocation(ptr: *mut c_void) {
 mod dn_expand;
 #[path = "fenv.rs"]
 mod fenv;
-#[path = "lrand48.rs"]
-mod lrand48;
 #[path = "syscall.rs"]
 mod syscall;
 #[path = "strverscmp.rs"]

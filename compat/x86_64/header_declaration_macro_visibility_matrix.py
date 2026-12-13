@@ -51,7 +51,6 @@ PROJECT_ONLY_HEADERS = (
     "daemon.h",
     "dn_expand.h",
     "linux/capability.h",
-    "lrand48.h",
     "pthread_atfork.h",
     "stdatomic.h",
     "strverscmp.h",
@@ -183,7 +182,7 @@ def load_contract(path: Path = CONTRACT_PATH) -> MatrixContract:
     require(raw["oracle"] == ORACLE, "declaration/macro visibility oracle changed")
     require(raw["policy"] == POLICY, "declaration/macro visibility policy changed")
     require(raw["pinned_public_header_count"] == 183, "declaration/macro visibility pinned header count changed")
-    require(raw["candidate_public_header_count"] == 191, "declaration/macro visibility candidate header count changed")
+    require(raw["candidate_public_header_count"] == 190, "declaration/macro visibility candidate header count changed")
 
     source_abi_contract_path = repository_path(raw["source_abi_contract"], "source_abi_contract")
     source_abi_report = repository_path(raw["source_abi_report"], "source_abi_report")
@@ -706,7 +705,7 @@ def build_report(contract: MatrixContract | None = None) -> dict[str, Any]:
     summary = {
         "candidate_only_identity_count": candidate_only_identity_count,
         "candidate_only_identity_kind_counts": dict(sorted(candidate_only_kind_counts.items())),
-        "candidate_public_header_count": 191 - len({row["header"] for row in rows if row["comparison"] == "scope-cut"}),
+        "candidate_public_header_count": 190 - len({row["header"] for row in rows if row["comparison"] == "scope-cut"}),
         "comparable_row_count": comparison_counts["matched"] + mismatch_rows,
         "comparison_counts": dict(sorted(comparison_counts.items())),
         "complete": False,

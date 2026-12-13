@@ -193,7 +193,7 @@ class X86ParityLedgerTests(unittest.TestCase):
     def test_reviewed_membarrier_cpp_matrix_rows_reject_foreign_or_missing_difference(self) -> None:
         report = json.loads(ledger.HEADER_ABI_MATRIX_REPORT_PATH.read_text(encoding="utf-8"))
         manifest = self.header_foundation_manifest()
-        self.assertEqual(ledger.require_header_abi_matrix(manifest), 1337)
+        self.assertEqual(ledger.require_header_abi_matrix(manifest), 1330)
         for change in ("foreign-symbol", "missing-profile", "foreign-row"):
             with self.subTest(change=change):
                 changed = copy.deepcopy(report)
@@ -328,9 +328,9 @@ class X86ParityLedgerTests(unittest.TestCase):
         )
         self.assertEqual(report["header_layout_probe_count"], 55)
         self.assertEqual(report["public_header_inventory_count"], 183)
-        self.assertEqual(report["header_foundation_header_count"], 191)
+        self.assertEqual(report["header_foundation_header_count"], 190)
         self.assertEqual(report["header_foundation_pinned_header_count"], 183)
-        self.assertEqual(report["header_foundation_project_only_header_count"], 8)
+        self.assertEqual(report["header_foundation_project_only_header_count"], 7)
         self.assertEqual(report["header_foundation_uapi_path_count"], 3)
         self.assertEqual(report["header_foundation_uapi_wrapper_matrix_row_count"], 21)
         self.assertEqual(report["header_foundation_ioctl_header_profile_matrix_row_count"], 7)
@@ -366,19 +366,19 @@ class X86ParityLedgerTests(unittest.TestCase):
         )
         self.assertEqual(
             report["header_foundation_feature_visibility_matrix_row_count"],
-            1337,
+            1330,
         )
         self.assertEqual(
             report["header_foundation_prototype_layout_matrix_row_count"],
-            1337,
+            1330,
         )
         self.assertEqual(
             report["header_foundation_record_layout_matrix_row_count"],
-            1337,
+            1330,
         )
         self.assertEqual(report["header_foundation_language_profile_count"], 7)
         self.assertEqual(report["header_foundation_profile_obligation_count"], 21)
-        self.assertEqual(report["header_foundation_profile_matrix_row_count"], 1337)
+        self.assertEqual(report["header_foundation_profile_matrix_row_count"], 1330)
         self.assertEqual(report["header_foundation_abi_facet_count"], 25)
         self.assertEqual(report["header_foundation_linkage_owner_count"], 3)
         self.assertGreater(report["header_foundation_static_export_count"], 0)
@@ -2022,8 +2022,8 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/xattr_header_abi_probe.cpp",
             headers_layouts["source_owners"],
         )
-        self.assertEqual(report["header_foundation_header_count"], 191)
-        self.assertEqual(report["header_foundation_profile_matrix_row_count"], 1337)
+        self.assertEqual(report["header_foundation_header_count"], 190)
+        self.assertEqual(report["header_foundation_profile_matrix_row_count"], 1330)
         self.assertEqual(report["header_foundation_uapi_wrapper_matrix_row_count"], 21)
         self.assertEqual(report["header_foundation_ioctl_header_profile_matrix_row_count"], 7)
         self.assertEqual(report["header_foundation_sys_io_header_profile_matrix_row_count"], 7)
@@ -2054,19 +2054,19 @@ class X86ParityLedgerTests(unittest.TestCase):
         )
         self.assertEqual(
             report["header_foundation_callable_feature_visibility_matrix_row_count"],
-            1337,
+            1330,
         )
         self.assertEqual(
             report["header_foundation_feature_visibility_matrix_row_count"],
-            1337,
+            1330,
         )
         self.assertEqual(
             report["header_foundation_prototype_layout_matrix_row_count"],
-            1337,
+            1330,
         )
         self.assertEqual(
             report["header_foundation_record_layout_matrix_row_count"],
-            1337,
+            1330,
         )
         aggregate_control = manifest["aggregate_control"]
         assert isinstance(aggregate_control, dict)
@@ -2118,7 +2118,7 @@ class X86ParityLedgerTests(unittest.TestCase):
             feature_visibility["comparison_counts"],
             {
                 "candidate-only-reviewed-native-callable-extension": 28,
-                "candidate-only-reviewed-project-c-abi-extension": 56,
+                "candidate-only-reviewed-project-c-abi-extension": 49,
                 "matched": 1252,
                 "oracle-not-applicable": 1,
             },
@@ -2145,7 +2145,7 @@ class X86ParityLedgerTests(unittest.TestCase):
             prototype_layout["comparison_counts"],
             {
                 "candidate-only-reviewed-native-callable-extension": 28,
-                "candidate-only-reviewed-project-c-abi-extension": 56,
+                "candidate-only-reviewed-project-c-abi-extension": 49,
                 "matched": 1250,
                 "mismatch": 2,
                 "oracle-not-applicable": 1,
@@ -2161,7 +2161,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         self.assertEqual(
             record_layout["comparison_counts"],
             {
-                "candidate-only-reviewed-project-c-abi-extension": 56,
+                "candidate-only-reviewed-project-c-abi-extension": 49,
                 "matched": 1280,
                 "oracle-not-applicable": 1,
             },
@@ -2249,7 +2249,6 @@ class X86ParityLedgerTests(unittest.TestCase):
                 "daemon.h",
                 "dn_expand.h",
                 "linux/capability.h",
-                "lrand48.h",
                 "pthread_atfork.h",
                 "stdatomic.h",
                 "strverscmp.h",
@@ -2754,7 +2753,7 @@ class X86ParityLedgerTests(unittest.TestCase):
             diagnostics[0]["profiles"],
             list(ledger.EXPECTED_HEADER_FOUNDATION_CLOSURE_PROFILES),
         )
-        self.assertEqual(diagnostics[0]["record_count"], 1337)
+        self.assertEqual(diagnostics[0]["record_count"], 1330)
         self.assertEqual(
             diagnostics[0]["oracle_not_applicable_rows"],
             list(ledger.EXPECTED_CANDIDATE_HEADER_CLOSURE_ORACLE_NOT_APPLICABLE_ROWS),
@@ -3228,7 +3227,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         )
         for phrase in (
             "foundation-verified `libc.headers-layouts`",
-            "1,337-row direct-public-include C11/C++17 matrix",
+            "1,330-row direct-public-include C11/C++17 matrix",
             "zero current comparable callable name/class mismatch rows",
             "one current oracle-not-applicable `aio.h` row",
             "56 project-only header/profile rows",

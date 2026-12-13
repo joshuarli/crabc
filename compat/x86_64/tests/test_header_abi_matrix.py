@@ -1022,13 +1022,13 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         MATRIX.validate_checked_report(checked, contract)
         self.assertEqual(checked["schema"], MATRIX.SCHEMA)
         self.assertFalse(checked["summary"]["complete"])
-        self.assertEqual(checked["summary"]["row_count"], 1337)
+        self.assertEqual(checked["summary"]["row_count"], 1330)
         self.assertEqual(
             checked["summary"]["comparison_counts"],
             MATRIX.scope_cut_record().comparison_counts(
                 {
                     "candidate-only-reviewed-native-callable-extension": 28,
-                    "candidate-only-reviewed-project-c-abi-extension": 56,
+                    "candidate-only-reviewed-project-c-abi-extension": 49,
                     "matched": 1250,
                     "mismatch": 2,
                     "oracle-not-applicable": 1,

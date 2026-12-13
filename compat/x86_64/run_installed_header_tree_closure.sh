@@ -2,7 +2,7 @@
 # Private native Linux/x86-64 installed-header-tree closure diagnostic.
 #
 # This runner proves only that a fresh regular-file materialization of the
-# repository's `include/` tree supplies the existing isolated 1,337-row C11 /
+# repository's `include/` tree supplies the existing isolated 1,330-row C11 /
 # C++17 header-closure matrix. It deliberately reuses that matrix, raw GCC,
 # pinned musl 1.2.6 reference, and hash-pinned Linux 5.10 UAPI policy instead
 # of introducing a second, weaker compiler harness. It is header-tree closure
@@ -26,9 +26,9 @@ readonly REPORT_PATH="$REPORT_DIR/latest.tsv"
 # record removes leave the installed tree, so the candidate and record counts
 # are derived from it below.
 readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183
-readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=191
+readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=190
 readonly EXPECTED_PROFILE_COUNT=7
-readonly BASELINE_RECORD_COUNT=1337
+readonly BASELINE_RECORD_COUNT=1330
 readonly -a ORACLE_NOT_APPLICABLE_ROWS=(aio.h:c11-strict aio.h:cxx17-strict)
 
 fail() {

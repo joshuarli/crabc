@@ -155,58 +155,6 @@
     {
       "c_surface": "callable-declarations",
       "canonical_headers": [
-        "stdlib.h"
-      ],
-      "canonical_visibility": "stdlib.h gates the lrand48 family to X/Open, GNU, and BSD forms; this standalone path is currently unconditional.",
-      "capability_owner": "random.state",
-      "cxx_linkage": "extern-c",
-      "cxx_surface": "callable-declarations",
-      "declared_symbols": [
-        "drand48",
-        "erand48",
-        "jrand48",
-        "lcong48",
-        "lrand48",
-        "mrand48",
-        "nrand48",
-        "seed48",
-        "srand48"
-      ],
-      "disposition": "retained-reviewed-project-c-abi-extension",
-      "evidence": [
-        "include/lrand48.h",
-        "include/stdlib.h",
-        "libc/src/c_abi/x86_64/lrand48.rs",
-        "Pinned musl 1.2.6 src/prng/__seed48.c, __rand48_step.c, drand48.c, lrand48.c, mrand48.c, lcong48.c, seed48.c, srand48.c",
-        "compat/crabc-rs/coverage.toml#random.state"
-      ],
-      "observed_profiles": [
-        "c11-gnu",
-        "cxx17-gnu",
-        "c11-strict",
-        "c11-posix-2008",
-        "c11-xopen-700",
-        "c11-bsd",
-        "cxx17-strict"
-      ],
-      "origin": "standalone-alias",
-      "path": "lrand48.h",
-      "provider_state": "default-static",
-      "removal_requires_abi_decision": true,
-      "retained_profiles": [
-        "c11-gnu",
-        "cxx17-gnu",
-        "c11-strict",
-        "c11-posix-2008",
-        "c11-xopen-700",
-        "c11-bsd",
-        "cxx17-strict"
-      ],
-      "x86_family": "libc.posix-runtime"
-    },
-    {
-      "c_surface": "callable-declarations",
-      "canonical_headers": [
         "pthread.h"
       ],
       "canonical_visibility": "pthread.h supplies pthread_atfork with C++ C linkage; this standalone path retains that linkage unconditionally.",
@@ -5200,356 +5148,6 @@
       "reference_callable_count": 7,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 9,
-      "candidate_only": [
-        {
-          "classification": "external",
-          "name": "drand48"
-        },
-        {
-          "classification": "external",
-          "name": "erand48"
-        },
-        {
-          "classification": "external",
-          "name": "jrand48"
-        },
-        {
-          "classification": "external",
-          "name": "lcong48"
-        },
-        {
-          "classification": "external",
-          "name": "lrand48"
-        },
-        {
-          "classification": "external",
-          "name": "mrand48"
-        },
-        {
-          "classification": "external",
-          "name": "nrand48"
-        },
-        {
-          "classification": "external",
-          "name": "seed48"
-        },
-        {
-          "classification": "external",
-          "name": "srand48"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "candidate-only-reviewed-project-c-abi-extension",
-      "header": "lrand48.h",
-      "matched_callable_count": 0,
-      "profile": "c11-gnu",
-      "reference_callable_count": 0,
-      "reference_only": [],
-      "reference_status": "not-in-pinned-inventory",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 9,
-      "candidate_only": [
-        {
-          "classification": "external",
-          "name": "drand48"
-        },
-        {
-          "classification": "external",
-          "name": "erand48"
-        },
-        {
-          "classification": "external",
-          "name": "jrand48"
-        },
-        {
-          "classification": "external",
-          "name": "lcong48"
-        },
-        {
-          "classification": "external",
-          "name": "lrand48"
-        },
-        {
-          "classification": "external",
-          "name": "mrand48"
-        },
-        {
-          "classification": "external",
-          "name": "nrand48"
-        },
-        {
-          "classification": "external",
-          "name": "seed48"
-        },
-        {
-          "classification": "external",
-          "name": "srand48"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "candidate-only-reviewed-project-c-abi-extension",
-      "header": "lrand48.h",
-      "matched_callable_count": 0,
-      "profile": "cxx17-gnu",
-      "reference_callable_count": 0,
-      "reference_only": [],
-      "reference_status": "not-in-pinned-inventory",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 9,
-      "candidate_only": [
-        {
-          "classification": "external",
-          "name": "drand48"
-        },
-        {
-          "classification": "external",
-          "name": "erand48"
-        },
-        {
-          "classification": "external",
-          "name": "jrand48"
-        },
-        {
-          "classification": "external",
-          "name": "lcong48"
-        },
-        {
-          "classification": "external",
-          "name": "lrand48"
-        },
-        {
-          "classification": "external",
-          "name": "mrand48"
-        },
-        {
-          "classification": "external",
-          "name": "nrand48"
-        },
-        {
-          "classification": "external",
-          "name": "seed48"
-        },
-        {
-          "classification": "external",
-          "name": "srand48"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "candidate-only-reviewed-project-c-abi-extension",
-      "header": "lrand48.h",
-      "matched_callable_count": 0,
-      "profile": "c11-strict",
-      "reference_callable_count": 0,
-      "reference_only": [],
-      "reference_status": "not-in-pinned-inventory",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 9,
-      "candidate_only": [
-        {
-          "classification": "external",
-          "name": "drand48"
-        },
-        {
-          "classification": "external",
-          "name": "erand48"
-        },
-        {
-          "classification": "external",
-          "name": "jrand48"
-        },
-        {
-          "classification": "external",
-          "name": "lcong48"
-        },
-        {
-          "classification": "external",
-          "name": "lrand48"
-        },
-        {
-          "classification": "external",
-          "name": "mrand48"
-        },
-        {
-          "classification": "external",
-          "name": "nrand48"
-        },
-        {
-          "classification": "external",
-          "name": "seed48"
-        },
-        {
-          "classification": "external",
-          "name": "srand48"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "candidate-only-reviewed-project-c-abi-extension",
-      "header": "lrand48.h",
-      "matched_callable_count": 0,
-      "profile": "c11-posix-2008",
-      "reference_callable_count": 0,
-      "reference_only": [],
-      "reference_status": "not-in-pinned-inventory",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 9,
-      "candidate_only": [
-        {
-          "classification": "external",
-          "name": "drand48"
-        },
-        {
-          "classification": "external",
-          "name": "erand48"
-        },
-        {
-          "classification": "external",
-          "name": "jrand48"
-        },
-        {
-          "classification": "external",
-          "name": "lcong48"
-        },
-        {
-          "classification": "external",
-          "name": "lrand48"
-        },
-        {
-          "classification": "external",
-          "name": "mrand48"
-        },
-        {
-          "classification": "external",
-          "name": "nrand48"
-        },
-        {
-          "classification": "external",
-          "name": "seed48"
-        },
-        {
-          "classification": "external",
-          "name": "srand48"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "candidate-only-reviewed-project-c-abi-extension",
-      "header": "lrand48.h",
-      "matched_callable_count": 0,
-      "profile": "c11-xopen-700",
-      "reference_callable_count": 0,
-      "reference_only": [],
-      "reference_status": "not-in-pinned-inventory",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 9,
-      "candidate_only": [
-        {
-          "classification": "external",
-          "name": "drand48"
-        },
-        {
-          "classification": "external",
-          "name": "erand48"
-        },
-        {
-          "classification": "external",
-          "name": "jrand48"
-        },
-        {
-          "classification": "external",
-          "name": "lcong48"
-        },
-        {
-          "classification": "external",
-          "name": "lrand48"
-        },
-        {
-          "classification": "external",
-          "name": "mrand48"
-        },
-        {
-          "classification": "external",
-          "name": "nrand48"
-        },
-        {
-          "classification": "external",
-          "name": "seed48"
-        },
-        {
-          "classification": "external",
-          "name": "srand48"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "candidate-only-reviewed-project-c-abi-extension",
-      "header": "lrand48.h",
-      "matched_callable_count": 0,
-      "profile": "c11-bsd",
-      "reference_callable_count": 0,
-      "reference_only": [],
-      "reference_status": "not-in-pinned-inventory",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 9,
-      "candidate_only": [
-        {
-          "classification": "external",
-          "name": "drand48"
-        },
-        {
-          "classification": "external",
-          "name": "erand48"
-        },
-        {
-          "classification": "external",
-          "name": "jrand48"
-        },
-        {
-          "classification": "external",
-          "name": "lcong48"
-        },
-        {
-          "classification": "external",
-          "name": "lrand48"
-        },
-        {
-          "classification": "external",
-          "name": "mrand48"
-        },
-        {
-          "classification": "external",
-          "name": "nrand48"
-        },
-        {
-          "classification": "external",
-          "name": "seed48"
-        },
-        {
-          "classification": "external",
-          "name": "srand48"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "candidate-only-reviewed-project-c-abi-extension",
-      "header": "lrand48.h",
-      "matched_callable_count": 0,
-      "profile": "cxx17-strict",
-      "reference_callable_count": 0,
-      "reference_only": [],
-      "reference_status": "not-in-pinned-inventory",
       "scope_cut": []
     },
     {
@@ -13320,12 +12918,12 @@
       ]
     },
     {
-      "candidate_callable_count": 93,
+      "candidate_callable_count": 84,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 93,
+      "matched_callable_count": 84,
       "profile": "c11-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
@@ -13337,7 +12935,15 @@
         },
         {
           "classification": "external",
+          "name": "drand48"
+        },
+        {
+          "classification": "external",
           "name": "ecvt"
+        },
+        {
+          "classification": "external",
+          "name": "erand48"
         },
         {
           "classification": "external",
@@ -13349,17 +12955,45 @@
         },
         {
           "classification": "external",
+          "name": "jrand48"
+        },
+        {
+          "classification": "external",
           "name": "l64a"
+        },
+        {
+          "classification": "external",
+          "name": "lcong48"
+        },
+        {
+          "classification": "external",
+          "name": "lrand48"
+        },
+        {
+          "classification": "external",
+          "name": "mrand48"
+        },
+        {
+          "classification": "external",
+          "name": "nrand48"
+        },
+        {
+          "classification": "external",
+          "name": "seed48"
+        },
+        {
+          "classification": "external",
+          "name": "srand48"
         }
       ]
     },
     {
-      "candidate_callable_count": 93,
+      "candidate_callable_count": 84,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 93,
+      "matched_callable_count": 84,
       "profile": "cxx17-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
@@ -13371,7 +13005,15 @@
         },
         {
           "classification": "external",
+          "name": "drand48"
+        },
+        {
+          "classification": "external",
           "name": "ecvt"
+        },
+        {
+          "classification": "external",
+          "name": "erand48"
         },
         {
           "classification": "external",
@@ -13383,7 +13025,35 @@
         },
         {
           "classification": "external",
+          "name": "jrand48"
+        },
+        {
+          "classification": "external",
           "name": "l64a"
+        },
+        {
+          "classification": "external",
+          "name": "lcong48"
+        },
+        {
+          "classification": "external",
+          "name": "lrand48"
+        },
+        {
+          "classification": "external",
+          "name": "mrand48"
+        },
+        {
+          "classification": "external",
+          "name": "nrand48"
+        },
+        {
+          "classification": "external",
+          "name": "seed48"
+        },
+        {
+          "classification": "external",
+          "name": "srand48"
         }
       ]
     },
@@ -13414,12 +13084,12 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 75,
+      "candidate_callable_count": 66,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 75,
+      "matched_callable_count": 66,
       "profile": "c11-xopen-700",
       "reference_callable_count": 77,
       "reference_only": [],
@@ -13431,17 +13101,53 @@
         },
         {
           "classification": "external",
+          "name": "drand48"
+        },
+        {
+          "classification": "external",
+          "name": "erand48"
+        },
+        {
+          "classification": "external",
+          "name": "jrand48"
+        },
+        {
+          "classification": "external",
           "name": "l64a"
+        },
+        {
+          "classification": "external",
+          "name": "lcong48"
+        },
+        {
+          "classification": "external",
+          "name": "lrand48"
+        },
+        {
+          "classification": "external",
+          "name": "mrand48"
+        },
+        {
+          "classification": "external",
+          "name": "nrand48"
+        },
+        {
+          "classification": "external",
+          "name": "seed48"
+        },
+        {
+          "classification": "external",
+          "name": "srand48"
         }
       ]
     },
     {
-      "candidate_callable_count": 88,
+      "candidate_callable_count": 79,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 88,
+      "matched_callable_count": 79,
       "profile": "c11-bsd",
       "reference_callable_count": 90,
       "reference_only": [],
@@ -13453,17 +13159,53 @@
         },
         {
           "classification": "external",
+          "name": "drand48"
+        },
+        {
+          "classification": "external",
+          "name": "erand48"
+        },
+        {
+          "classification": "external",
+          "name": "jrand48"
+        },
+        {
+          "classification": "external",
           "name": "l64a"
+        },
+        {
+          "classification": "external",
+          "name": "lcong48"
+        },
+        {
+          "classification": "external",
+          "name": "lrand48"
+        },
+        {
+          "classification": "external",
+          "name": "mrand48"
+        },
+        {
+          "classification": "external",
+          "name": "nrand48"
+        },
+        {
+          "classification": "external",
+          "name": "seed48"
+        },
+        {
+          "classification": "external",
+          "name": "srand48"
         }
       ]
     },
     {
-      "candidate_callable_count": 93,
+      "candidate_callable_count": 84,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 93,
+      "matched_callable_count": 84,
       "profile": "cxx17-strict",
       "reference_callable_count": 98,
       "reference_only": [],
@@ -13475,7 +13217,15 @@
         },
         {
           "classification": "external",
+          "name": "drand48"
+        },
+        {
+          "classification": "external",
           "name": "ecvt"
+        },
+        {
+          "classification": "external",
+          "name": "erand48"
         },
         {
           "classification": "external",
@@ -13487,7 +13237,35 @@
         },
         {
           "classification": "external",
+          "name": "jrand48"
+        },
+        {
+          "classification": "external",
           "name": "l64a"
+        },
+        {
+          "classification": "external",
+          "name": "lcong48"
+        },
+        {
+          "classification": "external",
+          "name": "lrand48"
+        },
+        {
+          "classification": "external",
+          "name": "mrand48"
+        },
+        {
+          "classification": "external",
+          "name": "nrand48"
+        },
+        {
+          "classification": "external",
+          "name": "seed48"
+        },
+        {
+          "classification": "external",
+          "name": "srand48"
         }
       ]
     },
@@ -22830,11 +22608,11 @@
   },
   "summary": {
     "candidate_only_callable_count": 28,
-    "candidate_public_header_count": 190,
+    "candidate_public_header_count": 189,
     "comparable_row_count": 1245,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
-      "candidate-only-reviewed-project-c-abi-extension": 56,
+      "candidate-only-reviewed-project-c-abi-extension": 49,
       "matched": 1245,
       "oracle-not-applicable": 1,
       "scope-cut": 7
@@ -22843,21 +22621,21 @@
     "incomplete_reasons": [
       "1 pinned-musl header/profile rows are oracle-not-applicable"
     ],
-    "matched_callable_count": 33943,
+    "matched_callable_count": 33898,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_visible_callable_count": 21,
     "oracle_not_applicable_row_count": 1,
     "pinned_public_header_count": 183,
     "pinned_row_count": 1281,
     "profile_count": 7,
-    "project_only_callable_count": 407,
-    "project_only_header_count": 8,
-    "project_only_row_count": 56,
+    "project_only_callable_count": 344,
+    "project_only_header_count": 7,
+    "project_only_row_count": 49,
     "reference_only_callable_count": 0,
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
-    "row_count": 1337,
-    "scope_cut_callable_count": 749
+    "row_count": 1330,
+    "scope_cut_callable_count": 794
   },
   "target": "x86_64-unknown-linux-musl"
 }

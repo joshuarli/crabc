@@ -128,7 +128,7 @@ class HeaderCallableVisibilityMatrixTests(unittest.TestCase):
             report["summary"]["comparison_counts"],
             MATRIX.load_scope_cut_record().comparison_counts(
                 {
-                    "candidate-only-reviewed-project-c-abi-extension": 56,
+                    "candidate-only-reviewed-project-c-abi-extension": 49,
                     "candidate-only-reviewed-native-callable-extension": 28,
                     "matched": 1252,
                     "oracle-not-applicable": 1,

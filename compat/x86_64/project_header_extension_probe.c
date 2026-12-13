@@ -1,4 +1,4 @@
-/* Direct C type surface for the eight reviewed project C-ABI extensions.
+/* Direct C type surface for the seven reviewed project C-ABI extensions.
  *
  * The paths are intentionally included by their standalone spellings.  Their
  * feature-gated canonical paths remain governed by their own header matrices.
@@ -6,7 +6,6 @@
 #include <daemon.h>
 #include <dn_expand.h>
 #include <linux/capability.h>
-#include <lrand48.h>
 #include <pthread_atfork.h>
 #include <stdatomic.h>
 #include <strverscmp.h>
@@ -17,13 +16,6 @@ typedef int (*dn_expand_type)(const unsigned char *, const unsigned char *,
     const unsigned char *, char *, int);
 typedef int (*dn_skipname_type)(const unsigned char *, const unsigned char *);
 typedef int (*capability_type)(cap_user_header_t, cap_user_data_t);
-typedef long (*lrand48_type)(void);
-typedef long (*rand48_words_type)(unsigned short [3]);
-typedef double (*drand48_type)(void);
-typedef double (*erand48_type)(unsigned short [3]);
-typedef void (*lcong48_type)(unsigned short [7]);
-typedef unsigned short *(*seed48_type)(unsigned short [3]);
-typedef void (*srand48_type)(long);
 typedef int (*pthread_atfork_type)(void (*)(void), void (*)(void), void (*)(void));
 typedef int (*strverscmp_type)(const char *, const char *);
 typedef int (*init_module_type)(void *, unsigned long, const char *);
@@ -34,15 +26,6 @@ _Static_assert(__builtin_types_compatible_p(__typeof__(&dn_expand), dn_expand_ty
 _Static_assert(__builtin_types_compatible_p(__typeof__(&dn_skipname), dn_skipname_type), "dn_skipname");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&capget), capability_type), "capget");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&capset), capability_type), "capset");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&lrand48), lrand48_type), "lrand48");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&mrand48), lrand48_type), "mrand48");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&nrand48), rand48_words_type), "nrand48");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&jrand48), rand48_words_type), "jrand48");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&drand48), drand48_type), "drand48");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&erand48), erand48_type), "erand48");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&lcong48), lcong48_type), "lcong48");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&seed48), seed48_type), "seed48");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&srand48), srand48_type), "srand48");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&pthread_atfork), pthread_atfork_type), "pthread_atfork");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&strverscmp), strverscmp_type), "strverscmp");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&init_module), init_module_type), "init_module");

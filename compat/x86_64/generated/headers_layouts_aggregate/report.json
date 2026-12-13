@@ -573,7 +573,7 @@
     {
       "difference_rows": [
         {
-          "index": 841,
+          "index": 834,
           "row": {
             "candidate": {
               "count": 14,
@@ -603,7 +603,7 @@
           }
         },
         {
-          "index": 846,
+          "index": 839,
           "row": {
             "candidate": {
               "count": 14,
@@ -639,11 +639,11 @@
       "summary": {
         "candidate_only_identity_count": 0,
         "candidate_only_identity_kind_counts": {},
-        "candidate_public_header_count": 190,
+        "candidate_public_header_count": 189,
         "comparable_row_count": 1245,
         "comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
-          "candidate-only-reviewed-project-c-abi-extension": 56,
+          "candidate-only-reviewed-project-c-abi-extension": 49,
           "matched": 1245,
           "oracle-not-applicable": 1,
           "scope-cut": 7
@@ -654,25 +654,25 @@
           "1 pinned-musl header/profile rows are oracle-not-applicable",
           "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
         ],
-        "matched_identity_count": 288213,
+        "matched_identity_count": 288168,
         "mismatch_row_count": 0,
         "oracle_not_applicable_candidate_fact_count": 104,
         "oracle_not_applicable_row_count": 1,
         "pinned_public_header_count": 183,
         "pinned_row_count": 1281,
         "profile_count": 7,
-        "project_only_candidate_fact_count": 2137,
-        "project_only_header_count": 8,
-        "project_only_row_count": 56,
+        "project_only_candidate_fact_count": 2074,
+        "project_only_header_count": 7,
+        "project_only_row_count": 49,
         "reference_only_identity_count": 0,
         "reference_only_identity_kind_counts": {},
         "reviewed_native_callable_extension_identity_count": 28,
         "reviewed_native_callable_extension_row_count": 28,
-        "row_count": 1337,
-        "scope_cut_identity_count": 7042,
+        "row_count": 1330,
+        "scope_cut_identity_count": 7087,
         "source_form_comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
-          "candidate-only-reviewed-project-c-abi-extension": 56,
+          "candidate-only-reviewed-project-c-abi-extension": 49,
           "matched": 1243,
           "mismatch": 2,
           "oracle-not-applicable": 1,
@@ -690,11 +690,11 @@
       "schema": "crabc.x86_64-header-callable-feature-visibility-matrix-report/v2",
       "summary": {
         "candidate_only_callable_count": 28,
-        "candidate_public_header_count": 190,
+        "candidate_public_header_count": 189,
         "comparable_row_count": 1245,
         "comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
-          "candidate-only-reviewed-project-c-abi-extension": 56,
+          "candidate-only-reviewed-project-c-abi-extension": 49,
           "matched": 1245,
           "oracle-not-applicable": 1,
           "scope-cut": 7
@@ -703,28 +703,28 @@
         "incomplete_reasons": [
           "1 pinned-musl header/profile rows are oracle-not-applicable"
         ],
-        "matched_callable_count": 33943,
+        "matched_callable_count": 33898,
         "mismatch_row_count": 0,
         "oracle_not_applicable_candidate_visible_callable_count": 21,
         "oracle_not_applicable_row_count": 1,
         "pinned_public_header_count": 183,
         "pinned_row_count": 1281,
         "profile_count": 7,
-        "project_only_callable_count": 407,
-        "project_only_header_count": 8,
-        "project_only_row_count": 56,
+        "project_only_callable_count": 344,
+        "project_only_header_count": 7,
+        "project_only_row_count": 49,
         "reference_only_callable_count": 0,
         "reviewed_native_callable_extension_callable_count": 28,
         "reviewed_native_callable_extension_row_count": 28,
-        "row_count": 1337,
-        "scope_cut_callable_count": 749
+        "row_count": 1330,
+        "scope_cut_callable_count": 794
       },
       "table": "callable_feature_visibility_matrix"
     },
     {
       "difference_rows": [
         {
-          "index": 841,
+          "index": 834,
           "row": {
             "candidate": {
               "count": 14,
@@ -765,7 +765,7 @@
           }
         },
         {
-          "index": 846,
+          "index": 839,
           "row": {
             "candidate": {
               "count": 14,
@@ -810,10 +810,10 @@
       "path": "compat/x86_64/generated/header_abi_matrix/report.json",
       "schema": "crabc.x86_64-header-abi-matrix-report/v2",
       "summary": {
-        "candidate_public_header_count": 190,
+        "candidate_public_header_count": 189,
         "comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
-          "candidate-only-reviewed-project-c-abi-extension": 56,
+          "candidate-only-reviewed-project-c-abi-extension": 49,
           "matched": 1243,
           "mismatch": 2,
           "oracle-not-applicable": 1,
@@ -835,7 +835,7 @@
         "profile_count": 7,
         "reviewed_native_callable_extension_fact_count": 28,
         "reviewed_native_callable_extension_row_count": 28,
-        "row_count": 1337
+        "row_count": 1330
       },
       "table": "prototype_layout_matrix"
     },
@@ -849,14 +849,14 @@
           "flexible-tail": 28,
           "non-addressable-field": 10
         },
-        "candidate_public_header_count": 190,
+        "candidate_public_header_count": 189,
         "candidate_record_categories": {
           "anonymous-only": 452,
           "incomplete": 115
         },
         "candidate_record_count": 2599,
         "comparison_counts": {
-          "candidate-only-reviewed-project-c-abi-extension": 56,
+          "candidate-only-reviewed-project-c-abi-extension": 49,
           "matched": 1273,
           "oracle-not-applicable": 1,
           "scope-cut": 7
@@ -880,7 +880,7 @@
           "incomplete": 115
         },
         "reference_record_count": 2562,
-        "row_count": 1337,
+        "row_count": 1330,
         "scope_cut_field_categories": {
           "flexible-tail": 3
         },
@@ -896,9 +896,9 @@
       "path": "compat/x86_64/header_callable_disposition.json",
       "schema": "crabc.x86_64-header-callable-disposition-report/v2",
       "summary": {
-        "candidate_external_callable_count": 1494,
+        "candidate_external_callable_count": 1485,
         "declared_unverified_feature_callable_count": 307,
-        "default_static_callable_count": 1135,
+        "default_static_callable_count": 1126,
         "deferred_resolution_counts": {
           "compiler-builtin": 1,
           "consumer-supplied": 1,
@@ -907,8 +907,8 @@
         "final_provider_archive_closure_complete": false,
         "header_declaration_parity_complete": false,
         "header_ownership_routing_complete": true,
-        "missing_reference_declaration_name_count": 32,
-        "missing_reference_declaration_record_count": 171,
+        "missing_reference_declaration_name_count": 41,
+        "missing_reference_declaration_record_count": 216,
         "missing_reference_declaration_routing_complete": true,
         "primary_disposition_exact_coverage": true,
         "reviewed_native_callable_extension_provider_route_count": 1,
@@ -1284,7 +1284,7 @@
     {
       "candidate_signature": "int (int, int)|mangled=membarrier",
       "declaration_row": {
-        "index": 841,
+        "index": 834,
         "report": "compat/x86_64/generated/header_declaration_macro_visibility_matrix/report.json",
         "row": {
           "candidate": {
@@ -1317,7 +1317,7 @@
       "header": "sys/membarrier.h",
       "profile": "cxx17-gnu",
       "prototype_row": {
-        "index": 841,
+        "index": 834,
         "report": "compat/x86_64/generated/header_abi_matrix/report.json",
         "row": {
           "candidate": {
@@ -1363,7 +1363,7 @@
     {
       "candidate_signature": "int (int, int)|mangled=membarrier",
       "declaration_row": {
-        "index": 846,
+        "index": 839,
         "report": "compat/x86_64/generated/header_declaration_macro_visibility_matrix/report.json",
         "row": {
           "candidate": {
@@ -1396,7 +1396,7 @@
       "header": "sys/membarrier.h",
       "profile": "cxx17-strict",
       "prototype_row": {
-        "index": 846,
+        "index": 839,
         "report": "compat/x86_64/generated/header_abi_matrix/report.json",
         "row": {
           "candidate": {
