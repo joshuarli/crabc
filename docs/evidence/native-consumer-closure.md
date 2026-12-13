@@ -823,7 +823,17 @@ not compile that file. Its owned-link receipt,
 `xsh.crabc-owned-rust-link.json` in the `xsh` build-script output directory,
 names every product file by digest.
 
-**Step 2: blocked; the pinned kernel pair is lost.** The pinned control kernel
+**Step 2: pass on the explicitly repinned alternate pair.** The
+[exact XSH replay](https://github.com/laputa-systems/asterinas/blob/c798aeed70a56b3a32ad049fcc2b383c0f0cbf9a/docs/forge-pvh-xsh-consumer.md#exact-crabc-linked-xsh)
+recovered the mixed control `34e18c3d…` and qualified the newer audited
+native Forge core/alloc kernel `33ea85a4…` as the alternate candidate.
+The same XSH SHA `cea5da89…` and the same initramfs per workload also
+passed on the separate LLVM reference `3bf4b7d9…`: startup, SQLite, and
+the missing-init negative on each kernel. This unblocks bounded Step 4
+witnesses on the alternate pair, not the original `6b08c685…` candidate,
+KVM, full compiler-builtins, or product promotion.
+
+**Historical pin search (before recovery of the mixed control).** The pinned control kernel
 (`34e18c3d…`) and the Forge-runtime candidate (raw `3730d6d9…`, OSDK
 `6b08c685…`) were built from Asterinas `0fb0860c0af7433a74af51f55e46dd0c69907b49`
 in a cloud sandbox whose native artifacts were not kept. A search on
@@ -847,11 +857,10 @@ The pair runner also requires QEMU 11.0.5 and its own initrd. Threadripper's
 QEMU 11.1.2 already matches the runner's firmware pins (`bios-256k.bin`,
 `pvh.bin`). Its binary is `e507a412…`.
 
-Step 2 therefore needs a new control and candidate pair, built at a reachable
+The earlier search concluded that Step 2 needed a new pair built at a reachable
 Asterinas commit with a named Forge backend and requalified by its own link
 replay and ownership review. That is Asterinas Forge-kernel work, not a crabc
 runtime question, and a new pair would not reproduce the recorded pins.
-Step 4 waits for step 2.
 
 A new pair built with the reviewed Forge release that pins the XSH userspace
 (`release-f69f189…`, backend `71afc2dd…`) is not possible: the release
@@ -884,7 +893,7 @@ Every run logged `running /init as the init process` and
 reported `neither an initramfs init nor a usable root filesystem was
 available` and never started init. The two builds share the codegen backend,
 so this comparison isolates the libc and allocator. The earlier LLVM+musl
-result stays the distribution control. Step 4 waits for step 2.
+result stays the distribution control.
 
 ### Cost attribution and proposed decision
 
