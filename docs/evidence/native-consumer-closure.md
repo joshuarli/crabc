@@ -896,12 +896,14 @@ so this comparison isolates the libc and allocator. The earlier LLVM+musl
 result stays the distribution control.
 
 **Step 4: first process/filesystem witness passes on the alternate pair.**
-The [same pinned Crabc-linked XSH](https://github.com/laputa-systems/asterinas/blob/8315b97d683a3e3f96790bfa5f7c805410668d60/docs/forge-pvh-xsh-step4.md)
+The [same pinned Crabc-linked XSH](https://github.com/laputa-systems/asterinas/blob/33e4b115ed8d559781b3253581250d080bca27aa/docs/forge-pvh-xsh-step4.md#matching-musl-control)
 spawned and reaped both children, verified binary pipe input through EOF,
 and created, read, renamed and unlinked temporary files in one boot on all
-three kernels. All deliberate wrong-status controls rejected without success
-markers. This covers named consumer behavior, not a persistence, full
-lifecycle, KVM, or promotion gate.
+three kernels. The byte-identical previously attested musl control
+`7a077764…` matched all results using the same codegen, including all
+deliberate wrong-status controls (12 cases total). This compares runtime
+and allocator together, not libc in isolation. It does not qualify disk
+persistence, full lifecycle, KVM, or promotion.
 
 ### Cost attribution and proposed decision
 
