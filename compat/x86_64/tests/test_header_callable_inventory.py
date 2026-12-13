@@ -101,11 +101,31 @@ class HeaderCallableInventoryTests(unittest.TestCase):
             private.parent.mkdir(parents=True)
             private.write_text("typedef unsigned int __u32;\n")
             pinned = INVENTORY.load_headers(INVENTORY.load_contract().public_headers)
-            self.assertEqual(INVENTORY.candidate_header_paths(include, pinned),
-                             INVENTORY.candidate_header_paths(ROOT / "include", pinned))
+            cut = INVENTORY.scope_cut_record().headers
+            self.assertEqual(INVENTORY.candidate_header_paths(include, pinned, scope_cut_headers=cut),
+                             INVENTORY.candidate_header_paths(ROOT / "include", pinned, scope_cut_headers=cut))
             (include / "unexpected.h").write_text("int unexpected(void);\n")
             with self.assertRaises(INVENTORY.InventoryError):
-                INVENTORY.candidate_header_paths(include, pinned)
+                INVENTORY.candidate_header_paths(include, pinned, scope_cut_headers=cut)
+
+    def test_a_pinned_header_leaves_the_tree_only_through_a_recorded_cut(self) -> None:
+        scratch = ROOT / ".work/x86_64/header-callable-inventory-tests"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+            include = Path(temporary) / "include"
+            shutil.copytree(ROOT / "include", include)
+            pinned = INVENTORY.load_headers(INVENTORY.load_contract().public_headers)
+            cut = INVENTORY.scope_cut_record().headers
+            removed = next(header for header in pinned if header not in cut and (include / header).is_file())
+            with self.assertRaisesRegex(INVENTORY.InventoryError, "still contains a recorded scope-cut header"):
+                INVENTORY.candidate_header_paths(include, pinned, scope_cut_headers=cut | {removed})
+            (include / removed).unlink()
+            with self.assertRaisesRegex(INVENTORY.InventoryError, "count changed|omits a pinned public header"):
+                INVENTORY.candidate_header_paths(include, pinned, scope_cut_headers=cut)
+            paths = INVENTORY.candidate_header_paths(include, pinned, scope_cut_headers=cut | {removed})
+            self.assertNotIn(removed, paths)
+            with self.assertRaisesRegex(INVENTORY.InventoryError, "not a pinned public header"):
+                INVENTORY.candidate_header_paths(include, pinned, scope_cut_headers=cut | {"daemon.h"})
 
     @unittest.skipUnless(
         Path("/opt/musl-1.2.6/include").is_dir()

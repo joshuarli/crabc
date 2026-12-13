@@ -35,6 +35,8 @@ HERE = Path(__file__).resolve().parent
 UPSTREAM_PATH = HERE / "upstream.toml"
 API_PATH = HERE / "api.toml"
 COVERAGE_PATH = ROOT / "compat" / "crabc-rs" / "coverage.toml"
+SCOPE_CUT_RECORD_PATH = ROOT / "compat" / "x86_64" / "header_callable_disposition.toml"
+SCOPE_CUT_RECORD_REFERENCE = "../x86_64/header_callable_disposition.toml"
 
 RUSTIX_REVISION = "cf67411d572468d5fc39e8ac8b4e649ae3e5e9ec"
 RUSTIX_VERSION = "1.1.4"
@@ -433,8 +435,27 @@ def require_scope_exception_contract(
         )
 
 
+def recorded_scope_cut_callables() -> frozenset[str]:
+    """Read the owner-directed scope cuts that the coverage ledger defers to."""
+
+    module_dir = str(SCOPE_CUT_RECORD_PATH.parent)
+    if module_dir not in sys.path:
+        sys.path.insert(0, module_dir)
+    from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record
+
+    try:
+        return load_scope_cut_record(SCOPE_CUT_RECORD_PATH).callables
+    except HeaderCallableDispositionError as error:
+        raise HarnessError(f"scope-cut record is invalid: {error}") from error
+
+
 def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
     require(data.get("schema") == "crabc.crabc-rs-coverage/v2", "bad crabc-rs coverage schema")
+    require(
+        data.get("scope_cut_record") == SCOPE_CUT_RECORD_REFERENCE,
+        f"coverage scope_cut_record must be {SCOPE_CUT_RECORD_REFERENCE}",
+    )
+    scope_cut = recorded_scope_cut_callables()
     require(data.get("target") == TARGET, "coverage target is not AArch64 musl")
     require(data.get("phase") == COVERAGE_PHASE, f"coverage phase is not {COVERAGE_PHASE}")
     dynamic = data.get("dynamic_exports")
@@ -533,7 +554,9 @@ def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
             }
         )
 
-    missing_symbols = sorted(set(candidate) - set(symbol_owners))
+    owned_cuts = sorted(scope_cut & set(symbol_owners))
+    require(not owned_cuts, f"capabilities still own recorded scope-cut callables: {', '.join(owned_cuts)}")
+    missing_symbols = sorted(set(candidate) - set(symbol_owners) - scope_cut)
     require(not missing_symbols, f"candidate exports have no semantic capability: {', '.join(missing_symbols)}")
     extra_symbols = sorted(set(symbol_owners) - set(candidate))
     require(not extra_symbols, f"capability ledger contains non-candidate exports: {', '.join(extra_symbols)}")

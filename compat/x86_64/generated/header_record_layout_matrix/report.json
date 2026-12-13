@@ -253325,7 +253325,10 @@
       "incomplete": 115
     },
     "reference_record_count": 2562,
-    "row_count": 1337
+    "row_count": 1337,
+    "scope_cut_field_categories": {},
+    "scope_cut_record_categories": {},
+    "scope_cut_record_count": 0
   },
   "target": "x86_64-unknown-linux-musl"
 }

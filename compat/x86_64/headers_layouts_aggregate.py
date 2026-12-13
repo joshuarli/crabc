@@ -213,6 +213,15 @@ class HeaderFoundationCompletionFacts:
     reviewed_cpp_linkage_differences: tuple[Mapping[str, Any], ...] = ()
 
 
+def recorded_scope_cut_callables() -> frozenset[str]:
+    from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record
+
+    try:
+        return load_scope_cut_record().callables
+    except HeaderCallableDispositionError as error:
+        raise AggregateError(f"scope-cut record is invalid: {error}") from error
+
+
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise AggregateError(message)
@@ -652,7 +661,7 @@ def generic_reports(foundation: Mapping[str, Any]) -> list[dict[str, Any]]:
         require(isinstance(summary, Mapping), f"generic report {identifier} summary is invalid")
         if identifier == "callable-disposition":
             require(
-                summary.get("candidate_external_callable_count") == 1526,
+                summary.get("candidate_external_callable_count") == 1526 - len(recorded_scope_cut_callables()),
                 "generic report callable-disposition candidate count drifted",
             )
             require(
@@ -1271,9 +1280,10 @@ def exact_callable_ownership_routing(
 ) -> bool:
     """Check routing directly, without requiring a provider or archive member."""
 
+    cut_count = len(recorded_scope_cut_callables())
     if (
-        facts.missing_reference_declaration_name_count != 0
-        or facts.missing_reference_declaration_record_count != 0
+        facts.missing_reference_declaration_name_count != cut_count
+        or (facts.missing_reference_declaration_record_count == 0) != (cut_count == 0)
         or facts.undispositioned_candidate_callable_count != 0
         or facts.undispositioned_missing_reference_name_count != 0
     ):

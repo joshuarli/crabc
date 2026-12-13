@@ -94,6 +94,7 @@ class HeaderDeclarationMacroVisibilityMatrixTests(unittest.TestCase):
             "profile": "cxx17-strict",
             "reference": {"count": 0, "kind_counts": {}},
             "reference_status": "ok",
+            "scope_cut": [],
         }
 
         row = MATRIX.derive_row(source_row, contract)
@@ -155,6 +156,7 @@ class HeaderDeclarationMacroVisibilityMatrixTests(unittest.TestCase):
                 "kind_counts": {"function": 2},
             },
             "reference_status": "ok",
+            "scope_cut": [],
         }
         source = {"profiles": list(contract.profiles), "rows": [source_row]}
 
@@ -266,6 +268,7 @@ class HeaderDeclarationMacroVisibilityMatrixTests(unittest.TestCase):
                 "profile",
                 "reference",
                 "reference_status",
+                "scope_cut",
             },
         )
         self.assertEqual(
@@ -279,6 +282,7 @@ class HeaderDeclarationMacroVisibilityMatrixTests(unittest.TestCase):
                 "profile",
                 "reference",
                 "reference_status",
+                "scope_cut",
             },
         )
         for row in (project_only, oracle_not_applicable):

@@ -597,6 +597,7 @@
             },
             "reference_only": [],
             "reference_status": "ok",
+            "scope_cut": [],
             "separately_accounted_source_form_difference_count": 1,
             "source_form_comparison": "mismatch"
           }
@@ -626,6 +627,7 @@
             },
             "reference_only": [],
             "reference_status": "ok",
+            "scope_cut": [],
             "separately_accounted_source_form_difference_count": 1,
             "source_form_comparison": "mismatch"
           }
@@ -666,6 +668,7 @@
         "reviewed_native_callable_extension_identity_count": 28,
         "reviewed_native_callable_extension_row_count": 28,
         "row_count": 1337,
+        "scope_cut_identity_count": 0,
         "source_form_comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
           "candidate-only-reviewed-project-c-abi-extension": 56,
@@ -710,7 +713,8 @@
         "reference_only_callable_count": 0,
         "reviewed_native_callable_extension_callable_count": 28,
         "reviewed_native_callable_extension_row_count": 28,
-        "row_count": 1337
+        "row_count": 1337,
+        "scope_cut_callable_count": 0
       },
       "table": "callable_feature_visibility_matrix"
     },
@@ -753,7 +757,8 @@
                 "macro": 13
               }
             },
-            "reference_status": "ok"
+            "reference_status": "ok",
+            "scope_cut": []
           }
         },
         {
@@ -793,7 +798,8 @@
                 "macro": 13
               }
             },
-            "reference_status": "ok"
+            "reference_status": "ok",
+            "scope_cut": []
           }
         }
       ],
@@ -869,7 +875,10 @@
           "incomplete": 115
         },
         "reference_record_count": 2562,
-        "row_count": 1337
+        "row_count": 1337,
+        "scope_cut_field_categories": {},
+        "scope_cut_record_categories": {},
+        "scope_cut_record_count": 0
       },
       "table": "record_layout_matrix"
     },
@@ -1291,6 +1300,7 @@
           },
           "reference_only": [],
           "reference_status": "ok",
+          "scope_cut": [],
           "separately_accounted_source_form_difference_count": 1,
           "source_form_comparison": "mismatch"
         }
@@ -1335,7 +1345,8 @@
               "macro": 13
             }
           },
-          "reference_status": "ok"
+          "reference_status": "ok",
+          "scope_cut": []
         }
       },
       "reference_signature": "int (int, int)|mangled=_Z10membarrierii"
@@ -1368,6 +1379,7 @@
           },
           "reference_only": [],
           "reference_status": "ok",
+          "scope_cut": [],
           "separately_accounted_source_form_difference_count": 1,
           "source_form_comparison": "mismatch"
         }
@@ -1412,7 +1424,8 @@
               "macro": 13
             }
           },
-          "reference_status": "ok"
+          "reference_status": "ok",
+          "scope_cut": []
         }
       },
       "reference_signature": "int (int, int)|mangled=_Z10membarrierii"

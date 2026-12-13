@@ -48,6 +48,11 @@ from feature_archive_roster import (  # noqa: E402
     load_feature_archive_roster,
     partition_candidate_callables,
 )
+from header_callable_disposition import (  # noqa: E402
+    HeaderCallableDispositionError,
+    ScopeCutRecord,
+    load_scope_cut_record,
+)
 
 CONTRACT_PATH = ROOT / "compat" / "x86_64" / "header_callable_inventory.toml"
 SCHEMA = "crabc.x86_64-header-callable-inventory-report/v2"
@@ -296,11 +301,27 @@ def public_header_paths(header_root: Path) -> list[str]:
     return paths
 
 
-def candidate_header_paths(project_include: Path, pinned_headers: Sequence[str]) -> list[str]:
+def candidate_header_paths(
+    project_include: Path, pinned_headers: Sequence[str], *, scope_cut_headers: frozenset[str]
+) -> list[str]:
+    """Return the project public headers: pinned headers minus recorded cuts, plus project-only headers."""
+
+    require(scope_cut_headers <= set(pinned_headers), "a recorded scope-cut header is not a pinned public header")
     paths = public_header_paths(project_include)
-    require(len(paths) == 191, "candidate public header count changed")
-    require(set(pinned_headers).issubset(paths), "candidate public header tree omits a pinned public header")
+    require(scope_cut_headers.isdisjoint(paths), "candidate public header tree still contains a recorded scope-cut header")
+    require(len(paths) + len(scope_cut_headers) == 191, "candidate public header count changed")
+    require(
+        set(pinned_headers) - scope_cut_headers <= set(paths),
+        "candidate public header tree omits a pinned public header",
+    )
     return paths
+
+
+def scope_cut_record() -> ScopeCutRecord:
+    try:
+        return load_scope_cut_record()
+    except HeaderCallableDispositionError as error:
+        raise InventoryError(f"scope-cut record is invalid: {error}") from error
 
 
 def sha256_file(path: Path) -> str:
@@ -870,7 +891,9 @@ def canonical_records(records: Iterable[Mapping[str, Any]]) -> list[dict[str, An
     )
 
 
-def refresh_provider_accounting(report: Mapping[str, Any], contract: InventoryContract) -> dict[str, Any]:
+def refresh_provider_accounting(
+    report: Mapping[str, Any], contract: InventoryContract, scope_cut: ScopeCutRecord | None = None
+) -> dict[str, Any]:
     """Rebind only provider accounting to a changed feature roster.
 
     The operation consumes an already reviewed compiler record, retains its
@@ -914,6 +937,7 @@ def refresh_provider_accounting(report: Mapping[str, Any], contract: InventoryCo
         "checked compiler-derived profile runs are invalid",
     )
     require(isinstance(summary, Mapping), "checked compiler-derived callable summary is invalid")
+    scope_cut = scope_cut_record() if scope_cut is None else scope_cut
     expected_inputs = {
         "compiler": "clang JSON AST and preprocessor records",
         "linux_uapi_header_manifest_sha256": LINUX_UAPI_HEADER_MANIFEST_SHA256,
@@ -955,7 +979,7 @@ def refresh_provider_accounting(report: Mapping[str, Any], contract: InventoryCo
     expected_fact_summary = {
         "callable_classification_counts": dict(sorted(record_counts.items())),
         "candidate_external_callable_count": len(candidate_external),
-        "candidate_public_header_count": contract.candidate_public_header_count,
+        "candidate_public_header_count": contract.candidate_public_header_count - len(scope_cut.headers),
         "complete": not incomplete_reasons,
         "incomplete_reasons": incomplete_reasons,
         "pinned_public_header_count": contract.pinned_public_header_count,
@@ -991,8 +1015,10 @@ def build_report(
     musl_include: Path,
     linux_uapi_include: Path,
     contract: InventoryContract | None = None,
+    scope_cut: ScopeCutRecord | None = None,
 ) -> dict[str, Any]:
     contract = load_contract() if contract is None else contract
+    scope_cut = scope_cut_record() if scope_cut is None else scope_cut
     require(project_include.is_dir() and not project_include.is_symlink(), f"project include root is unsafe: {project_include}")
     require_pinned_musl_include(musl_include)
     require_pinned_linux_uapi_include(linux_uapi_include)
@@ -1002,8 +1028,11 @@ def build_report(
         public_header_paths(musl_include) == pinned_headers,
         "pinned musl public header tree drifted from the frozen public-header inventory",
     )
-    candidate_headers = candidate_header_paths(project_include, pinned_headers)
-    require(contract.candidate_public_header_count == len(candidate_headers), "candidate public header count contract changed")
+    candidate_headers = candidate_header_paths(project_include, pinned_headers, scope_cut_headers=scope_cut.headers)
+    require(
+        contract.candidate_public_header_count == len(candidate_headers) + len(scope_cut.headers),
+        "candidate public header count contract changed",
+    )
     for header in candidate_headers:
         require((project_include / header).is_file(), f"project include root lacks listed public header {header}")
     exports = load_static_exports(contract.static_exports)

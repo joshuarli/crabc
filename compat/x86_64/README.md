@@ -98,8 +98,12 @@ an oracle, compiler, linker, or workload. The shared link validator may run
 
 The frozen comparison target is the AArch64 snapshot recorded in
 [aarch64_frozen_baseline.json](aarch64_frozen_baseline.json): its source commit,
-capability and required-family counts, and digests.
-The validator rejects drift and has no refresh mode; do not rebaseline.
+capability and required-family counts, and digests, followed by an
+append-only chain of owner-directed transitions of the capability ledger.
+The validator rejects drift and has no refresh mode. Change the ledger only
+with an owner-directed scope cut. Record the cut in
+`header_callable_disposition.toml` and add the matching transition. See
+[Scope cuts and settlement transitions](../../docs/evidence/x86-aarch64-parity-inventory.md#scope-cuts-and-settlement-transitions).
 
 [parity.toml](parity.toml) is the authoritative finite capability/family
 mapping and promotion ledger. Every capability is mapped exactly once; every
@@ -385,7 +389,9 @@ implementation and qualification remain paused, and native mimalloc work follows
 - `compat/x86_64/`: probes, manifests, ledgers, validators, fixtures, and
   product state. Keep durable evidence beside its owning contract.
 - `parity.toml` and `aarch64_frozen_baseline.json`: finite accounting and
-  immutable baseline.
+  the immutable baseline with its recorded transitions.
+- `header_callable_disposition.toml` `missing_reference_declaration_group`:
+  the single record of owner-directed scope cuts.
 - `compat/*/README.md`, `docs/design/`, and `docs/evidence/`: harness
   mechanics, architecture, and durable rationale.
 - `COMPATIBILITY.md`: generated dashboard; never edit by hand.

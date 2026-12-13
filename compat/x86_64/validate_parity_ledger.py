@@ -9,7 +9,9 @@ it never treats a source-only foundation slice as public target support.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from contextvars import ContextVar
+import copy
 import hashlib
 import importlib.util
 import json
@@ -54,7 +56,9 @@ from header_declaration_macro_visibility_matrix import (  # noqa: E402
 )
 from header_callable_disposition import (  # noqa: E402
     HeaderCallableDispositionError,
+    ScopeCutRecord,
     load_contract as load_header_callable_disposition_contract,
+    load_scope_cut_record,
     validate_checked_report as validate_header_callable_disposition_report,
 )
 from selected_header_install_projection import (  # noqa: E402
@@ -582,6 +586,142 @@ EXPECTED_HEADER_DECLARATION_MACRO_VISIBILITY_MATRIX_SUMMARY = {
     "source_form_difference_row_count": 2,
     "source_form_only_difference_row_count": 2,
 }
+
+EXPECTED_CALLABLE_VISIBILITY_MATRIX_BASELINE_SUMMARY = {
+    "candidate_only_callable_count": 28,
+    "candidate_public_header_count": 191,
+    "comparable_row_count": 1252,
+    "comparison_counts": {
+        "candidate-only-reviewed-native-callable-extension": 28,
+        "candidate-only-reviewed-project-c-abi-extension": 56,
+        "matched": 1252,
+        "oracle-not-applicable": 1,
+    },
+    "complete": False,
+    "incomplete_reasons": [
+        "1 pinned-musl header/profile rows are oracle-not-applicable",
+    ],
+    "matched_callable_count": 34692,
+    "mismatch_row_count": 0,
+    "oracle_not_applicable_candidate_visible_callable_count": 21,
+    "oracle_not_applicable_row_count": 1,
+    "pinned_public_header_count": 183,
+    "pinned_row_count": 1281,
+    "profile_count": 7,
+    "project_only_callable_count": 407,
+    "project_only_header_count": 8,
+    "project_only_row_count": 56,
+    "reference_only_callable_count": 0,
+    "reviewed_native_callable_extension_callable_count": 28,
+    "reviewed_native_callable_extension_row_count": 28,
+    "row_count": 1337,
+}
+
+
+def validated_scope_cut_record() -> ScopeCutRecord:
+    try:
+        return load_scope_cut_record()
+    except HeaderCallableDispositionError as error:
+        raise LedgerError(f"scope-cut record is invalid: {error}") from error
+
+
+def reported_summary_count(summary: Mapping[str, Any], key: str) -> int:
+    value = summary.get(key)
+    require(
+        isinstance(value, int) and not isinstance(value, bool) and value >= 0,
+        f"report summary {key} is invalid",
+    )
+    return value
+
+
+def reported_summary_categories(summary: Mapping[str, Any], key: str) -> Counter[str]:
+    value = summary.get(key)
+    require(
+        isinstance(value, Mapping)
+        and all(
+            isinstance(name, str) and isinstance(count, int) and not isinstance(count, bool) and count > 0
+            for name, count in value.items()
+        ),
+        f"report summary {key} is invalid",
+    )
+    return Counter(value)
+
+
+def remaining_categories(baseline: Mapping[str, int], removed: Counter[str], label: str) -> dict[str, int]:
+    remaining = Counter(baseline)
+    remaining.subtract(removed)
+    require(
+        all(count >= 0 for count in remaining.values()),
+        f"recorded scope cuts remove more {label} than the pinned-musl baseline holds",
+    )
+    return dict(sorted((name, count) for name, count in remaining.items() if count))
+
+
+def subtract_scope_cut_rows(baseline: Mapping[str, Any], record: ScopeCutRecord) -> dict[str, Any]:
+    """Move each recorded scope-cut header's baseline-matched rows to the scope-cut comparison."""
+
+    expected = copy.deepcopy(dict(baseline))
+    cut_rows = len(record.headers) * int(baseline["profile_count"])
+    expected["candidate_public_header_count"] -= len(record.headers)
+    for key in ("comparison_counts", "source_form_comparison_counts"):
+        if key in expected:
+            counts = dict(expected[key])
+            counts["matched"] -= cut_rows
+            if cut_rows:
+                counts["scope-cut"] = cut_rows
+            expected[key] = dict(sorted(counts.items()))
+    if "comparable_row_count" in expected:
+        expected["comparable_row_count"] -= cut_rows
+    return expected
+
+
+def scope_cut_callable_visibility_summary(summary: Mapping[str, Any]) -> dict[str, Any]:
+    expected = subtract_scope_cut_rows(
+        EXPECTED_CALLABLE_VISIBILITY_MATRIX_BASELINE_SUMMARY, validated_scope_cut_record()
+    )
+    cut_callables = reported_summary_count(summary, "scope_cut_callable_count")
+    expected["matched_callable_count"] -= cut_callables
+    expected["scope_cut_callable_count"] = cut_callables
+    return expected
+
+
+def scope_cut_header_abi_summary() -> dict[str, Any]:
+    return subtract_scope_cut_rows(EXPECTED_HEADER_ABI_MATRIX_SUMMARY, validated_scope_cut_record())
+
+
+def scope_cut_record_layout_summary(summary: Mapping[str, Any]) -> dict[str, Any]:
+    expected = subtract_scope_cut_rows(
+        EXPECTED_HEADER_RECORD_LAYOUT_MATRIX_SUMMARY, validated_scope_cut_record()
+    )
+    cut_records = reported_summary_count(summary, "scope_cut_record_count")
+    cut_record_categories = reported_summary_categories(summary, "scope_cut_record_categories")
+    cut_field_categories = reported_summary_categories(summary, "scope_cut_field_categories")
+    expected["candidate_record_count"] -= cut_records
+    expected["candidate_record_categories"] = remaining_categories(
+        EXPECTED_HEADER_RECORD_LAYOUT_MATRIX_SUMMARY["candidate_record_categories"],
+        cut_record_categories,
+        "record categories",
+    )
+    expected["candidate_field_categories"] = remaining_categories(
+        EXPECTED_HEADER_RECORD_LAYOUT_MATRIX_SUMMARY["candidate_field_categories"],
+        cut_field_categories,
+        "field categories",
+    )
+    expected["scope_cut_field_categories"] = dict(sorted(cut_field_categories.items()))
+    expected["scope_cut_record_categories"] = dict(sorted(cut_record_categories.items()))
+    expected["scope_cut_record_count"] = cut_records
+    return expected
+
+
+def scope_cut_declaration_macro_visibility_summary(summary: Mapping[str, Any]) -> dict[str, Any]:
+    expected = subtract_scope_cut_rows(
+        EXPECTED_HEADER_DECLARATION_MACRO_VISIBILITY_MATRIX_SUMMARY, validated_scope_cut_record()
+    )
+    cut_identities = reported_summary_count(summary, "scope_cut_identity_count")
+    expected["matched_identity_count"] -= cut_identities
+    expected["scope_cut_identity_count"] = cut_identities
+    return expected
+
 
 EXPECTED_HEADER_FOUNDATION_LANGUAGE_PROFILES = {
     "c11-gnu": {
@@ -2553,15 +2693,16 @@ def require_aarch64_parity_inventory(*, public_support: bool = False) -> None:
     )
     require(
         frozen_baseline.get("schema")
-        == "crabc.x86_64-frozen-aarch64-baseline/v1",
+        == "crabc.x86_64-frozen-aarch64-baseline/v2",
         "AArch64 parity inventory frozen baseline schema is invalid",
     )
     boundary = report.get("x86_boundary")
     require(isinstance(boundary, Mapping), "AArch64 parity inventory x86 boundary is invalid")
     baseline = report.get("baseline")
     require(isinstance(baseline, Mapping), "AArch64 parity inventory baseline is invalid")
+    _settled_digest, settled_count = module.settled_capability_ledger(frozen_baseline)
     require(
-        frozen_baseline.get("capability_count") == baseline.get("capability_count"),
+        settled_count == baseline.get("capability_count"),
         "AArch64 parity inventory frozen capability count is invalid",
     )
     require(
@@ -2928,36 +3069,7 @@ def require_header_callable_visibility_matrix(
     summary = report.get("summary")
     require(isinstance(summary, Mapping), "callable visibility matrix summary is invalid")
     require(
-        summary
-        == {
-            "candidate_only_callable_count": 28,
-            "candidate_public_header_count": 191,
-            "comparable_row_count": 1252,
-            "comparison_counts": {
-                "candidate-only-reviewed-native-callable-extension": 28,
-                "candidate-only-reviewed-project-c-abi-extension": 56,
-                "matched": 1252,
-                "oracle-not-applicable": 1,
-            },
-            "complete": False,
-            "incomplete_reasons": [
-                "1 pinned-musl header/profile rows are oracle-not-applicable",
-            ],
-            "matched_callable_count": 34692,
-            "mismatch_row_count": 0,
-            "oracle_not_applicable_candidate_visible_callable_count": 21,
-            "oracle_not_applicable_row_count": 1,
-            "pinned_public_header_count": 183,
-            "pinned_row_count": 1281,
-            "profile_count": 7,
-            "project_only_callable_count": 407,
-            "project_only_header_count": 8,
-            "project_only_row_count": 56,
-            "reference_only_callable_count": 0,
-            "reviewed_native_callable_extension_callable_count": 28,
-            "reviewed_native_callable_extension_row_count": 28,
-            "row_count": 1337,
-        },
+        summary == scope_cut_callable_visibility_summary(summary),
         "callable visibility matrix finite baseline drifted",
     )
     scope = report.get("scope")
@@ -3109,7 +3221,7 @@ def require_header_abi_matrix(manifest: Mapping[str, Any]) -> int:
     require(observed_profiles == set(reviewed["profiles"]),
             "reviewed C++ membarrier matrix profile roster differs")
     require(
-        summary == EXPECTED_HEADER_ABI_MATRIX_SUMMARY,
+        summary == scope_cut_header_abi_summary(),
         "header ABI matrix finite baseline drifted",
     )
 
@@ -3231,7 +3343,7 @@ def require_header_record_layout_matrix(manifest: Mapping[str, Any]) -> int:
     )
     report_summary = report["summary"]
     require(
-        report_summary == EXPECTED_HEADER_RECORD_LAYOUT_MATRIX_SUMMARY,
+        report_summary == scope_cut_record_layout_summary(report_summary),
         "record byte-layout matrix finite baseline drifted",
     )
 
@@ -3388,7 +3500,7 @@ def require_header_declaration_macro_visibility_matrix(
     )
     summary = report["summary"]
     require(
-        summary == EXPECTED_HEADER_DECLARATION_MACRO_VISIBILITY_MATRIX_SUMMARY,
+        summary == scope_cut_declaration_macro_visibility_summary(summary),
         "declaration/macro visibility matrix finite baseline drifted",
     )
     scope_report = report["scope"]
@@ -6721,8 +6833,8 @@ def require_public_header_surface_artifact(family: Mapping[str, Any]) -> int:
         and "bits" not in path.relative_to(candidate_include).parts
     )
     require(
-        not (set(names) - set(candidate_names)),
-        "project public-header tree is missing a pinned inventory entry",
+        set(names) - set(candidate_names) == validated_scope_cut_record().headers,
+        "project public-header tree is missing a pinned inventory entry that is not a recorded scope cut",
     )
     require(
         set(candidate_names) - set(names) == EXPECTED_PUBLIC_HEADER_CANDIDATE_ONLY,

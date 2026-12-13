@@ -22,6 +22,7 @@ import stat
 import tomllib
 from typing import Any, Callable, Mapping
 
+from aarch64_parity_inventory import settled_capability_ledger
 import source_seal
 from native_arch import native_arch
 
@@ -353,7 +354,7 @@ def _frozen_capability_projection(root: Path) -> dict[str, dict[str, object]]:
     ledger_record = inputs["capability_ledger"]
     ledger_path = _physical(root / "compat/crabc-rs/coverage.toml", "frozen capability ledger")
     require(ledger_record.get("path") == "compat/crabc-rs/coverage.toml" and
-            ledger_record.get("sha256") == sha256(ledger_path.read_bytes()).hexdigest(),
+            settled_capability_ledger(baseline)[0] == sha256(ledger_path.read_bytes()).hexdigest(),
             "frozen capability ledger has drifted")
     try:
         with ledger_path.open("rb") as stream:

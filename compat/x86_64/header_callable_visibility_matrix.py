@@ -27,6 +27,11 @@ if str(MODULE_DIRECTORY) not in sys.path:
     sys.path.insert(0, str(MODULE_DIRECTORY))
 
 import header_callable_extension_contract as callable_extension_contract
+from header_callable_disposition import (
+    HeaderCallableDispositionError,
+    ScopeCutRecord,
+    load_scope_cut_record,
+)
 
 
 CONTRACT_PATH = ROOT / "compat" / "x86_64" / "header_callable_visibility_matrix.toml"
@@ -499,21 +504,36 @@ def build_report(
     inventory: Mapping[str, Any],
     pinned_headers: Sequence[str],
     candidate_headers: Sequence[str],
+    scope_cut: ScopeCutRecord = ScopeCutRecord(),
 ) -> dict[str, Any]:
-    """Build a deterministic finite matrix from already compiler-derived data."""
+    """Build a deterministic finite matrix from already compiler-derived data.
+
+    Rows cover every pinned and project-only header. A recorded scope-cut
+    header keeps its rows as reference-only evidence, and a recorded
+    scope-cut callable leaves retained rows without counting as a difference.
+    """
 
     validate_inventory_profiles(inventory, contract)
     pinned = tuple(pinned_headers)
     candidate = tuple(candidate_headers)
     project_only = tuple(header.path for header in contract.project_only_headers)
+    cut_headers = scope_cut.headers
+    cut_callables = scope_cut.callables
     require(
         pinned == tuple(sorted(pinned)) and bool(pinned) and len(pinned) == len(set(pinned)),
         "pinned header roster is invalid",
     )
     require(candidate == tuple(sorted(candidate)) and len(candidate) == len(set(candidate)), "candidate header roster is invalid")
-    require(set(candidate) == set(pinned) | set(project_only), "candidate roster is not pinned headers plus project-only paths")
+    require(cut_headers <= set(pinned), "a recorded scope-cut header is not in the pinned roster")
+    require(
+        set(candidate) == (set(pinned) - cut_headers) | set(project_only),
+        "candidate roster is not pinned headers minus recorded cuts plus project-only paths",
+    )
     require(set(pinned).isdisjoint(project_only), "project-only paths overlap the pinned roster")
-    require(len(candidate) == len(pinned) + len(project_only), "candidate header arithmetic changed")
+    require(
+        len(candidate) == len(pinned) + len(project_only) - len(cut_headers),
+        "candidate header arithmetic changed",
+    )
 
     runs = index_profile_runs(inventory)
     expected_run_keys = {
@@ -541,7 +561,7 @@ def build_report(
         "callable visibility matrix oracle exception roster is stale",
     )
 
-    known_headers = frozenset(candidate)
+    known_headers = frozenset(candidate) | cut_headers
     units = direct_callable_units(inventory, known_headers=known_headers)
     raw_callables = inventory.get("callables")
     require(isinstance(raw_callables, list), "callable inventory callables are missing")
@@ -560,16 +580,48 @@ def build_report(
     reviewed_native_callable_extension_callable_count = 0
     reviewed_native_callable_extension_row_count = 0
     oracle_not_applicable_candidate_visible_callable_count = 0
+    scope_cut_callable_count = 0
 
-    for header in candidate:
+    for header in sorted(set(candidate) | cut_headers):
         for profile in contract.profiles:
+            if header in cut_headers:
+                reference_status = runs[("reference", profile, header)]
+                require(
+                    reference_status == "ok",
+                    f"recorded scope-cut header has no comparable reference row: {header}:{profile}",
+                )
+                reference_units = units.get(("reference", profile, header), frozenset())
+                rows.append(
+                    {
+                        "candidate_callable_count": 0,
+                        "candidate_only": [],
+                        "candidate_status": "scope-cut",
+                        "comparison": "scope-cut",
+                        "header": header,
+                        "matched_callable_count": 0,
+                        "profile": profile,
+                        "reference_callable_count": len(reference_units),
+                        "reference_only": [],
+                        "reference_status": reference_status,
+                        "scope_cut": canonical_units(reference_units),
+                    }
+                )
+                comparison_counts["scope-cut"] += 1
+                scope_cut_callable_count += len(reference_units)
+                continue
             candidate_units = units.get(("candidate", profile, header), frozenset())
             candidate_status = runs[("candidate", profile, header)]
+            still_visible = sorted(name for _, name in candidate_units if name in cut_callables)
+            require(
+                not still_visible,
+                f"recorded scope-cut callables are still visible from {header}:{profile}: {still_visible}",
+            )
             base: dict[str, Any] = {
                 "candidate_callable_count": len(candidate_units),
                 "candidate_status": candidate_status,
                 "header": header,
                 "profile": profile,
+                "scope_cut": [],
             }
             if header in project_only_by_path:
                 validate_project_only_callable_surface(
@@ -602,7 +654,11 @@ def build_report(
                     )
                     oracle_not_applicable_candidate_visible_callable_count += len(candidate_units)
                 else:
-                    reference_units = units.get(("reference", profile, header), frozenset())
+                    all_reference_units = units.get(("reference", profile, header), frozenset())
+                    cut_units = frozenset(unit for unit in all_reference_units if unit[1] in cut_callables)
+                    reference_units = all_reference_units - cut_units
+                    base["scope_cut"] = canonical_units(cut_units)
+                    scope_cut_callable_count += len(cut_units)
                     matched = candidate_units & reference_units
                     candidate_only = candidate_units - reference_units
                     reference_only = reference_units - candidate_units
@@ -632,7 +688,7 @@ def build_report(
                             "candidate_only": canonical_units(candidate_only),
                             "comparison": comparison,
                             "matched_callable_count": len(matched),
-                            "reference_callable_count": len(reference_units),
+                            "reference_callable_count": len(all_reference_units),
                             "reference_only": canonical_units(reference_only),
                         }
                     )
@@ -693,6 +749,7 @@ def build_report(
             ),
             "reviewed_native_callable_extension_row_count": reviewed_extension_rows,
             "row_count": len(rows),
+            "scope_cut_callable_count": scope_cut_callable_count,
         },
     }
 
@@ -700,12 +757,17 @@ def build_report(
 def build_file_report(contract: MatrixContract) -> dict[str, Any]:
     pinned_headers = load_headers(contract.public_headers)
     project_only = tuple(header.path for header in contract.project_only_headers)
-    candidate_headers = tuple(sorted((*pinned_headers, *project_only)))
+    try:
+        scope_cut = load_scope_cut_record()
+    except HeaderCallableDispositionError as error:
+        raise MatrixError(f"scope-cut record is invalid: {error}") from error
+    candidate_headers = tuple(sorted({*pinned_headers, *project_only} - scope_cut.headers))
     return build_report(
         contract=contract,
         inventory=load_inventory(contract.inventory),
         pinned_headers=pinned_headers,
         candidate_headers=candidate_headers,
+        scope_cut=scope_cut,
     )
 
 

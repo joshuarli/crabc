@@ -116,7 +116,10 @@ class PublicSupportDeclarationTests(unittest.TestCase):
         with mock.patch.object(inventory, "load_toml", side_effect=lambda path:
                                data if path == inventory.X86_LEDGER_PATH else original(path)):
             report = inventory.build_inventory()
-        loader = SimpleNamespace(exec_module=lambda module: setattr(module, "validate_inventory", lambda: report))
+        loader = SimpleNamespace(exec_module=lambda module: vars(module).update(
+            validate_inventory=lambda: report,
+            settled_capability_ledger=inventory.settled_capability_ledger,
+        ))
         with mock.patch.object(ledger.importlib.util, "spec_from_file_location",
                                return_value=SimpleNamespace(loader=loader)), \
                 mock.patch.object(ledger.importlib.util, "module_from_spec", return_value=SimpleNamespace()):
@@ -315,8 +318,10 @@ class X86ParityLedgerTests(unittest.TestCase):
         report = ledger.validate_ledger(self.data())
         self.assertEqual(report["schema"], "crabc.x86_64-runtime-parity/v3")
         self.assertEqual(report["family_count"], 26)
-        self.assertEqual(report["capability_count"], 223)
-        self.assertEqual(len(report["capability_owners"]), 223)
+        frozen = json.loads((ROOT / "compat" / "x86_64" / "aarch64_frozen_baseline.json").read_text(encoding="utf-8"))
+        settled = frozen["transitions"][-1]["capability_count"] if frozen["transitions"] else frozen["capability_count"]
+        self.assertEqual(report["capability_count"], settled)
+        self.assertEqual(len(report["capability_owners"]), settled)
         self.assertEqual(
             report["feature_archive_count"],
             report["verified_feature_archive_count"] + report["planned_feature_archive_count"],

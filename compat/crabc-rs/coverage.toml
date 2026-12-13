@@ -10,9 +10,15 @@
 # selectors which match nothing, and requires exactly one semantic owner for
 # every resulting symbol. Thus patterns keep the ledger reviewable without
 # weakening its exact 1,673-symbol accounting.
+#
+# A measured symbol that the owner has cut from scope is instead named by a
+# scope-cut group in ``scope_cut_record``; no capability may own it. Every
+# change to this file is a transition of the frozen AArch64 settlement and is
+# recorded in compat/x86_64/aarch64_frozen_baseline.json.
 schema = "crabc.crabc-rs-coverage/v2"
 target = "aarch64-unknown-linux-musl"
 phase = "core-runtime-slices"
+scope_cut_record = "../x86_64/header_callable_disposition.toml"
 
 [policy]
 production_dependency = false

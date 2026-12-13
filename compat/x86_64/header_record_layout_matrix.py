@@ -692,10 +692,19 @@ def validate_record_facts(records: object, label: str) -> list[Mapping[str, Any]
     return checked
 
 
+def scope_cut_record() -> inventory.ScopeCutRecord:
+    try:
+        return inventory.scope_cut_record()
+    except inventory.InventoryError as error:
+        raise RecordLayoutMatrixError(str(error)) from error
+
+
 def expected_summary(rows: Sequence[Mapping[str, Any]], candidate_records: Sequence[Mapping[str, Any]], reference_records: Sequence[Mapping[str, Any]], candidate_header_count: int, pinned_header_count: int, profile_count: int) -> dict[str, Any]:
     comparisons = Counter(str(row["comparison"]) for row in rows)
     candidate_summary = record_summary(candidate_records)
     reference_summary = record_summary(reference_records)
+    scope_cut_records = [record for row in rows if row["comparison"] == "scope-cut" for record in row["reference_records"]]
+    scope_cut_summary = record_summary(scope_cut_records)
     return {
         "candidate_field_categories": dict(sorted(candidate_summary["not_applicable_field_categories"].items())),
         "candidate_public_header_count": candidate_header_count,
@@ -710,17 +719,21 @@ def expected_summary(rows: Sequence[Mapping[str, Any]], candidate_records: Seque
         "reference_record_categories": dict(sorted(reference_summary["not_applicable_categories"].items())),
         "reference_record_count": len(reference_records),
         "row_count": len(rows),
+        "scope_cut_field_categories": dict(sorted(scope_cut_summary["not_applicable_field_categories"].items())),
+        "scope_cut_record_categories": dict(sorted(scope_cut_summary["not_applicable_categories"].items())),
+        "scope_cut_record_count": len(scope_cut_records),
     }
 
 
-def build_report(compiler: str, project_include: Path, musl_include: Path, linux_uapi_include: Path, contract: MatrixContract | None = None) -> dict[str, Any]:
+def build_report(compiler: str, project_include: Path, musl_include: Path, linux_uapi_include: Path, contract: MatrixContract | None = None, scope_cut: inventory.ScopeCutRecord | None = None) -> dict[str, Any]:
     contract = load_contract() if contract is None else contract
+    scope_cut = scope_cut_record() if scope_cut is None else scope_cut
     require(project_include.is_dir() and not project_include.is_symlink(), "project include root is unsafe")
     inventory.require_pinned_musl_include(musl_include)
     inventory.require_pinned_linux_uapi_include(linux_uapi_include)
     pinned_headers = inventory.load_headers(contract.public_headers)
     require(inventory.public_header_paths(musl_include) == pinned_headers, "pinned musl public header tree drifted")
-    candidate_headers = inventory.candidate_header_paths(project_include, pinned_headers)
+    candidate_headers = inventory.candidate_header_paths(project_include, pinned_headers, scope_cut_headers=scope_cut.headers)
     resource_include = inventory.compiler_resource_include(compiler)
     rows: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(
@@ -728,9 +741,14 @@ def build_report(compiler: str, project_include: Path, musl_include: Path, linux
         dir=physical_record_layout_work_directory(),
     ) as temporary:
         work_dir = Path(temporary)
-        for header in candidate_headers:
+        for header in sorted(set(candidate_headers) | scope_cut.headers):
             for profile in contract.profiles:
                 key = (header, profile.identifier)
+                if header in scope_cut.headers:
+                    require(key not in contract.oracle_not_applicable, f"recorded scope-cut header has no comparable reference row: {header}:{profile.identifier}")
+                    reference_records, reference_detail = tree_header_profile(compiler, profile, header, musl_include, resource_include, linux_uapi_include, work_dir)
+                    rows.append({"header": header, "profile": profile.identifier, "candidate_status": "scope-cut", "candidate": None, "candidate_records": None, "comparison": "scope-cut", "reference": record_summary(reference_records), "reference_records": reference_records, "reference_status": "ok", "reference_detail": reference_detail})
+                    continue
                 candidate_records, candidate_detail = tree_header_profile(compiler, profile, header, project_include, resource_include, linux_uapi_include, work_dir)
                 row: dict[str, Any] = {"header": header, "profile": profile.identifier, "candidate_status": "ok", "candidate_detail": candidate_detail, "candidate": record_summary(candidate_records), "candidate_records": candidate_records}
                 if header not in pinned_headers:
@@ -743,7 +761,7 @@ def build_report(compiler: str, project_include: Path, musl_include: Path, linux
                     comparison = "matched" if difference["candidate_only_count"] == 0 and difference["reference_only_count"] == 0 and difference["incompatible_count"] == 0 else "mismatch"
                     row.update({"comparison": comparison, "difference": difference, "reference": record_summary(reference_records), "reference_records": reference_records, "reference_status": "ok", "reference_detail": reference_detail})
                 rows.append(row)
-    candidate_records = [record for row in rows for record in row["candidate_records"]]
+    candidate_records = [record for row in rows for record in (row["candidate_records"] or [])]
     reference_records = [record for row in rows for record in (row["reference_records"] or [])]
     summary = expected_summary(rows, candidate_records, reference_records, len(candidate_headers), len(pinned_headers), len(contract.profiles))
     return {
@@ -764,8 +782,9 @@ def canonical_json(value: Mapping[str, Any]) -> str:
     return json.dumps(value, indent=2, sort_keys=True) + "\n"
 
 
-def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract | None = None) -> None:
+def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract | None = None, scope_cut: inventory.ScopeCutRecord | None = None) -> None:
     contract = load_contract() if contract is None else contract
+    scope_cut = scope_cut_record() if scope_cut is None else scope_cut
     require(set(report) == {"schema", "contract_schema", "target", "platform", "oracle", "inputs", "scope", "profiles", "rows", "summary"}, "record-layout report keys changed")
     require(report.get("schema") == SCHEMA and report.get("contract_schema") == CONTRACT_SCHEMA, "record-layout report schema changed")
     require(report.get("target") == TARGET and report.get("platform") == PLATFORM and report.get("oracle") == ORACLE, "record-layout report identity changed")
@@ -779,11 +798,11 @@ def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract 
     rows = report.get("rows")
     require(isinstance(rows, list), "record-layout rows are invalid")
     pinned_headers = inventory.load_headers(contract.public_headers)
-    candidate_headers = inventory.candidate_header_paths(ROOT / "include", pinned_headers)
+    candidate_headers = inventory.candidate_header_paths(ROOT / "include", pinned_headers, scope_cut_headers=scope_cut.headers)
     candidate_count = len(candidate_headers)
-    expected_row_keys = [(header, profile.identifier) for header in candidate_headers for profile in contract.profiles]
+    expected_row_keys = [(header, profile.identifier) for header in sorted(set(candidate_headers) | scope_cut.headers) for profile in contract.profiles]
     actual_keys = [(row.get("header"), row.get("profile")) for row in rows if isinstance(row, Mapping)]
-    require(len(rows) == candidate_count * len(contract.profiles), "record-layout row count drifted")
+    require(len(rows) == (candidate_count + len(scope_cut.headers)) * len(contract.profiles), "record-layout row count drifted")
     require(actual_keys == expected_row_keys, "record-layout row key coverage drifted")
     summary = report.get("summary")
     require(isinstance(summary, Mapping), "record-layout summary is invalid")
@@ -792,6 +811,12 @@ def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract 
     allowed_comparisons = {"matched", "mismatch", "oracle-not-applicable", "candidate-only-reviewed-project-c-abi-extension"}
     for row in rows:
         require(isinstance(row, Mapping), "record-layout row is invalid")
+        if row.get("header") in scope_cut.headers:
+            reference = validate_record_facts(row.get("reference_records"), "reference")
+            reference_records.extend(reference)
+            require(row.get("comparison") == "scope-cut" and row.get("candidate_status") == "scope-cut" and row.get("candidate") is None and row.get("candidate_records") is None, "record-layout scope-cut candidate evidence is invalid")
+            require(row.get("reference_status") == "ok" and row.get("reference") == record_summary(reference) and "difference" not in row, "record-layout scope-cut reference evidence is invalid")
+            continue
         candidate = validate_record_facts(row.get("candidate_records"), "candidate")
         candidate_records.extend(candidate)
         require(row.get("candidate_status") == "ok" and isinstance(row.get("candidate"), Mapping), "record-layout candidate evidence is invalid")

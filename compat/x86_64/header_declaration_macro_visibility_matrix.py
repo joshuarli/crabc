@@ -472,19 +472,45 @@ def derive_row(source_row: Mapping[str, Any], contract: MatrixContract) -> dict[
 
     header = source_row["header"]
     profile = source_row["profile"]
+    source_comparison = source_row["comparison"]
+    raw_scope_cut = source_row["scope_cut"]
+    require(isinstance(raw_scope_cut, list), f"source scope cut is invalid: {header}:{profile}")
+    scope_cut = canonical_identities(
+        [identity_fact(value, f"source scope_cut[{index}]") for index, value in enumerate(raw_scope_cut)]
+    )
+    if source_comparison == "scope-cut":
+        require(header not in contract.project_only_headers, f"source scope-cut path is project-only: {header}")
+        reference = source_summary(source_row["reference"], f"source reference {header}:{profile}")
+        require(
+            source_row["candidate"] is None
+            and source_row["candidate_status"] == "scope-cut"
+            and source_row["reference_status"] == "ok"
+            and reference["count"] == len(scope_cut),
+            f"source scope-cut row drifted: {header}:{profile}",
+        )
+        return {
+            "candidate": None,
+            "candidate_status": "scope-cut",
+            "comparison": "scope-cut",
+            "header": header,
+            "profile": profile,
+            "reference": reference,
+            "reference_status": "ok",
+            "scope_cut": scope_cut,
+        }
     candidate = source_summary(source_row["candidate"], f"source candidate {header}:{profile}")
     candidate_status = source_row["candidate_status"]
-    source_comparison = source_row["comparison"]
     require(candidate_status == "ok", f"source candidate status drifted: {header}:{profile}")
     result: dict[str, Any] = {
         "candidate": candidate,
         "candidate_status": candidate_status,
         "header": header,
         "profile": profile,
+        "scope_cut": scope_cut,
     }
     if source_comparison == "candidate-only-reviewed-project-c-abi-extension":
         require(header in contract.project_only_headers, f"source project-only path drifted: {header}")
-        require(source_row["reference"] is None and source_row["reference_status"] == "not-in-pinned-inventory", f"source project-only reference drifted: {header}:{profile}")
+        require(source_row["reference"] is None and source_row["reference_status"] == "not-in-pinned-inventory" and not scope_cut, f"source project-only reference drifted: {header}:{profile}")
         result.update(
             {
                 "comparison": source_comparison,
@@ -496,7 +522,7 @@ def derive_row(source_row: Mapping[str, Any], contract: MatrixContract) -> dict[
         return result
     if source_comparison == "oracle-not-applicable":
         require((header, profile) in contract.oracle_not_applicable, f"source oracle exception drifted: {header}:{profile}")
-        require(source_row["reference"] is None and source_row["reference_status"] == "oracle-not-applicable", f"source oracle reference drifted: {header}:{profile}")
+        require(source_row["reference"] is None and source_row["reference_status"] == "oracle-not-applicable" and not scope_cut, f"source oracle reference drifted: {header}:{profile}")
         result.update(
             {
                 "comparison": source_comparison,
@@ -527,7 +553,8 @@ def derive_row(source_row: Mapping[str, Any], contract: MatrixContract) -> dict[
         )
         require(
             candidate["count"] == difference["matched_count"] + len(difference["candidate_only"])
-            and reference["count"] == difference["matched_count"] + len(difference["reference_only"]),
+            and reference["count"]
+            == difference["matched_count"] + len(difference["reference_only"]) + len(scope_cut),
             f"derived reviewed extension dimensions drifted: {header}:{profile}",
         )
         result.update(
@@ -551,7 +578,10 @@ def derive_row(source_row: Mapping[str, Any], contract: MatrixContract) -> dict[
     reference = source_summary(source_row["reference"], f"source reference {header}:{profile}")
     require(source_row["reference_status"] == "ok", f"source reference status drifted: {header}:{profile}")
     if source_comparison == "matched":
-        require(candidate["count"] == reference["count"], f"source matched dimensions drifted: {header}:{profile}")
+        require(
+            candidate["count"] == reference["count"] - len(scope_cut),
+            f"source matched dimensions drifted: {header}:{profile}",
+        )
         difference = {
             "candidate_only": [],
             "matched_count": candidate["count"],
@@ -564,7 +594,8 @@ def derive_row(source_row: Mapping[str, Any], contract: MatrixContract) -> dict[
         difference = derive_visibility_difference(source_difference)
         require(
             candidate["count"] == difference["matched_count"] + len(difference["candidate_only"])
-            and reference["count"] == difference["matched_count"] + len(difference["reference_only"]),
+            and reference["count"]
+            == difference["matched_count"] + len(difference["reference_only"]) + len(scope_cut),
             f"derived visibility dimensions drifted: {header}:{profile}",
         )
     comparison = (
@@ -630,8 +661,12 @@ def build_report(contract: MatrixContract | None = None) -> dict[str, Any]:
     source_form_difference_count = 0
     source_form_difference_row_count = 0
     source_form_only_difference_row_count = 0
+    scope_cut_identity_count = 0
     for row in rows:
         comparison = row["comparison"]
+        scope_cut_identity_count += len(row["scope_cut"])
+        if comparison == "scope-cut":
+            continue
         if comparison == "candidate-only-reviewed-project-c-abi-extension":
             project_only_candidate_fact_count += int(row["candidate"]["count"])
             continue
@@ -671,7 +706,7 @@ def build_report(contract: MatrixContract | None = None) -> dict[str, Any]:
     summary = {
         "candidate_only_identity_count": candidate_only_identity_count,
         "candidate_only_identity_kind_counts": dict(sorted(candidate_only_kind_counts.items())),
-        "candidate_public_header_count": 191,
+        "candidate_public_header_count": 191 - len({row["header"] for row in rows if row["comparison"] == "scope-cut"}),
         "comparable_row_count": comparison_counts["matched"] + mismatch_rows,
         "comparison_counts": dict(sorted(comparison_counts.items())),
         "complete": False,
@@ -695,6 +730,7 @@ def build_report(contract: MatrixContract | None = None) -> dict[str, Any]:
         "reviewed_native_callable_extension_identity_count": reviewed_native_callable_extension_identity_count,
         "reviewed_native_callable_extension_row_count": reviewed_extension_rows,
         "row_count": len(rows),
+        "scope_cut_identity_count": scope_cut_identity_count,
         "source_form_comparison_counts": dict(sorted(source_form_counts.items())),
         "source_form_difference_count": source_form_difference_count,
         "source_form_difference_row_count": source_form_difference_row_count,
