@@ -549,7 +549,7 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         self.assertEqual(
             report,
             {
-                "feature_archive_count": 20,
+                "feature_archive_count": 18,
                 "planned_feature_archive_count": 5,
                 "verified_feature_archive_count": 13,
             },
