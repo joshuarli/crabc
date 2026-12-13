@@ -242,13 +242,12 @@ candidate_external_callable_count = 1526
 default_static_callable_count = 1123
 verified_feature_callable_count = 78
 verified_feature_profile_count = 28
-topology_only_profile_count = 1
 ordinary_archive_extraction = true
 uses_whole_archive = false
 full_callable_closure = false
 family_promotion = false
 public_support = false
-description = "The native selected-provider audit uses ordinary archive extraction for the default archive and verified feature profiles, including replacement and weak-alias checks. The planned owned-static runtime's exact roster-derived direct additions remain declared but unverified, and its full archive audit remains open. The derived unprovided complement and that planned profile prevent full callable closure. Dedicated environment, resolver, and rejected crypt/allocator baseline evidence remain separate. This is not runtime qualification, header-family promotion, or public x86 support."
+description = "The native selected-provider audit uses ordinary archive extraction for the default archive and verified feature profiles, including replacement and weak-alias checks. The planned owned-static runtime's exact roster-derived direct additions remain declared but unverified, and its full archive audit remains open. The derived unprovided complement and that planned profile prevent full callable closure. Dedicated environment and resolver evidence remain separate. This is not runtime qualification, header-family promotion, or public x86 support."
 
 [callable_disposition]
 id = "header-callable-disposition"

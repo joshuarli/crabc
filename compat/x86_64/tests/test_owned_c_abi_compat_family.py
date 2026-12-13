@@ -140,7 +140,7 @@ class ComponentTests(unittest.TestCase):
         return step
 
     def _result(self, component: family.Component) -> dict[str, object]:
-        return family.component_result(ROOT, self.work, component, self.products, MOUNT, self.roster, {})
+        return family.component_result(ROOT, self.work, component, self.products, MOUNT, self.roster)
 
     def _all_linkages(self) -> dict[str, Path]:
         return {"static": self._host("primary", "static"), "static-pie": self._host("primary", "static"),
@@ -191,8 +191,8 @@ class ComponentTests(unittest.TestCase):
         self.assertFalse(result["admitted"])
         self.assertIn("do not cover its product modes", result["gap"]["detail"])
 
-    def test_crypt_retained_static_product_must_join_the_primary_pair(self) -> None:
-        component = self.roster.component("crypt-runtime")
+    def test_retained_link_evidence_static_product_must_join_the_primary_pair(self) -> None:
+        component = self.roster.component("process-globals")
         step = self._step(component)
         leaf = next((step / "tmp").iterdir())
         names = {"static": "static", "static-pie": "static-pie",
@@ -202,15 +202,14 @@ class ComponentTests(unittest.TestCase):
                 "linkage": linkage, "product": self._mounted(product),
                 "product_manifest_sha256": execution.digest(product / "share/crabc/manifest.json"),
             }), encoding="utf-8")
-        with mock.patch.dict(family.READERS, {"crypt-profile": lambda **kwargs: {"physically_verified": True}}):
-            self.assertTrue(self._result(component)["admitted"])
-            foreign = self._host("reproduction", "static")
-            for linkage in ("static", "static-pie"):
-                (leaf / (names[linkage]+"-link-evidence.json")).write_text(json.dumps({
-                    "linkage": linkage, "product": self._mounted(foreign),
-                    "product_manifest_sha256": execution.digest(foreign / "share/crabc/manifest.json"),
-                }), encoding="utf-8")
-            result = self._result(component)
+        self.assertTrue(self._result(component)["admitted"])
+        foreign = self._host("reproduction", "static")
+        for linkage in ("static", "static-pie"):
+            (leaf / (names[linkage]+"-link-evidence.json")).write_text(json.dumps({
+                "linkage": linkage, "product": self._mounted(foreign),
+                "product_manifest_sha256": execution.digest(foreign / "share/crabc/manifest.json"),
+            }), encoding="utf-8")
+        result = self._result(component)
         self.assertFalse(result["admitted"])
         self.assertIn("not the cohort's primary static product", result["gap"]["detail"])
 
@@ -439,14 +438,14 @@ class LibcTestReaderTests(unittest.TestCase):
         self.report = self.fixture.libc_test_fixture()
         self.unit = next(unit for unit in self.report["units"] if unit["id"] == "functional/case_000")
         self.roster = family.Roster(("memory.allocator-basic",), (), (
-            family.LibcTestUnit("functional/case_000", ("memory.allocator-basic",), None, None),
-            family.LibcTestUnit("api/unistd", ("memory.allocator-basic",), None, None),
+            family.LibcTestUnit("functional/case_000", ("memory.allocator-basic",)),
+            family.LibcTestUnit("api/unistd", ("memory.allocator-basic",)),
         ))
 
     def read(self) -> dict[str, object]:
         fixture = self.fixture
         return family._libc_test_reader(fixture.root, fixture.leaf, fixture.mount, fixture.product,
-                                        status=0, roster=self.roster, companions={})
+                                        status=0, roster=self.roster)
 
     def test_selected_units_replay_without_launching_tools(self) -> None:
         with mock.patch("subprocess.run", side_effect=AssertionError("reader executed a tool")), \

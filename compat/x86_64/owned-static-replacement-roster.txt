@@ -131,7 +131,7 @@ recvmsg res_query res_querydomain send sendmmsg sendmsg sendto setsockopt
 shutdown sockatmark socket socketpair
 
 # Accounts, IPC, time, syslog, random and arithmetic
-abs adjtime adjtimex asctime clock clock_getres closelog crypt ctime ctime_r
+abs adjtime adjtimex asctime clock clock_getres closelog ctime ctime_r
 div drand48 endspent erand48 ffs ffsl ffsll fgetgrent fgetpwent fgetspent
 ftok getgrent getgrgid getgrgid_r getgrnam getgrnam_r getgrouplist getpwent
 getpwnam getpwuid getspent getspnam gettimeofday gmtime imaxabs imaxdiv

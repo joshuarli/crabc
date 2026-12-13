@@ -178,7 +178,7 @@ for object in crt1 crti crtn; do
 done
 
 # Build the candidate with source-owned core/alloc/compiler_builtins and the
-# exact non-crypt C allocator profile. `alloc` is authenticated as an available
+# exact C allocator profile. `alloc` is authenticated as an available
 # source artifact, but this C backend must not place its members in libc.a.
 source_runtime_helper="$ROOT_DIR/compat/x86_64/native_static_source_runtime_closure.py"
 source_runtime_work="${work_dir#"$ROOT_DIR/.work/x86_64/"}"
@@ -295,7 +295,7 @@ readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d "$candidate" >"$candidate_disassembly"
 
 # The target std `alloc` archive contains unwind/personality references even
-# under panic=abort. This gate does not select the alloc-backed crypt leaf, so
+# under panic=abort. This gate does not select a target alloc consumer, so
 # no target alloc member or unwind identity may enter its C final link.
 if grep -Eq 'libc\.a\(alloc-[^)]*\.o\)' "$link_map"; then
     fail "candidate extracted the unrelated target alloc runtime"

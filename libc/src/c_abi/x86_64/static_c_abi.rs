@@ -575,8 +575,6 @@ mod auxv_observation;
 mod startup_security;
 #[path = "issetugid.rs"]
 mod issetugid;
-#[path = "legacy_des_compat.rs"]
-mod legacy_des_compat;
 #[cfg(all(feature = "x86-legacy-misc", not(crabc_x86_owned_runtime)))]
 #[path = "legacy_misc.rs"]
 mod legacy_misc;
@@ -1276,13 +1274,6 @@ mod owned_inverse_trig;
 #[path = "math_scalar_completion.rs"]
 mod math_scalar_completion;
 
-// This is a separate dependency-backed password-hash compatibility leaf. Its
-// temporary MCF allocation bridges only to the final link's C allocation
-// symbols; it does not enable the x86 allocator backend, allocator lifecycle,
-// or runtime composition.
-#[cfg(feature = "x86-crypt")]
-#[path = "crypt.rs"]
-mod crypt;
 #[path = "math_exp.rs"]
 mod math_exp;
 #[path = "math_cos.rs"]
@@ -1390,20 +1381,6 @@ mod allocator_observability {
     }
 
 }
-
-// The crypt leaf deliberately resolves its temporary RustCrypto allocation
-// through the terminal C link. A manual crypt/allocator feature pair has no
-// named provider contract, so it remains rejected. The one explicit
-// composition feature resolves malloc,
-// aligned_alloc, and free through the selected crabc wrapper/backend.
-#[cfg(all(
-    feature = "x86-crypt",
-    crabc_x86_allocator_runtime,
-    not(crabc_x86_crypt_allocator_composition),
-))]
-compile_error!(
-    "x86-crypt and x86-allocator-runtime must be enabled through x86-crypt-allocator-composition"
-);
 
 use core::ffi::{c_int, c_void};
 

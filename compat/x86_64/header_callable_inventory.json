@@ -823,7 +823,6 @@
         "dup3",
         "duplocale",
         "eaccess",
-        "encrypt",
         "endhostent",
         "endnetent",
         "endprotoent",
@@ -1460,7 +1459,6 @@
         "sethostname",
         "setitimer",
         "setjmp",
-        "setkey",
         "setlocale",
         "setnetent",
         "setpgid",
@@ -1959,25 +1957,6 @@
           "res_send"
         ],
         "runner": "compat/x86_64/run_libc_resolver_runtime.sh",
-        "state": "verified"
-      },
-      {
-        "aliases": [],
-        "evidence_record": "crypto.crypt-profile",
-        "id": "x86-crypt",
-        "members": [
-          "crypt",
-          "crypt_r"
-        ],
-        "runner": "compat/x86_64/run_libc_crypt.sh",
-        "state": "verified"
-      },
-      {
-        "aliases": [],
-        "evidence_record": "static-c-crypt-allocator-composition",
-        "id": "x86-crypt-allocator-composition",
-        "members": [],
-        "runner": "compat/x86_64/run_libc_crypt_allocator_composition.sh",
         "state": "verified"
       },
       {
@@ -3659,7 +3638,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 163,
+      "line": 161,
       "name": "brk",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -4675,7 +4654,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 167,
+      "line": 165,
       "name": "chroot",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -5520,41 +5499,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 13,
-      "name": "crypt",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *)",
-      "visible_from_headers": [
-        "crypt.h",
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 14,
-      "name": "crypt_r",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *, struct crypt_data *)",
-      "visible_from_headers": [
-        "crypt.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "complex.h",
       "line": 39,
       "name": "csin",
@@ -6289,25 +6233,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 149,
-      "name": "encrypt",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (char *, int)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "grp.h",
       "line": 32,
       "name": "endgrent",
@@ -6822,7 +6747,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 177,
+      "line": 175,
       "name": "execvpe",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -9180,7 +9105,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 171,
+      "line": 169,
       "name": "getdomainname",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -9199,7 +9124,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 169,
+      "line": 167,
       "name": "getdtablesize",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -9237,7 +9162,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 179,
+      "line": 177,
       "name": "getentropy",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -9806,7 +9731,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 168,
+      "line": 166,
       "name": "getpagesize",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -11620,7 +11545,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 178,
+      "line": 176,
       "name": "issetugid",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -15167,7 +15092,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 176,
+      "line": 175,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -18353,7 +18278,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 164,
+      "line": 162,
       "name": "sbrk",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -19073,7 +18998,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 172,
+      "line": 170,
       "name": "setdomainname",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -19244,7 +19169,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 170,
+      "line": 168,
       "name": "sethostname",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -19293,21 +19218,6 @@
       "type": "int (struct __jmp_buf_tag *)",
       "visible_from_headers": [
         "setjmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 174,
-      "name": "setkey",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -21554,7 +21464,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 150,
+      "line": 148,
       "name": "swab",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -21706,7 +21616,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 176,
+      "line": 174,
       "name": "syscall",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -22977,7 +22887,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 156,
+      "line": 154,
       "name": "ualarm",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23156,7 +23066,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 175,
+      "line": 174,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23234,7 +23144,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 155,
+      "line": 153,
       "name": "usleep",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23416,7 +23326,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 165,
+      "line": 163,
       "name": "vfork",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23497,7 +23407,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 166,
+      "line": 164,
       "name": "vhangup",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -33980,7 +33890,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 163,
+      "line": 161,
       "name": "brk",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -35019,7 +34929,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 167,
+      "line": 165,
       "name": "chroot",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -35571,7 +35481,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 193,
+      "line": 191,
       "name": "copy_file_range",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -35894,41 +35804,6 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 13,
-      "name": "crypt",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *)",
-      "visible_from_headers": [
-        "crypt.h",
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 14,
-      "name": "crypt_r",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *, struct crypt_data *)",
-      "visible_from_headers": [
-        "crypt.h"
       ]
     },
     {
@@ -36669,32 +36544,13 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 192,
+      "line": 190,
       "name": "eaccess",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (const char *, int)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 149,
-      "name": "encrypt",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (char *, int)",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -37061,7 +36917,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 191,
+      "line": 189,
       "name": "euidaccess",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -37239,7 +37095,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 177,
+      "line": 175,
       "name": "execvpe",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -39601,7 +39457,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 189,
+      "line": 187,
       "name": "get_current_dir_name",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -39826,7 +39682,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 171,
+      "line": 169,
       "name": "getdomainname",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -39845,7 +39701,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 169,
+      "line": 167,
       "name": "getdtablesize",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -39883,7 +39739,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 179,
+      "line": 177,
       "name": "getentropy",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -40452,7 +40308,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 168,
+      "line": 166,
       "name": "getpagesize",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -40731,7 +40587,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 188,
+      "line": 186,
       "name": "getresgid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -40750,7 +40606,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 187,
+      "line": 185,
       "name": "getresuid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -41036,7 +40892,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 194,
+      "line": 192,
       "name": "gettid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -42353,7 +42209,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 178,
+      "line": 176,
       "name": "issetugid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -45999,7 +45855,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 176,
+      "line": 175,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -49605,7 +49461,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 164,
+      "line": 162,
       "name": "sbrk",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -50434,7 +50290,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 172,
+      "line": 170,
       "name": "setdomainname",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -50605,7 +50461,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 170,
+      "line": 168,
       "name": "sethostname",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -50654,21 +50510,6 @@
       "type": "int (struct __jmp_buf_tag *)",
       "visible_from_headers": [
         "setjmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 174,
-      "name": "setkey",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -50873,7 +50714,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 186,
+      "line": 184,
       "name": "setresgid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -50892,7 +50733,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 185,
+      "line": 183,
       "name": "setresuid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -52921,7 +52762,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 182,
+      "line": 181,
       "name": "strtod_l",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -52951,7 +52792,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 181,
+      "line": 180,
       "name": "strtof_l",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -53059,7 +52900,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 183,
+      "line": 182,
       "name": "strtold_l",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -53200,7 +53041,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 150,
+      "line": 148,
       "name": "swab",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -53374,7 +53215,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 190,
+      "line": 188,
       "name": "syncfs",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -53393,7 +53234,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 176,
+      "line": 174,
       "name": "syscall",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -54701,7 +54542,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 156,
+      "line": 154,
       "name": "ualarm",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -54880,7 +54721,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 175,
+      "line": 174,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -54974,7 +54815,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 155,
+      "line": 153,
       "name": "usleep",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55172,7 +55013,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 165,
+      "line": 163,
       "name": "vfork",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55253,7 +55094,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 166,
+      "line": 164,
       "name": "vhangup",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -67808,36 +67649,6 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 13,
-      "name": "crypt",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *)",
-      "visible_from_headers": [
-        "crypt.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 14,
-      "name": "crypt_r",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *, struct crypt_data *)",
-      "visible_from_headers": [
-        "crypt.h"
       ]
     },
     {
@@ -94564,36 +94375,6 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 13,
-      "name": "crypt",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *)",
-      "visible_from_headers": [
-        "crypt.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 14,
-      "name": "crypt_r",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *, struct crypt_data *)",
-      "visible_from_headers": [
-        "crypt.h"
       ]
     },
     {
@@ -119410,41 +119191,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 13,
-      "name": "crypt",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *)",
-      "visible_from_headers": [
-        "crypt.h",
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 14,
-      "name": "crypt_r",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *, struct crypt_data *)",
-      "visible_from_headers": [
-        "crypt.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "complex.h",
       "line": 39,
       "name": "csin",
@@ -120107,25 +119853,6 @@
       "type": "locale_t (locale_t)",
       "visible_from_headers": [
         "locale.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 149,
-      "name": "encrypt",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (char *, int)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
       ]
     },
     {
@@ -128168,7 +127895,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 176,
+      "line": 175,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -131998,21 +131725,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 174,
-      "name": "setkey",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *)",
-      "visible_from_headers": [
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "locale.h",
       "line": 53,
       "name": "setlocale",
@@ -134087,7 +133799,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 150,
+      "line": 148,
       "name": "swab",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -135610,7 +135322,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 175,
+      "line": 174,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -145550,7 +145262,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 163,
+      "line": 161,
       "name": "brk",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -146589,7 +146301,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 167,
+      "line": 165,
       "name": "chroot",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -147141,7 +146853,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 193,
+      "line": 191,
       "name": "copy_file_range",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -147464,41 +147176,6 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 13,
-      "name": "crypt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *)",
-      "visible_from_headers": [
-        "crypt.h",
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 14,
-      "name": "crypt_r",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *, struct crypt_data *)",
-      "visible_from_headers": [
-        "crypt.h"
       ]
     },
     {
@@ -148239,32 +147916,13 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 192,
+      "line": 190,
       "name": "eaccess",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (const char *, int)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 149,
-      "name": "encrypt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (char *, int)",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -148631,7 +148289,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 191,
+      "line": 189,
       "name": "euidaccess",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -148809,7 +148467,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 177,
+      "line": 175,
       "name": "execvpe",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -151171,7 +150829,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 189,
+      "line": 187,
       "name": "get_current_dir_name",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -151396,7 +151054,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 171,
+      "line": 169,
       "name": "getdomainname",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -151415,7 +151073,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 169,
+      "line": 167,
       "name": "getdtablesize",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -151453,7 +151111,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 179,
+      "line": 177,
       "name": "getentropy",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -152022,7 +151680,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 168,
+      "line": 166,
       "name": "getpagesize",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -152301,7 +151959,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 188,
+      "line": 186,
       "name": "getresgid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -152320,7 +151978,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 187,
+      "line": 185,
       "name": "getresuid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -152622,7 +152280,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 194,
+      "line": 192,
       "name": "gettid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -153939,7 +153597,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 178,
+      "line": 176,
       "name": "issetugid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -157585,7 +157243,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 176,
+      "line": 175,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -161191,7 +160849,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 164,
+      "line": 162,
       "name": "sbrk",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -162020,7 +161678,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 172,
+      "line": 170,
       "name": "setdomainname",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -162191,7 +161849,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 170,
+      "line": 168,
       "name": "sethostname",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -162240,21 +161898,6 @@
       "type": "int (struct __jmp_buf_tag *)",
       "visible_from_headers": [
         "setjmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 174,
-      "name": "setkey",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -162459,7 +162102,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 186,
+      "line": 184,
       "name": "setresgid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -162478,7 +162121,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 185,
+      "line": 183,
       "name": "setresuid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -164507,7 +164150,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 182,
+      "line": 181,
       "name": "strtod_l",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -164537,7 +164180,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 181,
+      "line": 180,
       "name": "strtof_l",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -164645,7 +164288,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 183,
+      "line": 182,
       "name": "strtold_l",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -164786,7 +164429,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 150,
+      "line": 148,
       "name": "swab",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -164960,7 +164603,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 190,
+      "line": 188,
       "name": "syncfs",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -164979,7 +164622,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 176,
+      "line": 174,
       "name": "syscall",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166287,7 +165930,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 156,
+      "line": 154,
       "name": "ualarm",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166466,7 +166109,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 175,
+      "line": 174,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166560,7 +166203,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 155,
+      "line": 153,
       "name": "usleep",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166758,7 +166401,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 165,
+      "line": 163,
       "name": "vfork",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166839,7 +166482,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 166,
+      "line": 164,
       "name": "vhangup",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -176946,7 +176589,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 163,
+      "line": 161,
       "name": "brk",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -177985,7 +177628,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 167,
+      "line": 165,
       "name": "chroot",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -178537,7 +178180,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 193,
+      "line": 191,
       "name": "copy_file_range",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -178860,41 +178503,6 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 13,
-      "name": "crypt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *)",
-      "visible_from_headers": [
-        "crypt.h",
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "crypt.h",
-      "line": 14,
-      "name": "crypt_r",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(const char *, const char *, struct crypt_data *)",
-      "visible_from_headers": [
-        "crypt.h"
       ]
     },
     {
@@ -179635,32 +179243,13 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 192,
+      "line": 190,
       "name": "eaccess",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (const char *, int)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 149,
-      "name": "encrypt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (char *, int)",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -180027,7 +179616,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 191,
+      "line": 189,
       "name": "euidaccess",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -180205,7 +179794,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 177,
+      "line": 175,
       "name": "execvpe",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -182567,7 +182156,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 189,
+      "line": 187,
       "name": "get_current_dir_name",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -182792,7 +182381,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 171,
+      "line": 169,
       "name": "getdomainname",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -182811,7 +182400,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 169,
+      "line": 167,
       "name": "getdtablesize",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -182849,7 +182438,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 179,
+      "line": 177,
       "name": "getentropy",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -183418,7 +183007,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 168,
+      "line": 166,
       "name": "getpagesize",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -183697,7 +183286,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 188,
+      "line": 186,
       "name": "getresgid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -183716,7 +183305,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 187,
+      "line": 185,
       "name": "getresuid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -184018,7 +183607,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 194,
+      "line": 192,
       "name": "gettid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -185335,7 +184924,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 178,
+      "line": 176,
       "name": "issetugid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -188981,7 +188570,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 176,
+      "line": 175,
       "name": "posix_openpt",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -192587,7 +192176,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 164,
+      "line": 162,
       "name": "sbrk",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193416,7 +193005,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 172,
+      "line": 170,
       "name": "setdomainname",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193587,7 +193176,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 170,
+      "line": 168,
       "name": "sethostname",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193636,21 +193225,6 @@
       "type": "int (struct __jmp_buf_tag *)",
       "visible_from_headers": [
         "setjmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 174,
-      "name": "setkey",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -193855,7 +193429,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 186,
+      "line": 184,
       "name": "setresgid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -193874,7 +193448,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 185,
+      "line": 183,
       "name": "setresuid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -195903,7 +195477,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 182,
+      "line": 181,
       "name": "strtod_l",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -195933,7 +195507,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 181,
+      "line": 180,
       "name": "strtof_l",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -196041,7 +195615,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 183,
+      "line": 182,
       "name": "strtold_l",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -196182,7 +195756,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 150,
+      "line": 148,
       "name": "swab",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -196356,7 +195930,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 190,
+      "line": 188,
       "name": "syncfs",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -196375,7 +195949,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 176,
+      "line": 174,
       "name": "syscall",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -197683,7 +197257,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 156,
+      "line": 154,
       "name": "ualarm",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -197862,7 +197436,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 175,
+      "line": 174,
       "name": "unlockpt",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -197956,7 +197530,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 155,
+      "line": 153,
       "name": "usleep",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -198154,7 +197728,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 165,
+      "line": 163,
       "name": "vfork",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -198235,7 +197809,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 166,
+      "line": 164,
       "name": "vhangup",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -206823,6 +206397,37 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 13,
+      "name": "crypt",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h",
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 14,
+      "name": "crypt_r",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 177,
       "name": "cuserid",
@@ -206845,6 +206450,23 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 149,
+      "name": "encrypt",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
       ]
     },
     {
@@ -207283,6 +206905,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 127,
+      "name": "setkey",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -207404,6 +207039,37 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 13,
+      "name": "crypt",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h",
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 14,
+      "name": "crypt_r",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 177,
       "name": "cuserid",
@@ -207439,6 +207105,23 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 149,
+      "name": "encrypt",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
       ]
     },
     {
@@ -207982,6 +207665,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 127,
+      "name": "setkey",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -208085,6 +207781,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 13,
+      "name": "crypt",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 14,
+      "name": "crypt_r",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h"
       ]
     },
     {
@@ -208423,6 +208145,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 13,
+      "name": "crypt",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 14,
+      "name": "crypt_r",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h"
       ]
     },
     {
@@ -208779,6 +208527,37 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 13,
+      "name": "crypt",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h",
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 14,
+      "name": "crypt_r",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 128,
       "name": "drand48",
@@ -208787,6 +208566,23 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 149,
+      "name": "encrypt",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
       ]
     },
     {
@@ -209174,6 +208970,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 127,
+      "name": "setkey",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
       "line": 61,
       "name": "shmat",
@@ -209278,6 +209087,37 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 13,
+      "name": "crypt",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h",
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 14,
+      "name": "crypt_r",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 177,
       "name": "cuserid",
@@ -209313,6 +209153,23 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 149,
+      "name": "encrypt",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
       ]
     },
     {
@@ -209856,6 +209713,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 127,
+      "name": "setkey",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -209977,6 +209847,37 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 13,
+      "name": "crypt",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h",
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "crypt.h",
+      "line": 14,
+      "name": "crypt_r",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "crypt.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 177,
       "name": "cuserid",
@@ -210012,6 +209913,23 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 149,
+      "name": "encrypt",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
       ]
     },
     {
@@ -210545,6 +210463,19 @@
       "declaring_header": "stdlib.h",
       "line": 135,
       "name": "seed48",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 127,
+      "name": "setkey",
       "profile": "cxx17-strict",
       "reference_classification": "external",
       "tree": "comparison",
@@ -416247,13 +416178,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "crypt.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "ctype.h",
       "profile": "c11-bsd",
       "status": "ok",
@@ -417543,13 +417467,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "cpio.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "crypt.h",
       "profile": "c11-gnu",
       "status": "ok",
       "tree": "candidate"
@@ -418851,13 +418768,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "crypt.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "ctype.h",
       "profile": "c11-posix-2008",
       "status": "ok",
@@ -420147,13 +420057,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "cpio.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "crypt.h",
       "profile": "c11-strict",
       "status": "ok",
       "tree": "candidate"
@@ -421455,13 +421358,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "crypt.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "ctype.h",
       "profile": "c11-xopen-700",
       "status": "ok",
@@ -422757,13 +422653,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "crypt.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "ctype.h",
       "profile": "cxx17-gnu",
       "status": "ok",
@@ -424053,13 +423942,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "cpio.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "crypt.h",
       "profile": "cxx17-strict",
       "status": "ok",
       "tree": "candidate"
@@ -434349,8 +434231,6 @@
       "clone",
       "closelog",
       "cnd_timedwait",
-      "crypt",
-      "crypt_r",
       "ctime",
       "ctime_r",
       "daemon",
@@ -434662,19 +434542,19 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19029,
+      "external": 19005,
       "inline": 518,
       "macro": 5202,
-      "missing": 286
+      "missing": 310
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 305,
-      "default_static": 1118,
+      "default_static": 1116,
       "unprovided": 11,
-      "verified_feature_archives": 41
+      "verified_feature_archives": 39
     },
-    "candidate_external_callable_count": 1475,
-    "candidate_public_header_count": 186,
+    "candidate_external_callable_count": 1471,
+    "candidate_public_header_count": 185,
     "complete": false,
     "incomplete_reasons": [
       "one or more pinned-musl callable names are absent from the candidate inventory",
@@ -434682,10 +434562,10 @@
     ],
     "pinned_public_header_count": 183,
     "profile_run_counts": {
-      "ok": 2582,
+      "ok": 2575,
       "oracle-not-applicable": 1
     },
-    "static_export_complement_count": 357
+    "static_export_complement_count": 355
   },
   "target": "x86_64-unknown-linux-musl"
 }

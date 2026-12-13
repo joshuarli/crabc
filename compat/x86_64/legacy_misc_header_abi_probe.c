@@ -1,10 +1,9 @@
 /* Pinned-musl/project Linux/x86-64 legacy.misc declaration matrix.
  *
- * This probe keeps the frozen aggregate's eight C spellings together without
+ * This probe keeps the frozen aggregate's six C spellings together without
  * treating that aggregate as a public runtime family.  `fmtmsg` and the four
- * sysinfo observations are ordinary declarations; `encrypt`/`setkey` retain
- * their X/Open-or-extension visibility and `issetugid` retains GNU/BSD-only
- * visibility.  The companion runner checks the same matrix against pinned
+ * sysinfo observations are ordinary declarations; `issetugid` retains
+ * GNU/BSD-only visibility.  The companion runner checks the same matrix against pinned
  * musl 1.2.6 and the project header tree.
  */
 
@@ -21,8 +20,6 @@
 
 typedef int (*fmtmsg_signature)(long, const char *, int, const char *,
     const char *, const char *);
-typedef void (*encrypt_signature)(char *, int);
-typedef void (*setkey_signature)(const char *);
 typedef int (*get_nprocs_signature)(void);
 typedef long (*get_pages_signature)(void);
 typedef int (*issetugid_signature)(void);
@@ -59,15 +56,6 @@ static get_pages_signature get_avphys_pages_function __attribute__((used)) =
     get_avphys_pages;
 #endif
 
-#if defined(CRABC_LEGACY_MISC_EXPECT_XOPEN)
-_Static_assert(__builtin_types_compatible_p(__typeof__(&encrypt), encrypt_signature),
-    "encrypt declaration");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&setkey), setkey_signature),
-    "setkey declaration");
-static encrypt_signature encrypt_function __attribute__((used)) = encrypt;
-static setkey_signature setkey_function __attribute__((used)) = setkey;
-#endif
-
 #if defined(CRABC_LEGACY_MISC_EXPECT_GNU_BSD)
 _Static_assert(__builtin_types_compatible_p(__typeof__(&issetugid),
     issetugid_signature), "issetugid declaration");
@@ -75,11 +63,6 @@ static issetugid_signature issetugid_function __attribute__((used)) = issetugid;
 #endif
 
 /* These deliberate unresolved spellings make the profile-hidden tests fail. */
-#if defined(CRABC_LEGACY_MISC_REQUIRE_XOPEN_HIDDEN)
-static encrypt_signature encrypt_must_be_hidden __attribute__((used)) = encrypt;
-static setkey_signature setkey_must_be_hidden __attribute__((used)) = setkey;
-#endif
-
 #if defined(CRABC_LEGACY_MISC_REQUIRE_ISSETUGID_HIDDEN)
 static issetugid_signature issetugid_must_be_hidden __attribute__((used)) =
     issetugid;
@@ -93,10 +76,6 @@ int crabc_x86_64_legacy_misc_header_abi_probe(void)
         get_nprocs_function != (get_nprocs_signature)0 &&
         get_phys_pages_function != (get_pages_signature)0 &&
         get_avphys_pages_function != (get_pages_signature)0
-#if defined(CRABC_LEGACY_MISC_EXPECT_XOPEN)
-        && encrypt_function != (encrypt_signature)0 &&
-        setkey_function != (setkey_signature)0
-#endif
 #if defined(CRABC_LEGACY_MISC_EXPECT_GNU_BSD)
         && issetugid_function != (issetugid_signature)0
 #endif

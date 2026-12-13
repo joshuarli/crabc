@@ -13,7 +13,6 @@ clock-settime	run_clock_settime_header_abi.sh
 confstr	run_confstr_header_abi.sh
 copy-file-range	run_copy_file_range_header_abi.sh
 credential-observation	run_credential_observation_header_abi.sh
-crypt	run_crypt_header_abi.sh
 ctermid	run_ctermid_header_abi.sh
 ctype	run_ctype_header_abi.sh
 descriptor-advice	run_descriptor_advice_header_abi.sh

@@ -237,12 +237,6 @@ class AArch64ParityInventoryTests(unittest.TestCase):
         self.assertEqual(sum(report["capability_state_counts"].values()), settled_capability_count())
         self.assertEqual(len(report["families"]), 26)
         self.assertEqual(len(report["capabilities"]), settled_capability_count())
-        for identifier in ("crypto.crypt", "crypto.crypt-helpers"):
-            crypt_capability = next(
-                row for row in report["capabilities"] if row["id"] == identifier
-            )
-            self.assertEqual(crypt_capability["x86_family"], "libc.c-abi-compat")
-            self.assertEqual(crypt_capability["contract_state"], "implemented-foundation")
         allocator_basic = next(
             row
             for row in report["capabilities"]
@@ -373,13 +367,6 @@ class AArch64ParityInventoryTests(unittest.TestCase):
             {
                 "family": "libc.c-abi-compat",
                 "id": "static-c-posix-spawnattr-setschedparam",
-            },
-            report["selected_private_artifacts"],
-        )
-        self.assertIn(
-            {
-                "family": "libc.c-abi-compat",
-                "id": "static-c-crypt-allocator-composition",
             },
             report["selected_private_artifacts"],
         )

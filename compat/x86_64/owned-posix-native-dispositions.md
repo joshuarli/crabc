@@ -8,7 +8,7 @@ A qualified profile difference is never an upstream pass or an excluded unit.
 `owned_posix_native_observations.py` still validates every source, object,
 link, execution root, raw outcome and oracle observation.
 
-Only these five source boundaries may have a profile disposition. Owned
+Only these four source boundaries may have a profile disposition. Owned
 products apply musl's process-wide credential setters, so OS-test `basic`
 setter outcomes remain exact raw matches.
 
@@ -36,14 +36,6 @@ setter outcomes remain exact raw matches.
   A candidate failure, another oracle diagnostic, source drift, or a second
   `basic` mismatch fails admission. The result is
   `candidate-passed-oracle-defect`, not a candidate compatibility limitation.
-* libc-test `functional/crypt`: all 32 active calls in the fixed pinned source
-  remain present. Twelve legacy-format calls and sixteen unsupported SHA
-  setting calls require an actual nonnull `*` result. Two invalid-bcrypt
-  markers and the two supported SHA low-round vectors remain exact upstream
-  matches. The original unit therefore retains its 28 exact diagnostics and
-  raw failure. No additional failure, missing diagnostic, changed result,
-  matched oracle failure, timeout, missing source entry or failed setup can
-  acquire this disposition.
 * libc-test `functional/strptime`: the untouched fixed source's `/* Glibc */`
   block retains exactly two diagnostics for both candidate and pinned musl,
   both with raw exit status 1 and empty stderr. The `%s` call leaves a zeroed
@@ -110,26 +102,6 @@ setter outcomes remain exact raw matches.
   fails closed. This boundary does not qualify `functional/random` or any
   unlisted libc-test failure.
 
-The bounded adapter parses decimal rounds and normalizes values below 1000 to
-1000 before validating RustCrypto parameters. It rejects excessive or
-unparseable round values. Empty salts, extra fields, noncanonical salt text
-and overlong salts are distinct restrictions; low rounds are not classified
-as unsupported. The fixed reference includes the upstream license and exact
-source provenance. Qualification requires the fresh prepared `crypt.c` to
-match those reference bytes. The observer is separately generated and never
-substitutes for the original test.
-
-`run_owned_crypt_runtime.sh` retains its existing canonical ABI fixture and
-adds one independent same-object 32-vector observer. The observer records
-actual pointer nullness and output bytes for every vector. Its pinned-musl
-process and four owned dynamic entries have separate exact expected outputs,
-and each must exit zero with no unexpected diagnostics. The existing ABI
-fixture additionally proves canonical SHA-256/SHA-512 default and explicit
-rounds, public/private symbol ownership, rejection boundaries, buffer guards,
-null behavior and overlapping inputs. `owned_crypt_profile.py` reconstructs
-`crypt-profile.json` from physical source/header/object/link/product-copy and
-raw execution evidence; a success marker alone is insufficient.
-
 ## Corrected scalar math pinned-musl oracle defects
 
 Two libc-test entries have a separate, finite source/oracle-defect result;
@@ -171,9 +143,9 @@ or an invalid identity proof rejects the disposition. No workload case or raw
 observation changes.
 
 The native coordinator requires the complete family `execution.json`,
-`--crypt-profile RECEIPT`, `--atomic-addressable-profile RECEIPT`,
+`--atomic-addressable-profile RECEIPT`,
 `--wordexp-profile RECEIPT`, and
-`--wordexp-expected-native-inputs EXPECTED` before creating output. All three
+`--wordexp-expected-native-inputs EXPECTED` before creating output. Both
 installed-product companions consume the identical product. Their raw source,
 product, report/expected-input trees, and receipt identities join the
 before/after input seals.

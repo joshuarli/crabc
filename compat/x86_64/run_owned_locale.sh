@@ -10,7 +10,7 @@ readonly PROBE="$ROOT/compat/x86_64/owned_locale_probe.c"
 readonly ENVIRONMENT_PROBE="$ROOT/compat/x86_64/libc_locale_environment_probe.c"
 readonly RUNNER="$ROOT/compat/x86_64/run_owned_locale.sh"
 readonly RECEIPT_READER="$ROOT/compat/x86_64/owned_locale_component_receipt.py"
-readonly COPIES="$ROOT/compat/x86_64/owned_crypt_runtime_evidence.py"
+readonly COPIES="$ROOT/compat/x86_64/owned_execution_payload_evidence.py"
 readonly INTERPRETER="/lib/ld-crabc-$arch.so.1"
 
 usage() {

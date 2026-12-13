@@ -10,7 +10,7 @@ readonly PROBE="$ROOT/compat/x86_64/owned_stdio_probe.c"
 readonly FOPEN64_C_PROBE="$ROOT/compat/x86_64/fopen64_header_abi_probe.c"
 readonly FOPEN64_CXX_PROBE="$ROOT/compat/x86_64/fopen64_header_abi_probe.cpp"
 readonly RUNNER="$ROOT/compat/x86_64/run_owned_stdio.sh"
-readonly COPIES="$ROOT/compat/x86_64/owned_crypt_runtime_evidence.py"
+readonly COPIES="$ROOT/compat/x86_64/owned_execution_payload_evidence.py"
 readonly RECEIPT_READER="$ROOT/compat/x86_64/owned_stdio_component_receipt.py"
 readonly INTERPRETER="/lib/ld-crabc-$arch.so.1"
 

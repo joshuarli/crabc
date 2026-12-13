@@ -11,7 +11,6 @@ fn x86_runtime_capabilities() {
         ("crabc_x86_environment_runtime", "CARGO_FEATURE_X86_ENVIRONMENT_RUNTIME"),
         ("crabc_x86_temporary_names", "CARGO_FEATURE_X86_TEMPORARY_NAMES"),
         ("crabc_x86_scandir", "CARGO_FEATURE_X86_SCANDIR"),
-        ("crabc_x86_crypt_allocator_composition", "CARGO_FEATURE_X86_CRYPT_ALLOCATOR_COMPOSITION"),
     ];
     let selected_x86 = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux")
         && matches!(std::env::var("CARGO_CFG_TARGET_ARCH").as_deref(), Ok("x86_64" | "aarch64"))
@@ -239,8 +238,7 @@ fn main() {
     // shared object and are handled by the dynamic linker.
     println!("cargo:rustc-cdylib-link-arg=-nostartfiles");
     // Keep the workspace-wide `link-dead-code` instrumentation, but let this
-    // final panic-abort cdylib discard unreachable target-std unwind cleanup
-    // retained by RustCrypto's alloc-enabled MCF serializer. This affects
-    // neither the static archive nor any other workspace artifact.
+    // final panic-abort cdylib discard unreachable target-std unwind cleanup.
+    // This affects neither the static archive nor any other workspace artifact.
     println!("cargo:rustc-cdylib-link-arg=-Wl,--gc-sections");
 }

@@ -5,8 +5,8 @@
 # pass uses only project headers plus compiler builtin headers, so a host libc
 # cannot make an unavailable spelling look visible.  This checks the frozen
 # aggregate's profile split without claiming a legacy runtime: `fmtmsg` and
-# page/processor observations are ordinary declarations; `encrypt`/`setkey`
-# require X/Open, GNU, or BSD selection; `issetugid` requires GNU or BSD.
+# page/processor observations are ordinary declarations; `issetugid` requires
+# GNU or BSD.
 set -euo pipefail
 export LC_ALL=C
 
@@ -91,12 +91,8 @@ symbols_for_expectation() {
             printf '%s\n' fmtmsg get_nprocs_conf get_nprocs get_phys_pages \
                 get_avphys_pages
             ;;
-        xopen)
-            symbols_for_expectation base
-            printf '%s\n' encrypt setkey
-            ;;
         gnu-bsd)
-            symbols_for_expectation xopen
+            symbols_for_expectation base
             printf '%s\n' issetugid
             ;;
         *) fail "unknown expectation $1" ;;
@@ -113,16 +109,9 @@ compile_visible_profile() {
         base)
             expectation_args=(-DCRABC_LEGACY_MISC_EXPECT_BASE)
             ;;
-        xopen)
-            expectation_args=(
-                -DCRABC_LEGACY_MISC_EXPECT_BASE
-                -DCRABC_LEGACY_MISC_EXPECT_XOPEN
-            )
-            ;;
         gnu-bsd)
             expectation_args=(
                 -DCRABC_LEGACY_MISC_EXPECT_BASE
-                -DCRABC_LEGACY_MISC_EXPECT_XOPEN
                 -DCRABC_LEGACY_MISC_EXPECT_GNU_BSD
             )
             ;;
@@ -185,18 +174,14 @@ compile_hidden_profile() {
 }
 
 compile_visible_profile strict base -D__STRICT_ANSI__
-compile_hidden_profile strict -DCRABC_LEGACY_MISC_REQUIRE_XOPEN_HIDDEN \
-    -D__STRICT_ANSI__
 compile_hidden_profile strict -DCRABC_LEGACY_MISC_REQUIRE_ISSETUGID_HIDDEN \
     -D__STRICT_ANSI__
 
 compile_visible_profile posix base -D_POSIX_C_SOURCE=200809L
-compile_hidden_profile posix -DCRABC_LEGACY_MISC_REQUIRE_XOPEN_HIDDEN \
-    -D_POSIX_C_SOURCE=200809L
 compile_hidden_profile posix -DCRABC_LEGACY_MISC_REQUIRE_ISSETUGID_HIDDEN \
     -D_POSIX_C_SOURCE=200809L
 
-compile_visible_profile xopen xopen -D_XOPEN_SOURCE=700
+compile_visible_profile xopen base -D_XOPEN_SOURCE=700
 compile_hidden_profile xopen -DCRABC_LEGACY_MISC_REQUIRE_ISSETUGID_HIDDEN \
     -D_XOPEN_SOURCE=700
 

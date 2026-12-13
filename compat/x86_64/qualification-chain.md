@@ -274,7 +274,7 @@ requirements; it does not inherit a performance pass from the feature waiver.
 1. Cohort: `static-products` (`owned-posix-static-products`),
    `dynamic-products` (`materialized-dynamic-sysroot`), then
    `publish-dynamic-product` after its receipt passes the product reader.
-2. POSIX: `posix-family`, `crypt-profile`, `atomic-profile`,
+2. POSIX: `posix-family`, `atomic-profile`,
    `wordexp-profile`, `wordexp-inputs`, `posix-native`, `publish-posix-native`,
    `posix-admission`; then `pthread-family`.
 3. Text family: `text-{primary,reproduction,extracted}-<producer>` for the

@@ -3135,29 +3135,6 @@ evidence = ["crabc-core/src/runtime.rs", "ldso/src/loader.rs", "libc/src/dynamic
 rationale = "The Rust API owns a bounded image-record snapshot and copied per-handle information. Opaque addresses carry no lifetime or dereference promise, while the old RuntimeV1 prefix remains usable through V1_LEGACY_SIZE. The AArch64 fixture proves program-header/name/base copying and loader-handle information without callback reentrancy or link_map exposure."
 
 [[capability]]
-id = "crypto.crypt"
-kind = "semantic"
-symbols = ["crypt", "crypt_r"]
-classification = "abi-only"
-status = "documented"
-why_no_native_operation = "crypt and crypt_r remain C compatibility machinery; crabc-rs exposes no password-hash API and must not contain hand-rolled cryptography."
-reviewed = "Scope reset 2026-08-21"
-review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md", "compat/crabc-rs/crypt-profile.md"]
-evidence = ["libc/src/crypt_impl.rs", "tests/crypt.rs", "compat/crabc-rs/crypt-profile.md"]
-rationale = "The C ABI behavior remains a separately evidenced dependency-backed libc track. RustCrypto-family crates may provide supported primitives; legacy DES, BSDI, MD5-crypt, and bcrypt behavior is explicitly profile-limited until a focused proven dependency exists. No native crabc-rs cryptography is implied."
-
-[[capability]]
-id = "crypto.crypt-helpers"
-kind = "semantic"
-symbols = ["__crypt_blowfish", "__crypt_md5", "__crypt_r", "__crypt_sha256", "__crypt_sha512"]
-classification = "abi-only"
-status = "documented"
-why_no_native_operation = "These are private algorithm/helper entry points behind crypt and crypt_r and have no installed public header declaration."
-reviewed = "native-capability"
-review_evidence = ["libc/src/crypt_impl.rs", "include/crypt.h", "compat/crabc-rs/crypt-profile.md"]
-rationale = "Their presence is ABI accounting only: SHA helpers delegate to RustCrypto, while legacy helper entry points are retained as unsupported markers and do not conceal the deliberately bounded public crypt profile."
-
-[[capability]]
 id = "catalog.gettext"
 kind = "semantic"
 symbols = ["bind_textdomain_codeset", "bindtextdomain", "catclose", "catgets", "catopen", "dcgettext", "dcngettext", "dgettext", "dngettext", "gettext", "ngettext", "textdomain"]
@@ -3182,13 +3159,13 @@ rationale = "The C ABI behavior remains a separately evidenced libc track. These
 [[capability]]
 id = "legacy.misc"
 kind = "semantic"
-symbols = ["encrypt", "fmtmsg", "get_avphys_pages", "get_nprocs", "get_nprocs_conf", "get_phys_pages", "issetugid", "setkey"]
+symbols = ["fmtmsg", "get_avphys_pages", "get_nprocs", "get_nprocs_conf", "get_phys_pages", "issetugid"]
 classification = "abi-only"
 status = "documented"
-why_no_native_operation = "These unrelated legacy exports do not define one useful native capability; system observations use existing APIs, while historical DES/crypto operations remain explicitly unsupported."
+why_no_native_operation = "These unrelated legacy exports do not define one useful native capability; system observations use existing APIs."
 reviewed = "Scope reset 2026-08-21"
-review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md", "libc/src/legacy_des_exports.rs", "tests/legacy_des.rs", "compat/crabc-rs/crypt-profile.md"]
-rationale = "They are grouped only as small, semantically documented legacy facilities. System observations use existing APIs; the `encrypt`/`setkey` DES ABI is intentionally inert because crabc does not carry a local cipher implementation. This is an explicit compatibility limit, never hidden as native DES support."
+review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md"]
+rationale = "They are grouped only as small, semantically documented legacy facilities. System observations use existing APIs."
 
 [[candidate_only]]
 name = "__auxv"
@@ -3206,38 +3183,28 @@ rationale = "Versioned private singleton table for loader, thread/TLS, and CFile
 
 [[candidate_only]]
 name = "__crypt_blowfish"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__crypt_md5"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__crypt_r"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__crypt_sha256"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__crypt_sha512"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__fork_handler"

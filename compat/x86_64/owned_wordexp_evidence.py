@@ -26,7 +26,7 @@ ROOT = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import owned_crypt_runtime_evidence as copies
+import owned_execution_payload_evidence as copies
 import owned_dynamic_qualification as qualification
 import installed_compiler_translation as translation_contract
 import owned_posix_product_evidence as products
@@ -71,7 +71,7 @@ SOURCES = (PROBE, POSIX_PROBE, ENGINE_PROBE, SOURCE_POLICY_PROBE, QUOTE_MATRIX_P
            "compat/x86_64/owned-wordexp-upstream-policy.md",
            "compat/x86_64/owned_wordexp_evidence.py",
            "compat/x86_64/owned_dynamic_receipt.py",
-           "compat/x86_64/owned_posix_product_evidence.py", "compat/x86_64/owned_crypt_runtime_evidence.py",
+           "compat/x86_64/owned_posix_product_evidence.py", "compat/x86_64/owned_execution_payload_evidence.py",
            "compat/x86_64/owned_dynamic_qualification.py", "compat/x86_64/run_qualification_manifest.py",
            "compat/x86_64/run_musl_oracle.sh", "compat/x86_64/musl_oracle.py",
            "compat/upstreams.toml", "docker/x86_64-musl-oracle-gcc")
@@ -602,7 +602,7 @@ def _copy_dynamic_product(product: Path, execution_root: Path) -> tuple[dict[str
             copies.copied_file(product / name, execution_root / name, f"wordexp copied product {name}")
         for name, target in aliases.items():
             copies.copied_alias(product / name, execution_root / name, target, f"wordexp copied alias {name}")
-    except copies.CryptRuntimeEvidenceError as error:
+    except copies.PayloadEvidenceError as error:
         raise EvidenceError(str(error)) from error
     product_files = {"manifest": "share/crabc/manifest.json"}
     product_files.update({f"product:{name}": name for name in files})
@@ -895,8 +895,8 @@ def _link_validate(root: Path, work: Path, product: Path, workload: Path, execut
     receipt = Path(str(executable) + ".crabc-link.json")
     try:
         if ARCH == 'aarch64':
-            import owned_crypt_profile
-            validated = owned_crypt_profile.aarch64_link_identity(root, product, workload, executable, receipt, linkage, relative_output=False)
+            import owned_profile_support
+            validated = owned_profile_support.aarch64_link_identity(root, product, workload, executable, receipt, linkage, relative_output=False)
         else:
             validated = products.validate_link(product, workload, executable, receipt, linkage)
     except products.ProductEvidenceError as error:
@@ -1697,7 +1697,7 @@ def _validate_report(root: Path, report_path: Path, expected_native_inputs: obje
     source_product_modes = _product_modes(dynamic, source_product_files)
     try:
         source_product_aliases = copies.manifest_aliases(dynamic / "share/crabc/manifest.json")
-    except copies.CryptRuntimeEvidenceError as error:
+    except copies.PayloadEvidenceError as error:
         raise EvidenceError(str(error)) from error
 
     workload = _identity_current(root, report["workload"], "wordexp workload")

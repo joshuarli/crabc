@@ -1,10 +1,7 @@
 //! Opt-in static Linux/x86-64 frozen `legacy.misc` C ABI additions.
 //!
 //! This target-local owner supplies [`fmtmsg`] for the separately selected
-//! `x86-legacy-misc` aggregate. That aggregate's `setkey` and `encrypt`
-//! spellings come from the shared `legacy_des_compat.rs` owner, which also
-//! serves the owned-static runtime without selecting this module's bounded
-//! formatting path. The frozen aggregate's other five names—
+//! `x86-legacy-misc` aggregate. The aggregate's other five names—
 //! `get_avphys_pages`, `get_nprocs`, `get_nprocs_conf`, `get_phys_pages`, and
 //! `issetugid`—remain default selected-static
 //! prerequisites in [`super::system_information`] and [`super::issetugid`].
@@ -22,10 +19,6 @@
 //!   from musl's distribution-wide MIT license. Its observable contract is
 //!   `MSGVERB` component selection, fd-2 `MM_PRINT`, `/dev/console`
 //!   `MM_CONSOLE`, and `MM_NOMSG`/`MM_NOCON`/`MM_NOTOK` result composition.
-//! - `src/legacy/encrypt.c::{setkey,encrypt}` maps to the shared
-//!   `legacy_des_compat.rs` owner under musl's MIT distribution license. Its
-//!   documented inert-DES divergence is intentionally separate from this
-//!   `fmtmsg` implementation.
 //!
 //! `fmtmsg` composes only the existing selected static environment lookup,
 //! C-string scan, descriptor entry, descriptor I/O, and initial-TLS errno
@@ -34,14 +27,6 @@
 //! stdio formatter.  The local piece writer instead preserves the relevant
 //! observable output and retry-on-short-write behavior without selecting those
 //! wider subsystems.
-//!
-//! The shared DES names intentionally diverge from musl. They retain the frozen
-//! project inert-DES observable contract also owned by
-//! `libc/src/legacy_des_exports.rs`: neither function reads, stores, mutates,
-//! encrypts, decrypts, nor otherwise interprets its caller buffer. This
-//! intentional divergence preserves link compatibility while complying with the
-//! no-hand-rolled-cryptography boundary; it is not a cipher, PRNG, allocator,
-//! dynamic libc, CRT, sysroot, or loader capability.
 
 #[cfg(not(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64"), target_endian = "little")))]
 compile_error!("x86 legacy.misc requires little-endian Linux/x86-64");

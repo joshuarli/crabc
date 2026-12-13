@@ -15,7 +15,7 @@ class EvidenceParentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
             scratch = root / '.work/x86_64/tmp'
-            evidence = root / '.work/x86_64/candidate/steps/crypt/evidence'
+            evidence = root / '.work/x86_64/candidate/steps/atomic-profile/evidence'
             scratch.mkdir(parents=True)
             evidence.mkdir(parents=True)
             with patch.dict(os.environ, {'CRABC_QUALIFICATION_EVIDENCE_PARENT': str(evidence)}):

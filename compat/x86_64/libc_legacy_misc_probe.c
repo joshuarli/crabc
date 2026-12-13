@@ -2,11 +2,8 @@
  *
  * The aggregate is deliberately narrow: its retained system-information and
  * `issetugid` observations are existing x86 prerequisites, while this slice
- * adds only fmtmsg/setkey/encrypt.  Pinned musl 1.2.6 remains the fmtmsg and
- * declaration oracle.  DES is the explicit exception: the candidate adopts
- * the established project inert-DES compatibility contract, so no local
- * cipher is implemented, candidate buffers remain byte-for-byte unchanged,
- * and candidate-only invalid pointers preserve errno without a memory access.
+ * adds only fmtmsg.  Pinned musl 1.2.6 remains the fmtmsg and declaration
+ * oracle.
  *
  * The fixture redirects fd 2 to private pipes instead of relying on host
  * stderr.  It verifies MSGVERB selection, exact normal output, a closed-fd
@@ -37,8 +34,6 @@
 
 typedef int (*fmtmsg_signature)(long, const char *, int, const char *,
     const char *, const char *);
-typedef void (*encrypt_signature)(char *, int);
-typedef void (*setkey_signature)(const char *);
 typedef int (*get_nprocs_signature)(void);
 typedef long (*get_pages_signature)(void);
 typedef int (*issetugid_signature)(void);
@@ -46,10 +41,6 @@ typedef int (*issetugid_signature)(void);
 _Static_assert(sizeof(long) == 8, "x86 LP64 long");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&fmtmsg), fmtmsg_signature),
     "fmtmsg declaration");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&encrypt), encrypt_signature),
-    "encrypt declaration");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&setkey), setkey_signature),
-    "setkey declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&get_nprocs_conf),
     get_nprocs_signature), "get_nprocs_conf declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&get_nprocs),
@@ -258,71 +249,6 @@ static int check_console_path(void)
     return result == MM_NOCON && saved_errno == direct_errno ? 0 : 3;
 }
 
-static void make_bits(const unsigned char bytes[8], char bits[64], unsigned char noise)
-{
-    int index;
-    for (index = 0; index < 64; ++index)
-        bits[index] = (char)(noise | ((bytes[index / 8] >> (7 - index % 8)) & 1));
-}
-
-static int check_des_boundary(void)
-{
-    static const unsigned char key[8] = {
-        0x13, 0x34, 0x57, 0x79, 0x9b, 0xbc, 0xdf, 0xf1
-    };
-    static const unsigned char plain[8] = {
-        0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef
-    };
-    char key_bits[64];
-    char block_bits[64];
-    char before[64];
-
-    /* Use canonical zero/one bit cells for the musl reference branch. The
-     * candidate's inert contract is stronger—it leaves even arbitrary bytes
-     * untouched—but this aggregate does not make musl's DES bit-normalizing
-     * details part of its intentional divergence. */
-    make_bits(key, key_bits, 0);
-    make_bits(plain, block_bits, 0);
-    for (size_t index = 0; index < sizeof before; ++index)
-        before[index] = block_bits[index];
-    setkey(key_bits);
-    encrypt(block_bits, 0);
-#if defined(CRABC_LEGACY_MISC_CANDIDATE)
-    /* Intentional project divergence: see legacy_des_exports.rs.  This is an
-     * ABI-compatible inert boundary, not a DES implementation. */
-    if (!bytes_equal(block_bits, before, sizeof before))
-        return 1;
-    encrypt(block_bits, 7);
-    return bytes_equal(block_bits, before, sizeof before) ? 0 : 2;
-#else
-    /* The pinned-musl branch confirms that this fixture's bit-array input
-     * reaches musl's real legacy DES path.  It deliberately does not make
-     * that cipher an oracle for the candidate's documented inert contract. */
-    if (bytes_equal(block_bits, before, sizeof before))
-        return 1;
-    encrypt(block_bits, 7);
-    return bytes_equal(block_bits, before, sizeof before) ? 0 : 2;
-#endif
-}
-
-/* The source contract is intentionally stronger than link compatibility: the
- * x86 owner must not observe either caller pointer or change errno. Do not
- * exercise this vector against musl; its real historical DES implementation
- * understandably requires valid 64-byte bit arrays. */
-static int check_des_inert_arguments(void)
-{
-#if defined(CRABC_LEGACY_MISC_CANDIDATE)
-    errno = ERANGE;
-    setkey(NULL);
-    if (errno != ERANGE)
-        return 1;
-    encrypt(NULL, -1);
-    return errno == ERANGE ? 0 : 2;
-#else
-    return 0;
-#endif
-}
-
 static int check_retained_observations(void)
 {
     const get_nprocs_signature configured = get_nprocs_conf;
@@ -367,11 +293,7 @@ int crabc_x86_64_legacy_misc_probe(void)
     result = check_console_path();
     if (result != 0)
         return 170 + result;
-    result = check_des_boundary();
-    if (result != 0)
-        return 190 + result;
-    result = check_des_inert_arguments();
-    return result == 0 ? 0 : 210 + result;
+    return 0;
 }
 
 #ifndef CRABC_LEGACY_MISC_FREESTANDING

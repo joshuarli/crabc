@@ -52,8 +52,6 @@ mod daemon;
 mod pthread_atfork;
 #[path = "statvfs.rs"]
 mod statvfs;
-#[path = "legacy_des_exports.rs"]
-mod legacy_des_exports;
 #[path = "ioctl_exports.rs"]
 mod ioctl_exports;
 #[path = "ptrace_exports.rs"]
@@ -22537,7 +22535,6 @@ pub unsafe extern "C" fn dlerror() -> *const c_char {
     }
 }
 
-include!("crypt_impl.rs");
 include!("locale_ctype.rs");
 include!("regression_stubs.rs");
 include!("wordexp.rs");

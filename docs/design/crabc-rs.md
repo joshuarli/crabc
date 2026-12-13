@@ -744,9 +744,8 @@ primitive, why `core`/`alloc` is insufficient, normal transitive graph,
 proc-macros/build scripts/native code, allocation/global state, `no_std`
 status, and LTO effect. Selection is implementation judgment, not an approval round trip.
 
-No cryptography is hand-written. The C `crypt(3)` compatibility slice uses
-RustCrypto `sha-crypt`; its limits and dependency review live in
-[`compat/crabc-rs/crypt-profile.md`](../../compat/crabc-rs/crypt-profile.md).
+No cryptography is hand-written. The C `crypt(3)` family was removed in the
+N3 scope cut and no password-hash dependency remains.
 
 The native-facade LTO proof establishes a bounded direct native getpid/write route in O3 and fat-LTO lanes.
 It does not prove whole-program LTO or optimization inside dynamically loaded

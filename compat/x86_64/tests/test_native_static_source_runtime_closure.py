@@ -258,7 +258,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
                     },
                 )
 
-    def test_owned_static_core_profile_has_no_crypt_or_native_shadow_externs(self) -> None:
+    def test_owned_static_core_profile_has_no_native_shadow_externs(self) -> None:
         profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime-core")
 
         self.assertEqual(profile["name"], "owned-static-c-allocator-core")
@@ -287,21 +287,19 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
             extern_matrix=profile["libc_externs"],
         )
         self.assertEqual(set(record["all_externs"]), set(profile["libc_externs"]))
-        self.assertNotIn("base64ct", record["all_externs"])
-        self.assertNotIn("sha_crypt", record["all_externs"])
         self.assertNotIn("crabc_mimalloc", record["all_externs"])
 
     def test_unnamed_feature_sets_derive_their_closure_from_cargo(self) -> None:
-        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime-core,x86-crypt")
+        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime-core,x86-scandir")
 
         self.assertEqual(profile["name"], "derived-static-c-abi")
         self.assertIsNone(profile["builds_crabc_mimalloc"])
         self.assertIsNone(profile["staticlib_runtime_names"])
         self.assertIsNone(profile["libc_externs"])
-        self.assertEqual(CLOSURE.normalized_features(" x86-ualarm  x86-crypt,x86-scandir "),
-                         "x86-ualarm,x86-crypt,x86-scandir")
+        self.assertEqual(CLOSURE.normalized_features(" x86-ualarm  x86-resolver-runtime,x86-scandir "),
+                         "x86-ualarm,x86-resolver-runtime,x86-scandir")
         self.assertEqual(CLOSURE.source_runtime_profile("x86-legacy-misc ")["name"], "selected-static-legacy-misc")
-        for malformed in ("--all-features", "crabc-libc/x86-crypt", "dep:rand_pcg", "X86-crypt"):
+        for malformed in ("--all-features", "crabc-libc/x86-scandir", "dep:rand_pcg", "X86-scandir"):
             with self.subTest(features=malformed):
                 with self.assertRaisesRegex(CLOSURE.ClosureError, "malformed source-runtime feature list"):
                     CLOSURE.source_runtime_profile(malformed)
@@ -563,7 +561,6 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
             with self.subTest(feature=feature):
                 self.assertEqual(CLOSURE.retained_package_features(feature), frozenset(('default', feature)))
         for feature in (
-            'x86-crypt',
             'x86-owned-static-runtime',
             'x86-math-long-double-completion',
             'x86-process-exec',
@@ -613,7 +610,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
                 changed_commands = (
                     ["rustup", *accepted[1:]],
                     [*accepted, "--release"],
-                    [*accepted[:-1], "x86-crypt"],
+                    [*accepted[:-1], "x86-scandir"],
                     [*accepted, "--", "--cfg", "receipt_probe"],
                 )
                 for changed in changed_commands:
@@ -830,8 +827,8 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
             sorted(runtime),
         )
         self.assertEqual(record["runtime_externs"]["core"]["artifact"]["source"], str(runtime["core"]))
-        self.assertEqual(record["all_externs"]["base64ct"]["logical_name"], "base64ct")
-        self.assertEqual(record["all_externs"]["base64ct"]["modifiers"], [])
+        self.assertEqual(record["all_externs"]["rand_pcg"]["logical_name"], "rand_pcg")
+        self.assertEqual(record["all_externs"]["rand_pcg"]["modifiers"], [])
 
     def test_primary_record_accepts_only_matching_rlib_rmeta_pairs(self) -> None:
         command, target, runtime, artifacts, source = self._command(immediate_abort=True)
@@ -920,8 +917,8 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
         command, target, runtime, artifacts, source = self._command(immediate_abort=True)
         extra = target / "libextra.rlib"
         extra.write_bytes(b"not-a-recorded-cargo-artifact")
-        marker = f"base64ct={artifacts['base64ct']}"
-        command[command.index(marker)] = f"base64ct={extra}"
+        marker = f"rand_pcg={artifacts['rand_pcg']}"
+        command[command.index(marker)] = f"rand_pcg={extra}"
 
         with self.assertRaisesRegex(CLOSURE.ClosureError, "does not bind an emitted Cargo artifact"):
             CLOSURE.command_record(command, target, runtime, self._emitted(artifacts), "crabc-libc", source)
@@ -930,15 +927,15 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
         command, target, runtime, artifacts, source = self._command(immediate_abort=True)
         external = target.parent / "external.rlib"
         external.write_bytes(b"external")
-        marker = f"base64ct={artifacts['base64ct']}"
-        command[command.index(marker)] = f"base64ct={external}"
+        marker = f"rand_pcg={artifacts['rand_pcg']}"
+        command[command.index(marker)] = f"rand_pcg={external}"
 
         with self.assertRaisesRegex(CLOSURE.ClosureError, "admits external Rust artifact"):
             CLOSURE.command_record(command, target, runtime, self._emitted(artifacts), "crabc-libc", source)
 
         command, target, runtime, artifacts, source = self._command(immediate_abort=True)
         emitted = self._emitted(artifacts)
-        emitted[artifacts["base64ct"]]["target_name"] = "std"
+        emitted[artifacts["rand_pcg"]]["target_name"] = "std"
         with self.assertRaisesRegex(CLOSURE.ClosureError, "admits forbidden runtime extern"):
             CLOSURE.command_record(command, target, runtime, emitted, "crabc-libc", source)
 

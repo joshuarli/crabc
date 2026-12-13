@@ -296,7 +296,7 @@ def direct_sources() -> tuple[Path, ...]:
         Path("compat/x86_64/tests/test_owned_text_locale_numeric_component_driver.py"),
         Path("compat/x86_64/locale_alias_contract.json"),
         Path("compat/x86_64/locale_alias_contract_symbols.py"),
-        Path("compat/x86_64/owned_crypt_runtime_evidence.py"),
+        Path("compat/x86_64/owned_execution_payload_evidence.py"),
         Path("compat/x86_64/owned_posix_family_execution.py"),
         Path("compat/x86_64/owned_posix_product_evidence.py"),
         COVERAGE,

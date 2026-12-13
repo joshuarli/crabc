@@ -171,7 +171,6 @@ void qsort_r(void *, size_t, size_t,
 char *secure_getenv(const char *);
 #endif
 #if defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) || defined(_BSD_SOURCE)
-void setkey(const char *);
 int unlockpt(int);
 int posix_openpt(int);
 #endif

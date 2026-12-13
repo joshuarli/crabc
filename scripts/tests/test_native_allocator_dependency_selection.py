@@ -78,7 +78,7 @@ class NativeAllocatorDependencySelectionTests(unittest.TestCase):
                         'x86-allocator-runtime', 'x86-allocator-string-duplication',
                         'x86-allocator-observability', 'x86-environment-runtime',
                         'x86-temporary-names', 'x86-scandir',
-                        'x86-posix-spawn-file-actions', 'x86-crypt-allocator-composition'):
+                        'x86-posix-spawn-file-actions'):
             with self.subTest(feature=feature):
                 self.assertIn('x86-allocator-runtime', feature_closure([feature]))
                 dependencies = feature_dependencies([feature])
@@ -91,9 +91,7 @@ class NativeAllocatorDependencySelectionTests(unittest.TestCase):
             'x86-allocator-observability',
             'x86-allocator-string-duplication',
         }
-        c_leaves = selected_features(['x86-owned-static-runtime']) - allocator_clients - {
-            'x86-crypt-allocator-composition',
-        }
+        c_leaves = selected_features(['x86-owned-static-runtime']) - allocator_clients
         native_leaves = selected_features(['x86-owned-static-native-shadow']) - {
             'native-mimalloc-shadow',
         }

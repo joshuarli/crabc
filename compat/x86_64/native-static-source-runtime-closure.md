@@ -116,8 +116,7 @@ the selected libc graph.  The required immediate-abort mode is the supported
 `panic_immediate_abort` build-std feature is not an alternative.
 
 The allocator-basic fixture uses `x86-owned-static-runtime-core` instead. This
-profile keeps the C backend and the other owned-static leaves while omitting
-alloc-backed SHA-crypt. Its `crabc-libc` graph uses the same pinned
+profile keeps the C backend and the other owned-static leaves. Its `crabc-libc` graph uses the same pinned
 source-built three-crate runtime set and does not emit `crabc-mimalloc`.
 
 When the libc rustc command selects `x86-allocator-runtime`, the closure

@@ -236,3 +236,16 @@ source_oracle = "Pinned musl 1.2.6 sys/msg.h, sys/shm.h and src/ipc/{msgget,msgs
 reason = "N3 scope cut: no XSH or Asterinas guest consumer uses SysV message queues or shared memory; ftok and the SysV semaphore calls stay."
 headers = ["sys/msg.h", "sys/shm.h"]
 members = ["msgctl", "msgget", "msgrcv", "msgsnd", "shmat", "shmctl", "shmdt", "shmget"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-crypt-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 crypt.h, unistd.h, stdlib.h and src/crypt/{crypt,crypt_r}.c, src/legacy/encrypt.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer hashes passwords through crypt or runs the DES setkey/encrypt pair, and the project implements no cipher locally."
+headers = ["crypt.h"]
+members = ["crypt", "crypt_r", "encrypt", "setkey"]
+private_exports = ["__crypt_blowfish", "__crypt_md5", "__crypt_r", "__crypt_sha256", "__crypt_sha512"]
+declarations = [
+  { kind = "record", name = "crypt_data" },
+]

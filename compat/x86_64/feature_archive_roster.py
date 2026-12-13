@@ -374,11 +374,11 @@ def parse_feature_archive_roster(
             if row.identifier == "x86-owned-static-native-shadow":
                 c_clients = {"x86-allocator-runtime", "x86-allocator-observability",
                              "x86-allocator-string-duplication", "x86-environment-runtime",
-                             "x86-temporary-names", "x86-scandir", "x86-crypt-allocator-composition"}
+                             "x86-temporary-names", "x86-scandir"}
                 # The C aggregate names its shared core profile once. Compare
                 # the native leaf selection with that profile's direct leaves.
                 c_leaves = cargo_features.get("x86-owned-static-runtime-core", cargo_features[provider.identifier])
-                expected_leaves = (set(c_leaves) - c_clients) | {"x86-crypt", "native-mimalloc-shadow"}
+                expected_leaves = (set(c_leaves) - c_clients) | {"native-mimalloc-shadow"}
             else:
                 expected_leaves = {"x86-owned-static-native-shadow"}
             require(set(cargo_features[row.identifier]) == expected_leaves,

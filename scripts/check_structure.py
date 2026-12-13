@@ -30,7 +30,6 @@ LIBC_C_ABI_MODULES = (
     "init_fini_exports",
     "integer_numeric_exports",
     "ioctl_exports",
-    "legacy_des_exports",
     "pthread_atfork",
     "ptrace_exports",
     "quick_exit_exports",

@@ -2203,7 +2203,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "unprovided_callable_count",
         ):
             self.assertNotIn(field, provider_audit)
-        self.assertEqual(provider_audit["topology_only_profile_count"], 1)
         self.assertTrue(provider_audit["ordinary_archive_extraction"])
         self.assertFalse(provider_audit["uses_whole_archive"])
         self.assertFalse(provider_audit["full_callable_closure"])
@@ -3263,14 +3262,14 @@ class X86ParityLedgerTests(unittest.TestCase):
             self.assertIn(owner, family["source_owners"])
         self.assertEqual(
             family["native_evidence"][0]["command"],
-            "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --crypt-profile FILE "
+            "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE "
             "--atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR",
         )
 
         changed = self.data()
         changed_family = self.family(changed, "libc.posix-runtime")
         changed_family["native_evidence"][0]["command"] = (
-            "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --crypt-profile FILE --output NEW_DIR"
+            "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --output NEW_DIR"
         )
         with self.assertRaisesRegex(ledger.LedgerError, "finite native profile command"):
             ledger.validate_ledger(changed)

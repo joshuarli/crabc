@@ -65,7 +65,7 @@ against pinned musl and the installed headers: base, GNU,
 the main ET_REL symbol table itself and rejects any `fopen64` import. It then
 rebuilds each link with
 `owned_posix_product_evidence.validate_link` and each copied dynamic root with
-`owned_crypt_runtime_evidence.audit_execution_payload`. The reader checks the
+`owned_execution_payload_evidence.audit_execution_payload`. The reader checks the
 installed-header trace, one unchanged object across the pinned-musl and owned
 links, exact command argv, raw observations, and the pinned-musl comparison;
 it does not treat the report's hashes as those facts.

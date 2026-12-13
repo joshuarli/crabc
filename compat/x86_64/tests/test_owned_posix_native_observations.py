@@ -24,7 +24,7 @@ import owned_signal_process_evidence as signals
 import owned_pthread_stress_source as profile
 import owned_os_test_aio_suspend_source as aio_suspend_source
 import owned_dynamic_qualification as dynamic_qualification
-import owned_crypt_runtime_evidence as payload_evidence
+import owned_execution_payload_evidence as payload_evidence
 import crabc_cc_owned_dynamic as dynamic_driver
 
 PRODUCT_FIXTURE_SPEC = importlib.util.spec_from_file_location(
@@ -1464,7 +1464,6 @@ class NativeObservationsTests(unittest.TestCase):
         source_names[source_names.index('regression/case_066')] = 'regression/sem_close-unmap'
         source_names[source_names.index('regression/case_065')] = 'regression/pthread_atfork-errno-clobber'
         if profile:
-            source_names[source_names.index('functional/case_065')] = 'functional/crypt'
             source_names[source_names.index('functional/case_064')] = 'functional/strptime'
             source_names[source_names.index('functional/case_063')] = 'functional/wordexp'
         if math_defects:
@@ -1474,7 +1473,6 @@ class NativeObservationsTests(unittest.TestCase):
             self.put(stage / 'src' / (name + '.c'), ('/* ' + name + ' */\n').encode())
         if profile:
             import owned_posix_native_dispositions as dispositions
-            self.put(stage / 'src/functional/crypt.c', (ROOT / dispositions.CRYPT_REFERENCE).read_bytes())
             self.put(stage / 'src/functional/strptime.c', (ROOT / dispositions.STRPTIME_REFERENCE).read_bytes())
         if math_defects:
             for definition in math_oracle_defects.ORACLE_DEFECTS.values():
@@ -1691,13 +1689,6 @@ class NativeObservationsTests(unittest.TestCase):
                         if name == 'regression/pthread_atfork-errno-clobber':
                             execution_identity, command, _, _ = self.libc_identity_fixture(name, side)
                         record = command_record(command, 'execution/' + name + '/' + side)
-                        if profile and name == 'functional/crypt' and side == 'candidate':
-                            rows = dispositions.crypt_vectors(ROOT)
-                            output = ''.join(f'{self.recorded(source)}:{r["line"]}: crypt({r["key_literal"]}, "{r["setting"]}") failed: got "*" want "{r["oracle"]}"\n'
-                                for r in rows if r['ordinal'] not in (6, 7, 23, 32)).encode() + b'FAIL /functional/crypt [status 1]\n'
-                            path = self.leaf / 'execution' / name / (side + '.stdout')
-                            self.put(path, output)
-                            record.update(exit_status=1, stdout=self.binding(path))
                         if profile and name == 'functional/strptime':
                             output = (
                                 f'{self.recorded(source)}:36: "%s": for "683078400" expected 1991-08-25T00:00:00 '
@@ -1763,11 +1754,6 @@ class NativeObservationsTests(unittest.TestCase):
                         unit['runtime'][side] = {'status': 'passed', 'root_reclaimed': True, 'record': record,
                                                 'status_record': self.binding(status), 'root_payload': {**phases, 'unchanged': True},
                                                 'execution_identity': execution_identity}
-            if profile and name == 'functional/crypt':
-                unit['status'] = 'runtime-failed'
-                unit['runtime']['candidate']['status'] = 'failed'
-                unit['runtime']['comparison'] = {'status': 'blocked', 'reason': 'candidate runtime did not pass this prepared root'}
-                report.update(status='incomplete', counts={'passed': 432, 'runtime-failed': 2})
             if profile and name == 'functional/strptime':
                 unit['status'] = 'runtime-failed'
                 unit['runtime']['oracle']['status'] = 'failed'
@@ -1798,9 +1784,7 @@ class NativeObservationsTests(unittest.TestCase):
         import owned_posix_native_dispositions as dispositions
         for path in (*dispositions.PROFILE_SOURCES, *math_oracle_defects.PROOF_SOURCES):
             self.copy_source(path)
-        return {'crypt': {'vectors': dispositions.crypt_vectors(self.root),
-                    'receipt': {'path': '.work/crypt/crypt-profile.json', 'sha256': 'c'*64}},
-                'atomic': {'receipt': {'path': '.work/atomic/atomic-addressable-profile.json', 'sha256': 'd'*64},
+        return {'atomic': {'receipt': {'path': '.work/atomic/atomic-addressable-profile.json', 'sha256': 'd'*64},
                     'selected_dynamic_entries': {mode: {} for mode in MODES}},
                 'wordexp': {'receipt': {'path': '.work/wordexp/owned-wordexp-products.json', 'sha256': 'e'*64},
                     'expected_native_inputs': {'path': '.work/wordexp-inputs/expected-native-inputs.json', 'sha256': 'f'*64},
@@ -1826,13 +1810,11 @@ class NativeObservationsTests(unittest.TestCase):
         wordexp = {'product': {'path': '.work/product'}, 'source_policy_probe': {'path': 'probe'},
                    'diagnostic_reference': {'path': 'reference'},
                    'selected_dynamic_entries': {mode: {} for mode in MODES}}
-        inputs = {'crypt_profile': identity('crypt.json'), 'atomic_addressable_profile': identity('atomic.json'),
+        inputs = {'atomic_addressable_profile': identity('atomic.json'),
                   'wordexp_profile': identity('wordexp.json'),
                   'wordexp_expected_native_inputs': identity('expected.json'),
-                  'profile_companions': {'crypt': {'vectors': ['v'], 'vector_observations': {'v': 'o'}},
-                                         'atomic': {'entries': {'e': 1}}, 'wordexp': wordexp}}
+                  'profile_companions': {'atomic': {'entries': {'e': 1}}, 'wordexp': wordexp}}
         self.assertEqual(native.profile_companions(inputs), {
-            'crypt': {'receipt': identity('crypt.json'), 'vectors': ['v'], 'observations': {'v': 'o'}},
             'atomic': {'receipt': identity('atomic.json'), 'selected_dynamic_entries': {'e': 1}},
             'wordexp': {'receipt': identity('wordexp.json'), 'expected_native_inputs': identity('expected.json'),
                         **wordexp}})
@@ -1841,7 +1823,7 @@ class NativeObservationsTests(unittest.TestCase):
             missing.pop(key)
             with self.assertRaises(native.NativeObservationError):
                 native.profile_companions(missing)
-        missing = {**inputs, 'profile_companions': {'crypt': {}, 'atomic': {}}}
+        missing = {**inputs, 'profile_companions': {'atomic': {}}}
         with self.assertRaises(native.NativeObservationError):
             native.profile_companions(missing)
 
@@ -1873,7 +1855,7 @@ class NativeObservationsTests(unittest.TestCase):
             native.collect('os-test', self.leaf, source_mount=self.mount, dynamic_product=self.product,
                            root=self.root, profile_companions=proof)
 
-    def test_native_libc_profile_preserves_crypt_strptime_and_math_oracle_defect_units(self):
+    def test_native_libc_profile_preserves_strptime_wordexp_and_math_oracle_defect_units(self):
         report = self.libc_test_fixture(profile=True, math_defects=True)
         proof = self.profile_companions()
         with self.assertRaises(native.NativeObservationError): self.collect('libc-test')
@@ -1881,18 +1863,17 @@ class NativeObservationsTests(unittest.TestCase):
              patch.object(wordexp_policy, 'upstream_disposition', side_effect=self.fixture_wordexp_disposition):
             result = native.collect('libc-test', self.leaf, source_mount=self.mount, dynamic_product=self.product,
                                     root=self.root, profile_companions=proof)
-            self.assertEqual(report['counts'], {'passed': 428, 'runtime-failed': 6})
+            self.assertEqual(report['counts'], {'passed': 429, 'runtime-failed': 5})
             self.assertEqual(len(result['observations']), 434)
             self.assertEqual(result['qualification']['status'], 'profile-qualified')
-            self.assertEqual(len(result['qualification']['dispositions']), 6)
-            self.assertEqual(len(result['qualification']['dispositions'][0]['differences']), 28)
-            self.assertEqual(result['qualification']['dispositions'][1]['unit'], 'functional/strptime')
-            self.assertEqual(result['qualification']['dispositions'][2]['unit'], 'functional/wordexp')
-            self.assertEqual(result['qualification']['dispositions'][2]['status'], 'posix-policy-qualified')
-            self.assertEqual([entry['unit'] for entry in result['qualification']['dispositions'][3:]],
+            self.assertEqual(len(result['qualification']['dispositions']), 5)
+            self.assertEqual(result['qualification']['dispositions'][0]['unit'], 'functional/strptime')
+            self.assertEqual(result['qualification']['dispositions'][1]['unit'], 'functional/wordexp')
+            self.assertEqual(result['qualification']['dispositions'][1]['status'], 'posix-policy-qualified')
+            self.assertEqual([entry['unit'] for entry in result['qualification']['dispositions'][2:]],
                              ['math/fmal', 'math/pow', 'math/powf'])
             self.assertTrue(all(entry['status'] == 'candidate-passed-oracle-defect'
-                                for entry in result['qualification']['dispositions'][3:] if entry['unit'] != 'math/pow'))
+                                for entry in result['qualification']['dispositions'][2:] if entry['unit'] != 'math/pow'))
             count_changed = json.loads(json.dumps(report))
             count_changed['counts']['runtime-failed'] = 4
             self.put(self.leaf / 'libc-test.json', count_changed)
@@ -1928,7 +1909,7 @@ class NativeObservationsTests(unittest.TestCase):
             self.assertEqual((self.leaf / 'execution' / name / 'oracle.stdout').read_bytes(),
                              math_oracle_defects.expected_oracle_stdout(name, self.recorded(self.leaf / 'source-prepared')))
             self.assertEqual((self.leaf / 'execution' / name / 'oracle.stderr').read_bytes(), b'')
-        self.assertEqual(report['counts'], {'passed': 428, 'runtime-failed': 6})
+        self.assertEqual(report['counts'], {'passed': 429, 'runtime-failed': 5})
         for name in ('math/fmaf', 'math/nextafterl'):
             unit = next(item for item in report['units'] if item['id'] == name)
             self.assertEqual(unit['status'], 'passed')
@@ -2016,7 +1997,7 @@ class NativeObservationsTests(unittest.TestCase):
                 self.put(status_path, unit['runtime']['oracle']['record'])
                 unit['runtime']['oracle']['status_record'] = self.binding(status_path)
                 changed['status'] = 'incomplete'
-                changed['counts'] = {'passed': 428, 'runtime-failed': 6}
+                changed['counts'] = {'passed': 429, 'runtime-failed': 5}
                 self.put(self.leaf / 'libc-test.json', changed)
                 with self.assertRaises(native.NativeObservationError, msg='unlisted runtime failure cannot gain a math disposition'):
                     collect()

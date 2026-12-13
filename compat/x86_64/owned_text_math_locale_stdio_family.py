@@ -1281,7 +1281,7 @@ def assemble(root: Path, family_execution: Path | str, pthread_family: Path | st
                 resolved_reports["text-locale-numeric"],
             )
         except (OSError, ValueError, family.ExecutionError, text_component.product_evidence.ProductEvidenceError,
-                text_component.payload_evidence.CryptRuntimeEvidenceError,
+                text_component.payload_evidence.PayloadEvidenceError,
                 text_component.static_products.PreparationError, source_seal.SourceSealError) as error:
             raise FamilyError(f"text-locale-numeric public aggregate rejected: {error}") from error
 

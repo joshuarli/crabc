@@ -103,6 +103,9 @@ class MissingReferenceDeclarationGroup:
     headers: tuple[str, ...]
     members: tuple[str, ...]
     declarations: tuple[tuple[str, str], ...] = ()
+    # Exported symbols no pinned header declares (private helpers behind the
+    # cut callables) that leave the libc archive with the group.
+    private_exports: tuple[str, ...] = ()
 
     def as_report(self) -> dict[str, Any]:
         return {
@@ -110,6 +113,7 @@ class MissingReferenceDeclarationGroup:
             "headers": list(self.headers),
             "id": self.identifier,
             "members": list(self.members),
+            "private_exports": list(self.private_exports),
             "reason": self.reason,
             "resolution": self.resolution,
             "semantic_family": self.semantic_family,
@@ -130,6 +134,10 @@ class ScopeCutRecord:
     @property
     def headers(self) -> frozenset[str]:
         return frozenset(header for group in self.groups for header in group.headers)
+
+    @property
+    def private_exports(self) -> frozenset[str]:
+        return frozenset(name for group in self.groups for name in group.private_exports)
 
     @property
     def declarations(self) -> frozenset[tuple[str, str]]:
@@ -382,7 +390,10 @@ def missing_reference_groups(
     for index, raw in enumerate(value):
         location = f"missing_reference_declaration_group[{index}]"
         require(isinstance(raw, Mapping), f"{location} must be a table")
-        require(required <= set(raw) <= required | {"declarations"}, f"{location} keys drifted")
+        require(required <= set(raw) <= required | {"declarations", "private_exports"}, f"{location} keys drifted")
+        private_exports = (
+            string_list(raw["private_exports"], f"{location}.private_exports") if "private_exports" in raw else ()
+        )
         declarations = declaration_list(raw.get("declarations", []), f"{location}.declarations")
         identifier = nonempty_string(raw.get("id"), f"{location}.id")
         require(identifier not in identifiers, f"missing reference group {identifier} is duplicated")
@@ -404,6 +415,7 @@ def missing_reference_groups(
                 headers=header_list(raw.get("headers"), f"{location}.headers"),
                 members=string_list(raw.get("members"), f"{location}.members", allow_empty=bool(declarations)),
                 declarations=declarations,
+                private_exports=tuple(private_exports),
             )
         )
     headers = [header for row in rows for header in row.headers]

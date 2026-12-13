@@ -26,7 +26,7 @@ ROOT = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import owned_crypt_runtime_evidence as copies
+import owned_execution_payload_evidence as copies
 import owned_dynamic_qualification as qualification
 import source_seal
 import installed_compiler_translation as translation_contract
@@ -289,7 +289,7 @@ def command_plan(paths: Mapping[str, object], tools: Mapping[str, object], mode:
                                       m(executable), m(receipt), linkage]
         payload = ["--product", m(dynamic), "--execution-root", m(root_copy), "--source-consumer", m(executable),
                    "--execution-consumer", m(root_copy / "consumer"), "--record", m(work / f"{name}-execution-payload.json")]
-        copy_tool = m(root / "compat/x86_64/owned_crypt_runtime_evidence.py")
+        copy_tool = m(root / "compat/x86_64/owned_execution_payload_evidence.py")
         plan[f"{name}-copy-before"] = ["python3", "-B", copy_tool, "record", *payload]
         plan[f"{name}-copy-audit-before"] = ["python3", "-B", copy_tool, "audit", *payload]
         plan[f"{name}-kernel"] = ["env", "-i", "LC_ALL=C", "LANG=C", "TZ=UTC", "/usr/sbin/chroot", m(root_copy), "/consumer"]
@@ -508,7 +508,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         validate_report(args.root, args.report, require_static=args.require_static)
-    except (LocaleReceiptError, OSError, ValueError, products.ProductEvidenceError, copies.CryptRuntimeEvidenceError) as error:
+    except (LocaleReceiptError, OSError, ValueError, products.ProductEvidenceError, copies.PayloadEvidenceError) as error:
         parser.exit(1, f"owned locale component receipt failed: {error}\n")
     print("owned locale component receipt: valid; bounded component evidence remains non-promoting")
     return 0

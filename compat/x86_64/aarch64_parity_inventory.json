@@ -2,7 +2,7 @@
   "baseline": {
     "aarch64_dynamic_export_count": 1673,
     "aarch64_public_header_count": 183,
-    "capability_count": 220,
+    "capability_count": 218,
     "platform": "Linux/AArch64 little-endian"
   },
   "capabilities": [
@@ -10,18 +10,6 @@
       "aarch64_classification": "abi-only",
       "contract_state": "implemented-foundation",
       "id": "catalog.gettext",
-      "x86_family": "libc.c-abi-compat"
-    },
-    {
-      "aarch64_classification": "abi-only",
-      "contract_state": "implemented-foundation",
-      "id": "crypto.crypt",
-      "x86_family": "libc.c-abi-compat"
-    },
-    {
-      "aarch64_classification": "abi-only",
-      "contract_state": "implemented-foundation",
-      "id": "crypto.crypt-helpers",
       "x86_family": "libc.c-abi-compat"
     },
     {
@@ -1328,7 +1316,7 @@
     }
   ],
   "capability_state_counts": {
-    "implemented-foundation": 220
+    "implemented-foundation": 218
   },
   "families": [
     {
@@ -1460,11 +1448,11 @@
         "differential",
         "compat"
       ],
-      "capability_count": 10,
+      "capability_count": 8,
       "contract_state": "implemented-foundation",
       "id": "libc.c-abi-compat",
-      "verified_artifact_count": 25,
-      "verified_slice_count": 9
+      "verified_artifact_count": 24,
+      "verified_slice_count": 8
     },
     {
       "aarch64_gates": [
@@ -1812,6 +1800,16 @@
         "scope_cuts": [
           "n3-cut-sysv-message-shared-memory-v1"
         ]
+      },
+      {
+        "capability_count": 218,
+        "capability_ledger_sha256": "6437c0aba3cdb184b2103539c60c8574467c1aae97e6f89c415f64cb407646a5",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "Cut crypt, crypt_r, encrypt and setkey: remove the crypto.crypt and crypto.crypt-helpers capabilities and the DES pair from legacy.misc, and remove crypt.h.",
+        "scope_cuts": [
+          "n3-cut-crypt-v1"
+        ]
       }
     ]
   },
@@ -1893,10 +1891,6 @@
     {
       "family": "libc.c-abi-compat",
       "id": "static-c-bsearch"
-    },
-    {
-      "family": "libc.c-abi-compat",
-      "id": "static-c-crypt-allocator-composition"
     },
     {
       "family": "libc.c-abi-compat",
@@ -3273,10 +3267,10 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "0d0577f4a3afb499f3e7c5e03dda6eeb9e93ebedbd713bf0eb685cb04b6e3439",
+    "aarch64_capability_ledger": "6437c0aba3cdb184b2103539c60c8574467c1aae97e6f89c415f64cb407646a5",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "07601bea5873c85d7e5497832d52986bb289879353266b1616f313b79334c634"
+    "x86_static_c_exports": "bca539bc8645c1e8d63d34e2fe4c5bc5fa0b32d9f54696dc45eb66c7ba6a7ae6"
   },
   "unsupported_contracts": [
     {
@@ -3288,7 +3282,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1290,
-    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1223
+    "selected_static_export_count": 1288,
+    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1221
   }
 }

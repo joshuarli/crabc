@@ -11,8 +11,8 @@
 // requires each one's status, stdout, and stderr to equal musl's.
 //
 // The `profile` scenario is candidate-only. It records the documented crabc
-// limits (inert setkey/encrypt and the no-catalog catgets/catclose profile)
-// that pinned musl implements differently, so it is never compared.
+// limits (the no-catalog catgets/catclose profile) that pinned musl
+// implements differently, so it is never compared.
 #define _GNU_SOURCE
 #include <err.h>
 #include <errno.h>
@@ -442,8 +442,8 @@ static const struct {
     ENTRY(quick_exit), ENTRY(secure_getenv), ENTRY(strerror), ENTRY(strerror_r),
     ENTRY(strsignal), ENTRY(verr), ENTRY(verrx), ENTRY(vwarn), ENTRY(vwarnx), ENTRY(warn),
     ENTRY(warnx),
-    ENTRY(encrypt), ENTRY(fmtmsg), ENTRY(get_avphys_pages), ENTRY(get_nprocs),
-    ENTRY(get_nprocs_conf), ENTRY(get_phys_pages), ENTRY(issetugid), ENTRY(setkey),
+    ENTRY(fmtmsg), ENTRY(get_avphys_pages), ENTRY(get_nprocs),
+    ENTRY(get_nprocs_conf), ENTRY(get_phys_pages), ENTRY(issetugid),
     ENTRY(__qsort_r), ENTRY(qsort_r), ENTRY(qsort),
     ENTRY(tdelete), ENTRY(tdestroy), ENTRY(tfind),
     ENTRY(tsearch), ENTRY(twalk),
@@ -594,20 +594,10 @@ static _Noreturn void scenario_termination(const char *name)
     exit(2);
 }
 
-// Candidate-only documented profile limits. Pinned musl implements DES and
-// file-backed message catalogs; crabc deliberately does neither.
+// Candidate-only documented profile limits. Pinned musl implements
+// file-backed message catalogs; crabc deliberately does not.
 static void scenario_profile(void)
 {
-    char key[64];
-    char block[64];
-    memset(key, 1, sizeof key);
-    memset(block, 0, sizeof block);
-    block[3] = 1;
-    errno = 77;
-    setkey(key);
-    encrypt(block, 0);
-    encrypt(block, 1);
-    printf("des-inert=%d,%d,%d\n", key[0] == 1 && key[63] == 1, block[3] == 1 && block[4] == 0, errno);
     printf("catgets-default=%s\n", catgets((nl_catd)-1, 1, 1, "default-message"));
     printf("catclose=%d\n", catclose((nl_catd)-1));
 }

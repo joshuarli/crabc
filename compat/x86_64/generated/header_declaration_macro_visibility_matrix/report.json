@@ -2834,19 +2834,10 @@
       "source_form_comparison": "matched"
     },
     {
-      "candidate": {
-        "count": 4,
-        "kind_counts": {
-          "function": 2,
-          "macro": 1,
-          "record": 1
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
-      "matched_identity_count": 4,
       "profile": "c11-gnu",
       "reference": {
         "count": 4,
@@ -2856,26 +2847,31 @@
           "record": 1
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "crypt_r"
+        },
+        {
+          "kind": "macro",
+          "name": "_CRYPT_H"
+        },
+        {
+          "kind": "record",
+          "name": "crypt_data"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 4,
-        "kind_counts": {
-          "function": 2,
-          "macro": 1,
-          "record": 1
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
-      "matched_identity_count": 4,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 4,
@@ -2885,26 +2881,31 @@
           "record": 1
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "crypt_r"
+        },
+        {
+          "kind": "macro",
+          "name": "_CRYPT_H"
+        },
+        {
+          "kind": "record",
+          "name": "crypt_data"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 4,
-        "kind_counts": {
-          "function": 2,
-          "macro": 1,
-          "record": 1
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
-      "matched_identity_count": 4,
       "profile": "c11-strict",
       "reference": {
         "count": 4,
@@ -2914,26 +2915,31 @@
           "record": 1
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "crypt_r"
+        },
+        {
+          "kind": "macro",
+          "name": "_CRYPT_H"
+        },
+        {
+          "kind": "record",
+          "name": "crypt_data"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 4,
-        "kind_counts": {
-          "function": 2,
-          "macro": 1,
-          "record": 1
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
-      "matched_identity_count": 4,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 4,
@@ -2943,26 +2949,31 @@
           "record": 1
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "crypt_r"
+        },
+        {
+          "kind": "macro",
+          "name": "_CRYPT_H"
+        },
+        {
+          "kind": "record",
+          "name": "crypt_data"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 4,
-        "kind_counts": {
-          "function": 2,
-          "macro": 1,
-          "record": 1
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
-      "matched_identity_count": 4,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 4,
@@ -2972,26 +2983,31 @@
           "record": 1
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "crypt_r"
+        },
+        {
+          "kind": "macro",
+          "name": "_CRYPT_H"
+        },
+        {
+          "kind": "record",
+          "name": "crypt_data"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 4,
-        "kind_counts": {
-          "function": 2,
-          "macro": 1,
-          "record": 1
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
-      "matched_identity_count": 4,
       "profile": "c11-bsd",
       "reference": {
         "count": 4,
@@ -3001,26 +3017,31 @@
           "record": 1
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "crypt_r"
+        },
+        {
+          "kind": "macro",
+          "name": "_CRYPT_H"
+        },
+        {
+          "kind": "record",
+          "name": "crypt_data"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 4,
-        "kind_counts": {
-          "function": 2,
-          "macro": 1,
-          "record": 1
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
-      "matched_identity_count": 4,
       "profile": "cxx17-strict",
       "reference": {
         "count": 4,
@@ -3030,11 +3051,25 @@
           "record": 1
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "crypt_r"
+        },
+        {
+          "kind": "macro",
+          "name": "_CRYPT_H"
+        },
+        {
+          "kind": "record",
+          "name": "crypt_data"
+        }
+      ]
     },
     {
       "candidate": {
@@ -47394,9 +47429,9 @@
     },
     {
       "candidate": {
-        "count": 111,
+        "count": 110,
         "kind_counts": {
-          "function": 74,
+          "function": 73,
           "macro": 31,
           "record": 1,
           "typedef": 5
@@ -47406,7 +47441,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 111,
+      "matched_identity_count": 110,
       "profile": "c11-gnu",
       "reference": {
         "count": 125,
@@ -47474,6 +47509,10 @@
         },
         {
           "kind": "function",
+          "name": "setkey"
+        },
+        {
+          "kind": "function",
           "name": "srand48"
         }
       ],
@@ -47482,9 +47521,9 @@
     },
     {
       "candidate": {
-        "count": 109,
+        "count": 108,
         "kind_counts": {
-          "function": 74,
+          "function": 73,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -47494,7 +47533,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 109,
+      "matched_identity_count": 108,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 123,
@@ -47559,6 +47598,10 @@
         {
           "kind": "function",
           "name": "seed48"
+        },
+        {
+          "kind": "function",
+          "name": "setkey"
         },
         {
           "kind": "function",
@@ -47628,9 +47671,9 @@
     },
     {
       "candidate": {
-        "count": 91,
+        "count": 90,
         "kind_counts": {
-          "function": 59,
+          "function": 58,
           "macro": 27,
           "typedef": 5
         }
@@ -47639,7 +47682,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 91,
+      "matched_identity_count": 90,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 102,
@@ -47694,6 +47737,10 @@
         },
         {
           "kind": "function",
+          "name": "setkey"
+        },
+        {
+          "kind": "function",
           "name": "srand48"
         }
       ],
@@ -47702,9 +47749,9 @@
     },
     {
       "candidate": {
-        "count": 105,
+        "count": 104,
         "kind_counts": {
-          "function": 69,
+          "function": 68,
           "macro": 31,
           "typedef": 5
         }
@@ -47713,7 +47760,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 105,
+      "matched_identity_count": 104,
       "profile": "c11-bsd",
       "reference": {
         "count": 116,
@@ -47768,6 +47815,10 @@
         },
         {
           "kind": "function",
+          "name": "setkey"
+        },
+        {
+          "kind": "function",
           "name": "srand48"
         }
       ],
@@ -47776,9 +47827,9 @@
     },
     {
       "candidate": {
-        "count": 109,
+        "count": 108,
         "kind_counts": {
-          "function": 74,
+          "function": 73,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -47788,7 +47839,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 109,
+      "matched_identity_count": 108,
       "profile": "cxx17-strict",
       "reference": {
         "count": 123,
@@ -47853,6 +47904,10 @@
         {
           "kind": "function",
           "name": "seed48"
+        },
+        {
+          "kind": "function",
+          "name": "setkey"
         },
         {
           "kind": "function",
@@ -56234,9 +56289,9 @@
     },
     {
       "candidate": {
-        "count": 851,
+        "count": 849,
         "kind_counts": {
-          "function": 130,
+          "function": 128,
           "macro": 612,
           "record": 12,
           "typedef": 91,
@@ -56247,7 +56302,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 851,
+      "matched_identity_count": 849,
       "profile": "c11-gnu",
       "reference": {
         "count": 855,
@@ -56262,6 +56317,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -56284,9 +56347,9 @@
     },
     {
       "candidate": {
-        "count": 850,
+        "count": 848,
         "kind_counts": {
-          "function": 130,
+          "function": 128,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -56297,7 +56360,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 850,
+      "matched_identity_count": 848,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 854,
@@ -56312,6 +56375,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -56400,9 +56471,9 @@
     },
     {
       "candidate": {
-        "count": 756,
+        "count": 754,
         "kind_counts": {
-          "function": 93,
+          "function": 91,
           "macro": 572,
           "record": 11,
           "typedef": 76,
@@ -56413,7 +56484,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 756,
+      "matched_identity_count": 754,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 756,
@@ -56427,15 +56498,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 838,
+        "count": 836,
         "kind_counts": {
-          "function": 120,
+          "function": 118,
           "macro": 610,
           "record": 12,
           "typedef": 91,
@@ -56446,7 +56526,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 838,
+      "matched_identity_count": 836,
       "profile": "c11-bsd",
       "reference": {
         "count": 842,
@@ -56463,6 +56543,14 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
+        {
+          "kind": "function",
           "name": "endusershell"
         },
         {
@@ -56483,9 +56571,9 @@
     },
     {
       "candidate": {
-        "count": 850,
+        "count": 848,
         "kind_counts": {
-          "function": 130,
+          "function": 128,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -56496,7 +56584,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 850,
+      "matched_identity_count": 848,
       "profile": "cxx17-strict",
       "reference": {
         "count": 854,
@@ -56513,6 +56601,14 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
+        {
+          "kind": "function",
           "name": "endusershell"
         },
         {
@@ -57359,9 +57455,9 @@
     },
     {
       "candidate": {
-        "count": 566,
+        "count": 564,
         "kind_counts": {
-          "function": 116,
+          "function": 114,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -57371,7 +57467,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 566,
+      "matched_identity_count": 564,
       "profile": "c11-gnu",
       "reference": {
         "count": 570,
@@ -57385,6 +57481,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -57407,9 +57511,9 @@
     },
     {
       "candidate": {
-        "count": 566,
+        "count": 564,
         "kind_counts": {
-          "function": 116,
+          "function": 114,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -57419,7 +57523,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 566,
+      "matched_identity_count": 564,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 570,
@@ -57433,6 +57537,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -57517,9 +57629,9 @@
     },
     {
       "candidate": {
-        "count": 531,
+        "count": 529,
         "kind_counts": {
-          "function": 87,
+          "function": 85,
           "macro": 432,
           "typedef": 8,
           "variable": 4
@@ -57529,7 +57641,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 531,
+      "matched_identity_count": 529,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 531,
@@ -57542,15 +57654,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 555,
+        "count": 553,
         "kind_counts": {
-          "function": 106,
+          "function": 104,
           "macro": 436,
           "typedef": 8,
           "variable": 5
@@ -57560,7 +57681,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 555,
+      "matched_identity_count": 553,
       "profile": "c11-bsd",
       "reference": {
         "count": 559,
@@ -57574,6 +57695,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -57596,9 +57725,9 @@
     },
     {
       "candidate": {
-        "count": 566,
+        "count": 564,
         "kind_counts": {
-          "function": 116,
+          "function": 114,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -57608,7 +57737,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 566,
+      "matched_identity_count": 564,
       "profile": "cxx17-strict",
       "reference": {
         "count": 570,
@@ -57622,6 +57751,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -58295,9 +58432,9 @@
     },
     {
       "candidate": {
-        "count": 429,
+        "count": 427,
         "kind_counts": {
-          "function": 117,
+          "function": 115,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -58307,7 +58444,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 429,
+      "matched_identity_count": 427,
       "profile": "c11-gnu",
       "reference": {
         "count": 433,
@@ -58321,6 +58458,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -58343,9 +58488,9 @@
     },
     {
       "candidate": {
-        "count": 429,
+        "count": 427,
         "kind_counts": {
-          "function": 117,
+          "function": 115,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -58355,7 +58500,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 429,
+      "matched_identity_count": 427,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 433,
@@ -58369,6 +58514,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -58453,9 +58606,9 @@
     },
     {
       "candidate": {
-        "count": 395,
+        "count": 393,
         "kind_counts": {
-          "function": 88,
+          "function": 86,
           "macro": 295,
           "typedef": 8,
           "variable": 4
@@ -58465,7 +58618,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 395,
+      "matched_identity_count": 393,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 395,
@@ -58478,15 +58631,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 418,
+        "count": 416,
         "kind_counts": {
-          "function": 107,
+          "function": 105,
           "macro": 298,
           "typedef": 8,
           "variable": 5
@@ -58496,7 +58658,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 418,
+      "matched_identity_count": 416,
       "profile": "c11-bsd",
       "reference": {
         "count": 422,
@@ -58510,6 +58672,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -58532,9 +58702,9 @@
     },
     {
       "candidate": {
-        "count": 429,
+        "count": 427,
         "kind_counts": {
-          "function": 117,
+          "function": 115,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -58544,7 +58714,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 429,
+      "matched_identity_count": 427,
       "profile": "cxx17-strict",
       "reference": {
         "count": 433,
@@ -58558,6 +58728,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -66259,9 +66437,9 @@
     },
     {
       "candidate": {
-        "count": 662,
+        "count": 660,
         "kind_counts": {
-          "function": 116,
+          "function": 114,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -66272,7 +66450,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 662,
+      "matched_identity_count": 660,
       "profile": "c11-gnu",
       "reference": {
         "count": 666,
@@ -66287,6 +66465,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -66309,9 +66495,9 @@
     },
     {
       "candidate": {
-        "count": 662,
+        "count": 660,
         "kind_counts": {
-          "function": 116,
+          "function": 114,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -66322,7 +66508,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 662,
+      "matched_identity_count": 660,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 666,
@@ -66337,6 +66523,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -66425,9 +66619,9 @@
     },
     {
       "candidate": {
-        "count": 627,
+        "count": 625,
         "kind_counts": {
-          "function": 87,
+          "function": 85,
           "macro": 495,
           "record": 3,
           "typedef": 38,
@@ -66438,7 +66632,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 627,
+      "matched_identity_count": 625,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 627,
@@ -66452,15 +66646,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 651,
+        "count": 649,
         "kind_counts": {
-          "function": 106,
+          "function": 104,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -66471,7 +66674,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 651,
+      "matched_identity_count": 649,
       "profile": "c11-bsd",
       "reference": {
         "count": 655,
@@ -66486,6 +66689,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -66508,9 +66719,9 @@
     },
     {
       "candidate": {
-        "count": 662,
+        "count": 660,
         "kind_counts": {
-          "function": 116,
+          "function": 114,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -66521,7 +66732,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 662,
+      "matched_identity_count": 660,
       "profile": "cxx17-strict",
       "reference": {
         "count": 666,
@@ -66536,6 +66747,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -69914,9 +70133,9 @@
     },
     {
       "candidate": {
-        "count": 427,
+        "count": 425,
         "kind_counts": {
-          "function": 116,
+          "function": 114,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -69926,7 +70145,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 427,
+      "matched_identity_count": 425,
       "profile": "c11-gnu",
       "reference": {
         "count": 431,
@@ -69940,6 +70159,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -69962,9 +70189,9 @@
     },
     {
       "candidate": {
-        "count": 427,
+        "count": 425,
         "kind_counts": {
-          "function": 116,
+          "function": 114,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -69974,7 +70201,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 427,
+      "matched_identity_count": 425,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 431,
@@ -69988,6 +70215,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -70072,9 +70307,9 @@
     },
     {
       "candidate": {
-        "count": 393,
+        "count": 391,
         "kind_counts": {
-          "function": 87,
+          "function": 85,
           "macro": 294,
           "typedef": 8,
           "variable": 4
@@ -70084,7 +70319,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 393,
+      "matched_identity_count": 391,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 393,
@@ -70097,15 +70332,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 416,
+        "count": 414,
         "kind_counts": {
-          "function": 106,
+          "function": 104,
           "macro": 297,
           "typedef": 8,
           "variable": 5
@@ -70115,7 +70359,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 416,
+      "matched_identity_count": 414,
       "profile": "c11-bsd",
       "reference": {
         "count": 420,
@@ -70129,6 +70373,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -70151,9 +70403,9 @@
     },
     {
       "candidate": {
-        "count": 427,
+        "count": 425,
         "kind_counts": {
-          "function": 116,
+          "function": 114,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -70163,7 +70415,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 427,
+      "matched_identity_count": 425,
       "profile": "cxx17-strict",
       "reference": {
         "count": 431,
@@ -70177,6 +70429,14 @@
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "crypt"
+        },
+        {
+          "kind": "function",
+          "name": "encrypt"
+        },
         {
           "kind": "function",
           "name": "endusershell"
@@ -71930,14 +72190,14 @@
   "summary": {
     "candidate_only_identity_count": 0,
     "candidate_only_identity_kind_counts": {},
-    "candidate_public_header_count": 186,
-    "comparable_row_count": 1224,
+    "candidate_public_header_count": 185,
+    "comparable_row_count": 1217,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1224,
+      "matched": 1217,
       "oracle-not-applicable": 1,
-      "scope-cut": 28
+      "scope-cut": 35
     },
     "complete": false,
     "incomplete_reasons": [
@@ -71945,7 +72205,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 286984,
+    "matched_identity_count": 286901,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -71960,14 +72220,14 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_identity_count": 8271,
+    "scope_cut_identity_count": 8354,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1222,
+      "matched": 1215,
       "mismatch": 2,
       "oracle-not-applicable": 1,
-      "scope-cut": 28
+      "scope-cut": 35
     },
     "source_form_difference_count": 2,
     "source_form_difference_row_count": 2,

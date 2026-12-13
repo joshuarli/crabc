@@ -11,13 +11,10 @@ entry needs the dispatcher’s scoped `SYS_CHROOT` and `SYS_ADMIN` authority,
 unconfined AppArmor and seccomp profiles, and no network. The runner spends
 mount authority only for its disposable private devpts instance.
 
-The frozen `basic` and `include` X/Open cases for `setkey` and `encrypt` are
-ordinary product observations. `libc/src/c_abi/x86_64/legacy_des_compat.rs`
-exports the project’s explicit inert compatibility contract: both calls return
-without reading or writing their arguments or changing `errno`. This closes
-those call/link observations through the unconditional inert DES owner without
-adding DES, a cipher, a PRNG, or a cryptographic service; the runner continues to report every other source
-outcome independently.
+The runner reports every source outcome independently. The product no longer
+provides `setkey` or `encrypt` (see the crypt scope cut in
+`header_callable_disposition.toml`), so the upstream cases that call them
+fail to compile or link and are reported as such.
 
 Each fresh source copy first runs through pinned musl 1.2.6, then the supplied
 dynamic product runs the same targets. The compile-only `include` and

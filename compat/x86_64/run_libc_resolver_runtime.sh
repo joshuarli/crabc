@@ -286,7 +286,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     fail "candidate retains a dynamic TLS model"
 fi
 if grep -Eq 'mimalloc|sha_crypt' "$candidate_symbols" "$candidate_disassembly"; then
-    fail "candidate selected an unrelated allocator or crypt runtime"
+    fail "candidate selected an unrelated allocator runtime"
 fi
 grep -Eq '\$0x9(,|[[:space:]]|$)' "$candidate_disassembly" ||
     fail "candidate lacks C-owned resolver snapshot mmap"

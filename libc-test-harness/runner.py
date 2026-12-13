@@ -152,22 +152,9 @@ ORACLE_EXPECTATION_SKIPS: dict[tuple[str, str], dict[str, str]] = {
         "architecture": "aarch64",
     },
 }
-# The upstream functional/crypt program bundles supported SHA-crypt calls with
-# deliberately excluded MD5-crypt and bcrypt calls. Keep that composite test
-# visible as one profile-limitation skip; `tests/crypt.rs` directly verifies
-# the supported dependency-backed SHA boundary.
-PROFILE_LIMITATION_SKIPS: dict[tuple[str, str], dict[str, str]] = {
-    ("functional", "crypt"): {
-        "kind": "profile_limitation",
-        "reason": "the combined upstream crypt test requires deliberately unsupported MD5-crypt and bcrypt formats",
-        "reference": "compat/crabc-rs/crypt-profile.md",
-        "verified": "2026-08-22",
-    },
-}
 KNOWN_SKIPS = {
     **ORACLE_ENVIRONMENT_SKIPS,
     **ORACLE_EXPECTATION_SKIPS,
-    **PROFILE_LIMITATION_SKIPS,
 }
 ORACLE_FUNCTIONS: dict[str, tuple[str, int]] = {
     "acosh": ("unary", 64),
@@ -937,8 +924,6 @@ def run_subset(subset: str, script_dir: Path, crabc_dir: Path, libc_test_dir: Pa
             if architecture == "x86_64":
                 extra_flags.append("-mlong-double-64")
             if directory == "math":
-                extra_flags.append(f"-I{crabc_dir / 'include'}")
-            elif base == "crypt":
                 extra_flags.append(f"-I{crabc_dir / 'include'}")
             if directory == "api":
                 extra_flags.extend(

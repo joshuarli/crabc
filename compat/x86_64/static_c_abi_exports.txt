@@ -364,7 +364,6 @@ dup2
 dup3
 duplocale
 eaccess
-encrypt
 endhostent
 endnetent
 endprotoent
@@ -1016,7 +1015,6 @@ sethostent
 sethostname
 setitimer
 setjmp
-setkey
 setlocale
 setnetent
 setpgid

@@ -240,7 +240,7 @@ def _loader_request(c: Context) -> None:
 
 
 POSIX_NATIVE_COMMAND = (
-    "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --crypt-profile FILE "
+    "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE "
     "--atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR"
 )
 
@@ -286,8 +286,6 @@ def _plan(profile: str = "correctness") -> tuple[Step, ...]:
         Step("posix-family", "libc.posix-runtime",
              lambda c: _d("owned-posix-family", *c.cohort(), "--output", c.template("{work}/out/posix-family")),
              (Output("execution", fixed="{work}/out/posix-family/execution.json"),)),
-        Step("crypt-profile", "libc.posix-runtime", lambda c: _d("owned-crypt-runtime", *primary(c)),
-             (Output("profile", printed="crypt-profile.json"),), retain_evidence=True),
         Step("atomic-profile", "libc.posix-runtime",
              lambda c: _d("owned-atomic-addressable-profile", c.dynamic_pair("primary")),
              (Output("profile", printed="atomic-addressable-profile.json"),), retain_evidence=True),
@@ -297,7 +295,6 @@ def _plan(profile: str = "correctness") -> tuple[Step, ...]:
              (Output("seal", printed="expected-native-inputs.json"),), retain_evidence=True),
         Step("posix-native", "libc.posix-runtime",
              lambda c: _d("owned-posix-native", "--family-execution", c.out("posix-family", "execution"),
-                          "--crypt-profile", c.out("crypt-profile", "profile"),
                           "--atomic-addressable-profile", c.out("atomic-profile", "profile"),
                           "--wordexp-profile", c.out("wordexp-profile", "report"),
                           "--wordexp-expected-native-inputs", c.out("wordexp-inputs", "seal"),

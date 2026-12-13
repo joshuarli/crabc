@@ -13,8 +13,6 @@
 
 using fmtmsg_signature = int (*)(long, const char *, int, const char *,
     const char *, const char *);
-using encrypt_signature = void (*)(char *, int);
-using setkey_signature = void (*)(const char *);
 using get_nprocs_signature = int (*)(void);
 using get_pages_signature = long (*)(void);
 using issetugid_signature = int (*)(void);
@@ -51,24 +49,10 @@ static get_pages_signature get_avphys_pages_function __attribute__((used)) =
     get_avphys_pages;
 #endif
 
-#if defined(CRABC_LEGACY_MISC_EXPECT_XOPEN)
-static_assert(__is_same(decltype(&encrypt), encrypt_signature),
-    "encrypt declaration");
-static_assert(__is_same(decltype(&setkey), setkey_signature),
-    "setkey declaration");
-static encrypt_signature encrypt_function __attribute__((used)) = encrypt;
-static setkey_signature setkey_function __attribute__((used)) = setkey;
-#endif
-
 #if defined(CRABC_LEGACY_MISC_EXPECT_GNU_BSD)
 static_assert(__is_same(decltype(&issetugid), issetugid_signature),
     "issetugid declaration");
 static issetugid_signature issetugid_function __attribute__((used)) = issetugid;
-#endif
-
-#if defined(CRABC_LEGACY_MISC_REQUIRE_XOPEN_HIDDEN)
-static encrypt_signature encrypt_must_be_hidden __attribute__((used)) = encrypt;
-static setkey_signature setkey_must_be_hidden __attribute__((used)) = setkey;
 #endif
 
 #if defined(CRABC_LEGACY_MISC_REQUIRE_ISSETUGID_HIDDEN)
@@ -82,9 +66,6 @@ int crabc_x86_64_legacy_misc_header_abi_probe_cpp()
     return fmtmsg_function != nullptr &&
         get_nprocs_conf_function != nullptr && get_nprocs_function != nullptr &&
         get_phys_pages_function != nullptr && get_avphys_pages_function != nullptr
-#if defined(CRABC_LEGACY_MISC_EXPECT_XOPEN)
-        && encrypt_function != nullptr && setkey_function != nullptr
-#endif
 #if defined(CRABC_LEGACY_MISC_EXPECT_GNU_BSD)
         && issetugid_function != nullptr
 #endif

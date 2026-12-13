@@ -833,7 +833,7 @@ def _validate_link(root: Path, leaf: Path, report: object, static_product: Path,
 def _validate_execution_root(root: Path, leaf: Path, dynamic_product: Path) -> dict[str, Any]:
     """Reconstruct the exact copied runtime tree consumed by both dynamic entries."""
 
-    import owned_crypt_runtime_evidence as copies
+    import owned_execution_payload_evidence as copies
 
     execution_root = leaf / "dynamic-root"
     consumers = {
@@ -854,7 +854,7 @@ def _validate_execution_root(root: Path, leaf: Path, dynamic_product: Path) -> d
                                 f"composition execution alias {name}")
         for linkage, (source, execution) in consumers.items():
             copies.copied_file(source, execution, f"composition {linkage} execution consumer")
-    except copies.CryptRuntimeEvidenceError as error:
+    except copies.PayloadEvidenceError as error:
         raise PthreadFamilyError(str(error)) from error
     return {
         "root": execution_root.relative_to(root).as_posix(),

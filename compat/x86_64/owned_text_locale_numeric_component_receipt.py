@@ -23,7 +23,7 @@ import sys
 from typing import Any, Mapping
 
 import locale_alias_contract_symbols as alias_symbols
-import owned_crypt_runtime_evidence as payload_evidence
+import owned_execution_payload_evidence as payload_evidence
 import owned_dynamic_qualification as qualification
 import source_seal
 import owned_posix_family_execution as family
@@ -48,7 +48,7 @@ CHROOT = "/usr/sbin/chroot"
 RUNNER = Path("compat/x86_64/run_owned_text_locale_numeric_component.sh")
 RECEIPT = Path("compat/x86_64/owned_text_locale_numeric_component_receipt.py")
 PROVIDER = Path("compat/x86_64/owned_text_locale_numeric_component_evidence.py")
-COPIES = Path("compat/x86_64/owned_crypt_runtime_evidence.py")
+COPIES = Path("compat/x86_64/owned_execution_payload_evidence.py")
 ALIAS_CONTRACT = Path("compat/x86_64/locale_alias_contract.json")
 ALIAS_SYMBOLS = Path("compat/x86_64/locale_alias_contract_symbols.py")
 
@@ -737,7 +737,7 @@ def validate_payload(root: Path, work: Path, dynamic: Path,
                              expected=work / f"{workload}-dynamic-{mode}-execution-payload.json")
     try:
         audited = payload_evidence.audit_execution_payload(dynamic, root_copy, executable, root_copy / "consumer", record)
-    except payload_evidence.CryptRuntimeEvidenceError as error:
+    except payload_evidence.PayloadEvidenceError as error:
         raise ReceiptError(f"{workload} {mode} copied payload differs") from error
     expected = canonical(audited)
     for point in ("before", "after"):
@@ -1126,7 +1126,7 @@ def main() -> int:
             validate(args.root, read_json(receipt_path, "aggregate receipt"))
             print("owned text/locale/numeric aggregate receipt: valid; bounded evidence remains non-promoting")
     except (ReceiptError, OSError, ValueError, product_evidence.ProductEvidenceError,
-            payload_evidence.CryptRuntimeEvidenceError, family.ExecutionError,
+            payload_evidence.PayloadEvidenceError, family.ExecutionError,
             static_products.PreparationError, contract.ContractError, providers.EvidenceError,
             alias_symbols.LocaleAliasError) as error:
         parser.exit(1, f"owned text/locale/numeric component receipt failed: {error}\n")

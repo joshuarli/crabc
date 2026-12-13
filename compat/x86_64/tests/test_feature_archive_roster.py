@@ -81,8 +81,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
                 "x86-allocator-observability",
                 "x86-allocator-runtime",
                 "x86-allocator-string-duplication",
-                "x86-crypt",
-                "x86-crypt-allocator-composition",
                 "x86-environment-runtime",
                 "x86-legacy-misc",
                 "x86-resolver-runtime",
@@ -290,7 +288,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
             ("x86-netdb-setent", {"sethostent", "setnetent"}),
             ("x86-sched-rr-interval", {"sched_rr_get_interval"}),
             ("x86-io-permissions", {"ioperm", "iopl"}),
-            ("x86-legacy-des-compat", {"encrypt", "setkey"}),
             ("x86-math-long-double-completion", {"exp10l", "fdiml", "pow10l"}),
             ("x86-filesystem-traversal", {"ftw", "nftw"}),
             (
@@ -358,19 +355,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
             spin_operations.additive_callables,
             ("pthread_spin_lock", "pthread_spin_trylock", "pthread_spin_unlock"),
         )
-        composition = next(
-            item
-            for item in rows
-            if item.identifier == "x86-crypt-allocator-composition"
-        )
-        self.assertEqual(composition.evidence_record, "static-c-crypt-allocator-composition")
-        self.assertEqual(composition.dispatch_command, "libc-crypt-allocator-composition")
-        self.assertEqual(
-            composition.baseline_features,
-            ("x86-allocator-runtime", "x86-crypt"),
-        )
-        self.assertEqual(composition.additive_callables, ())
-        self.assertEqual(composition.replacement_callables, ())
 
     def test_c_compatibility_entry_provider_ownership_is_explicit(self) -> None:
         """Keep C-compatibility entries in their real default and feature rows."""
@@ -567,7 +551,7 @@ class FeatureArchiveRosterTests(unittest.TestCase):
             {
                 "feature_archive_count": 20,
                 "planned_feature_archive_count": 5,
-                "verified_feature_archive_count": 15,
+                "verified_feature_archive_count": 13,
             },
         )
 

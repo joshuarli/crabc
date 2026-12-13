@@ -726,6 +726,15 @@ class HeaderCallableDispositionTests(unittest.TestCase):
             [{"kind": "record", "name": "example_data"}, {"kind": "typedef", "name": "EXAMPLE"}],
         )
 
+    def test_private_exports_are_recorded_sorted_and_reported(self) -> None:
+        parse = DISPOSITION.missing_reference_groups
+        group = parse([self.declaration_group(private_exports=["__example_a", "__example_b"])], None)[0]
+        self.assertEqual(DISPOSITION.ScopeCutRecord((group,)).private_exports, frozenset({"__example_a", "__example_b"}))
+        self.assertEqual(group.as_report()["private_exports"], ["__example_a", "__example_b"])
+        self.assertEqual(parse([self.declaration_group()], None)[0].private_exports, ())
+        with self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, "sorted"):
+            parse([self.declaration_group(private_exports=["__example_b", "__example_a"])], None)
+
     def test_declaration_cuts_reject_an_unreviewable_record(self) -> None:
         parse = DISPOSITION.missing_reference_groups
         declarations = self.declaration_group()["declarations"]

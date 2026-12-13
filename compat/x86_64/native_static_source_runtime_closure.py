@@ -110,13 +110,11 @@ EXTERN_MODIFIER_MATRIX: dict[str, dict[str, tuple[str, ...]]] = {
     },
     "crabc-libc": {
         "alloc": ("noprelude", "nounused"),
-        "base64ct": (),
         "compiler_builtins": ("noprelude", "nounused"),
         "core": ("noprelude", "nounused"),
         "crabc_core": (),
         "crabc_mimalloc": (),
         "rand_pcg": (),
-        "sha_crypt": (),
     },
 }
 SELECTED_STATIC_LIBC_EXTERNS = {

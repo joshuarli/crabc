@@ -320,7 +320,7 @@ public malloc family and requires musl's exact allocation trace: `tsearch`
 nodes use public `malloc`/`free`, `textdomain`
 uses public `malloc`, and `bindtextdomain` records use the private
 `__libc_calloc` seam. The candidate-only `profile` scenario checks the
-documented inert `setkey`/`encrypt` and no-catalog `catgets`/`catclose` limits.
+documented no-catalog `catgets`/`catclose` limits.
 The allocator-free selected-static archive keeps its private mapping and
 fixed four-binding mechanisms; only owned products select musl's ownership.
 

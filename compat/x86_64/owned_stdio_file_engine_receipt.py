@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import owned_crypt_runtime_evidence as copies
+import owned_execution_payload_evidence as copies
 import owned_dynamic_qualification as qualification
 import source_seal
 import owned_posix_product_evidence as products
@@ -41,7 +41,7 @@ MACHINE_LABEL = {"x86_64": "x86-64", "aarch64": "aarch64"}[ARCH]
 SCHEMA = "crabc.x86_64-owned-stdio-file-engine/v1"
 ORACLE_COMPILER = native_arch()["oracle"]
 ORACLE_RUNTIME = Path("/opt/musl-1.2.6/lib/libc.so")
-COPIES_PATH = HERE / "owned_crypt_runtime_evidence.py"
+COPIES_PATH = HERE / "owned_execution_payload_evidence.py"
 INTERPRETER = f"/lib/ld-crabc-{ARCH}.so.1"
 # The process probe needs a shell.  These are explicit pinned-image control
 # inputs, resolved to physical files before any receipt validation; they never

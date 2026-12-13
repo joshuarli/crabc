@@ -2121,17 +2121,13 @@ INET_NTOA_SYMBOLS = ("inet_ntoa",)
 GETHOSTID_SYMBOLS = ("gethostid",)
 ISSETUGID_SYMBOLS = ("issetugid",)
 LEGACY_MISC_SYMBOLS = (
-    "encrypt",
     "fmtmsg",
     "get_avphys_pages",
     "get_nprocs",
     "get_nprocs_conf",
     "get_phys_pages",
     "issetugid",
-    "setkey",
 )
-LEGACY_DES_COMPAT_SYMBOLS = ("encrypt", "setkey")
-LEGACY_MISC_OPT_IN_SYMBOLS = ("encrypt", "fmtmsg", "setkey")
 GETTID_SYMBOLS = ("gettid",)
 GETLOADAVG_SYMBOLS = ("getloadavg",)
 SLEEP_SYMBOLS = ("sleep",)
@@ -3703,7 +3699,6 @@ def validate_header_layout_foundation_manifest(
             "default_static_callable_count",
             "verified_feature_callable_count",
             "verified_feature_profile_count",
-            "topology_only_profile_count",
             "ordinary_archive_extraction",
             "uses_whole_archive",
             "full_callable_closure",
@@ -3724,7 +3719,6 @@ def validate_header_layout_foundation_manifest(
             "default_static_callable_count": 1123,
             "verified_feature_callable_count": 78,
             "verified_feature_profile_count": 28,
-            "topology_only_profile_count": 1,
             "ordinary_archive_extraction": True,
             "uses_whole_archive": False,
             "full_callable_closure": False,
@@ -6857,7 +6851,7 @@ def require_posix_native_profile_companions(family: Mapping[str, Any]) -> None:
         isinstance(evidence, list) and len(evidence) == 1 and isinstance(evidence[0], Mapping)
         and evidence[0].get("state")
             == ("required" if family.get("status") == "planned" else "verified")
-        and evidence[0].get("command") == "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --crypt-profile FILE --atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR",
+        and evidence[0].get("command") == "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR",
         "libc.posix-runtime must use the finite native profile command",
     )
     require(

@@ -176,6 +176,16 @@
       "scope_cuts": [
         "n3-cut-sysv-message-shared-memory-v1"
       ]
+    },
+    {
+      "capability_count": 218,
+      "capability_ledger_sha256": "6437c0aba3cdb184b2103539c60c8574467c1aae97e6f89c415f64cb407646a5",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "Cut crypt, crypt_r, encrypt and setkey: remove the crypto.crypt and crypto.crypt-helpers capabilities and the DES pair from legacy.misc, and remove crypt.h.",
+      "scope_cuts": [
+        "n3-cut-crypt-v1"
+      ]
     }
   ]
 }

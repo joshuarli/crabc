@@ -37,9 +37,8 @@ readonly -a termination_scenarios=(
 )
 readonly -a interposition_scenarios=(tree gettext)
 # The documented crabc profile limits have no pinned-musl comparison: musl
-# implements DES and file-backed message catalogs, crabc selects neither.
-readonly expected_profile='des-inert=1,1,77
-catgets-default=default-message
+# implements file-backed message catalogs, crabc selects none.
+readonly expected_profile='catgets-default=default-message
 catclose=0
 owned-c-abi-compat-profile-ok'
 declare -a link_identity_records=()
@@ -562,5 +561,5 @@ else
     matrix='dynamic PIE/non-PIE kernel/direct'
 fi
 trap - ERR
-printf 'owned C ABI compatibility: PASS (installed objects through pinned musl; %s; frozen five-capability provider closure, search/queue, qsort helper, gettext static delegation and dynamic DSO binding, diagnostics, function identity, err/perror/errno reporting, exit/quick-exit/immediate-exit/_Fork/err/assert termination, allocation policy, documented DES/catalog profile, and dynamic public-allocator interposition traces); evidence: %s\n' \
+printf 'owned C ABI compatibility: PASS (installed objects through pinned musl; %s; frozen five-capability provider closure, search/queue, qsort helper, gettext static delegation and dynamic DSO binding, diagnostics, function identity, err/perror/errno reporting, exit/quick-exit/immediate-exit/_Fork/err/assert termination, allocation policy, documented catalog profile, and dynamic public-allocator interposition traces); evidence: %s\n' \
     "$matrix" "$work"

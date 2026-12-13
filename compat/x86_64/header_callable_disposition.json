@@ -16,6 +16,7 @@
         "ether_ntoa_r",
         "ether_ntohost"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer references the Ethernet address or /etc/ethers entry points.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -29,6 +30,7 @@
         "insque",
         "remque"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer references the intrusive queue entry points.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -42,6 +44,7 @@
         "a64l",
         "l64a"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer references the radix-64 entry points.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -56,6 +59,7 @@
         "getusershell",
         "setusershell"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer reads the /etc/shells cursor.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -73,6 +77,7 @@
       "members": [
         "cuserid"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point or sizes a buffer with its L_cuserid macro.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -85,6 +90,7 @@
       "members": [
         "getpass"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer prompts for a password through the legacy terminal helper.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -98,6 +104,7 @@
         "lfind",
         "lsearch"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the linear-search entry points.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -136,6 +143,7 @@
         "hsearch",
         "hsearch_r"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer keeps a process-global or caller-owned hash table through the legacy search entry points; the tsearch tree family stays.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -158,6 +166,7 @@
         "name_to_handle_at",
         "open_by_handle_at"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer opens files by kernel file handle; the authority-bearing handle syscalls and their variable-sized record are not provided.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -175,6 +184,7 @@
       "members": [
         "getdate"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer parses a DATEMSK template file through getdate; strptime stays.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -188,6 +198,7 @@
         "fanotify_init",
         "fanotify_mark"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer creates fanotify groups; the descriptor-creating and mark-changing calls are not provided. The event record layout and FAN_EVENT_NEXT/FAN_EVENT_OK stay in the header.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -202,6 +213,7 @@
         "fcvt",
         "gcvt"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer uses the legacy ecvt/fcvt/gcvt digit-string conversions; printf and strtod stay. Their private exact decimal engine had no other caller and is removed with them.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -222,6 +234,7 @@
         "seed48",
         "srand48"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer uses the rand48 linear-congruential family; rand and rand_r stay. The project-only lrand48.h alias header goes with it.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -237,6 +250,7 @@
         "strfmon",
         "strfmon_l"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer formats monetary values; the C, POSIX and C.UTF-8 profile carries no currency data to format.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
@@ -259,10 +273,40 @@
         "shmdt",
         "shmget"
       ],
+      "private_exports": [],
       "reason": "N3 scope cut: no XSH or Asterinas guest consumer uses SysV message queues or shared memory; ftok and the SysV semaphore calls stay.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 sys/msg.h, sys/shm.h and src/ipc/{msgget,msgsnd,msgrcv,msgctl,shmget,shmat,shmdt,shmctl}.c"
+    },
+    {
+      "declarations": [
+        {
+          "kind": "record",
+          "name": "crypt_data"
+        }
+      ],
+      "headers": [
+        "crypt.h"
+      ],
+      "id": "n3-cut-crypt-v1",
+      "members": [
+        "crypt",
+        "crypt_r",
+        "encrypt",
+        "setkey"
+      ],
+      "private_exports": [
+        "__crypt_blowfish",
+        "__crypt_md5",
+        "__crypt_r",
+        "__crypt_sha256",
+        "__crypt_sha512"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer hashes passwords through crypt or runs the DES setkey/encrypt pair, and the project implements no cipher locally.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 crypt.h, unistd.h, stdlib.h and src/crypt/{crypt,crypt_r}.c, src/legacy/encrypt.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -805,7 +849,6 @@
         "dup3",
         "duplocale",
         "eaccess",
-        "encrypt",
         "endhostent",
         "endnetent",
         "endprotoent",
@@ -1442,7 +1485,6 @@
         "sethostname",
         "setitimer",
         "setjmp",
-        "setkey",
         "setlocale",
         "setnetent",
         "setpgid",
@@ -1834,17 +1876,6 @@
         ]
       },
       {
-        "id": "x86-crypt",
-        "members": [
-          "crypt",
-          "crypt_r"
-        ]
-      },
-      {
-        "id": "x86-crypt-allocator-composition",
-        "members": []
-      },
-      {
         "id": "x86-legacy-misc",
         "members": [
           "fmtmsg"
@@ -1902,9 +1933,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1475,
+    "candidate_external_callable_count": 1471,
     "declared_unverified_feature_callable_count": 305,
-    "default_static_callable_count": 1118,
+    "default_static_callable_count": 1116,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1913,15 +1944,15 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 51,
-    "missing_reference_declaration_record_count": 286,
+    "missing_reference_declaration_name_count": 55,
+    "missing_reference_declaration_record_count": 310,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,
     "undispositioned_candidate_callable_count": 0,
     "undispositioned_missing_reference_name_count": 0,
     "unprovided_callable_count": 11,
-    "verified_feature_callable_count": 41
+    "verified_feature_callable_count": 39
   },
   "target": "x86_64-unknown-linux-musl",
   "work_package": {

@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import owned_crypt_runtime_evidence as copies
+import owned_execution_payload_evidence as copies
 import owned_dynamic_qualification as qualification
 import source_seal
 import installed_compiler_translation as translation_contract
@@ -45,7 +45,7 @@ REQUIRED_HEADERS = (
     "errno.h", "fcntl.h", "locale.h", "stdio.h", "unistd.h", "wchar.h", "features.h", "bits/alltypes.h",
 )
 ORACLE_TRANSCRIPT = b"owned-stdio-products-ok\n"
-COPIES_PATH = HERE / "owned_crypt_runtime_evidence.py"
+COPIES_PATH = HERE / "owned_execution_payload_evidence.py"
 ORACLE_COMPILER = qualification.ARCH["oracle"]
 MUSL_INCLUDE = Path("/opt/musl-1.2.6/include")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
