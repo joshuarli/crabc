@@ -686,6 +686,69 @@ class HeaderCallableDispositionTests(unittest.TestCase):
         with self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, "not pinned public headers"):
             DISPOSITION.retained_public_headers(("a.h",), ("a.h",), recorded)
 
+    @staticmethod
+    def declaration_group(**overrides: object) -> dict[str, object]:
+        raw: dict[str, object] = {
+            "id": "scope-cut-example",
+            "semantic_family": "libc.c-abi-compat",
+            "resolution": "scope-cut",
+            "source_oracle": "Pinned musl 1.2.6 example.h",
+            "reason": "No consumer references the declarations.",
+            "headers": [],
+            "members": ["example_call"],
+            "declarations": [
+                {"kind": "record", "name": "example_data"},
+                {"kind": "typedef", "name": "EXAMPLE"},
+            ],
+        }
+        raw.update(overrides)
+        return raw
+
+    def test_declaration_cuts_cover_exactly_the_recorded_non_callable_facts(self) -> None:
+        record = DISPOSITION.ScopeCutRecord(
+            DISPOSITION.missing_reference_groups([self.declaration_group()], None)
+        )
+
+        self.assertEqual(
+            record.declarations, frozenset({("record", "example_data"), ("typedef", "EXAMPLE")})
+        )
+        self.assertTrue(record.covers_fact("typedef", "EXAMPLE"))
+        self.assertTrue(record.covers_fact("record", "example_data"))
+        self.assertTrue(record.covers_fact("function", "example_call"))
+        self.assertFalse(record.covers_fact("typedef", "example_data"), "the kind is part of the identity")
+        self.assertFalse(record.covers_fact("typedef", "OTHER"), "an unrecorded declaration stays retained")
+        self.assertFalse(record.covers_fact("record", "example_call"), "a callable name cuts only callable kinds")
+        self.assertTrue(record.covers_record("example_data", None))
+        self.assertFalse(record.covers_record("other_data", None))
+        self.assertTrue(record.covers_record(None, "EXAMPLE"), "an anonymous record is cut by the typedef naming it")
+        self.assertFalse(record.covers_record("other_data", "EXAMPLE"), "a named record needs its own record cut")
+        self.assertEqual(
+            record.groups[0].as_report()["declarations"],
+            [{"kind": "record", "name": "example_data"}, {"kind": "typedef", "name": "EXAMPLE"}],
+        )
+
+    def test_declaration_cuts_reject_an_unreviewable_record(self) -> None:
+        parse = DISPOSITION.missing_reference_groups
+        declarations = self.declaration_group()["declarations"]
+
+        self.assertEqual(parse([self.declaration_group(members=["example_call"], declarations=[])], None)[0].declarations, ())
+        group = parse([self.declaration_group(members=[], declarations=declarations)], None)[0]
+        self.assertEqual((group.members, len(group.declarations)), ((), 2), "a declaration-only cut needs no callable")
+        for label, overrides, message in (
+            ("a cut with nothing to remove", {"members": [], "declarations": []}, "must not be empty"),
+            ("unsorted declarations", {"declarations": list(reversed(declarations))}, "sorted by kind then name"),
+            ("repeated declarations", {"declarations": [declarations[0], declarations[0]]}, "duplicates"),
+            ("a callable recorded as a declaration", {"declarations": [{"kind": "function", "name": "example_call"}]}, "callables go in members"),
+            ("an unknown kind", {"declarations": [{"kind": "label", "name": "EXAMPLE"}]}, "kind must be one of"),
+            ("a non-identifier name", {"declarations": [{"kind": "typedef", "name": "not an identifier"}]}, "not a C identifier"),
+            ("an extra key", {"declarations": [{"kind": "typedef", "name": "EXAMPLE", "header": "a.h"}]}, "kind and name"),
+        ):
+            with self.subTest(label), self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, message):
+                parse([self.declaration_group(**overrides)], None)
+        repeated = [self.declaration_group(), self.declaration_group(id="scope-cut-other", members=["other_call"])]
+        with self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, "repeat a removed declaration"):
+            parse(repeated, None)
+
     def test_zero_missing_reference_names_do_not_complete_header_declaration_parity(self) -> None:
         contract = DISPOSITION.load_contract()
         inventory = json.loads(contract.callable_inventory.read_text(encoding="utf-8"))

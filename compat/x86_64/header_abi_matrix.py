@@ -1183,9 +1183,6 @@ def compare_facts(
     }
 
 
-SCOPE_CUT_FACT_KINDS = frozenset({"function", "macro"})
-
-
 def scope_cut_record() -> callable_inventory.ScopeCutRecord:
     try:
         return callable_inventory.scope_cut_record()
@@ -1196,12 +1193,12 @@ def scope_cut_record() -> callable_inventory.ScopeCutRecord:
 def split_scope_cut_facts(
     facts: Iterable[Mapping[str, str]], scope_cut: callable_inventory.ScopeCutRecord
 ) -> tuple[list[Mapping[str, str]], list[dict[str, str]]]:
-    """Separate reference declarations of recorded scope-cut callables from retained ones."""
+    """Separate reference declarations a recorded scope cut removes from retained ones."""
 
     retained: list[Mapping[str, str]] = []
     cut: list[dict[str, str]] = []
     for entry in facts:
-        if entry["kind"] in SCOPE_CUT_FACT_KINDS and entry["name"] in scope_cut.callables:
+        if scope_cut.covers_fact(str(entry["kind"]), str(entry["name"])):
             cut.append({"kind": str(entry["kind"]), "name": str(entry["name"]), "signature": str(entry["signature"])})
         else:
             retained.append(entry)
@@ -1617,13 +1614,13 @@ def build_report(
             require(candidate_result["status"] == "ok", f"candidate ABI matrix row failed: {header}:{profile.identifier}: {candidate_result['detail']}")
             candidate_facts = candidate_result["facts"]
             still_declared = sorted(
-                entry["name"]
+                f"{entry['kind']} {entry['name']}"
                 for entry in candidate_facts
-                if entry["kind"] in SCOPE_CUT_FACT_KINDS and entry["name"] in scope_cut.callables
+                if scope_cut.covers_fact(str(entry["kind"]), str(entry["name"]))
             )
             require(
                 not still_declared,
-                f"recorded scope-cut callables are still declared by {header}:{profile.identifier}: {still_declared}",
+                f"recorded scope-cut declarations are still declared by {header}:{profile.identifier}: {still_declared}",
             )
             row: dict[str, Any] = {
                 "candidate": facts_summary(candidate_facts),
@@ -1678,6 +1675,7 @@ def build_report(
                     )
             rows.append(row)
 
+    require_recorded_declarations_observed(rows, scope_cut)
     comparison_counts = Counter(row["comparison"] for row in rows)
     mismatch_rows = [row for row in rows if row["comparison"] == "mismatch"]
     reviewed_extension_rows = [
@@ -1757,6 +1755,19 @@ def reviewed_declaration_difference(
         )
     except callable_extension_contract.CallableExtensionContractError as error:
         raise HeaderAbiMatrixError(f"header ABI extension policy rejected row: {error}") from error
+
+
+def require_recorded_declarations_observed(rows: Iterable[Mapping[str, Any]], scope_cut: callable_inventory.ScopeCutRecord) -> None:
+    """Every recorded declaration cut must be a pinned-reference declaration some row removes."""
+
+    observed = {
+        (str(entry["kind"]), str(entry["name"]))
+        for row in rows
+        for entry in row["scope_cut"]
+        if (str(entry["kind"]), str(entry["name"])) in scope_cut.declarations
+    }
+    missing = sorted(scope_cut.declarations - observed)
+    require(not missing, f"recorded scope-cut declarations are not declared by the pinned reference: {missing}")
 
 
 def validate_scope_cut_facts(value: object, location: str) -> list[Mapping[str, Any]]:
@@ -1859,11 +1870,8 @@ def validate_checked_report(
             continue
         require(row.get("candidate_status") == "ok", f"checked header ABI matrix candidate row is not usable: {header}:{profile}")
         require(
-            all(
-                entry["kind"] in SCOPE_CUT_FACT_KINDS and entry["name"] in scope_cut.callables
-                for entry in cut_facts
-            ),
-            f"checked header ABI matrix scope cut names an unrecorded callable: {header}:{profile}",
+            all(scope_cut.covers_fact(str(entry["kind"]), str(entry["name"])) for entry in cut_facts),
+            f"checked header ABI matrix scope cut names an unrecorded declaration: {header}:{profile}",
         )
         if header not in pinned_headers:
             require(
@@ -1974,6 +1982,7 @@ def validate_checked_report(
         observed_oracle_not_applicable == set(contract.oracle_not_applicable),
         "checked header ABI matrix oracle exception coverage drifted",
     )
+    require_recorded_declarations_observed(rows, scope_cut)
     summary = report["summary"]
     require(isinstance(summary, Mapping), "checked header ABI matrix summary is invalid")
     require(

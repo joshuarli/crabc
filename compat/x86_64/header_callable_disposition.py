@@ -56,6 +56,11 @@ DEFERRED_RESOLUTIONS = {
     "policy-decision-required",
 }
 MISSING_REFERENCE_RESOLUTION = "scope-cut"
+# ABI fact kinds a group's `members` remove by callable name.
+CALLABLE_FACT_KINDS = frozenset({"function", "macro"})
+# ABI fact kinds a group's `declarations` remove by (kind, name). A function
+# is a callable and is recorded under `members`, never here.
+DECLARATION_FACT_KINDS = frozenset({"enum", "macro", "record", "typedef", "variable"})
 
 
 class HeaderCallableDispositionError(ValueError):
@@ -97,9 +102,11 @@ class MissingReferenceDeclarationGroup:
     reason: str
     headers: tuple[str, ...]
     members: tuple[str, ...]
+    declarations: tuple[tuple[str, str], ...] = ()
 
     def as_report(self) -> dict[str, Any]:
         return {
+            "declarations": [{"kind": kind, "name": name} for kind, name in self.declarations],
             "headers": list(self.headers),
             "id": self.identifier,
             "members": list(self.members),
@@ -123,6 +130,28 @@ class ScopeCutRecord:
     @property
     def headers(self) -> frozenset[str]:
         return frozenset(header for group in self.groups for header in group.headers)
+
+    @property
+    def declarations(self) -> frozenset[tuple[str, str]]:
+        """Non-callable (kind, name) declarations removed from headers the project keeps."""
+
+        return frozenset(declaration for group in self.groups for declaration in group.declarations)
+
+    def covers_fact(self, kind: str, name: str) -> bool:
+        """Whether a pinned-reference ABI fact is removed by a recorded cut."""
+
+        return (kind in CALLABLE_FACT_KINDS and name in self.callables) or (kind, name) in self.declarations
+
+    def covers_record(self, name: str | None, alias: str | None) -> bool:
+        """Whether a pinned-reference record layout is removed by a recorded declaration cut.
+
+        A named record is cut by its `record` declaration; an anonymous record
+        is cut by the `typedef` declaration that names it.
+        """
+
+        if name is not None:
+            return ("record", name) in self.declarations
+        return alias is not None and ("typedef", alias) in self.declarations
 
     def comparison_counts(self, baseline: Mapping[str, int], profile_count: int) -> dict[str, int]:
         """Move each cut header's rows from the pinned baseline's matched rows to the scope-cut comparison."""
@@ -318,17 +347,43 @@ def header_list(value: object, location: str) -> tuple[str, ...]:
     return tuple(headers)
 
 
+def declaration_list(value: object, location: str) -> tuple[tuple[str, str], ...]:
+    """Parse the non-callable declarations a group removes from retained headers."""
+
+    require(isinstance(value, list), f"{location} must be an array")
+    declarations: list[tuple[str, str]] = []
+    for index, raw in enumerate(value):
+        require(
+            isinstance(raw, Mapping) and set(raw) == {"kind", "name"},
+            f"{location}[{index}] must be a table with kind and name",
+        )
+        kind, name = raw["kind"], raw["name"]
+        require(
+            isinstance(kind, str) and kind in DECLARATION_FACT_KINDS,
+            f"{location}[{index}].kind must be one of {sorted(DECLARATION_FACT_KINDS)}; callables go in members",
+        )
+        require(
+            isinstance(name, str) and SYMBOL_RE.fullmatch(name) is not None,
+            f"{location}[{index}].name is not a C identifier",
+        )
+        declarations.append((kind, name))
+    require(declarations == sorted(declarations), f"{location} must be sorted by kind then name")
+    require(len(declarations) == len(set(declarations)), f"{location} contains duplicates")
+    return tuple(declarations)
+
+
 def missing_reference_groups(
     value: object, known_families: set[str] | None
 ) -> tuple[MissingReferenceDeclarationGroup, ...]:
     require(isinstance(value, list), "missing_reference_declaration_group rows are invalid")
     rows: list[MissingReferenceDeclarationGroup] = []
     identifiers: set[str] = set()
-    expected = {"id", "semantic_family", "resolution", "source_oracle", "reason", "headers", "members"}
+    required = {"id", "semantic_family", "resolution", "source_oracle", "reason", "headers", "members"}
     for index, raw in enumerate(value):
         location = f"missing_reference_declaration_group[{index}]"
         require(isinstance(raw, Mapping), f"{location} must be a table")
-        require(set(raw) == expected, f"{location} keys drifted")
+        require(required <= set(raw) <= required | {"declarations"}, f"{location} keys drifted")
+        declarations = declaration_list(raw.get("declarations", []), f"{location}.declarations")
         identifier = nonempty_string(raw.get("id"), f"{location}.id")
         require(identifier not in identifiers, f"missing reference group {identifier} is duplicated")
         identifiers.add(identifier)
@@ -347,11 +402,14 @@ def missing_reference_groups(
                 source_oracle=nonempty_string(raw.get("source_oracle"), f"{location}.source_oracle"),
                 reason=nonempty_string(raw.get("reason"), f"{location}.reason"),
                 headers=header_list(raw.get("headers"), f"{location}.headers"),
-                members=string_list(raw.get("members"), f"{location}.members"),
+                members=string_list(raw.get("members"), f"{location}.members", allow_empty=bool(declarations)),
+                declarations=declarations,
             )
         )
     headers = [header for row in rows for header in row.headers]
     require(len(headers) == len(set(headers)), "missing reference groups repeat a removed header")
+    removed = [declaration for row in rows for declaration in row.declarations]
+    require(len(removed) == len(set(removed)), "missing reference groups repeat a removed declaration")
     return tuple(rows)
 
 

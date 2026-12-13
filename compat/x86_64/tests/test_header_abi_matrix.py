@@ -35,6 +35,9 @@ def load_module(name: str, path: Path):
 
 
 MATRIX = load_module("header_abi_matrix_test", MATRIX_PATH)
+DISPOSITION = load_module(
+    "header_callable_disposition_abi_test", ROOT / "compat" / "x86_64" / "header_callable_disposition.py"
+)
 
 
 class HeaderAbiMatrixTests(unittest.TestCase):
@@ -91,6 +94,52 @@ class HeaderAbiMatrixTests(unittest.TestCase):
             ],
         )
         self.assertEqual(comparison["incompatible_count"], 1)
+
+    def test_recorded_declaration_cuts_leave_retained_headers_and_unrecorded_removals_stay_visible(self) -> None:
+        reference = [
+            MATRIX.fact("function", "kept_call", "int (void)"),
+            MATRIX.fact("record", "example_data", "struct:int:first"),
+            MATRIX.fact("typedef", "EXAMPLE", "struct example_data"),
+            MATRIX.fact("typedef", "UNRECORDED", "int"),
+        ]
+        candidate = [MATRIX.fact("function", "kept_call", "int (void)")]
+        group = DISPOSITION.missing_reference_groups(
+            [
+                {
+                    "id": "scope-cut-example",
+                    "semantic_family": "libc.c-abi-compat",
+                    "resolution": "scope-cut",
+                    "source_oracle": "Pinned musl 1.2.6 example.h",
+                    "reason": "No consumer references the declarations.",
+                    "headers": [],
+                    "members": [],
+                    "declarations": [
+                        {"kind": "record", "name": "example_data"},
+                        {"kind": "typedef", "name": "EXAMPLE"},
+                    ],
+                }
+            ],
+            None,
+        )
+        recorded = DISPOSITION.ScopeCutRecord(group)
+
+        retained, cut = MATRIX.split_scope_cut_facts(reference, recorded)
+
+        self.assertEqual([entry["name"] for entry in cut], ["example_data", "EXAMPLE"])
+        comparison = MATRIX.compare_facts(candidate, retained)
+        self.assertEqual([entry["name"] for entry in comparison["reference_only"]], ["UNRECORDED"])
+        self.assertEqual(comparison["candidate_only"], [])
+        unrecorded_retained, unrecorded_cut = MATRIX.split_scope_cut_facts(reference, DISPOSITION.ScopeCutRecord())
+        self.assertEqual((unrecorded_cut, len(unrecorded_retained)), ([], 4))
+        self.assertEqual(
+            len(MATRIX.compare_facts(candidate, unrecorded_retained)["reference_only"]),
+            3,
+            "without a record every removed declaration is a reference-only difference",
+        )
+        rows = [{"scope_cut": cut}]
+        MATRIX.require_recorded_declarations_observed(rows, recorded)
+        with self.assertRaisesRegex(MATRIX.HeaderAbiMatrixError, "not declared by the pinned reference"):
+            MATRIX.require_recorded_declarations_observed([{"scope_cut": cut[:1]}], recorded)
 
     def test_reviewed_native_callable_extension_requires_exact_c_linkage(self) -> None:
         """The shared header exception remains a raw source-form difference."""

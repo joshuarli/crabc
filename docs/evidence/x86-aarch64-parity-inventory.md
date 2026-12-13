@@ -67,9 +67,15 @@ expected summary from the baseline: the cut rows and callables move out of
 `matched` into the scope-cut counts, and every other count stays fixed. A
 callable or header that leaves the tree without a group still shows up as a
 reference-only difference or a missing pinned header and fails. A group whose
-callables are still declared fails too. Partial cuts cover callables only.
-Removing a type, object or non-callable macro from a retained header still
-needs its own baseline change.
+callables are still declared fails too. A group may also list `declarations`:
+the `enum`, `macro`, `record`, `typedef` and `variable` declarations it
+removes from a header the project keeps, each as a `kind` and `name`. The ABI
+matrix lists a cut declaration under the row's `scope_cut` and the record-layout
+matrix lists a cut record layout the same way; neither counts it as a
+difference, and both fail when the candidate still declares it or when no pinned
+header declares it. A declaration removed without a record is a reference-only
+difference and fails. A callable-only group needs no `declarations`, and a
+group that removes only declarations needs no `members`.
 
 The frozen settlement keeps its original commit, counts and digests. Each
 change to `compat/crabc-rs/coverage.toml` adds an entry to its

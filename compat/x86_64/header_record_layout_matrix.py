@@ -623,6 +623,36 @@ def compare_records(candidate: Sequence[Mapping[str, Any]], reference: Sequence[
     return {"candidate_only": candidate_only, "candidate_only_count": len(candidate_only), "reference_only": reference_only, "reference_only_count": len(reference_only), "incompatible": incompatible, "incompatible_count": len(incompatible), "matched_count": sum(left[key] == right[key] for key in set(left) & set(right))}
 
 
+def split_scope_cut_records(
+    records: Sequence[Mapping[str, Any]], scope_cut: inventory.ScopeCutRecord
+) -> tuple[list[Mapping[str, Any]], list[Mapping[str, Any]]]:
+    """Separate pinned-reference records a recorded declaration cut removes from retained ones."""
+
+    retained: list[Mapping[str, Any]] = []
+    cut: list[Mapping[str, Any]] = []
+    for record in records:
+        (cut if scope_cut.covers_record(record.get("name"), record.get("alias")) else retained).append(record)
+    return retained, cut
+
+
+def require_no_cut_records(records: Sequence[Mapping[str, Any]], scope_cut: inventory.ScopeCutRecord, location: str) -> None:
+    _, still_declared = split_scope_cut_records(records, scope_cut)
+    require(not still_declared, f"recorded scope-cut records are still laid out by {location}: {[record['key'] for record in still_declared]}")
+
+
+def require_recorded_records_observed(rows: Sequence[Mapping[str, Any]], scope_cut: inventory.ScopeCutRecord) -> None:
+    """Every recorded record cut must remove a pinned-reference record layout somewhere."""
+
+    observed = {
+        record["name"]
+        for row in rows
+        for record in (row.get("reference_records") or [])
+        if record.get("name") is not None and scope_cut.covers_record(record["name"], None)
+    }
+    missing = sorted(name for kind, name in scope_cut.declarations if kind == "record" and name not in observed)
+    require(not missing, f"recorded scope-cut records have no pinned-reference layout: {missing}")
+
+
 def record_summary(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     categories = Counter()
     field_categories = Counter()
@@ -703,7 +733,12 @@ def expected_summary(rows: Sequence[Mapping[str, Any]], candidate_records: Seque
     comparisons = Counter(str(row["comparison"]) for row in rows)
     candidate_summary = record_summary(candidate_records)
     reference_summary = record_summary(reference_records)
-    scope_cut_records = [record for row in rows if row["comparison"] == "scope-cut" for record in row["reference_records"]]
+    scope_cut_records = [
+        record
+        for row in rows
+        for record in (row["reference_records"] or [])
+        if row["comparison"] == "scope-cut" or record["key"] in row.get("scope_cut", ())
+    ]
     scope_cut_summary = record_summary(scope_cut_records)
     return {
         "candidate_field_categories": dict(sorted(candidate_summary["not_applicable_field_categories"].items())),
@@ -750,17 +785,20 @@ def build_report(compiler: str, project_include: Path, musl_include: Path, linux
                     rows.append({"header": header, "profile": profile.identifier, "candidate_status": "scope-cut", "candidate": None, "candidate_records": None, "comparison": "scope-cut", "reference": record_summary(reference_records), "reference_records": reference_records, "reference_status": "ok", "reference_detail": reference_detail})
                     continue
                 candidate_records, candidate_detail = tree_header_profile(compiler, profile, header, project_include, resource_include, linux_uapi_include, work_dir)
-                row: dict[str, Any] = {"header": header, "profile": profile.identifier, "candidate_status": "ok", "candidate_detail": candidate_detail, "candidate": record_summary(candidate_records), "candidate_records": candidate_records}
+                require_no_cut_records(candidate_records, scope_cut, f"{header}:{profile.identifier}")
+                row: dict[str, Any] = {"header": header, "profile": profile.identifier, "candidate_status": "ok", "candidate_detail": candidate_detail, "candidate": record_summary(candidate_records), "candidate_records": candidate_records, "scope_cut": []}
                 if header not in pinned_headers:
                     row.update({"comparison": "candidate-only-reviewed-project-c-abi-extension", "reference": None, "reference_records": None, "reference_status": "not-in-pinned-inventory"})
                 elif key in contract.oracle_not_applicable:
                     row.update({"comparison": "oracle-not-applicable", "reference": None, "reference_records": None, "reference_status": "oracle-not-applicable", "reference_detail": contract.oracle_not_applicable[key]})
                 else:
                     reference_records, reference_detail = tree_header_profile(compiler, profile, header, musl_include, resource_include, linux_uapi_include, work_dir)
-                    difference = compare_records(candidate_records, reference_records)
+                    retained_reference, cut_records = split_scope_cut_records(reference_records, scope_cut)
+                    difference = compare_records(candidate_records, retained_reference)
                     comparison = "matched" if difference["candidate_only_count"] == 0 and difference["reference_only_count"] == 0 and difference["incompatible_count"] == 0 else "mismatch"
-                    row.update({"comparison": comparison, "difference": difference, "reference": record_summary(reference_records), "reference_records": reference_records, "reference_status": "ok", "reference_detail": reference_detail})
+                    row.update({"comparison": comparison, "difference": difference, "reference": record_summary(reference_records), "reference_records": reference_records, "reference_status": "ok", "reference_detail": reference_detail, "scope_cut": [record["key"] for record in cut_records]})
                 rows.append(row)
+    require_recorded_records_observed(rows, scope_cut)
     candidate_records = [record for row in rows for record in (row["candidate_records"] or [])]
     reference_records = [record for row in rows for record in (row["reference_records"] or [])]
     summary = expected_summary(rows, candidate_records, reference_records, len(candidate_headers), len(pinned_headers), len(contract.profiles))
@@ -821,6 +859,7 @@ def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract 
         candidate_records.extend(candidate)
         require(row.get("candidate_status") == "ok" and isinstance(row.get("candidate"), Mapping), "record-layout candidate evidence is invalid")
         require(row["candidate"] == record_summary(candidate), "record-layout candidate row summary drifted")
+        require_no_cut_records(candidate, scope_cut, f"{row.get('header')}:{row.get('profile')}")
         comparison = row.get("comparison")
         require(comparison in allowed_comparisons, "record-layout comparison is invalid")
         if comparison in {"matched", "mismatch"}:
@@ -830,7 +869,9 @@ def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract 
             require(row["reference"] == record_summary(reference), "record-layout reference row summary drifted")
             difference = row.get("difference")
             require(isinstance(difference, Mapping), "record-layout row difference is missing")
-            expected_difference = compare_records(candidate, reference)
+            retained_reference, cut_records = split_scope_cut_records(reference, scope_cut)
+            require(row.get("scope_cut") == [record["key"] for record in cut_records], "record-layout row scope-cut records drifted")
+            expected_difference = compare_records(candidate, retained_reference)
             require(difference == expected_difference, "record-layout row difference counts drifted")
             expected_comparison = "matched" if not difference["candidate_only_count"] and not difference["reference_only_count"] and not difference["incompatible_count"] else "mismatch"
             require(comparison == expected_comparison, "record-layout row comparison drifted")
@@ -838,9 +879,12 @@ def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract 
             require(row.get("reference_status") == "oracle-not-applicable" and row.get("reference_records") is None and row.get("reference") is None, "record-layout oracle exception evidence is invalid")
             require(row.get("reference_detail") == contract.oracle_not_applicable.get((row.get("header"), row.get("profile"))), "record-layout oracle exception reason drifted")
             require("difference" not in row, "record-layout oracle exception has a difference")
+            require(row.get("scope_cut") == [], "record-layout oracle exception row has scope-cut records")
         else:
             require(row.get("reference_status") == "not-in-pinned-inventory" and row.get("reference_records") is None and row.get("reference") is None, "record-layout project-only evidence is invalid")
             require("difference" not in row, "record-layout project-only row has a difference")
+            require(row.get("scope_cut") == [], "record-layout project-only row has scope-cut records")
+    require_recorded_records_observed(rows, scope_cut)
     expected = expected_summary(rows, candidate_records, reference_records, candidate_count, len(pinned_headers), len(contract.profiles))
     require(dict(summary) == expected, "record-layout summary counts or categories drifted")
 

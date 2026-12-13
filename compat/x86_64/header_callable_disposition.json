@@ -2,6 +2,7 @@
   "contract_schema": "crabc.x86_64-header-callable-disposition/v2",
   "missing_reference_declaration_groups": [
     {
+      "declarations": [],
       "headers": [
         "netinet/ether.h"
       ],
@@ -21,6 +22,7 @@
       "source_oracle": "Pinned musl 1.2.6 netinet/ether.h and src/network/ether.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-insque-v1",
       "members": [
@@ -33,6 +35,7 @@
       "source_oracle": "Pinned musl 1.2.6 search.h and src/search/insque.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-a64l-v1",
       "members": [
@@ -45,6 +48,7 @@
       "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/misc/a64l.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-usershell-v1",
       "members": [
@@ -58,6 +62,7 @@
       "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getusershell.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-cuserid-v1",
       "members": [
@@ -69,6 +74,7 @@
       "source_oracle": "Pinned musl 1.2.6 stdio.h and src/legacy/cuserid.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-getpass-v1",
       "members": [
@@ -80,6 +86,7 @@
       "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getpass.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-lsearch-v1",
       "members": [
