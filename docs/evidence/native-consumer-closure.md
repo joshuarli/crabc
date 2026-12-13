@@ -853,6 +853,19 @@ replay and ownership review. That is Asterinas Forge-kernel work, not a crabc
 runtime question, and a new pair would not reproduce the recorded pins.
 Step 4 waits for step 2.
 
+A new pair built with the reviewed Forge release that pins the XSH userspace
+(`release-f69f189…`, backend `71afc2dd…`) is not possible: the release
+rejects `x86_64-unknown-none` ("target `x86_64-unknown-none-elf` is not
+supported by Forge yet"), with or without `FORGE_EXPERIMENTAL_X86_NONE`, and
+the earlier release backend `e8e4a2a0…` has no such support either. The lost
+`8c65638e…` was an unreleased build with that flag. Freestanding x86 support
+lives on Forge `review/asterinas-freestanding-x86` (`b7efc558`), tracked as
+[FRG-3](https://github.com/laputa-systems/forge/blob/main/TODO.md). The
+attempt also found that Asterinas `a9ca5325f` lacks the PVH note retention
+for Forge links (`76e76801f`), and that the pair and replay scripts hard-code
+the lost images, QEMU 11.0.5 and the old entry addresses, so a new pair needs
+them parameterized.
+
 **Step 3: pass.** Both builds ran as `/init` on one fixed kernel, the
 Asterinas `main` kernel `fdd83111…` recorded under [Asterinas
 guest](#asterinas-guest). QEMU 11.1.2 used TCG, Q35, `-cpu max`, one vCPU,

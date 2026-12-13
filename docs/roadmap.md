@@ -122,9 +122,11 @@ pins reproducible Forge `--no-store` crabc-linked and musl-linked XSH builds.
 Both run startup and SQLite as `/init` on one fixed Asterinas kernel under
 QEMU TCG, and the missing-init negative holds. Step 2 is blocked: the pinned
 control and Forge-runtime kernels, their source commit and their initrds are
-lost, so it needs a new kernel pair built at a reachable Asterinas commit with
-a named Forge backend, qualified on the Asterinas side, plus a runner that
-accepts the XSH initrd.
+lost, and no released Forge compiles `x86_64-unknown-none`
+([FRG-3](https://github.com/laputa-systems/forge/blob/main/TODO.md)). It needs
+a Forge backend with freestanding x86 support, either a release or an
+owner-approved review-branch pin, then a new kernel pair qualified on the
+Asterinas side and a runner that accepts the XSH initrd.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;
