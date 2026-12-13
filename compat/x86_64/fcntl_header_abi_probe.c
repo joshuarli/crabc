@@ -22,8 +22,6 @@ _Static_assert(offsetof(struct flock, l_type) == 0 &&
     offsetof(struct flock, l_pid) == 24, "x86 struct flock offsets");
 _Static_assert(sizeof(struct f_owner_ex) == 8 &&
     offsetof(struct f_owner_ex, pid) == 4, "x86 f_owner_ex layout");
-_Static_assert(sizeof(struct file_handle) == 8 &&
-    offsetof(struct file_handle, f_handle) == 8, "x86 file_handle layout");
 
 _Static_assert(O_RDONLY == 0 && O_WRONLY == 1 && O_RDWR == 2,
     "x86 access modes");

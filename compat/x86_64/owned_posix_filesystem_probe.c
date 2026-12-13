@@ -8,10 +8,7 @@
  *
  * The historical pathname APIs intentionally prove only their source contract:
  * `mktemp`, `tmpnam`, and `tempnam` return an unreserved absent pathname. The
- * fixture never treats one as an authority or creates it. File-handle outcomes
- * are likewise kernel/filesystem dependent. A successful handle is validated
- * on the actual execution-root filesystem; an unsupported or permission result
- * remains an explicit contained outcome rather than fabricated success.
+ * fixture never treats one as an authority or creates it.
  */
 #define _GNU_SOURCE 1
 
@@ -486,102 +483,6 @@ static int temporary_case(void)
     CHECK(symlink("lchmod-regular", "/work/temporary/lchmod-link") == 0);
     CHECK_ERR(lchmod("/work/temporary/lchmod-link", 0600), EOPNOTSUPP);
     puts("temporary ok");
-    return 0;
-}
-
-static int handles_case(void)
-{
-    struct {
-        struct file_handle header;
-        unsigned char bytes[MAX_HANDLE_SZ];
-    } storage;
-    struct {
-        struct file_handle header;
-        unsigned char bytes[MAX_HANDLE_SZ];
-    } missing_storage;
-    struct {
-        struct file_handle header;
-        unsigned char bytes[MAX_HANDLE_SZ];
-    } invalid_descriptor_storage;
-    int mount_id = 0;
-    int missing_mount_id = 0;
-    int invalid_descriptor_mount_id = 0;
-    int mount_descriptor = -1;
-    int name_result;
-    int name_errno;
-    int missing_result;
-    int missing_errno;
-    int invalid_descriptor_result;
-    int invalid_descriptor_errno;
-    int open_result = -2;
-    int open_errno = -2;
-    int invalid_open_result = -2;
-    int invalid_open_errno = -2;
-    struct stat expected;
-    struct stat reopened;
-
-    CHECK(ensure_directory("/work") == 0);
-    CHECK(ensure_directory("/work/handles") == 0);
-    CHECK(write_file("/work/handles/source", "handle source") == 0);
-    CHECK(chdir("/work/handles") == 0);
-    memset(&storage, 0, sizeof(storage));
-    storage.header.handle_bytes = MAX_HANDLE_SZ;
-    memset(&missing_storage, 0, sizeof(missing_storage));
-    missing_storage.header.handle_bytes = MAX_HANDLE_SZ;
-    memset(&invalid_descriptor_storage, 0, sizeof(invalid_descriptor_storage));
-    invalid_descriptor_storage.header.handle_bytes = MAX_HANDLE_SZ;
-
-    errno = E2BIG;
-    name_result = name_to_handle_at(AT_FDCWD, "source", &storage.header, &mount_id, 0);
-    name_errno = errno;
-    CHECK(name_result == 0 || name_result == -1);
-    errno = E2BIG;
-    missing_result = name_to_handle_at(AT_FDCWD, "missing", &missing_storage.header,
-                                        &missing_mount_id, 0);
-    missing_errno = errno;
-    CHECK(missing_result == -1);
-    errno = E2BIG;
-    invalid_descriptor_result = name_to_handle_at(-1, "source",
-                                                    &invalid_descriptor_storage.header,
-                                                    &invalid_descriptor_mount_id, 0);
-    invalid_descriptor_errno = errno;
-    CHECK(invalid_descriptor_result == -1);
-
-    if (name_result == 0) {
-        CHECK(mount_id > 0 && storage.header.handle_bytes > 0 &&
-              storage.header.handle_bytes <= MAX_HANDLE_SZ && storage.header.handle_type > 0);
-        mount_descriptor = open(".", O_PATH | O_DIRECTORY);
-        CHECK(mount_descriptor >= 0);
-        errno = E2BIG;
-        open_result = open_by_handle_at(mount_descriptor, &storage.header, O_RDONLY);
-        open_errno = errno;
-        if (open_result >= 0) {
-            CHECK(fstat(open_result, &reopened) == 0 && stat("source", &expected) == 0 &&
-                  reopened.st_dev == expected.st_dev && reopened.st_ino == expected.st_ino);
-            CHECK(close(open_result) == 0);
-        } else {
-            CHECK(open_result == -1);
-        }
-        /* This is an actual kernel-produced handle with a deliberately bad
-         * mount descriptor. The transcript preserves the raw negative result
-         * and errno instead of compressing it into an "unsupported" bucket. */
-        errno = E2BIG;
-        invalid_open_result = open_by_handle_at(-1, &storage.header, O_RDONLY);
-        invalid_open_errno = errno;
-        CHECK(invalid_open_result == -1);
-        CHECK(close(mount_descriptor) == 0);
-    }
-
-    /* Every call uses the valid non-null pathname and caller-owned storage
-     * required by `file_handles.rs`. The stdout comparison is deliberately
-     * exact: filesystem support and authority can vary, but it cannot hide a
-     * different raw syscall return or errno between the oracle and product. */
-    printf("handles raw name=%d errno=%d missing=%d errno=%d bad-dirfd=%d errno=%d "
-           "open=%d errno=%d bad-open=%d errno=%d\n",
-           name_result, name_errno, missing_result, missing_errno,
-           invalid_descriptor_result, invalid_descriptor_errno,
-           open_result, open_errno, invalid_open_result, invalid_open_errno);
-    CHECK(chdir("/") == 0);
     return 0;
 }
 
@@ -1167,61 +1068,6 @@ static int legacy_edges_case(void)
     return 0;
 }
 
-static int handle_edges_case(void)
-{
-    struct {
-        struct file_handle header;
-        unsigned char bytes[MAX_HANDLE_SZ];
-    } storage;
-    int mount_id = -7;
-    int result;
-    int result_errno;
-    unsigned required;
-    int descriptor;
-
-    CHECK(ensure_directory("/work") == 0);
-    CHECK(write_file("/work/handle-edges", "edges") == 0);
-
-    /* A zero-capacity handle reports the required capacity with EOVERFLOW. */
-    memset(&storage, 0, sizeof(storage));
-    storage.header.handle_bytes = 0;
-    errno = E2BIG;
-    result = name_to_handle_at(AT_FDCWD, "/work/handle-edges", &storage.header, &mount_id, 0);
-    result_errno = errno;
-    required = storage.header.handle_bytes;
-    printf("handle zero-capacity result=%d errno=%d sized=%d\n", result, result_errno,
-           required > 0 && required <= MAX_HANDLE_SZ);
-
-    memset(&storage, 0, sizeof(storage));
-    storage.header.handle_bytes = MAX_HANDLE_SZ + 1;
-    errno = E2BIG;
-    result = name_to_handle_at(AT_FDCWD, "/work/handle-edges", &storage.header, &mount_id, 0);
-    printf("handle oversized result=%d errno=%d\n", result, errno);
-
-    memset(&storage, 0, sizeof(storage));
-    storage.header.handle_bytes = MAX_HANDLE_SZ;
-    errno = E2BIG;
-    result = name_to_handle_at(AT_FDCWD, "/work/handle-edges", &storage.header, &mount_id,
-                               0x40000000);
-    printf("handle bad-flags result=%d errno=%d\n", result, errno);
-
-    descriptor = open("/work/handle-edges", O_RDONLY);
-    CHECK(descriptor >= 0);
-    memset(&storage, 0, sizeof(storage));
-    storage.header.handle_bytes = MAX_HANDLE_SZ;
-    errno = E2BIG;
-    result = name_to_handle_at(descriptor, "", &storage.header, &mount_id, AT_EMPTY_PATH);
-    printf("handle empty-path result=%d errno=%d\n", result, errno);
-    CHECK(close(descriptor) == 0);
-
-    memset(&storage, 0, sizeof(storage));
-    storage.header.handle_bytes = MAX_HANDLE_SZ + 1;
-    errno = E2BIG;
-    result = open_by_handle_at(AT_FDCWD, &storage.header, O_RDONLY);
-    printf("handle open-oversized result=%d errno=%d\n", result, errno);
-    return 0;
-}
-
 static int alias_edges_case(void)
 {
     struct stat metadata;
@@ -1356,8 +1202,6 @@ static int run_case(const char *name)
         return traversal_case();
     if (strcmp(name, "temporary") == 0)
         return temporary_case();
-    if (strcmp(name, "handles") == 0)
-        return handles_case();
     if (strcmp(name, "comparators") == 0)
         return comparator_case();
     if (strcmp(name, "directory-edges") == 0)
@@ -1372,8 +1216,6 @@ static int run_case(const char *name)
         return traversal_permissions_case();
     if (strcmp(name, "legacy-edges") == 0)
         return legacy_edges_case();
-    if (strcmp(name, "handle-edges") == 0)
-        return handle_edges_case();
     if (strcmp(name, "alias-edges") == 0)
         return alias_edges_case();
     if (strcmp(name, "namespace-boundaries") == 0)

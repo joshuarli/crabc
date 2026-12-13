@@ -14,7 +14,7 @@ callable_extension_contract = "compat/x86_64/header_callable_extension_contract.
 public_headers = "compat/x86_64/public_headers.txt"
 generated_report = "compat/x86_64/generated/header_declaration_macro_visibility_matrix/report.json"
 pinned_public_header_count = 183
-candidate_public_header_count = 191
+candidate_public_header_count = 190
 profiles = ["c11-gnu", "cxx17-gnu", "c11-strict", "c11-posix-2008", "c11-xopen-700", "c11-bsd", "cxx17-strict"]
 
 [policy]

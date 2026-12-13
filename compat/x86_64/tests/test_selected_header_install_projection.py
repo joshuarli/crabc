@@ -50,7 +50,6 @@ class SelectedHeaderInstallProjectionTests(unittest.TestCase):
                 ("daemon.h", "excluded-from-x86-selected-install-surface"),
                 ("dn_expand.h", "excluded-from-x86-selected-install-surface"),
                 ("linux/capability.h", "excluded-from-x86-selected-install-surface"),
-                ("lrand48.h", "excluded-from-x86-selected-install-surface"),
                 ("pthread_atfork.h", "excluded-from-x86-selected-install-surface"),
                 ("stdatomic.h", "excluded-from-x86-selected-install-surface"),
                 ("strverscmp.h", "excluded-from-x86-selected-install-surface"),

@@ -11,7 +11,6 @@ readonly OWNED_IO_CANCELLATION_PROBES=(
     owned_semaphore_cancellation
     owned_signal_wait_cancellation
     owned_entropy_cancellation
-    owned_sysv_message_cancellation
 )
 
 owned_io_cancellation_headers() {
@@ -26,7 +25,6 @@ owned_io_cancellation_headers() {
         owned_semaphore_cancellation) printf '%s\n' semaphore.h sys/mman.h ;;
         owned_signal_wait_cancellation) printf '%s\n' signal.h time.h ;;
         owned_entropy_cancellation) printf '%s\n' sys/random.h sys/mman.h ;;
-        owned_sysv_message_cancellation) printf '%s\n' sys/msg.h sys/ipc.h sys/wait.h ;;
         *) return 1 ;;
     esac
 }

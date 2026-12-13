@@ -30,9 +30,6 @@ readonly -a STRICT_FEATURE_ARGS=(
 )
 readonly -a CXX_SYMBOLS=(
     atof
-    ecvt
-    fcvt
-    gcvt
     getsubopt
     strtod
     strtod_l
@@ -169,7 +166,7 @@ check_cxx_c_linkage() {
         fi
     done
 
-    if grep -Eq '^_Z.*(atof|ecvt|fcvt|gcvt|getsubopt|strto|wcsto)' <<<"$undefined"; then
+    if grep -Eq '^_Z.*(atof|getsubopt|strto|wcsto)' <<<"$undefined"; then
         printf 'C++ linkage mismatch: %s retains a mangled float-parser reference\n' \
             "$label" >&2
         return 1

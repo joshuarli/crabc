@@ -27,13 +27,13 @@ readonly LINUX_UAPI_INCLUDE="$LINUX_UAPI_ROOT/include"
 # record (header_callable_disposition.toml) removes leave the project tree, so
 # the candidate and record counts are derived from it below.
 readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183
-readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=191
-readonly EXPECTED_CANDIDATE_ONLY_HEADER_COUNT=8
+readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=190
+readonly EXPECTED_CANDIDATE_ONLY_HEADER_COUNT=7
 # One record is one resolved public header through one intentional language /
 # feature-profile consumer. Keep this closed seven-profile matrix distinct
 # from declaration, layout, linkage, and runtime evidence.
 readonly EXPECTED_PROFILE_COUNT=7
-readonly BASELINE_RECORD_COUNT=1337
+readonly BASELINE_RECORD_COUNT=1330
 readonly -a PROFILES=(c11-gnu cxx17-gnu c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict)
 # Pinned musl 1.2.6 itself cannot consume <aio.h> in the macro-free C11/C++17
 # profiles: its public record embeds struct sigevent while <signal.h> keeps

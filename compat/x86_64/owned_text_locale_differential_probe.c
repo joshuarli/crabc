@@ -2078,41 +2078,9 @@ static void test_wide_floats(void)
     }
 }
 
-static void test_legacy_decimal(void)
+static void test_getsubopt(void)
 {
-    section("legacy-decimal");
-    static const double values[] = { 0.0, -0.0, 1.0, -1.5, 123.456, 1e-5, 9.99999, 1e300, 0.5, 2.5, 1e22, 1.0 / 3.0 };
-    for (size_t i = 0; i < sizeof values / sizeof values[0]; i++) {
-        for (int nd = 0; nd <= 17; nd += 3) {
-            int dec = 0, sign = 0;
-            char *e = ecvt(values[i], nd, &dec, &sign);
-            put_s("ecvt ");
-            put_u(i);
-            put_s(" ");
-            put_i(nd);
-            put_s(" ");
-            put_cstr(e);
-            put_s(" ");
-            put_i(dec);
-            put_s(" ");
-            put_i(sign);
-            char *f = fcvt(values[i], nd, &dec, &sign);
-            put_s(" fcvt ");
-            put_cstr(f);
-            put_s(" ");
-            put_i(dec);
-            put_s(" ");
-            put_i(sign);
-            char buf[64];
-            memset(buf, 0, sizeof buf);
-            char *g = gcvt(values[i], nd ? nd : 1, buf);
-            put_s(" gcvt ");
-            put_i(g == buf);
-            put_s(" ");
-            put_cstr(buf);
-            nl();
-        }
-    }
+    section("getsubopt");
     {
         char opts[] = "ro,rw=5,bogus,,size=10,ro";
         char *const tokens[] = { "ro", "rw", "size", NULL };
@@ -2411,7 +2379,7 @@ int crabc_x86_64_text_locale_differential_probe(void)
     test_iconv_more();
     test_wide_integers();
     test_wide_floats();
-    test_legacy_decimal();
+    test_getsubopt();
     test_mbrtowc_extreme();
     test_thread_locale();
     section("end");

@@ -82,8 +82,7 @@ assert_candidate_excludes_context_abi() {
     local symbol
 
     for symbol in bsearch __qsort_r qsort_r __tsearch_balance \
-        tdelete tdestroy tfind tsearch twalk hcreate hcreate_r hdestroy \
-        hdestroy_r hsearch hsearch_r; do
+        tdelete tdestroy tfind tsearch twalk; do
         if awk -v symbol="$symbol" '$8 == symbol { found = 1 } END { exit !found }' \
             "$symbols"; then
             fail "candidate accidentally selects ${symbol}"

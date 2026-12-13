@@ -23,7 +23,7 @@ readonly REPORT_PATH="$REPORT_DIR/latest.tsv"
 # scope-cut record removes (header_callable_disposition.toml) leave the project
 # tree, so the candidate and per-status expectations are derived from it below.
 readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183
-readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=191
+readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=190
 readonly BASELINE_COMPILE_OK_COUNT=180
 readonly BASELINE_REFERENCE_UAPI_UNAVAILABLE_COUNT=3
 readonly EXPECTED_CANDIDATE_ONLY_COUNT=8

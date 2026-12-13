@@ -651,7 +651,7 @@ class NativeFamilyAdmissionTests(unittest.TestCase):
                     for entry in workloads.DYNAMIC_ENTRIES
                 },
             }
-        self.assertEqual(sum(len(capability.symbols) for capability in catalog.capabilities.values()), 149)
+        self.assertEqual(sum(len(capability.symbols) for capability in catalog.capabilities.values()), 145)
         return {
             'workloads': [dataclasses.asdict(workload) for workload in roster],
             'runs': runs,
@@ -661,9 +661,9 @@ class NativeFamilyAdmissionTests(unittest.TestCase):
     def test_admission_proves_every_frozen_capability_spelling_and_product_cell(self):
         proof = execution.admission_proof(ROOT, self.native, self.matrix)
         self.assertEqual(proof['capability_count'], 9)
-        self.assertEqual(proof['symbol_count'], 149)
-        self.assertEqual(proof['static_spelling_cell_count'], 149 * 6)
-        self.assertEqual(proof['dynamic_spelling_cell_count'], 149 * 12)
+        self.assertEqual(proof['symbol_count'], 145)
+        self.assertEqual(proof['static_spelling_cell_count'], 145 * 6)
+        self.assertEqual(proof['dynamic_spelling_cell_count'], 145 * 12)
         self.assertEqual(set(proof['capability_symbols']), {
             'filesystem.lchmod-unsupported', 'filesystem.stat-compat', 'filesystem.directory',
             'filesystem.extensions', 'process.control', 'process.credentials',

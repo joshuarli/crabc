@@ -247,7 +247,7 @@ def load_contract(path: Path = CONTRACT_PATH) -> InventoryContract:
     pinned_count = raw.get("pinned_public_header_count")
     candidate_count = raw.get("candidate_public_header_count")
     require(pinned_count == 183, "inventory pinned public header count changed")
-    require(candidate_count == 191, "inventory candidate public header count changed")
+    require(candidate_count == 190, "inventory candidate public header count changed")
 
     return InventoryContract(
         public_headers=relative_project_path(raw.get("public_headers"), "public_headers"),
@@ -309,7 +309,7 @@ def candidate_header_paths(
     require(scope_cut_headers <= set(pinned_headers), "a recorded scope-cut header is not a pinned public header")
     paths = public_header_paths(project_include)
     require(scope_cut_headers.isdisjoint(paths), "candidate public header tree still contains a recorded scope-cut header")
-    require(len(paths) + len(scope_cut_headers) == 191, "candidate public header count changed")
+    require(len(paths) + len(scope_cut_headers) == 190, "candidate public header count changed")
     require(
         set(pinned_headers) - scope_cut_headers <= set(paths),
         "candidate public header tree omits a pinned public header",

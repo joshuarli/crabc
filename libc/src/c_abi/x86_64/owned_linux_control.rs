@@ -7,7 +7,6 @@
 //! - `src/unistd/acct.c`: `acct`;
 //! - `src/linux/cap.c`: `capget`, `capset`;
 //! - `src/linux/module.c`: `init_module`, `delete_module`;
-//! - `src/linux/fanotify.c`: `fanotify_init`, `fanotify_mark`;
 //! - `src/linux/klogctl.c`, `pivot_root.c`, `quotactl.c`, `reboot.c`,
 //!   `setns.c`, and `unshare.c`: their same-named C entries;
 //! - `src/linux/swap.c`: `swapon`, `swapoff`;
@@ -108,31 +107,6 @@ static_archive_member! { module_source {
     #[no_mangle]
     pub unsafe extern "C" fn delete_module(name: *const c_char, flags: c_uint) -> c_int {
         c_status(unsafe { raw_syscall::syscall2(raw_syscall::SYS_DELETE_MODULE, name as i64, flags as i64) })
-    }
-}}
-
-
-// Musl's `src/linux/fanotify.c` object.
-static_archive_member! { fanotify_source {
-    /// Create a Linux fanotify group descriptor.
-    ///
-    /// # Safety
-    /// The caller owns the returned descriptor and must service any requested
-    /// permission events so that monitored filesystem operations can progress.
-    #[no_mangle]
-    pub unsafe extern "C" fn fanotify_init(flags: c_uint, event_flags: c_uint) -> c_int {
-        c_status(unsafe { raw_syscall::syscall2(raw_syscall::SYS_FANOTIFY_INIT, flags as i64, event_flags as i64) })
-    }
-
-    /// Change the marks attached to a Linux fanotify group.
-    ///
-    /// # Safety
-    /// The descriptors must remain live, and a required non-null `path` must be
-    /// readable and NUL-terminated. The caller owns group access, mark lifetime,
-    /// and servicing of any resulting permission events.
-    #[no_mangle]
-    pub unsafe extern "C" fn fanotify_mark(descriptor: c_int, flags: c_uint, mask: u64, directory: c_int, path: *const c_char) -> c_int {
-        c_status(unsafe { raw_syscall::syscall5(raw_syscall::SYS_FANOTIFY_MARK, descriptor as i64, flags as i64, mask as i64, directory as i64, path as i64) })
     }
 }}
 

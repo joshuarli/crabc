@@ -256,12 +256,10 @@ static int check_wide_records(void)
 
 #if !defined(CRABC_CALLBACK_ALGORITHMS_FREESTANDING)
 /* Comparator reentry uses independent caller records. No callback mutates
- * the array or tree being ordered, and no returned hash entry survives table
- * destruction. The normal allocation provider owns every scratch block. */
+ * the array or tree being ordered. The normal allocation provider owns every
+ * scratch block. */
 struct callback_owner {
-    char hash_key[16];
-    int hash_value;
-    ENTRY *entry;
+    int state;
     int *keys[5];
     unsigned calls, visits, destroyed;
     unsigned visited_keys, destroyed_keys;
@@ -285,10 +283,7 @@ static void exercise_callback_owner(void)
     free(grown);
     if (bsearch(&key, sorted, 4, sizeof key, compare_int) != sorted + 2)
         owner->failed = 1;
-    ENTRY lookup = { owner->hash_key, NULL };
-    ENTRY *entry = hsearch(lookup, FIND);
-    if (entry != owner->entry || !entry || entry->data != &owner->hash_value ||
-            entry->key != owner->hash_key) owner->failed = 1;
+    if (owner->state != 41) owner->failed = 1;
     ++owner->calls;
 }
 
@@ -338,9 +333,7 @@ static void destroy_allocating(void *key)
 
 static int check_reentrant_caller_ownership(void)
 {
-    struct callback_owner owner = { .hash_key = "callback-owner", .hash_value = 41 };
-    ENTRY item = { owner.hash_key, &owner.hash_value };
-    if (!hcreate(16) || !(owner.entry = hsearch(item, ENTER))) return 1;
+    struct callback_owner owner = { .state = 41 };
     active_owner = &owner;
     int values[] = { 4, 1, 7, 2, 5 };
     qsort(values, 5, sizeof values[0], compare_allocating);
@@ -369,7 +362,6 @@ static int check_reentrant_caller_ownership(void)
      * removed key; the returned parent hint is never dereferenced. */
     if (!tdelete(keys[2], &root, compare_allocating)) {
         tdestroy(root, destroy_allocating);
-        hdestroy();
         active_owner = NULL;
         return 4;
     }
@@ -379,8 +371,7 @@ static int check_reentrant_caller_ownership(void)
     tdestroy(root, destroy_allocating);
     root = NULL;
     if (owner.destroyed != 4 || owner.destroyed_keys != 31 ||
-            !owner.calls || owner.hash_value != 41) owner.failed = 1;
-    hdestroy();
+            !owner.calls || owner.state != 41) owner.failed = 1;
     active_owner = NULL;
     return owner.failed ? 4 : 0;
 }

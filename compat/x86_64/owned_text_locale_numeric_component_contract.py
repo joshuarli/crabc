@@ -33,7 +33,6 @@ ROWS = (
     ("locale.core", "narrow-ctype-collation", ("locale-narrow",)),
     ("locale.core", "object-wide", ("locale-object-wide",)),
     ("locale.core", "alias-contract", ("locale-alias-contract",)),
-    ("locale.core", "strfmon", ("strfmon",)),
     ("text.wide-multibyte", "locale-object-wide", ("locale-object-wide",)),
     ("text.wide-multibyte", "multibyte", ("locale-multibyte",)),
     ("text.wide-multibyte", "wide-character", ("wide-character",)),
@@ -70,7 +69,6 @@ OBJECT_ROLES = (
     ("locale-multibyte", "compat/x86_64/libc_locale_multibyte_probe.c", "main=crabc_text_locale_numeric_locale_multibyte_private_main", "normal"),
     ("wide-character", "compat/x86_64/libc_wide_character_probe.c", "main=crabc_text_locale_numeric_wide_character_private_main", "normal"),
     ("locale-alias-contract", "compat/x86_64/locale_alias_contract_probe.c", None, "alias"),
-    ("strfmon", "compat/x86_64/owned_strfmon_probe.c", "main=crabc_text_locale_numeric_strfmon_private_main", "normal"),
     ("wide-conversion", "compat/x86_64/owned_wide_conversion_probe.c", "main=crabc_text_locale_numeric_wide_conversion_private_main", "normal"),
     ("uchar-stateful", "compat/x86_64/libc_uchar_stateful_probe.c", "main=crabc_text_locale_numeric_uchar_stateful_private_main", "normal"),
     ("c32rtomb", "compat/x86_64/libc_c32rtomb_probe.c", "main=crabc_text_locale_numeric_c32rtomb_private_main", "normal"),
@@ -154,8 +152,8 @@ EXECUTION_CELLS = (
 # role has different evidence because it intentionally supplies public
 # definitions itself.
 PROVIDER_SYMBOLS = (
-    # numeric.parse-float-locale (all 23 frozen spellings)
-    "atof", "ecvt", "fcvt", "gcvt", "getsubopt", "strtod", "strtod_l", "strtof",
+    # numeric.parse-float-locale (all 20 frozen spellings)
+    "atof", "getsubopt", "strtod", "strtod_l", "strtof",
     "strtof_l", "strtold", "strtold_l", "wcstod", "wcstof", "wcstoimax", "wcstol",
     "wcstold", "wcstoll", "wcstoul", "wcstoull", "wcstoumax", "__strtod_l",
     "__strtof_l", "__strtold_l",
@@ -168,8 +166,8 @@ PROVIDER_SYMBOLS = (
     "iswcntrl_l", "iswctype_l", "iswdigit_l", "iswgraph_l", "iswlower_l",
     "iswprint_l", "iswpunct_l", "iswspace_l", "iswupper_l", "iswxdigit_l",
     "isxdigit_l", "localeconv", "newlocale", "nl_langinfo", "nl_langinfo_l",
-    "setlocale", "strcasecmp", "strcasecmp_l", "strcoll", "strcoll_l", "strerror_l", "strfmon",
-    "strfmon_l", "strncasecmp", "strncasecmp_l", "strxfrm", "strxfrm_l", "tolower_l",
+    "setlocale", "strcasecmp", "strcasecmp_l", "strcoll", "strcoll_l", "strerror_l",
+    "strncasecmp", "strncasecmp_l", "strxfrm", "strxfrm_l", "tolower_l",
     "toupper_l", "towctrans_l", "towlower_l", "towupper_l", "uselocale", "wcscasecmp_l",
     "wcscoll", "wcscoll_l", "wcsftime_l", "wcsncasecmp_l", "wcsxfrm", "wcsxfrm_l", "wctrans_l",
     "wctype_l",
@@ -232,8 +230,8 @@ def load_capability_roster(root: Path = ROOT) -> dict[str, tuple[str, ...]]:
         if not isinstance(symbols, list) or not all(isinstance(symbol, str) for symbol in symbols):
             raise ContractError(f"{capability} has no literal symbol inventory")
         result[capability] = tuple(symbols)
-    if len(result["numeric.parse-float-locale"]) != 23:
-        raise ContractError("numeric float roster is no longer the frozen 23-entry boundary")
+    if len(result["numeric.parse-float-locale"]) != 20:
+        raise ContractError("numeric float roster is no longer the frozen 20-entry boundary")
     if result["text.iconv"] != ("iconv", "iconv_close", "iconv_open"):
         raise ContractError("iconv roster differs from the fixed UTF row")
     if len(ROWS) != len({(capability, row) for capability, row, _roles in ROWS}) or \

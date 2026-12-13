@@ -67,7 +67,6 @@ PROJECT_ONLY_PATHS = (
     "daemon.h",
     "dn_expand.h",
     "linux/capability.h",
-    "lrand48.h",
     "pthread_atfork.h",
     "stdatomic.h",
     "strverscmp.h",
@@ -285,7 +284,7 @@ def load_contract(path: Path = CONTRACT_PATH) -> MatrixContract:
     profiles = string_tuple(raw["profiles"], "profiles")
     require(profiles == PROFILES, "callable visibility matrix profile order changed")
     require(raw["pinned_public_header_count"] == 183, "callable visibility matrix pinned header count changed")
-    require(raw["candidate_public_header_count"] == 191, "callable visibility matrix candidate header count changed")
+    require(raw["candidate_public_header_count"] == 190, "callable visibility matrix candidate header count changed")
     callable_extension_contract_path = relative_project_path(
         raw["callable_extension_contract"], "callable_extension_contract"
     )

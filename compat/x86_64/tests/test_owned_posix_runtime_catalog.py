@@ -22,7 +22,7 @@ class OwnedPosixRuntimeCatalogTests(unittest.TestCase):
     def test_checked_catalog_accounts_for_all_selected_capabilities_without_qualification(self):
         result = self.validate()
         self.assertEqual(set(result.capabilities), set(self.expected))
-        self.assertEqual(sum(len(row.symbols) for row in result.capabilities.values()), 149)
+        self.assertEqual(sum(len(row.symbols) for row in result.capabilities.values()), 145)
         self.assertEqual(len(result.static_cells), 6)
         self.assertEqual(len(result.dynamic_cells), 12)
         self.assertEqual(result.status, "proposal")

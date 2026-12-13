@@ -393,11 +393,6 @@ path = "../tests/daemon.rs"
 
 
 [[test]]
-name = "decimal_conversions"
-path = "../tests/decimal_conversions.rs"
-
-
-[[test]]
 name = "directory_streams_exports"
 path = "../tests/directory_streams_exports.rs"
 
@@ -458,11 +453,6 @@ path = "../tests/extended_attributes_exports.rs"
 
 
 [[test]]
-name = "fanotify_exports"
-path = "../tests/fanotify_exports.rs"
-
-
-[[test]]
 name = "fclose_lifecycle"
 path = "../tests/fclose_lifecycle.rs"
 
@@ -483,11 +473,6 @@ path = "../tests/fenv.rs"
 
 
 [[test]]
-name = "file_handle_exports"
-path = "../tests/file_handle_exports.rs"
-
-
-[[test]]
 name = "filesystem_paths_exports"
 path = "../tests/filesystem_paths_exports.rs"
 
@@ -505,11 +490,6 @@ path = "../tests/filesystem_traversal.rs"
 [[test]]
 name = "fnmatch"
 path = "../tests/fnmatch.rs"
-
-
-[[test]]
-name = "getdate"
-path = "../tests/getdate.rs"
 
 
 [[test]]
@@ -751,11 +731,6 @@ path = "../tests/locale.rs"
 [[test]]
 name = "locale_exports"
 path = "../tests/locale_exports.rs"
-
-
-[[test]]
-name = "lrand48"
-path = "../tests/lrand48.rs"
 
 
 [[test]]

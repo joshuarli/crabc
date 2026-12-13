@@ -3,7 +3,7 @@
 #
 # The installed dynamic driver compiles one workload object. Pinned musl and
 # static/static-PIE/dynamic PIE/non-PIE links consume that exact object, so the
-# 18-symbol Linux-control probe has one header and application boundary.
+# 16-symbol Linux-control probe has one header and application boundary.
 set -euo pipefail
 ulimit -c 0
 

@@ -35,7 +35,6 @@ class OwnedTextLocaleNumericComponentTests(unittest.TestCase):
                 ("locale.core", "narrow-ctype-collation", ("locale-narrow",)),
                 ("locale.core", "object-wide", ("locale-object-wide",)),
                 ("locale.core", "alias-contract", ("locale-alias-contract",)),
-                ("locale.core", "strfmon", ("strfmon",)),
                 ("text.wide-multibyte", "locale-object-wide", ("locale-object-wide",)),
                 ("text.wide-multibyte", "multibyte", ("locale-multibyte",)),
                 ("text.wide-multibyte", "wide-character", ("wide-character",)),
@@ -69,7 +68,6 @@ class OwnedTextLocaleNumericComponentTests(unittest.TestCase):
             "compat/x86_64/libc_locale_multibyte_probe.c",
             "compat/x86_64/libc_wide_character_probe.c",
             "compat/x86_64/locale_alias_contract_probe.c",
-            "compat/x86_64/owned_strfmon_probe.c",
             "compat/x86_64/owned_wide_conversion_probe.c",
             "compat/x86_64/libc_uchar_stateful_probe.c",
             "compat/x86_64/libc_c32rtomb_probe.c",
@@ -114,7 +112,6 @@ class OwnedTextLocaleNumericComponentTests(unittest.TestCase):
             "crabc_x86_64_locale_wide_iconv_probe",
             "crabc_x86_64_locale_multibyte_probe",
             "crabc_x86_64_wide_character_probe",
-            "crabc_x86_64_owned_strfmon_probe",
             "crabc_x86_64_owned_wide_conversion_probe",
             "crabc_x86_64_uchar_stateful_probe",
             "crabc_x86_64_c32rtomb_probe",
@@ -134,8 +131,6 @@ class OwnedTextLocaleNumericComponentTests(unittest.TestCase):
         self.assertNotIn("crabc_x86_64_locale_alias_contract_probe", source)
 
         for relative, callable_name, guard in (
-            ("compat/x86_64/owned_strfmon_probe.c", "crabc_x86_64_owned_strfmon_probe",
-             "CRABC_OWNED_STRFMON_COMPONENT_FREESTANDING"),
             ("compat/x86_64/owned_wide_conversion_probe.c", "crabc_x86_64_owned_wide_conversion_probe",
              "CRABC_OWNED_WIDE_CONVERSION_COMPONENT_FREESTANDING"),
         ):
@@ -178,14 +173,14 @@ class OwnedTextLocaleNumericComponentTests(unittest.TestCase):
     def test_exact_coverage_boundary_and_abi_proof_are_not_symbol_only(self) -> None:
         roster = contract.load_capability_roster(ROOT)
         self.assertEqual(tuple(roster), contract.CAPABILITIES)
-        self.assertEqual(len(roster["numeric.parse-float-locale"]), 23)
+        self.assertEqual(len(roster["numeric.parse-float-locale"]), 20)
         self.assertIn("strtold", roster["numeric.parse-float-locale"])
-        self.assertIn("strfmon_l", roster["locale.core"])
+        self.assertIn("uselocale", roster["locale.core"])
         self.assertIn("wcsdup", roster["text.wide-multibyte"])
         self.assertEqual(roster["text.iconv"], ("iconv", "iconv_close", "iconv_open"))
         self.assertTrue(evidence.REQUIRED_PROVIDER_SYMBOLS)
         self.assertIn("strtold", evidence.REQUIRED_PROVIDER_SYMBOLS)
-        self.assertIn("strfmon_l", evidence.REQUIRED_PROVIDER_SYMBOLS)
+        self.assertIn("uselocale", evidence.REQUIRED_PROVIDER_SYMBOLS)
         self.assertIn("iconv_open", evidence.REQUIRED_PROVIDER_SYMBOLS)
         self.assertIn("locale_t", contract.ABI_CONTRACT)
         self.assertIn("binary80", contract.ABI_CONTRACT)

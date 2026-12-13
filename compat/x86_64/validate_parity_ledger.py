@@ -443,7 +443,6 @@ EXPECTED_PUBLIC_HEADER_CANDIDATE_ONLY = {
     "daemon.h",
     "dn_expand.h",
     "linux/capability.h",
-    "lrand48.h",
     "pthread_atfork.h",
     "stdatomic.h",
     "strverscmp.h",
@@ -464,7 +463,7 @@ EXPECTED_LINUX_5_10_UAPI_HEADER_COUNT = 935
 EXPECTED_LINUX_5_10_UAPI_HEADER_MANIFEST_SHA256 = (
     "00cdc98ceb35926f68dc57dc0d84a989a6df4f60f84b1ae5981b54bb1088eb0e"
 )
-EXPECTED_CANDIDATE_HEADER_CLOSURE_RECORD_COUNT = 1337
+EXPECTED_CANDIDATE_HEADER_CLOSURE_RECORD_COUNT = 1330
 EXPECTED_CANDIDATE_HEADER_CLOSURE_ORACLE_NOT_APPLICABLE_ROWS = (
     "aio.h:c11-strict",
     "aio.h:cxx17-strict",
@@ -477,10 +476,10 @@ EXPECTED_SELECTED_HEADER_INSTALL_PROJECTION_COMMAND = (
 )
 EXPECTED_HEADER_ABI_MATRIX_COMMAND = "./scripts/dev-x86_64.sh header-abi-matrix"
 EXPECTED_HEADER_ABI_MATRIX_SUMMARY = {
-    "candidate_public_header_count": 191,
+    "candidate_public_header_count": 190,
     "comparison_counts": {
         "candidate-only-reviewed-native-callable-extension": 28,
-        "candidate-only-reviewed-project-c-abi-extension": 56,
+        "candidate-only-reviewed-project-c-abi-extension": 49,
         "matched": 1250,
         "mismatch": 2,
         "oracle-not-applicable": 1,
@@ -497,7 +496,7 @@ EXPECTED_HEADER_ABI_MATRIX_SUMMARY = {
     "profile_count": 7,
     "reviewed_native_callable_extension_fact_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
-    "row_count": 1337,
+    "row_count": 1330,
 }
 EXPECTED_HEADER_RECORD_LAYOUT_MATRIX_COMMAND = (
     "./scripts/dev-x86_64.sh header-record-layout-matrix"
@@ -508,11 +507,11 @@ EXPECTED_HEADER_RECORD_LAYOUT_MATRIX_SUMMARY = {
         "flexible-tail": 31,
         "non-addressable-field": 10,
     },
-    "candidate_public_header_count": 191,
+    "candidate_public_header_count": 190,
     "candidate_record_categories": {"anonymous-only": 452, "incomplete": 118},
     "candidate_record_count": 2615,
     "comparison_counts": {
-        "candidate-only-reviewed-project-c-abi-extension": 56,
+        "candidate-only-reviewed-project-c-abi-extension": 49,
         "matched": 1280,
         "oracle-not-applicable": 1,
     },
@@ -532,7 +531,7 @@ EXPECTED_HEADER_RECORD_LAYOUT_MATRIX_SUMMARY = {
     },
     "reference_record_categories": {"anonymous-only": 438, "incomplete": 115},
     "reference_record_count": 2562,
-    "row_count": 1337,
+    "row_count": 1330,
 }
 EXPECTED_HEADER_DECLARATION_MACRO_VISIBILITY_MATRIX_COMMAND = (
     "./scripts/dev-x86_64.sh header-declaration-macro-visibility-matrix"
@@ -546,11 +545,11 @@ EXPECTED_HEADER_CALLABLE_DISPOSITION_COMMAND = (
 EXPECTED_HEADER_DECLARATION_MACRO_VISIBILITY_MATRIX_SUMMARY = {
     "candidate_only_identity_count": 0,
     "candidate_only_identity_kind_counts": {},
-    "candidate_public_header_count": 191,
+    "candidate_public_header_count": 190,
     "comparable_row_count": 1252,
     "comparison_counts": {
         "candidate-only-reviewed-native-callable-extension": 28,
-        "candidate-only-reviewed-project-c-abi-extension": 56,
+        "candidate-only-reviewed-project-c-abi-extension": 49,
         "matched": 1252,
         "oracle-not-applicable": 1,
     },
@@ -567,17 +566,17 @@ EXPECTED_HEADER_DECLARATION_MACRO_VISIBILITY_MATRIX_SUMMARY = {
     "pinned_public_header_count": 183,
     "pinned_row_count": 1281,
     "profile_count": 7,
-    "project_only_candidate_fact_count": 2137,
-    "project_only_header_count": 8,
-    "project_only_row_count": 56,
+    "project_only_candidate_fact_count": 2074,
+    "project_only_header_count": 7,
+    "project_only_row_count": 49,
     "reference_only_identity_count": 0,
     "reference_only_identity_kind_counts": {},
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
-    "row_count": 1337,
+    "row_count": 1330,
     "source_form_comparison_counts": {
         "candidate-only-reviewed-native-callable-extension": 28,
-        "candidate-only-reviewed-project-c-abi-extension": 56,
+        "candidate-only-reviewed-project-c-abi-extension": 49,
         "matched": 1250,
         "mismatch": 2,
         "oracle-not-applicable": 1,
@@ -589,11 +588,11 @@ EXPECTED_HEADER_DECLARATION_MACRO_VISIBILITY_MATRIX_SUMMARY = {
 
 EXPECTED_CALLABLE_VISIBILITY_MATRIX_BASELINE_SUMMARY = {
     "candidate_only_callable_count": 28,
-    "candidate_public_header_count": 191,
+    "candidate_public_header_count": 190,
     "comparable_row_count": 1252,
     "comparison_counts": {
         "candidate-only-reviewed-native-callable-extension": 28,
-        "candidate-only-reviewed-project-c-abi-extension": 56,
+        "candidate-only-reviewed-project-c-abi-extension": 49,
         "matched": 1252,
         "oracle-not-applicable": 1,
     },
@@ -608,13 +607,13 @@ EXPECTED_CALLABLE_VISIBILITY_MATRIX_BASELINE_SUMMARY = {
     "pinned_public_header_count": 183,
     "pinned_row_count": 1281,
     "profile_count": 7,
-    "project_only_callable_count": 407,
-    "project_only_header_count": 8,
-    "project_only_row_count": 56,
+    "project_only_callable_count": 344,
+    "project_only_header_count": 7,
+    "project_only_row_count": 49,
     "reference_only_callable_count": 0,
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
-    "row_count": 1337,
+    "row_count": 1330,
 }
 
 
@@ -1675,9 +1674,6 @@ FLOAT_PARSE_SYMBOLS = ("strtof", "strtod", "strtold", "atof")
 
 FLOAT_PARSE_LOCALE_SYMBOLS = (
     "atof",
-    "ecvt",
-    "fcvt",
-    "gcvt",
     "getsubopt",
     "strtod",
     "strtod_l",
@@ -1923,34 +1919,6 @@ MQ_SETATTR_UNSELECTED_SYMBOLS = (
     "mq_unlink",
 )
 
-SYSV_MESSAGE_SHARED_MEMORY_SYMBOLS = (
-    "ftok",
-    "msgget",
-    "msgsnd",
-    "msgrcv",
-    "msgctl",
-    "shmget",
-    "shmat",
-    "shmdt",
-    "shmctl",
-)
-
-SYSV_MESSAGE_SHARED_MEMORY_UNSELECTED_SYMBOLS = (
-    "mq_close",
-    "mq_getattr",
-    "mq_notify",
-    "mq_open",
-    "mq_receive",
-    "mq_send",
-    "mq_timedreceive",
-    "mq_timedsend",
-    "mq_unlink",
-    "sem_close",
-    "sem_open",
-    "sem_timedwait",
-    "sem_unlink",
-)
-
 EVENT_DESCRIPTOR_SYMBOLS = (
     "epoll_create",
     "epoll_create1",
@@ -2050,15 +2018,12 @@ FILESYSTEM_DIRECTORY_COMPONENT_RUNNERS = (
 
 FILESYSTEM_EXTENSIONS_SYMBOLS = (
     "mktemp",
-    "name_to_handle_at",
-    "open_by_handle_at",
     "tempnam",
     "tmpnam",
 )
 
 FILESYSTEM_EXTENSIONS_COMPONENT_RUNNERS = (
     "run_libc_mktemp.sh",
-    "run_libc_file_handles.sh",
     "run_libc_temporary_names.sh",
 )
 
@@ -2228,15 +2193,6 @@ SEARCH_TREE_INTRUSIVE_SYMBOLS = (
     "tfind",
     "tsearch",
     "twalk",
-)
-
-SEARCH_HASH_TABLE_SYMBOLS = (
-    "hcreate",
-    "hcreate_r",
-    "hdestroy",
-    "hdestroy_r",
-    "hsearch",
-    "hsearch_r",
 )
 
 GETTEXT_CATALOG_SYMBOLS = (
@@ -3350,7 +3306,7 @@ def require_header_record_layout_matrix(manifest: Mapping[str, Any]) -> int:
         "--check",
         "pinned musl",
         "Linux 5.10",
-        "checked 1,337-row matrix",
+        "checked 1,330-row matrix",
         "foundation-verified",
         "requires native Linux",
     ):
@@ -3902,7 +3858,7 @@ def validate_header_layout_foundation_manifest(
             "target_obligation": "project-only-extension-policy",
             "command": EXPECTED_SELECTED_HEADER_INSTALL_PROJECTION_COMMAND,
             "selected_public_header_count": 183,
-            "excluded_project_only_header_count": 8,
+            "excluded_project_only_header_count": 7,
             "profile_count": 7,
             "projection_row_count": 1281,
             "bits_policy": "retain-all-project-bits-private-headers",
@@ -3918,7 +3874,7 @@ def validate_header_layout_foundation_manifest(
     require(
         isinstance(description, str)
         and "183 pinned-musl public paths" in description
-        and "eight classified source-only" in description
+        and "seven classified source-only" in description
         and "1,281 C11/C++17" in description
         and "shared source include tree" in description
         and "callable providers" in description
@@ -4526,7 +4482,7 @@ def validate_header_layout_foundation_manifest(
     closure_runner = CANDIDATE_HEADER_CLOSURE_RUNNER_PATH.read_text(encoding="utf-8")
     for phrase in (
         "readonly EXPECTED_PROFILE_COUNT=7",
-        "readonly BASELINE_RECORD_COUNT=1337",
+        "readonly BASELINE_RECORD_COUNT=1330",
         "--retained-public-headers",
         "readonly -a PROFILES=(c11-gnu cxx17-gnu c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict)",
         "readonly -a ORACLE_NOT_APPLICABLE_ROWS=(aio.h:c11-strict aio.h:cxx17-strict)",
@@ -6860,7 +6816,7 @@ def require_public_header_surface_artifact(family: Mapping[str, Any]) -> int:
         "prepare_report_path()",
         "report path component is a symlink",
         "EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183",
-        "BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=191",
+        "BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=190",
         "BASELINE_COMPILE_OK_COUNT=180",
         "BASELINE_REFERENCE_UAPI_UNAVAILABLE_COUNT=3",
         "--retained-public-headers",

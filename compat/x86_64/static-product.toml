@@ -147,11 +147,6 @@ probe = "compat/x86_64/owned_open_lock_cancellation_probe.c"
 paths = ["static-et-exec/open-lock-cancellation", "static-pie/open-lock-cancellation"]
 
 [[suite.case]]
-id = "sysv-message-cancellation"
-probe = "compat/x86_64/owned_sysv_message_cancellation_probe.c"
-paths = ["static-et-exec/sysv-message-cancellation", "static-pie/sysv-message-cancellation"]
-
-[[suite.case]]
 id = "entropy-cancellation"
 probe = "compat/x86_64/owned_entropy_cancellation_probe.c"
 paths = ["static-et-exec/entropy-cancellation", "static-pie/entropy-cancellation"]
@@ -297,7 +292,7 @@ cases = ["allocator-basic", "allocator-remote"]
 
 [[coverage.evidence]]
 requirement = "pthread/C11 creation join/detach synchronization once TSD cancellation atfork/fork and exit behavior"
-cases = ["pthread-composition", "pthread-signal", "pthread-lifecycle", "io-cancellation", "descriptor-cancellation", "socket-cancellation", "sleep-wait-cancellation", "open-lock-cancellation", "sysv-message-cancellation", "entropy-cancellation", "signal-wait-cancellation", "semaphore-wait-cancellation", "semaphore-cancellation"]
+cases = ["pthread-composition", "pthread-signal", "pthread-lifecycle", "io-cancellation", "descriptor-cancellation", "socket-cancellation", "sleep-wait-cancellation", "open-lock-cancellation", "entropy-cancellation", "signal-wait-cancellation", "semaphore-wait-cancellation", "semaphore-cancellation"]
 
 [[coverage.evidence]]
 requirement = "stdio creation buffering byte/block/formatted operations positions errors and exit flushing"

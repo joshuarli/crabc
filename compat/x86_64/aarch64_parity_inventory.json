@@ -2,7 +2,7 @@
   "baseline": {
     "aarch64_dynamic_export_count": 1673,
     "aarch64_public_header_count": 183,
-    "capability_count": 221,
+    "capability_count": 220,
     "platform": "Linux/AArch64 little-endian"
   },
   "capabilities": [
@@ -979,12 +979,6 @@
       "x86_family": "ldso.dynamic-runtime"
     },
     {
-      "aarch64_classification": "rust-subsumed",
-      "contract_state": "implemented-foundation",
-      "id": "search.hash-table",
-      "x86_family": "libc.c-abi-compat"
-    },
-    {
       "aarch64_classification": "abi-only",
       "contract_state": "implemented-foundation",
       "id": "search.tree-intrusive",
@@ -1334,7 +1328,7 @@
     }
   ],
   "capability_state_counts": {
-    "implemented-foundation": 221
+    "implemented-foundation": 220
   },
   "families": [
     {
@@ -1421,7 +1415,7 @@
       "capability_count": 9,
       "contract_state": "implemented-foundation",
       "id": "libc.posix-runtime",
-      "verified_artifact_count": 171,
+      "verified_artifact_count": 169,
       "verified_slice_count": 9
     },
     {
@@ -1466,11 +1460,11 @@
         "differential",
         "compat"
       ],
-      "capability_count": 11,
+      "capability_count": 10,
       "contract_state": "implemented-foundation",
       "id": "libc.c-abi-compat",
       "verified_artifact_count": 25,
-      "verified_slice_count": 10
+      "verified_slice_count": 9
     },
     {
       "aarch64_gates": [
@@ -1737,6 +1731,86 @@
         "reason": "N3 scope cut: remove lfind/lsearch and the crabc-rs linear search and insert helpers.",
         "scope_cuts": [
           "n3-cut-lsearch-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "7fbec6fe057ab09bc8a0fe9a307d60395dd4c769de27686b3049921ca7872191",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove the hsearch family and its search.hash-table capability.",
+        "scope_cuts": [
+          "n3-cut-hsearch-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "0f74008e0b5671834a8b7e8b7e90d52911806c41a1f5beaed24424ea71249454",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove the Linux file-handle pair and its struct file_handle record; filesystem.extensions keeps mktemp, tempnam and tmpnam.",
+        "scope_cuts": [
+          "n3-cut-file-handles-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "6023e6cc690e4730055efa48e7d24c5623c5423f2d9ff4ebaeab3941299c68ac",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove getdate and the getdate_err variable; time.clock-calendar keeps its other sixteen symbols.",
+        "scope_cuts": [
+          "n3-cut-getdate-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "c59f461117a32b2f1cb377a87b6e62ff8e48f1b0c8e606c592335244cdf7fb6d",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove fanotify_init and fanotify_mark from system.kernel-admin.",
+        "scope_cuts": [
+          "n3-cut-fanotify-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "c7d6f3dddc54bd00e644b855b68eb393eb962e065d145b50dbd80936ad431ad2",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove ecvt, fcvt and gcvt from numeric.parse-float-locale.",
+        "scope_cuts": [
+          "n3-cut-decimal-conversions-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "61360b1d3d37c73f9b60e2c422b3ce03e9f1d1f1a4e80d5e197d6d674e41f75b",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove the rand48 family from random.state.",
+        "scope_cuts": [
+          "n3-cut-rand48-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "aba7d9d76aa0e0a579d9811e38a9c4d76d406a4ae14501b72c90354f7f6a2374",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "Cut the strfmon and strfmon_l monetary formatters from locale.core and remove monetary.h.",
+        "scope_cuts": [
+          "n3-cut-strfmon-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "0d0577f4a3afb499f3e7c5e03dda6eeb9e93ebedbd713bf0eb685cb04b6e3439",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "Cut the SysV message-queue and shared-memory calls from the ipc capability and remove sys/msg.h and sys/shm.h.",
+        "scope_cuts": [
+          "n3-cut-sysv-message-shared-memory-v1"
         ]
       }
     ]
@@ -2102,10 +2176,6 @@
     },
     {
       "family": "libc.posix-runtime",
-      "id": "static-c-file-handles"
-    },
-    {
-      "family": "libc.posix-runtime",
       "id": "static-c-filesystem-access"
     },
     {
@@ -2211,10 +2281,6 @@
     {
       "family": "libc.posix-runtime",
       "id": "static-c-login-name"
-    },
-    {
-      "family": "libc.posix-runtime",
-      "id": "static-c-lrand48"
     },
     {
       "family": "libc.posix-runtime",
@@ -2550,7 +2616,7 @@
     },
     {
       "family": "libc.posix-runtime",
-      "id": "static-c-sysv-message-shared-memory"
+      "id": "static-c-sysv-ftok"
     },
     {
       "family": "libc.posix-runtime",
@@ -3207,10 +3273,10 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "0f2d26da5d94a943111045eaa1aa5b5171ce4773e09698d6ba976fbdafd67c27",
+    "aarch64_capability_ledger": "0d0577f4a3afb499f3e7c5e03dda6eeb9e93ebedbd713bf0eb685cb04b6e3439",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "61ff0618ddf17adbc4c0ac6ce218b877a641f70f33e43b1b8d66e6723163f706"
+    "x86_static_c_exports": "07601bea5873c85d7e5497832d52986bb289879353266b1616f313b79334c634"
   },
   "unsupported_contracts": [
     {
@@ -3222,7 +3288,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1310,
-    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1243
+    "selected_static_export_count": 1290,
+    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1223
   }
 }

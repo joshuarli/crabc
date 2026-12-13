@@ -436,7 +436,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-glob-sequence  compare glob append sequences and result ownership with pinned musl
   owned-regex [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  replay the installed TRE regex component against musl
   owned-wcsftime [DYNAMIC_SYSROOT]  compare installed wide calendar formatting with musl
-  owned-strfmon [DYNAMIC_SYSROOT]  compare installed monetary formatting with musl
   owned-fmtmsg [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed fmtmsg and cancellation semantics
   owned-c-abi-compat [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed search/gettext/diagnostic/allocation C ABI compatibility against musl
   owned-utmpx [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify the complete inert musl utmpx source boundary
@@ -601,7 +600,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-mktemp  run the static x86 crabc-libc historical mktemp slice
   libc-temporary-objects  compare x86 temporary-object creation with pinned musl
   libc-temporary-names  run the opt-in static x86 tmpnam/tempnam slice
-  libc-file-handles  run the opt-in static x86 file-handle syscall slice
   libc-posix-spawn-file-actions  run the opt-in mixed-runtime x86 spawn file-actions lifecycle
   libc-process-exec  run the opt-in x86 process-image replacement slice
   libc-process-context  run the static x86 crabc-libc selected process-context slice
@@ -622,7 +620,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-qsort  run the static x86 crabc-libc standalone qsort slice
   libc-callback-algorithms  run the static x86 crabc-libc callback-algorithms slice
   libc-search-tree-intrusive  run the static x86 crabc-libc search.h callback-tree slice
-  libc-search-hash-table  run the static x86 crabc-libc search.h hash-table slice
   libc-gettext-catalog  run the static x86 crabc-libc no-catalog gettext/catalog slice
   libc-access  run the static x86 crabc-libc access/faccessat slice
   libc-clock-gettime  run the static x86 crabc-libc clock_gettime slice
@@ -674,7 +671,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-ioctl  run the static x86 crabc-libc generic ioctl slice
   libc-sysv-semaphore  run the static x86 crabc-libc SysV semaphore slice
   libc-posix-semaphore  run the static x86 crabc-libc unnamed POSIX semaphore slice
-  libc-sysv-message-shared-memory  run the static x86 crabc-libc SysV message/shared-memory slice
+  libc-sysv-ftok  run the static x86 crabc-libc SysV ftok slice
   libc-descriptor-io  run the static x86 crabc-libc selected descriptor-I/O slice
   libc-process-resources  run the static x86 crabc-libc selected resource slice
   libc-sched-cpucount  run the static x86 crabc-libc GNU CPU-count helper slice
@@ -2414,7 +2411,6 @@ general facade admission, or C ABI support claim.
   libc-pthread-mutexattr-type-query  run the static x86 crabc-libc mutex-attribute type-bit query slice
   libc-pthread-mutexattr-type-setter  run the static x86 crabc-libc mutex-attribute type-bit setter slice
   libc-pthread-setconcurrency  run the static x86 crabc-libc stateless pthread concurrency-status slice
-  libc-lrand48  run the static x86 crabc-libc legacy rand48 provider slice
   libc-rand-r  run the static x86 crabc-libc caller-state rand_r slice
   libc-bsd-random [--expect-missing]  run the static x86 BSD random-state provider slice
   libc-confstr  run the static x86 crabc-libc confstr leaf
@@ -4255,10 +4251,6 @@ run_libc_search_tree_intrusive() {
     run_in_container bash /workspace/compat/x86_64/run_libc_search_tree_intrusive.sh
 }
 
-run_libc_search_hash_table() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_search_hash_table.sh
-}
-
 run_libc_gettext_catalog() {
     run_in_container bash /workspace/compat/x86_64/run_libc_gettext_catalog.sh
 }
@@ -4371,10 +4363,6 @@ run_libc_bsd_random() {
     run_in_container bash /workspace/compat/x86_64/run_libc_bsd_random.sh "$@"
 }
 
-run_libc_lrand48() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_lrand48.sh
-}
-
 run_libc_allocator_runtime() {
     run_in_container bash /workspace/compat/x86_64/run_libc_allocator_runtime.sh
 }
@@ -4447,8 +4435,8 @@ run_libc_posix_semaphore() {
     run_in_container bash /workspace/compat/x86_64/run_libc_posix_semaphore.sh
 }
 
-run_libc_sysv_message_shared_memory() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_sysv_message_shared_memory.sh
+run_libc_sysv_ftok() {
+    run_in_container bash /workspace/compat/x86_64/run_libc_sysv_ftok.sh
 }
 
 run_libc_event_descriptors() {
@@ -5983,10 +5971,6 @@ run_libc_temporary_names_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_temporary_names.sh
 }
 
-run_libc_file_handles_probe() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_file_handles.sh
-}
-
 run_libc_mkfifo_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_mkfifo.sh
 }
@@ -6405,7 +6389,6 @@ case "$command" in
     sched-cpu-set-source-form) ;;
     libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
     libc-temporary-names|libc-temporary-objects) ;;
-    libc-file-handles) ;;
     libc-posix-spawn-file-actions|libc-process-exec) ;;
     libc-readlinkat|libc-linkat|libc-renameat2|libc-lchown|libc-hasmntopt|libc-unlinkat|libc-chown|libc-sync) ;;
     libc-math-complex-complete) ;;
@@ -6440,7 +6423,7 @@ case "$command" in
     owned-system-cancellation) ;;
     owned-rand|downstream-consumer|downstream-consumer-fetch) ;;
     owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-fmtmsg|owned-c-abi-compat|owned-utmpx|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-wordexp|owned-wordexp-expected-inputs|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
-    owned-assert|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-strfmon|owned-native-allocator-dso) ;;
+    owned-assert|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-native-allocator-dso) ;;
     owned-process-globals) ;;
     owned-pthread-spin) ;;
     owned-syslog) ;;
@@ -6531,10 +6514,10 @@ case "$command" in
     libc-timer-settime) ;;
     libc-tee|libc-splice) ;;
     libc-sync-file-range|libc-copy-file-range) ;;
-    libc-readiness-waits|libc-system-observation|libc-system-information|libc-fcntl-record-locks|libc-flock|libc-sendfile|libc-posix-fallocate|libc-descriptor-advice|libc-filesystem-capacity|libc-uts-identity|libc-ctype|libc-locale-profile|libc-locale-multibyte|libc-locale-wide-iconv|libc-wide-character|libc-wcswcs|libc-locale-object-wide|libc-locale-narrow|libc-locale-ctype-locators|libc-locale-error-strings|libc-regex|owned-regex-compiler|owned-regex-execution|libc-integer-arithmetic|libc-integer-parse|libc-float-parse|libc-getsubopt|libc-crypt|libc-crypt-allocator-composition|libc-intmax-arithmetic|libc-credential-observation|libc-secure-environment|libc-login-name|libc-child-reaping|libc-wait-extensions|libc-immediate-termination|libc-bsearch|libc-qsort|libc-callback-algorithms|libc-search-tree-intrusive|libc-search-hash-table|libc-gettext-catalog|libc-access|libc-clock-gettime|libc-time-observation|libc-difftime|libc-timegm|libc-gmtime-r|libc-system-configuration|libc-mapping-core|libc-header-layouts-baseline|libc-nanosleep|libc-clock-nanosleep|libc-descriptor-entry|libc-fcntl-status-control|libc-ioctl|libc-ffs|libc-byte-strings|libc-in6addr-any|libc-in6addr-loopback|libc-process-globals-getopt|libc-auxv-observation|libc-inet-address|libc-inet-ntoa|libc-inet-classful|libc-hstrerror|libc-endservent|libc-service-lifecycle|libc-numeric-netdb|libc-random-entropy|libc-memory-search|libc-string-copy|libc-error-strings|libc-strsignal|libc-descriptor-pipeline|libc-c32rtomb|libc-uchar-stateful|libc-memccpy|libc-aio-error|libc-inet-netof|libc-inet-network) ;;
+    libc-readiness-waits|libc-system-observation|libc-system-information|libc-fcntl-record-locks|libc-flock|libc-sendfile|libc-posix-fallocate|libc-descriptor-advice|libc-filesystem-capacity|libc-uts-identity|libc-ctype|libc-locale-profile|libc-locale-multibyte|libc-locale-wide-iconv|libc-wide-character|libc-wcswcs|libc-locale-object-wide|libc-locale-narrow|libc-locale-ctype-locators|libc-locale-error-strings|libc-regex|owned-regex-compiler|owned-regex-execution|libc-integer-arithmetic|libc-integer-parse|libc-float-parse|libc-getsubopt|libc-crypt|libc-crypt-allocator-composition|libc-intmax-arithmetic|libc-credential-observation|libc-secure-environment|libc-login-name|libc-child-reaping|libc-wait-extensions|libc-immediate-termination|libc-bsearch|libc-qsort|libc-callback-algorithms|libc-search-tree-intrusive|libc-gettext-catalog|libc-access|libc-clock-gettime|libc-time-observation|libc-difftime|libc-timegm|libc-gmtime-r|libc-system-configuration|libc-mapping-core|libc-header-layouts-baseline|libc-nanosleep|libc-clock-nanosleep|libc-descriptor-entry|libc-fcntl-status-control|libc-ioctl|libc-ffs|libc-byte-strings|libc-in6addr-any|libc-in6addr-loopback|libc-process-globals-getopt|libc-auxv-observation|libc-inet-address|libc-inet-ntoa|libc-inet-classful|libc-hstrerror|libc-endservent|libc-service-lifecycle|libc-numeric-netdb|libc-random-entropy|libc-memory-search|libc-string-copy|libc-error-strings|libc-strsignal|libc-descriptor-pipeline|libc-c32rtomb|libc-uchar-stateful|libc-memccpy|libc-aio-error|libc-inet-netof|libc-inet-network) ;;
     libc-vector-io|libc-uio-cxx-linkage) ;;
     libc-sysv-semaphore|libc-posix-semaphore) ;;
-    libc-sysv-message-shared-memory) ;;
+    libc-sysv-ftok) ;;
     libc-math-exp) ;;
     libc-math-cos) ;;
     libc-math-cosh) ;;
@@ -6552,7 +6535,7 @@ case "$command" in
     libc-pthread-mutex-prioceiling-query) ;;
     libc-pthread-getconcurrency) ;;
     libc-pthread-setconcurrency) ;;
-    libc-rand-r|libc-lrand48) ;;
+    libc-rand-r) ;;
     libc-bsd-random)
         [ "$#" -le 1 ] || fail "libc-bsd-random takes no more than --expect-missing"
         [ "$#" -eq 0 ] || [ "$1" = --expect-missing ] || fail "libc-bsd-random only accepts --expect-missing"
@@ -6678,7 +6661,7 @@ case "$command" in
         prepare_owned_posix_replay_arguments "$command" "$@"
         set -- "${POSIX_REPLAY_ARGUMENTS[@]}"
         ;;
-    owned-nftw-relative-base|owned-mount-table|owned-wcsftime|owned-strfmon|owned-native-allocator-dso)
+    owned-nftw-relative-base|owned-mount-table|owned-wcsftime|owned-native-allocator-dso)
         prepare_owned_dynamic_product_argument "$command" "$@"
         set -- "${OWNED_DYNAMIC_PRODUCT_ARGUMENTS[@]}"
         ;;
@@ -8220,10 +8203,6 @@ PY
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_regex.sh "$@"
         ;;
-    owned-strfmon)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_strfmon.sh "$@"
-        ;;
     owned-wcsftime)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_wcsftime.sh "$@"
@@ -8807,11 +8786,6 @@ PY
         ensure_image
         run_libc_temporary_names_probe
         ;;
-    libc-file-handles)
-        [ "$#" -eq 0 ] || fail "libc-file-handles takes no arguments"
-        ensure_image
-        run_libc_file_handles_probe
-        ;;
     libc-posix-spawn-file-actions)
         [ "$#" -eq 0 ] || fail "libc-posix-spawn-file-actions takes no arguments"
         ensure_image
@@ -9321,11 +9295,6 @@ PY
         ensure_image
         run_libc_search_tree_intrusive
         ;;
-    libc-search-hash-table)
-        [ "$#" -eq 0 ] || fail "libc-search-hash-table takes no arguments"
-        ensure_image
-        run_libc_search_hash_table
-        ;;
     libc-gettext-catalog)
         [ "$#" -eq 0 ] || fail "libc-gettext-catalog takes no arguments"
         ensure_image
@@ -9511,10 +9480,10 @@ PY
         ensure_image
         run_libc_posix_semaphore
         ;;
-    libc-sysv-message-shared-memory)
-        [ "$#" -eq 0 ] || fail "libc-sysv-message-shared-memory takes no arguments"
+    libc-sysv-ftok)
+        [ "$#" -eq 0 ] || fail "libc-sysv-ftok takes no arguments"
         ensure_image
-        run_libc_sysv_message_shared_memory
+        run_libc_sysv_ftok
         ;;
     libc-event-descriptors)
         [ "$#" -eq 0 ] || fail "libc-event-descriptors takes no arguments"
@@ -9729,11 +9698,6 @@ PY
     libc-bsd-random)
         ensure_image
         run_libc_bsd_random "$@"
-        ;;
-    libc-lrand48)
-        [ "$#" -eq 0 ] || fail "libc-lrand48 takes no arguments"
-        ensure_image
-        run_libc_lrand48
         ;;
     libc-network-byte-order)
         [ "$#" -eq 0 ] || fail "libc-network-byte-order takes no arguments"

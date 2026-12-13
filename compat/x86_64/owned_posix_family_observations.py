@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODES = ('static', 'static-pie', 'pie-kernel', 'pie-direct', 'non-pie-kernel', 'non-pie-direct')
 IO_SCENARIOS = tuple('owned_' + name + '_cancellation' for name in (
     'io', 'descriptor', 'socket', 'sleep_wait', 'open_lock', 'semaphore_wait',
-    'semaphore', 'signal_wait', 'entropy', 'sysv_message'))
+    'semaphore', 'signal_wait', 'entropy'))
 FORK_SCENARIOS = ('main', 'worker', 'kernel-main', 'kernel-worker', 'recursive',
                   'abandoned', 'failure', 'finalizer-single', 'finalizer-held', 'worker-survivor')
 CONSTRUCTOR_FORK_STDOUT = (b'ctor-child\nmain-child\nfini-child\n'
@@ -43,7 +43,7 @@ class Layout:
 
 LAYOUTS = {
     # The runner's full `cases` roster, in its order.
-    'legacy-filesystem': Layout('posix_filesystem', ('aliases', 'directory', 'traversal', 'temporary', 'handles', 'comparators', 'directory-edges', 'directory-threads', 'traversal-flags', 'traversal-descriptor', 'traversal-permissions', 'legacy-edges', 'handle-edges', 'alias-edges', 'namespace-boundaries'), 'static-{mode}-{scenario}', 'dynamic-{mode}-{scenario}', 'oracle-{scenario}'),
+    'legacy-filesystem': Layout('posix_filesystem', ('aliases', 'directory', 'traversal', 'temporary', 'comparators', 'directory-edges', 'directory-threads', 'traversal-flags', 'traversal-descriptor', 'traversal-permissions', 'legacy-edges', 'alias-edges', 'namespace-boundaries'), 'static-{mode}-{scenario}', 'dynamic-{mode}-{scenario}', 'oracle-{scenario}'),
     'control-residual': Layout('process_control'),
     'credentials-profile': Layout('credentials_profile', ('direct', 'aliases', 'transitions', 'threads', 'divergence', 'fork'), '{mode}-{scenario}', 'dynamic-{mode}-{scenario}', 'oracle-{scenario}', status_suffix='.stdout.status'),
     'environment-lifecycle': Layout('environment_lifecycle', ('normal', 'allocation-failure', 'putenv-inheritance', 'mutation-lifetime'), '{mode}-{scenario}', 'dynamic-{mode}-{scenario}', 'oracle-{scenario}', '.stdout.stderr', '.stdout.status'),

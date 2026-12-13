@@ -18,8 +18,6 @@ static_assert(offsetof(struct flock, l_start) == 8 &&
     offsetof(struct flock, l_pid) == 24, "x86 struct flock C++ offsets");
 static_assert(sizeof(struct f_owner_ex) == 8 &&
     offsetof(struct f_owner_ex, pid) == 4, "x86 owner C++ layout");
-static_assert(sizeof(struct file_handle) == 8 &&
-    offsetof(struct file_handle, f_handle) == 8, "x86 handle C++ layout");
 static_assert(O_NOFOLLOW == 0400000 && O_DIRECTORY == 0200000 &&
     O_DIRECT == 040000 && O_ACCMODE == (03|O_PATH),
     "x86 C++ open flags");

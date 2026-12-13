@@ -128,9 +128,10 @@ id = "n3-cut-cuserid-v1"
 semantic_family = "libc.c-abi-compat"
 resolution = "scope-cut"
 source_oracle = "Pinned musl 1.2.6 stdio.h and src/legacy/cuserid.c"
-reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point. The L_cuserid macro stays in stdio.h because the scope-cut record covers callables only."
+reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point or sizes a buffer with its L_cuserid macro."
 headers = []
 members = ["cuserid"]
+declarations = [{ kind = "macro", name = "L_cuserid" }]
 
 [[missing_reference_declaration_group]]
 id = "n3-cut-getpass-v1"
@@ -149,3 +150,89 @@ source_oracle = "Pinned musl 1.2.6 search.h and src/search/lsearch.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the linear-search entry points."
 headers = []
 members = ["lfind", "lsearch"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-hsearch-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 search.h and src/search/hsearch.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer keeps a process-global or caller-owned hash table through the legacy search entry points; the tsearch tree family stays."
+headers = []
+members = ["hcreate", "hcreate_r", "hdestroy", "hdestroy_r", "hsearch", "hsearch_r"]
+declarations = [
+  { kind = "record", name = "__tab" },
+  { kind = "record", name = "entry" },
+  { kind = "record", name = "hsearch_data" },
+  { kind = "typedef", name = "ACTION" },
+  { kind = "typedef", name = "ENTRY" },
+]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-file-handles-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 fcntl.h and src/linux/name_to_handle_at.c, src/linux/open_by_handle_at.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer opens files by kernel file handle; the authority-bearing handle syscalls and their variable-sized record are not provided."
+headers = []
+members = ["name_to_handle_at", "open_by_handle_at"]
+declarations = [
+  { kind = "macro", name = "MAX_HANDLE_SZ" },
+  { kind = "record", name = "file_handle" },
+]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-getdate-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 time.h and src/time/getdate.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer parses a DATEMSK template file through getdate; strptime stays."
+headers = []
+members = ["getdate"]
+declarations = [
+  { kind = "variable", name = "getdate_err" },
+]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-fanotify-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 sys/fanotify.h and src/linux/fanotify.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer creates fanotify groups; the descriptor-creating and mark-changing calls are not provided. The event record layout and FAN_EVENT_NEXT/FAN_EVENT_OK stay in the header."
+headers = []
+members = ["fanotify_init", "fanotify_mark"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-decimal-conversions-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 stdlib.h and src/stdlib/ecvt.c, fcvt.c, gcvt.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer uses the legacy ecvt/fcvt/gcvt digit-string conversions; printf and strtod stay. Their private exact decimal engine had no other caller and is removed with them."
+headers = []
+members = ["ecvt", "fcvt", "gcvt"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-rand48-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 stdlib.h and src/prng/{drand48,lrand48,mrand48,lcong48,seed48,srand48,__rand48_step,__seed48}.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer uses the rand48 linear-congruential family; rand and rand_r stay. The project-only lrand48.h alias header goes with it."
+headers = []
+members = ["drand48", "erand48", "jrand48", "lcong48", "lrand48", "mrand48", "nrand48", "seed48", "srand48"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-strfmon-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 monetary.h and src/locale/strfmon.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer formats monetary values; the C, POSIX and C.UTF-8 profile carries no currency data to format."
+headers = ["monetary.h"]
+members = ["strfmon", "strfmon_l"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-sysv-message-shared-memory-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 sys/msg.h, sys/shm.h and src/ipc/{msgget,msgsnd,msgrcv,msgctl,shmget,shmat,shmdt,shmctl}.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer uses SysV message queues or shared memory; ftok and the SysV semaphore calls stay."
+headers = ["sys/msg.h", "sys/shm.h"]
+members = ["msgctl", "msgget", "msgrcv", "msgsnd", "shmat", "shmctl", "shmdt", "shmget"]

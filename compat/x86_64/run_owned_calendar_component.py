@@ -160,8 +160,6 @@ def private_fixture(root: Path, action: str) -> None:
         path = root / "fixture/calendar-private.tzif"
     elif action.startswith("tzif"):
         path = root / "fixture/tzif-private.tzif"
-    elif action == "getdate":
-        path = root / "templates/mask"
     else:
         return
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -7,7 +7,6 @@
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/fanotify.h>
 #include <sys/klog.h>
 #include <sys/module.h>
 #include <sys/ptrace.h>
@@ -56,8 +55,6 @@ static int kernel_errors(void) {
     ERROR_MATCH(capset(NULL,NULL),SYS_capset,0,0,0,0,0,0);
     ERROR_MATCH(delete_module("",O_NONBLOCK),SYS_delete_module,"",O_NONBLOCK,0,0,0,0);
     ERROR_MATCH(init_module(NULL,0,""),SYS_init_module,0,0,"",0,0,0);
-    ERROR_MATCH(fanotify_init(UINT_MAX,UINT_MAX),SYS_fanotify_init,UINT_MAX,UINT_MAX,0,0,0,0);
-    ERROR_MATCH(fanotify_mark(-1,0,0,-1,NULL),SYS_fanotify_mark,-1,0,0,-1,0,0);
     ERROR_MATCH(klogctl(-1,NULL,0),SYS_syslog,-1,0,0,0,0,0);
     ERROR_MATCH(pivot_root(missing,missing),SYS_pivot_root,missing,missing,0,0,0,0);
     ERROR_MATCH(quotactl(-1,missing,-1,NULL),SYS_quotactl,-1,missing,-1,0,0,0);

@@ -241,4 +241,4 @@ for probe_name in "${OWNED_IO_CANCELLATION_PROBES[@]}"; do
 done
 
 printf '%s\n' \
-    'x86 owned I/O cancellation: PASS (pinned musl + installed ET_EXEC/static-PIE scalar/positioned/vector I/O, close/sync, readiness/signal/event waits, sockets, sleep/child waits, open/record-lock/msync, semaphore waits, signal waits, entropy, SysV messages, cancellation states, FILE locks, fork inheritance)'
+    'x86 owned I/O cancellation: PASS (pinned musl + installed ET_EXEC/static-PIE scalar/positioned/vector I/O, close/sync, readiness/signal/event waits, sockets, sleep/child waits, open/record-lock/msync, semaphore waits, signal waits, entropy, cancellation states, FILE locks, fork inheritance)'

@@ -198,7 +198,7 @@ compiler inputs and outputs needed for host replay, while keeping unknown
 declaration semantics separate from physical collection completeness.
 
 [native-data-declarations.md](native-data-declarations.md) defines the selected
-public-data declaration checks over that replayed receipt: 19 installed
+public-data declaration checks over that replayed receipt: 18 installed
 variables, the `h_errno` accessor macro, and 13 ABI-only names. Provider layout
 and runtime behavior require their own evidence.
 
@@ -210,7 +210,7 @@ or treating macros as callable declarations.
 
 
 [public-data-ordinary-link.md](public-data-ordinary-link.md) describes the
-ordinary-link matrix for the 32 data objects shared by the static and dynamic
+ordinary-link matrix for the 31 data objects shared by the static and dynamic
 products. It consumes prepared products, links one workload object in seven
 candidate/oracle modes, and retains eleven executions for host replay.
 
@@ -312,12 +312,12 @@ and requires pinned musl's link result and transcript; see
 [owned-static-replacement.md](owned-static-replacement.md).
 
 `./scripts/dev-x86_64.sh owned-c-abi-compat [--static-sysroot STATIC] [DYNAMIC]`
-runs the selected `libc.c-abi-compat` search, queue, hash-table, `__qsort_r`,
+runs the selected `libc.c-abi-compat` search, queue, `__qsort_r`,
 gettext, diagnostic-string, legacy-observation, and malloc-family policy
 behavior through installed static/static-PIE and dynamic PIE/non-PIE
 kernel/direct products against pinned musl. A second executable replaces the
 public malloc family and requires musl's exact allocation trace: `tsearch`
-nodes and `hsearch` tables use public `malloc`/`calloc`/`free`, `textdomain`
+nodes use public `malloc`/`free`, `textdomain`
 uses public `malloc`, and `bindtextdomain` records use the private
 `__libc_calloc` seam. The candidate-only `profile` scenario checks the
 documented inert `setkey`/`encrypt` and no-catalog `catgets`/`catclose` limits.
@@ -560,7 +560,7 @@ VM-lifetime seam, same-object matrix, and remaining scope.
 object through pinned musl, owned static/static-PIE, and dynamic PIE/non-PIE
 kernel/direct entries. It covers historical stat aliases, directory and
 traversal transcript invariants with deferred cancellation, legacy
-temporary-name contracts, exact raw file-handle outcomes, and inherited
+temporary-name contracts, and inherited
 `lchmod` behavior. The [component contract](owned-posix-filesystem.md) records
 the full manifest/payload and one-object receipt/link-trace audit alongside the
 source map, strong-provider audit, and required dynamic qualification case.

@@ -67,7 +67,6 @@ TEXT_LOCALE_NUMERIC_ROWS = (
     "locale.core/narrow-ctype-collation",
     "locale.core/object-wide",
     "locale.core/alias-contract",
-    "locale.core/strfmon",
     "text.wide-multibyte/locale-object-wide",
     "text.wide-multibyte/multibyte",
     "text.wide-multibyte/wide-character",
@@ -113,7 +112,6 @@ CALENDAR_ROWS = (
     "calendar-posix-tz-format",
     "calendar-tzif-specification",
     "calendar-strptime",
-    "calendar-getdate-global",
     "calendar-clock-adjustment-safe",
 )
 TEXT_COMPONENT_MODES = (

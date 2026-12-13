@@ -377,7 +377,7 @@ class HeadersLayoutsAggregateTests(unittest.TestCase):
                         "reviewed_native_callable_extension_provider_route_count": 1,
                     }
                 else:
-                    summary = {"profile_count": 7, "row_count": 1337}
+                    summary = {"profile_count": 7, "row_count": 1330}
                 checked = (
                     AGGREGATE.load_json(ROOT / current_foundation[table][path_key])
                     if identifier in {"declaration-macro-visibility", "prototype-layout"}

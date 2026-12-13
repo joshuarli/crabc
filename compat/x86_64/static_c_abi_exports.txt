@@ -357,7 +357,6 @@ dlsym
 dn_expand
 dn_skipname
 dngettext
-drand48
 drem
 dremf
 dup
@@ -365,7 +364,6 @@ dup2
 dup3
 duplocale
 eaccess
-ecvt
 encrypt
 endhostent
 endnetent
@@ -377,7 +375,6 @@ epoll_create1
 epoll_ctl
 epoll_pwait
 epoll_wait
-erand48
 erf
 erfc
 erfcf
@@ -417,7 +414,6 @@ fchdir
 fchmod
 fclose
 fcntl
-fcvt
 fdatasync
 fdim
 fdimf
@@ -501,7 +497,6 @@ futimes
 futimesat
 fwrite
 gai_strerror
-gcvt
 get_avphys_pages
 get_nprocs
 get_nprocs_conf
@@ -560,12 +555,6 @@ gmtime_r
 grantpt
 h_errno
 hasmntopt
-hcreate
-hcreate_r
-hdestroy
-hdestroy_r
-hsearch
-hsearch_r
 hstrerror
 htonl
 htons
@@ -660,13 +649,11 @@ j1
 j1f
 jn
 jnf
-jrand48
 kill
 killpg
 labs
 lchmod
 lchown
-lcong48
 ldexp
 ldexpf
 ldexpl
@@ -706,7 +693,6 @@ logbl
 logf
 logl
 longjmp
-lrand48
 lremovexattr
 lrint
 lrintf
@@ -754,7 +740,6 @@ modff
 modfl
 mprotect
 mq_setattr
-mrand48
 msgctl
 msgget
 msgrcv
@@ -768,7 +753,6 @@ mtx_unlock
 munlock
 munlockall
 munmap
-name_to_handle_at
 nan
 nanf
 nanl
@@ -788,7 +772,6 @@ ngettext
 nice
 nl_langinfo
 nl_langinfo_l
-nrand48
 ns_get16
 ns_get32
 ns_initparse
@@ -800,7 +783,6 @@ ns_skiprr
 ntohl
 ntohs
 open
-open_by_handle_at
 openat
 opendir
 optarg
@@ -1005,7 +987,6 @@ sched_setparam
 sched_setscheduler
 sched_yield
 secure_getenv
-seed48
 seekdir
 select
 sem_destroy
@@ -1103,7 +1084,6 @@ sprintf
 sqrt
 sqrtf
 sqrtl
-srand48
 sscanf
 stat
 statfs

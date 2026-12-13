@@ -145,7 +145,7 @@ done
     compat/x86_64/libc_readlinkat_start.S "$archive" -o "$candidate"
 assert_static_closure "$candidate"
 
-if grep -Eq '[[:space:]](readlink|fchdir|linkat|symlinkat|unlinkat|renameat|renameat2|open_by_handle_at)$' \
+if grep -Eq '[[:space:]](readlink|fchdir|linkat|symlinkat|unlinkat|renameat|renameat2)$' \
     "$work_dir/candidate-symbols"; then
     fail "readlinkat candidate unexpectedly pulls independently selected pathname entry"
 fi
@@ -156,7 +156,7 @@ grep -Eq '\$0x10b,%e?ax' "$readlinkat_disassembly" ||
     fail "readlinkat lacks Linux x86-64 readlinkat=267"
 grep -Eq '%r10' "$readlinkat_disassembly" ||
     fail "readlinkat lacks the Linux fourth-word r10 transfer"
-if grep -Eq 'call.*(readlink|fchdir|linkat|symlinkat|unlinkat|renameat|renameat2|open_by_handle_at)' \
+if grep -Eq 'call.*(readlink|fchdir|linkat|symlinkat|unlinkat|renameat|renameat2)' \
     "$readlinkat_disassembly"; then
     fail "readlinkat delegates to an unrelated C entry"
 fi

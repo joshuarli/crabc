@@ -111,7 +111,7 @@ fchownat fdatasync fdopendir fnmatch forkpty fsync ftruncate ftw futimens
 futimes getcwd getdents glob globfree inotify_add_watch inotify_init
 inotify_init1 inotify_rm_watch lchmod link lio_listio lockf login_tty lstat
 lutimes mkdir mkdtemp mknod mknodat mkostemp mkstemp mkstemps
-name_to_handle_at nftw open open_by_handle_at openat opendir openpty pause
+nftw open openat opendir openpty pause
 pipe pipe2 poll posix_fadvise posix_getdents ppoll pread preadv preadv2
 pselect ptsname pwrite pwritev pwritev2 read readahead readdir readdir_r
 readlink readv remove rename renameat rewinddir rmdir scandir seekdir select

@@ -19,7 +19,7 @@ CXX_PROBE = ROOT / "compat/x86_64/fcntl_event_header_topology_probe.cpp"
 # The first hash is the pinned musl 1.2.6 source form selected on x86.
 HEADER_FORMS = {
     "include/fcntl.h": (
-        "02f3c18a6cc9303d9414bbbe3f2e42d8bc7a3e210ee329323887c46111f6cad2",
+        "03459577d8047d1993ddea2a53832e2badbfce687357ddc795e1eb8ad826d400",
         "ae7ddb0b790ea5b6a564e1125312d9cab150d1cdacfad7c9d63560a8340a5043",
     ),
     "include/sys/fcntl.h": (

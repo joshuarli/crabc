@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Finite declaration-runtime contract for installed public data objects.
 
-This module owns a fixed nineteen-variable semantic receipt.  It deliberately
+This module owns a fixed eighteen-variable semantic receipt.  It deliberately
 keeps the `h_errno` runtime evidence in the existing errno lifecycle reader and
 will compose that owner only after the public declaration envelope is replayed.
 """
@@ -47,7 +47,6 @@ COMMAND_TIMEOUT_SECONDS = 45
 GROUPS = (
     ('immutable-network-data', ('_ns_flagdata', 'in6addr_any', 'in6addr_loopback')),
     ('environment-global', ('environ',)),
-    ('getdate-global', ('getdate_err',)),
     ('getopt-and-program-name-globals', ('optarg', 'opterr', 'optind', 'optopt', 'optreset',
                                           'program_invocation_name', 'program_invocation_short_name')),
     ('math-sign-global', ('signgam',)),
@@ -77,7 +76,6 @@ PROBE_SCENARIOS = (
      'compat/x86_64/owned_environment_lifecycle_probe.c', (), (), True),
     ('environment-lifecycle-allocation-failure', 'environment-global',
      'compat/x86_64/owned_environment_lifecycle_probe.c', ('allocation-failure',), (), True),
-    ('getdate', 'getdate-global', 'compat/x86_64/owned_getdate_probe.c', (), ('templates',), True),
     ('getopt-and-program-names', 'getopt-and-program-name-globals',
      'compat/x86_64/owned_public_data_getopt_probe.c', (), (), True),
     ('math-sign', 'math-sign-global', 'compat/x86_64/owned_public_data_variable_runtime_probe.c', (), (), True),
@@ -95,19 +93,6 @@ EXPECTED_STDOUT = {
     'in6addr-loopback': b'',
     'environment-lifecycle-normal': b'environment-lifecycle-ok\n',
     'environment-lifecycle-allocation-failure': b'environment-allocation-failure-ok\n',
-    'getdate': (
-        b'unset result=0 getdate_err=1 errno=33\n'
-        b'absent result=0 getdate_err=2 errno=2\n'
-        b'directory result=0 getdate_err=5 errno=21\n'
-        b'full result=1 getdate_err=5 errno=33 same=1 tm=56,34,12,29,1,124,0,0,0,0,1\n'
-        b'year result=1 getdate_err=5 errno=33 same=1 tm=56,34,12,29,1,125,0,0,0,0,1\n'
-        b'suffix result=0 getdate_err=7 errno=33\n'
-        b'retained-partial result=1 getdate_err=7 errno=33 same=1 tm=56,34,12,29,1,126,0,0,0,0,1\n'
-        b'second-template result=1 getdate_err=7 errno=33 same=1 tm=56,34,12,29,29,126,0,0,0,0,1\n'
-        b'empty result=0 getdate_err=7 errno=33\n'
-        b'unterminated-template result=1 getdate_err=7 errno=33 same=1 tm=56,34,12,29,29,130,0,0,0,0,1\n'
-        b'second-chunk result=1 getdate_err=7 errno=33 same=1 tm=56,34,12,29,29,131,0,0,0,0,1\n'
-    ),
     'getopt-and-program-names': b'',
     'math-sign': b'math-sign-global-ok\n',
     'standard-stream-slots': b'',
@@ -291,9 +276,9 @@ def probe_execution_plan(contract: Mapping[str, Any] | None = None) -> list[dict
                 'candidate_modes': list(CANDIDATE_MODES),
                 'dynamic_routes': list(DYNAMIC_EXECUTION_ROUTES),
             })
-    require(len(plan) == 10 and [entry['group'] for entry in plan] == [
+    require(len(plan) == 9 and [entry['group'] for entry in plan] == [
         'immutable-network-data', 'immutable-network-data', 'immutable-network-data',
-        'environment-global', 'getdate-global', 'getopt-and-program-name-globals',
+        'environment-global', 'getopt-and-program-name-globals',
         'math-sign-global', 'permanent-standard-stream-slots', 'timezone-globals', 'timezone-globals',
     ], 'public-data runtime probe execution roster differs')
     return plan
@@ -303,8 +288,8 @@ def execution_plan() -> list[dict[str, Any]]:
     """Return every ordinary executable scenario before a product is touched.
 
     A group can use more than one source and the environment source has two
-    semantic paths.  This plan therefore owns the actual sixty-six candidate
-    launches, rather than deriving a partial count from the nineteen names.
+    semantic paths.  This plan therefore owns the actual sixty candidate
+    launches, rather than deriving a partial count from the eighteen names.
     The source fixtures enforce their detailed state transitions.  The reader
     additionally keeps their raw exit/status streams and compares each normal
     scenario to the pinned-musl execution of the same source.
@@ -327,7 +312,7 @@ def execution_plan() -> list[dict[str, Any]]:
             'candidate_cells': _candidate_cells(),
         })
     require([entry['id'] for entry in result] == [item[0] for item in PROBE_SCENARIOS]
-            and sum(len(entry['candidate_cells']) for entry in result) == 66,
+            and sum(len(entry['candidate_cells']) for entry in result) == 60,
             'public-data runtime execution roster differs')
     return result
 
@@ -555,7 +540,7 @@ def _mode_linkage(mode: str) -> str:
 
 
 def _validate_fixture_tree(tree: Mapping[str, Mapping[str, Any]], scenario: Mapping[str, Any], description: str) -> None:
-    """Keep the two source-owned writable fixtures bounded and reversible."""
+    """Keep the source-owned writable fixture bounded and reversible."""
     consumer = tree.get('consumer')
     require(isinstance(consumer, Mapping) and consumer.get('kind') == 'file',
             description + ' consumer differs')
@@ -563,8 +548,6 @@ def _validate_fixture_tree(tree: Mapping[str, Mapping[str, Any]], scenario: Mapp
         entry = tree.get(directory)
         require(isinstance(entry, Mapping) and entry == {'kind': 'directory', 'mode': 0o755},
                 description + ' fixture directory differs')
-    if scenario['id'] == 'getdate':
-        require('templates/mask' not in tree, description + ' getdate template remains after execution')
     if scenario['id'] == 'timezone-tzif-known-difference':
         require('fixture/zone.tzif' not in tree, description + ' TZif file remains after execution')
 
@@ -663,7 +646,7 @@ def runtime_probe_static_link_cwds(output: Path) -> dict[str, Path]:
     """Name every non-default cwd this fixed source contract may use.
 
     The ordinary command recorder continues to admit only the checkout root
-    and receipt root by default. These twenty-two entries are the exact two
+    and receipt root by default. These twenty entries are the exact two
     static sidecar commands for each current source-owned scenario; the
     recorder still rejects a different label, sibling scenario, or symlinked
     directory before starting a process.

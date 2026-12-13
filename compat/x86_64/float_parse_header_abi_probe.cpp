@@ -26,9 +26,6 @@ using crabc_strtod_signature = double (*)(const char *__restrict,
 using crabc_strtold_signature = long double (*)(const char *__restrict,
     char **__restrict);
 using crabc_atof_signature = double (*)(const char *);
-using crabc_ecvt_signature = char *(*)(double, int, int *, int *);
-using crabc_fcvt_signature = char *(*)(double, int, int *, int *);
-using crabc_gcvt_signature = char *(*)(double, int, char *);
 using crabc_getsubopt_signature = int (*)(char **, char *const *, char **);
 using crabc_strtof_l_signature = float (*)(const char *__restrict,
     char **__restrict, locale_t);
@@ -66,9 +63,6 @@ static_assert(__is_same(decltype(&strtold), crabc_strtold_signature),
     "strtold C++ declaration");
 static_assert(__is_same(decltype(&atof), crabc_atof_signature),
     "atof C++ declaration");
-static_assert(__is_same(decltype(&ecvt), crabc_ecvt_signature), "ecvt C++ declaration");
-static_assert(__is_same(decltype(&fcvt), crabc_fcvt_signature), "fcvt C++ declaration");
-static_assert(__is_same(decltype(&gcvt), crabc_gcvt_signature), "gcvt C++ declaration");
 static_assert(__is_same(decltype(&getsubopt), crabc_getsubopt_signature), "getsubopt C++ declaration");
 static_assert(__is_same(decltype(&strtof_l), crabc_strtof_l_signature), "strtof_l C++ declaration");
 static_assert(__is_same(decltype(&strtod_l), crabc_strtod_l_signature), "strtod_l C++ declaration");
@@ -92,9 +86,6 @@ __attribute__((used)) static crabc_strtold_signature crabc_float_parse_strtold =
     &strtold;
 __attribute__((used)) static crabc_atof_signature crabc_float_parse_atof =
     &atof;
-__attribute__((used)) static crabc_ecvt_signature crabc_float_parse_ecvt = &ecvt;
-__attribute__((used)) static crabc_fcvt_signature crabc_float_parse_fcvt = &fcvt;
-__attribute__((used)) static crabc_gcvt_signature crabc_float_parse_gcvt = &gcvt;
 __attribute__((used)) static crabc_getsubopt_signature crabc_float_parse_getsubopt = &getsubopt;
 __attribute__((used)) static crabc_strtof_l_signature crabc_float_parse_strtof_l = &strtof_l;
 __attribute__((used)) static crabc_strtod_l_signature crabc_float_parse_strtod_l = &strtod_l;

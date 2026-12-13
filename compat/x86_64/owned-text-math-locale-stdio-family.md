@@ -136,7 +136,7 @@ These bounded observations do not prove the corresponding complete capabilities.
 `owned_text_locale_numeric_component_receipt.py` is the only component allowed
 to credit `numeric.parse-float-locale`, `locale.core`,
 `text.wide-multibyte`, and `text.iconv`. Its closed rows include float parsing
-and aliases, the locale ctype/collation/alias/strfmon behavior, wide-character
+and aliases, the locale ctype/collation/alias behavior, wide-character
 and conversion behavior, and UTF-16/32 iconv behavior. Its aggregate receipt
 must declare one physical `pair_evidence_roots` directory for each product pair,
 and its direct per-pair report must be a child of that root. The coordinator

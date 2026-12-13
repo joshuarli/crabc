@@ -24,8 +24,7 @@
 //!
 //! This historical C ABI leaf deliberately excludes `tmpnam`, `tempnam`,
 //! `mkstemp`/`mkstemps`/`mkostemp`/`mkostemps`, `mkdtemp`, `tmpfile`, generic
-//! temporary-file policy, directory-descriptor or file-descriptor authority,
-//! `name_to_handle_at`/`open_by_handle_at`, allocation, Rust facade APIs,
+//! temporary-file policy, directory-descriptor or file-descriptor authority, allocation, Rust facade APIs,
 //! cancellation, dynamic runtime, CRT, loader, and sysroot. A raw
 //! `clock_gettime` or `gettid` failure—including that seccomp boundary—clears
 //! the template and publishes that error rather than deriving a name from

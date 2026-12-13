@@ -2,6 +2,7 @@
   "contract_schema": "crabc.x86_64-header-callable-disposition/v2",
   "missing_reference_declaration_groups": [
     {
+      "declarations": [],
       "headers": [
         "netinet/ether.h"
       ],
@@ -21,6 +22,7 @@
       "source_oracle": "Pinned musl 1.2.6 netinet/ether.h and src/network/ether.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-insque-v1",
       "members": [
@@ -33,6 +35,7 @@
       "source_oracle": "Pinned musl 1.2.6 search.h and src/search/insque.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-a64l-v1",
       "members": [
@@ -45,6 +48,7 @@
       "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/misc/a64l.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-usershell-v1",
       "members": [
@@ -58,17 +62,24 @@
       "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getusershell.c"
     },
     {
+      "declarations": [
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
+        }
+      ],
       "headers": [],
       "id": "n3-cut-cuserid-v1",
       "members": [
         "cuserid"
       ],
-      "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point. The L_cuserid macro stays in stdio.h because the scope-cut record covers callables only.",
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point or sizes a buffer with its L_cuserid macro.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 stdio.h and src/legacy/cuserid.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-getpass-v1",
       "members": [
@@ -80,6 +91,7 @@
       "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getpass.c"
     },
     {
+      "declarations": [],
       "headers": [],
       "id": "n3-cut-lsearch-v1",
       "members": [
@@ -90,6 +102,167 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 search.h and src/search/lsearch.c"
+    },
+    {
+      "declarations": [
+        {
+          "kind": "record",
+          "name": "__tab"
+        },
+        {
+          "kind": "record",
+          "name": "entry"
+        },
+        {
+          "kind": "record",
+          "name": "hsearch_data"
+        },
+        {
+          "kind": "typedef",
+          "name": "ACTION"
+        },
+        {
+          "kind": "typedef",
+          "name": "ENTRY"
+        }
+      ],
+      "headers": [],
+      "id": "n3-cut-hsearch-v1",
+      "members": [
+        "hcreate",
+        "hcreate_r",
+        "hdestroy",
+        "hdestroy_r",
+        "hsearch",
+        "hsearch_r"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer keeps a process-global or caller-owned hash table through the legacy search entry points; the tsearch tree family stays.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 search.h and src/search/hsearch.c"
+    },
+    {
+      "declarations": [
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
+      "headers": [],
+      "id": "n3-cut-file-handles-v1",
+      "members": [
+        "name_to_handle_at",
+        "open_by_handle_at"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer opens files by kernel file handle; the authority-bearing handle syscalls and their variable-sized record are not provided.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 fcntl.h and src/linux/name_to_handle_at.c, src/linux/open_by_handle_at.c"
+    },
+    {
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
+      "headers": [],
+      "id": "n3-cut-getdate-v1",
+      "members": [
+        "getdate"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer parses a DATEMSK template file through getdate; strptime stays.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 time.h and src/time/getdate.c"
+    },
+    {
+      "declarations": [],
+      "headers": [],
+      "id": "n3-cut-fanotify-v1",
+      "members": [
+        "fanotify_init",
+        "fanotify_mark"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer creates fanotify groups; the descriptor-creating and mark-changing calls are not provided. The event record layout and FAN_EVENT_NEXT/FAN_EVENT_OK stay in the header.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 sys/fanotify.h and src/linux/fanotify.c"
+    },
+    {
+      "declarations": [],
+      "headers": [],
+      "id": "n3-cut-decimal-conversions-v1",
+      "members": [
+        "ecvt",
+        "fcvt",
+        "gcvt"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer uses the legacy ecvt/fcvt/gcvt digit-string conversions; printf and strtod stay. Their private exact decimal engine had no other caller and is removed with them.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/stdlib/ecvt.c, fcvt.c, gcvt.c"
+    },
+    {
+      "declarations": [],
+      "headers": [],
+      "id": "n3-cut-rand48-v1",
+      "members": [
+        "drand48",
+        "erand48",
+        "jrand48",
+        "lcong48",
+        "lrand48",
+        "mrand48",
+        "nrand48",
+        "seed48",
+        "srand48"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer uses the rand48 linear-congruential family; rand and rand_r stay. The project-only lrand48.h alias header goes with it.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/prng/{drand48,lrand48,mrand48,lcong48,seed48,srand48,__rand48_step,__seed48}.c"
+    },
+    {
+      "declarations": [],
+      "headers": [
+        "monetary.h"
+      ],
+      "id": "n3-cut-strfmon-v1",
+      "members": [
+        "strfmon",
+        "strfmon_l"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer formats monetary values; the C, POSIX and C.UTF-8 profile carries no currency data to format.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 monetary.h and src/locale/strfmon.c"
+    },
+    {
+      "declarations": [],
+      "headers": [
+        "sys/msg.h",
+        "sys/shm.h"
+      ],
+      "id": "n3-cut-sysv-message-shared-memory-v1",
+      "members": [
+        "msgctl",
+        "msgget",
+        "msgrcv",
+        "msgsnd",
+        "shmat",
+        "shmctl",
+        "shmdt",
+        "shmget"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer uses SysV message queues or shared memory; ftok and the SysV semaphore calls stay.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 sys/msg.h, sys/shm.h and src/ipc/{msgget,msgsnd,msgrcv,msgctl,shmget,shmat,shmdt,shmctl}.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -153,8 +326,6 @@
           "err",
           "errx",
           "fallocate",
-          "fanotify_init",
-          "fanotify_mark",
           "fchmodat",
           "fchown",
           "fchownat",
@@ -194,7 +365,6 @@
           "get_current_dir_name",
           "getc_unlocked",
           "getchar_unlocked",
-          "getdate",
           "getdelim",
           "getgrent",
           "getgrgid",
@@ -355,8 +525,6 @@
           "srandom",
           "statx",
           "stime",
-          "strfmon",
-          "strfmon_l",
           "strftime",
           "strftime_l",
           "strptime",
@@ -630,7 +798,6 @@
         "dn_expand",
         "dn_skipname",
         "dngettext",
-        "drand48",
         "drem",
         "dremf",
         "dup",
@@ -638,7 +805,6 @@
         "dup3",
         "duplocale",
         "eaccess",
-        "ecvt",
         "encrypt",
         "endhostent",
         "endnetent",
@@ -649,7 +815,6 @@
         "epoll_ctl",
         "epoll_pwait",
         "epoll_wait",
-        "erand48",
         "erf",
         "erfc",
         "erfcf",
@@ -689,7 +854,6 @@
         "fchmod",
         "fclose",
         "fcntl",
-        "fcvt",
         "fdatasync",
         "fdim",
         "fdimf",
@@ -773,7 +937,6 @@
         "futimesat",
         "fwrite",
         "gai_strerror",
-        "gcvt",
         "get_avphys_pages",
         "get_nprocs",
         "get_nprocs_conf",
@@ -831,12 +994,6 @@
         "gmtime_r",
         "grantpt",
         "hasmntopt",
-        "hcreate",
-        "hcreate_r",
-        "hdestroy",
-        "hdestroy_r",
-        "hsearch",
-        "hsearch_r",
         "hstrerror",
         "htonl",
         "htons",
@@ -929,13 +1086,11 @@
         "j1f",
         "jn",
         "jnf",
-        "jrand48",
         "kill",
         "killpg",
         "labs",
         "lchmod",
         "lchown",
-        "lcong48",
         "ldexp",
         "ldexpf",
         "ldexpl",
@@ -975,7 +1130,6 @@
         "logf",
         "logl",
         "longjmp",
-        "lrand48",
         "lremovexattr",
         "lrint",
         "lrintf",
@@ -1023,11 +1177,6 @@
         "modfl",
         "mprotect",
         "mq_setattr",
-        "mrand48",
-        "msgctl",
-        "msgget",
-        "msgrcv",
-        "msgsnd",
         "msync",
         "mtx_destroy",
         "mtx_init",
@@ -1037,7 +1186,6 @@
         "munlock",
         "munlockall",
         "munmap",
-        "name_to_handle_at",
         "nan",
         "nanf",
         "nanl",
@@ -1057,7 +1205,6 @@
         "nice",
         "nl_langinfo",
         "nl_langinfo_l",
-        "nrand48",
         "ns_get16",
         "ns_get32",
         "ns_initparse",
@@ -1069,7 +1216,6 @@
         "ntohl",
         "ntohs",
         "open",
-        "open_by_handle_at",
         "openat",
         "opendir",
         "pathconf",
@@ -1267,7 +1413,6 @@
         "sched_setscheduler",
         "sched_yield",
         "secure_getenv",
-        "seed48",
         "seekdir",
         "select",
         "sem_destroy",
@@ -1315,10 +1460,6 @@
         "setuid",
         "setvbuf",
         "setxattr",
-        "shmat",
-        "shmctl",
-        "shmdt",
-        "shmget",
         "shutdown",
         "sigaction",
         "sigaddset",
@@ -1364,7 +1505,6 @@
         "sqrt",
         "sqrtf",
         "sqrtl",
-        "srand48",
         "sscanf",
         "stat",
         "statfs",
@@ -1762,9 +1902,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1508,
-    "declared_unverified_feature_callable_count": 310,
-    "default_static_callable_count": 1146,
+    "candidate_external_callable_count": 1475,
+    "declared_unverified_feature_callable_count": 305,
+    "default_static_callable_count": 1118,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1773,8 +1913,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 18,
-    "missing_reference_declaration_record_count": 107,
+    "missing_reference_declaration_name_count": 51,
+    "missing_reference_declaration_record_count": 286,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

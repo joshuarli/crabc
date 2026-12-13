@@ -3,11 +3,10 @@
 #
 # This is one capability-selection gate, not a new generic C filesystem
 # runtime. It composes the independently evidenced default mktemp leaf,
-# opt-in GNU file handles, and allocator-backed legacy temporary names. The
-# frozen default archive remains unchanged. The combined archive establishes
-# only the exact five frozen C spellings; it does not make their pathname or
-# file-handle semantics safe, reserve a temporary pathname, or promote the
-# still-planned libc.posix-runtime family.
+# allocator-backed legacy temporary names. The frozen default archive remains
+# unchanged. The combined archive establishes only the exact three retained C
+# spellings; it does not make their pathname semantics safe, reserve a
+# temporary pathname, or promote the still-planned libc.posix-runtime family.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/source_runtime_libc.sh"
 
@@ -15,12 +14,9 @@ readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly STATIC_C_ABI_EXPORTS="$ROOT_DIR/compat/x86_64/static_c_abi_exports.txt"
 readonly -a FILESYSTEM_EXTENSIONS_SYMBOLS=(
     mktemp
-    name_to_handle_at
-    open_by_handle_at
     tempnam
     tmpnam
 )
-readonly -a FILE_HANDLE_ADDITIONS=(name_to_handle_at open_by_handle_at)
 
 fail() {
     printf 'ERROR: x86 libc filesystem.extensions aggregate: %s\n' "$*" >&2
@@ -60,7 +56,6 @@ done
 # Each component supplies its own project-header, pinned-musl, archive, and
 # runtime boundary. The aggregate adds only exact cross-feature composition.
 bash "$ROOT_DIR/compat/x86_64/run_libc_mktemp.sh"
-bash "$ROOT_DIR/compat/x86_64/run_libc_file_handles.sh"
 bash "$ROOT_DIR/compat/x86_64/run_libc_temporary_names.sh"
 
 work_dir="$(mktemp -d /tmp/crabc-x86-64-libc-filesystem-extensions.XXXXXX)"
@@ -100,17 +95,13 @@ if ! cmp -s "$expected_default" "$default_surface"; then
 fi
 
 # The temporary-name feature deliberately carries its allocator/strdup
-# closure. Once it is selected, composing file handles may add only its two
-# frozen authority spellings—no hidden C ABI surface.
+# closure. Once it is selected, nothing beyond that closure may appear in the
+# archive's C ABI surface.
 comm -13 "$temporary_names_surface" "$combined_surface" >"$observed_additions"
 if [ -s "$observed_additions" ]; then
     diff -u "$temporary_names_surface" "$combined_surface" >&2 || true
     fail "combined x86-temporary-names profile added more than its own closure"
 fi
-for symbol in "${FILE_HANDLE_ADDITIONS[@]}"; do
-    grep -Fxq "$symbol" "$temporary_names_surface" ||
-        fail "default archive does not define the unconditional $symbol owner"
-done
 
 nm -A --defined-only "$combined_archive" >"$combined_symbols"
 for symbol in "${FILESYSTEM_EXTENSIONS_SYMBOLS[@]}"; do

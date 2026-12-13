@@ -3,10 +3,9 @@
 The installed native x86 owned products compose existing source-mapped C
 providers for `__xstat`, `__lxstat`, `__fxstat`, `__fxstatat`, `alphasort`,
 `ftw`, `nftw`, `readdir_r`, `scandir`, `telldir`, `versionsort`, `mktemp`,
-`name_to_handle_at`, `open_by_handle_at`, `tempnam`, `tmpnam`, and `lchmod`.
-The file-handle pair and the directory/traversal providers are unconditional;
-`x86-temporary-names` remains opt-in. The default selected-static archive
-records the file-handle pair alongside the other unconditional providers.
+`tempnam`, `tmpnam`, and `lchmod`.
+The directory/traversal providers are unconditional;
+`x86-temporary-names` remains opt-in.
 
 | Pinned musl 1.2.6 source | Installed owner and C entries |
 | --- | --- |
@@ -14,7 +13,6 @@ records the file-handle pair alongside the other unconditional providers.
 | `src/dirent/alphasort.c`, `readdir_r.c`, `telldir.c`, `versionsort.c`, and `scandir.c` | `directory_streams.rs`: directory cursor, comparator, and allocated result-list entries. |
 | `src/legacy/ftw.c` and `src/misc/nftw.c` | `filesystem_traversal.rs`: callback walk and its installed disable/walk/restore cancellation-state interval. |
 | `src/temp/mktemp.c` and `src/temp/__randname.c` | `mktemp.rs` and `temp_name_random.rs`: mutable trailing-`X` absent-name observation. |
-| `src/linux/name_to_handle_at.c` and `src/linux/open_by_handle_at.c` | `file_handles.rs`: raw Linux 5.10 calls over caller-owned variable-sized `struct file_handle` storage. |
 | `src/stdio/tmpnam.c` and `src/stdio/tempnam.c` | `temporary_names.rs`: static or caller buffer `tmpnam`, and allocator-owned `tempnam` output. |
 | `src/stat/lchmod.c` | `owned_filesystem_mechanisms.rs`: the existing `fchmodat(AT_SYMLINK_NOFOLLOW)` source path selected for installed products. |
 
@@ -81,20 +79,11 @@ overlong, and callback-stop walks, and checks pre/post-order separately.
 exhausted descriptor budget. `legacy-edges` covers invalid, seven-`X`,
 `ENOTDIR`, and missing-parent `mktemp` templates, `tempnam` exhaustion without
 `errno`, empty operands, and its exact `PATH_MAX` boundary, and the inherited
-`lchmod` regular-file, absent, and `ENOTDIR` results. `handle-edges` retains
-raw capacity-overflow, flag, `AT_EMPTY_PATH`, and oversized-handle results;
+`lchmod` regular-file, absent, and `ENOTDIR` results.
 `alias-edges` covers following, loops, empty paths, `O_PATH` descriptors, and
 `AT_EMPTY_PATH` through the historical stat aliases.
 
-File handles run only inside each disposable chroot. The fixture creates one
-regular file below `/work` and uses a readable pathname plus caller-owned,
-non-null variable-sized storage on every call. A successful handle is
-validated against the reopened file when authority permits it. The matched
-oracle/product transcript retains each raw return and `errno` for the source,
-missing-path, and invalid-directory-fd calls, and for actual-handle reopen
-calls when a handle exists; filesystem support or authority therefore cannot
-mask a difference. The workload never uses a returned temporary pathname or
-file handle to mutate a host path.
+The workload never uses a returned temporary pathname to mutate a host path.
 
 `posix-filesystem` is a required owned dynamic qualification case for installed,
 second-clean, and extracted products. Its inclusion records source-bound

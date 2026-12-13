@@ -87,7 +87,7 @@ _LEGACY_FILESYSTEM = (
     "lchmod",
     "__fxstat", "__fxstatat", "__lxstat", "__xstat",
     "alphasort", "ftw", "nftw", "readdir_r", "scandir", "telldir", "versionsort",
-    "mktemp", "name_to_handle_at", "open_by_handle_at", "tempnam", "tmpnam",
+    "mktemp", "tempnam", "tmpnam",
 )
 _CONTROL_RESIDUAL = (
     "execl", "execle", "execlp", "execv", "execve", "execvp", "execvpe", "fexecve",
@@ -130,9 +130,9 @@ _SIGNAL_HELPERS = (
 )
 _IO_CANCELLATION = ("sigtimedwait", "sigwait", "sigwaitinfo")
 _LINUX_CONTROL = (
-    "acct", "capget", "capset", "delete_module", "fanotify_init", "fanotify_mark",
-    "init_module", "klogctl", "pivot_root", "quotactl", "reboot", "setns", "swapon",
-    "swapoff", "unshare", "process_vm_readv", "process_vm_writev", "ptrace",
+    "acct", "capget", "capset", "delete_module", "init_module", "klogctl", "pivot_root",
+    "quotactl", "reboot", "setns", "swapon", "swapoff", "unshare", "process_vm_readv",
+    "process_vm_writev", "ptrace",
 )
 _SYSLOG = ("closelog", "openlog", "setlogmask", "syslog", "vsyslog")
 
@@ -155,8 +155,6 @@ _IO_CANCELLATION_ROLES = (
          "owned_signal_wait_cancellation.o"),
     role("entropy-cancellation", "compat/x86_64/owned_entropy_cancellation_probe.c",
          "owned_entropy_cancellation.o"),
-    role("sysv-message-cancellation", "compat/x86_64/owned_sysv_message_cancellation_probe.c",
-         "owned_sysv_message_cancellation.o"),
 )
 
 WORKLOADS = (

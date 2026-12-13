@@ -84,15 +84,6 @@ int rand_r(unsigned *);
 #endif
 
 #if defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) || defined(_BSD_SOURCE)
-long lrand48(void);
-long mrand48(void);
-long nrand48(unsigned short *);
-long jrand48(unsigned short *);
-void srand48(long);
-unsigned short *seed48(unsigned short *);
-double drand48(void);
-double erand48(unsigned short *);
-void lcong48(unsigned short *);
 void srandom(unsigned);
 long random(void);
 char *initstate(unsigned, char *, size_t);
@@ -186,9 +177,6 @@ int posix_openpt(int);
 #endif
 
 #ifdef _GNU_SOURCE
-char *ecvt(double, int, int *, int *);
-char *fcvt(double, int, int *, int *);
-char *gcvt(double, int, char *);
 struct __locale_struct;
 float strtof_l(const char *__restrict, char **__restrict, struct __locale_struct *);
 double strtod_l(const char *__restrict, char **__restrict, struct __locale_struct *);

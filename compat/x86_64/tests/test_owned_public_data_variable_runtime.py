@@ -25,14 +25,13 @@ import owned_posix_product_evidence as product_evidence
 class PublicDataVariableRuntimeContractTests(unittest.TestCase):
     """The receipt has one fixed declaration-completion roster, never a prefix."""
 
-    def test_current_contract_has_exact_seven_groups_nineteen_objects_and_aliases(self) -> None:
+    def test_current_contract_has_exact_six_groups_eighteen_objects_and_aliases(self) -> None:
         contract = reader.load_contract()
         self.assertEqual(
             [group['id'] for group in contract['groups']],
             [
                 'immutable-network-data',
                 'environment-global',
-                'getdate-global',
                 'getopt-and-program-name-globals',
                 'math-sign-global',
                 'permanent-standard-stream-slots',
@@ -42,7 +41,7 @@ class PublicDataVariableRuntimeContractTests(unittest.TestCase):
         self.assertEqual(
             [name for group in contract['groups'] for name in group['objects']],
             [
-                '_ns_flagdata', 'in6addr_any', 'in6addr_loopback', 'environ', 'getdate_err',
+                '_ns_flagdata', 'in6addr_any', 'in6addr_loopback', 'environ',
                 'optarg', 'opterr', 'optind', 'optopt', 'optreset',
                 'program_invocation_name', 'program_invocation_short_name', 'signgam',
                 'stdin', 'stdout', 'stderr', 'timezone', 'daylight', 'tzname',
@@ -120,7 +119,7 @@ class PublicDataVariableRuntimeContractTests(unittest.TestCase):
         plan = reader.probe_execution_plan()
         self.assertEqual([entry['group'] for entry in plan], [
             'immutable-network-data', 'immutable-network-data', 'immutable-network-data',
-            'environment-global', 'getdate-global', 'getopt-and-program-name-globals',
+            'environment-global', 'getopt-and-program-name-globals',
             'math-sign-global', 'permanent-standard-stream-slots',
             'timezone-globals', 'timezone-globals',
         ])
@@ -128,16 +127,16 @@ class PublicDataVariableRuntimeContractTests(unittest.TestCase):
             self.assertEqual(entry['candidate_modes'], ['static', 'static-pie', 'dynamic-pie', 'dynamic-non-pie'])
             self.assertEqual(entry['dynamic_routes'], ['kernel', 'direct-interpreter'])
 
-    def test_execution_plan_keeps_all_sixty_six_candidate_cells_and_tzif_difference(self) -> None:
+    def test_execution_plan_keeps_all_sixty_candidate_cells_and_tzif_difference(self) -> None:
         plan = reader.execution_plan()
-        self.assertEqual(len(plan), 11)
-        self.assertEqual(sum(len(entry['candidate_cells']) for entry in plan), 66)
+        self.assertEqual(len(plan), 10)
+        self.assertEqual(sum(len(entry['candidate_cells']) for entry in plan), 60)
         self.assertEqual(
             [entry['id'] for entry in plan],
             [
                 'ns-flagdata', 'in6addr-any', 'in6addr-loopback',
                 'environment-lifecycle-normal', 'environment-lifecycle-allocation-failure',
-                'getdate', 'getopt-and-program-names', 'math-sign',
+                'getopt-and-program-names', 'math-sign',
                 'standard-stream-slots', 'timezone-tzif-known-difference',
                 'timezone-posix-publication',
             ],
@@ -189,33 +188,28 @@ class PublicDataVariableRuntimeContractTests(unittest.TestCase):
             'including an empty daylight abbreviation for no-DST POSIX forms',
         )
 
-    def test_writable_fixture_sources_leave_their_declared_roots_reversible(self) -> None:
-        """The source cleanup and retained-root policy name the same two files.
+    def test_writable_fixture_source_leaves_its_declared_root_reversible(self) -> None:
+        """The source cleanup and retained-root policy name the same file.
 
         The pinned C execution control exercises the cleanup itself.  This
-        guard keeps a later source edit from silently moving either mutable
+        guard keeps a later source edit from silently moving the mutable
         path away from the reader's exact before/after root predicate.
         """
-        getdate = next(entry for entry in reader.execution_plan() if entry['id'] == 'getdate')
-        tzif = next(entry for entry in reader.execution_plan()
-                    if entry['id'] == 'timezone-tzif-known-difference')
-        getdate_source = (ROOT / getdate['source']).read_text(encoding='utf-8')
-        tzif_source = (ROOT / tzif['source']).read_text(encoding='utf-8')
-        self.assertGreater(getdate_source.index('unlink("/templates/mask")'),
-                           getdate_source.index('observe("second-chunk"'))
+        scenario = next(entry for entry in reader.execution_plan()
+                        if entry['id'] == 'timezone-tzif-known-difference')
+        tzif_source = (ROOT / scenario['source']).read_text(encoding='utf-8')
         self.assertIn('fopen(path,"wb")', tzif_source)
         self.assertIn('CHECK(!unlink(path))', tzif_source)
 
-        for scenario, retained in ((getdate, 'templates/mask'), (tzif, 'fixture/zone.tzif')):
-            tree = {
-                'consumer': {'kind': 'file', 'mode': 0o755},
-                **{directory: {'kind': 'directory', 'mode': 0o755}
-                   for directory in scenario['fixture_directories']},
-            }
-            reader._validate_fixture_tree(tree, scenario, scenario['id'] + ' empty fixture root')
-            tree[retained] = {'kind': 'file', 'mode': 0o644}
-            with self.assertRaisesRegex(reader.PublicDataVariableRuntimeError, 'remains after execution'):
-                reader._validate_fixture_tree(tree, scenario, scenario['id'] + ' retained fixture file')
+        tree = {
+            'consumer': {'kind': 'file', 'mode': 0o755},
+            **{directory: {'kind': 'directory', 'mode': 0o755}
+               for directory in scenario['fixture_directories']},
+        }
+        reader._validate_fixture_tree(tree, scenario, scenario['id'] + ' empty fixture root')
+        tree['fixture/zone.tzif'] = {'kind': 'file', 'mode': 0o644}
+        with self.assertRaisesRegex(reader.PublicDataVariableRuntimeError, 'remains after execution'):
+            reader._validate_fixture_tree(tree, scenario, scenario['id'] + ' retained fixture file')
 
     def test_new_probe_streams_are_actual_c_byte_sequences_not_escaped_renderings(self) -> None:
         self.assertEqual(reader.EXPECTED_STDOUT['math-sign'], b'math-sign-global-ok\n')
@@ -413,7 +407,7 @@ class PublicDataVariableRuntimeContractTests(unittest.TestCase):
                 'oracle_wrapper': {'original': {'path': '/tools/oracle'}},
             }
             command_cwds = reader.runtime_probe_static_link_cwds(output)
-            self.assertEqual(len(command_cwds), 22)
+            self.assertEqual(len(command_cwds), 20)
             collector.runner = reader.ordinary_link.Collector(
                 root, output, root / '.work/preparation', product, root / '.work/dynamic-product',
                 command_cwds=command_cwds,
@@ -486,7 +480,7 @@ class PublicDataVariableRuntimeExecutionRootTests(unittest.TestCase):
         self.directory = Path(self.temporary.name)
         self.receipt = self.directory / 'receipt'
         self.receipt.mkdir()
-        self.scenario = next(item for item in reader.execution_plan() if item['id'] == 'getdate')
+        self.scenario = next(item for item in reader.execution_plan() if item['id'] == 'timezone-tzif-known-difference')
 
     @staticmethod
     def _write(path: Path, payload: bytes, mode: int = 0o755) -> None:
@@ -500,8 +494,8 @@ class PublicDataVariableRuntimeExecutionRootTests(unittest.TestCase):
     def _root_with_consumer(self, root: Path, executable: Path) -> None:
         root.mkdir(parents=True)
         shutil.copy2(executable, root / 'consumer')
-        (root / 'templates').mkdir()
-        os.chmod(root / 'templates', 0o755)
+        (root / 'fixture').mkdir()
+        os.chmod(root / 'fixture', 0o755)
 
     def test_root_projection_binds_static_dynamic_and_oracle_payloads(self) -> None:
         static_executable = self.receipt / 'executables/static'
@@ -518,12 +512,12 @@ class PublicDataVariableRuntimeExecutionRootTests(unittest.TestCase):
         dynamic_root = self.receipt / 'roots/dynamic-pie'
         shutil.copytree(dynamic_product, dynamic_root, symlinks=True)
         shutil.copy2(dynamic_executable, dynamic_root / 'consumer')
-        (dynamic_root / 'templates').mkdir()
-        os.chmod(dynamic_root / 'templates', 0o755)
+        (dynamic_root / 'fixture').mkdir()
+        os.chmod(dynamic_root / 'fixture', 0o755)
         runtime = self.receipt / 'qualification-oracle/runtime'
         self._write(runtime, b'musl-runtime', 0o644)
         oracle_root = self.receipt / 'roots/oracle-static'
-        reader._oracle_root_setup(oracle_root, self.receipt, oracle_executable, ('templates',))
+        reader._oracle_root_setup(oracle_root, self.receipt, oracle_executable, ('fixture',))
 
         reader._validate_execution_root(
             receipt_root=self.receipt, root=static_root, scenario=self.scenario, mode='static',
@@ -546,8 +540,8 @@ class PublicDataVariableRuntimeExecutionRootTests(unittest.TestCase):
         dynamic_root = self.receipt / 'roots/dynamic-pie'
         shutil.copytree(dynamic_product, dynamic_root, symlinks=True)
         shutil.copy2(executable, dynamic_root / 'consumer')
-        (dynamic_root / 'templates').mkdir()
-        os.chmod(dynamic_root / 'templates', 0o755)
+        (dynamic_root / 'fixture').mkdir()
+        os.chmod(dynamic_root / 'fixture', 0o755)
         self._write(dynamic_root / 'lib/ld-crabc-x86_64.so.1', b'substituted')
         with self.assertRaisesRegex(reader.PublicDataVariableRuntimeError, 'product copy'):
             reader._validate_execution_root(
@@ -571,29 +565,29 @@ class PublicDataVariableRuntimeExecutionRootTests(unittest.TestCase):
         roots.mkdir()
         os.chmod(roots, 0o2755)
         root = roots / 'oracle-static'
-        reader._oracle_root_setup(root, self.receipt, consumer, ('templates',))
+        reader._oracle_root_setup(root, self.receipt, consumer, ('fixture',))
         self.assertEqual((root / 'lib').stat().st_mode & 0o7777, 0o755)
 
     def test_retained_link_identity_and_execution_record_are_canonical(self) -> None:
-        executable = self.receipt / 'executables/getdate/static'
+        executable = self.receipt / 'executables/tzif/static'
         self._write(executable, b'static')
         identity = self._identity(executable)
         self.assertEqual(
             reader._validate_retained_file_at(
-                self.receipt, identity, 'executables/getdate/static', 'test executable',
+                self.receipt, identity, 'executables/tzif/static', 'test executable',
             ),
             identity,
         )
         wrong_path = copy.deepcopy(identity)
-        wrong_path['path'] = 'executables/getdate/other'
+        wrong_path['path'] = 'executables/tzif/other'
         with self.assertRaisesRegex(reader.PublicDataVariableRuntimeError, 'identity differs'):
             reader._validate_retained_file_at(
-                self.receipt, wrong_path, 'executables/getdate/static', 'test executable',
+                self.receipt, wrong_path, 'executables/tzif/static', 'test executable',
             )
-        valid = {'root': 'roots/getdate/static', 'before': {}, 'after': {}, 'command': 'getdate-static-run'}
+        valid = {'root': 'roots/tzif/static', 'before': {}, 'after': {}, 'command': 'tzif-static-run'}
         self.assertEqual(
             reader._validate_execution_record(
-                valid, root='roots/getdate/static', command='getdate-static-run', description='test execution',
+                valid, root='roots/tzif/static', command='tzif-static-run', description='test execution',
             ),
             valid,
         )
@@ -601,13 +595,13 @@ class PublicDataVariableRuntimeExecutionRootTests(unittest.TestCase):
         wrong_root['root'] = 'roots/other/static'
         with self.assertRaisesRegex(reader.PublicDataVariableRuntimeError, 'root differs'):
             reader._validate_execution_record(
-                wrong_root, root='roots/getdate/static', command='getdate-static-run', description='test execution',
+                wrong_root, root='roots/tzif/static', command='tzif-static-run', description='test execution',
             )
         wrong_command = copy.deepcopy(valid)
-        wrong_command['command'] = 'getdate-dynamic-pie-kernel-run'
+        wrong_command['command'] = 'tzif-dynamic-pie-kernel-run'
         with self.assertRaisesRegex(reader.PublicDataVariableRuntimeError, 'command differs'):
             reader._validate_execution_record(
-                wrong_command, root='roots/getdate/static', command='getdate-static-run', description='test execution',
+                wrong_command, root='roots/tzif/static', command='tzif-static-run', description='test execution',
             )
 
     def test_every_execution_cell_requires_its_own_root_and_command_label(self) -> None:
@@ -634,7 +628,7 @@ class PublicDataVariableRuntimeExecutionRootTests(unittest.TestCase):
                 commands.append({'label': command})
         with mock.patch.object(reader, '_validate_execution_root', return_value={}) as roots:
             reader._validate_executions(self.receipt, records, commands, links, self.directory / 'dynamic-product')
-        self.assertEqual(roots.call_count, 77)
+        self.assertEqual(roots.call_count, 70)
         changed = copy.deepcopy(records)
         changed['ns-flagdata/oracle-static']['command'] = 'math-sign-static-run'
         with mock.patch.object(reader, '_validate_execution_root', return_value={}):
@@ -712,7 +706,7 @@ class PublicDataVariableRuntimePublicReplayTests(unittest.TestCase):
     The fixture keeps external product, tool, oracle and companion owners as
     typed admissions. It does not replace this reader's object, link, command,
     root, execution, or final-transaction validators: those operate over all
-    eleven scenarios and seventy-seven actual plain-text execution roots.
+    ten scenarios and seventy actual plain-text execution roots.
     """
 
     def setUp(self) -> None:

@@ -718,7 +718,6 @@ unsafe fn join_selected_worker_inner(
         self.assertIn("libc-mkfifoat", source)
         self.assertIn("libc-mktemp", source)
         self.assertIn("libc-temporary-names", source)
-        self.assertIn("libc-file-handles", source)
         self.assertIn("libc-posix-spawn-file-actions", source)
         self.assertIn("libc-process-exec", source)
         self.assertIn("libc-process-context", source)
@@ -728,7 +727,7 @@ unsafe fn join_selected_worker_inner(
         self.assertIn("libc-descriptor-lifecycle", source)
         self.assertIn("libc-timestamp-updates", source)
         self.assertIn("libc-sysv-semaphore", source)
-        self.assertIn("libc-sysv-message-shared-memory", source)
+        self.assertIn("libc-sysv-ftok", source)
         self.assertIn("libc-event-descriptors", source)
         self.assertIn("libc-pathname-lifecycle", source)
         self.assertIn("libc-directory-streams", source)
@@ -2133,14 +2132,6 @@ unsafe fn join_selected_worker_inner(
         )
         self.assertIn(
             '    libc-temporary-names)\n        [ "$#" -eq 0 ] || fail "libc-temporary-names takes no arguments"',
-            source,
-        )
-        self.assertIn('run_libc_file_handles_probe()', source)
-        self.assertIn(
-            '/workspace/compat/x86_64/run_libc_file_handles.sh', source
-        )
-        self.assertIn(
-            '    libc-file-handles)\n        [ "$#" -eq 0 ] || fail "libc-file-handles takes no arguments"',
             source,
         )
         self.assertIn('run_libc_posix_spawn_file_actions()', source)
@@ -7630,80 +7621,6 @@ esac
         self.assertIn("libc-search-tree-intrusive)", dispatcher)
         self.assertIn("run_libc_search_tree_intrusive.sh", dispatcher)
 
-    def test_libc_static_c_abi_hash_table_slice_stays_independent(self) -> None:
-        static_root = (
-            ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
-        ).read_text(encoding="utf-8")
-        source = (
-            ROOT / "libc" / "src" / "c_abi" / "x86_64" /
-            "search_hash_table.rs"
-        ).read_text(encoding="utf-8")
-        runner = (
-            ROOT / "compat" / "x86_64" /
-            "run_libc_search_hash_table.sh"
-        ).read_text(encoding="utf-8")
-        fixture = (
-            ROOT / "compat" / "x86_64" /
-            "libc_search_hash_table_probe.c"
-        ).read_text(encoding="utf-8")
-        header = (ROOT / "include" / "search.h").read_text(encoding="utf-8")
-        static_exports = {
-            line
-            for line in (
-                ROOT / "compat" / "x86_64" / "static_c_abi_exports.txt"
-            ).read_text(encoding="utf-8").splitlines()
-            if line and not line.startswith("#")
-        }
-        parity = (ROOT / "compat" / "x86_64" / "parity.toml").read_text(
-            encoding="utf-8"
-        )
-        dispatcher = RUNNER.read_text(encoding="utf-8")
-
-        self.assertIn('#[path = "search_hash_table.rs"]', static_root)
-        for symbol in (
-            "hcreate",
-            "hcreate_r",
-            "hdestroy",
-            "hdestroy_r",
-            "hsearch",
-            "hsearch_r",
-        ):
-            self.assertIn(symbol, source)
-            self.assertIn(symbol, static_exports)
-        for required in (
-            "src/search/hsearch.c",
-            "MAXIMUM_SIZE",
-            "wrapping_mul(31)",
-            "selected_mmap",
-            "selected_munmap",
-            '#[linkage = "weak"]',
-        ):
-            self.assertIn(required, source)
-        for required in (
-            "assert_selected_c_abi_surface",
-            "assert_weak_function",
-            "assert_reentrant_hidden",
-            "--wrap=calloc",
-            "-nostdlib -static",
-        ):
-            self.assertIn(required, runner)
-        for required in (
-            "check_resize_failure_rollback",
-            "check_unsigned_hash_bytes",
-            "check_overflow_and_repeated_create",
-            "raw_prlimit64",
-            "mapping_is_live",
-        ):
-            self.assertIn(required, fixture)
-        self.assertIn("#ifdef _GNU_SOURCE\nstruct hsearch_data", header)
-        self.assertNotIn(
-            "#if defined(_GNU_SOURCE) || defined(_BSD_SOURCE)\nstruct hsearch_data",
-            header,
-        )
-        self.assertIn('id = "search.hash-table"', parity)
-        self.assertIn("libc-search-hash-table)", dispatcher)
-        self.assertIn("run_libc_search_hash_table.sh", dispatcher)
-
     def test_libc_static_c_abi_gettext_catalog_slice_stays_bounded(self) -> None:
         static_root = (
             ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
@@ -8027,7 +7944,6 @@ esac
 
         for component in (
             "run_libc_mktemp.sh",
-            "run_libc_file_handles.sh",
             "run_libc_temporary_names.sh",
         ):
             self.assertIn(component, aggregate_runner)

@@ -471,7 +471,7 @@ rationale = "This native integer-parser capability replaces C's implicit locale,
 [[capability]]
 id = "numeric.parse-float-locale"
 kind = "semantic"
-symbols = ["atof", "ecvt", "fcvt", "gcvt", "getsubopt", "strtod", "strtod_l", "strtof", "strtof_l", "strtold", "strtold_l", "wcstod", "wcstof", "wcstoimax", "wcstol", "wcstold", "wcstoll", "wcstoul", "wcstoull", "wcstoumax", "__strtod_l", "__strtof_l", "__strtold_l"]
+symbols = ["atof", "getsubopt", "strtod", "strtod_l", "strtof", "strtof_l", "strtold", "strtold_l", "wcstod", "wcstof", "wcstoimax", "wcstol", "wcstold", "wcstoll", "wcstoul", "wcstoull", "wcstoumax", "__strtod_l", "__strtof_l", "__strtold_l"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "Locale-sensitive floating, wide-character, and legacy formatting conversions do not form a single idiomatic crabc-rs capability under the fixed C/POSIX/C.UTF-8 profile."
@@ -482,7 +482,7 @@ rationale = "The C ABI behavior remains a separately evidenced libc track. The n
 [[capability]]
 id = "random.state"
 kind = "semantic"
-symbols = ["drand48", "erand48", "getrandom", "jrand48", "lcong48", "lrand48", "mrand48", "nrand48", "rand", "rand_r", "random", "seed48", "srand", "srand48", "srandom", "initstate", "setstate"]
+symbols = ["getrandom", "rand", "rand_r", "random", "srand", "srandom", "initstate", "setstate"]
 classification = "native-safe"
 status = "verified"
 rust_api = ["rand::{RandomState, random_u32, getrandom, GetRandomFlags}"]
@@ -580,7 +580,7 @@ rationale = "The native facade owns the calling-thread FP environment; dynamic r
 [[capability]]
 id = "locale.core"
 kind = "semantic"
-symbols = ["__ctype_b_loc", "__ctype_get_mb_cur_max", "__ctype_tolower_loc", "__ctype_toupper_loc", "__duplocale", "__freelocale", "__isalnum_l", "__isalpha_l", "__isblank_l", "__iscntrl_l", "__isdigit_l", "__isgraph_l", "__islower_l", "__isprint_l", "__ispunct_l", "__isspace_l", "__isupper_l", "__iswalnum_l", "__iswalpha_l", "__iswblank_l", "__iswcntrl_l", "__iswctype_l", "__iswdigit_l", "__iswgraph_l", "__iswlower_l", "__iswprint_l", "__iswpunct_l", "__iswspace_l", "__iswupper_l", "__iswxdigit_l", "__isxdigit_l", "__newlocale", "__nl_langinfo", "__nl_langinfo_l", "__strcasecmp_l", "__strcoll_l", "__strerror_l", "__strncasecmp_l", "__strxfrm_l", "__tolower_l", "__toupper_l", "__towctrans_l", "__towlower_l", "__towupper_l", "__uselocale", "__wcscoll_l", "__wcsftime_l", "__wcsxfrm_l", "__wctrans_l", "__wctype_l", "duplocale", "freelocale", "isalnum_l", "isalpha_l", "isblank_l", "iscntrl_l", "isdigit_l", "isgraph_l", "islower_l", "isprint_l", "ispunct_l", "isspace_l", "isupper_l", "iswalnum_l", "iswalpha_l", "iswblank_l", "iswcntrl_l", "iswctype_l", "iswdigit_l", "iswgraph_l", "iswlower_l", "iswprint_l", "iswpunct_l", "iswspace_l", "iswupper_l", "iswxdigit_l", "isxdigit_l", "localeconv", "newlocale", "nl_langinfo", "nl_langinfo_l", "setlocale", "strcasecmp", "strcasecmp_l", "strcoll", "strcoll_l", "strerror_l", "strfmon", "strfmon_l", "strncasecmp", "strncasecmp_l", "strxfrm", "strxfrm_l", "tolower_l", "toupper_l", "towctrans_l", "towlower_l", "towupper_l", "uselocale", "wcscasecmp_l", "wcscoll", "wcscoll_l", "wcsftime_l", "wcsncasecmp_l", "wcsxfrm", "wcsxfrm_l", "wctrans_l", "wctype_l"]
+symbols = ["__ctype_b_loc", "__ctype_get_mb_cur_max", "__ctype_tolower_loc", "__ctype_toupper_loc", "__duplocale", "__freelocale", "__isalnum_l", "__isalpha_l", "__isblank_l", "__iscntrl_l", "__isdigit_l", "__isgraph_l", "__islower_l", "__isprint_l", "__ispunct_l", "__isspace_l", "__isupper_l", "__iswalnum_l", "__iswalpha_l", "__iswblank_l", "__iswcntrl_l", "__iswctype_l", "__iswdigit_l", "__iswgraph_l", "__iswlower_l", "__iswprint_l", "__iswpunct_l", "__iswspace_l", "__iswupper_l", "__iswxdigit_l", "__isxdigit_l", "__newlocale", "__nl_langinfo", "__nl_langinfo_l", "__strcasecmp_l", "__strcoll_l", "__strerror_l", "__strncasecmp_l", "__strxfrm_l", "__tolower_l", "__toupper_l", "__towctrans_l", "__towlower_l", "__towupper_l", "__uselocale", "__wcscoll_l", "__wcsftime_l", "__wcsxfrm_l", "__wctrans_l", "__wctype_l", "duplocale", "freelocale", "isalnum_l", "isalpha_l", "isblank_l", "iscntrl_l", "isdigit_l", "isgraph_l", "islower_l", "isprint_l", "ispunct_l", "isspace_l", "isupper_l", "iswalnum_l", "iswalpha_l", "iswblank_l", "iswcntrl_l", "iswctype_l", "iswdigit_l", "iswgraph_l", "iswlower_l", "iswprint_l", "iswpunct_l", "iswspace_l", "iswupper_l", "iswxdigit_l", "isxdigit_l", "localeconv", "newlocale", "nl_langinfo", "nl_langinfo_l", "setlocale", "strcasecmp", "strcasecmp_l", "strcoll", "strcoll_l", "strerror_l", "strncasecmp", "strncasecmp_l", "strxfrm", "strxfrm_l", "tolower_l", "toupper_l", "towctrans_l", "towlower_l", "towupper_l", "uselocale", "wcscasecmp_l", "wcscoll", "wcscoll_l", "wcsftime_l", "wcsncasecmp_l", "wcsxfrm", "wcsxfrm_l", "wctrans_l", "wctype_l"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "Locale handles and locale-sensitive aliases are C compatibility machinery; crabc-rs supports only the fixed C/POSIX/C.UTF-8 profile, not a locale database or mutable locale-object framework."
@@ -1164,13 +1164,13 @@ rationale = "RawDir is the complete low-level directory-record subset; C DIR str
 [[capability]]
 id = "filesystem.extensions"
 kind = "semantic"
-symbols = ["mktemp", "name_to_handle_at", "open_by_handle_at", "tempnam", "tmpnam"]
+symbols = ["mktemp", "tempnam", "tmpnam"]
 classification = "abi-only"
 status = "documented"
-why_no_native_operation = "`mktemp`, `tempnam`, and `tmpnam` expose racy or ambient pathname policies, while `name_to_handle_at` and `open_by_handle_at` carry authority-bearing Linux file handles. They remain C compatibility machinery or explicitly unsafe future work; crabc-rs does not create a generic filesystem-handle framework."
+why_no_native_operation = "`mktemp`, `tempnam`, and `tmpnam` expose racy or ambient pathname policies. They remain C compatibility machinery or explicitly unsafe future work."
 reviewed = "Scope realignment 2026-08-21"
 review_evidence = ["AGENTS.md", "crabc-rs/src/fs.rs", "include/fcntl.h"]
-rationale = "The safe named mkstemp family is separately verified below. Insecure pathname generators and file-handle authority are intentionally not folded into that contract; callers needing those C APIs retain their platform-specific compatibility semantics."
+rationale = "The safe named mkstemp family is separately verified below. Insecure pathname generators are intentionally not folded into that contract; callers needing those C APIs retain their platform-specific compatibility semantics."
 
 [[capability]]
 id = "filesystem.named-temporary-file"
@@ -1745,7 +1745,7 @@ rationale = "Anonymous and file-backed mapping, protection, and unmapping are na
 [[capability]]
 id = "time.clock-calendar"
 kind = "semantic"
-symbols = ["adjtime", "adjtimex", "asctime", "asctime_r", "clock_adjtime", "ctime", "ctime_r", "getdate", "getdate_err", "localtime", "localtime_r", "mktime", "settimeofday", "stime", "strftime", "strftime_l", "strptime", "tzset"]
+symbols = ["adjtime", "adjtimex", "asctime", "asctime_r", "clock_adjtime", "ctime", "ctime_r", "localtime", "localtime_r", "mktime", "settimeofday", "stime", "strftime", "strftime_l", "strptime", "tzset"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "The remaining C calendar surface mixes TZ-global discovery, locale formatting/parsing, and privileged clock discipline. The useful native pieces are already explicit UTC calendar values and caller-supplied immutable timezone rules; a global-time facade would violate the scope boundary."
@@ -2834,7 +2834,7 @@ rationale = "The C pthread/C11 ABI remains compatibility work, while crabc-rs ke
 [[capability]]
 id = "ipc"
 kind = "semantic"
-symbols = ["aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "ftok", "lio_listio", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_setattr", "mq_timedreceive", "mq_timedsend", "mq_unlink", "msgctl", "msgget", "msgrcv", "msgsnd", "sem_close", "sem_destroy", "sem_getvalue", "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink", "sem_wait", "semctl", "semget", "semop", "semtimedop", "shmat", "shmctl", "shmdt", "shmget"]
+symbols = ["aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "ftok", "lio_listio", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_setattr", "mq_timedreceive", "mq_timedsend", "mq_unlink", "sem_close", "sem_destroy", "sem_getvalue", "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink", "sem_wait", "semctl", "semget", "semop", "semtimedop"]
 classification = "native-safe"
 status = "verified"
 rust_api = ["ipc::{MessageQueue, QueueAttributes, MessagePriority, OpenFlags, CreateFlags}::{open, create, unlink, attributes, set_nonblocking, send, receive, send_until, receive_until}"]
@@ -2986,7 +2986,7 @@ rationale = "The native account-data slice owns immutable conventional passwd an
 [[capability]]
 id = "system.kernel-admin"
 kind = "semantic"
-symbols = ["__sched_cpucount", "acct", "capget", "capset", "closelog", "confstr", "delete_module", "fanotify_init", "fanotify_mark", "fpathconf", "getdtablesize", "gethostid", "init_module", "klogctl", "membarrier", "openlog", "pathconf", "personality", "pivot_root", "prctl", "process_vm_readv", "process_vm_writev", "ptrace", "quotactl", "reboot", "sched_getparam", "sched_getscheduler", "sched_setparam", "sched_setscheduler", "setdomainname", "sethostname", "setlogmask", "setns", "swapoff", "swapon", "syscall", "sysconf", "syslog", "system", "ulimit", "unshare", "vsyslog"]
+symbols = ["__sched_cpucount", "acct", "capget", "capset", "closelog", "confstr", "delete_module", "fpathconf", "getdtablesize", "gethostid", "init_module", "klogctl", "membarrier", "openlog", "pathconf", "personality", "pivot_root", "prctl", "process_vm_readv", "process_vm_writev", "ptrace", "quotactl", "reboot", "sched_getparam", "sched_getscheduler", "sched_setparam", "sched_setscheduler", "setdomainname", "sethostname", "setlogmask", "setns", "swapoff", "swapon", "syscall", "sysconf", "syslog", "system", "ulimit", "unshare", "vsyslog"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "The selected descriptor-scoped inotify observation contract is complete. Namespaces, capability mutation, ptrace, process_vm, reboot, module, hostname, and logger policy would create the forbidden kernel-administration/security-policy framework."
@@ -3167,18 +3167,6 @@ why_no_native_operation = "gettext and message-catalog globals are deliberately 
 reviewed = "Scope reset 2026-08-21"
 review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md"]
 rationale = "The C ABI behavior remains a separately evidenced libc track. The project supports only C/POSIX/C.UTF-8 locale semantics and does not add gettext catalogs, CLDR data, or a localization provider framework."
-
-[[capability]]
-id = "search.hash-table"
-kind = "semantic"
-symbols = ["hcreate", "hcreate_r", "hdestroy", "hdestroy_r", "hsearch", "hsearch_r"]
-classification = "rust-subsumed"
-status = "documented"
-rust_equivalent = "std::collections::HashMap with owned key/value entries and iterator traversal"
-source_evidence = ["docs/evidence/crabc-rs-subsumption.md"]
-behavior_evidence = ["crabc-rs/tests/subsumed.rs"]
-evidence = ["docs/evidence/crabc-rs-subsumption.md", "crabc-rs/tests/subsumed.rs"]
-rationale = "The hash-table capability is better represented by an owning typed HashMap; this does not claim equivalence for intrusive lists or callback-comparator trees."
 
 [[capability]]
 id = "search.tree-intrusive"

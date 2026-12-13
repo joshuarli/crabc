@@ -326,12 +326,10 @@ mod rand_r;
 #[path = "owned_rand.rs"]
 mod owned_rand;
 // The selected owned product carries musl's separately locked BSD random
-// state. Keep the frozen default archive at caller-owned rand_r/rand48 leaves.
+// state. Keep the frozen default archive at the caller-owned rand_r leaf.
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "bsd_random.rs"]
 mod bsd_random;
-#[path = "lrand48.rs"]
-mod lrand48;
 #[path = "fenv.rs"]
 mod fenv;
 #[path = "math_complex.rs"]
@@ -412,8 +410,6 @@ mod signal_realtime_min;
 mod signal_alarm;
 #[path = "interval_timers.rs"]
 mod interval_timers;
-#[path = "file_handles.rs"]
-mod file_handles;
 #[path = "signal_ualarm.rs"]
 mod signal_ualarm;
 #[path = "signal_pending.rs"]
@@ -673,8 +669,6 @@ mod qsort;
 mod callback_algorithms;
 #[path = "search_tree_intrusive.rs"]
 mod search_tree_intrusive;
-#[path = "search_hash_table.rs"]
-mod search_hash_table;
 #[path = "gettext_catalog.rs"]
 mod gettext_catalog;
 #[path = "clock_nanosleep.rs"]
@@ -726,14 +720,9 @@ mod owned_strftime;
 #[path = "owned_wcsftime.rs"]
 mod owned_wcsftime;
 #[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_strfmon.rs"]
-mod owned_strfmon;
-#[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_strptime.rs"]
 mod owned_strptime;
 #[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_getdate.rs"]
-mod owned_getdate;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_wide_conversion.rs"]
 mod owned_wide_conversion;
@@ -997,8 +986,8 @@ mod posix_semaphore;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_named_ipc.rs"]
 mod owned_named_ipc;
-#[path = "sysv_message_shared_memory.rs"]
-mod sysv_message_shared_memory;
+#[path = "sysv_ftok.rs"]
+mod sysv_ftok;
 // Installed dynamic product: the general runtime loader bridge. Installed
 // static product: musl's loaderless libc.a stubs. Otherwise the staged
 // fixed-graph bridge of the private ldso-* artifacts.

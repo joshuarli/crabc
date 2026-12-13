@@ -45,7 +45,6 @@ enum object_index {
     object__ns_flagdata,
     object_daylight,
     object_environ,
-    object_getdate_err,
     object_h_errno,
     object_in6addr_any,
     object_in6addr_loopback,
@@ -81,7 +80,6 @@ static const volatile uintptr_t addresses[object_count] = {
     (uintptr_t)&_ns_flagdata,
     (uintptr_t)&daylight,
     (uintptr_t)&environ,
-    (uintptr_t)&getdate_err,
     (uintptr_t)&h_errno,
     (uintptr_t)&in6addr_any,
     (uintptr_t)&in6addr_loopback,
@@ -101,7 +99,7 @@ static const volatile uintptr_t addresses[object_count] = {
 };
 
 static const unsigned alignments[object_count] = {
-    8, 4, 8, 4, 4, 8, 8, 4, 8, 8, 8, 8, 4, 4, 8, 4,
+    8, 4, 8, 4, 4, 8, 8, 4, 8, 8, 8, 8, 4, 4, 8,
     4, 4, 4, 8, 4, 4, 4, 4, 8, 8, 4, 8, 8, 8, 8, 8,
 };
 

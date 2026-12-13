@@ -42,8 +42,6 @@ unsafe fn cabi_release_c_allocation(ptr: *mut c_void) {
 mod dn_expand;
 #[path = "fenv.rs"]
 mod fenv;
-#[path = "lrand48.rs"]
-mod lrand48;
 #[path = "syscall.rs"]
 mod syscall;
 #[path = "strverscmp.rs"]
@@ -60,8 +58,6 @@ mod legacy_des_exports;
 mod ioctl_exports;
 #[path = "ptrace_exports.rs"]
 mod ptrace_exports;
-#[path = "file_handle_exports.rs"]
-mod file_handle_exports;
 #[path = "scalar_exports.rs"]
 mod scalar_exports;
 #[path = "random_exports.rs"]
@@ -72,8 +68,6 @@ mod select_exports;
 mod integer_numeric_exports;
 #[path = "time_extensions_exports.rs"]
 mod time_extensions_exports;
-#[path = "fanotify_exports.rs"]
-mod fanotify_exports;
 #[path = "quick_exit_exports.rs"]
 mod quick_exit_exports;
 #[path = "break_exports.rs"]
@@ -178,7 +172,7 @@ const MAP_ANONYMOUS: i32 = 0x20;
 
 mod aarch64;
 
-use aarch64::syscall::{SYS_CLOSE, SYS_LSEEK, SYS_SHMGET, SYS_SHMAT, SYS_SHMCTL, SYS_NANOSLEEP, SYS_SETITIMER, SYS_SOCKET, SYS_CONNECT, SYS_ACCEPT, SYS_SHUTDOWN, SYS_BIND, SYS_LISTEN, SYS_GETSOCKNAME, SYS_SETSOCKOPT, SYS_EXECVE, SYS_KILL, SYS_UNAME, SYS_SEMGET, SYS_SEMOP, SYS_SEMCTL, SYS_SEMTIMEDOP, SYS_SHMDT, SYS_MSGGET, SYS_MSGSND, SYS_MSGRCV, SYS_MSGCTL, SYS_FCNTL, SYS_TRUNCATE, SYS_GETCWD, SYS_CHDIR, SYS_UMASK, SYS_GETRLIMIT, SYS_SETUID, SYS_SETGID, SYS_SETPGID, SYS_GETGROUPS, SYS_SETGROUPS, SYS_GETPGID, SYS_GETSID, SYS_SETRLIMIT, SYS_SETHOSTNAME, SYS_FUTEX, SYS_CLOCK_NANOSLEEP, SYS_EXIT_GROUP, SYS_NEWFSTATAT, SYS_SET_ROBUST_LIST, SYS_FACCESSAT, SYS_STATFS, SYS_FSTATFS, SYS_GETPID, SYS_EXIT, SYS_SETSID, SYS_SYNC, SYS_GETGID, SYS_GETEUID, SYS_GETEGID, SYS_GETTID, SYS_CLOCK_SETTIME, SYS_PPOLL, SYS_PREAD64, SYS_PWRITE64};
+use aarch64::syscall::{SYS_CLOSE, SYS_LSEEK, SYS_NANOSLEEP, SYS_SETITIMER, SYS_SOCKET, SYS_CONNECT, SYS_ACCEPT, SYS_SHUTDOWN, SYS_BIND, SYS_LISTEN, SYS_GETSOCKNAME, SYS_SETSOCKOPT, SYS_EXECVE, SYS_KILL, SYS_UNAME, SYS_SEMGET, SYS_SEMOP, SYS_SEMCTL, SYS_SEMTIMEDOP, SYS_FCNTL, SYS_TRUNCATE, SYS_GETCWD, SYS_CHDIR, SYS_UMASK, SYS_GETRLIMIT, SYS_SETUID, SYS_SETGID, SYS_SETPGID, SYS_GETGROUPS, SYS_SETGROUPS, SYS_GETPGID, SYS_GETSID, SYS_SETRLIMIT, SYS_SETHOSTNAME, SYS_FUTEX, SYS_CLOCK_NANOSLEEP, SYS_EXIT_GROUP, SYS_NEWFSTATAT, SYS_SET_ROBUST_LIST, SYS_FACCESSAT, SYS_STATFS, SYS_FSTATFS, SYS_GETPID, SYS_EXIT, SYS_SETSID, SYS_SYNC, SYS_GETGID, SYS_GETEUID, SYS_GETEGID, SYS_GETTID, SYS_CLOCK_SETTIME, SYS_PPOLL, SYS_PREAD64, SYS_PWRITE64};
 
 // ============================================================
 // Syscall wrappers (raw, no_std)
@@ -20905,220 +20899,6 @@ unsafe fn sys_stat(path: *const u8, statbuf: *mut kernel_stat64) -> i64 {
 }
 
 // ============================================================
-// Search: hcreate/hdestroy/hsearch (hash table)
-// ============================================================
-
-const HSEARCH_MINSIZE: usize = 8;
-
-#[repr(C)]
-#[derive(Copy, Clone)]
-pub struct HSearchEntry {
-    key: *mut c_char,
-    data: *mut c_void,
-}
-
-#[repr(C)]
-struct HTab {
-    entries: *mut HSearchEntry,
-    mask: usize,
-    used: usize,
-}
-
-#[repr(C)]
-pub struct HSearchData {
-    tab: *mut HTab,
-    __unused1: c_uint,
-    __unused2: c_uint,
-}
-
-// ponytail: single static hash table for non-_r variants
-static mut HTAB_DATA: HSearchData = HSearchData {
-    tab: core::ptr::null_mut(),
-    __unused1: 0,
-    __unused2: 0,
-};
-
-unsafe fn keyhash(k: *const c_char) -> usize {
-    let mut h: usize = 0;
-    let mut p = k;
-    while *p != 0 {
-        h = h.wrapping_mul(31).wrapping_add(*p as usize);
-        p = p.add(1);
-    }
-    h
-}
-
-unsafe fn htab_lookup(
-    key: *const c_char,
-    hash: usize,
-    htab: *mut HSearchData,
-) -> *mut HSearchEntry {
-    let tab = (*htab).tab;
-    let mask = (*tab).mask;
-    let entries = (*tab).entries;
-    let mut i = hash;
-    let mut j: usize = 1;
-    loop {
-        let e = entries.add(i & mask);
-        if (*e).key.is_null() || strcmp((*e).key as *const u8, key as *const u8) == 0 {
-            return e;
-        }
-        i = i.wrapping_add(j);
-        j += 1;
-    }
-}
-
-unsafe fn htab_resize(nel: usize, htab: *mut HSearchData) -> c_int {
-    let tab = (*htab).tab;
-    let old_entries = (*tab).entries;
-    let old_size = (*tab).mask + 1;
-
-    let mut newsize: usize = HSEARCH_MINSIZE;
-    while newsize < nel {
-        let Some(next) = newsize.checked_mul(2) else {
-            ERRNO = ENOMEM;
-            return 0;
-        };
-        newsize = next;
-    }
-
-    let new_entries = calloc(newsize, core::mem::size_of::<HSearchEntry>()) as *mut HSearchEntry;
-    if new_entries.is_null() {
-        ERRNO = ENOMEM;
-        return 0;
-    }
-    (*tab).entries = new_entries;
-    (*tab).mask = newsize - 1;
-
-    if !old_entries.is_null() {
-        for idx in 0..old_size {
-            let old_e = old_entries.add(idx);
-            if !(*old_e).key.is_null() {
-                let h = keyhash((*old_e).key);
-                let mut i = h;
-                let mut j: usize = 1;
-                loop {
-                    let e = new_entries.add(i & (*tab).mask);
-                    if (*e).key.is_null() {
-                        *e = *old_e;
-                        break;
-                    }
-                    i = i.wrapping_add(j);
-                    j += 1;
-                }
-            }
-        }
-        free(old_entries as *mut c_void);
-    }
-    1
-}
-
-unsafe fn hcreate_r_impl(nel: usize, htab: *mut HSearchData) -> c_int {
-    if nel == 0 || nel > (1usize << 30) {
-        ERRNO = ENOMEM;
-        return 0;
-    }
-    (*htab).tab = calloc(1, core::mem::size_of::<HTab>()) as *mut HTab;
-    if (*htab).tab.is_null() {
-        ERRNO = ENOMEM;
-        return 0;
-    }
-    if htab_resize(nel, htab) == 0 {
-        free((*htab).tab as *mut c_void);
-        (*htab).tab = core::ptr::null_mut();
-        return 0;
-    }
-    1
-}
-
-unsafe fn hdestroy_r_impl(htab: *mut HSearchData) {
-    if !(*htab).tab.is_null() {
-        if !(*(*htab).tab).entries.is_null() {
-            free((*(*htab).tab).entries as *mut c_void);
-        }
-        free((*htab).tab as *mut c_void);
-        (*htab).tab = core::ptr::null_mut();
-    }
-}
-
-unsafe fn hsearch_r_impl(
-    item: HSearchEntry,
-    action: c_int,
-    retval: *mut *mut HSearchEntry,
-    htab: *mut HSearchData,
-) -> c_int {
-    let hash = keyhash(item.key);
-    let e = htab_lookup(item.key, hash, htab);
-
-    if !(*e).key.is_null() {
-        *retval = e;
-        return 1;
-    }
-    if action == 0 {
-        // FIND
-        *retval = core::ptr::null_mut();
-        return 0;
-    }
-    // ENTER
-    let item_key = item.key;
-    *e = item;
-    (*(*htab).tab).used += 1;
-    if (*(*htab).tab).used > (*(*htab).tab).mask - (*(*htab).tab).mask / 4 {
-        if htab_resize(2 * (*(*htab).tab).used, htab) == 0 {
-            (*(*htab).tab).used -= 1;
-            (*e).key = core::ptr::null_mut();
-            *retval = core::ptr::null_mut();
-            return 0;
-        }
-        let e2 = htab_lookup(item_key, hash, htab);
-        *retval = e2;
-        return 1;
-    }
-    *retval = e;
-    1
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn hcreate(nel: usize) -> c_int {
-    hcreate_r_impl(nel, core::ptr::addr_of_mut!(HTAB_DATA))
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn hdestroy() {
-    hdestroy_r_impl(core::ptr::addr_of_mut!(HTAB_DATA));
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn hsearch(item: HSearchEntry, action: c_int) -> *mut HSearchEntry {
-    let mut e: *mut HSearchEntry = core::ptr::null_mut();
-    hsearch_r_impl(item, action, &mut e, core::ptr::addr_of_mut!(HTAB_DATA));
-    e
-}
-
-#[no_mangle]
-#[linkage = "weak"]
-pub unsafe extern "C" fn hcreate_r(nel: usize, htab: *mut HSearchData) -> c_int {
-    hcreate_r_impl(nel, htab)
-}
-
-#[no_mangle]
-#[linkage = "weak"]
-pub unsafe extern "C" fn hdestroy_r(htab: *mut HSearchData) {
-    hdestroy_r_impl(htab);
-}
-
-#[no_mangle]
-#[linkage = "weak"]
-pub unsafe extern "C" fn hsearch_r(
-    item: HSearchEntry,
-    action: c_int,
-    retval: *mut *mut HSearchEntry,
-    htab: *mut HSearchData,
-) -> c_int {
-    hsearch_r_impl(item, action, retval, htab)
-}
-
-// ============================================================
 // Search: tsearch / tfind / tdelete / twalk / tdestroy (BST, no balancing)
 // ============================================================
 
@@ -21624,53 +21404,13 @@ pub unsafe extern "C" fn hasmntopt(mnt: *const MntEnt, opt: *const c_char) -> *m
 }
 
 // ============================================================
-// SysV IPC: ftok, msg*, sem*, shm*. The AArch64 syscall numbers are imported
+// SysV IPC: ftok and the semaphore calls. The AArch64 syscall numbers are imported
 // from the single `aarch64::syscall` source of truth.
 // ============================================================
 
 const EEXIST: c_int = 17;
 const ENAMETOOLONG: c_int = 36;
 const EMFILE: c_int = 24;
-const EIDRM: c_int = 43;
-
-#[inline]
-unsafe fn sys_msgget(key: c_int, msgflg: c_int) -> i64 {
-    aarch64::syscall::syscall2(SYS_MSGGET, key as i64, msgflg as i64)
-}
-
-#[inline]
-unsafe fn sys_msgsnd(msqid: c_int, msgp: *const c_void, msgsz: usize, msgflg: c_int) -> i64 {
-    aarch64::syscall::syscall4(
-        SYS_MSGSND,
-        msqid as i64,
-        msgp as i64,
-        msgsz as i64,
-        msgflg as i64,
-    )
-}
-
-#[inline]
-unsafe fn sys_msgrcv(
-    msqid: c_int,
-    msgp: *mut c_void,
-    msgsz: usize,
-    msgtyp: c_long,
-    msgflg: c_int,
-) -> i64 {
-    aarch64::syscall::syscall5(
-        SYS_MSGRCV,
-        msqid as i64,
-        msgp as i64,
-        msgsz as i64,
-        msgtyp as i64,
-        msgflg as i64,
-    )
-}
-
-#[inline]
-unsafe fn sys_msgctl(msqid: c_int, cmd: c_int, buf: *mut c_void) -> i64 {
-    aarch64::syscall::syscall3(SYS_MSGCTL, msqid as i64, cmd as i64, buf as i64)
-}
 
 #[inline]
 unsafe fn sys_semget(key: c_int, nsems: c_int, semflg: c_int) -> i64 {
@@ -21693,26 +21433,6 @@ unsafe fn sys_semctl(semid: c_int, semnum: c_int, cmd: c_int, arg: *mut c_void) 
     )
 }
 
-#[inline]
-unsafe fn sys_shmget(key: c_int, size: usize, shmflg: c_int) -> i64 {
-    aarch64::syscall::syscall3(SYS_SHMGET, key as i64, size as i64, shmflg as i64)
-}
-
-#[inline]
-unsafe fn sys_shmat(shmid: c_int, shmaddr: *const c_void, shmflg: c_int) -> i64 {
-    aarch64::syscall::syscall3(SYS_SHMAT, shmid as i64, shmaddr as i64, shmflg as i64)
-}
-
-#[inline]
-unsafe fn sys_shmdt(shmaddr: *const c_void) -> i64 {
-    aarch64::syscall::syscall1(SYS_SHMDT, shmaddr as i64)
-}
-
-#[inline]
-unsafe fn sys_shmctl(shmid: c_int, cmd: c_int, buf: *mut c_void) -> i64 {
-    aarch64::syscall::syscall3(SYS_SHMCTL, shmid as i64, cmd as i64, buf as i64)
-}
-
 // ftok
 #[no_mangle]
 pub unsafe extern "C" fn ftok(path: *const c_char, id: c_int) -> c_int {
@@ -21723,65 +21443,6 @@ pub unsafe extern "C" fn ftok(path: *const c_char, id: c_int) -> c_int {
         return -1;
     }
     ((st.st_ino & 0xffff) | ((st.st_dev & 0xff) << 16) | ((id as u32 & 0xff) << 24) as u64) as c_int
-}
-
-// msgget
-#[no_mangle]
-pub unsafe extern "C" fn msgget(key: c_int, msgflg: c_int) -> c_int {
-    let r = sys_msgget(key, msgflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// msgsnd
-#[no_mangle]
-pub unsafe extern "C" fn msgsnd(
-    msqid: c_int,
-    msgp: *const c_void,
-    msgsz: usize,
-    msgflg: c_int,
-) -> c_int {
-    let r = sys_msgsnd(msqid, msgp, msgsz, msgflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// msgrcv
-#[no_mangle]
-pub unsafe extern "C" fn msgrcv(
-    msqid: c_int,
-    msgp: *mut c_void,
-    msgsz: usize,
-    msgtyp: c_long,
-    msgflg: c_int,
-) -> isize {
-    let r = sys_msgrcv(msqid, msgp, msgsz, msgtyp, msgflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as isize
-    }
-}
-
-// msgctl
-#[no_mangle]
-pub unsafe extern "C" fn msgctl(msqid: c_int, cmd: c_int, buf: *mut c_void) -> c_int {
-    let r = sys_msgctl(msqid, cmd, buf);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
 }
 
 // semget
@@ -21824,53 +21485,6 @@ pub unsafe extern "C" fn semctl(semid: c_int, semnum: c_int, cmd: c_int, mut arg
         _ => {}
     }
     let r = sys_semctl(semid, semnum, cmd, arg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// shmget
-#[no_mangle]
-pub unsafe extern "C" fn shmget(key: c_int, size: usize, shmflg: c_int) -> c_int {
-    let r = sys_shmget(key, size, shmflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// shmat
-#[no_mangle]
-pub unsafe extern "C" fn shmat(shmid: c_int, shmaddr: *const c_void, shmflg: c_int) -> *mut c_void {
-    let r = sys_shmat(shmid, shmaddr, shmflg);
-    if (r as usize) > (-(4096isize as isize)) as usize {
-        ERRNO = (-r) as c_int;
-        return core::ptr::null_mut();
-    }
-    r as *mut c_void
-}
-
-// shmdt
-#[no_mangle]
-pub unsafe extern "C" fn shmdt(shmaddr: *const c_void) -> c_int {
-    let r = sys_shmdt(shmaddr);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// shmctl
-#[no_mangle]
-pub unsafe extern "C" fn shmctl(shmid: c_int, cmd: c_int, buf: *mut c_void) -> c_int {
-    let r = sys_shmctl(shmid, cmd, buf);
     if r < 0 {
         ERRNO = (-r) as c_int;
         -1
@@ -22930,7 +22544,6 @@ include!("wordexp.rs");
 include!("locale_exports.rs");
 include!("syscall_exports.rs");
 include!("stdio_exports.rs");
-include!("decimal_conversions.rs");
 include!("cookie_stream_exports.rs");
 include!("string_exports.rs");
 include!("io_exports.rs");
@@ -22945,7 +22558,6 @@ include!("system_utils_exports.rs");
 include!("unicode_encoders_exports.rs");
 include!("timer_signal_fds_exports.rs");
 include!("posix_timers_exports.rs");
-include!("getdate_exports.rs");
 include!("legacy_formatting_exports.rs");
 include!("clock_administration_exports.rs");
 include!("sched_affinity_exports.rs");

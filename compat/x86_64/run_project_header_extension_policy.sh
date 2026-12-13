@@ -2,7 +2,7 @@
 # Reviewed project-only C-ABI extension header evidence.
 #
 # The C fixture records exact direct-include callable types and Linux
-# capability widths.  The C++ fixture includes the same eight paths, leaves
+# capability widths.  The C++ fixture includes the same seven paths, leaves
 # stdatomic.h deliberately empty, and takes every other callable's address.
 # Static/static-PIE links use all callable addresses; dynamic PIE/non-PIE links
 # use the selected owned dynamic exports. Neither object executes a capability
@@ -13,9 +13,8 @@ readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly C_PROBE="$ROOT/compat/x86_64/project_header_extension_probe.c"
 readonly CXX_PROBE="$ROOT/compat/x86_64/project_header_extension_probe.cpp"
 readonly -a SYMBOLS=(
-    capget capset daemon delete_module dn_expand dn_skipname drand48 erand48
-    init_module jrand48 lcong48 lrand48 mrand48 nrand48 pthread_atfork seed48
-    srand48 strverscmp
+    capget capset daemon delete_module dn_expand dn_skipname init_module
+    pthread_atfork strverscmp
 )
 readonly -a DYNAMIC_SYMBOLS=(capget capset daemon delete_module init_module)
 declare -a link_identity_records=()

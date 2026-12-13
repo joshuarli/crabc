@@ -20,13 +20,6 @@ owner_sources = ["libc/src/c_abi/x86_64/environment_runtime.rs"]
 semantics = "startup publication, same-storage aliases, replacement, removal and clear"
 
 [[groups]]
-id = "getdate-global"
-objects = ["getdate_err"]
-probe_sources = ["compat/x86_64/owned_getdate_probe.c"]
-owner_sources = ["libc/src/c_abi/x86_64/owned_getdate.rs"]
-semantics = "getdate error outcomes, successful-call persistence and partial-write boundary"
-
-[[groups]]
 id = "getopt-and-program-name-globals"
 objects = ["optarg", "opterr", "optind", "optopt", "optreset", "program_invocation_name", "program_invocation_short_name"]
 probe_sources = ["compat/x86_64/owned_public_data_getopt_probe.c"]

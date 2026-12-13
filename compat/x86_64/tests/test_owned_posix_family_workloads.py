@@ -42,9 +42,9 @@ class OwnedPosixFamilyWorkloadTests(unittest.TestCase):
 
         self.assertEqual(roster, workloads.WORKLOADS)
         self.assertEqual(len(catalog.capabilities), 9)
-        self.assertEqual(len(expected), 149)
+        self.assertEqual(len(expected), 145)
         self.assertEqual(set(owners), expected)
-        self.assertEqual(len(owners), 149)
+        self.assertEqual(len(owners), 145)
         self.assertEqual(owners, workloads.EXPECTED_PRIMARY_OWNERS)
         self.assertEqual(owners["fork"], "fork")
         self.assertEqual(owners["clone"], "process-trio")
@@ -82,7 +82,7 @@ class OwnedPosixFamilyWorkloadTests(unittest.TestCase):
         self.assertEqual(by_id["pthread-signal"].primary_symbols, ())
         self.assertEqual(by_id["posix-timers"].primary_symbols, ())
 
-        self.assertEqual(len(by_id["linux-control"].primary_symbols), 18)
+        self.assertEqual(len(by_id["linux-control"].primary_symbols), 16)
         self.assertEqual(by_id["syslog"].primary_symbols,
                          ("closelog", "openlog", "setlogmask", "syslog", "vsyslog"))
         self.assertEqual(by_id["system-cancellation"].primary_symbols, ("system",))
@@ -135,7 +135,7 @@ class OwnedPosixFamilyWorkloadTests(unittest.TestCase):
                 ("timer-tls-dso", "compat/x86_64/owned_posix_timers_tls.c", "tls.o"),
             ),
         )
-        self.assertEqual(len(by_id["io-cancellation"].source_object_roles), 10)
+        self.assertEqual(len(by_id["io-cancellation"].source_object_roles), 9)
         self.assertEqual(by_id["pthread-signal"].script, "compat/x86_64/run_owned_pthread_signal.sh")
         self.assertEqual(by_id["pthread-signal"].dynamic_case, "pthread-signal")
         import owned_dynamic_qualification as qualification

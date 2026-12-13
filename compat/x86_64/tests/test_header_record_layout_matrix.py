@@ -32,6 +32,9 @@ def load_module(name: str, path: Path):
 
 
 MATRIX = load_module("header_record_layout_matrix_test", MATRIX_PATH)
+DISPOSITION = load_module(
+    "header_callable_disposition_layout_test", ROOT / "compat" / "x86_64" / "header_callable_disposition.py"
+)
 
 
 class HeaderRecordLayoutMatrixTests(unittest.TestCase):
@@ -355,10 +358,59 @@ Layout: <ASTRecordLayout
             transitive = MATRIX.direct_records(ast(candidate, str(candidate / "stdio.h")), candidate, "fenv.h")
             self.assertEqual(transitive, [])
 
+    def test_recorded_declaration_cuts_remove_only_their_record_layouts(self) -> None:
+        def record(name: str | None, alias: str | None, size: int = 16) -> dict[str, object]:
+            key = f"struct:{name}" if name else f"struct:anonymous:{alias}"
+            return {
+                "key": key, "tag": "struct", "name": name, "alias": alias, "applicability": "applicable",
+                "size": size, "alignment": 8, "fields": [],
+            }
+
+        recorded = DISPOSITION.ScopeCutRecord(
+            DISPOSITION.missing_reference_groups(
+                [
+                    {
+                        "id": "scope-cut-example",
+                        "semantic_family": "libc.c-abi-compat",
+                        "resolution": "scope-cut",
+                        "source_oracle": "Pinned musl 1.2.6 example.h",
+                        "reason": "No consumer references the declarations.",
+                        "headers": [],
+                        "members": [],
+                        "declarations": [
+                            {"kind": "record", "name": "example_data"},
+                            {"kind": "typedef", "name": "ANONYMOUS"},
+                        ],
+                    }
+                ],
+                None,
+            )
+        )
+        kept, named, anonymous, unrecorded = record("kept", None), record("example_data", None), record(None, "ANONYMOUS"), record("other", None)
+        reference = [kept, named, anonymous, unrecorded]
+
+        retained, cut = MATRIX.split_scope_cut_records(reference, recorded)
+
+        self.assertEqual([entry["key"] for entry in cut], [named["key"], anonymous["key"]])
+        self.assertEqual(MATRIX.compare_records([kept], retained)["reference_only"], [unrecorded["key"]])
+        unrecorded_retained, unrecorded_cut = MATRIX.split_scope_cut_records(reference, DISPOSITION.ScopeCutRecord())
+        self.assertEqual((unrecorded_cut, len(unrecorded_retained)), ([], 4))
+        self.assertEqual(
+            MATRIX.compare_records([kept], unrecorded_retained)["reference_only_count"],
+            3,
+            "without a record every removed layout is a reference-only difference",
+        )
+        MATRIX.require_no_cut_records([kept, unrecorded], recorded, "example.h:c11-gnu")
+        with self.assertRaisesRegex(MATRIX.RecordLayoutMatrixError, "still laid out by example.h:c11-gnu"):
+            MATRIX.require_no_cut_records([kept, named], recorded, "example.h:c11-gnu")
+        MATRIX.require_recorded_records_observed([{"reference_records": reference}], recorded)
+        with self.assertRaisesRegex(MATRIX.RecordLayoutMatrixError, "no pinned-reference layout"):
+            MATRIX.require_recorded_records_observed([{"reference_records": [kept]}], recorded)
+
     def test_checked_report_is_finite_non_promoting_and_hash_bound(self) -> None:
         report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
         MATRIX.validate_checked_report(report, MATRIX.load_contract())
-        self.assertEqual(report["summary"]["row_count"], 1337)
+        self.assertEqual(report["summary"]["row_count"], 1330)
         self.assertEqual(report["summary"]["profile_count"], 7)
         self.assertFalse(report["summary"]["complete"])
         self.assertNotIn("mismatch", report["summary"]["comparison_counts"])

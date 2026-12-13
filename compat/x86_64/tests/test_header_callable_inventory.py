@@ -491,7 +491,7 @@ class HeaderCallableInventoryTests(unittest.TestCase):
         self.assertEqual(report["schema"], INVENTORY.SCHEMA)
         self.assertEqual(report["summary"]["pinned_public_header_count"], 183)
         self.assertEqual(
-            report["summary"]["candidate_public_header_count"], 191 - len(INVENTORY.scope_cut_record().headers)
+            report["summary"]["candidate_public_header_count"], 190 - len(INVENTORY.scope_cut_record().headers)
         )
         self.assertFalse(report["summary"]["complete"])
         self.assertEqual(
@@ -590,7 +590,6 @@ class HeaderCallableInventoryTests(unittest.TestCase):
             ("x86-h-errno", {"__h_errno_location"}),
             ("x86-ualarm", {"ualarm"}),
             ("x86-interval-timers", {"getitimer", "setitimer"}),
-            ("x86-file-handles", {"name_to_handle_at", "open_by_handle_at"}),
             ("x86-process-exec", {"execl", "execve", "fexecve"}),
             ("x86-stdio-permanent-format-scan", {"printf", "scanf"}),
         ):
@@ -631,7 +630,7 @@ class HeaderCallableInventoryTests(unittest.TestCase):
             },
         )
         self.assertEqual(verified["x86-crypt-allocator-composition"], set())
-        self.assertFalse({"brk", "ftw", "nftw", "scandir", "fmtmsg", "setkey", "encrypt", "getitimer", "setitimer", "mremap", "name_to_handle_at", "open_by_handle_at", "tempnam", "tmpnam", "posix_spawn_file_actions_addchdir_np", "posix_spawn_file_actions_addclose", "posix_spawn_file_actions_adddup2", "posix_spawn_file_actions_addfchdir_np", "posix_spawn_file_actions_addopen", "posix_spawn_file_actions_destroy", "pthread_spin_lock", "pthread_spin_trylock", "pthread_spin_unlock", "remap_file_pages", "sbrk", "execl", "execle", "execlp", "execv", "execve", "execvp", "execvpe", "fexecve"} & unprovided)
+        self.assertFalse({"brk", "ftw", "nftw", "scandir", "fmtmsg", "setkey", "encrypt", "getitimer", "setitimer", "mremap", "tempnam", "tmpnam", "posix_spawn_file_actions_addchdir_np", "posix_spawn_file_actions_addclose", "posix_spawn_file_actions_adddup2", "posix_spawn_file_actions_addfchdir_np", "posix_spawn_file_actions_addopen", "posix_spawn_file_actions_destroy", "pthread_spin_lock", "pthread_spin_trylock", "pthread_spin_unlock", "remap_file_pages", "sbrk", "execl", "execle", "execlp", "execv", "execve", "execvp", "execvpe", "fexecve"} & unprovided)
         self.assertNotIn(
             "open_wmemstream",
             unprovided,
@@ -821,7 +820,7 @@ class HeaderCallableInventoryTests(unittest.TestCase):
         }
         self.assertEqual(missing, set())
 
-    def test_stdio_and_monetary_declarations_match_pinned_visibility(self) -> None:
+    def test_stdio_declarations_match_pinned_visibility(self) -> None:
         """Keep header parity distinct from the deferred stream/locale providers."""
         with CHECKED_INVENTORY.open(encoding="utf-8") as stream:
             report = json.load(stream)
@@ -908,14 +907,6 @@ class HeaderCallableInventoryTests(unittest.TestCase):
                 profiles["gnu_or_bsd"],
                 {"c": "int (int, FILE *)", "cxx": "int (int, FILE *)"},
                 ["stdio.h", "stdio_ext.h"],
-            ),
-            "strfmon_l": (
-                profiles["all"],
-                {
-                    "c": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)",
-                    "cxx": "ssize_t (char *__restrict, size_t, locale_t, const char *__restrict, ...)",
-                },
-                ["monetary.h"],
             ),
         }
         callables = report["callables"]
