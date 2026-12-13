@@ -46978,9 +46978,9 @@
     },
     {
       "candidate": {
-        "count": 123,
+        "count": 120,
         "kind_counts": {
-          "function": 86,
+          "function": 83,
           "macro": 31,
           "record": 1,
           "typedef": 5
@@ -46990,7 +46990,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 123,
+      "matched_identity_count": 120,
       "profile": "c11-gnu",
       "reference": {
         "count": 125,
@@ -47010,6 +47010,18 @@
         },
         {
           "kind": "function",
+          "name": "ecvt"
+        },
+        {
+          "kind": "function",
+          "name": "fcvt"
+        },
+        {
+          "kind": "function",
+          "name": "gcvt"
+        },
+        {
+          "kind": "function",
           "name": "l64a"
         }
       ],
@@ -47018,9 +47030,9 @@
     },
     {
       "candidate": {
-        "count": 121,
+        "count": 118,
         "kind_counts": {
-          "function": 86,
+          "function": 83,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -47030,7 +47042,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 121,
+      "matched_identity_count": 118,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 123,
@@ -47047,6 +47059,18 @@
         {
           "kind": "function",
           "name": "a64l"
+        },
+        {
+          "kind": "function",
+          "name": "ecvt"
+        },
+        {
+          "kind": "function",
+          "name": "fcvt"
+        },
+        {
+          "kind": "function",
+          "name": "gcvt"
         },
         {
           "kind": "function",
@@ -47192,9 +47216,9 @@
     },
     {
       "candidate": {
-        "count": 121,
+        "count": 118,
         "kind_counts": {
-          "function": 86,
+          "function": 83,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -47204,7 +47228,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 121,
+      "matched_identity_count": 118,
       "profile": "cxx17-strict",
       "reference": {
         "count": 123,
@@ -47221,6 +47245,18 @@
         {
           "kind": "function",
           "name": "a64l"
+        },
+        {
+          "kind": "function",
+          "name": "ecvt"
+        },
+        {
+          "kind": "function",
+          "name": "fcvt"
+        },
+        {
+          "kind": "function",
+          "name": "gcvt"
         },
         {
           "kind": "function",
@@ -67361,7 +67397,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288222,
+    "matched_identity_count": 288213,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -67376,7 +67412,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_identity_count": 7033,
+    "scope_cut_identity_count": 7042,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 56,

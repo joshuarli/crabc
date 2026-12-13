@@ -393,11 +393,6 @@ path = "../tests/daemon.rs"
 
 
 [[test]]
-name = "decimal_conversions"
-path = "../tests/decimal_conversions.rs"
-
-
-[[test]]
 name = "directory_streams_exports"
 path = "../tests/directory_streams_exports.rs"
 

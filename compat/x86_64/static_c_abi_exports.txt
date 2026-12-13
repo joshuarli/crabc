@@ -365,7 +365,6 @@ dup2
 dup3
 duplocale
 eaccess
-ecvt
 encrypt
 endhostent
 endnetent
@@ -417,7 +416,6 @@ fchdir
 fchmod
 fclose
 fcntl
-fcvt
 fdatasync
 fdim
 fdimf
@@ -501,7 +499,6 @@ futimes
 futimesat
 fwrite
 gai_strerror
-gcvt
 get_avphys_pages
 get_nprocs
 get_nprocs_conf

@@ -154,8 +154,8 @@ EXECUTION_CELLS = (
 # role has different evidence because it intentionally supplies public
 # definitions itself.
 PROVIDER_SYMBOLS = (
-    # numeric.parse-float-locale (all 23 frozen spellings)
-    "atof", "ecvt", "fcvt", "gcvt", "getsubopt", "strtod", "strtod_l", "strtof",
+    # numeric.parse-float-locale (all 20 frozen spellings)
+    "atof", "getsubopt", "strtod", "strtod_l", "strtof",
     "strtof_l", "strtold", "strtold_l", "wcstod", "wcstof", "wcstoimax", "wcstol",
     "wcstold", "wcstoll", "wcstoul", "wcstoull", "wcstoumax", "__strtod_l",
     "__strtof_l", "__strtold_l",
@@ -232,8 +232,8 @@ def load_capability_roster(root: Path = ROOT) -> dict[str, tuple[str, ...]]:
         if not isinstance(symbols, list) or not all(isinstance(symbol, str) for symbol in symbols):
             raise ContractError(f"{capability} has no literal symbol inventory")
         result[capability] = tuple(symbols)
-    if len(result["numeric.parse-float-locale"]) != 23:
-        raise ContractError("numeric float roster is no longer the frozen 23-entry boundary")
+    if len(result["numeric.parse-float-locale"]) != 20:
+        raise ContractError("numeric float roster is no longer the frozen 20-entry boundary")
     if result["text.iconv"] != ("iconv", "iconv_close", "iconv_open"):
         raise ContractError("iconv roster differs from the fixed UTF row")
     if len(ROWS) != len({(capability, row) for capability, row, _roles in ROWS}) or \

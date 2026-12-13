@@ -56237,9 +56237,9 @@
     },
     {
       "candidate": {
-        "count": 123,
+        "count": 120,
         "kind_counts": {
-          "function": 86,
+          "function": 83,
           "macro": 31,
           "record": 1,
           "typedef": 5
@@ -56252,7 +56252,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 123,
+        "matched_count": 120,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -56276,6 +56276,21 @@
         },
         {
           "kind": "function",
+          "name": "ecvt",
+          "signature": "char *(double, int, int *, int *)|mangled=ecvt"
+        },
+        {
+          "kind": "function",
+          "name": "fcvt",
+          "signature": "char *(double, int, int *, int *)|mangled=fcvt"
+        },
+        {
+          "kind": "function",
+          "name": "gcvt",
+          "signature": "char *(double, int, char *)|mangled=gcvt"
+        },
+        {
+          "kind": "function",
           "name": "l64a",
           "signature": "char *(long)|mangled=l64a"
         }
@@ -56283,9 +56298,9 @@
     },
     {
       "candidate": {
-        "count": 121,
+        "count": 118,
         "kind_counts": {
-          "function": 86,
+          "function": 83,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -56298,7 +56313,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 121,
+        "matched_count": 118,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -56319,6 +56334,21 @@
           "kind": "function",
           "name": "a64l",
           "signature": "long (const char *)|mangled=a64l"
+        },
+        {
+          "kind": "function",
+          "name": "ecvt",
+          "signature": "char *(double, int, int *, int *)|mangled=ecvt"
+        },
+        {
+          "kind": "function",
+          "name": "fcvt",
+          "signature": "char *(double, int, int *, int *)|mangled=fcvt"
+        },
+        {
+          "kind": "function",
+          "name": "gcvt",
+          "signature": "char *(double, int, char *)|mangled=gcvt"
         },
         {
           "kind": "function",
@@ -56483,9 +56513,9 @@
     },
     {
       "candidate": {
-        "count": 121,
+        "count": 118,
         "kind_counts": {
-          "function": 86,
+          "function": 83,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -56498,7 +56528,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 121,
+        "matched_count": 118,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -56519,6 +56549,21 @@
           "kind": "function",
           "name": "a64l",
           "signature": "long (const char *)|mangled=a64l"
+        },
+        {
+          "kind": "function",
+          "name": "ecvt",
+          "signature": "char *(double, int, int *, int *)|mangled=ecvt"
+        },
+        {
+          "kind": "function",
+          "name": "fcvt",
+          "signature": "char *(double, int, int *, int *)|mangled=fcvt"
+        },
+        {
+          "kind": "function",
+          "name": "gcvt",
+          "signature": "char *(double, int, char *)|mangled=gcvt"
         },
         {
           "kind": "function",

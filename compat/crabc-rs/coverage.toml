@@ -471,7 +471,7 @@ rationale = "This native integer-parser capability replaces C's implicit locale,
 [[capability]]
 id = "numeric.parse-float-locale"
 kind = "semantic"
-symbols = ["atof", "ecvt", "fcvt", "gcvt", "getsubopt", "strtod", "strtod_l", "strtof", "strtof_l", "strtold", "strtold_l", "wcstod", "wcstof", "wcstoimax", "wcstol", "wcstold", "wcstoll", "wcstoul", "wcstoull", "wcstoumax", "__strtod_l", "__strtof_l", "__strtold_l"]
+symbols = ["atof", "getsubopt", "strtod", "strtod_l", "strtof", "strtof_l", "strtold", "strtold_l", "wcstod", "wcstof", "wcstoimax", "wcstol", "wcstold", "wcstoll", "wcstoul", "wcstoull", "wcstoumax", "__strtod_l", "__strtof_l", "__strtold_l"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "Locale-sensitive floating, wide-character, and legacy formatting conversions do not form a single idiomatic crabc-rs capability under the fixed C/POSIX/C.UTF-8 profile."

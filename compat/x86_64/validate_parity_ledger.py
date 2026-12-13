@@ -1675,9 +1675,6 @@ FLOAT_PARSE_SYMBOLS = ("strtof", "strtod", "strtold", "atof")
 
 FLOAT_PARSE_LOCALE_SYMBOLS = (
     "atof",
-    "ecvt",
-    "fcvt",
-    "gcvt",
     "getsubopt",
     "strtod",
     "strtod_l",

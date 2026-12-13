@@ -826,7 +826,6 @@
         "dup3",
         "duplocale",
         "eaccess",
-        "ecvt",
         "encrypt",
         "endhostent",
         "endnetent",
@@ -877,7 +876,6 @@
         "fchmod",
         "fclose",
         "fcntl",
-        "fcvt",
         "fdatasync",
         "fdim",
         "fdimf",
@@ -961,7 +959,6 @@
         "futimesat",
         "fwrite",
         "gai_strerror",
-        "gcvt",
         "get_avphys_pages",
         "get_nprocs",
         "get_nprocs_conf",
@@ -37024,21 +37021,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 189,
-      "name": "ecvt",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(double, int, int *, int *)",
-      "visible_from_headers": [
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 149,
       "name": "encrypt",
@@ -38060,21 +38042,6 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 190,
-      "name": "fcvt",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(double, int, int *, int *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -39965,21 +39932,6 @@
       "type": "const char *(int)",
       "visible_from_headers": [
         "netdb.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 191,
-      "name": "gcvt",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(double, int, char *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -53583,7 +53535,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 194,
+      "line": 191,
       "name": "strtod_l",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -53613,7 +53565,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 193,
+      "line": 190,
       "name": "strtof_l",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -53721,7 +53673,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 195,
+      "line": 192,
       "name": "strtold_l",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -149817,21 +149769,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 189,
-      "name": "ecvt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(double, int, int *, int *)",
-      "visible_from_headers": [
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 149,
       "name": "encrypt",
@@ -150853,21 +150790,6 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 190,
-      "name": "fcvt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(double, int, int *, int *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -152758,21 +152680,6 @@
       "type": "const char *(int)",
       "visible_from_headers": [
         "netdb.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 191,
-      "name": "gcvt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(double, int, char *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -166392,7 +166299,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 194,
+      "line": 191,
       "name": "strtod_l",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166422,7 +166329,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 193,
+      "line": 190,
       "name": "strtof_l",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -166530,7 +166437,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 195,
+      "line": 192,
       "name": "strtold_l",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -181557,21 +181464,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 189,
-      "name": "ecvt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(double, int, int *, int *)",
-      "visible_from_headers": [
-        "stdlib.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 149,
       "name": "encrypt",
@@ -182593,21 +182485,6 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 190,
-      "name": "fcvt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(double, int, int *, int *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -184498,21 +184375,6 @@
       "type": "const char *(int)",
       "visible_from_headers": [
         "netdb.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "stdlib.h",
-      "line": 191,
-      "name": "gcvt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(double, int, char *)",
-      "visible_from_headers": [
-        "stdlib.h"
       ]
     },
     {
@@ -198132,7 +197994,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 194,
+      "line": 191,
       "name": "strtod_l",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -198162,7 +198024,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 193,
+      "line": 190,
       "name": "strtof_l",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -198270,7 +198132,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
-      "line": 195,
+      "line": 192,
       "name": "strtold_l",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -209403,6 +209265,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 156,
+      "name": "ecvt",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 177,
       "name": "endusershell",
@@ -209532,6 +209407,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 157,
+      "name": "fcvt",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 158,
+      "name": "gcvt",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -210484,6 +210385,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 156,
+      "name": "ecvt",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 177,
       "name": "endusershell",
@@ -210613,6 +210527,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 157,
+      "name": "fcvt",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 158,
+      "name": "gcvt",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -210897,6 +210837,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 156,
+      "name": "ecvt",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 177,
       "name": "endusershell",
@@ -211026,6 +210979,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 157,
+      "name": "fcvt",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "stdlib.h",
+      "line": 158,
+      "name": "gcvt",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "stdlib.h"
       ]
     },
     {
@@ -435480,18 +435459,18 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19171,
+      "external": 19162,
       "inline": 518,
       "macro": 5202,
-      "missing": 162
+      "missing": 171
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 307,
-      "default_static": 1138,
+      "default_static": 1135,
       "unprovided": 11,
       "verified_feature_archives": 41
     },
-    "candidate_external_callable_count": 1497,
+    "candidate_external_callable_count": 1494,
     "candidate_public_header_count": 190,
     "complete": false,
     "incomplete_reasons": [

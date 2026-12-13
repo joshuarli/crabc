@@ -10,7 +10,7 @@
  * narrowed through C `double` or Rust `f128`.
  *
  * Pinned behavior oracle: musl 1.2.6, commit 9fa28ece75d8a2191de7c5bb53bed224c5947417:
- * `src/stdlib/{strtod,wcstod,wcstol,atof,ecvt,fcvt,gcvt}.c`,
+ * `src/stdlib/{strtod,wcstod,wcstol,atof}.c`,
  * `src/locale/strtod_l.c`, `src/misc/getsubopt.c`, and
  * `src/internal/{floatscan,intscan}.c`.
  * The probe is an oracle-facing behavior fixture, not a source translation.
@@ -58,9 +58,6 @@ typedef float (*strtof_fn)(const char *, char **);
 typedef double (*strtod_fn)(const char *, char **);
 typedef long double (*strtold_fn)(const char *, char **);
 typedef double (*atof_fn)(const char *);
-typedef char *(*ecvt_fn)(double, int, int *, int *);
-typedef char *(*fcvt_fn)(double, int, int *, int *);
-typedef char *(*gcvt_fn)(double, int, char *);
 typedef int (*getsubopt_fn)(char **, char *const *, char **);
 typedef float (*strtof_l_fn)(const char *, char **, locale_t);
 typedef double (*strtod_l_fn)(const char *, char **, locale_t);
@@ -88,9 +85,6 @@ static strtof_fn volatile strtof_entry = strtof;
 static strtod_fn volatile strtod_entry = strtod;
 static strtold_fn volatile strtold_entry = strtold;
 static atof_fn volatile atof_entry = atof;
-static ecvt_fn volatile ecvt_entry = ecvt;
-static fcvt_fn volatile fcvt_entry = fcvt;
-static gcvt_fn volatile gcvt_entry = gcvt;
 static getsubopt_fn volatile getsubopt_entry = getsubopt;
 static strtof_l_fn volatile strtof_l_entry = strtof_l;
 static strtod_l_fn volatile strtod_l_entry = strtod_l;
@@ -1373,52 +1367,6 @@ static int check_wide_integer_conversions(void)
     return 0;
 }
 
-static int check_legacy_decimal_conversions(void)
-{
-    char buffer[64];
-    char *result;
-    int decimal_point;
-    int sign;
-
-    result = ecvt_entry(12.5, 4, &decimal_point, &sign);
-    if (!same_text(result, "1250"))
-        return 1;
-    if (decimal_point != 2)
-        return 2;
-    if (sign != 0)
-        return 3;
-    result = ecvt_entry(-0.03125, 4, &decimal_point, &sign);
-    if (!same_text(result, "3125") || decimal_point != -1 || sign != 1)
-        return 2;
-    result = ecvt_entry(9.999, 3, &decimal_point, &sign);
-    if (!same_text(result, "100") || decimal_point != 2 || sign != 0)
-        return 3;
-    result = ecvt_entry(1.25, 99, &decimal_point, &sign);
-    if (!same_text(result, "125000000000000") || decimal_point != 1 || sign != 0)
-        return 4;
-
-    result = fcvt_entry(12.5, 3, &decimal_point, &sign);
-    if (!same_text(result, "12500") || decimal_point != 2 || sign != 0)
-        return 5;
-    result = fcvt_entry(0.00126, 4, &decimal_point, &sign);
-    if (!same_text(result, "13") || decimal_point != -2 || sign != 0)
-        return 6;
-    result = fcvt_entry(0.0001, 2, &decimal_point, &sign);
-    if (!same_text(result, "000") || decimal_point != 1 || sign != 0)
-        return 7;
-
-    result = gcvt_entry(12345.0, 4, buffer);
-    if (result != buffer || !same_text(buffer, "1.234e+04"))
-        return 8;
-    result = gcvt_entry(12.5, 6, buffer);
-    if (result != buffer || !same_text(buffer, "12.5"))
-        return 9;
-    result = gcvt_entry(0.000012345, 4, buffer);
-    if (result != buffer || !same_text(buffer, "1.234e-05"))
-        return 10;
-    return 0;
-}
-
 static int check_getsubopt(void)
 {
     char options[] = "ro,size=42,unknown";
@@ -1491,9 +1439,6 @@ int crabc_x86_64_float_parse_probe(void)
     status = check_wide_integer_conversions();
     if (status != 0)
         return 1740 + status;
-    status = check_legacy_decimal_conversions();
-    if (status != 0)
-        return 1760 + status;
     status = check_getsubopt();
     return status == 0 ? 0 : 1780 + status;
 }

@@ -56,7 +56,7 @@ the ctype tables; `nl_langinfo[_l]`; `strerror_l`/`__strerror_l`;
 `wcsftime`/`wcsftime_l`/`__wcsftime_l`; locale objects with explicit
 environment scenarios and a worker thread; every `iconv` pair in the fixed
 UTF/ASCII/`WCHAR_T` profile at each output capacity and truncated input; and
-wide/narrow numeric parsing with legacy decimal conversion. Inputs whose musl
+wide/narrow numeric parsing. Inputs whose musl
 result is an intentional profile difference (arbitrary locale names, BOM,
 UCS-2, and legacy codepage iconv names) or undefined behavior are excluded
 and documented at the top of the probe.

@@ -136,6 +136,16 @@
       "scope_cuts": [
         "n3-cut-fanotify-v1"
       ]
+    },
+    {
+      "capability_count": 220,
+      "capability_ledger_sha256": "c7d6f3dddc54bd00e644b855b68eb393eb962e065d145b50dbd80936ad431ad2",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: remove ecvt, fcvt and gcvt from numeric.parse-float-locale.",
+      "scope_cuts": [
+        "n3-cut-decimal-conversions-v1"
+      ]
     }
   ]
 }

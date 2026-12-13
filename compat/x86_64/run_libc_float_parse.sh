@@ -97,7 +97,7 @@ archive="$(python3 "$ROOT_DIR/compat/x86_64/native_static_source_runtime_closure
 [ -f "$source_runtime_receipt" ] || fail "source runtime closure receipt is missing"
 nm -A --defined-only "$archive" >"$archive_symbols"
 assert_selected_c_abi_surface "$archive" "$selected_symbols" "$expected_symbols"
-for symbol in __errno_location __strtod_l __strtof_l __strtold_l atof ecvt fcvt gcvt getsubopt \
+for symbol in __errno_location __strtod_l __strtof_l __strtold_l atof getsubopt \
     strtod strtod_l strtof strtof_l strtold strtold_l wcstod wcstof wcstoimax wcstol \
     wcstold wcstoll wcstoul wcstoull wcstoumax fegetround fesetround fegetenv fesetenv \
     feraiseexcept; do
@@ -135,7 +135,7 @@ readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"
 objdump -d "$candidate" >"$disassembly"
-for symbol in __errno_location __strtod_l __strtof_l __strtold_l atof ecvt fcvt gcvt getsubopt \
+for symbol in __errno_location __strtod_l __strtof_l __strtold_l atof getsubopt \
     strtod strtod_l strtof strtof_l strtold strtold_l wcstod wcstof wcstoimax wcstol \
     wcstold wcstoll wcstoul wcstoull wcstoumax fegetround fesetround fegetenv fesetenv \
     feraiseexcept; do
@@ -159,7 +159,6 @@ grep -Eq '%fs:0x0|%fs:-' "$errno_disassembly" ||
     fail "candidate errno does not use direct fs initial TLS"
 objdump -d --disassemble=strtof --disassemble=strtod --disassemble=strtold \
     --disassemble=strtod_l --disassemble=wcstod --disassemble=wcstold \
-    --disassemble=ecvt --disassemble=fcvt --disassemble=gcvt \
     --disassemble=atof "$candidate" >"$parser_disassembly"
 if grep -Eq 'malloc|calloc|realloc|free|sprintf|snprintf|printf|fprintf|__floatscan|__intscan|__strtod_internal|__strtof_internal|__strtold_internal|crabc_core|mimalloc|sha_crypt' \
     "$symbols" "$disassembly" "$parser_disassembly"; then

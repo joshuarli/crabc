@@ -178,7 +178,7 @@ class OwnedTextLocaleNumericComponentTests(unittest.TestCase):
     def test_exact_coverage_boundary_and_abi_proof_are_not_symbol_only(self) -> None:
         roster = contract.load_capability_roster(ROOT)
         self.assertEqual(tuple(roster), contract.CAPABILITIES)
-        self.assertEqual(len(roster["numeric.parse-float-locale"]), 23)
+        self.assertEqual(len(roster["numeric.parse-float-locale"]), 20)
         self.assertIn("strtold", roster["numeric.parse-float-locale"])
         self.assertIn("strfmon_l", roster["locale.core"])
         self.assertIn("wcsdup", roster["text.wide-multibyte"])

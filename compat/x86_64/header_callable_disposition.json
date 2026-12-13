@@ -192,6 +192,20 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 sys/fanotify.h and src/linux/fanotify.c"
+    },
+    {
+      "declarations": [],
+      "headers": [],
+      "id": "n3-cut-decimal-conversions-v1",
+      "members": [
+        "ecvt",
+        "fcvt",
+        "gcvt"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer uses the legacy ecvt/fcvt/gcvt digit-string conversions; printf and strtod stay. Their private exact decimal engine had no other caller and is removed with them.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/stdlib/ecvt.c, fcvt.c, gcvt.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -737,7 +751,6 @@
         "dup3",
         "duplocale",
         "eaccess",
-        "ecvt",
         "encrypt",
         "endhostent",
         "endnetent",
@@ -788,7 +801,6 @@
         "fchmod",
         "fclose",
         "fcntl",
-        "fcvt",
         "fdatasync",
         "fdim",
         "fdimf",
@@ -872,7 +884,6 @@
         "futimesat",
         "fwrite",
         "gai_strerror",
-        "gcvt",
         "get_avphys_pages",
         "get_nprocs",
         "get_nprocs_conf",
@@ -1853,9 +1864,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1497,
+    "candidate_external_callable_count": 1494,
     "declared_unverified_feature_callable_count": 307,
-    "default_static_callable_count": 1138,
+    "default_static_callable_count": 1135,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1864,8 +1875,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 29,
-    "missing_reference_declaration_record_count": 162,
+    "missing_reference_declaration_name_count": 32,
+    "missing_reference_declaration_record_count": 171,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

@@ -200,3 +200,12 @@ source_oracle = "Pinned musl 1.2.6 sys/fanotify.h and src/linux/fanotify.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer creates fanotify groups; the descriptor-creating and mark-changing calls are not provided. The event record layout and FAN_EVENT_NEXT/FAN_EVENT_OK stay in the header."
 headers = []
 members = ["fanotify_init", "fanotify_mark"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-decimal-conversions-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 stdlib.h and src/stdlib/ecvt.c, fcvt.c, gcvt.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer uses the legacy ecvt/fcvt/gcvt digit-string conversions; printf and strtod stay. Their private exact decimal engine had no other caller and is removed with them."
+headers = []
+members = ["ecvt", "fcvt", "gcvt"]

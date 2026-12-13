@@ -13320,12 +13320,12 @@
       ]
     },
     {
-      "candidate_callable_count": 96,
+      "candidate_callable_count": 93,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 96,
+      "matched_callable_count": 93,
       "profile": "c11-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
@@ -13337,17 +13337,29 @@
         },
         {
           "classification": "external",
+          "name": "ecvt"
+        },
+        {
+          "classification": "external",
+          "name": "fcvt"
+        },
+        {
+          "classification": "external",
+          "name": "gcvt"
+        },
+        {
+          "classification": "external",
           "name": "l64a"
         }
       ]
     },
     {
-      "candidate_callable_count": 96,
+      "candidate_callable_count": 93,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 96,
+      "matched_callable_count": 93,
       "profile": "cxx17-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
@@ -13356,6 +13368,18 @@
         {
           "classification": "external",
           "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "ecvt"
+        },
+        {
+          "classification": "external",
+          "name": "fcvt"
+        },
+        {
+          "classification": "external",
+          "name": "gcvt"
         },
         {
           "classification": "external",
@@ -13434,12 +13458,12 @@
       ]
     },
     {
-      "candidate_callable_count": 96,
+      "candidate_callable_count": 93,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 96,
+      "matched_callable_count": 93,
       "profile": "cxx17-strict",
       "reference_callable_count": 98,
       "reference_only": [],
@@ -13448,6 +13472,18 @@
         {
           "classification": "external",
           "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "ecvt"
+        },
+        {
+          "classification": "external",
+          "name": "fcvt"
+        },
+        {
+          "classification": "external",
+          "name": "gcvt"
         },
         {
           "classification": "external",
@@ -22807,7 +22843,7 @@
     "incomplete_reasons": [
       "1 pinned-musl header/profile rows are oracle-not-applicable"
     ],
-    "matched_callable_count": 33952,
+    "matched_callable_count": 33943,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_visible_callable_count": 21,
     "oracle_not_applicable_row_count": 1,
@@ -22821,7 +22857,7 @@
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_callable_count": 740
+    "scope_cut_callable_count": 749
   },
   "target": "x86_64-unknown-linux-musl"
 }
