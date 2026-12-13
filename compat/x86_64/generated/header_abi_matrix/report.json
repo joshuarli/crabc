@@ -52095,12 +52095,12 @@
     },
     {
       "candidate": {
-        "count": 31,
+        "count": 20,
         "kind_counts": {
-          "function": 11,
+          "function": 5,
           "macro": 12,
-          "record": 4,
-          "typedef": 4
+          "record": 1,
+          "typedef": 2
         }
       },
       "candidate_status": "ok",
@@ -52110,7 +52110,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 31,
+        "matched_count": 20,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52129,6 +52129,36 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "hcreate",
+          "signature": "int (size_t)|mangled=hcreate"
+        },
+        {
+          "kind": "function",
+          "name": "hcreate_r",
+          "signature": "int (size_t, struct hsearch_data *)|mangled=hcreate_r"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy",
+          "signature": "void (void)|mangled=hdestroy"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy_r",
+          "signature": "void (struct hsearch_data *)|mangled=hdestroy_r"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch",
+          "signature": "ENTRY *(ENTRY, ACTION)|mangled=hsearch"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch_r",
+          "signature": "int (ENTRY, ACTION, ENTRY **, struct hsearch_data *)|mangled=hsearch_r"
+        },
+        {
+          "kind": "function",
           "name": "insque",
           "signature": "void (void *, void *)|mangled=insque"
         },
@@ -52146,17 +52176,42 @@
           "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
+        },
+        {
+          "kind": "record",
+          "name": "__tab",
+          "signature": "struct;"
+        },
+        {
+          "kind": "record",
+          "name": "entry",
+          "signature": "struct{key:char *,data:void *}"
+        },
+        {
+          "kind": "record",
+          "name": "hsearch_data",
+          "signature": "struct{__tab:struct __tab *,__unused1:unsigned int,__unused2:unsigned int}"
+        },
+        {
+          "kind": "typedef",
+          "name": "ACTION",
+          "signature": "enum ACTION"
+        },
+        {
+          "kind": "typedef",
+          "name": "ENTRY",
+          "signature": "struct entry"
         }
       ]
     },
     {
       "candidate": {
-        "count": 31,
+        "count": 20,
         "kind_counts": {
-          "function": 11,
+          "function": 5,
           "macro": 12,
-          "record": 4,
-          "typedef": 4
+          "record": 1,
+          "typedef": 2
         }
       },
       "candidate_status": "ok",
@@ -52166,7 +52221,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 31,
+        "matched_count": 20,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52185,6 +52240,36 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "hcreate",
+          "signature": "int (size_t)|mangled=hcreate"
+        },
+        {
+          "kind": "function",
+          "name": "hcreate_r",
+          "signature": "int (size_t, struct hsearch_data *)|mangled=hcreate_r"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy",
+          "signature": "void ()|mangled=hdestroy"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy_r",
+          "signature": "void (struct hsearch_data *)|mangled=hdestroy_r"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch",
+          "signature": "ENTRY *(ENTRY, ACTION)|mangled=hsearch"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch_r",
+          "signature": "int (ENTRY, ACTION, ENTRY **, struct hsearch_data *)|mangled=hsearch_r"
+        },
+        {
+          "kind": "function",
           "name": "insque",
           "signature": "void (void *, void *)|mangled=insque"
         },
@@ -52202,17 +52287,41 @@
           "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
+        },
+        {
+          "kind": "record",
+          "name": "__tab",
+          "signature": "struct;"
+        },
+        {
+          "kind": "record",
+          "name": "entry",
+          "signature": "struct{key:char *,data:void *}"
+        },
+        {
+          "kind": "record",
+          "name": "hsearch_data",
+          "signature": "struct{__tab:struct __tab *,__unused1:unsigned int,__unused2:unsigned int}"
+        },
+        {
+          "kind": "typedef",
+          "name": "ACTION",
+          "signature": "enum ACTION"
+        },
+        {
+          "kind": "typedef",
+          "name": "ENTRY",
+          "signature": "struct entry"
         }
       ]
     },
     {
       "candidate": {
-        "count": 24,
+        "count": 18,
         "kind_counts": {
-          "function": 7,
+          "function": 4,
           "macro": 12,
-          "record": 1,
-          "typedef": 4
+          "typedef": 2
         }
       },
       "candidate_status": "ok",
@@ -52222,7 +52331,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 24,
+        "matched_count": 18,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52241,6 +52350,21 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "hcreate",
+          "signature": "int (size_t)|mangled=hcreate"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy",
+          "signature": "void (void)|mangled=hdestroy"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch",
+          "signature": "ENTRY *(ENTRY, ACTION)|mangled=hsearch"
+        },
+        {
+          "kind": "function",
           "name": "insque",
           "signature": "void (void *, void *)|mangled=insque"
         },
@@ -52258,17 +52382,31 @@
           "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
+        },
+        {
+          "kind": "record",
+          "name": "entry",
+          "signature": "struct{key:char *,data:void *}"
+        },
+        {
+          "kind": "typedef",
+          "name": "ACTION",
+          "signature": "enum ACTION"
+        },
+        {
+          "kind": "typedef",
+          "name": "ENTRY",
+          "signature": "struct entry"
         }
       ]
     },
     {
       "candidate": {
-        "count": 24,
+        "count": 18,
         "kind_counts": {
-          "function": 7,
+          "function": 4,
           "macro": 12,
-          "record": 1,
-          "typedef": 4
+          "typedef": 2
         }
       },
       "candidate_status": "ok",
@@ -52278,7 +52416,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 24,
+        "matched_count": 18,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52297,6 +52435,21 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "hcreate",
+          "signature": "int (size_t)|mangled=hcreate"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy",
+          "signature": "void (void)|mangled=hdestroy"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch",
+          "signature": "ENTRY *(ENTRY, ACTION)|mangled=hsearch"
+        },
+        {
+          "kind": "function",
           "name": "insque",
           "signature": "void (void *, void *)|mangled=insque"
         },
@@ -52314,17 +52467,31 @@
           "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
+        },
+        {
+          "kind": "record",
+          "name": "entry",
+          "signature": "struct{key:char *,data:void *}"
+        },
+        {
+          "kind": "typedef",
+          "name": "ACTION",
+          "signature": "enum ACTION"
+        },
+        {
+          "kind": "typedef",
+          "name": "ENTRY",
+          "signature": "struct entry"
         }
       ]
     },
     {
       "candidate": {
-        "count": 24,
+        "count": 18,
         "kind_counts": {
-          "function": 7,
+          "function": 4,
           "macro": 12,
-          "record": 1,
-          "typedef": 4
+          "typedef": 2
         }
       },
       "candidate_status": "ok",
@@ -52334,7 +52501,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 24,
+        "matched_count": 18,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52353,6 +52520,21 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "hcreate",
+          "signature": "int (size_t)|mangled=hcreate"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy",
+          "signature": "void (void)|mangled=hdestroy"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch",
+          "signature": "ENTRY *(ENTRY, ACTION)|mangled=hsearch"
+        },
+        {
+          "kind": "function",
           "name": "insque",
           "signature": "void (void *, void *)|mangled=insque"
         },
@@ -52370,17 +52552,31 @@
           "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
+        },
+        {
+          "kind": "record",
+          "name": "entry",
+          "signature": "struct{key:char *,data:void *}"
+        },
+        {
+          "kind": "typedef",
+          "name": "ACTION",
+          "signature": "enum ACTION"
+        },
+        {
+          "kind": "typedef",
+          "name": "ENTRY",
+          "signature": "struct entry"
         }
       ]
     },
     {
       "candidate": {
-        "count": 24,
+        "count": 18,
         "kind_counts": {
-          "function": 7,
+          "function": 4,
           "macro": 12,
-          "record": 1,
-          "typedef": 4
+          "typedef": 2
         }
       },
       "candidate_status": "ok",
@@ -52390,7 +52586,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 24,
+        "matched_count": 18,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52409,6 +52605,21 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "hcreate",
+          "signature": "int (size_t)|mangled=hcreate"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy",
+          "signature": "void (void)|mangled=hdestroy"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch",
+          "signature": "ENTRY *(ENTRY, ACTION)|mangled=hsearch"
+        },
+        {
+          "kind": "function",
           "name": "insque",
           "signature": "void (void *, void *)|mangled=insque"
         },
@@ -52426,17 +52637,32 @@
           "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
+        },
+        {
+          "kind": "record",
+          "name": "entry",
+          "signature": "struct{key:char *,data:void *}"
+        },
+        {
+          "kind": "typedef",
+          "name": "ACTION",
+          "signature": "enum ACTION"
+        },
+        {
+          "kind": "typedef",
+          "name": "ENTRY",
+          "signature": "struct entry"
         }
       ]
     },
     {
       "candidate": {
-        "count": 31,
+        "count": 20,
         "kind_counts": {
-          "function": 11,
+          "function": 5,
           "macro": 12,
-          "record": 4,
-          "typedef": 4
+          "record": 1,
+          "typedef": 2
         }
       },
       "candidate_status": "ok",
@@ -52446,7 +52672,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 31,
+        "matched_count": 20,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52465,6 +52691,36 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "hcreate",
+          "signature": "int (size_t)|mangled=hcreate"
+        },
+        {
+          "kind": "function",
+          "name": "hcreate_r",
+          "signature": "int (size_t, struct hsearch_data *)|mangled=hcreate_r"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy",
+          "signature": "void ()|mangled=hdestroy"
+        },
+        {
+          "kind": "function",
+          "name": "hdestroy_r",
+          "signature": "void (struct hsearch_data *)|mangled=hdestroy_r"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch",
+          "signature": "ENTRY *(ENTRY, ACTION)|mangled=hsearch"
+        },
+        {
+          "kind": "function",
+          "name": "hsearch_r",
+          "signature": "int (ENTRY, ACTION, ENTRY **, struct hsearch_data *)|mangled=hsearch_r"
+        },
+        {
+          "kind": "function",
           "name": "insque",
           "signature": "void (void *, void *)|mangled=insque"
         },
@@ -52482,6 +52738,31 @@
           "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
+        },
+        {
+          "kind": "record",
+          "name": "__tab",
+          "signature": "struct;"
+        },
+        {
+          "kind": "record",
+          "name": "entry",
+          "signature": "struct{key:char *,data:void *}"
+        },
+        {
+          "kind": "record",
+          "name": "hsearch_data",
+          "signature": "struct{__tab:struct __tab *,__unused1:unsigned int,__unused2:unsigned int}"
+        },
+        {
+          "kind": "typedef",
+          "name": "ACTION",
+          "signature": "enum ACTION"
+        },
+        {
+          "kind": "typedef",
+          "name": "ENTRY",
+          "signature": "struct entry"
         }
       ]
     },

@@ -3169,18 +3169,6 @@ review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md"]
 rationale = "The C ABI behavior remains a separately evidenced libc track. The project supports only C/POSIX/C.UTF-8 locale semantics and does not add gettext catalogs, CLDR data, or a localization provider framework."
 
 [[capability]]
-id = "search.hash-table"
-kind = "semantic"
-symbols = ["hcreate", "hcreate_r", "hdestroy", "hdestroy_r", "hsearch", "hsearch_r"]
-classification = "rust-subsumed"
-status = "documented"
-rust_equivalent = "std::collections::HashMap with owned key/value entries and iterator traversal"
-source_evidence = ["docs/evidence/crabc-rs-subsumption.md"]
-behavior_evidence = ["crabc-rs/tests/subsumed.rs"]
-evidence = ["docs/evidence/crabc-rs-subsumption.md", "crabc-rs/tests/subsumed.rs"]
-rationale = "The hash-table capability is better represented by an owning typed HashMap; this does not claim equivalence for intrusive lists or callback-comparator trees."
-
-[[capability]]
 id = "search.tree-intrusive"
 kind = "semantic"
 symbols = ["tdelete", "tdestroy", "tfind", "tsearch", "twalk"]

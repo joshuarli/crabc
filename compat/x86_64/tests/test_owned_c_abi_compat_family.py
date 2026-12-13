@@ -298,7 +298,7 @@ class ComponentTests(unittest.TestCase):
         self.assertFalse(assessment["family_complete"])
         self.assertEqual([gap["component"] for gap in assessment["gaps"]], ["allocator-override"])
         self.assertFalse(assessment["capabilities"]["memory.allocator-basic"]["admitted"])
-        self.assertTrue(assessment["capabilities"]["search.hash-table"]["admitted"])
+        self.assertTrue(assessment["capabilities"]["search.tree-intrusive"]["admitted"])
 
     def test_admission_facts_accept_only_a_complete_current_assessment(self) -> None:
         patches = self._patched()

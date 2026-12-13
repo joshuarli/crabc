@@ -23,21 +23,6 @@ static int cmp(const void *a, const void *b) {
     return strcmp((const char *)a, (const char *)b);
 }
 
-static void test_hsearch(void) {
-    if (!hcreate(16)) { puts("hcreate fail"); exit(1); }
-    ENTRY e, *ep;
-    e.key = "hello"; e.data = (void*)42;
-    ep = hsearch(e, ENTER);
-    if (!ep || strcmp(ep->key, "hello") != 0 || (long)ep->data != 42) {
-        puts("hsearch ENTER fail"); exit(1);
-    }
-    ep = hsearch((ENTRY){"hello", 0}, FIND);
-    if (!ep || (long)ep->data != 42) { puts("hsearch FIND fail"); exit(1); }
-    ep = hsearch((ENTRY){"nokey", 0}, FIND);
-    if (ep) { puts("hsearch FIND miss fail"); exit(1); }
-    hdestroy();
-}
-
 static int tree_keys_visited = 0;
 static void tree_action(const void *node, VISIT which, int depth) {
     (void)node; (void)depth;
@@ -350,7 +335,6 @@ static void test_fwscanf(void) {
 }
 
 int main(void) {
-    test_hsearch();
     test_tsearch();
     test_fnmatch();
     test_mntent();

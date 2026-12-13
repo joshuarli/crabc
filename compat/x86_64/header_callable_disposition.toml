@@ -150,3 +150,19 @@ source_oracle = "Pinned musl 1.2.6 search.h and src/search/lsearch.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the linear-search entry points."
 headers = []
 members = ["lfind", "lsearch"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-hsearch-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 search.h and src/search/hsearch.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer keeps a process-global or caller-owned hash table through the legacy search entry points; the tsearch tree family stays."
+headers = []
+members = ["hcreate", "hcreate_r", "hdestroy", "hdestroy_r", "hsearch", "hsearch_r"]
+declarations = [
+  { kind = "record", name = "__tab" },
+  { kind = "record", name = "entry" },
+  { kind = "record", name = "hsearch_data" },
+  { kind = "typedef", name = "ACTION" },
+  { kind = "typedef", name = "ENTRY" },
+]

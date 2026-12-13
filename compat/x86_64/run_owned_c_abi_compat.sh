@@ -8,7 +8,7 @@
 # executable and links against dynamic pinned musl and both owned dynamic
 # modes. Every compared run retains raw status, stdout, and stderr.
 #
-# owned_c_abi_provider_closure.py compares the frozen rosters of the six
+# owned_c_abi_provider_closure.py compares the frozen rosters of the five
 # capabilities exercised here with pinned musl's libc.a/libc.so provider
 # type, binding, visibility, version, archive extraction, and whole-library
 # storage identity.
@@ -28,14 +28,14 @@ readonly musl_lib=/opt/musl-1.2.6/lib
 readonly -a closure_capabilities=(
     --capability catalog.gettext --capability error.reporting-termination
     --capability legacy.misc --capability numeric.qsort-helper
-    --capability search.hash-table --capability search.tree-intrusive
+    --capability search.tree-intrusive
 )
 readonly -a scenarios=(search qsort gettext diagnostics allocation identity reporting)
 # Terminating scenarios and the status each must end with under musl.
 readonly -a termination_scenarios=(
     exit:11 quick-exit:12 _exit:13 _Exit:14 fork:0 err:4 errx:5 verr:6 verrx:7 assert:134
 )
-readonly -a interposition_scenarios=(tree hash gettext)
+readonly -a interposition_scenarios=(tree gettext)
 # The documented crabc profile limits have no pinned-musl comparison: musl
 # implements DES and file-backed message catalogs, crabc selects neither.
 readonly expected_profile='des-inert=1,1,77
@@ -562,5 +562,5 @@ else
     matrix='dynamic PIE/non-PIE kernel/direct'
 fi
 trap - ERR
-printf 'owned C ABI compatibility: PASS (installed objects through pinned musl; %s; frozen six-capability provider closure, search/queue/hash, qsort helper, gettext static delegation and dynamic DSO binding, diagnostics, function identity, err/perror/errno reporting, exit/quick-exit/immediate-exit/_Fork/err/assert termination, allocation policy, documented DES/catalog profile, and dynamic public-allocator interposition traces); evidence: %s\n' \
+printf 'owned C ABI compatibility: PASS (installed objects through pinned musl; %s; frozen five-capability provider closure, search/queue, qsort helper, gettext static delegation and dynamic DSO binding, diagnostics, function identity, err/perror/errno reporting, exit/quick-exit/immediate-exit/_Fork/err/assert termination, allocation policy, documented DES/catalog profile, and dynamic public-allocator interposition traces); evidence: %s\n' \
     "$matrix" "$work"

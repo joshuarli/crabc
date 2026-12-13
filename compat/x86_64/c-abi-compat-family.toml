@@ -22,7 +22,6 @@ capabilities = [
   "error.reporting-termination",
   "legacy.misc",
   "numeric.qsort-helper",
-  "search.hash-table",
   "search.tree-intrusive",
 ]
 
@@ -108,11 +107,7 @@ reader = "libc-test"
 
 [[libc_test_unit]]
 id = "api/search"
-capabilities = ["search.hash-table", "search.tree-intrusive"]
-
-[[libc_test_unit]]
-id = "functional/search_hsearch"
-capabilities = ["search.hash-table"]
+capabilities = ["search.tree-intrusive"]
 
 [[libc_test_unit]]
 id = "functional/search_tsearch"

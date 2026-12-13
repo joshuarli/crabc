@@ -2,7 +2,7 @@
   "baseline": {
     "aarch64_dynamic_export_count": 1673,
     "aarch64_public_header_count": 183,
-    "capability_count": 221,
+    "capability_count": 220,
     "platform": "Linux/AArch64 little-endian"
   },
   "capabilities": [
@@ -979,12 +979,6 @@
       "x86_family": "ldso.dynamic-runtime"
     },
     {
-      "aarch64_classification": "rust-subsumed",
-      "contract_state": "implemented-foundation",
-      "id": "search.hash-table",
-      "x86_family": "libc.c-abi-compat"
-    },
-    {
       "aarch64_classification": "abi-only",
       "contract_state": "implemented-foundation",
       "id": "search.tree-intrusive",
@@ -1334,7 +1328,7 @@
     }
   ],
   "capability_state_counts": {
-    "implemented-foundation": 221
+    "implemented-foundation": 220
   },
   "families": [
     {
@@ -1466,11 +1460,11 @@
         "differential",
         "compat"
       ],
-      "capability_count": 11,
+      "capability_count": 10,
       "contract_state": "implemented-foundation",
       "id": "libc.c-abi-compat",
       "verified_artifact_count": 25,
-      "verified_slice_count": 10
+      "verified_slice_count": 9
     },
     {
       "aarch64_gates": [
@@ -1737,6 +1731,16 @@
         "reason": "N3 scope cut: remove lfind/lsearch and the crabc-rs linear search and insert helpers.",
         "scope_cuts": [
           "n3-cut-lsearch-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "7fbec6fe057ab09bc8a0fe9a307d60395dd4c769de27686b3049921ca7872191",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove the hsearch family and its search.hash-table capability.",
+        "scope_cuts": [
+          "n3-cut-hsearch-v1"
         ]
       }
     ]
@@ -3207,10 +3211,10 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "0f2d26da5d94a943111045eaa1aa5b5171ce4773e09698d6ba976fbdafd67c27",
+    "aarch64_capability_ledger": "7fbec6fe057ab09bc8a0fe9a307d60395dd4c769de27686b3049921ca7872191",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "61ff0618ddf17adbc4c0ac6ce218b877a641f70f33e43b1b8d66e6723163f706"
+    "x86_static_c_exports": "f16787a1df9dfd3ff95f3095429dbb455a99cd8f0e08966ce3d107b373d40c2b"
   },
   "unsupported_contracts": [
     {
@@ -3222,7 +3226,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1310,
-    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1243
+    "selected_static_export_count": 1304,
+    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1237
   }
 }

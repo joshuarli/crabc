@@ -96,6 +96,16 @@
       "scope_cuts": [
         "n3-cut-lsearch-v1"
       ]
+    },
+    {
+      "capability_count": 220,
+      "capability_ledger_sha256": "7fbec6fe057ab09bc8a0fe9a307d60395dd4c769de27686b3049921ca7872191",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: remove the hsearch family and its search.hash-table capability.",
+      "scope_cuts": [
+        "n3-cut-hsearch-v1"
+      ]
     }
   ]
 }

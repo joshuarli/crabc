@@ -1,6 +1,6 @@
 // Installed-product behavior for the selected libc.c-abi-compat capabilities
-// that have only private selected-archive evidence: callback-tree,
-// hash-table search, the qsort context helper, bounded
+// that have only private selected-archive evidence: callback-tree
+// search, the qsort context helper, bounded
 // gettext state, diagnostic strings and legacy observations, and the C
 // malloc-family policy boundary. One object runs through pinned musl 1.2.6
 // and every owned product mode; each compared scenario prints only facts that
@@ -167,61 +167,6 @@ static void scenario_search(void)
             check(tdelete(&keys[value], &cycle_root, compare_int) != 0, "tdelete cycle");
         tdestroy(cycle_root, 0);
     }
-
-    // Process-global hash table: zero-capacity create, growth, duplicates.
-    char names[40][8];
-    ENTRY item, *result;
-    check(hcreate(0) != 0, "hcreate zero");
-    for (index = 0; index < 40; index++) {
-        snprintf(names[index], sizeof names[index], "k%02d", index);
-        item.key = names[index];
-        item.data = (void *)(intptr_t)(index + 100);
-        result = hsearch(item, ENTER);
-        check(result != 0 && result->data == item.data, "hsearch enter");
-    }
-    char duplicate_key[] = "k07";
-    item.key = duplicate_key;
-    item.data = (void *)(intptr_t)999;
-    result = hsearch(item, ENTER);
-    check(result != 0 && (intptr_t)result->data == 107 && result->key == names[7], "hsearch duplicate first");
-    char missing_key[] = "zz";
-    item.key = missing_key;
-    check(hsearch(item, FIND) == 0, "hsearch find miss");
-    char high_bit_key[] = "\xff\x80";
-    item.key = high_bit_key;
-    item.data = (void *)(intptr_t)7;
-    check(hsearch(item, ENTER) != 0, "hsearch high-bit enter");
-    intptr_t sum = 0;
-    for (index = 0; index < 40; index++) {
-        item.key = names[index];
-        result = hsearch(item, FIND);
-        sum += result ? (intptr_t)result->data : -100000;
-    }
-    printf("hash-global-sum=%ld\n", (long)sum);
-    hdestroy();
-    hdestroy();
-
-    // Independent GNU caller records.
-    struct hsearch_data first = { 0 }, second = { 0 };
-    check(hcreate_r(4, &first) != 0 && hcreate_r(1000, &second) != 0, "hcreate_r");
-    for (index = 0; index < 20; index++) {
-        item.key = names[index];
-        item.data = (void *)(intptr_t)index;
-        check(hsearch_r(item, ENTER, &result, &first) != 0, "hsearch_r first");
-        item.data = (void *)(intptr_t)(index * 2);
-        check(hsearch_r(item, ENTER, &result, index % 2 ? &second : &first) != 0, "hsearch_r second");
-    }
-    item.key = names[3];
-    check(hsearch_r(item, FIND, &result, &second) != 0 && (intptr_t)result->data == 6, "hsearch_r independent");
-    item.key = names[4];
-    check(hsearch_r(item, FIND, &result, &second) == 0 && result == 0, "hsearch_r miss nulls");
-    hdestroy_r(&first);
-    hdestroy_r(&second);
-    hdestroy_r(&second);
-    check(first.__tab == 0 && second.__tab == 0, "hdestroy_r clears");
-    errno = 0;
-    check(hcreate_r((size_t)-1, &first) == 0 && errno == ENOMEM, "hcreate_r overflow");
-    printf("hash-reentrant=ok\n");
 }
 
 static void scenario_qsort(void)
@@ -500,8 +445,6 @@ static const struct {
     ENTRY(encrypt), ENTRY(fmtmsg), ENTRY(get_avphys_pages), ENTRY(get_nprocs),
     ENTRY(get_nprocs_conf), ENTRY(get_phys_pages), ENTRY(issetugid), ENTRY(setkey),
     ENTRY(__qsort_r), ENTRY(qsort_r), ENTRY(qsort),
-    ENTRY(hcreate), ENTRY(hcreate_r), ENTRY(hdestroy), ENTRY(hdestroy_r), ENTRY(hsearch),
-    ENTRY(hsearch_r),
     ENTRY(tdelete), ENTRY(tdestroy), ENTRY(tfind),
     ENTRY(tsearch), ENTRY(twalk),
 };

@@ -673,8 +673,6 @@ mod qsort;
 mod callback_algorithms;
 #[path = "search_tree_intrusive.rs"]
 mod search_tree_intrusive;
-#[path = "search_hash_table.rs"]
-mod search_hash_table;
 #[path = "gettext_catalog.rs"]
 mod gettext_catalog;
 #[path = "clock_nanosleep.rs"]

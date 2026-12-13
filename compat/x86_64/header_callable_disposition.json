@@ -102,6 +102,44 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 search.h and src/search/lsearch.c"
+    },
+    {
+      "declarations": [
+        {
+          "kind": "record",
+          "name": "__tab"
+        },
+        {
+          "kind": "record",
+          "name": "entry"
+        },
+        {
+          "kind": "record",
+          "name": "hsearch_data"
+        },
+        {
+          "kind": "typedef",
+          "name": "ACTION"
+        },
+        {
+          "kind": "typedef",
+          "name": "ENTRY"
+        }
+      ],
+      "headers": [],
+      "id": "n3-cut-hsearch-v1",
+      "members": [
+        "hcreate",
+        "hcreate_r",
+        "hdestroy",
+        "hdestroy_r",
+        "hsearch",
+        "hsearch_r"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer keeps a process-global or caller-owned hash table through the legacy search entry points; the tsearch tree family stays.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 search.h and src/search/hsearch.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -843,12 +881,6 @@
         "gmtime_r",
         "grantpt",
         "hasmntopt",
-        "hcreate",
-        "hcreate_r",
-        "hdestroy",
-        "hdestroy_r",
-        "hsearch",
-        "hsearch_r",
         "hstrerror",
         "htonl",
         "htons",
@@ -1774,9 +1806,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1508,
+    "candidate_external_callable_count": 1502,
     "declared_unverified_feature_callable_count": 310,
-    "default_static_callable_count": 1146,
+    "default_static_callable_count": 1140,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1785,8 +1817,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 18,
-    "missing_reference_declaration_record_count": 107,
+    "missing_reference_declaration_name_count": 24,
+    "missing_reference_declaration_record_count": 137,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

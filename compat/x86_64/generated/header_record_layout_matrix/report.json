@@ -132324,84 +132324,14 @@
     },
     {
       "candidate": {
-        "applicable_record_count": 3,
-        "not_applicable_categories": {
-          "incomplete": 1
-        },
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
         "not_applicable_field_categories": {},
-        "not_applicable_record_count": 1,
-        "record_count": 4
+        "not_applicable_record_count": 0,
+        "record_count": 1
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
       "candidate_records": [
-        {
-          "alias": null,
-          "alignment": null,
-          "applicability": "not-applicable",
-          "fields": [],
-          "key": "struct:__tab",
-          "name": "__tab",
-          "reason": "incomplete",
-          "size": null,
-          "tag": "struct"
-        },
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "key",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "char *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "data",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "void *"
-            }
-          ],
-          "key": "struct:entry",
-          "name": "entry",
-          "size": 16,
-          "tag": "struct"
-        },
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "__tab",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "struct __tab *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__unused1",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "unsigned int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__unused2",
-              "offset": 12,
-              "offset_bits": 96,
-              "type": "unsigned int"
-            }
-          ],
-          "key": "struct:hsearch_data",
-          "name": "hsearch_data",
-          "size": 16,
-          "tag": "struct"
-        },
         {
           "alias": null,
           "alignment": 8,
@@ -132442,7 +132372,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 3,
+        "matched_count": 1,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -132561,88 +132491,22 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:__tab",
+        "struct:entry",
+        "struct:hsearch_data"
+      ]
     },
     {
       "candidate": {
-        "applicable_record_count": 3,
-        "not_applicable_categories": {
-          "incomplete": 1
-        },
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
         "not_applicable_field_categories": {},
-        "not_applicable_record_count": 1,
-        "record_count": 4
+        "not_applicable_record_count": 0,
+        "record_count": 1
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
       "candidate_records": [
-        {
-          "alias": null,
-          "alignment": null,
-          "applicability": "not-applicable",
-          "fields": [],
-          "key": "struct:__tab",
-          "name": "__tab",
-          "reason": "incomplete",
-          "size": null,
-          "tag": "struct"
-        },
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "key",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "char *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "data",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "void *"
-            }
-          ],
-          "key": "struct:entry",
-          "name": "entry",
-          "size": 16,
-          "tag": "struct"
-        },
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "__tab",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "struct __tab *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__unused1",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "unsigned int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__unused2",
-              "offset": 12,
-              "offset_bits": 96,
-              "type": "unsigned int"
-            }
-          ],
-          "key": "struct:hsearch_data",
-          "name": "hsearch_data",
-          "size": 16,
-          "tag": "struct"
-        },
         {
           "alias": null,
           "alignment": 8,
@@ -132683,7 +132547,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 3,
+        "matched_count": 1,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -132802,44 +132666,22 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:__tab",
+        "struct:entry",
+        "struct:hsearch_data"
+      ]
     },
     {
       "candidate": {
-        "applicable_record_count": 1,
+        "applicable_record_count": 0,
         "not_applicable_categories": {},
         "not_applicable_field_categories": {},
         "not_applicable_record_count": 0,
-        "record_count": 1
+        "record_count": 0
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "key",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "char *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "data",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "void *"
-            }
-          ],
-          "key": "struct:entry",
-          "name": "entry",
-          "size": 16,
-          "tag": "struct"
-        }
-      ],
+      "candidate_records": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "difference": {
@@ -132847,7 +132689,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1,
+        "matched_count": 0,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -132889,44 +132731,20 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:entry"
+      ]
     },
     {
       "candidate": {
-        "applicable_record_count": 1,
+        "applicable_record_count": 0,
         "not_applicable_categories": {},
         "not_applicable_field_categories": {},
         "not_applicable_record_count": 0,
-        "record_count": 1
+        "record_count": 0
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "key",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "char *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "data",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "void *"
-            }
-          ],
-          "key": "struct:entry",
-          "name": "entry",
-          "size": 16,
-          "tag": "struct"
-        }
-      ],
+      "candidate_records": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "difference": {
@@ -132934,7 +132752,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1,
+        "matched_count": 0,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -132976,44 +132794,20 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:entry"
+      ]
     },
     {
       "candidate": {
-        "applicable_record_count": 1,
+        "applicable_record_count": 0,
         "not_applicable_categories": {},
         "not_applicable_field_categories": {},
         "not_applicable_record_count": 0,
-        "record_count": 1
+        "record_count": 0
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "key",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "char *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "data",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "void *"
-            }
-          ],
-          "key": "struct:entry",
-          "name": "entry",
-          "size": 16,
-          "tag": "struct"
-        }
-      ],
+      "candidate_records": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "difference": {
@@ -133021,7 +132815,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1,
+        "matched_count": 0,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -133063,44 +132857,20 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:entry"
+      ]
     },
     {
       "candidate": {
-        "applicable_record_count": 1,
+        "applicable_record_count": 0,
         "not_applicable_categories": {},
         "not_applicable_field_categories": {},
         "not_applicable_record_count": 0,
-        "record_count": 1
+        "record_count": 0
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "key",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "char *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "data",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "void *"
-            }
-          ],
-          "key": "struct:entry",
-          "name": "entry",
-          "size": 16,
-          "tag": "struct"
-        }
-      ],
+      "candidate_records": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "difference": {
@@ -133108,7 +132878,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1,
+        "matched_count": 0,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -133150,88 +132920,20 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:entry"
+      ]
     },
     {
       "candidate": {
-        "applicable_record_count": 3,
-        "not_applicable_categories": {
-          "incomplete": 1
-        },
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
         "not_applicable_field_categories": {},
-        "not_applicable_record_count": 1,
-        "record_count": 4
+        "not_applicable_record_count": 0,
+        "record_count": 1
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
       "candidate_records": [
-        {
-          "alias": null,
-          "alignment": null,
-          "applicability": "not-applicable",
-          "fields": [],
-          "key": "struct:__tab",
-          "name": "__tab",
-          "reason": "incomplete",
-          "size": null,
-          "tag": "struct"
-        },
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "key",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "char *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "data",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "void *"
-            }
-          ],
-          "key": "struct:entry",
-          "name": "entry",
-          "size": 16,
-          "tag": "struct"
-        },
-        {
-          "alias": null,
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "__tab",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "struct __tab *"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__unused1",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "unsigned int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__unused2",
-              "offset": 12,
-              "offset_bits": 96,
-              "type": "unsigned int"
-            }
-          ],
-          "key": "struct:hsearch_data",
-          "name": "hsearch_data",
-          "size": 16,
-          "tag": "struct"
-        },
         {
           "alias": null,
           "alignment": 8,
@@ -133272,7 +132974,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 3,
+        "matched_count": 1,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -133391,7 +133093,11 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:__tab",
+        "struct:entry",
+        "struct:hsearch_data"
+      ]
     },
     {
       "candidate": {
@@ -254516,9 +254222,9 @@
     "candidate_public_header_count": 190,
     "candidate_record_categories": {
       "anonymous-only": 452,
-      "incomplete": 118
+      "incomplete": 115
     },
-    "candidate_record_count": 2615,
+    "candidate_record_count": 2602,
     "comparison_counts": {
       "candidate-only-reviewed-project-c-abi-extension": 56,
       "matched": 1273,
@@ -254546,8 +254252,10 @@
     "reference_record_count": 2562,
     "row_count": 1337,
     "scope_cut_field_categories": {},
-    "scope_cut_record_categories": {},
-    "scope_cut_record_count": 0
+    "scope_cut_record_categories": {
+      "incomplete": 3
+    },
+    "scope_cut_record_count": 13
   },
   "target": "x86_64-unknown-linux-musl"
 }

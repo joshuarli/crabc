@@ -1,8 +1,7 @@
 // Public allocator ownership of the selected search and gettext clients.
 //
-// Pinned musl 1.2.6 allocates tsearch nodes with public malloc/free,
-// hsearch tables with public calloc/free, and textdomain's current-domain
-// buffer with public malloc, while bindtextdomain uses the private
+// Pinned musl 1.2.6 allocates tsearch nodes with public malloc/free and
+// textdomain's current-domain buffer with public malloc, while bindtextdomain uses the private
 // __libc_calloc seam. This executable replaces the public malloc family and
 // records every call made inside explicit windows, so pinned musl and each
 // owned dynamic entry must produce the same allocation trace. Only logical
@@ -282,67 +281,6 @@ static int scenario_tree(void)
     return status;
 }
 
-static int scenario_hash(void)
-{
-    static char names[16][8];
-    ENTRY item, *result;
-    struct hsearch_data reentrant = { 0 };
-    int index;
-    int status = 0;
-
-    for (index = 0; index < 16; index++)
-        snprintf(names[index], sizeof names[index], "h%02d", index);
-
-    begin();
-    status |= hcreate(3) == 0;
-    end("hcreate");
-
-    begin();
-    for (index = 0; index < 7; index++) {
-        item.key = names[index];
-        item.data = 0;
-        status |= hsearch(item, ENTER) == 0;
-    }
-    end("hsearch-grow");
-
-    // Reject the next growth: the entry is rolled back and remains absent.
-    begin();
-    for (index = 7; index < 12; index++) {
-        item.key = names[index];
-        item.data = 0;
-        status |= hsearch(item, ENTER) == 0;
-    }
-    reject_next = 1;
-    item.key = names[12];
-    result = hsearch(item, ENTER);
-    int failed_errno = errno;
-    ENTRY *absent = hsearch(item, FIND);
-    ENTRY *retried = hsearch(item, ENTER);
-    end("hsearch-failure");
-    printf("hsearch-failure-result=%d,%d,%d,%d\n", result == 0, failed_errno == ENOMEM, absent == 0, retried != 0);
-
-    begin();
-    hdestroy();
-    hdestroy();
-    end("hdestroy");
-
-    begin();
-    status |= hcreate_r(20, &reentrant) == 0;
-    item.key = names[0];
-    status |= hsearch_r(item, ENTER, &result, &reentrant) == 0;
-    hdestroy_r(&reentrant);
-    hdestroy_r(&reentrant);
-    end("hsearch_r");
-
-    begin();
-    reject_next = 1;
-    int created = hcreate_r(4, &reentrant);
-    int create_errno = errno;
-    end("hcreate_r-failure");
-    printf("hcreate_r-failure-result=%d,%d,%d\n", created == 0, create_errno == ENOMEM, reentrant.__tab == 0);
-    return status;
-}
-
 static int scenario_gettext(void)
 {
     int status = 0;
@@ -372,8 +310,6 @@ int main(int argc, char **argv)
         return 2;
     if (!strcmp(argv[1], "tree"))
         status = scenario_tree();
-    else if (!strcmp(argv[1], "hash"))
-        status = scenario_hash();
     else if (!strcmp(argv[1], "gettext"))
         status = scenario_gettext();
     else

@@ -2230,15 +2230,6 @@ SEARCH_TREE_INTRUSIVE_SYMBOLS = (
     "twalk",
 )
 
-SEARCH_HASH_TABLE_SYMBOLS = (
-    "hcreate",
-    "hcreate_r",
-    "hdestroy",
-    "hdestroy_r",
-    "hsearch",
-    "hsearch_r",
-)
-
 GETTEXT_CATALOG_SYMBOLS = (
     "bind_textdomain_codeset",
     "bindtextdomain",

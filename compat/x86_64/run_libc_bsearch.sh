@@ -78,8 +78,7 @@ assert_static_closure() {
 assert_candidate_excludes_sorting() {
     local symbol
 
-    for symbol in __qsort_r qsort qsort_r tdelete tfind tsearch \
-        hcreate hsearch; do
+    for symbol in __qsort_r qsort qsort_r tdelete tfind tsearch; do
         if awk -v symbol="$symbol" '$8 == symbol { found = 1 } END { exit !found }' \
             "$symbols"; then
             fail "candidate accidentally selects ${symbol}"

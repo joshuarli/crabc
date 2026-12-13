@@ -175,7 +175,7 @@ class CoverageLedgerTests(unittest.TestCase):
 
     def test_coverage_rejects_duplicate_rust_subsumption_evidence(self) -> None:
         ledger = self.ledger()
-        self.capability(ledger, "search.hash-table")["evidence"] = [
+        self.capability(ledger, "text.byte-strings-basic")["evidence"] = [
             "docs/evidence/crabc-rs-subsumption.md",
             "docs/evidence/crabc-rs-subsumption.md",
         ]

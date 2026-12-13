@@ -312,12 +312,12 @@ and requires pinned musl's link result and transcript; see
 [owned-static-replacement.md](owned-static-replacement.md).
 
 `./scripts/dev-x86_64.sh owned-c-abi-compat [--static-sysroot STATIC] [DYNAMIC]`
-runs the selected `libc.c-abi-compat` search, queue, hash-table, `__qsort_r`,
+runs the selected `libc.c-abi-compat` search, queue, `__qsort_r`,
 gettext, diagnostic-string, legacy-observation, and malloc-family policy
 behavior through installed static/static-PIE and dynamic PIE/non-PIE
 kernel/direct products against pinned musl. A second executable replaces the
 public malloc family and requires musl's exact allocation trace: `tsearch`
-nodes and `hsearch` tables use public `malloc`/`calloc`/`free`, `textdomain`
+nodes use public `malloc`/`free`, `textdomain`
 uses public `malloc`, and `bindtextdomain` records use the private
 `__libc_calloc` seam. The candidate-only `profile` scenario checks the
 documented inert `setkey`/`encrypt` and no-catalog `catgets`/`catclose` limits.
