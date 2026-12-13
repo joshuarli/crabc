@@ -62,13 +62,18 @@
       "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getusershell.c"
     },
     {
-      "declarations": [],
+      "declarations": [
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
+        }
+      ],
       "headers": [],
       "id": "n3-cut-cuserid-v1",
       "members": [
         "cuserid"
       ],
-      "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point. The L_cuserid macro stays in stdio.h because the scope-cut record covers callables only.",
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point or sizes a buffer with its L_cuserid macro.",
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 stdio.h and src/legacy/cuserid.c"

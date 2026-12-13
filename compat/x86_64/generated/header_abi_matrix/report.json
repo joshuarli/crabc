@@ -55114,10 +55114,10 @@
     },
     {
       "candidate": {
-        "count": 149,
+        "count": 148,
         "kind_counts": {
           "function": 87,
-          "macro": 44,
+          "macro": 43,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -55130,7 +55130,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 149,
+        "matched_count": 148,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55152,15 +55152,20 @@
           "kind": "function",
           "name": "cuserid",
           "signature": "char *(char *)|mangled=cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid",
+          "signature": "object-like: 20"
         }
       ]
     },
     {
       "candidate": {
-        "count": 152,
+        "count": 151,
         "kind_counts": {
           "function": 88,
-          "macro": 46,
+          "macro": 45,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -55173,7 +55178,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 152,
+        "matched_count": 151,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55195,6 +55200,11 @@
           "kind": "function",
           "name": "cuserid",
           "signature": "char *(char *)|mangled=cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid",
+          "signature": "object-like: 20"
         }
       ]
     },
@@ -55311,10 +55321,10 @@
     },
     {
       "candidate": {
-        "count": 136,
+        "count": 135,
         "kind_counts": {
           "function": 83,
-          "macro": 41,
+          "macro": 40,
           "record": 2,
           "typedef": 7,
           "variable": 3
@@ -55327,7 +55337,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 136,
+        "matched_count": 135,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55349,15 +55359,20 @@
           "kind": "function",
           "name": "cuserid",
           "signature": "char *(char *)|mangled=cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid",
+          "signature": "object-like: 20"
         }
       ]
     },
     {
       "candidate": {
-        "count": 152,
+        "count": 151,
         "kind_counts": {
           "function": 88,
-          "macro": 46,
+          "macro": 45,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -55370,7 +55385,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 152,
+        "matched_count": 151,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55392,15 +55407,20 @@
           "kind": "function",
           "name": "cuserid",
           "signature": "char *(char *)|mangled=cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid",
+          "signature": "object-like: 20"
         }
       ]
     },
     {
       "candidate": {
-        "count": 167,
+        "count": 166,
         "kind_counts": {
           "function": 101,
-          "macro": 48,
+          "macro": 47,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -55413,7 +55433,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 167,
+        "matched_count": 166,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55435,15 +55455,20 @@
           "kind": "function",
           "name": "cuserid",
           "signature": "char *(char *)|mangled=cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid",
+          "signature": "object-like: 20"
         }
       ]
     },
     {
       "candidate": {
-        "count": 170,
+        "count": 169,
         "kind_counts": {
           "function": 102,
-          "macro": 50,
+          "macro": 49,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -55456,7 +55481,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 170,
+        "matched_count": 169,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55478,6 +55503,11 @@
           "kind": "function",
           "name": "cuserid",
           "signature": "char *(char *)|mangled=cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid",
+          "signature": "object-like: 20"
         }
       ]
     },
@@ -55594,10 +55624,10 @@
     },
     {
       "candidate": {
-        "count": 154,
+        "count": 153,
         "kind_counts": {
           "function": 97,
-          "macro": 45,
+          "macro": 44,
           "record": 2,
           "typedef": 7,
           "variable": 3
@@ -55610,7 +55640,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 154,
+        "matched_count": 153,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55632,15 +55662,20 @@
           "kind": "function",
           "name": "cuserid",
           "signature": "char *(char *)|mangled=cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid",
+          "signature": "object-like: 20"
         }
       ]
     },
     {
       "candidate": {
-        "count": 170,
+        "count": 169,
         "kind_counts": {
           "function": 102,
-          "macro": 50,
+          "macro": 49,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -55653,7 +55688,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 170,
+        "matched_count": 169,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55675,6 +55710,11 @@
           "kind": "function",
           "name": "cuserid",
           "signature": "char *(char *)|mangled=cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid",
+          "signature": "object-like: 20"
         }
       ]
     },

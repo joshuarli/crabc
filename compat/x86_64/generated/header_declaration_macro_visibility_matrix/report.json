@@ -46028,10 +46028,10 @@
     },
     {
       "candidate": {
-        "count": 149,
+        "count": 148,
         "kind_counts": {
           "function": 87,
-          "macro": 44,
+          "macro": 43,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -46041,7 +46041,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio.h",
-      "matched_identity_count": 149,
+      "matched_identity_count": 148,
       "profile": "c11-gnu",
       "reference": {
         "count": 150,
@@ -46059,6 +46059,10 @@
         {
           "kind": "function",
           "name": "cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -46066,10 +46070,10 @@
     },
     {
       "candidate": {
-        "count": 152,
+        "count": 151,
         "kind_counts": {
           "function": 88,
-          "macro": 46,
+          "macro": 45,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -46079,7 +46083,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio.h",
-      "matched_identity_count": 152,
+      "matched_identity_count": 151,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 153,
@@ -46097,6 +46101,10 @@
         {
           "kind": "function",
           "name": "cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -46203,10 +46211,10 @@
     },
     {
       "candidate": {
-        "count": 136,
+        "count": 135,
         "kind_counts": {
           "function": 83,
-          "macro": 41,
+          "macro": 40,
           "record": 2,
           "typedef": 7,
           "variable": 3
@@ -46216,7 +46224,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio.h",
-      "matched_identity_count": 136,
+      "matched_identity_count": 135,
       "profile": "c11-bsd",
       "reference": {
         "count": 137,
@@ -46234,6 +46242,10 @@
         {
           "kind": "function",
           "name": "cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -46241,10 +46253,10 @@
     },
     {
       "candidate": {
-        "count": 152,
+        "count": 151,
         "kind_counts": {
           "function": 88,
-          "macro": 46,
+          "macro": 45,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -46254,7 +46266,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio.h",
-      "matched_identity_count": 152,
+      "matched_identity_count": 151,
       "profile": "cxx17-strict",
       "reference": {
         "count": 153,
@@ -46272,6 +46284,10 @@
         {
           "kind": "function",
           "name": "cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -46279,10 +46295,10 @@
     },
     {
       "candidate": {
-        "count": 167,
+        "count": 166,
         "kind_counts": {
           "function": 101,
-          "macro": 48,
+          "macro": 47,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -46292,7 +46308,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio_ext.h",
-      "matched_identity_count": 167,
+      "matched_identity_count": 166,
       "profile": "c11-gnu",
       "reference": {
         "count": 168,
@@ -46310,6 +46326,10 @@
         {
           "kind": "function",
           "name": "cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -46317,10 +46337,10 @@
     },
     {
       "candidate": {
-        "count": 170,
+        "count": 169,
         "kind_counts": {
           "function": 102,
-          "macro": 50,
+          "macro": 49,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -46330,7 +46350,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio_ext.h",
-      "matched_identity_count": 170,
+      "matched_identity_count": 169,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 171,
@@ -46348,6 +46368,10 @@
         {
           "kind": "function",
           "name": "cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -46454,10 +46478,10 @@
     },
     {
       "candidate": {
-        "count": 154,
+        "count": 153,
         "kind_counts": {
           "function": 97,
-          "macro": 45,
+          "macro": 44,
           "record": 2,
           "typedef": 7,
           "variable": 3
@@ -46467,7 +46491,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio_ext.h",
-      "matched_identity_count": 154,
+      "matched_identity_count": 153,
       "profile": "c11-bsd",
       "reference": {
         "count": 155,
@@ -46485,6 +46509,10 @@
         {
           "kind": "function",
           "name": "cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -46492,10 +46520,10 @@
     },
     {
       "candidate": {
-        "count": 170,
+        "count": 169,
         "kind_counts": {
           "function": 102,
-          "macro": 50,
+          "macro": 49,
           "record": 3,
           "typedef": 12,
           "variable": 3
@@ -46505,7 +46533,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio_ext.h",
-      "matched_identity_count": 170,
+      "matched_identity_count": 169,
       "profile": "cxx17-strict",
       "reference": {
         "count": 171,
@@ -46523,6 +46551,10 @@
         {
           "kind": "function",
           "name": "cuserid"
+        },
+        {
+          "kind": "macro",
+          "name": "L_cuserid"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -66367,7 +66399,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288457,
+    "matched_identity_count": 288449,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -66382,7 +66414,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_identity_count": 6798,
+    "scope_cut_identity_count": 6806,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 56,
