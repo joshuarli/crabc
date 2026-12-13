@@ -122,35 +122,72 @@ byte-identical at `cea5da89…`, so the step 1 and step 3 results carry over
 unchanged. One of four fresh builds, made right after a failed attempt in
 the same tree, gave `507d7222…` instead; the cause is not established.
 
-Next slice. The remaining families are tied to the old receipt and
-qualification dispatch rather than to consumers:
+**Second slice landed, 2026-12-13 (`a82e9f3aa`).** The cut record now removes
+non-callable declarations too: a group lists `declarations` (enum, macro, record,
+typedef or variable names) beside its callables and headers, and the rustix
+harness counts a cut variable as recorded. Nine more groups landed, each with
+its settlement transition:
 
-- `getdate` (`getdate_err` in `<time.h>`), file handles (`struct
-  file_handle` in `<fcntl.h>`) and `hsearch` (`ENTRY`, `ACTION`,
-  `struct hsearch_data` in `<search.h>`) remove non-callable declarations
-  from retained headers. The cut record needs to cover types, objects and
-  macros first; `L_cuserid` in `<stdio.h>` waits on the same change.
-- crypt and DES are steps of `qualification_candidate.py`
-  (`--crypt-profile`, `owned_crypt_profile.py`); `fmtmsg` shares
+- `getdate` with `getdate_err`, file handles (`name_to_handle_at`,
+  `open_by_handle_at`, `struct file_handle`, `MAX_HANDLE_SZ`), `hsearch`
+  (with `ENTRY`, `ACTION`, `struct hsearch_data`) and `L_cuserid`;
+- `fanotify_init` and `fanotify_mark`; the event record layouts and
+  `FAN_EVENT_NEXT`/`FAN_EVENT_OK` stay;
+- `ecvt`/`fcvt`/`gcvt`, together with the private exact-decimal engine in
+  `float_parse_locale.rs`, which had no other caller;
+- the `rand48` family, with the project-only `lrand48.h` and its runner;
+- `strfmon`/`strfmon_l` with `monetary.h`, the owned-strfmon runner and the
+  strfmon row of the text/locale numeric receipt;
+- the SysV message-queue and shared-memory calls with `sys/msg.h` and
+  `sys/shm.h`, and the SysV message cancellation probe. `ftok` keeps its own
+  owner, fixture and `libc-sysv-ftok` runner; `semctl` and `sys/sem.h` are
+  untouched.
+
+Rebuilt against the cut product (`libc.a` `be997ffe…`), crabc-linked XSH builds
+identically in two fresh target directories at `a3e50e7f…` (Forge
+`release-f69f189…`, `--no-store --no-llvm-fallback`,
+`SOURCE_DATE_EPOCH=1797109913`, XSH `5cfbcda1`). The same recipe on the
+pre-cut product still gives `cea5da89…`, so the change comes from the cuts. It
+is placement only: `libc.a` renumbers its codegen units when functions leave,
+the link extracts 36 fewer members, and the two binaries have the same size
+and sections and the same multiset of instructions once addresses are masked.
+The startup script (`ready`) and the SQLite example (`1 rows updated`,
+`feature = enabled`) print the same output natively from all three binaries.
+Steps 1 and 3 were qualified on `cea5da89…`. The new binary is the same code
+in a different order; no guest rerun was made on `a3e50e7f…`.
+
+Not touched, by the precedent of the first slice: `compat/ratchet/aarch64-dynamic.json`,
+the frozen measured list at the top of `coverage.toml`, `owned_dynamic.list`,
+the static replacement roster, `bits/syscall.h` and the syscall table in
+`source_seal.py`, and the negative-scope lists in runners.
+
+Not yet cut. Each family below is tied to a retained check or a shared chain,
+and none was started:
+
+- crypt and DES (`qualification_candidate.py` `--crypt-profile`,
+  `owned_crypt_profile.py`; the widest chain) and `fmtmsg`, which shares
   `legacy_misc.rs` with DES.
-- utmp shares the `owned_account_files` runner; `wordexp` and `strfmon`
-  sit in the text/locale numeric receipt chain; legacy clock administration
-  sits in the calendar receipt contract and the `owned-legacy-time` runner.
-- SysV IPC keeps `semctl` (XSH uses it), so `sys/sem.h` stays and `semctl`
-  needs its own runner once `semget`, `semop` and `semtimedop` go.
-- C11 threads and the `drand48`/BSD random generators touch `lrand48.h`,
-  a project-only header in the selected-projection exclusion list.
-  `ecvt`/`fcvt`/`gcvt` share the decimal engine in `float_parse_locale.rs`.
-- `ioperm`/`iopl` share the kernel-administration runner with `arch_prctl`,
-  and `<sys/io.h>` keeps its inline port I/O. `fanotify` can lose only its
-  two functions; `FAN_EVENT_NEXT` and `FAN_EVENT_OK` are not cut.
-- In nameser, only the listed `ns_*` symbols go; `ns_get16`, `ns_get32` and
-  `ns_skiprr` are referenced.
+- utmp shares the `owned_account_files` runner with the retained passwd and
+  group cases; `wordexp` has its own engine, process, path and result
+  receipts plus posix-native dispatch and a text/math family row; legacy clock
+  administration sits in the calendar receipt contract and the
+  `owned-legacy-time` runner.
+- SysV `semget`, `semop` and `semtimedop`: the current probe and runner prove
+  all four calls with `semctl`, so `semctl` needs its own retained probe first.
+- C11 threads: the retained pthread probes (mutex, scheduling, composition,
+  detach, identity) call `mtx_*`, `thrd_*` and `call_once`, so the cut
+  rewrites retained checks.
+- BSD random (`initstate`, `random`, `setstate`, `srandom`) also sits in the
+  fork-lock handling and the `abi-bsd-random` and `owned-bsd-random` steps.
+- `ioperm`/`iopl` share the kernel-administration runner, provider reader and
+  assembly checks with the retained `arch_prctl`; `<sys/io.h>` keeps its
+  inline port I/O.
+- In nameser, only `ns_initparse`, `ns_name_uncompress`, `ns_parserr`,
+  `ns_put16` and `ns_put32` go; they share probes, header matrices and
+  source-literal tests with the retained `ns_get16`, `ns_get32` and `ns_skiprr`.
 
-Unwinding each of these is the N3 migration of receipt dispatch to
-consumer-driven acceptance. Extend the cut record to non-callable
-declarations first, then take families one by one, retiring each family's
-runner and receipt steps with it.
+Take these one by one in the same way: record the group and transition, retire
+the family's runner and receipt steps, and keep every retained case.
 
 **Joint guest qualification, 2026-12-13: steps 1, 2 and 3 pass; step 2 on fresh kernels under KVM.**
 Step 2 now passes on a fresh LLVM and Forge kernel pair under KVM and
