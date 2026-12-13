@@ -4,17 +4,25 @@
 The shared repository ``include/`` tree intentionally carries a small set of
 project-only headers for other in-tree consumers.  This contract neither
 removes nor reclassifies those paths.  It fixes the smaller x86 installed
-surface to the 183 path musl 1.2.6 inventory and makes every source-only
-pathname an explicit exclusion before the native compiler evidence runs.
+surface to the 183 path musl 1.2.6 inventory minus the whole headers the
+scope-cut record removes, and makes every source-only pathname an explicit
+exclusion before the native compiler evidence runs.
 """
 
 from __future__ import annotations
 
 import argparse
+import sys
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+
+MODULE_DIR = Path(__file__).resolve().parent
+if str(MODULE_DIR) not in sys.path:
+    sys.path.insert(0, str(MODULE_DIR))
+
+from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record  # noqa: E402
 
 
 EXPECTED_SCHEMA = "crabc.x86_64-selected-header-install-projection/v1"
@@ -53,9 +61,13 @@ class ProjectionContract:
     target_family: str
     target_obligation: str
     selected_headers: tuple[str, ...]
+    scope_cut_headers: tuple[str, ...]
     exclusions: tuple[ExcludedHeader, ...]
     profile_count: int
-    projection_row_count: int
+
+    @property
+    def projection_row_count(self) -> int:
+        return len(self.selected_headers) * self.profile_count
 
 
 def load_toml(path: Path) -> dict[str, Any]:
@@ -305,6 +317,21 @@ def parse_contract(raw: Mapping[str, Any], contract_path: Path) -> ProjectionCon
         len(selected_headers) == raw["selected_public_header_count"],
         "selected public-header inventory count drifted",
     )
+    try:
+        scope_cut = load_scope_cut_record(root / "compat" / "x86_64" / "header_callable_disposition.toml")
+    except HeaderCallableDispositionError as error:
+        raise ProjectionError(f"scope-cut record is invalid: {error}") from error
+    scope_cut_headers = tuple(header for header in selected_headers if header in scope_cut.headers)
+    _require(
+        set(scope_cut_headers) == scope_cut.headers,
+        "recorded scope-cut headers are not pinned public headers",
+    )
+    selected_headers = tuple(header for header in selected_headers if header not in scope_cut.headers)
+    for header in scope_cut_headers:
+        _require(
+            not (root / raw["source_header_root"] / header).exists(),
+            f"recorded scope-cut header is still in the source tree: {header}",
+        )
     source_root = root / raw["source_header_root"]
     source_non_bits = _source_non_bits_headers(source_root)
     selected_set = set(selected_headers)
@@ -334,9 +361,9 @@ def parse_contract(raw: Mapping[str, Any], contract_path: Path) -> ProjectionCon
         target_family=target_family,
         target_obligation=target_obligation,
         selected_headers=selected_headers,
+        scope_cut_headers=scope_cut_headers,
         exclusions=exclusions,
         profile_count=raw["profile_count"],
-        projection_row_count=raw["projection_row_count"],
     )
 
 
@@ -362,6 +389,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     action.add_argument("--check", action="store_true", help="validate and print the closed summary")
     action.add_argument("--selected-paths", action="store_true", help="print selected public paths")
     action.add_argument("--excluded-paths", action="store_true", help="print excluded source-only paths")
+    action.add_argument("--scope-cut-paths", action="store_true", help="print recorded scope-cut public paths")
     args = parser.parse_args(argv)
 
     try:
@@ -373,11 +401,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         _emit_paths(contract.selected_headers)
     elif args.excluded_paths:
         _emit_paths(tuple(entry.path for entry in contract.exclusions))
+    elif args.scope_cut_paths:
+        _emit_paths(contract.scope_cut_headers)
     else:
         print(
             "selected-header install projection: PASS "
             f"({len(contract.selected_headers)} selected paths * "
             f"{contract.profile_count} profiles = {contract.projection_row_count} rows; "
+            f"{len(contract.scope_cut_headers)} scope cuts; "
             f"{len(contract.exclusions)} source-only exclusions)"
         )
     return 0

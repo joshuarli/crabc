@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Private native Linux/x86-64 selected installed-header projection diagnostic.
 #
-# This materializes only the pinned 183-path musl public surface plus the
+# This materializes only the pinned 183-path musl public surface (minus the
+# headers the scope-cut record removes) plus the
 # project-owned private bits/** dependencies.  The shared include/ source tree
 # is intentionally not changed: its eight project-only non-bits paths are
 # fail-closed exclusions from this one x86 projection.  This proves isolated
@@ -23,10 +24,13 @@ readonly CANDIDATE_CC=/usr/bin/gcc
 readonly LINUX_UAPI_INCLUDE=/opt/linux-5.10-uapi/include
 readonly REPORT_DIR="$ROOT_DIR/compat/reports/x86_64/selected-header-install-projection"
 readonly REPORT_PATH="$REPORT_DIR/latest.tsv"
-readonly EXPECTED_SELECTED_PUBLIC_HEADER_COUNT=183
+# The counts are the pinned-musl baseline. Whole headers that the scope-cut
+# record removes leave the selected surface, so the selected and record counts
+# are derived from it below.
+readonly BASELINE_SELECTED_PUBLIC_HEADER_COUNT=183
 readonly EXPECTED_EXCLUDED_PROJECT_ONLY_HEADER_COUNT=8
 readonly EXPECTED_PROFILE_COUNT=7
-readonly EXPECTED_PROJECTION_RECORD_COUNT=1281
+readonly BASELINE_PROJECTION_RECORD_COUNT=1281
 readonly -a PROFILES=(c11-gnu cxx17-gnu c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict)
 
 fail() {
@@ -313,6 +317,7 @@ trap 'rm -rf -- "$work_dir"; [ -z "$report_tmp" ] || rm -f -- "$report_tmp"' EXI
 
 selected_paths="$work_dir/selected-paths"
 excluded_paths="$work_dir/excluded-paths"
+scope_cut_paths="$work_dir/scope-cut-paths"
 pinned_observed="$work_dir/pinned-observed"
 installed_observed="$work_dir/installed-observed"
 source_manifest="$work_dir/source-selection-manifest.tsv"
@@ -327,10 +332,14 @@ records="$work_dir/records.tsv"
 
 python3 "$CONTRACT_VALIDATOR" --contract "$CONTRACT" --selected-paths > "$selected_paths"
 python3 "$CONTRACT_VALIDATOR" --contract "$CONTRACT" --excluded-paths > "$excluded_paths"
+python3 "$CONTRACT_VALIDATOR" --contract "$CONTRACT" --scope-cut-paths > "$scope_cut_paths"
 selected_count="$(wc -l < "$selected_paths" | tr -d '[:space:]')"
 excluded_count="$(wc -l < "$excluded_paths" | tr -d '[:space:]')"
-[ "$selected_count" = "$EXPECTED_SELECTED_PUBLIC_HEADER_COUNT" ] ||
-    fail "selected public-header count drifted: expected $EXPECTED_SELECTED_PUBLIC_HEADER_COUNT, got $selected_count"
+scope_cut_count="$(wc -l < "$scope_cut_paths" | tr -d '[:space:]')"
+expected_selected_count=$((BASELINE_SELECTED_PUBLIC_HEADER_COUNT - scope_cut_count))
+expected_record_count=$((BASELINE_PROJECTION_RECORD_COUNT - scope_cut_count * EXPECTED_PROFILE_COUNT))
+[ "$selected_count" = "$expected_selected_count" ] ||
+    fail "selected public-header count drifted: expected $expected_selected_count, got $selected_count"
 [ "$excluded_count" = "$EXPECTED_EXCLUDED_PROJECT_ONLY_HEADER_COUNT" ] ||
     fail "excluded project-only header count drifted: expected $EXPECTED_EXCLUDED_PROJECT_ONLY_HEADER_COUNT, got $excluded_count"
 [ "${#PROFILES[@]}" = "$EXPECTED_PROFILE_COUNT" ] || fail "profile count drifted"
@@ -400,8 +409,8 @@ while IFS= read -r profile; do
         record_count=$((record_count + 1))
     done < "$selected_paths"
 done < <(printf '%s\n' "${PROFILES[@]}")
-[ "$record_count" = "$EXPECTED_PROJECTION_RECORD_COUNT" ] ||
-    fail "projection record count drifted: expected $EXPECTED_PROJECTION_RECORD_COUNT, got $record_count"
+[ "$record_count" = "$expected_record_count" ] ||
+    fail "projection record count drifted: expected $expected_record_count, got $record_count"
 
 prepare_report_path
 report_tmp="$(mktemp "$REPORT_DIR/.latest.tsv.tmp.XXXXXX")"
@@ -412,6 +421,7 @@ source_manifest_sha256="$(sha256sum "$source_manifest" | sed 's/[[:space:]].*$//
     printf '# platform=Linux/x86-64 little-endian\n'
     printf '# oracle=pinned musl 1.2.6 selected pathname inventory; linux_uapi=hash-pinned Linux 5.10\n'
     printf '# selected_public_header_count=%s\n' "$selected_count"
+    printf '# scope_cut_header_count=%s\n' "$scope_cut_count"
     printf '# excluded_project_only_header_count=%s\n' "$excluded_count"
     printf '# profile_count=%s\n' "$EXPECTED_PROFILE_COUNT"
     printf '# projection_record_count=%s\n' "$record_count"

@@ -16,12 +16,16 @@ readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly MUSL_ROOT=/opt/musl-1.2.6
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
 readonly INVENTORY="$ROOT_DIR/compat/x86_64/public_headers.txt"
+readonly SCOPE_CUT_RECORD="$ROOT_DIR/compat/x86_64/header_callable_disposition.py"
 readonly REPORT_DIR="$ROOT_DIR/compat/reports/x86_64/public-header-surface"
 readonly REPORT_PATH="$REPORT_DIR/latest.tsv"
+# The pinned-musl counts are the reference baseline. Whole headers that the
+# scope-cut record removes (header_callable_disposition.toml) leave the project
+# tree, so the candidate and per-status expectations are derived from it below.
 readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183
-readonly EXPECTED_CANDIDATE_PUBLIC_HEADER_COUNT=191
-readonly EXPECTED_COMPILE_OK_COUNT=180
-readonly EXPECTED_REFERENCE_UAPI_UNAVAILABLE_COUNT=3
+readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=191
+readonly BASELINE_COMPILE_OK_COUNT=180
+readonly BASELINE_REFERENCE_UAPI_UNAVAILABLE_COUNT=3
 readonly EXPECTED_CANDIDATE_ONLY_COUNT=8
 
 fail() {
@@ -119,6 +123,7 @@ done
 [ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
 [ -d "$ROOT_DIR/include" ] || fail "missing project include tree"
 [ -f "$INVENTORY" ] || fail "missing checked-in public-header inventory"
+[ -f "$SCOPE_CUT_RECORD" ] || fail "missing scope-cut record reader"
 
 # The inventory relies on the exact source-built oracle, not Alpine headers.
 bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
@@ -129,7 +134,8 @@ trap 'rm -rf -- "$work_dir"; [ -z "$report_tmp" ] || rm -f -- "$report_tmp"' EXI
 
 pinned_observed="$work_dir/pinned-public-headers"
 candidate_observed="$work_dir/candidate-public-headers"
-missing_candidate="$work_dir/missing-candidate"
+retained_pinned="$work_dir/retained-pinned-public-headers"
+scope_cut="$work_dir/scope-cut-public-headers"
 candidate_only="$work_dir/candidate-only"
 source="$work_dir/header.c"
 reference_diagnostic="$work_dir/reference-diagnostic"
@@ -142,11 +148,21 @@ if ! diff -u "$INVENTORY" "$pinned_observed"; then
     fail "checked-in inventory drifted from pinned musl 1.2.6 public headers"
 fi
 
-comm -23 "$pinned_observed" "$candidate_observed" > "$missing_candidate"
-if [ -s "$missing_candidate" ]; then
-    sed 's/^/missing project public header: /' "$missing_candidate" >&2
-    fail "project public-header tree is missing pinned musl entries"
+if ! python3 -B "$SCOPE_CUT_RECORD" --retained-public-headers "$pinned_observed" "$candidate_observed" \
+    > "$retained_pinned"; then
+    fail "project public-header tree differs from the pinned musl inventory minus the recorded scope cuts"
 fi
+comm -23 "$pinned_observed" "$retained_pinned" > "$scope_cut"
+scope_cut_count="$(wc -l < "$scope_cut" | tr -d '[:space:]')"
+cut_uapi_count=0
+while IFS= read -r header; do
+    if uapi_dependency_for "$header" >/dev/null; then
+        cut_uapi_count=$((cut_uapi_count + 1))
+    fi
+done < "$scope_cut"
+expected_candidate_count=$((BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT - scope_cut_count))
+expected_compile_ok_count=$((BASELINE_COMPILE_OK_COUNT - scope_cut_count + cut_uapi_count))
+expected_reference_uapi_unavailable_count=$((BASELINE_REFERENCE_UAPI_UNAVAILABLE_COUNT - cut_uapi_count))
 comm -13 "$pinned_observed" "$candidate_observed" > "$candidate_only"
 
 prepare_report_path
@@ -166,6 +182,7 @@ reference_uapi_unavailable_count=0
     printf '# mode=C11 with _GNU_SOURCE; project headers first\n'
     printf '# scope=header consumability only; not declaration/layout/linkage/runtime/public-support parity\n'
     printf '# pinned_public_header_count=%s\n' "$pinned_count"
+    printf '# scope_cut_header_count=%s\n' "$scope_cut_count"
     printf '# candidate_public_header_count=%s\n' "$candidate_count"
     printf '# candidate_only_header_count=%s\n' "$candidate_only_count"
     printf 'header\tstatus\treference\tcandidate\n'
@@ -208,7 +225,7 @@ while IFS= read -r header; do
     show_diagnostic 'pinned musl diagnostic' "$reference_diagnostic"
     show_diagnostic 'project-header diagnostic' "$candidate_diagnostic"
     exit 1
-done < "$pinned_observed"
+done < "$retained_pinned"
 
 while IFS= read -r header; do
     printf '%s\tcandidate-only\tnot-in-pinned-inventory\tpresent\n' "$header" >> "$report_tmp"
@@ -216,12 +233,12 @@ done < "$candidate_only"
 
 [ "$pinned_count" = "$EXPECTED_PINNED_PUBLIC_HEADER_COUNT" ] \
     || fail "pinned public-header count changed: expected $EXPECTED_PINNED_PUBLIC_HEADER_COUNT, got $pinned_count"
-[ "$candidate_count" = "$EXPECTED_CANDIDATE_PUBLIC_HEADER_COUNT" ] \
-    || fail "candidate public-header count changed: expected $EXPECTED_CANDIDATE_PUBLIC_HEADER_COUNT, got $candidate_count"
-[ "$compile_ok_count" = "$EXPECTED_COMPILE_OK_COUNT" ] \
-    || fail "jointly consumable header count changed: expected $EXPECTED_COMPILE_OK_COUNT, got $compile_ok_count"
-[ "$reference_uapi_unavailable_count" = "$EXPECTED_REFERENCE_UAPI_UNAVAILABLE_COUNT" ] \
-    || fail "reference-UAPI-unavailable header count changed: expected $EXPECTED_REFERENCE_UAPI_UNAVAILABLE_COUNT, got $reference_uapi_unavailable_count"
+[ "$candidate_count" = "$expected_candidate_count" ] \
+    || fail "candidate public-header count changed: expected $expected_candidate_count, got $candidate_count"
+[ "$compile_ok_count" = "$expected_compile_ok_count" ] \
+    || fail "jointly consumable header count changed: expected $expected_compile_ok_count, got $compile_ok_count"
+[ "$reference_uapi_unavailable_count" = "$expected_reference_uapi_unavailable_count" ] \
+    || fail "reference-UAPI-unavailable header count changed: expected $expected_reference_uapi_unavailable_count, got $reference_uapi_unavailable_count"
 [ "$candidate_only_count" = "$EXPECTED_CANDIDATE_ONLY_COUNT" ] \
     || fail "candidate-only header count changed: expected $EXPECTED_CANDIDATE_ONLY_COUNT, got $candidate_only_count"
 
@@ -232,6 +249,6 @@ report_tmp=''
 # inspectable and replaceable by that developer without changing source-tree
 # ownership or relying on a host-side post-processing step.
 chown "$(python3 "$ROOT_DIR/compat/x86_64/file_metadata.py" owner "$ROOT_DIR")" "$REPORT_DIR" "$REPORT_PATH"
-printf 'x86 pinned-musl/public-header C consumability: PASS (%s pinned; %s compile-ok; %s reference-UAPI-unavailable; %s candidate-only; %s)\n' \
-    "$pinned_count" "$compile_ok_count" "$reference_uapi_unavailable_count" \
+printf 'x86 pinned-musl/public-header C consumability: PASS (%s pinned; %s scope-cut; %s compile-ok; %s reference-UAPI-unavailable; %s candidate-only; %s)\n' \
+    "$pinned_count" "$scope_cut_count" "$compile_ok_count" "$reference_uapi_unavailable_count" \
     "$candidate_only_count" "$REPORT_PATH"
