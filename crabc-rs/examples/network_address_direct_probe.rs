@@ -2,7 +2,7 @@
 
 #![no_std]
 
-use crabc_rs::net::{NetworkU16, NetworkU32};
+use crabc_rs::net::{Ipv6Addr, Ipv6Constants, NetworkU16, NetworkU32};
 
 #[cfg(not(feature = "std"))]
 #[panic_handler]
@@ -22,6 +22,11 @@ pub extern "C" fn crabc_rs_network_address_direct_probe() -> i32 {
         || NetworkU32::from_host(address.to_host()).to_bytes() != [192, 0, 2, 7]
     {
         return 2;
+    }
+
+    if Ipv6Constants::ANY != Ipv6Addr::UNSPECIFIED || Ipv6Constants::LOOPBACK != Ipv6Addr::LOCALHOST
+    {
+        return 3;
     }
     0
 }

@@ -15,11 +15,12 @@ parity_ledger = "compat/x86_64/parity.toml"
 generated_report = "compat/x86_64/header_callable_disposition.json"
 callable_extension_contract = "compat/x86_64/header_callable_extension_contract.toml"
 
-# An empty array is intentional: the checked inventory presently has no
-# pinned-musl callable declaration absent from the project headers. Keeping
-# this explicit lets the contract distinguish zero missing declarations from
-# an omitted routing dimension.
-missing_reference_declaration_group = []
+# Each row names the pinned-musl callable declarations that the project
+# headers deliberately omit after an N3 scope cut. An empty array would
+# distinguish zero missing declarations from an omitted routing dimension.
+missing_reference_declaration_group = [
+  { id = "n3-cut-ether-v1", semantic_family = "libc.headers-layouts", resolution = "candidate-declaration-missing", source_oracle = "Pinned musl 1.2.6 netinet/ether.h; N3 cut: no XSH or Asterinas guest consumer", members = ["ether_aton", "ether_aton_r", "ether_hostton", "ether_line", "ether_ntoa", "ether_ntoa_r", "ether_ntohost"] },
+]
 
 [policy]
 compiler_derived_candidate_externals = true

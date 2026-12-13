@@ -443,11 +443,6 @@ path = "../tests/error_reporting_exports.rs"
 
 
 [[test]]
-name = "ether_interfaces"
-path = "../tests/ether_interfaces.rs"
-
-
-[[test]]
 name = "exec_family"
 path = "../tests/exec_family.rs"
 

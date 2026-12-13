@@ -41,10 +41,10 @@ backlog.
 The immutable IPv6 values `in6addr_any` and `in6addr_loopback` are precisely
 the all-zero and final-octet-one addresses. `core::net::Ipv6Addr::UNSPECIFIED`
 and `core::net::Ipv6Addr::LOCALHOST` carry those values without creating a C
-global-object or pointer-identity contract. `net::ethers::{IN6ADDR_ANY,
+global-object or pointer-identity contract. `net::{IN6ADDR_ANY,
 IN6ADDR_LOOPBACK, Ipv6Constants}` gives the correspondence an explicit,
-searchable native spelling; `ethers` checks the octets and the no-std
-probe keeps the value path independent of C address helpers.
+searchable native spelling; the `network_address` test checks the octets and
+the no-std probe keeps the value path independent of C address helpers.
 
 ## Scope boundary
 

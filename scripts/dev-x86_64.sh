@@ -2371,8 +2371,6 @@ runner does not itself install or deliver a handler; the selected
 `libc-signal-control` artifact owns the narrow public action/set/mask surface.
 None of the other C-runtime commands is a crabc-libc or crabc-ldso build,
 general facade admission, or C ABI support claim.
-  libc-ether-line  run the static x86 crabc-libc legacy Ethernet-line slice
-  libc-ether  run the static x86 crabc-libc complete musl ether.c provider slice
   libc-protocol-database  run the static x86 crabc-libc musl proto.c provider slice
   libc-posix-spawn-file-actions-init  run the static x86 crabc-libc POSIX spawn file-actions init slice
   libc-posix-spawnattr-destroy  run the static x86 crabc-libc POSIX spawn-attribute destroy slice
@@ -6422,7 +6420,7 @@ case "$command" in
     libc-timerfd|libc-signalfd|libc-sigpause|libc-sigisemptyset|libc-sigandset-sigorset|libc-sigpending|libc-sigrtmax|libc-sigrtmin|libc-sched-getscheduler|libc-sched-rr-interval|libc-alarm|libc-ualarm|libc-interval-timers|libc-usleep|libc-sigaddset-sigdelset-sigfillset|libc-sched-getparam|libc-sched-setparam|libc-sched-setscheduler|libc-sched-getaffinity|libc-sched-setaffinity|libc-setfsuid|libc-setfsgid|libc-personality|libc-io-permissions) ;;
     libc-sched-cpucount|libc-sched-getcpu|libc-sched-priority-bounds|libc-sched-yield|libc-sched-get-priority-max|libc-sched-get-priority-min) ;;
     sched-cpu-set-source-form) ;;
-    libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-ether-line|libc-ether|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-getpass|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
+    libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-getpass|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
     libc-temporary-names|libc-temporary-objects) ;;
     libc-file-handles) ;;
     libc-posix-spawn-file-actions|libc-process-exec) ;;
@@ -10140,16 +10138,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-sysconf takes no arguments"
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_sysconf.sh
-        ;;
-    libc-ether-line)
-        [ "$#" -eq 0 ] || fail "libc-ether-line takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_ether_line.sh
-        ;;
-    libc-ether)
-        [ "$#" -eq 0 ] || fail "libc-ether takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_ether.sh
         ;;
     libc-posix-spawn-file-actions-init)
         [ "$#" -eq 0 ] || fail "libc-posix-spawn-file-actions-init takes no arguments"

@@ -1481,7 +1481,7 @@
       "capability_count": 11,
       "contract_state": "implemented-foundation",
       "id": "libc.c-abi-compat",
-      "verified_artifact_count": 30,
+      "verified_artifact_count": 29,
       "verified_slice_count": 10
     },
     {
@@ -1771,10 +1771,6 @@
     {
       "family": "libc.c-abi-compat",
       "id": "static-c-error-strings"
-    },
-    {
-      "family": "libc.c-abi-compat",
-      "id": "static-c-ether"
     },
     {
       "family": "libc.c-abi-compat",
@@ -3166,7 +3162,7 @@
     "aarch64_capability_ledger": "4c774b50acb3aea5cb9a5e6be2af4ac1dfae50e377f3d113d66a9d47375ce875",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "4b9629474fc2f4c00a526f5ce49c5d01ac73ef9f2d188cd09dadb719d603c056"
+    "x86_static_c_exports": "9a5da57c92af81a88331fb7f3ea279cf02bd69fe4cfff7d50f0ff380a7122c87"
   },
   "unsupported_contracts": [
     {
@@ -3178,7 +3174,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1324,
-    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1257
+    "selected_static_export_count": 1317,
+    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1250
   }
 }

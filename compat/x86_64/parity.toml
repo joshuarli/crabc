@@ -113,7 +113,6 @@ source_owners = [
   "crabc-rs/src/io.rs",
   "crabc-rs/src/mm.rs",
   "crabc-rs/src/net.rs",
-  "crabc-rs/src/ethers.rs",
   "crabc-rs/src/pattern.rs",
   "crabc-rs/src/pipe.rs",
   "crabc-rs/src/param.rs",
@@ -19760,64 +19759,6 @@ oracle = [
   { kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source, installed `<libgen.h>` declaration, basename.lo provenance, and C behavior oracle for src/misc/basename.c::basename: strlen-backed backward scan, null/empty dot fallback, trailing slash mutation, final-component pointer, and weak same-address __xpg_basename alias. The separately mapped dirname source remains unselected." },
   { kind = "elf-abi", source = "System V AMD64 psABI and pinned musl libgen.h", role = "LP64 rdi mutable-char-pointer argument, rax char-pointer return, unmangled C++ linkage, weak same-address alias binding, and closed static ET_EXEC candidate contract." },
 ]
-
-[[family.verified_artifact]]
-id = "static-c-ether"
-description = "Private native x86 selected-static-archive complete pinned-musl `ether.c` provider artifact inside still-planned `libc.c-abi-compat`. One ordinary `crabc-libc` archive resolves all seven public source entries: `ether_aton`, `ether_aton_r`, `ether_ntoa`, `ether_ntoa_r`, `ether_line`, `ether_ntohost`, and `ether_hostton`. The two parser entries retain musl's base-16 `strtoul` grammar, destination-unchanged-on-failure rule, process-static `ether_aton` storage, and calling-thread errno effects; the two renderer entries preserve the caller/static 18-byte uppercase text buffers without selecting stdio. `ether_line`, `ether_ntohost`, and `ether_hostton` retain their exact `return -1` source bodies without dereferencing arguments, including null-pointer calls. The retained leaf runner proves its ordinary link does not select the separate conversion/provider archive member; section GC then closes unrelated sections that cohabit in ether_line's compiler-generated object. This block has no `/etc/ethers`, Ethernet database, resolver, socket, interface, allocation, stdio, libc.so, CRT, loader, sysroot, family completion, promotion, capability selection, or public x86 support."
-source_owners = [
-  "compat/upstreams.toml",
-  "libc/Cargo.toml",
-  "libc/src/lib.rs",
-  "libc/src/c_abi/x86_64/static_c_abi.rs",
-  "libc/src/c_abi/x86_64/ether_line.rs",
-  "libc/src/c_abi/x86_64/ether.rs",
-  "libc/src/c_abi/x86_64/integer_parse.rs",
-  "libc/src/c_abi/x86_64/errno.rs",
-  "libc/src/c_abi/x86_64/static_tls.rs",
-  "include/bits/alltypes.h",
-  "include/errno.h",
-  "include/net/ethernet.h",
-  "include/netinet/ether.h",
-  "include/netinet/if_ether.h",
-  "include/stdlib.h",
-  "include/stdint.h",
-  "include/sys/types.h",
-  "compat/x86_64/ether_line_header_abi_probe.c",
-  "compat/x86_64/ether_line_header_abi_probe.cpp",
-  "compat/x86_64/run_ether_line_header_abi.sh",
-  "compat/x86_64/ether_header_abi_probe.c",
-  "compat/x86_64/ether_header_abi_probe.cpp",
-  "compat/x86_64/run_ether_header_abi.sh",
-  "compat/x86_64/static_c_abi_exports.txt",
-  "compat/x86_64/libc_ether_line_probe.c",
-  "compat/x86_64/libc_ether_line_start.S",
-  "compat/x86_64/run_libc_ether_line.sh",
-  "compat/x86_64/libc_ether_probe.c",
-  "compat/x86_64/libc_ether_start.S",
-  "compat/x86_64/run_libc_ether.sh",
-  "compat/x86_64/aarch64_parity_inventory.py",
-  "compat/x86_64/aarch64_parity_inventory.json",
-  "compat/x86_64/tests/test_aarch64_parity_inventory.py",
-  "compat/x86_64/tests/test_header_callable_inventory.py",
-  "compat/x86_64/tests/test_parity_ledger.py",
-  "compat/x86_64/tests/test_runner.py",
-  "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/README.md",
-  "plan.md",
-  "scripts/dev-x86_64.sh",
-  "scripts/check_structure.py",
-]
-x86_abi_prerequisites = [
-  "The SysV AMD64 ABI passes each pointer pair for `ether_aton[_r]` and `ether_ntoa[_r]` in rdi/rsi and returns their pointers in rax; it passes each three-pointer `ether_line`/host-stub shape in rdi/rsi/rdx where applicable and returns signed int in eax. `struct ether_addr` stays a six-byte, align-one caller record and the formatter requires eighteen writable output bytes.",
-  "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417 maps `src/network/ether.c::{ether_aton_r, ether_aton, ether_ntoa_r, ether_ntoa, ether_ntohost, ether_hostton}` to `libc/src/c_abi/x86_64/ether.rs` and `ether_line` to `ether_line.rs`. The intentional two-module split preserves the former leaf's ordinary archive-selection regression, not a source semantic divergence: the runner requires each conversion/provider symbol to have a distinct generated archive owner from `ether_line` and rejects that owner from the ether_line candidate's link map. The parser calls the selected `integer_parse::strtoul` base-16 boundary, and direct fixed rendering is equivalent to musl's bounded six-field `sprintf` loop without selecting stdio.",
-  "The four conversion functions retain musl's direct C-pointer preconditions: inputs must be NUL terminated, address records readable/writable as applicable, and `ether_ntoa_r` output writable for eighteen bytes. They add no null or bounds fallback. In contrast, the three exact -1 source stubs do not dereference arguments, so valid and null pointer values return -1, leave ordinary caller storage and stale errno unchanged, and do not read `/etc/ethers`.",
-  "The full true `-nostdlib -static` candidate has no interpreter, DT_NEEDED, unresolved symbol, PLT, dynamic-TLS model, allocator, compiler runtime, stdio, syscall, resolver, socket, or ambient runtime dependency. Its selected `strtoul` scanner legitimately retains direct initial-TLS errno; the test-only first-thread bootstrap is not a CRT. The retained ether_line-only candidate proves that no complete-provider archive member is extracted through its link map, then uses section GC solely to remove unrelated cohabiting sections and remains TLS-free while rejecting all sibling final retention.",
-]
-x86_header_prerequisites = [
-  "The focused pinned-musl/project-first C11/C++17 `<netinet/ether.h>` matrix proves all seven exact pointer function types, `ETH_ALEN == 6`, six-byte align-one `struct ether_addr` layout, project-header provenance, and unmangled C++ linkage through installed `extern \"C\"` guards under strict, POSIX, X/Open, GNU, and BSD C plus strict/GNU C++ profiles. It is declaration evidence only, not installed-header completion, generic networking, archive closure, family promotion, or public x86 support.",
-]
-native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-ether", scope = "The seven-profile project/pinned-musl C/C++ header gate precedes equivalent pinned-musl C execution and a true ordinary-extraction x86 `-nostdlib -static` candidate. The shared fixture proves successful mixed-case/variable-width/prefix parsing, musl's empty-field strtoul quirk, bad/trailing/oversized destination preservation and errno effects, process-static parser/presenter storage, exact uppercase eighteen-byte rendering, and direct/function-pointer -1 host/line stubs with valid and null pointers. Archive and final-ELF evidence ratchet all ether.lo/AArch64 strong globals, all selected exports, ordinary per-symbol extraction, direct initial-TLS errno only, no interpreter/DT_NEEDED/unresolved symbol/PLT/dynamic TLS/allocator/stdio/compiler-runtime/syscall/ambient runtime, and no `/etc/ethers`, resolver, socket, or interface selection. The companion ether_line runner requires separate complete-provider archive ownership and a link map without that owner before section GC establishes its narrower TLS-free final closure. This is not Ethernet database, generic networking, libc.so, CRT, loader, sysroot, family completion, promotion, or public x86 support." }]
-oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT src/network/ether.c and unconditional netinet/ether.h declaration oracle for all seven strong ether.lo globals: strtoul parser grammar/errno and delayed destination publication, process-static address/text buffers, six-field uppercase rendering, and three no-dereference -1 stubs." }, { kind = "elf-abi", source = "System V AMD64 psABI and pinned musl x86 static object", role = "LP64 pointer/result register shapes, six-octet ether_addr caller layout, C++ C linkage, archive ownership, direct initial-TLS errno, and true-static ET_EXEC closure contract." }]
 
 [[family.verified_artifact]]
 id = "static-c-protocol-database"

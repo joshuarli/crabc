@@ -22,8 +22,6 @@ endhostent	run_endhostent_header_abi.sh
 endservent	run_endservent_header_abi.sh
 epoll	run_epoll_header_abi.sh
 error-strings	run_error_strings_header_abi.sh
-ether	run_ether_header_abi.sh
-ether-line	run_ether_line_header_abi.sh
 event-descriptors	run_event_descriptors_header_abi.sh
 fanotify	run_fanotify_header_abi.sh
 fchdir	run_fchdir_header_abi.sh
