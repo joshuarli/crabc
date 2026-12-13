@@ -250,6 +250,39 @@ These are consumer-driven integration obligations within the native gates.
 They do not authorize a compiler rewrite, generic Cargo compatibility project,
 new target platform or automatic N0 budget extension.
 
+### Joint guest qualification
+
+Sequence the selected XSH userspace with Asterinas before expanding the
+runtime. This is the N2/N5 guest gate, not permission to start allocator
+adaptation, broaden libc, or replace the default guest.
+
+1. **Pin and replay the userspace.** Use the existing N0 static XSH
+   recipe with the reviewed Forge release. Record source/lock revisions,
+   backend and runtime digests, exact link inputs, and the resolved
+   CRT/libc/builtins/unwind/allocator providers. Start with a clean
+   `--no-store` output and pin its SHA-256; keep warm-store evidence
+   separate while [FRG-2](https://github.com/laputa-systems/forge/blob/main/TODO.md#frg-2--p2--a-forge-store-builds-whole-program-executable-differs-from-a---no-store-build-of-the-same-inputs)
+   remains open. Preserve the existing LLVM distribution control.
+2. **Vary only the kernel.** Boot the byte-identical Crabc-linked XSH
+   as `/init` on the pinned Asterinas control and the
+   [opt-in Forge-runtime candidate](https://github.com/laputa-systems/asterinas/tree/a9ca5325ff0bc0c421b1f3d7e312c03b73c85041).
+   Use matching QEMU TCG settings and witness inputs. Require a PID 1
+   marker, exact SQLite results, and the expected missing-init negative.
+   An input-lock mismatch is not a pass: record it and qualify or repin
+   it explicitly.
+3. **Vary only the runtime.** On one fixed kernel, compare the
+   Crabc-linked XSH with a musl-linked XSH from the same source and
+   settings. Match the codegen backend when isolating libc. Keep the
+   existing LLVM+musl result as a distribution control, not a
+   single-variable libc comparison if the backends differ.
+4. **Expand after the pair passes.** Add only syscall and runtime cases
+   needed by selected XSH workloads; send kernel ABI failures to
+   Asterinas, runtime/ABI failures to Crabc, and backend/cache bugs to
+   Forge. Keep timings waived and allocator adaptation and runtime
+   expansion held. Full Forge-built kernel sysroot qualification runs
+   independently; these guest results do not promote it or satisfy KVM
+   or release gates.
+
 ## Sequence
 
 Run independent evidence tasks concurrently; one integration owner reviews and
