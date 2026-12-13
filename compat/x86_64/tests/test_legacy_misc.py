@@ -75,9 +75,6 @@ class X86LegacyMiscTests(unittest.TestCase):
         ):
             self.assertIn(required, des_source)
 
-        # `legacy_formatting_exports.rs` also owns strfmon; the x86 aggregate
-        # must not pull that locale/formatter surface in merely to gain fmtmsg.
-        self.assertNotIn("strfmon", source)
         self.assertNotIn("sha_crypt", source)
         self.assertNotIn("mimalloc", source)
         self.assertNotIn("sha_crypt", des_source)

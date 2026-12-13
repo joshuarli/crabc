@@ -156,6 +156,16 @@
       "scope_cuts": [
         "n3-cut-rand48-v1"
       ]
+    },
+    {
+      "capability_count": 220,
+      "capability_ledger_sha256": "aba7d9d76aa0e0a579d9811e38a9c4d76d406a4ae14501b72c90354f7f6a2374",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "Cut the strfmon and strfmon_l monetary formatters from locale.core and remove monetary.h.",
+      "scope_cuts": [
+        "n3-cut-strfmon-v1"
+      ]
     }
   ]
 }

@@ -11228,26 +11228,9 @@
       "scope_cut": []
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 22,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
       "profile": "c11-gnu",
       "reference": {
@@ -11260,29 +11243,123 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon",
+          "signature": "ssize_t (char *restrict, size_t, const char *restrict, ...)|mangled=strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l",
+          "signature": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)|mangled=strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct",
+          "signature": "struct;"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t",
+          "signature": "struct __locale_struct *"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 22,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -11295,29 +11372,123 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon",
+          "signature": "ssize_t (char *__restrict, size_t, const char *__restrict, ...)|mangled=strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l",
+          "signature": "ssize_t (char *__restrict, size_t, locale_t, const char *__restrict, ...)|mangled=strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn",
+          "signature": "object-like: __attribute__((__noreturn__))"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct",
+          "signature": "struct;"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t",
+          "signature": "struct __locale_struct *"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 22,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
       "profile": "c11-strict",
       "reference": {
@@ -11330,29 +11501,123 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon",
+          "signature": "ssize_t (char *restrict, size_t, const char *restrict, ...)|mangled=strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l",
+          "signature": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)|mangled=strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct",
+          "signature": "struct;"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t",
+          "signature": "struct __locale_struct *"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 22,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -11365,29 +11630,123 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon",
+          "signature": "ssize_t (char *restrict, size_t, const char *restrict, ...)|mangled=strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l",
+          "signature": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)|mangled=strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct",
+          "signature": "struct;"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t",
+          "signature": "struct __locale_struct *"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 22,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -11400,29 +11759,123 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon",
+          "signature": "ssize_t (char *restrict, size_t, const char *restrict, ...)|mangled=strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l",
+          "signature": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)|mangled=strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct",
+          "signature": "struct;"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t",
+          "signature": "struct __locale_struct *"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 22,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
       "profile": "c11-bsd",
       "reference": {
@@ -11435,29 +11888,123 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon",
+          "signature": "ssize_t (char *restrict, size_t, const char *restrict, ...)|mangled=strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l",
+          "signature": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)|mangled=strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct",
+          "signature": "struct;"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t",
+          "signature": "struct __locale_struct *"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 22,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -11470,7 +12017,118 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon",
+          "signature": "ssize_t (char *__restrict, size_t, const char *__restrict, ...)|mangled=strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l",
+          "signature": "ssize_t (char *__restrict, size_t, locale_t, const char *__restrict, ...)|mangled=strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn",
+          "signature": "object-like: __attribute__((__noreturn__))"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct",
+          "signature": "struct;"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t",
+          "signature": "struct __locale_struct *"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        }
+      ]
     },
     {
       "candidate": {
@@ -79559,14 +80217,14 @@
     "runtime": false
   },
   "summary": {
-    "candidate_public_header_count": 189,
+    "candidate_public_header_count": 188,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1243,
+      "matched": 1236,
       "mismatch": 2,
       "oracle-not-applicable": 1,
-      "scope-cut": 7
+      "scope-cut": 14
     },
     "complete": false,
     "incomplete_reasons": [

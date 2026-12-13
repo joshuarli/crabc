@@ -226,6 +226,21 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/prng/{drand48,lrand48,mrand48,lcong48,seed48,srand48,__rand48_step,__seed48}.c"
+    },
+    {
+      "declarations": [],
+      "headers": [
+        "monetary.h"
+      ],
+      "id": "n3-cut-strfmon-v1",
+      "members": [
+        "strfmon",
+        "strfmon_l"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer formats monetary values; the C, POSIX and C.UTF-8 profile carries no currency data to format.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 monetary.h and src/locale/strfmon.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -488,8 +503,6 @@
           "srandom",
           "statx",
           "stime",
-          "strfmon",
-          "strfmon_l",
           "strftime",
           "strftime_l",
           "strptime",
@@ -1875,8 +1888,8 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1485,
-    "declared_unverified_feature_callable_count": 307,
+    "candidate_external_callable_count": 1483,
+    "declared_unverified_feature_callable_count": 305,
     "default_static_callable_count": 1126,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
@@ -1886,8 +1899,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 41,
-    "missing_reference_declaration_record_count": 216,
+    "missing_reference_declaration_name_count": 43,
+    "missing_reference_declaration_record_count": 230,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

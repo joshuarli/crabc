@@ -24,7 +24,6 @@ int crabc_x86_64_locale_object_wide_probe(void);
 int crabc_x86_64_locale_wide_iconv_probe(void);
 int crabc_x86_64_locale_multibyte_probe(void);
 int crabc_x86_64_wide_character_probe(void);
-int crabc_x86_64_owned_strfmon_probe(void);
 int crabc_x86_64_owned_wide_conversion_probe(void);
 int crabc_x86_64_uchar_stateful_probe(void);
 int crabc_x86_64_c32rtomb_probe(void);
@@ -46,7 +45,6 @@ static const struct stage stages[] = {
     { "locale-wide-iconv", crabc_x86_64_locale_wide_iconv_probe },
     { "locale-multibyte", crabc_x86_64_locale_multibyte_probe },
     { "wide-character", crabc_x86_64_wide_character_probe },
-    { "strfmon", crabc_x86_64_owned_strfmon_probe },
     { "wide-conversion", crabc_x86_64_owned_wide_conversion_probe },
     { "uchar-stateful", crabc_x86_64_uchar_stateful_probe },
     { "c32rtomb", crabc_x86_64_c32rtomb_probe },

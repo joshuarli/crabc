@@ -1792,6 +1792,16 @@
         "scope_cuts": [
           "n3-cut-rand48-v1"
         ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "aba7d9d76aa0e0a579d9811e38a9c4d76d406a4ae14501b72c90354f7f6a2374",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "Cut the strfmon and strfmon_l monetary formatters from locale.core and remove monetary.h.",
+        "scope_cuts": [
+          "n3-cut-strfmon-v1"
+        ]
       }
     ]
   },
@@ -3253,7 +3263,7 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "61360b1d3d37c73f9b60e2c422b3ce03e9f1d1f1a4e80d5e197d6d674e41f75b",
+    "aarch64_capability_ledger": "aba7d9d76aa0e0a579d9811e38a9c4d76d406a4ae14501b72c90354f7f6a2374",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
     "x86_static_c_exports": "07601bea5873c85d7e5497832d52986bb289879353266b1616f313b79334c634"

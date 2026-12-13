@@ -67,7 +67,6 @@ TEXT_LOCALE_NUMERIC_ROWS = (
     "locale.core/narrow-ctype-collation",
     "locale.core/object-wide",
     "locale.core/alias-contract",
-    "locale.core/strfmon",
     "text.wide-multibyte/locale-object-wide",
     "text.wide-multibyte/multibyte",
     "text.wide-multibyte/wide-character",

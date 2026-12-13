@@ -820,7 +820,7 @@ class HeaderCallableInventoryTests(unittest.TestCase):
         }
         self.assertEqual(missing, set())
 
-    def test_stdio_and_monetary_declarations_match_pinned_visibility(self) -> None:
+    def test_stdio_declarations_match_pinned_visibility(self) -> None:
         """Keep header parity distinct from the deferred stream/locale providers."""
         with CHECKED_INVENTORY.open(encoding="utf-8") as stream:
             report = json.load(stream)
@@ -907,14 +907,6 @@ class HeaderCallableInventoryTests(unittest.TestCase):
                 profiles["gnu_or_bsd"],
                 {"c": "int (int, FILE *)", "cxx": "int (int, FILE *)"},
                 ["stdio.h", "stdio_ext.h"],
-            ),
-            "strfmon_l": (
-                profiles["all"],
-                {
-                    "c": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)",
-                    "cxx": "ssize_t (char *__restrict, size_t, locale_t, const char *__restrict, ...)",
-                },
-                ["monetary.h"],
             ),
         }
         callables = report["callables"]

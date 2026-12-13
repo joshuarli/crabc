@@ -9971,20 +9971,10 @@
       "source_form_comparison": "matched"
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_identity_count": 22,
       "profile": "c11-gnu",
       "reference": {
         "count": 22,
@@ -9995,27 +9985,103 @@
           "typedef": 3
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_identity_count": 22,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 22,
@@ -10026,27 +10092,103 @@
           "typedef": 3
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_identity_count": 22,
       "profile": "c11-strict",
       "reference": {
         "count": 22,
@@ -10057,27 +10199,103 @@
           "typedef": 3
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_identity_count": 22,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 22,
@@ -10088,27 +10306,103 @@
           "typedef": 3
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_identity_count": 22,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 22,
@@ -10119,27 +10413,103 @@
           "typedef": 3
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_identity_count": 22,
       "profile": "c11-bsd",
       "reference": {
         "count": 22,
@@ -10150,27 +10520,103 @@
           "typedef": 3
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 22,
-        "kind_counts": {
-          "function": 2,
-          "macro": 16,
-          "record": 1,
-          "typedef": 3
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_identity_count": 22,
       "profile": "cxx17-strict",
       "reference": {
         "count": 22,
@@ -10181,11 +10627,97 @@
           "typedef": 3
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "strfmon"
+        },
+        {
+          "kind": "function",
+          "name": "strfmon_l"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_MONETARY_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_locale_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "record",
+          "name": "__locale_struct"
+        },
+        {
+          "kind": "typedef",
+          "name": "locale_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        }
+      ]
     },
     {
       "candidate": {
@@ -67446,14 +67978,14 @@
   "summary": {
     "candidate_only_identity_count": 0,
     "candidate_only_identity_kind_counts": {},
-    "candidate_public_header_count": 189,
-    "comparable_row_count": 1245,
+    "candidate_public_header_count": 188,
+    "comparable_row_count": 1238,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1245,
+      "matched": 1238,
       "oracle-not-applicable": 1,
-      "scope-cut": 7
+      "scope-cut": 14
     },
     "complete": false,
     "incomplete_reasons": [
@@ -67461,7 +67993,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288168,
+    "matched_identity_count": 288014,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -67476,14 +68008,14 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_identity_count": 7087,
+    "scope_cut_identity_count": 7241,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1243,
+      "matched": 1236,
       "mismatch": 2,
       "oracle-not-applicable": 1,
-      "scope-cut": 7
+      "scope-cut": 14
     },
     "source_form_difference_count": 2,
     "source_form_difference_row_count": 2,

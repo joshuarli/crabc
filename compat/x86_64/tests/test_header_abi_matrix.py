@@ -2122,7 +2122,7 @@ class HeaderAbiMatrixTests(unittest.TestCase):
 
         self.assertEqual(len(headers) * len(profiles), 14)
 
-    def test_stdio_wchar_and_monetary_declarations_match_musl_forms(self) -> None:
+    def test_stdio_and_wchar_declarations_match_musl_forms(self) -> None:
         """Header visibility must not promote deferred stream or locale providers."""
         checked = json.loads(CHECKED_REPORT.read_text(encoding="utf-8"))
         rows = {
@@ -2181,17 +2181,6 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         assert_no_named_differences(
             [rows[("wchar.h", profile)] for profile in profiles],
             {"fputws", "fgetws_unlocked", "fputws_unlocked"},
-        )
-        assert_no_named_differences(
-            [rows[("monetary.h", profile)] for profile in profiles],
-            {"strfmon_l"},
-        )
-        assert_no_named_differences(
-            [
-                rows[("monetary.h", "cxx17-gnu")],
-                rows[("monetary.h", "cxx17-strict")],
-            ],
-            {"strfmon", "strfmon_l"},
         )
 
     def test_features_header_uses_pinned_musl_include_guard(self) -> None:

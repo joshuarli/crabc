@@ -74,7 +74,7 @@ SOURCE_SPECIFIC_ORACLE_RELATION = "candidate-static-mode-consistency/no-musl-ora
 SOURCE_SPECIFIC_UNCLOSED_GAPS = ()
 NORMAL_FRAME_ROLES = (
     "float-parse", "ctype-locators", "locale-narrow", "locale-object-wide",
-    "locale-wide-iconv", "locale-multibyte", "wide-character", "strfmon", "wide-conversion",
+    "locale-wide-iconv", "locale-multibyte", "wide-character", "wide-conversion",
     "uchar-stateful", "c32rtomb", "wcswcs", "locale-error-strings", "text-locale-differential",
     "wide-stream-differential",
 )

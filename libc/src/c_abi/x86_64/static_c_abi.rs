@@ -720,9 +720,6 @@ mod owned_strftime;
 #[path = "owned_wcsftime.rs"]
 mod owned_wcsftime;
 #[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_strfmon.rs"]
-mod owned_strfmon;
-#[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_strptime.rs"]
 mod owned_strptime;
 #[cfg(crabc_x86_owned_runtime)]

@@ -525,8 +525,6 @@
           "srandom",
           "statx",
           "stime",
-          "strfmon",
-          "strfmon_l",
           "strftime",
           "strftime_l",
           "strptime",
@@ -21104,36 +21102,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 14,
-      "name": "strfmon",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 15,
-      "name": "strfmon_l",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "time.h",
       "line": 93,
       "name": "strftime",
@@ -29144,7 +29112,6 @@
         "locale.h",
         "math.h",
         "memory.h",
-        "monetary.h",
         "mqueue.h",
         "net/ethernet.h",
         "net/if.h",
@@ -52857,36 +52824,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 14,
-      "name": "strfmon",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 15,
-      "name": "strfmon_l",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "time.h",
       "line": 93,
       "name": "strftime",
@@ -61524,7 +61461,6 @@
         "locale.h",
         "math.h",
         "memory.h",
-        "monetary.h",
         "mqueue.h",
         "net/ethernet.h",
         "net/if.h",
@@ -81691,36 +81627,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 14,
-      "name": "strfmon",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 15,
-      "name": "strfmon_l",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "time.h",
       "line": 93,
       "name": "strftime",
@@ -88991,7 +88897,6 @@
         "locale.h",
         "math.h",
         "memory.h",
-        "monetary.h",
         "mqueue.h",
         "net/ethernet.h",
         "net/if.h",
@@ -107115,36 +107020,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 14,
-      "name": "strfmon",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 15,
-      "name": "strfmon_l",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "time.h",
       "line": 93,
       "name": "strftime",
@@ -113837,7 +113712,6 @@
         "locale.h",
         "math.h",
         "memory.h",
-        "monetary.h",
         "mqueue.h",
         "net/ethernet.h",
         "net/if.h",
@@ -134315,36 +134189,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 14,
-      "name": "strfmon",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 15,
-      "name": "strfmon_l",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *restrict, size_t, locale_t, const char *restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "time.h",
       "line": 93,
       "name": "strftime",
@@ -141801,7 +141645,6 @@
         "locale.h",
         "math.h",
         "memory.h",
-        "monetary.h",
         "mqueue.h",
         "net/ethernet.h",
         "net/if.h",
@@ -165063,36 +164906,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 14,
-      "name": "strfmon",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *__restrict, size_t, const char *__restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 15,
-      "name": "strfmon_l",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *__restrict, size_t, locale_t, const char *__restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "time.h",
       "line": 93,
       "name": "strftime",
@@ -173612,7 +173425,6 @@
         "locale.h",
         "math.h",
         "memory.h",
-        "monetary.h",
         "mqueue.h",
         "net/ethernet.h",
         "net/if.h",
@@ -196614,36 +196426,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 14,
-      "name": "strfmon",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *__restrict, size_t, const char *__restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "monetary.h",
-      "line": 15,
-      "name": "strfmon_l",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (char *__restrict, size_t, locale_t, const char *__restrict, ...)",
-      "visible_from_headers": [
-        "monetary.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "time.h",
       "line": 93,
       "name": "strftime",
@@ -205163,7 +204945,6 @@
         "locale.h",
         "math.h",
         "memory.h",
-        "monetary.h",
         "mqueue.h",
         "net/ethernet.h",
         "net/if.h",
@@ -208356,6 +208137,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 16,
+      "name": "strfmon",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 17,
+      "name": "strfmon_l",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 126,
       "name": "a64l",
@@ -208925,6 +208732,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 16,
+      "name": "strfmon",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 17,
+      "name": "strfmon_l",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -209133,6 +208966,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 16,
+      "name": "strfmon",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 17,
+      "name": "strfmon_l",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -209336,6 +209195,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 16,
+      "name": "strfmon",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 17,
+      "name": "strfmon_l",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
       ]
     },
     {
@@ -209705,6 +209590,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 16,
+      "name": "strfmon",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 17,
+      "name": "strfmon_l",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
       ]
     },
     {
@@ -210279,6 +210190,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 16,
+      "name": "strfmon",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 17,
+      "name": "strfmon_l",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 126,
       "name": "a64l",
@@ -210843,6 +210780,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 16,
+      "name": "strfmon",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "monetary.h",
+      "line": 17,
+      "name": "strfmon_l",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "monetary.h"
       ]
     },
     {
@@ -416684,13 +416647,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "monetary.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "mqueue.h",
       "profile": "c11-bsd",
       "status": "ok",
@@ -418001,13 +417957,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "mntent.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "monetary.h",
       "profile": "c11-gnu",
       "status": "ok",
       "tree": "candidate"
@@ -419330,13 +419279,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "monetary.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "mqueue.h",
       "profile": "c11-posix-2008",
       "status": "ok",
@@ -420647,13 +420589,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "mntent.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "monetary.h",
       "profile": "c11-strict",
       "status": "ok",
       "tree": "candidate"
@@ -421976,13 +421911,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "monetary.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "mqueue.h",
       "profile": "c11-xopen-700",
       "status": "ok",
@@ -423299,13 +423227,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "monetary.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "mqueue.h",
       "profile": "cxx17-gnu",
       "status": "ok",
@@ -424616,13 +424537,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "mntent.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "monetary.h",
       "profile": "cxx17-strict",
       "status": "ok",
       "tree": "candidate"
@@ -434933,8 +434847,6 @@
       "statx",
       "stime",
       "strdup",
-      "strfmon",
-      "strfmon_l",
       "strftime",
       "strftime_l",
       "strndup",
@@ -434996,19 +434908,19 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19099,
+      "external": 19085,
       "inline": 518,
       "macro": 5202,
-      "missing": 216
+      "missing": 230
     },
     "callable_provider_counts": {
-      "declared_unverified_feature_archives": 307,
+      "declared_unverified_feature_archives": 305,
       "default_static": 1126,
       "unprovided": 11,
       "verified_feature_archives": 41
     },
-    "candidate_external_callable_count": 1485,
-    "candidate_public_header_count": 189,
+    "candidate_external_callable_count": 1483,
+    "candidate_public_header_count": 188,
     "complete": false,
     "incomplete_reasons": [
       "one or more pinned-musl callable names are absent from the candidate inventory",
@@ -435016,10 +434928,10 @@
     ],
     "pinned_public_header_count": 183,
     "profile_run_counts": {
-      "ok": 2603,
+      "ok": 2596,
       "oracle-not-applicable": 1
     },
-    "static_export_complement_count": 359
+    "static_export_complement_count": 357
   },
   "target": "x86_64-unknown-linux-musl"
 }

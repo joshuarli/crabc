@@ -19,7 +19,6 @@ export inventory.
 | `locale.core` | `narrow-ctype-collation` | `libc_locale_narrow_probe.c` |
 | `locale.core` | `object-wide` | `libc_locale_object_wide_probe.c` |
 | `locale.core` | `alias-contract` | `locale_alias_contract_probe.c` |
-| `locale.core` | `strfmon` | `owned_strfmon_probe.c` |
 | `text.wide-multibyte` | `locale-object-wide` | `libc_locale_object_wide_probe.c` |
 | `text.wide-multibyte` | `multibyte` | `libc_locale_multibyte_probe.c` |
 | `text.wide-multibyte` | `wide-character` | `libc_wide_character_probe.c` |

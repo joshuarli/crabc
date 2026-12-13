@@ -5515,95 +5515,186 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 3,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_callable_count": 3,
+      "matched_callable_count": 0,
       "profile": "c11-gnu",
       "reference_callable_count": 3,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "strfmon"
+        },
+        {
+          "classification": "external",
+          "name": "strfmon_l"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 3,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_callable_count": 3,
+      "matched_callable_count": 0,
       "profile": "cxx17-gnu",
       "reference_callable_count": 3,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "strfmon"
+        },
+        {
+          "classification": "external",
+          "name": "strfmon_l"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 3,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_callable_count": 3,
+      "matched_callable_count": 0,
       "profile": "c11-strict",
       "reference_callable_count": 3,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "strfmon"
+        },
+        {
+          "classification": "external",
+          "name": "strfmon_l"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 3,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_callable_count": 3,
+      "matched_callable_count": 0,
       "profile": "c11-posix-2008",
       "reference_callable_count": 3,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "strfmon"
+        },
+        {
+          "classification": "external",
+          "name": "strfmon_l"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 3,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_callable_count": 3,
+      "matched_callable_count": 0,
       "profile": "c11-xopen-700",
       "reference_callable_count": 3,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "strfmon"
+        },
+        {
+          "classification": "external",
+          "name": "strfmon_l"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 3,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_callable_count": 3,
+      "matched_callable_count": 0,
       "profile": "c11-bsd",
       "reference_callable_count": 3,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "strfmon"
+        },
+        {
+          "classification": "external",
+          "name": "strfmon_l"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 3,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "monetary.h",
-      "matched_callable_count": 3,
+      "matched_callable_count": 0,
       "profile": "cxx17-strict",
       "reference_callable_count": 3,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "strfmon"
+        },
+        {
+          "classification": "external",
+          "name": "strfmon_l"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
       "candidate_callable_count": 11,
@@ -22608,20 +22699,20 @@
   },
   "summary": {
     "candidate_only_callable_count": 28,
-    "candidate_public_header_count": 189,
-    "comparable_row_count": 1245,
+    "candidate_public_header_count": 188,
+    "comparable_row_count": 1238,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1245,
+      "matched": 1238,
       "oracle-not-applicable": 1,
-      "scope-cut": 7
+      "scope-cut": 14
     },
     "complete": false,
     "incomplete_reasons": [
       "1 pinned-musl header/profile rows are oracle-not-applicable"
     ],
-    "matched_callable_count": 33898,
+    "matched_callable_count": 33877,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_visible_callable_count": 21,
     "oracle_not_applicable_row_count": 1,
@@ -22635,7 +22726,7 @@
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_callable_count": 794
+    "scope_cut_callable_count": 815
   },
   "target": "x86_64-unknown-linux-musl"
 }

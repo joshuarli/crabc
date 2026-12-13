@@ -218,3 +218,12 @@ source_oracle = "Pinned musl 1.2.6 stdlib.h and src/prng/{drand48,lrand48,mrand4
 reason = "N3 scope cut: no XSH or Asterinas guest consumer uses the rand48 linear-congruential family; rand and rand_r stay. The project-only lrand48.h alias header goes with it."
 headers = []
 members = ["drand48", "erand48", "jrand48", "lcong48", "lrand48", "mrand48", "nrand48", "seed48", "srand48"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-strfmon-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 monetary.h and src/locale/strfmon.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer formats monetary values; the C, POSIX and C.UTF-8 profile carries no currency data to format."
+headers = ["monetary.h"]
+members = ["strfmon", "strfmon_l"]

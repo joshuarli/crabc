@@ -124,7 +124,6 @@ readonly -a ROLE_SOURCES=(
     'locale-multibyte|compat/x86_64/libc_locale_multibyte_probe.c|main=crabc_text_locale_numeric_locale_multibyte_private_main'
     'wide-character|compat/x86_64/libc_wide_character_probe.c|main=crabc_text_locale_numeric_wide_character_private_main'
     'locale-alias-contract|compat/x86_64/locale_alias_contract_probe.c|'
-    'strfmon|compat/x86_64/owned_strfmon_probe.c|main=crabc_text_locale_numeric_strfmon_private_main'
     'wide-conversion|compat/x86_64/owned_wide_conversion_probe.c|main=crabc_text_locale_numeric_wide_conversion_private_main'
     'uchar-stateful|compat/x86_64/libc_uchar_stateful_probe.c|main=crabc_text_locale_numeric_uchar_stateful_private_main'
     'c32rtomb|compat/x86_64/libc_c32rtomb_probe.c|main=crabc_text_locale_numeric_c32rtomb_private_main'
@@ -137,7 +136,7 @@ readonly -a ROLE_SOURCES=(
     'candidate-locale-wide-iconv-profile|compat/x86_64/libc_locale_wide_iconv_probe.c|CRABC_LOCALE_WIDE_ICONV_FREESTANDING;main=crabc_text_locale_numeric_candidate_locale_wide_iconv_private_main'
     'candidate-locale-multibyte-profile|compat/x86_64/libc_locale_multibyte_probe.c|CRABC_LOCALE_MULTIBYTE_FREESTANDING;main=crabc_text_locale_numeric_candidate_locale_multibyte_private_main'
 )
-readonly -a NORMAL_ROLES=(driver float-parse ctype-locators locale-narrow locale-object-wide locale-wide-iconv locale-multibyte wide-character strfmon wide-conversion uchar-stateful c32rtomb wcswcs locale-error-strings text-locale-differential wide-stream-differential)
+readonly -a NORMAL_ROLES=(driver float-parse ctype-locators locale-narrow locale-object-wide locale-wide-iconv locale-multibyte wide-character wide-conversion uchar-stateful c32rtomb wcswcs locale-error-strings text-locale-differential wide-stream-differential)
 readonly -a SOURCE_SPECIFIC_ROLES=(source-specific-driver candidate-locale-object-wide-profile candidate-locale-wide-iconv-profile candidate-locale-multibyte-profile)
 declare -a ROLE_OBJECTS=() NORMAL_OBJECTS=() SOURCE_SPECIFIC_OBJECTS=() SEALED_SOURCES=()
 for entry in "${ROLE_SOURCES[@]}"; do
