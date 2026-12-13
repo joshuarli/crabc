@@ -7,6 +7,7 @@
         "netinet/ether.h"
       ],
       "id": "n3-cut-ether-v1",
+      "macro_members": [],
       "members": [
         "ether_aton",
         "ether_aton_r",
@@ -26,6 +27,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-insque-v1",
+      "macro_members": [],
       "members": [
         "insque",
         "remque"
@@ -40,6 +42,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-a64l-v1",
+      "macro_members": [],
       "members": [
         "a64l",
         "l64a"
@@ -54,6 +57,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-usershell-v1",
+      "macro_members": [],
       "members": [
         "endusershell",
         "getusershell",
@@ -74,6 +78,7 @@
       ],
       "headers": [],
       "id": "n3-cut-cuserid-v1",
+      "macro_members": [],
       "members": [
         "cuserid"
       ],
@@ -87,6 +92,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-getpass-v1",
+      "macro_members": [],
       "members": [
         "getpass"
       ],
@@ -100,6 +106,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-lsearch-v1",
+      "macro_members": [],
       "members": [
         "lfind",
         "lsearch"
@@ -135,6 +142,7 @@
       ],
       "headers": [],
       "id": "n3-cut-hsearch-v1",
+      "macro_members": [],
       "members": [
         "hcreate",
         "hcreate_r",
@@ -162,6 +170,7 @@
       ],
       "headers": [],
       "id": "n3-cut-file-handles-v1",
+      "macro_members": [],
       "members": [
         "name_to_handle_at",
         "open_by_handle_at"
@@ -181,6 +190,7 @@
       ],
       "headers": [],
       "id": "n3-cut-getdate-v1",
+      "macro_members": [],
       "members": [
         "getdate"
       ],
@@ -194,6 +204,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-fanotify-v1",
+      "macro_members": [],
       "members": [
         "fanotify_init",
         "fanotify_mark"
@@ -208,6 +219,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-decimal-conversions-v1",
+      "macro_members": [],
       "members": [
         "ecvt",
         "fcvt",
@@ -223,6 +235,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-rand48-v1",
+      "macro_members": [],
       "members": [
         "drand48",
         "erand48",
@@ -246,6 +259,7 @@
         "monetary.h"
       ],
       "id": "n3-cut-strfmon-v1",
+      "macro_members": [],
       "members": [
         "strfmon",
         "strfmon_l"
@@ -263,6 +277,7 @@
         "sys/shm.h"
       ],
       "id": "n3-cut-sysv-message-shared-memory-v1",
+      "macro_members": [],
       "members": [
         "msgctl",
         "msgget",
@@ -290,6 +305,7 @@
         "crypt.h"
       ],
       "id": "n3-cut-crypt-v1",
+      "macro_members": [],
       "members": [
         "crypt",
         "crypt_r",
@@ -314,6 +330,7 @@
         "fmtmsg.h"
       ],
       "id": "n3-cut-fmtmsg-v1",
+      "macro_members": [],
       "members": [
         "fmtmsg"
       ],
@@ -334,6 +351,7 @@
         "wordexp.h"
       ],
       "id": "n3-cut-wordexp-v1",
+      "macro_members": [],
       "members": [
         "wordexp",
         "wordfree"
@@ -348,6 +366,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-clock-administration-v1",
+      "macro_members": [],
       "members": [
         "adjtime",
         "adjtimex",
@@ -365,6 +384,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-sysv-semaphore-calls-v1",
+      "macro_members": [],
       "members": [
         "semget",
         "semop",
@@ -380,6 +400,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-bsd-random-v1",
+      "macro_members": [],
       "members": [
         "initstate",
         "random",
@@ -396,6 +417,7 @@
       "declarations": [],
       "headers": [],
       "id": "n3-cut-io-permissions-v1",
+      "macro_members": [],
       "members": [
         "ioperm",
         "iopl"
@@ -405,6 +427,38 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 sys/io.h and src/linux/{iopl,ioperm}.c"
+    },
+    {
+      "declarations": [
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
+      "headers": [],
+      "id": "n3-cut-nameser-v1",
+      "macro_members": [
+        "NS_PUT16",
+        "NS_PUT32"
+      ],
+      "members": [
+        "NS_PUT16",
+        "NS_PUT32",
+        "ns_initparse",
+        "ns_name_uncompress",
+        "ns_parserr",
+        "ns_put16",
+        "ns_put32"
+      ],
+      "private_exports": [],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer writes DNS wire integers or walks a DNS response through the exported nameser parser; ns_get16, ns_get32 and ns_skiprr stay, and resolver address lookups parse answers internally.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 arpa/nameser.h and src/network/ns_parse.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -1335,11 +1389,6 @@
         "nl_langinfo_l",
         "ns_get16",
         "ns_get32",
-        "ns_initparse",
-        "ns_name_uncompress",
-        "ns_parserr",
-        "ns_put16",
-        "ns_put32",
         "ns_skiprr",
         "ntohl",
         "ntohs",
@@ -2009,9 +2058,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1454,
+    "candidate_external_callable_count": 1449,
     "declared_unverified_feature_callable_count": 295,
-    "default_static_callable_count": 1110,
+    "default_static_callable_count": 1105,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -2020,8 +2069,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 72,
-    "missing_reference_declaration_record_count": 408,
+    "missing_reference_declaration_name_count": 79,
+    "missing_reference_declaration_record_count": 457,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

@@ -2398,7 +2398,7 @@ rationale = "This closes the bounded configured transport: malformed or wrong-ID
 [[capability]]
 id = "network.resolver"
 kind = "semantic"
-symbols = ["__res_state", "_ns_flagdata", "dn_comp", "dn_expand", "dn_skipname", "freeaddrinfo", "gai_strerror", "getaddrinfo", "getnameinfo", "ns_get16", "ns_get32", "ns_initparse", "ns_name_uncompress", "ns_parserr", "ns_put16", "ns_put32", "ns_skiprr", "res_init", "res_mkquery", "res_query", "res_querydomain", "res_search", "res_send"]
+symbols = ["__res_state", "_ns_flagdata", "dn_comp", "dn_expand", "dn_skipname", "freeaddrinfo", "gai_strerror", "getaddrinfo", "getnameinfo", "ns_get16", "ns_get32", "ns_skiprr", "res_init", "res_mkquery", "res_query", "res_querydomain", "res_search", "res_send"]
 classification = "native-higher-level"
 status = "verified"
 rust_api = ["resolver::{Resolver, ResolverConfig, AddressInfo, AddressResults, LookupOptions}"]

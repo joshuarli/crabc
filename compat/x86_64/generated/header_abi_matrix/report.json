@@ -1349,11 +1349,11 @@
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1366,7 +1366,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1384,15 +1384,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 397,
+        "count": 388,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 328,
+          "function": 3,
+          "macro": 324,
           "record": 6,
           "typedef": 45,
           "variable": 1
@@ -1405,7 +1451,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 397,
+        "matched_count": 388,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1423,15 +1469,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1444,7 +1536,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1462,15 +1554,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1483,7 +1621,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1501,15 +1639,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1522,7 +1706,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1540,15 +1724,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1561,7 +1791,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1579,15 +1809,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 397,
+        "count": 388,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 328,
+          "function": 3,
+          "macro": 324,
           "record": 6,
           "typedef": 45,
           "variable": 1
@@ -1600,7 +1876,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 397,
+        "matched_count": 388,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1618,15 +1894,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1639,7 +1961,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1657,15 +1979,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 397,
+        "count": 388,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 328,
+          "function": 3,
+          "macro": 324,
           "record": 6,
           "typedef": 45,
           "variable": 1
@@ -1678,7 +2046,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 397,
+        "matched_count": 388,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1696,15 +2064,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1717,7 +2131,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1735,15 +2149,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1756,7 +2216,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1774,15 +2234,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1795,7 +2301,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1813,15 +2319,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1834,7 +2386,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 399,
+        "matched_count": 390,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1852,15 +2404,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 397,
+        "count": 388,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 328,
+          "function": 3,
+          "macro": 324,
           "record": 6,
           "typedef": 45,
           "variable": 1
@@ -1873,7 +2471,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 397,
+        "matched_count": 388,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -1891,7 +2489,53 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
@@ -52574,11 +53218,11 @@
     },
     {
       "candidate": {
-        "count": 1193,
+        "count": 1184,
         "kind_counts": {
           "enum": 9,
-          "function": 49,
-          "macro": 1043,
+          "function": 44,
+          "macro": 1039,
           "record": 33,
           "typedef": 56,
           "variable": 3
@@ -52591,7 +53235,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1193,
+        "matched_count": 1184,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52609,15 +53253,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 1191,
+        "count": 1182,
         "kind_counts": {
           "enum": 9,
-          "function": 49,
-          "macro": 1042,
+          "function": 44,
+          "macro": 1038,
           "record": 33,
           "typedef": 55,
           "variable": 3
@@ -52630,7 +53320,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1191,
+        "matched_count": 1182,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52648,15 +53338,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 1167,
+        "count": 1158,
         "kind_counts": {
           "enum": 9,
-          "function": 47,
-          "macro": 1032,
+          "function": 42,
+          "macro": 1028,
           "record": 20,
           "typedef": 56,
           "variable": 3
@@ -52669,7 +53405,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1167,
+        "matched_count": 1158,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52687,15 +53423,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 1167,
+        "count": 1158,
         "kind_counts": {
           "enum": 9,
-          "function": 47,
-          "macro": 1032,
+          "function": 42,
+          "macro": 1028,
           "record": 20,
           "typedef": 56,
           "variable": 3
@@ -52708,7 +53490,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1167,
+        "matched_count": 1158,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52726,15 +53508,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 1167,
+        "count": 1158,
         "kind_counts": {
           "enum": 9,
-          "function": 47,
-          "macro": 1032,
+          "function": 42,
+          "macro": 1028,
           "record": 20,
           "typedef": 56,
           "variable": 3
@@ -52747,7 +53575,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1167,
+        "matched_count": 1158,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52765,15 +53593,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 1188,
+        "count": 1179,
         "kind_counts": {
           "enum": 9,
-          "function": 47,
-          "macro": 1043,
+          "function": 42,
+          "macro": 1039,
           "record": 30,
           "typedef": 56,
           "variable": 3
@@ -52786,7 +53660,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1188,
+        "matched_count": 1179,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52804,15 +53678,61 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 1191,
+        "count": 1182,
         "kind_counts": {
           "enum": 9,
-          "function": 49,
-          "macro": 1042,
+          "function": 44,
+          "macro": 1038,
           "record": 33,
           "typedef": 55,
           "variable": 3
@@ -52825,7 +53745,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 1191,
+        "matched_count": 1182,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52843,7 +53763,53 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse",
+          "signature": "int (const unsigned char *, int, ns_msg *)|mangled=ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress",
+          "signature": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)|mangled=ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr",
+          "signature": "int (ns_msg *, ns_sect, int, ns_rr *)|mangled=ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16",
+          "signature": "void (unsigned int, unsigned char *)|mangled=ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32",
+          "signature": "void (unsigned long, unsigned char *)|mangled=ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16",
+          "signature": "function-like:(s,cp) ns_put16((s), ((cp)+=2)-2)"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32",
+          "signature": "function-like:(l,cp) ns_put32((l), ((cp)+=4)-4)"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG",
+          "signature": "object-like: NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT",
+          "signature": "object-like: NS_PUT16"
+        }
+      ]
     },
     {
       "candidate": {

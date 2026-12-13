@@ -8974,11 +8974,8 @@ class X86ParityLedgerTests(unittest.TestCase):
             "static-c-ns-flagdata": ("include/sys/types.h",),
             "static-c-ns-get16": ("include/sys/types.h",),
             "static-c-ns-get32": ("include/sys/types.h",),
-            "static-c-ns-put16": ("include/sys/types.h",),
-            "static-c-ns-put32": ("include/sys/types.h",),
             "static-c-ns-skiprr": ("include/sys/types.h",),
             "static-c-nameser-wire-aggregate": ("include/sys/types.h",),
-            "static-c-nameser-message-parser": ("include/sys/types.h",),
             "static-c-res-init": ("include/sys/types.h",),
             "static-c-protocol-database": ("include/sys/types.h",),
         }
@@ -8987,13 +8984,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             assert isinstance(source_owners, list)
             for owner in owners:
                 self.assertNotIn(owner, source_owners, artifact_id)
-
-        provider = ledger.load_toml(
-            ROOT / "compat" / "x86_64" / "nameser-message-parser-provider.toml"
-        )
-        work_package = provider["work_package"]
-        assert isinstance(work_package, dict)
-        self.assertNotIn("include/sys/types.h", work_package["source_owners"])
 
 
     def test_stdio_installed_file_engine_slice_is_bound_to_the_engine_receipt(self) -> None:

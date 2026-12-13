@@ -228,11 +228,12 @@ def recorded_scope_cut_comparison_counts(baseline: object, profile_count: int) -
         raise AggregateError(f"scope-cut record is invalid: {error}") from error
 
 
-def recorded_scope_cut_callables() -> frozenset[str]:
+def recorded_scope_cut_callables(*, external_only: bool = False) -> frozenset[str]:
     from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record
 
     try:
-        return load_scope_cut_record().callables
+        record = load_scope_cut_record()
+        return record.external_callables if external_only else record.callables
     except HeaderCallableDispositionError as error:
         raise AggregateError(f"scope-cut record is invalid: {error}") from error
 
@@ -676,7 +677,7 @@ def generic_reports(foundation: Mapping[str, Any]) -> list[dict[str, Any]]:
         require(isinstance(summary, Mapping), f"generic report {identifier} summary is invalid")
         if identifier == "callable-disposition":
             require(
-                summary.get("candidate_external_callable_count") == 1526 - len(recorded_scope_cut_callables()),
+                summary.get("candidate_external_callable_count") == 1526 - len(recorded_scope_cut_callables(external_only=True)),
                 "generic report callable-disposition candidate count drifted",
             )
             require(

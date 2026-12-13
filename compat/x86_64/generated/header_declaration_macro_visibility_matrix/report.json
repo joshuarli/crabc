@@ -1227,11 +1227,11 @@
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1241,7 +1241,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-gnu",
       "reference": {
         "count": 399,
@@ -1256,17 +1256,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 397,
+        "count": 388,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 328,
+          "function": 3,
+          "macro": 324,
           "record": 6,
           "typedef": 45,
           "variable": 1
@@ -1276,7 +1313,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser.h",
-      "matched_identity_count": 397,
+      "matched_identity_count": 388,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 397,
@@ -1291,17 +1328,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1311,7 +1385,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-strict",
       "reference": {
         "count": 399,
@@ -1326,17 +1400,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1346,7 +1457,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 399,
@@ -1361,17 +1472,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1381,7 +1529,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 399,
@@ -1396,17 +1544,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1416,7 +1601,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-bsd",
       "reference": {
         "count": 399,
@@ -1431,17 +1616,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 397,
+        "count": 388,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 328,
+          "function": 3,
+          "macro": 324,
           "record": 6,
           "typedef": 45,
           "variable": 1
@@ -1451,7 +1673,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser.h",
-      "matched_identity_count": 397,
+      "matched_identity_count": 388,
       "profile": "cxx17-strict",
       "reference": {
         "count": 397,
@@ -1466,17 +1688,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1486,7 +1745,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser_compat.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-gnu",
       "reference": {
         "count": 399,
@@ -1501,17 +1760,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 397,
+        "count": 388,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 328,
+          "function": 3,
+          "macro": 324,
           "record": 6,
           "typedef": 45,
           "variable": 1
@@ -1521,7 +1817,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser_compat.h",
-      "matched_identity_count": 397,
+      "matched_identity_count": 388,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 397,
@@ -1536,17 +1832,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1556,7 +1889,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser_compat.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-strict",
       "reference": {
         "count": 399,
@@ -1571,17 +1904,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1591,7 +1961,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser_compat.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 399,
@@ -1606,17 +1976,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1626,7 +2033,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser_compat.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 399,
@@ -1641,17 +2048,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 399,
+        "count": 390,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 329,
+          "function": 3,
+          "macro": 325,
           "record": 6,
           "typedef": 46,
           "variable": 1
@@ -1661,7 +2105,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser_compat.h",
-      "matched_identity_count": 399,
+      "matched_identity_count": 390,
       "profile": "c11-bsd",
       "reference": {
         "count": 399,
@@ -1676,17 +2120,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 397,
+        "count": 388,
         "kind_counts": {
           "enum": 9,
-          "function": 8,
-          "macro": 328,
+          "function": 3,
+          "macro": 324,
           "record": 6,
           "typedef": 45,
           "variable": 1
@@ -1696,7 +2177,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "arpa/nameser_compat.h",
-      "matched_identity_count": 397,
+      "matched_identity_count": 388,
       "profile": "cxx17-strict",
       "reference": {
         "count": 397,
@@ -1711,7 +2192,44 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -43647,11 +44165,11 @@
     },
     {
       "candidate": {
-        "count": 1193,
+        "count": 1184,
         "kind_counts": {
           "enum": 9,
-          "function": 49,
-          "macro": 1043,
+          "function": 44,
+          "macro": 1039,
           "record": 33,
           "typedef": 56,
           "variable": 3
@@ -43661,7 +44179,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "resolv.h",
-      "matched_identity_count": 1193,
+      "matched_identity_count": 1184,
       "profile": "c11-gnu",
       "reference": {
         "count": 1193,
@@ -43676,17 +44194,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 1191,
+        "count": 1182,
         "kind_counts": {
           "enum": 9,
-          "function": 49,
-          "macro": 1042,
+          "function": 44,
+          "macro": 1038,
           "record": 33,
           "typedef": 55,
           "variable": 3
@@ -43696,7 +44251,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "resolv.h",
-      "matched_identity_count": 1191,
+      "matched_identity_count": 1182,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 1191,
@@ -43711,17 +44266,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 1167,
+        "count": 1158,
         "kind_counts": {
           "enum": 9,
-          "function": 47,
-          "macro": 1032,
+          "function": 42,
+          "macro": 1028,
           "record": 20,
           "typedef": 56,
           "variable": 3
@@ -43731,7 +44323,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "resolv.h",
-      "matched_identity_count": 1167,
+      "matched_identity_count": 1158,
       "profile": "c11-strict",
       "reference": {
         "count": 1167,
@@ -43746,17 +44338,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 1167,
+        "count": 1158,
         "kind_counts": {
           "enum": 9,
-          "function": 47,
-          "macro": 1032,
+          "function": 42,
+          "macro": 1028,
           "record": 20,
           "typedef": 56,
           "variable": 3
@@ -43766,7 +44395,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "resolv.h",
-      "matched_identity_count": 1167,
+      "matched_identity_count": 1158,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 1167,
@@ -43781,17 +44410,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 1167,
+        "count": 1158,
         "kind_counts": {
           "enum": 9,
-          "function": 47,
-          "macro": 1032,
+          "function": 42,
+          "macro": 1028,
           "record": 20,
           "typedef": 56,
           "variable": 3
@@ -43801,7 +44467,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "resolv.h",
-      "matched_identity_count": 1167,
+      "matched_identity_count": 1158,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 1167,
@@ -43816,17 +44482,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 1188,
+        "count": 1179,
         "kind_counts": {
           "enum": 9,
-          "function": 47,
-          "macro": 1043,
+          "function": 42,
+          "macro": 1039,
           "record": 30,
           "typedef": 56,
           "variable": 3
@@ -43836,7 +44539,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "resolv.h",
-      "matched_identity_count": 1188,
+      "matched_identity_count": 1179,
       "profile": "c11-bsd",
       "reference": {
         "count": 1188,
@@ -43851,17 +44554,54 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 1191,
+        "count": 1182,
         "kind_counts": {
           "enum": 9,
-          "function": 49,
-          "macro": 1042,
+          "function": 44,
+          "macro": 1038,
           "record": 33,
           "typedef": 55,
           "variable": 3
@@ -43871,7 +44611,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "resolv.h",
-      "matched_identity_count": 1191,
+      "matched_identity_count": 1182,
       "profile": "cxx17-strict",
       "reference": {
         "count": 1191,
@@ -43886,7 +44626,44 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ns_initparse"
+        },
+        {
+          "kind": "function",
+          "name": "ns_name_uncompress"
+        },
+        {
+          "kind": "function",
+          "name": "ns_parserr"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put16"
+        },
+        {
+          "kind": "function",
+          "name": "ns_put32"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT16"
+        },
+        {
+          "kind": "macro",
+          "name": "NS_PUT32"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTLONG"
+        },
+        {
+          "kind": "macro",
+          "name": "PUTSHORT"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -74219,7 +74996,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 286371,
+    "matched_identity_count": 286182,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -74234,7 +75011,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_identity_count": 8884,
+    "scope_cut_identity_count": 9073,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,

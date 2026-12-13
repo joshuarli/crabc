@@ -246,6 +246,16 @@
       "scope_cuts": [
         "n3-cut-io-permissions-v1"
       ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "f2ee31362174a53c32e8fea742953e50d14ca0a4f3aa4f32446594146b80bfac",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: ns_initparse, ns_name_uncompress, ns_parserr, ns_put16 and ns_put32 leave the network.resolver capability",
+      "scope_cuts": [
+        "n3-cut-nameser-v1"
+      ]
     }
   ]
 }

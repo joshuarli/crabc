@@ -727,7 +727,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-ns-flagdata  run the archive-free static x86 crabc-libc nameserver flag-accessor data slice
   libc-ns-get16  run the archive-free static x86 crabc-libc DNS 16-bit wire-read slice
   libc-ns-get32  run the archive-free static x86 crabc-libc DNS 32-bit wire-read slice
-  libc-ns-put16  run the archive-free static x86 crabc-libc DNS 16-bit wire-write slice
   libc-process-globals-getopt  run the static x86 crabc-libc program-name/getopt slice
   libc-auxv-observation  run the static x86 crabc-libc initial aux-vector lookup slice
   libc-inet-address  run the static x86 crabc-libc numeric Internet-address codec slice
@@ -2373,10 +2372,8 @@ general facade admission, or C ABI support claim.
   libc-math-tan  run the static x86 tan/tanf scalar trigonometric slice
   libc-inet-netof  run the archive-free static x86 crabc-libc classful IPv4 network-part slice
   libc-inet-network  run the static x86 crabc-libc inet_network parser-composition slice
-  libc-ns-put32  run the archive-free static x86 crabc-libc DNS 32-bit wire-write slice
   libc-ns-skiprr  run the static x86 crabc-libc DNS resource-record span slice
   libc-nameser-wire-aggregate  run the static x86 crabc-libc nameser wire/data composition slice
-  libc-nameser-message-parser  run the static x86 crabc-libc nameserver message-parser slice
   libc-personality  run the static x86 process-personality slice
   libc-sched-getaffinity  run the static x86 GNU scheduler-affinity observation slice
   libc-sched-setaffinity  run the static x86 GNU scheduler-affinity mutation slice
@@ -6329,7 +6326,7 @@ case "$command" in
     general-dynamic-failed-open) ;;
     libc-math-special) ;;
     libc-math-exp2|libc-math-expm1|libc-math-log10|libc-math-exp10|libc-math-log|libc-math-sin|libc-math-tan|libc-math-tanh|libc-math-atanh|libc-math-acosh|libc-math-sincos|libc-math-pow) ;;
-    libc-network-byte-order|libc-dn-skipname|libc-dn-expand|libc-ns-flagdata|libc-ns-get16|libc-ns-get32|libc-ns-put16|libc-ns-put32|libc-ns-skiprr|libc-nameser-wire-aggregate|libc-nameser-message-parser) ;;
+    libc-network-byte-order|libc-dn-skipname|libc-dn-expand|libc-ns-flagdata|libc-ns-get16|libc-ns-get32|libc-ns-skiprr|libc-nameser-wire-aggregate) ;;
     libc-fenv-rounding) ;;
     math-scalar-corrections) ;;
     libc-owned-scalar-math) ;;
@@ -9577,11 +9574,6 @@ PY
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_ns_get32.sh
         ;;
-    libc-ns-put16)
-        [ "$#" -eq 0 ] || fail "libc-ns-put16 takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_ns_put16.sh
-        ;;
     libc-process-globals-getopt)
         [ "$#" -eq 0 ] || fail "libc-process-globals-getopt takes no arguments"
         ensure_image
@@ -10049,11 +10041,6 @@ PY
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_inet_network.sh
         ;;
-    libc-ns-put32)
-        [ "$#" -eq 0 ] || fail "libc-ns-put32 takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_ns_put32.sh
-        ;;
     libc-ns-skiprr)
         [ "$#" -eq 0 ] || fail "libc-ns-skiprr takes no arguments"
         ensure_image
@@ -10063,11 +10050,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-nameser-wire-aggregate takes no arguments"
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_nameser_wire_aggregate.sh
-        ;;
-    libc-nameser-message-parser)
-        [ "$#" -eq 0 ] || fail "libc-nameser-message-parser takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_nameser_message_parser.sh
         ;;
     libc-personality)
         [ "$#" -eq 0 ] || fail "libc-personality takes no arguments"

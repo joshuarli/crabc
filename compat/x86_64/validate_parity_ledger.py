@@ -2073,17 +2073,7 @@ NS_GET16_SYMBOLS = ("ns_get16",)
 
 NS_GET32_SYMBOLS = ("ns_get32",)
 
-NS_PUT16_SYMBOLS = ("ns_put16",)
-
-NS_PUT32_SYMBOLS = ("ns_put32",)
-
 NS_SKIPRR_SYMBOLS = ("ns_skiprr",)
-
-NAMESER_MESSAGE_PARSER_SYMBOLS = (
-    "ns_initparse",
-    "ns_parserr",
-    "ns_name_uncompress",
-)
 
 INET_NTOA_SYMBOLS = ("inet_ntoa",)
 
@@ -7649,7 +7639,6 @@ def require_nameser_header_evidence(family: Mapping[str, Any]) -> None:
                 "`dn_skipname(const unsigned char *, const unsigned char *)`",
                 "`ns_get16(const unsigned char *)`",
                 "`ns_get32(const unsigned char *)`",
-                "`ns_put16(unsigned, unsigned char *)`",
                 "NS_CMPRSFLGS/NS_MAXLABEL/NS_MAXCDNAME/NS_MAXDNAME",
                 "exact unconditional `ns_t_qt_p`/`ns_t_mrr_p`/`ns_t_rr_p`/`ns_t_udp_p`/`ns_t_xfr_p`",
                 "`NS_NXT_BIT_SET`/`NS_NXT_BIT_CLEAR`/`NS_NXT_BIT_ISSET`",
@@ -7661,7 +7650,6 @@ def require_nameser_header_evidence(family: Mapping[str, Any]) -> None:
                 "caller-owned DNS wire-name span",
                 "caller-owned 16-bit wire-read",
                 "caller-owned 32-bit wire-read",
-                "caller-owned 16-bit wire-write",
                 "resolver state",
                 "/etc/resolv.conf",
                 "DNS packet I/O",

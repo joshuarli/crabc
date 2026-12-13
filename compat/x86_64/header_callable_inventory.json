@@ -1211,11 +1211,6 @@
         "nl_langinfo_l",
         "ns_get16",
         "ns_get32",
-        "ns_initparse",
-        "ns_name_uncompress",
-        "ns_parserr",
-        "ns_put16",
-        "ns_put32",
         "ns_skiprr",
         "ntohl",
         "ntohs",
@@ -14382,7 +14377,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 336,
+      "line": 334,
       "name": "ns_get16",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -14399,7 +14394,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 337,
+      "line": 335,
       "name": "ns_get32",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -14416,92 +14411,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 341,
-      "name": "ns_initparse",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, int, ns_msg *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 344,
-      "name": "ns_name_uncompress",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 342,
-      "name": "ns_parserr",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (ns_msg *, ns_sect, int, ns_rr *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 338,
-      "name": "ns_put16",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned int, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 339,
-      "name": "ns_put32",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned long, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 343,
+      "line": 337,
       "name": "ns_skiprr",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -27400,7 +27310,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 477,
+      "line": 468,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_CLEAR",
       "profile": "c11-bsd",
@@ -27416,7 +27326,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 478,
+      "line": 469,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_ISSET",
       "profile": "c11-bsd",
@@ -27432,43 +27342,11 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 476,
+      "line": 467,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_SET",
       "profile": "c11-bsd",
       "replacement_sha256": "d1f45e676f484468329d934ee07ca559cecdce5e0dcf6de5bcfec524df823830",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 333,
-      "macro_form": "function-like",
-      "name": "NS_PUT16",
-      "profile": "c11-bsd",
-      "replacement_sha256": "c1ee6422ab5d4fef5c6b7f31da424df51b4098d92f8d38df9a79834336e08011",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 334,
-      "macro_form": "function-like",
-      "name": "NS_PUT32",
-      "profile": "c11-bsd",
-      "replacement_sha256": "c90264b24aabd457f277917c18ff507fcb7d3444e30cd5b8200f6e7ccbd0d933",
       "tree": "candidate",
       "visible_from_headers": [
         "arpa/nameser.h",
@@ -44887,7 +44765,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 336,
+      "line": 334,
       "name": "ns_get16",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -44904,7 +44782,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 337,
+      "line": 335,
       "name": "ns_get32",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -44921,92 +44799,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 341,
-      "name": "ns_initparse",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, int, ns_msg *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 344,
-      "name": "ns_name_uncompress",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 342,
-      "name": "ns_parserr",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (ns_msg *, ns_sect, int, ns_rr *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 338,
-      "name": "ns_put16",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned int, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 339,
-      "name": "ns_put32",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned long, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 343,
+      "line": 337,
       "name": "ns_skiprr",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -59213,7 +59006,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 477,
+      "line": 468,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_CLEAR",
       "profile": "c11-gnu",
@@ -59229,7 +59022,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 478,
+      "line": 469,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_ISSET",
       "profile": "c11-gnu",
@@ -59245,43 +59038,11 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 476,
+      "line": 467,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_SET",
       "profile": "c11-gnu",
       "replacement_sha256": "d1f45e676f484468329d934ee07ca559cecdce5e0dcf6de5bcfec524df823830",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 333,
-      "macro_form": "function-like",
-      "name": "NS_PUT16",
-      "profile": "c11-gnu",
-      "replacement_sha256": "c1ee6422ab5d4fef5c6b7f31da424df51b4098d92f8d38df9a79834336e08011",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 334,
-      "macro_form": "function-like",
-      "name": "NS_PUT32",
-      "profile": "c11-gnu",
-      "replacement_sha256": "c90264b24aabd457f277917c18ff507fcb7d3444e30cd5b8200f6e7ccbd0d933",
       "tree": "candidate",
       "visible_from_headers": [
         "arpa/nameser.h",
@@ -74830,7 +74591,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 336,
+      "line": 334,
       "name": "ns_get16",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -74847,7 +74608,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 337,
+      "line": 335,
       "name": "ns_get32",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -74864,92 +74625,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 341,
-      "name": "ns_initparse",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, int, ns_msg *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 344,
-      "name": "ns_name_uncompress",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 342,
-      "name": "ns_parserr",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (ns_msg *, ns_sect, int, ns_rr *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 338,
-      "name": "ns_put16",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned int, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 339,
-      "name": "ns_put32",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned long, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 343,
+      "line": 337,
       "name": "ns_skiprr",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -86456,7 +86132,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 477,
+      "line": 468,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_CLEAR",
       "profile": "c11-posix-2008",
@@ -86472,7 +86148,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 478,
+      "line": 469,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_ISSET",
       "profile": "c11-posix-2008",
@@ -86488,43 +86164,11 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 476,
+      "line": 467,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_SET",
       "profile": "c11-posix-2008",
       "replacement_sha256": "d1f45e676f484468329d934ee07ca559cecdce5e0dcf6de5bcfec524df823830",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 333,
-      "macro_form": "function-like",
-      "name": "NS_PUT16",
-      "profile": "c11-posix-2008",
-      "replacement_sha256": "c1ee6422ab5d4fef5c6b7f31da424df51b4098d92f8d38df9a79834336e08011",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 334,
-      "macro_form": "function-like",
-      "name": "NS_PUT32",
-      "profile": "c11-posix-2008",
-      "replacement_sha256": "c90264b24aabd457f277917c18ff507fcb7d3444e30cd5b8200f6e7ccbd0d933",
       "tree": "candidate",
       "visible_from_headers": [
         "arpa/nameser.h",
@@ -100582,7 +100226,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 336,
+      "line": 334,
       "name": "ns_get16",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -100599,7 +100243,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 337,
+      "line": 335,
       "name": "ns_get32",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -100616,92 +100260,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 341,
-      "name": "ns_initparse",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, int, ns_msg *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 344,
-      "name": "ns_name_uncompress",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 342,
-      "name": "ns_parserr",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (ns_msg *, ns_sect, int, ns_rr *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 338,
-      "name": "ns_put16",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned int, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 339,
-      "name": "ns_put32",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned long, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 343,
+      "line": 337,
       "name": "ns_skiprr",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -110987,7 +110546,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 477,
+      "line": 468,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_CLEAR",
       "profile": "c11-strict",
@@ -111003,7 +110562,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 478,
+      "line": 469,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_ISSET",
       "profile": "c11-strict",
@@ -111019,43 +110578,11 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 476,
+      "line": 467,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_SET",
       "profile": "c11-strict",
       "replacement_sha256": "d1f45e676f484468329d934ee07ca559cecdce5e0dcf6de5bcfec524df823830",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 333,
-      "macro_form": "function-like",
-      "name": "NS_PUT16",
-      "profile": "c11-strict",
-      "replacement_sha256": "c1ee6422ab5d4fef5c6b7f31da424df51b4098d92f8d38df9a79834336e08011",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 334,
-      "macro_form": "function-like",
-      "name": "NS_PUT32",
-      "profile": "c11-strict",
-      "replacement_sha256": "c90264b24aabd457f277917c18ff507fcb7d3444e30cd5b8200f6e7ccbd0d933",
       "tree": "candidate",
       "visible_from_headers": [
         "arpa/nameser.h",
@@ -126403,7 +125930,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 336,
+      "line": 334,
       "name": "ns_get16",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -126420,7 +125947,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 337,
+      "line": 335,
       "name": "ns_get32",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -126437,92 +125964,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 341,
-      "name": "ns_initparse",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, int, ns_msg *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 344,
-      "name": "ns_name_uncompress",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 342,
-      "name": "ns_parserr",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (ns_msg *, ns_sect, int, ns_rr *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 338,
-      "name": "ns_put16",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned int, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 339,
-      "name": "ns_put32",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned long, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 343,
+      "line": 337,
       "name": "ns_skiprr",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -138525,7 +137967,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 477,
+      "line": 468,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_CLEAR",
       "profile": "c11-xopen-700",
@@ -138541,7 +137983,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 478,
+      "line": 469,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_ISSET",
       "profile": "c11-xopen-700",
@@ -138557,43 +137999,11 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 476,
+      "line": 467,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_SET",
       "profile": "c11-xopen-700",
       "replacement_sha256": "d1f45e676f484468329d934ee07ca559cecdce5e0dcf6de5bcfec524df823830",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 333,
-      "macro_form": "function-like",
-      "name": "NS_PUT16",
-      "profile": "c11-xopen-700",
-      "replacement_sha256": "c1ee6422ab5d4fef5c6b7f31da424df51b4098d92f8d38df9a79834336e08011",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 334,
-      "macro_form": "function-like",
-      "name": "NS_PUT32",
-      "profile": "c11-xopen-700",
-      "replacement_sha256": "c90264b24aabd457f277917c18ff507fcb7d3444e30cd5b8200f6e7ccbd0d933",
       "tree": "candidate",
       "visible_from_headers": [
         "arpa/nameser.h",
@@ -155534,7 +154944,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 336,
+      "line": 334,
       "name": "ns_get16",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -155551,7 +154961,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 337,
+      "line": 335,
       "name": "ns_get32",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -155568,92 +154978,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 341,
-      "name": "ns_initparse",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, int, ns_msg *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 344,
-      "name": "ns_name_uncompress",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 342,
-      "name": "ns_parserr",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (ns_msg *, ns_sect, int, ns_rr *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 338,
-      "name": "ns_put16",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned int, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 339,
-      "name": "ns_put32",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned long, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 343,
+      "line": 337,
       "name": "ns_skiprr",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -169800,7 +169125,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 477,
+      "line": 468,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_CLEAR",
       "profile": "cxx17-gnu",
@@ -169816,7 +169141,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 478,
+      "line": 469,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_ISSET",
       "profile": "cxx17-gnu",
@@ -169832,43 +169157,11 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 476,
+      "line": 467,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_SET",
       "profile": "cxx17-gnu",
       "replacement_sha256": "d1f45e676f484468329d934ee07ca559cecdce5e0dcf6de5bcfec524df823830",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 333,
-      "macro_form": "function-like",
-      "name": "NS_PUT16",
-      "profile": "cxx17-gnu",
-      "replacement_sha256": "c1ee6422ab5d4fef5c6b7f31da424df51b4098d92f8d38df9a79834336e08011",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 334,
-      "macro_form": "function-like",
-      "name": "NS_PUT32",
-      "profile": "cxx17-gnu",
-      "replacement_sha256": "c90264b24aabd457f277917c18ff507fcb7d3444e30cd5b8200f6e7ccbd0d933",
       "tree": "candidate",
       "visible_from_headers": [
         "arpa/nameser.h",
@@ -186588,7 +185881,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 336,
+      "line": 334,
       "name": "ns_get16",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -186605,7 +185898,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 337,
+      "line": 335,
       "name": "ns_get32",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -186622,92 +185915,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "arpa/nameser.h",
-      "line": 341,
-      "name": "ns_initparse",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, int, ns_msg *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 344,
-      "name": "ns_name_uncompress",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const unsigned char *, const unsigned char *, const unsigned char *, char *, size_t)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 342,
-      "name": "ns_parserr",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (ns_msg *, ns_sect, int, ns_rr *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 338,
-      "name": "ns_put16",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned int, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 339,
-      "name": "ns_put32",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (unsigned long, unsigned char *)",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "arpa/nameser.h",
-      "line": 343,
+      "line": 337,
       "name": "ns_skiprr",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -200854,7 +200062,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 477,
+      "line": 468,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_CLEAR",
       "profile": "cxx17-strict",
@@ -200870,7 +200078,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 478,
+      "line": 469,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_ISSET",
       "profile": "cxx17-strict",
@@ -200886,43 +200094,11 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "arpa/nameser.h",
-      "line": 476,
+      "line": 467,
       "macro_form": "function-like",
       "name": "NS_NXT_BIT_SET",
       "profile": "cxx17-strict",
       "replacement_sha256": "d1f45e676f484468329d934ee07ca559cecdce5e0dcf6de5bcfec524df823830",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 333,
-      "macro_form": "function-like",
-      "name": "NS_PUT16",
-      "profile": "cxx17-strict",
-      "replacement_sha256": "c1ee6422ab5d4fef5c6b7f31da424df51b4098d92f8d38df9a79834336e08011",
-      "tree": "candidate",
-      "visible_from_headers": [
-        "arpa/nameser.h",
-        "arpa/nameser_compat.h",
-        "resolv.h"
-      ]
-    },
-    {
-      "classification": "macro",
-      "declaration_kind": "macro",
-      "declaring_header": "arpa/nameser.h",
-      "line": 334,
-      "macro_form": "function-like",
-      "name": "NS_PUT32",
-      "profile": "cxx17-strict",
-      "replacement_sha256": "c90264b24aabd457f277917c18ff507fcb7d3444e30cd5b8200f6e7ccbd0d933",
       "tree": "candidate",
       "visible_from_headers": [
         "arpa/nameser.h",
@@ -204811,6 +203987,36 @@
     },
     {
       "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 343,
+      "name": "NS_PUT16",
+      "profile": "c11-bsd",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 344,
+      "name": "NS_PUT32",
+      "profile": "c11-bsd",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 126,
@@ -205404,6 +204610,81 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 351,
+      "name": "ns_initparse",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 354,
+      "name": "ns_name_uncompress",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 352,
+      "name": "ns_parserr",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 348,
+      "name": "ns_put16",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 349,
+      "name": "ns_put32",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 116,
       "name": "random",
@@ -205674,6 +204955,36 @@
       "tree": "comparison",
       "visible_from_headers": [
         "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 343,
+      "name": "NS_PUT16",
+      "profile": "c11-gnu",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 344,
+      "name": "NS_PUT32",
+      "profile": "c11-gnu",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
       ]
     },
     {
@@ -206364,6 +205675,81 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 351,
+      "name": "ns_initparse",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 354,
+      "name": "ns_name_uncompress",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 352,
+      "name": "ns_parserr",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 348,
+      "name": "ns_put16",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 349,
+      "name": "ns_put32",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
       ]
     },
     {
@@ -206676,6 +206062,36 @@
     },
     {
       "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 343,
+      "name": "NS_PUT16",
+      "profile": "c11-posix-2008",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 344,
+      "name": "NS_PUT32",
+      "profile": "c11-posix-2008",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "sys/timex.h",
       "line": 91,
@@ -207015,6 +206431,81 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 351,
+      "name": "ns_initparse",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 354,
+      "name": "ns_name_uncompress",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 352,
+      "name": "ns_parserr",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 348,
+      "name": "ns_put16",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 349,
+      "name": "ns_put32",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
@@ -207153,6 +206644,36 @@
       "tree": "comparison",
       "visible_from_headers": [
         "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 343,
+      "name": "NS_PUT16",
+      "profile": "c11-strict",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 344,
+      "name": "NS_PUT32",
+      "profile": "c11-strict",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
       ]
     },
     {
@@ -207496,6 +207017,81 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 351,
+      "name": "ns_initparse",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 354,
+      "name": "ns_name_uncompress",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 352,
+      "name": "ns_parserr",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 348,
+      "name": "ns_put16",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 349,
+      "name": "ns_put32",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
@@ -207634,6 +207230,36 @@
       "tree": "comparison",
       "visible_from_headers": [
         "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 343,
+      "name": "NS_PUT16",
+      "profile": "c11-xopen-700",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 344,
+      "name": "NS_PUT32",
+      "profile": "c11-xopen-700",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
       ]
     },
     {
@@ -208147,6 +207773,81 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 351,
+      "name": "ns_initparse",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 354,
+      "name": "ns_name_uncompress",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 352,
+      "name": "ns_parserr",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 348,
+      "name": "ns_put16",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 349,
+      "name": "ns_put32",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 116,
       "name": "random",
@@ -208363,6 +208064,36 @@
       "tree": "comparison",
       "visible_from_headers": [
         "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 343,
+      "name": "NS_PUT16",
+      "profile": "cxx17-gnu",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 344,
+      "name": "NS_PUT32",
+      "profile": "cxx17-gnu",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
       ]
     },
     {
@@ -209053,6 +208784,81 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 351,
+      "name": "ns_initparse",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 354,
+      "name": "ns_name_uncompress",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 352,
+      "name": "ns_parserr",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 348,
+      "name": "ns_put16",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 349,
+      "name": "ns_put32",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
       ]
     },
     {
@@ -209365,6 +209171,36 @@
     },
     {
       "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 343,
+      "name": "NS_PUT16",
+      "profile": "cxx17-strict",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "macro",
+      "declaring_header": "arpa/nameser.h",
+      "line": 344,
+      "name": "NS_PUT32",
+      "profile": "cxx17-strict",
+      "reference_classification": "macro",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 126,
@@ -210051,6 +209887,81 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 351,
+      "name": "ns_initparse",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 354,
+      "name": "ns_name_uncompress",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 352,
+      "name": "ns_parserr",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 348,
+      "name": "ns_put16",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "arpa/nameser.h",
+      "line": 349,
+      "name": "ns_put32",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "arpa/nameser.h",
+        "arpa/nameser_compat.h",
+        "resolv.h"
       ]
     },
     {
@@ -434203,18 +434114,18 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 18907,
+      "external": 18872,
       "inline": 518,
-      "macro": 5202,
-      "missing": 408
+      "macro": 5188,
+      "missing": 457
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 295,
-      "default_static": 1110,
+      "default_static": 1105,
       "unprovided": 11,
       "verified_feature_archives": 38
     },
-    "candidate_external_callable_count": 1454,
+    "candidate_external_callable_count": 1449,
     "candidate_public_header_count": 183,
     "complete": false,
     "incomplete_reasons": [

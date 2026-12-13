@@ -111,7 +111,7 @@ class AArch64ParityInventoryTests(unittest.TestCase):
                 "does not change the capability ledger",
             ),
             (
-                lambda record: record["transitions"][-2].update(scope_cuts=["unrecorded-cut"]),
+                lambda record: record["transitions"][-1].update(scope_cuts=["unrecorded-cut"]),
                 "must name exactly the recorded scope cuts",
             ),
             (lambda record: record["transitions"][-1].update(capability_count=222), "capability count drifted"),

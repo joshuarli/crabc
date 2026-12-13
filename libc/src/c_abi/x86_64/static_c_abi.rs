@@ -900,8 +900,6 @@ mod ns_flagdata;
 mod ns_get16;
 #[path = "ns_get32.rs"]
 mod ns_get32;
-#[path = "ns_put16.rs"]
-mod ns_put16;
 #[path = "inet_address.rs"]
 mod inet_address;
 #[path = "inet_ntoa.rs"]
@@ -1259,12 +1257,8 @@ mod math_acosh;
 mod math_sincos;
 #[path = "math_pow.rs"]
 mod math_pow;
-#[path = "ns_put32.rs"]
-mod ns_put32;
 #[path = "ns_skiprr.rs"]
 mod ns_skiprr;
-#[path = "nameser_message_parser.rs"]
-mod nameser_message_parser;
 #[path = "inet_netof.rs"]
 mod inet_netof;
 #[path = "inet_network.rs"]
