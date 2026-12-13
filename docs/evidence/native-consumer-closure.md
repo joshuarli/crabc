@@ -10,9 +10,11 @@ static product through one bounded linker-admission change. That XSH matches an
 LLVM+musl control on every selected row, and the same hashed executable runs its
 smoke rows on an Asterinas guest. The pinned Forge release could not build the
 `-Z build-std` product. Once FRG-1 was fixed, Forge built it with no LLVM
-fallback, and the result matched on the same rows. The
-owner waived timing and performance gates on 2026-12-12, so cost attribution is
-structural only. See [executable replay](#executable-replay-2026-12-12). No
+fallback, and the result matched on the same rows. A
+bounded [measurement pass](#measurement-pass) then found one attributed runtime
+gain (traversal) and one attributed regression (startup, in the CRT). It found
+allocator-configuration effects on CPU and peak RSS, and no gain on a priority
+row. See [executable replay](#executable-replay-2026-12-12). No
 current capability is approved for deletion and no allocator, ABI or compiler
 adaptation is promoted.
 
@@ -384,21 +386,21 @@ allocator cohorts and label warm/cold caches and build profiles.
 | Decision input | Current result | Candidate gate once baseline exists |
 | --- | --- | --- |
 | Exact behavior and owned static inputs | Passed on the selected rows; [replay](#executable-replay-2026-12-12) | Required; no foreign target runtime or competing CRT/provider. |
-| Priority startup, JSON, spawn/pipeline and selected corpus time/CPU | Waived by the owner, 2026-12-12 | Roadmap proposal: >=10% on one preselected important row, no >5% regression on priority rows, with a baseline-derived absolute noise allowance where needed. |
-| Named burst/idle/pressure memory and tail latency | Waived by the owner, 2026-12-12 | Roadmap proposal: >=25% memory improvement; predeclare the workload/idle interval and reject material memory or P95/P99 regressions. |
-| Runtime versus allocator versus application/kernel attribution | Structural only: replaced components and allocator ownership | Explain which replaced component accounts for the gain before expanding runtime investment. |
+| Priority startup, JSON, spawn/pipeline and selected corpus time/CPU | [Measured](#measurement-pass): startup 1.19× owned/control (regression, CRT relocation check); JSON, spawn and pipeline no measurable difference; traversal 0.84× and sort 0.89× | Roadmap proposal: >=10% on one preselected important row, no >5% regression on priority rows, with a baseline-derived absolute noise allowance where needed. |
+| Named burst/idle/pressure memory and tail latency | Burst/idle: no measurable difference (177.7 vs 183.8 MB median, overlapping ranges); peak RSS 14–31% higher owned on JSON, traversal, awk and sort; tail latency not measured | Roadmap proposal: >=25% memory improvement; predeclare the workload/idle interval and reject material memory or P95/P99 regressions. |
+| Runtime versus allocator versus application/kernel attribution | Sampled and counted: CRT relocation check (startup), crabc string routines (traversal), allocator configuration (page faults and RSS), spawn disposition queries (syscalls only) | Explain which replaced component accounts for the gain before expanding runtime investment. |
 | Forge clean/warm/no-change/edit build cost | Waived by the owner, 2026-12-12. Forge builds the product after FRG-1; the store is reproducible and relinks through the owned linker, but store and `--no-store` output differ (FRG-2) | Declare separate per-build budgets after baseline; test product/backend/header changes and cache correctness before sharing stores. |
 | Same static executable on Asterinas | Witness, startup and SQLite pass on an Asterinas `main` kernel and a lane-built kernel | CRT/TLS then selected XSH behavior; explicit kernel capability refusals and support matrix. |
 
-The percentages remain proposals, not ratified budgets or measured wins.
+The percentages remain proposals, not ratified budgets.
 No numeric guest/build budget can honestly be selected from these absent
 baselines. A maintenance/security-only benefit needs the roadmap's explicit
 alternative decision.
 
 **Spend:** the replay took about 1.2 active worker-hours in one pass. The
-FRG-1 fix and the Forge rerun took about 0.8 more, and the LTO and
-cache-identity checks about 0.5, inside the
-two-pass/eight-hour cap. Admission did not need broad toolchain or runtime
+FRG-1 fix and the Forge rerun took about 0.8 more, the LTO and
+cache-identity checks about 0.5, and the measurement pass about 0.8, inside
+the two-pass/eight-hour cap. Admission did not need broad toolchain or runtime
 repair.
 
 The next result is either concrete owned artifact/behavior/cost evidence with
@@ -637,24 +639,148 @@ reproducible on its own, and the store-built `xsh` passes the startup and
 SQLite rows. This is filed as [Forge FRG-2][forge-frg2]. Until it is fixed, a
 qualification build has to state its store mode.
 
+### Measurement pass
+
+The owner lifted the timing waiver for one bounded pass comparing the owned
+`xsh` (`550debb2…`) with the LLVM+musl control (`0da27319…`). Both are the
+audited binaries above. It ran on the native x86-64 host (32 CPUs, Alpine).
+`perf-gate-ready` passed before and after the timed run. An earlier attempt
+overlapped an unrelated build and was discarded.
+
+**Method.** The cases are XSH's own [core workloads][xsh-core-cases], prepared
+with `prepare_case` into fresh fixtures, plus `startup.xsh`. Every run starts
+in a fresh working directory, and every run's exit status and exact stdout are
+checked. A startup sample is 20 invocations. Each case ran 21 owned/control
+pairs, alternating which side went first; the first pair was discarded. CPU is
+user plus system time from `wait4`, and peak RSS is `ru_maxrss`. Instruction,
+syscall and page-fault counts ran separately with `perf stat -e
+instructions:u,page-faults` and `strace -f -c`. They do not depend on host
+load. For sampled attribution, both binaries were relinked unstripped with
+`cargo rustc … -- -C strip=none -C debuginfo=0`; only the `xsh` unit rebuilt.
+`perf record -e instructions:u` then ran 100 startups and one run of each
+large case.
+
+| Case | Owned CPU | Control CPU | Owned/control, median (range) | Owned peak RSS | Control peak RSS |
+| --- | --- | --- | --- | --- | --- |
+| startup, per invocation | 0.75 ms | 0.63 ms | **1.19** (1.00–1.35) | 23.6 MiB | 23.6 MiB |
+| core-json-large | 23.9 ms | 25.3 ms | 0.95 (0.91–1.03) | 27.6 MiB | 24.2 MiB |
+| core-spawn-large | 7.6 ms | 8.2 ms | 0.96 (0.73–1.25) | 23.6 MiB | 23.6 MiB |
+| core-pipeline-large | 9.5 ms | 9.6 ms | 1.00 (0.86–1.08) | 23.6 MiB | 23.6 MiB |
+| core-traversal-large | 11.9 ms | 14.2 ms | **0.84** (0.76–0.96) | 35.9 MiB | 27.3 MiB |
+| core-awk-medium | 243.7 ms | 251.5 ms | 0.97 (0.95–0.98) | 66.4 MiB | 56.2 MiB |
+| core-sort-medium | 21.4 ms | 23.9 ms | **0.89** (0.83–0.95) | 53.4 MiB | 41.8 MiB |
+
+Bold marks the ratios that clear both the pair spread and 10%. JSON, spawn,
+pipeline and awk show no measurable difference.
+
+| Case | User instructions, owned / control | Page faults, owned / control | Syscalls, owned / control |
+| --- | --- | --- | --- |
+| startup | 1.34 M / 0.52 M | — | 120 / 146 |
+| core-json-large | 373 M / 362 M | 367 / 1,432 | 152 / 208 |
+| core-spawn-large | 16.1 M / 14.6 M | — | 4,150 / 2,245 |
+| core-pipeline-large | 17.4 M / 16.1 M | — | 7,904 / 4,086 |
+| core-traversal-large | 117 M / 128 M | 337 / 2,782 | 2,994 / 3,143 |
+| core-awk-medium | 3,376 M / 3,350 M | 379 / 3,741 | 429 / 472 |
+| core-sort-medium | 219 M / 213 M | 381 / 3,957 | 362 / 535 |
+
+**Burst and idle memory.** A probe builds four rounds of 32,000 1 KiB strings
+with `par-map(jobs: 4)`, then writes a marker and sleeps. RSS was read when
+the marker appeared and again 2 s later, over five alternating samples per
+side. The median was 177.7 MB owned and 183.8 MB control. The ranges overlap
+(173–198 MB against 165–206 MB). Neither side gave memory back while idle. This
+is no measurable difference, and it is far from the proposed 25% memory
+budget.
+
+**Attribution.**
+
+- **Startup regression: crabc's CRT.** The owned `rcrt1` checks every
+  static-PIE relocation against the program headers. For each of `xsh`'s
+  10,156 `R_X86_64_RELATIVE` entries it scans the headers for the
+  containing writable `PT_LOAD` ([`crt/src/x86_64_rcrt1.rs`](../../crt/src/x86_64_rcrt1.rs)).
+  This hardened loop is 41% of owned startup instructions, about 540 K.
+  musl's `_start_c` takes about 100 K. It explains about half of the
+  0.8 M-instruction startup gap. The rest is spread over the allocator, libc
+  and application code. The fix is local, for example deciding the writable
+  range once, and keeps the check.
+- **Traversal gain: crabc's string routines and allocator.** In the control,
+  musl's `memcpy` and `memcmp` take 12.5% of traversal samples; in the owned
+  build `memcpy` takes 3%. Owned traversal also needs 9% fewer instructions
+  and an eighth of the page faults.
+- **Sort, JSON and awk: allocator configuration.** Owned sort needs 3% more
+  instructions but runs 11% faster. Across these cases the owned process takes
+  about a tenth of the control's page faults and peaks 14–31% higher in RSS.
+  Both sides use mimalloc v3 for Rust: the control uses XSH's
+  `libmimalloc-sys` 0.1.49 (3.3.2) beside musl's malloc, and the owned build
+  uses crabc's single C mimalloc 3.5.0. The gain is a fault-versus-residency
+  tradeoff in that allocator's configuration, not in crabc's libc code. This
+  pass did not isolate which option causes it.
+- **Spawn.** Owned `posix_spawn` asks for the disposition of all 64 signals
+  in the child, because crabc has no musl `handler_set` cache. That is about
+  30 extra `rt_sigaction` calls per spawn, and 3,904 across the pipeline case.
+  It adds 7–10% user instructions and has no measurable CPU effect.
+
+**Required capabilities.** The check took the undefined symbols of every
+target rlib in the owned `xsh` link (207 rlibs, `xsht` excluded) and
+matched them against the 3,009 public symbols `libc.a` defines. XSH, Rust
+`std` and the bundled C libraries reference 239 of them. This is an upper
+bound taken before LTO removes dead code. The link trace is no finer: the
+linker loads all 2,026 `libc.a` members, which are Rust codegen units, and
+section GC does the pruning. Ranked by count and by use in the measured paths:
+
+| Rank | Area (header) | Referenced | Measured hot or behavior-critical |
+| --- | --- | --- | --- |
+| 1 | Memory and strings (`stdlib.h` allocation, `string.h`) | 14 + 13 | `memcpy`, `memcmp`, `malloc` family on every case |
+| 2 | Process creation and signals (`spawn.h`, `signal.h`, `sys/wait.h`, `unistd.h` `fork`/`exec*`/`setpgid`) | 13 + 12 + 2 + part of 46 | spawn and pipeline |
+| 3 | Files and directories (`unistd.h`, `sys/stat.h`, `fcntl.h`, `dirent.h`, `sys/uio.h`, `stdio.h` renames) | most of 46 + 12 + 4 + 5 + 4 + 7 | traversal, startup |
+| 4 | Threads and TLS (`pthread.h`, `sched.h`) | 19 + 4 | `par-map`, SQLite |
+| 5 | Sockets and name resolution (`sys/socket.h`, `netdb.h`, `poll.h`) | 17 + 4 + 1 | network rows |
+| 6 | Time (`time.h`, `sys/time.h`) | 9 + 3 | — |
+| 7 | Identity (`pwd.h`, `grp.h`, `setres*id`) | 2 + 4 + part of 46 | — |
+| 8 | Narrow consumers: `regex.h` (4), `locale.h` (3), `math.h`/`tgmath.h` long double (6), `mqueue.h`/`semaphore.h`/`sys/sem.h` (7), `dlfcn.h` (4, SQLite extension loading), `swapon`/`klogctl`/`prctl`/`flock`/`sendfile` | 33 | regex and numeric rows |
+
+The other 2,770 public symbols are not referenced by XSH. That makes them
+candidates for removal only once the selected Asterinas userspace has had the
+same check. Internal dependencies, meaning libc code reached only through the
+symbols above, were not separated out in this pass.
+
 ### Cost attribution and proposed decision
 
-Timing and performance gates are waived, so this pass records which components
-the owned build replaces, not what they cost:
+The [measurement pass](#measurement-pass) puts numbers on the replaced
+components:
 
 - **Runtime:** crabc replaces the CRT, libc, compiler helpers and unwinder.
   Static admission needed one bounded linker change and a target C header
-  boundary. No crabc runtime defect appeared in the selected rows.
-- **Allocator:** the existing product already gives XSH one allocator for Rust
-  and C. Normal XSH splits them between mimalloc and musl. Nothing in this
-  artifact motivates adapting the donor allocator; its case rests on memory
-  evidence, which is waived.
+  boundary, and no crabc runtime defect appeared in the selected rows. Measured
+  effect: one gain and one regression, both attributed. crabc's string
+  routines account for part of the 16% traversal gain. The hardened
+  relocation check in the CRT accounts for about half of the 19% startup
+  regression, and that fix is local.
+- **Allocator:** the product already gives XSH one allocator for Rust and C.
+  Its mimalloc 3.5.0 configuration cuts page faults about tenfold, which buys
+  11% CPU on sort, and costs 14–31% more peak RSS. Burst and idle memory show
+  no measurable difference. Nothing measured motivates the donor allocator
+  (N1). The fault-versus-residency tradeoff is a configuration question about
+  the allocator already shipped.
 - **Compiler:** LLVM remains the distribution control. After FRG-1, Forge
   builds the same product against the owned runtime and matches on the
   selected rows. Its whole-program mode stands in for fat LTO. Its store
   reuses every library unit, always relinks through the owned linker, and is
   reproducible. Store-mode output still differs from `--no-store` output
   (FRG-2).
+
+Against the proposed budgets: no priority row (startup, JSON, spawn/pipeline)
+improves by 10% or more, startup regresses by more than 5%, and memory misses
+the 25% budget in the wrong direction on peak RSS. The two rows that clear 10%,
+traversal and sort, were not preselected priorities.
+
+**Proposed decision (awaiting the owner): narrow go, no expansion.** Keep and
+maintain the static sysroot. Run N3, cutting scope against the 239 referenced
+symbols once Asterinas userspace has had the same check. Run one targeted N4
+item, the CRT relocation check, and re-measure startup. Drop N1, and drop
+broad N4 runtime work. Scope N2 to qualifying the existing sysroot for these two
+consumers, with no new ABI. The spawn disposition queries and the allocator's
+residency tradeoff are recorded but not scheduled. Neither has a measured CPU
+or memory cost on a priority row.
 
 The owner decided on 2026-12-12 to keep the static XSH path and to hold
 allocator adaptation, runtime expansion and Forge distribution claims. After the

@@ -20,8 +20,9 @@ the runtime scope drivers. [Forge integration](#forge-integration) is part of
 N0–N5, not a new general toolchain or portability campaign.
 
 **Owner waiver, 2026-12-12: timing and performance gates are waived until
-further notice.** N0 decisions use behavior, link/ELF and structural cost
-evidence; no timing, RSS or sampled-attribution result is required or claimed.
+further notice.** The owner approved one exception: the bounded N0
+[measurement pass](evidence/native-consumer-closure.md#measurement-pass). No
+other timing, RSS or sampled-attribution result is required or claimed.
 
 **N0 executable replay, 2026-12-12: Linux static proof PASS; Forge PASS after FRG-1.** The
 [replay](evidence/native-consumer-closure.md#executable-replay-2026-12-12)
@@ -61,6 +62,24 @@ control. Allocator adaptation and runtime expansion stay held. The two Forge
 questions left open by this decision are settled: Forge's whole-program mode
 stands in for fat LTO, and the store relinks every time; store and
 `--no-store` builds still differ (FRG-2).
+
+**N0 measurement pass, 2026-12-12: no gain on a priority row.** The owned and
+control `xsh` binaries were compared in 20 alternating pairs on the native
+host, with instruction, fault and syscall counts and sampled attribution.
+
+- Startup is 19% slower in CPU. About half of the gap is the CRT's
+  per-relocation program-header scan ([CRAB-33](../TODO.md)).
+- JSON, spawn and pipeline show no measurable difference.
+- Traversal (−16%) and sort (−11%) improve. The gains come from crabc's string
+  routines and from the allocator's configuration, which cuts page faults
+  about tenfold.
+- Peak RSS is 14–31% higher. Burst and idle memory show no difference.
+- XSH references 239 of `libc.a`'s 3,009 public symbols.
+
+**Proposed decision, awaiting the owner:** narrow go, no expansion. Maintain
+the static sysroot. Run N3 against the referenced set once Asterinas has had
+the same check, plus the single N4 startup fix (CRAB-33). Drop N1 and broad N4.
+Scope N2 to qualifying the existing sysroot.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;
