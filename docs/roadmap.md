@@ -152,7 +152,11 @@ consumer-driven acceptance. Extend the cut record to non-callable
 declarations first, then take families one by one, retiring each family's
 runner and receipt steps with it.
 
-**Joint guest qualification, 2026-12-13: steps 1 and 3 pass; step 2 blocked.**
+**Joint guest qualification, 2026-12-13: steps 1, 2 and 3 pass; step 2 on fresh kernels under KVM.**
+Step 2 now passes on a fresh LLVM and Forge kernel pair under KVM and
+Firecracker ([evidence](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)).
+Its Forge backend is the unmerged freestanding x86 branch (Forge PR #8). The
+text below records why the original pins could not be used.
 The [run](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)
 pins reproducible Forge `--no-store` crabc-linked and musl-linked XSH builds.
 Both run startup and SQLite as `/init` on one fixed Asterinas kernel under

@@ -875,6 +875,39 @@ for Forge links (`76e76801f`), and that the pair and replay scripts hard-code
 the lost images, QEMU 11.0.5 and the old entry addresses, so a new pair needs
 them parameterized.
 
+**Step 2 on fresh kernels under KVM, 2026-12-13: pass.** The Asterinas
+[KVM qualification receipt](https://github.com/laputa-systems/asterinas/blob/9b4ee881bd7ea9f673827ba48c293e7e6dcbd1a8/docs/forge-pvh-kvm-qualification.md)
+built a fresh control and candidate from Asterinas `68256e43c` on threadripper
+(AMD Ryzen 9 9950X, Linux 7.2.9, `kvm_amd`). They are not the lost pins. The
+LLVM kernel is `0b817cb1…`. The Forge kernel `0c57f041…` uses the
+freestanding x86 backend from Forge
+[PR #8](https://github.com/laputa-systems/forge/pull/8) at `debee9a0`, which
+is open and unmerged and adds the CPUID fix `be0fe2bc`. Without that fix, the
+Forge kernel resets before any serial output. QEMU 11.0.5 ran with explicit
+KVM, confirmed through QMP `query-kvm`, and Firecracker v1.18.0 ran as a
+separate gate.
+
+| Case | LLVM | Forge |
+| --- | --- | --- |
+| PVH pair: PID 1 marker, missing-init rejects | pass | pass |
+| crabc XSH `cea5da89…` and musl XSH `7a077764…`: startup, SQLite, missing-init, process/filesystem and its deliberate mismatch | pass | pass |
+| Firecracker PVH pair | pass | pass |
+| ext2 writer, `e2fsck -fn`, blank-disk negative | pass | pass |
+| ext2 fresh-VM reader on a read-only device | fail | fail |
+
+The byte-identical crabc-linked XSH behaves the same on both kernels, and so
+does the musl control. The ext2 reader returns the exact record, then fails
+unmount with EIO on both kernels and both runtimes. The single rejected block
+request is a WRITE of inode 12's access time from the read-only mount. This is
+an Asterinas ext2 defect, not a crabc or Forge one.
+
+Caveats: the native core/alloc candidate could not be rebuilt, because its
+guest source `0fb0860c` is lost. Two plugin builds from the same commit differ
+only in `.rustc` and `.note.gnu.build-id` (identical `.text`). The
+refactored LLVM kernel build no longer reproduces the first run's
+`0616fb9a…`. Step 4 can proceed on this pair, sending the ext2 read-only
+atime write to Asterinas.
+
 **Step 3: pass.** Both builds ran as `/init` on one fixed kernel, the
 Asterinas `main` kernel `fdd83111…` recorded under [Asterinas
 guest](#asterinas-guest). QEMU 11.1.2 used TCG, Q35, `-cpu max`, one vCPU,
