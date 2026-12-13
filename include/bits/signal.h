@@ -1,5 +1,4 @@
 #if defined(__x86_64__)
-#if defined(__x86_64__)
 #if defined(_POSIX_SOURCE) || defined(_POSIX_C_SOURCE) \
  || defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) || defined(_BSD_SOURCE)
 
@@ -152,7 +151,6 @@ typedef struct __ucontext {
 
 #define _NSIG 65
 
-#endif
 #elif defined(__aarch64__)
 /* musl 1.2.6 aarch64/bits/signal.h, MIT licensed. */
 #if defined(_POSIX_SOURCE) || defined(_POSIX_C_SOURCE) \

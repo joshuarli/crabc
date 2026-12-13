@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 34
+Next: 35
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -91,15 +91,6 @@ Next: 34
 - **Recommendation:** Record which environment each module needs (host, image, image without network) where the runner can read it, make the runner skip with a reason elsewhere, and get one command that passes at the head in each environment. Acceptance: that command exits 0 on Lisa at the current head.
 - **Fix with:** test-audit
 - **Effort:** M
-
-### CRAB-34 · P3 · Three header generator checks fail at main
-
-- **Area:** Harness generators
-- **Where:** compat/x86_64/header_abi_matrix.py, header_record_layout_matrix.py, header_callable_inventory.py; their checked reports under compat/x86_64/generated/ and header_callable_inventory.json
-- **Problem:** In the pinned image at `a9b1bcfe3`, `header_abi_matrix.py --check` fails ("extension tgkill reviewed row has additional raw declaration differences"), `header_record_layout_matrix.py --check` reports "output drifted", and `header_callable_inventory.py --check` is stale on line numbers only. Their checked reports cannot be regenerated, so a header change leaves them describing the old headers; the N3 `ether` cut hit this.
-- **Recommendation:** Decide with the N3 parity migration whether these matrices stay as gates. If they stay, fix the tgkill row and the layout drift, regenerate, and make each `--check` pass at the head.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ### CRAB-23 · P4 · Validators and the parity ledger read plan.md, blocking its move into the roadmap
 
