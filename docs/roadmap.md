@@ -111,14 +111,46 @@ recorded cuts from the pinned-musl baseline, and an unrecorded removal still
 fails. The frozen AArch64 settlement now records each capability-ledger
 change as a transition
 ([scope cuts and settlement transitions](evidence/x86-aarch64-parity-inventory.md#scope-cuts-and-settlement-transitions)).
-Resume: rebase the parked commit onto the migration. Delete
-`netinet/ether.h` instead of keeping its stub, and record the cut with its
-coverage-ledger edit and settlement transition. Continue family by family.
-Partial cuts can record callables only. A family that removes a type, object
-or non-callable macro from a retained header (for example `getdate_err` or
-`struct file_handle`) needs its own baseline change. Before the first
-whole-header cut is qualified, the native header-closure runners read the
-cut record and derive their rosters and counts from it.
+**Cuts landed, 2026-12-13 (`d38f7e672`).** The native header-closure
+runners now derive their rosters from the cut record (CRAB-35 closed). Seven
+families are cut, each with its group and settlement transition: `ether`
+(with `netinet/ether.h`), `insque`/`remque`, `a64l`/`l64a` (with
+`crabc_rs::numeric`), `getusershell` and its pair, `cuserid`, `getpass`,
+and `lfind`/`lsearch` (with the facade's linear-search helpers). Rebuilt
+against the cut product (`libc.a` `afaaefe3…`), crabc-linked XSH is still
+byte-identical at `cea5da89…`, so the step 1 and step 3 results carry over
+unchanged. One of four fresh builds, made right after a failed attempt in
+the same tree, gave `507d7222…` instead; the cause is not established.
+
+Next slice. The remaining families are tied to the old receipt and
+qualification dispatch rather than to consumers:
+
+- `getdate` (`getdate_err` in `<time.h>`), file handles (`struct
+  file_handle` in `<fcntl.h>`) and `hsearch` (`ENTRY`, `ACTION`,
+  `struct hsearch_data` in `<search.h>`) remove non-callable declarations
+  from retained headers. The cut record needs to cover types, objects and
+  macros first; `L_cuserid` in `<stdio.h>` waits on the same change.
+- crypt and DES are steps of `qualification_candidate.py`
+  (`--crypt-profile`, `owned_crypt_profile.py`); `fmtmsg` shares
+  `legacy_misc.rs` with DES.
+- utmp shares the `owned_account_files` runner; `wordexp` and `strfmon`
+  sit in the text/locale numeric receipt chain; legacy clock administration
+  sits in the calendar receipt contract and the `owned-legacy-time` runner.
+- SysV IPC keeps `semctl` (XSH uses it), so `sys/sem.h` stays and `semctl`
+  needs its own runner once `semget`, `semop` and `semtimedop` go.
+- C11 threads and the `drand48`/BSD random generators touch `lrand48.h`,
+  a project-only header in the selected-projection exclusion list.
+  `ecvt`/`fcvt`/`gcvt` share the decimal engine in `float_parse_locale.rs`.
+- `ioperm`/`iopl` share the kernel-administration runner with `arch_prctl`,
+  and `<sys/io.h>` keeps its inline port I/O. `fanotify` can lose only its
+  two functions; `FAN_EVENT_NEXT` and `FAN_EVENT_OK` are not cut.
+- In nameser, only the listed `ns_*` symbols go; `ns_get16`, `ns_get32` and
+  `ns_skiprr` are referenced.
+
+Unwinding each of these is the N3 migration of receipt dispatch to
+consumer-driven acceptance. Extend the cut record to non-callable
+declarations first, then take families one by one, retiring each family's
+runner and receipt steps with it.
 
 **Joint guest qualification, 2026-12-13: steps 1 and 3 pass; step 2 blocked.**
 The [run](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)
