@@ -46434,9 +46434,9 @@
     },
     {
       "candidate": {
-        "count": 125,
+        "count": 123,
         "kind_counts": {
-          "function": 88,
+          "function": 86,
           "macro": 31,
           "record": 1,
           "typedef": 5
@@ -46446,7 +46446,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 125,
+      "matched_identity_count": 123,
       "profile": "c11-gnu",
       "reference": {
         "count": 125,
@@ -46459,15 +46459,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 123,
+        "count": 121,
         "kind_counts": {
-          "function": 88,
+          "function": 86,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -46477,7 +46486,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 123,
+      "matched_identity_count": 121,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 123,
@@ -46490,7 +46499,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -46554,9 +46572,9 @@
     },
     {
       "candidate": {
-        "count": 102,
+        "count": 100,
         "kind_counts": {
-          "function": 70,
+          "function": 68,
           "macro": 27,
           "typedef": 5
         }
@@ -46565,7 +46583,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 102,
+      "matched_identity_count": 100,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 102,
@@ -46577,15 +46595,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 116,
+        "count": 114,
         "kind_counts": {
-          "function": 80,
+          "function": 78,
           "macro": 31,
           "typedef": 5
         }
@@ -46594,7 +46621,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 116,
+      "matched_identity_count": 114,
       "profile": "c11-bsd",
       "reference": {
         "count": 116,
@@ -46606,15 +46633,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 123,
+        "count": 121,
         "kind_counts": {
-          "function": 88,
+          "function": 86,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -46624,7 +46660,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 123,
+      "matched_identity_count": 121,
       "profile": "cxx17-strict",
       "reference": {
         "count": 123,
@@ -46637,7 +46673,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -65886,7 +65931,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288569,
+    "matched_identity_count": 288559,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -65901,7 +65946,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_identity_count": 6686,
+    "scope_cut_identity_count": 6696,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 56,

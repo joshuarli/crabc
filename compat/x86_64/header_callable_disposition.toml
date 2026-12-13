@@ -104,3 +104,12 @@ source_oracle = "Pinned musl 1.2.6 search.h and src/search/insque.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer references the intrusive queue entry points."
 headers = []
 members = ["insque", "remque"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-a64l-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 stdlib.h and src/misc/a64l.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer references the radix-64 entry points."
+headers = []
+members = ["a64l", "l64a"]

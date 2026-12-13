@@ -13000,30 +13000,48 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 98,
+      "candidate_callable_count": 96,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 98,
+      "matched_callable_count": 96,
       "profile": "c11-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 98,
+      "candidate_callable_count": 96,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 98,
+      "matched_callable_count": 96,
       "profile": "cxx17-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
       "candidate_callable_count": 41,
@@ -13052,43 +13070,70 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 77,
+      "candidate_callable_count": 75,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 77,
+      "matched_callable_count": 75,
       "profile": "c11-xopen-700",
       "reference_callable_count": 77,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 90,
+      "candidate_callable_count": 88,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 90,
+      "matched_callable_count": 88,
       "profile": "c11-bsd",
       "reference_callable_count": 90,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 98,
+      "candidate_callable_count": 96,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 98,
+      "matched_callable_count": 96,
       "profile": "cxx17-strict",
       "reference_callable_count": 98,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
       "candidate_callable_count": 1,
@@ -21780,7 +21825,7 @@
     "incomplete_reasons": [
       "1 pinned-musl header/profile rows are oracle-not-applicable"
     ],
-    "matched_callable_count": 34186,
+    "matched_callable_count": 34176,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_visible_callable_count": 21,
     "oracle_not_applicable_row_count": 1,
@@ -21794,7 +21839,7 @@
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_callable_count": 506
+    "scope_cut_callable_count": 516
   },
   "target": "x86_64-unknown-linux-musl"
 }

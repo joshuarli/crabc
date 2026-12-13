@@ -63,14 +63,8 @@ static int check_scheduler_netdb_boundary(void)
  * the installed owned product, with their signed/byte-range contracts intact. */
 static int check_c_utility_boundary(void)
 {
-    static const long values[] = { 0, 1, -1, 2147483647L, -2147483647L - 1, 305419896L };
-    long (*decode)(const char *) = a64l;
     void (*swap_pairs)(const void *, void *, ssize_t) = swab;
     void (*erase)(void *, size_t) = explicit_bzero;
-    for (size_t index = 0; index < sizeof values / sizeof values[0]; ++index) {
-        errno = EILSEQ;
-        CHECK(decode(l64a(values[index])) == values[index] && errno == EILSEQ);
-    }
     const unsigned char source[] = { 1, 2, 3, 4, 5, 6, 7 };
     unsigned char destination[9];
     memset(destination, 0xa5, sizeof destination);

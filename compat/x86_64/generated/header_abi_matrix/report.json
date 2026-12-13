@@ -55562,9 +55562,9 @@
     },
     {
       "candidate": {
-        "count": 125,
+        "count": 123,
         "kind_counts": {
-          "function": 88,
+          "function": 86,
           "macro": 31,
           "record": 1,
           "typedef": 5
@@ -55577,7 +55577,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 125,
+        "matched_count": 123,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55593,13 +55593,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l",
+          "signature": "long (const char *)|mangled=a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a",
+          "signature": "char *(long)|mangled=l64a"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 123,
+        "count": 121,
         "kind_counts": {
-          "function": 88,
+          "function": 86,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -55612,7 +55623,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 123,
+        "matched_count": 121,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55628,7 +55639,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l",
+          "signature": "long (const char *)|mangled=a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a",
+          "signature": "char *(long)|mangled=l64a"
+        }
+      ]
     },
     {
       "candidate": {
@@ -55698,9 +55720,9 @@
     },
     {
       "candidate": {
-        "count": 102,
+        "count": 100,
         "kind_counts": {
-          "function": 70,
+          "function": 68,
           "macro": 27,
           "typedef": 5
         }
@@ -55712,7 +55734,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 102,
+        "matched_count": 100,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55727,13 +55749,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l",
+          "signature": "long (const char *)|mangled=a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a",
+          "signature": "char *(long)|mangled=l64a"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 116,
+        "count": 114,
         "kind_counts": {
-          "function": 80,
+          "function": 78,
           "macro": 31,
           "typedef": 5
         }
@@ -55745,7 +55778,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 116,
+        "matched_count": 114,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55760,13 +55793,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l",
+          "signature": "long (const char *)|mangled=a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a",
+          "signature": "char *(long)|mangled=l64a"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 123,
+        "count": 121,
         "kind_counts": {
-          "function": 88,
+          "function": 86,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -55779,7 +55823,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 123,
+        "matched_count": 121,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55795,7 +55839,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "a64l",
+          "signature": "long (const char *)|mangled=a64l"
+        },
+        {
+          "kind": "function",
+          "name": "l64a",
+          "signature": "char *(long)|mangled=l64a"
+        }
+      ]
     },
     {
       "candidate": {

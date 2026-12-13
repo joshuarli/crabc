@@ -182,7 +182,6 @@ _ns_flagdata
 _pthread_cleanup_pop
 _pthread_cleanup_push
 _setjmp
-a64l
 abs
 accept
 accept4
@@ -665,7 +664,6 @@ jnf
 jrand48
 kill
 killpg
-l64a
 labs
 lchmod
 lchown

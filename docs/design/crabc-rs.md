@@ -129,7 +129,7 @@ Rust application
 
 | Module | Darwin status | Notes |
 | --- | --- | --- |
-| `buffer`, `collections`, `ffi`, `numeric`, `path` | Ported | Target-neutral; unchanged |
+| `buffer`, `collections`, `ffi`, `path` | Ported | Target-neutral; unchanged |
 | `fd` | Ported | `AT_FDCWD` is `-2`; closing calls libSystem `close` |
 | `io` | Ported | No `ReadWriteFlags`, `preadv2`, `pwritev2` or `sync_file_range`; a vectored call with no segments fails with `EINVAL` |
 | `pipe` | Ported | `pipe2`; `PIPE_BUF` is 512; no packet mode or splice family |

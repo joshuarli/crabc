@@ -56,7 +56,6 @@ intmax-arithmetic	run_intmax_arithmetic_header_abi.sh
 ioctl	run_ioctl_header_abi.sh
 isatty	run_isatty_header_abi.sh
 issetugid	run_issetugid_header_abi.sh
-l64a	run_l64a_header_abi.sh
 lchown	run_lchown_header_abi.sh
 legacy-misc	run_legacy_misc_header_abi.sh
 linear-search	run_linear_search_header_abi.sh

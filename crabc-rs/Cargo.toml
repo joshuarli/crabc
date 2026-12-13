@@ -367,11 +367,6 @@ path = "examples/descriptor_direct_probe.rs"
 crate-type = ["staticlib"]
 
 [[example]]
-name = "numeric_legacy_direct_probe"
-path = "examples/numeric_legacy_direct_probe.rs"
-crate-type = ["staticlib"]
-
-[[example]]
 name = "readiness_direct_probe"
 path = "examples/readiness_direct_probe.rs"
 crate-type = ["staticlib"]

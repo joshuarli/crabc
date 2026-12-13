@@ -46,6 +46,16 @@
       "scope_cuts": [
         "n3-cut-insque-v1"
       ]
+    },
+    {
+      "capability_count": 221,
+      "capability_ledger_sha256": "6813b25dba8f9317cd438aa61f45b3d2a12f652ae45676e13b2661044964ddd8",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: remove the a64l/l64a radix-64 family and its crabc-rs numeric codec.",
+      "scope_cuts": [
+        "n3-cut-a64l-v1"
+      ]
     }
   ]
 }

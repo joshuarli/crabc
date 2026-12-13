@@ -1629,8 +1629,6 @@ STRING_DUPLICATION_SYMBOLS = ("strdup", "strndup")
 
 STRSIGNAL_SYMBOLS = ("strsignal",)
 
-L64A_SYMBOLS = ("l64a",)
-
 CTYPE_SYMBOLS = (
     "isalnum",
     "isalpha",

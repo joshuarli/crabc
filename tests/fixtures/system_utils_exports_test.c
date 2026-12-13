@@ -28,29 +28,7 @@ static int compare_ints_with_direction(const void *left, const void *right, void
 
 int main(void)
 {
-    const long value = 0x23456789L;
-    char *encoded;
-    long decoded;
     int priority;
-
-    encoded = l64a(value);
-    if (!encoded || !*encoded)
-        return 1;
-    decoded = a64l(encoded);
-    if (decoded != value)
-        return 2;
-    if (a64l(l64a(0xdeadbeefL)) != (long)(int32_t)0xdeadbeef)
-        return 3;
-    /* a64l retains the low 32-bit payload, even though long is 64-bit. */
-    if (a64l("./0123") != (long)(int32_t)((1u << 6) + (2u << 12) +
-                                            (3u << 18) + (4u << 24) +
-                                            (5u << 30)))
-        return 4;
-    if (a64l("2!") != 4)
-        return 5;
-    encoded = l64a(0);
-    if (!encoded || *encoded)
-        return 6;
 
     if (bsd_signal(SIGUSR1, SIG_IGN) != SIG_DFL)
         return 7;

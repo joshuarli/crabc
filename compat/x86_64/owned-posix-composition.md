@@ -10,7 +10,7 @@ The selected contracts follow pinned musl 1.2.6 revision
 `src/process/fork.c` and `posix_spawn.c`, `src/env`, `src/signal`,
 `src/stdio/{flockfile,funlockfile,fileno}.c`, `src/misc/syslog.c`,
 `src/sched/sched_rr_get_interval.c`, `src/network/ent.c`,
-`src/misc/a64l.c`, and `src/string/{swab,explicit_bzero}.c`.
+and `src/string/{swab,explicit_bzero}.c`.
 
 Before creating process state, the same installed-header object calls
 `sched_rr_get_interval(0, ...)` with a stale errno and validates its canonical
@@ -21,11 +21,11 @@ scheduler policy mutation, netdb enumeration, resolver state, or a public x86
 support boundary.
 
 The same object also proves the existing C utility providers are installed:
-`a64l` round-trips signed 32-bit values through `l64a`, `swab` copies complete
+`swab` copies complete
 byte pairs while preserving an odd trailing byte and adjacent canaries, and
 `explicit_bzero` clears only its requested range. These calls preserve errno.
-The unconditional `a64l.rs` and `memory_special.rs` owners retain the pinned
-source algorithms, and the default static export manifest records both.
+The unconditional `memory_special.rs` owner retains the pinned source
+algorithms, and the default static export manifest records both.
 
 The worker finishes its environment reads, installs a distinct signal mask,
 logs a message, locks the stream, and reports readiness through a pipe. The

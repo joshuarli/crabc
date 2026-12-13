@@ -31,6 +31,18 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 search.h and src/search/insque.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-a64l-v1",
+      "members": [
+        "a64l",
+        "l64a"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer references the radix-64 entry points.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/misc/a64l.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -401,7 +413,6 @@
         "_pthread_cleanup_pop",
         "_pthread_cleanup_push",
         "_setjmp",
-        "a64l",
         "abs",
         "accept",
         "accept4",
@@ -879,7 +890,6 @@
         "jrand48",
         "kill",
         "killpg",
-        "l64a",
         "labs",
         "lchmod",
         "lchown",
@@ -1712,9 +1722,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1517,
+    "candidate_external_callable_count": 1515,
     "declared_unverified_feature_callable_count": 314,
-    "default_static_callable_count": 1151,
+    "default_static_callable_count": 1149,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1723,8 +1733,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 9,
-    "missing_reference_declaration_record_count": 63,
+    "missing_reference_declaration_name_count": 11,
+    "missing_reference_declaration_record_count": 73,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,
