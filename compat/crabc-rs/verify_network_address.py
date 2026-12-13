@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that network-value and Ethernet codecs stay off the C ABI."""
+"""Verify that network-value probes stay off the C ABI."""
 
 from __future__ import annotations
 
@@ -13,15 +13,14 @@ from typing import Sequence
 
 
 # These probes must remain entirely in the native value layer. In particular,
-# the Ethernet codec may not regress to any of the four C codec entry points,
-# a neighboring C address/database helper, a byte-order/inet adapter, the
-# allocator, or TLS errno. Generic compiler lowering such as memcpy is not
+# the network values may not regress to a C address/database helper, a
+# byte-order/inet adapter, the allocator, or TLS errno. Generic compiler lowering such as memcpy is not
 # listed: it is not evidence of a public libc call by this facade.
 FORBIDDEN_SYMBOLS = (
     "htonl", "htons", "ntohl", "ntohs", "inet_addr", "inet_aton", "inet_ntoa",
     "inet_lnaof", "inet_makeaddr", "inet_netof", "inet_network",
-    "inet_ntop", "inet_pton", "strtoul", "strtoul_l", "sprintf", "snprintf", "ether_aton", "ether_aton_r", "ether_ntoa", "ether_ntoa_r",
-    "ether_hostton", "ether_line", "ether_ntohost", "getifaddrs", "freeifaddrs",
+    "inet_ntop", "inet_pton", "strtoul", "strtoul_l", "sprintf", "snprintf",
+    "getifaddrs", "freeifaddrs",
     "if_nameindex", "if_freenameindex", "__errno_location",
     "malloc", "calloc", "realloc", "free", "malloc_usable_size",
 )
@@ -51,14 +50,6 @@ PROBES = {
     "ipv4-classful": Probe(
         "libipv4_classful_direct_probe.a",
         "crabc_rs_ipv4_classful_direct_probe",
-    ),
-    "ethernet-address": Probe(
-        "libethernet_address_direct_probe.a",
-        "crabc_rs_ethernet_address_direct_probe",
-    ),
-    "ethers": Probe(
-        "libethers_direct_probe.a",
-        "crabc_rs_ethers_direct_probe",
     ),
 }
 

@@ -92,9 +92,29 @@ pub use crate::darwin::net::{
 #[path = "netdevice.rs"]
 pub mod netdevice;
 
-/// Explicit, bounded `/etc/ethers` parsing and native IPv6 constants.
-#[path = "ethers.rs"]
-pub mod ethers;
+/// The native value corresponding to C's `in6addr_any` object.
+pub const IN6ADDR_ANY: Ipv6Addr = Ipv6Addr::UNSPECIFIED;
+
+/// The native value corresponding to C's `in6addr_loopback` object.
+pub const IN6ADDR_LOOPBACK: Ipv6Addr = Ipv6Addr::LOCALHOST;
+
+/// Namespaced native values corresponding to C's IPv6 address objects.
+///
+/// These are values, not mutable C-compatible globals: callers can copy them,
+/// borrow them, or pass their octets to a separately owned socket address.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub struct Ipv6Constants;
+
+impl Ipv6Constants {
+    /// All-zero IPv6 address (`in6addr_any`).
+    pub const ANY: Ipv6Addr = Ipv6Addr::UNSPECIFIED;
+    /// Alias using the standard Rust address name.
+    pub const UNSPECIFIED: Ipv6Addr = Ipv6Addr::UNSPECIFIED;
+    /// IPv6 loopback address (`in6addr_loopback`).
+    pub const LOOPBACK: Ipv6Addr = Ipv6Addr::LOCALHOST;
+    /// Alias using the standard Rust address name.
+    pub const LOCALHOST: Ipv6Addr = Ipv6Addr::LOCALHOST;
+}
 
 /// Parses musl's legacy IPv4 number syntax into an owned address value.
 ///
@@ -283,152 +303,6 @@ fn parse_ipv4_legacy_part(value: &[u8]) -> Option<(u64, usize)> {
         return None;
     }
     Some((result, index))
-}
-
-/// An owned six-octet Ethernet (MAC) address.
-///
-/// The value is independent of the C `struct ether_addr` layout and owns no
-/// process-global conversion buffer. [`Self::parse`] accepts the useful
-/// `ether_aton_r` grammar—six colon-separated hexadecimal numbers, including
-/// one-digit values and the `0x` prefix accepted by `strtoul(..., 16)`—from a
-/// complete byte slice. Each component must contain at least one digit and fit
-/// in one octet; this explicit requirement rejects C's
-/// no-conversion/empty-component edge case instead of turning it into an
-/// accidental zero. The native address grammar deliberately excludes
-/// `strtoul`'s generic leading whitespace and sign conveniences: those are not
-/// address spellings. Trailing whitespace or any other trailing byte is
-/// likewise rejected by the complete-slice contract.
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-#[repr(transparent)]
-pub struct EthernetAddress([u8; 6]);
-
-impl EthernetAddress {
-    /// Creates an Ethernet address from its six wire-order octets.
-    #[must_use]
-    pub const fn new(octets: [u8; 6]) -> Self {
-        Self(octets)
-    }
-
-    /// Returns the six octets in wire order.
-    #[must_use]
-    pub const fn octets(self) -> [u8; 6] {
-        self.0
-    }
-
-    /// Parses a complete musl-style colon-separated Ethernet address.
-    ///
-    /// The length-delimited input must contain exactly six components and no
-    /// NUL terminator or trailing data. Failure is represented by `None`, so
-    /// this native API has no C static result, allocation, or TLS `errno`
-    /// interaction. Parsing writes no caller storage and never partially
-    /// publishes an address.
-    #[must_use]
-    pub fn parse(value: &[u8]) -> Option<Self> {
-        let mut octets = [0u8; 6];
-        let mut cursor = 0usize;
-        for (index, octet) in octets.iter_mut().enumerate() {
-            if index != 0 {
-                if value.get(cursor).copied() != Some(b':') {
-                    return None;
-                }
-                cursor += 1;
-            }
-            let (parsed, consumed) = parse_ethernet_component(&value[cursor..])?;
-            *octet = parsed;
-            cursor += consumed;
-        }
-        (cursor == value.len()).then_some(Self(octets))
-    }
-
-    /// Returns musl's canonical two-digit uppercase hexadecimal spelling.
-    ///
-    /// The returned `[u8; 17]` is an owned, non-NUL-terminated ASCII value:
-    /// six two-digit components and five colons. It replaces `ether_ntoa`'s
-    /// process-static buffer without requiring an allocator or caller-owned
-    /// mutable storage.
-    #[must_use]
-    pub const fn to_ascii_bytes(self) -> [u8; 17] {
-        let digits = *b"0123456789ABCDEF";
-        let mut output = [0u8; 17];
-        let mut index = 0usize;
-        while index < 6 {
-            let output_index = index * 3;
-            let value = self.0[index];
-            output[output_index] = digits[(value >> 4) as usize];
-            output[output_index + 1] = digits[(value & 0x0f) as usize];
-            if index != 5 {
-                output[output_index + 2] = b':';
-            }
-            index += 1;
-        }
-        output
-    }
-
-    /// Writes the canonical spelling into caller-provided storage.
-    ///
-    /// At least 17 bytes are required. The operation is all-or-nothing: a
-    /// short destination is rejected before any byte is changed, and success
-    /// returns the 17 bytes written. No terminating NUL is written.
-    pub fn write_to(self, destination: &mut [u8]) -> Option<usize> {
-        if destination.len() < 17 {
-            return None;
-        }
-        destination[..17].copy_from_slice(&self.to_ascii_bytes());
-        Some(17)
-    }
-}
-
-impl fmt::Display for EthernetAddress {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let text = self.to_ascii_bytes();
-        // SAFETY: `to_ascii_bytes` contains only ASCII bytes, so this is valid
-        // UTF-8 and remains entirely within the formatter's borrowed output.
-        let text = unsafe { core::str::from_utf8_unchecked(&text) };
-        formatter.write_str(text)
-    }
-}
-
-fn parse_ethernet_component(value: &[u8]) -> Option<(u8, usize)> {
-    let mut index = 0usize;
-    let prefixed = value.get(index).copied() == Some(b'0')
-        && matches!(value.get(index + 1).copied(), Some(b'x' | b'X'))
-        && value
-            .get(index + 2)
-            .copied()
-            .is_some_and(|byte| ethernet_hex_digit(byte).is_some());
-    if prefixed {
-        index += 2;
-    }
-
-    let digits_start = index;
-    let mut number = 0u64;
-    while let Some(byte) = value.get(index).copied() {
-        let Some(digit) = ethernet_hex_digit(byte) else {
-            break;
-        };
-        number = number.checked_mul(16)?.checked_add(digit as u64)?;
-        index += 1;
-    }
-    if index == digits_start {
-        // `0x` without a following digit follows strtoul's no-conversion
-        // behavior, but this bounded API rejects that malformed component.
-        return None;
-    }
-
-    if number > u8::MAX as u64 {
-        return None;
-    }
-    Some((number as u8, index))
-}
-
-#[inline]
-fn ethernet_hex_digit(byte: u8) -> Option<u8> {
-    match byte {
-        b'0'..=b'9' => Some(byte - b'0'),
-        b'a'..=b'f' => Some(byte - b'a' + 10),
-        b'A'..=b'F' => Some(byte - b'A' + 10),
-        _ => None,
-    }
 }
 
 /// An owned IPv4 or IPv6 address represented in network byte order.

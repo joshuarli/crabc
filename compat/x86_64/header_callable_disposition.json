@@ -1,6 +1,26 @@
 {
   "contract_schema": "crabc.x86_64-header-callable-disposition/v2",
-  "missing_reference_declaration_groups": [],
+  "missing_reference_declaration_groups": [
+    {
+      "headers": [
+        "netinet/ether.h"
+      ],
+      "id": "n3-cut-ether-v1",
+      "members": [
+        "ether_aton",
+        "ether_aton_r",
+        "ether_hostton",
+        "ether_line",
+        "ether_ntoa",
+        "ether_ntoa_r",
+        "ether_ntohost"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer references the Ethernet address or /etc/ethers entry points.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 netinet/ether.h and src/network/ether.c"
+    }
+  ],
   "oracle": "Pinned musl 1.2.6",
   "platform": "Linux/x86-64 little-endian",
   "primary_disposition": {
@@ -570,13 +590,6 @@
         "erfcl",
         "erff",
         "erfl",
-        "ether_aton",
-        "ether_aton_r",
-        "ether_hostton",
-        "ether_line",
-        "ether_ntoa",
-        "ether_ntoa_r",
-        "ether_ntohost",
         "euidaccess",
         "eventfd",
         "eventfd_read",
@@ -1689,9 +1702,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1526,
+    "candidate_external_callable_count": 1519,
     "declared_unverified_feature_callable_count": 314,
-    "default_static_callable_count": 1160,
+    "default_static_callable_count": 1153,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1700,8 +1713,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 0,
-    "missing_reference_declaration_record_count": 0,
+    "missing_reference_declaration_name_count": 7,
+    "missing_reference_declaration_record_count": 49,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

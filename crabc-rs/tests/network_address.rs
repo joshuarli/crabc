@@ -1,4 +1,4 @@
-use crabc_rs::net::{NetworkU16, NetworkU32};
+use crabc_rs::net::{Ipv6Addr, Ipv6Constants, NetworkU16, NetworkU32, IN6ADDR_ANY, IN6ADDR_LOOPBACK};
 
 #[test]
 fn network_values_keep_host_and_wire_order_explicit() {
@@ -22,4 +22,14 @@ fn network_values_are_copyable_and_compare_by_wire_value() {
     let second = first;
     assert_eq!(first, second);
     assert_eq!(first.to_host(), 53);
+}
+
+#[test]
+fn ipv6_constants_are_native_values_with_documented_contents() {
+    assert_eq!(IN6ADDR_ANY, Ipv6Addr::UNSPECIFIED);
+    assert_eq!(IN6ADDR_LOOPBACK, Ipv6Addr::LOCALHOST);
+    assert_eq!(Ipv6Constants::ANY, Ipv6Addr::UNSPECIFIED);
+    assert_eq!(Ipv6Constants::LOOPBACK, Ipv6Addr::LOCALHOST);
+    assert_eq!(IN6ADDR_ANY.octets(), [0; 16]);
+    assert_eq!(IN6ADDR_LOOPBACK.octets()[15], 1);
 }

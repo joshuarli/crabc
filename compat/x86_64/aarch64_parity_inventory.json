@@ -2,7 +2,7 @@
   "baseline": {
     "aarch64_dynamic_export_count": 1673,
     "aarch64_public_header_count": 183,
-    "capability_count": 223,
+    "capability_count": 221,
     "platform": "Linux/AArch64 little-endian"
   },
   "capabilities": [
@@ -556,18 +556,6 @@
       "aarch64_classification": "native-safe",
       "contract_state": "implemented-foundation",
       "id": "network.datagram-addressed",
-      "x86_family": "facade.direct"
-    },
-    {
-      "aarch64_classification": "native-safe",
-      "contract_state": "implemented-foundation",
-      "id": "network.ethernet-codec",
-      "x86_family": "facade.direct"
-    },
-    {
-      "aarch64_classification": "native-higher-level",
-      "contract_state": "implemented-foundation",
-      "id": "network.ethernet-database",
       "x86_family": "facade.direct"
     },
     {
@@ -1346,7 +1334,7 @@
     }
   ],
   "capability_state_counts": {
-    "implemented-foundation": 223
+    "implemented-foundation": 221
   },
   "families": [
     {
@@ -1373,7 +1361,7 @@
       "aarch64_gates": [
         "crabc-rs"
       ],
-      "capability_count": 135,
+      "capability_count": 133,
       "contract_state": "implemented-foundation",
       "id": "facade.direct",
       "verified_artifact_count": 0,
@@ -1481,7 +1469,7 @@
       "capability_count": 11,
       "contract_state": "implemented-foundation",
       "id": "libc.c-abi-compat",
-      "verified_artifact_count": 30,
+      "verified_artifact_count": 29,
       "verified_slice_count": 10
     },
     {
@@ -1680,6 +1668,16 @@
         "direction": "Owner direction of 2026-12-13: migrate N3 from musl-parity accounting to consumer-driven acceptance, with each owner-directed scope cut recorded and this settlement transitioned explicitly.",
         "reason": "The capability ledger now names compat/x86_64/header_callable_disposition.toml as the record of scope-cut symbols, which no capability may own; capabilities and their symbols are unchanged.",
         "scope_cuts": []
+      },
+      {
+        "capability_count": 221,
+        "capability_ledger_sha256": "8c4de82709ab4869871068132ab397dcd4b233d08d30e42c35cdf62eb5a7b8aa",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "The ether family is cut: network.ethernet-database and network.ethernet-codec leave the capability ledger, and network.ipv6-constants now cites crabc_rs::net.",
+        "scope_cuts": [
+          "n3-cut-ether-v1"
+        ]
       }
     ]
   },
@@ -1781,10 +1779,6 @@
     {
       "family": "libc.c-abi-compat",
       "id": "static-c-error-strings"
-    },
-    {
-      "family": "libc.c-abi-compat",
-      "id": "static-c-ether"
     },
     {
       "family": "libc.c-abi-compat",
@@ -3173,10 +3167,10 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "34ec8dffc8eba11b5790fbaa89ca9f464a3b07c18bc9772c2286079f2faa0b24",
+    "aarch64_capability_ledger": "8c4de82709ab4869871068132ab397dcd4b233d08d30e42c35cdf62eb5a7b8aa",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "4b9629474fc2f4c00a526f5ce49c5d01ac73ef9f2d188cd09dadb719d603c056"
+    "x86_static_c_exports": "9a5da57c92af81a88331fb7f3ea279cf02bd69fe4cfff7d50f0ff380a7122c87"
   },
   "unsupported_contracts": [
     {
@@ -3188,7 +3182,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1324,
-    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1257
+    "selected_static_export_count": 1317,
+    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1250
   }
 }

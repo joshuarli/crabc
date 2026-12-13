@@ -639,13 +639,13 @@ class HeaderCallableDispositionTests(unittest.TestCase):
 
     def test_cut_headers_move_their_matched_rows_to_the_scope_cut_comparison(self) -> None:
         group = DISPOSITION.MissingReferenceDeclarationGroup(
-            identifier="scope-cut-ether",
+            identifier="scope-cut-example",
             semantic_family="libc.c-abi-compat",
             resolution="scope-cut",
-            source_oracle="Pinned musl 1.2.6 netinet/ether.h",
+            source_oracle="Pinned musl 1.2.6 example.h",
             reason="No consumer references the entry points.",
-            headers=("netinet/ether.h",),
-            members=("ether_aton",),
+            headers=("example.h",),
+            members=("example_call",),
         )
         record = DISPOSITION.ScopeCutRecord((group,))
         baseline = {"matched": 1252, "oracle-not-applicable": 1}
@@ -660,16 +660,16 @@ class HeaderCallableDispositionTests(unittest.TestCase):
 
     def test_retained_public_headers_accept_a_recorded_cut_and_reject_an_unrecorded_one(self) -> None:
         group = DISPOSITION.MissingReferenceDeclarationGroup(
-            identifier="scope-cut-ether",
+            identifier="scope-cut-example",
             semantic_family="libc.c-abi-compat",
             resolution="scope-cut",
-            source_oracle="Pinned musl 1.2.6 netinet/ether.h",
+            source_oracle="Pinned musl 1.2.6 example.h",
             reason="No consumer references the entry points.",
-            headers=("netinet/ether.h",),
-            members=("ether_aton",),
+            headers=("example.h",),
+            members=("example_call",),
         )
         recorded = DISPOSITION.ScopeCutRecord((group,))
-        pinned = ("a.h", "b.h", "netinet/ether.h")
+        pinned = ("a.h", "b.h", "example.h")
 
         self.assertEqual(
             DISPOSITION.retained_public_headers(pinned, ("a.h", "b.h", "project-only.h"), recorded),

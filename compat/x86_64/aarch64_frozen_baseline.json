@@ -26,6 +26,16 @@
       "direction": "Owner direction of 2026-12-13: migrate N3 from musl-parity accounting to consumer-driven acceptance, with each owner-directed scope cut recorded and this settlement transitioned explicitly.",
       "reason": "The capability ledger now names compat/x86_64/header_callable_disposition.toml as the record of scope-cut symbols, which no capability may own; capabilities and their symbols are unchanged.",
       "scope_cuts": []
+    },
+    {
+      "capability_count": 221,
+      "capability_ledger_sha256": "8c4de82709ab4869871068132ab397dcd4b233d08d30e42c35cdf62eb5a7b8aa",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "The ether family is cut: network.ethernet-database and network.ethernet-codec leave the capability ledger, and network.ipv6-constants now cites crabc_rs::net.",
+      "scope_cuts": [
+        "n3-cut-ether-v1"
+      ]
     }
   ]
 }

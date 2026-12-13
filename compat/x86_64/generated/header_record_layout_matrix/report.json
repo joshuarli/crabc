@@ -73696,26 +73696,10 @@
       "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
       "profile": "c11-gnu",
       "reference": {
@@ -73730,26 +73714,10 @@
       "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -73764,26 +73732,10 @@
       "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
       "profile": "c11-strict",
       "reference": {
@@ -73798,26 +73750,10 @@
       "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -73832,26 +73768,10 @@
       "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -73866,26 +73786,10 @@
       "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
       "profile": "c11-bsd",
       "reference": {
@@ -73900,26 +73804,10 @@
       "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -253295,7 +253183,7 @@
       "flexible-tail": 31,
       "non-addressable-field": 10
     },
-    "candidate_public_header_count": 191,
+    "candidate_public_header_count": 190,
     "candidate_record_categories": {
       "anonymous-only": 452,
       "incomplete": 118
@@ -253303,8 +253191,9 @@
     "candidate_record_count": 2615,
     "comparison_counts": {
       "candidate-only-reviewed-project-c-abi-extension": 56,
-      "matched": 1280,
-      "oracle-not-applicable": 1
+      "matched": 1273,
+      "oracle-not-applicable": 1,
+      "scope-cut": 7
     },
     "complete": false,
     "incomplete_reasons": [

@@ -21,8 +21,8 @@ callable_extension_contract = "compat/x86_64/header_callable_extension_contract.
 # family. The callable matrices subtract recorded cuts from the pinned-musl
 # baseline; a callable or header that leaves the tree without a group fails
 # them, and the AArch64 settlement must name each group in a transition.
-# An empty array records that nothing has been cut.
-missing_reference_declaration_group = []
+# The groups are the array-of-tables entries at the end of this file; they must
+# stay last.
 
 [policy]
 compiler_derived_candidate_externals = true
@@ -86,3 +86,12 @@ resolution = "oracle-declared-no-provider"
 provider_target = "Pinned musl declares these names without a pinned x86 libc.a or libc.so provider; do not invent one"
 source_oracle = "Pinned musl 1.2.6 x86 header and archive export inventory"
 members = ["_flush_cache", "cachectl", "cacheflush", "getcontext", "makecontext", "pthread_mutexattr_getprioceiling", "pthread_mutexattr_setprioceiling", "setcontext", "swapcontext"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-ether-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 netinet/ether.h and src/network/ether.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer references the Ethernet address or /etc/ethers entry points."
+headers = ["netinet/ether.h"]
+members = ["ether_aton", "ether_aton_r", "ether_hostton", "ether_line", "ether_ntoa", "ether_ntoa_r", "ether_ntohost"]

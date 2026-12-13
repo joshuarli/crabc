@@ -2268,21 +2268,7 @@ native_boundary = "owned network-order byte representations with explicit host c
 uses_public_c_abi = false
 uses_errno_tls = false
 evidence = ["crabc-rs/src/net.rs", "crabc-rs/tests/network_address.rs", "crabc-rs/examples/network_address_direct_probe.rs", "compat/crabc-rs/verify_network_address.py"]
-rationale = "The value-only byte-order capability is naturally represented as typed network-order bytes. Interface discovery, static-buffer address helpers, Ethernet parsers, and hostname state remain distinct capabilities."
-
-[[capability]]
-id = "network.ethernet-database"
-kind = "semantic"
-symbols = ["ether_hostton", "ether_line", "ether_ntohost"]
-classification = "native-higher-level"
-status = "verified"
-rust_api = ["net::ethers::{parse_line, EthernetLine, EthernetRecord, EthernetDatabase}"]
-shared_impl = ["crabc_rs::net::ethers bounded caller-supplied database parser"]
-native_boundary = "borrowed bounded line records and an alloc-gated Rust-owned, source-ordered database; no implicit filesystem path, C ABI, static result, or TLS errno"
-uses_public_c_abi = false
-uses_errno_tls = false
-evidence = ["crabc-rs/src/ethers.rs", "crabc-rs/tests/ethers.rs", "crabc-rs/examples/ethers_direct_probe.rs", "compat/crabc-rs/verify_network_address.py"]
-rationale = "Musl 1.2.6 implements these three C entry points as failure stubs, whereas mature crabc deliberately provides /etc/ethers lookup. This native surface retains only the useful extension: callers explicitly supply bounded source bytes, valid records preserve raw non-UTF-8 hostnames and source order, and lookup is first-match ASCII case-insensitive. It does not claim musl parity or hide filesystem I/O."
+rationale = "The value-only byte-order capability is naturally represented as typed network-order bytes. Interface discovery, static-buffer address helpers, and hostname state remain distinct capabilities."
 
 [[capability]]
 id = "network.ipv6-constants"
@@ -2290,10 +2276,10 @@ kind = "semantic"
 symbols = ["in6addr_any", "in6addr_loopback"]
 classification = "rust-subsumed"
 status = "documented"
-rust_equivalent = "core::net::Ipv6Addr::{UNSPECIFIED, LOCALHOST}; crabc_rs::net::ethers::{IN6ADDR_ANY, IN6ADDR_LOOPBACK, Ipv6Constants} supplies named native value aliases"
-source_evidence = ["crabc-rs/src/ethers.rs", "docs/evidence/crabc-rs-subsumption.md"]
-behavior_evidence = ["crabc-rs/tests/ethers.rs", "crabc-rs/examples/ethers_direct_probe.rs", "compat/crabc-rs/verify_network_address.py"]
-evidence = ["crabc-rs/src/ethers.rs", "docs/evidence/crabc-rs-subsumption.md", "crabc-rs/tests/ethers.rs", "crabc-rs/examples/ethers_direct_probe.rs", "compat/crabc-rs/verify_network_address.py"]
+rust_equivalent = "core::net::Ipv6Addr::{UNSPECIFIED, LOCALHOST}; crabc_rs::net::{IN6ADDR_ANY, IN6ADDR_LOOPBACK, Ipv6Constants} supplies named native value aliases"
+source_evidence = ["crabc-rs/src/net.rs", "docs/evidence/crabc-rs-subsumption.md"]
+behavior_evidence = ["crabc-rs/tests/network_address.rs", "crabc-rs/examples/network_address_direct_probe.rs", "compat/crabc-rs/verify_network_address.py"]
+evidence = ["crabc-rs/src/net.rs", "docs/evidence/crabc-rs-subsumption.md", "crabc-rs/tests/network_address.rs", "crabc-rs/examples/network_address_direct_probe.rs", "compat/crabc-rs/verify_network_address.py"]
 rationale = "Musl's exported objects are the immutable all-zero and final-octet-one IPv6 values. The standard Rust values preserve those complete values without exposing C object identity, mutable globals, or a layout claim; named crabc-rs aliases make the correspondence searchable."
 
 [[capability]]
@@ -2311,20 +2297,6 @@ evidence = ["crabc-rs/src/netdevice.rs", "crabc-rs/tests/interface_addresses.rs"
 rationale = "The native snapshot follows musl's two netlink dumps while replacing `struct ifaddrs` pointers and `freeifaddrs` with owned records. It preserves raw names, link-layer payloads through 24 bytes, flags, statistics bytes, IPv4/IPv6 address/netmask/broadcast/destination fields, and exactly the link-local IPv6 scope rule. Unsupported address families and address records lacking a corresponding link are safely skipped."
 
 [[capability]]
-id = "network.ethernet-codec"
-kind = "semantic"
-symbols = ["ether_aton", "ether_aton_r", "ether_ntoa", "ether_ntoa_r"]
-classification = "native-safe"
-status = "verified"
-rust_api = ["net::EthernetAddress::{parse, to_ascii_bytes, write_to}"]
-shared_impl = ["crabc_rs::net::EthernetAddress allocation-free parser/formatter"]
-native_boundary = "owned six-byte Ethernet address values, complete borrowed byte-slice parsing, caller-buffered canonical text formatting, and no C ABI, libc public call, allocation, static storage, or TLS errno"
-uses_public_c_abi = false
-uses_errno_tls = false
-evidence = ["crabc-rs/src/net.rs", "crabc-rs/tests/ethernet_address.rs", "crabc-rs/examples/ethernet_address_direct_probe.rs", "compat/crabc-rs/verify_network_address.py"]
-rationale = "This single capability covers musl's four address codec symbols as one contract. Parsing requires exactly six colon-separated components and end-of-input, preserves musl's strtoul(..., 16) spellings (leading C whitespace per component, optional sign, and optional 0x/0X prefix), and rejects no-conversion/empty components and out-of-range octets. Formatting is canonical uppercase ASCII with exactly two digits per byte (`%.2X`, `:%.2X`). The native API owns the six bytes and uses caller-provided output storage, so C static buffers, allocator ownership, pointer/length sentinels, and TLS errno do not cross the boundary. The ethers database and interface address snapshot are independent capability groups."
-
-[[capability]]
 id = "network.ipv4-classful"
 kind = "semantic"
 symbols = ["inet_lnaof", "inet_makeaddr", "inet_netof", "inet_network"]
@@ -2336,7 +2308,7 @@ native_boundary = "owned core::net::Ipv4Addr network-order octets with explicitl
 uses_public_c_abi = false
 uses_errno_tls = false
 evidence = ["crabc-rs/src/net.rs", "crabc-rs/tests/ipv4_legacy.rs", "crabc-rs/examples/ipv4_classful_direct_probe.rs", "compat/crabc-rs/verify_network_address.py"]
-rationale = "These are the narrow musl classful IPv4 arithmetic helpers. The native contract treats Ipv4Addr as logical network-order octets and the classful network/host portions as host-order u32 values, following musl's htonl/ntohl semantics rather than AArch64-dependent s_addr object bytes. It returns owned values and does not reproduce C's sentinel, static-storage, allocator, or TLS errno behavior. Ethernet codecs, ethers records, and interface-address snapshots are separate capability groups; broader legacy address policy is not implied."
+rationale = "These are the narrow musl classful IPv4 arithmetic helpers. The native contract treats Ipv4Addr as logical network-order octets and the classful network/host portions as host-order u32 values, following musl's htonl/ntohl semantics rather than AArch64-dependent s_addr object bytes. It returns owned values and does not reproduce C's sentinel, static-storage, allocator, or TLS errno behavior. Interface-address snapshots are a separate capability group; broader legacy address policy is not implied."
 
 [[capability]]
 id = "network.ipv4-legacy-codec"
@@ -2405,7 +2377,7 @@ native_boundary = "safe allocation-free callback over owned fixed interface-inde
 uses_public_c_abi = false
 uses_errno_tls = false
 evidence = ["crabc-rs/src/netdevice.rs", "crabc-rs/tests/interface_names.rs", "crabc-rs/examples/interface_names_direct_probe.rs", "crabc-rs/examples/interface_names_alloc_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
-rationale = "Musl combines RTM_GETLINK(AF_UNSPEC) and RTM_GETADDR(AF_INET), extracts IFLA_IFNAME and IFA_LABEL, and suppresses duplicate (index,name) pairs before returning a malloc-owned sentinel array. The no-std callback keeps fixed record storage and direct kernel evidence allocation-free; a separate no-std probe with a private fixed allocator proves the alloc-gated if_nameindex path retains the complete two-dump and deduplication semantics without a public C allocator or ABI call, while if_freenameindex is an explicit consuming drop operation. The richer interface-address snapshot, explicit ethers database extension, and IPv6 values have separate contracts."
+rationale = "Musl combines RTM_GETLINK(AF_UNSPEC) and RTM_GETADDR(AF_INET), extracts IFLA_IFNAME and IFA_LABEL, and suppresses duplicate (index,name) pairs before returning a malloc-owned sentinel array. The no-std callback keeps fixed record storage and direct kernel evidence allocation-free; a separate no-std probe with a private fixed allocator proves the alloc-gated if_nameindex path retains the complete two-dump and deduplication semantics without a public C allocator or ABI call, while if_freenameindex is an explicit consuming drop operation. The richer interface-address snapshot and IPv6 values have separate contracts."
 
 [[capability]]
 id = "network.ip-codec"

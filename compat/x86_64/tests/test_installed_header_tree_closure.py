@@ -49,8 +49,12 @@ class InstalledHeaderTreeClosureTests(unittest.TestCase):
             ):
                 shutil.copy2(ROOT / "compat/x86_64" / name, harness / name)
             shutil.copy2(ROOT / "compat/upstreams.toml", project / "compat/upstreams.toml")
+            # The fixture records only its own cuts, whatever the checked record holds.
             contract = (ROOT / "compat/x86_64/header_callable_disposition.toml").read_text()
-            if cut_headers:
+            contract = contract.partition("[[missing_reference_declaration_group]]")[0]
+            if not cut_headers:
+                contract = contract.replace("\n[policy]", "\nmissing_reference_declaration_group = []\n\n[policy]", 1)
+            else:
                 group = (
                     "[[missing_reference_declaration_group]]\n"
                     'id = "scope-cut-fixture"\n'
@@ -61,7 +65,7 @@ class InstalledHeaderTreeClosureTests(unittest.TestCase):
                     f"headers = {list(cut_headers)!r}\n".replace("'", '"')
                     + 'members = ["fixture_symbol"]\n'
                 )
-                contract = contract.replace("missing_reference_declaration_group = []\n", "") + "\n" + group
+                contract += "\n" + group
             (harness / "header_callable_disposition.toml").write_text(contract)
             for name in ("musl_oracle_probe.c", "public_headers.txt", "header_cxx_closure.cpp"):
                 (harness / name).write_text("")
@@ -116,7 +120,7 @@ exec {real_mktemp} "$@"
 
     def test_a_recorded_scope_cut_header_lowers_the_expected_closure(self) -> None:
         result = self.run_installed_runner(
-            cut_headers=("netinet/ether.h",), record_count=1330, candidate_count=190
+            cut_headers=("example.h",), record_count=1330, candidate_count=190
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("(1330 records;", result.stdout)
@@ -129,7 +133,7 @@ exec {real_mktemp} "$@"
 
     def test_a_recorded_cut_the_closure_did_not_apply_fails(self) -> None:
         # A header is recorded as cut, yet the child still enumerated the full roster.
-        result = self.run_installed_runner(cut_headers=("netinet/ether.h",))
+        result = self.run_installed_runner(cut_headers=("example.h",))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("lost the 1330-row contract", result.stderr)
 

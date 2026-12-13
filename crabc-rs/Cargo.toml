@@ -154,16 +154,6 @@ path = "examples/network_address_direct_probe.rs"
 crate-type = ["staticlib"]
 
 [[example]]
-name = "ethernet_address_direct_probe"
-path = "examples/ethernet_address_direct_probe.rs"
-crate-type = ["staticlib"]
-
-[[example]]
-name = "ethers_direct_probe"
-path = "examples/ethers_direct_probe.rs"
-crate-type = ["staticlib"]
-
-[[example]]
 name = "network_ipaddr_direct_probe"
 path = "examples/network_ipaddr_direct_probe.rs"
 crate-type = ["staticlib"]
