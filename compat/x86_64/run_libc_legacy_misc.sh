@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Native Linux/x86-64 frozen legacy.misc aggregate evidence.
 #
-# This dedicated opt-in archive adds only fmtmsg to the default selected-static
-# export surface. It composes the already verified processor/page and
-# issetugid prerequisites, then proves the full six-name aggregate's C/C++
-# declarations, source-owner definition checks, static link map and ELF
-# closure.  Pinned musl 1.2.6 is the fmtmsg/header source oracle.
+# This composes the already verified processor/page and issetugid
+# prerequisites, then proves the five-name aggregate's C/C++ declarations, the
+# default selected-static archive's export surface, static link map and ELF
+# closure, and the shared behavior fixture against pinned musl.
 #
 # This is not a full legacy runtime, allocator, dynamic libc, CRT/sysroot
 # product, public support claim, capability completion, or family promotion.
@@ -15,14 +14,9 @@ export LC_ALL=C
 
 readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
-readonly FEATURE=x86-legacy-misc
 readonly STATIC_C_ABI_EXPORTS="$ROOT_DIR/compat/x86_64/static_c_abi_exports.txt"
-readonly STATIC_C_ABI_ROOT="$ROOT_DIR/libc/src/c_abi/x86_64/static_c_abi.rs"
-readonly LEGACY_MISC_ROOT="$ROOT_DIR/libc/src/c_abi/x86_64/legacy_misc.rs"
-readonly AARCH64_STATIC_ABI="$ROOT_DIR/compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv"
-readonly -a COMPOSITE_EXPORTS=(fmtmsg)
 readonly -a ALL_SYMBOLS=(
-    fmtmsg get_avphys_pages get_nprocs get_nprocs_conf get_phys_pages issetugid
+    get_avphys_pages get_nprocs get_nprocs_conf get_phys_pages issetugid
 )
 
 fail() {
@@ -76,43 +70,6 @@ collect_global_surface() {
         LC_ALL=C sort -u >"$output_path"
 }
 
-collect_global_bindings() {
-    local archive_path="$1" output_path="$2" members_path="$3"
-    local -a members
-
-    mapfile -t members < <(ar t "$archive_path" | grep -E '^c\..+\.rcgu\.o$')
-    [ "${#members[@]}" -gt 0 ] || fail "archive has no crabc-libc object members"
-    mkdir "$members_path"
-    (
-        cd "$members_path"
-        ar x "$archive_path" "${members[@]}"
-        nm -g --defined-only --format=posix "${members[@]}"
-    ) | awk '$2 ~ /^[TWDVBR]$/ && $1 !~ /^(_R|_ZN|DW\.ref\.|anon\.)/ && $1 != "crabc_x86_64_signal_restorer" && $1 != "__crabc_x86_pthread_clone" { print $1, $2 }' |
-        LC_ALL=C sort -u >"$output_path"
-}
-
-archive_member_for_symbol() {
-    local archive_path="$1" symbol="$2"
-    nm -A -g --defined-only "$archive_path" | awk -v symbol="$symbol" '
-        $NF == symbol {
-            member = $1
-            sub(/^.*\.a:/, "", member)
-            sub(/:.*$/, "", member)
-            print member
-        }
-    ' | LC_ALL=C sort -u
-}
-
-assert_provider_counts() {
-    local symbol="$1" default_count="$2" composite_count="$3"
-    local expected_default="$4" expected_composite="$5"
-
-    if [ "$default_count" -ne "$expected_default" ] ||
-        [ "$composite_count" -ne "$expected_composite" ]; then
-        fail "${symbol} providers default/composite were ${default_count}/${composite_count}; expected ${expected_default}/${expected_composite}"
-    fi
-}
-
 require_native_linux_x86_64
 for tool in ar awk cargo chmod cmp comm diff env grep mapfile mkdir mktemp nm objdump \
     python3 readelf readlink rustup sed sort uname; do
@@ -120,8 +77,6 @@ for tool in ar awk cargo chmod cmp comm diff env grep mapfile mkdir mktemp nm ob
 done
 [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
 [ -f "$STATIC_C_ABI_EXPORTS" ] || fail "missing frozen selected-static export contract"
-[ -f "$STATIC_C_ABI_ROOT" ] || fail "missing selected static C ABI root"
-[ -f "$AARCH64_STATIC_ABI" ] || fail "missing AArch64 musl static ABI oracle"
 
 bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
 bash "$ROOT_DIR/compat/x86_64/run_legacy_misc_header_abi.sh" >/dev/null
@@ -129,19 +84,6 @@ bash "$ROOT_DIR/compat/x86_64/run_legacy_misc_header_abi.sh" >/dev/null
 # prevents this aggregate from reclassifying their retained observations.
 bash "$ROOT_DIR/compat/x86_64/run_libc_system_information.sh" >/dev/null
 bash "$ROOT_DIR/compat/x86_64/run_libc_issetugid.sh" >/dev/null
-
-[ -f "$LEGACY_MISC_ROOT" ] || fail "missing target-local legacy.misc fmtmsg owner"
-grep -Fq '#[cfg(all(feature = "x86-legacy-misc", not(crabc_x86_owned_runtime)))]' "$STATIC_C_ABI_ROOT" ||
-    fail "legacy.misc is not opt-in at the selected-static root"
-grep -Fq 'mod legacy_misc;' "$STATIC_C_ABI_ROOT" ||
-    fail "selected-static root does not compose the opt-in legacy.misc owner"
-for phrase in \
-    'src/misc/fmtmsg.c::fmtmsg' \
-    'MSGVERB' \
-    'retry-on-short-write'; do
-    grep -Fq "$phrase" "$LEGACY_MISC_ROOT" ||
-        fail "target-local legacy.misc fmtmsg provenance/contract omits $phrase"
-done
 
 work_tmpdir="$(checkout_local_tmpdir)"
 work_dir="$(mktemp -d "$work_tmpdir/crabc-x86-64-libc-legacy-misc.XXXXXX")"
@@ -160,8 +102,6 @@ cleanup_work_dir() {
     exit "$status"
 }
 trap cleanup_work_dir EXIT
-base_target="$work_dir/base-target"
-base_archive="$base_target/x86_64-unknown-linux-musl/debug/libc.a"
 source_runtime_helper="$ROOT_DIR/compat/x86_64/native_static_source_runtime_closure.py"
 source_runtime_work="${work_dir#"$ROOT_DIR/.work/x86_64/"}/source-runtime"
 [ "$source_runtime_work" != "$work_dir/source-runtime" ] ||
@@ -169,19 +109,9 @@ source_runtime_work="${work_dir#"$ROOT_DIR/.work/x86_64/"}/source-runtime"
 source_runtime_receipt="$work_dir/source-runtime/receipt.json"
 reference="$work_dir/musl-legacy-misc-reference"
 candidate="$work_dir/crabc-static-legacy-misc-candidate"
-musl_archive="$($ORACLE_CC -print-file-name=libc.a)"
-musl_fmtmsg="$work_dir/musl-fmtmsg.o"
 header_trace="$work_dir/header-trace"
-base_surface="$work_dir/base-surface"
-feature_surface="$work_dir/feature-surface"
+archive_surface="$work_dir/archive-surface"
 expected_surface="$work_dir/expected-surface"
-expected_feature_surface="$work_dir/expected-feature-surface"
-observed_additions="$work_dir/observed-additions"
-expected_additions="$work_dir/expected-additions"
-base_bindings="$work_dir/base-bindings"
-feature_bindings="$work_dir/feature-bindings"
-expected_feature_bindings="$work_dir/expected-feature-bindings"
-feature_addition_bindings="$work_dir/feature-addition-bindings"
 archive_symbols="$work_dir/archive-symbols"
 archive_relocations="$work_dir/archive-relocations"
 link_map="$work_dir/candidate.map"
@@ -195,21 +125,11 @@ candidate_disassembly="$work_dir/candidate-disassembly"
 errno_disassembly="$work_dir/errno-disassembly"
 
 cd "$ROOT_DIR"
-case "$musl_archive" in
-    /*) ;;
-    *) fail "pinned musl compiler did not report an absolute libc.a path" ;;
-esac
-[ -f "$musl_archive" ] || fail "pinned musl static archive is missing"
-ar p "$musl_archive" fmtmsg.lo >"$musl_fmtmsg"
-readelf --symbols --wide "$musl_fmtmsg" | grep -E '[[:space:]]fmtmsg$' >/dev/null ||
-    fail "pinned musl fmtmsg.lo lacks fmtmsg"
-grep -Eq '^fmtmsg[[:space:]]+fmtmsg\.lo[[:space:]]+T[[:space:]]+GLOBAL' \
-    "$AARCH64_STATIC_ABI" || fail "AArch64 musl ABI oracle lost fmtmsg ownership"
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -D_XOPEN_SOURCE=700 \
     -I"$ROOT_DIR/include" -E -H compat/x86_64/libc_legacy_misc_probe.c \
     >/dev/null 2>"$header_trace"
-for header in errno.h fcntl.h fmtmsg.h stdlib.h sys/sysinfo.h unistd.h features.h; do
+for header in stdlib.h sys/sysinfo.h unistd.h features.h; do
     grep -Fq "$ROOT_DIR/include/$header" "$header_trace" ||
         fail "fixture did not use project <$header>"
 done
@@ -219,42 +139,15 @@ done
     compat/x86_64/libc_legacy_misc_probe.c -o "$reference"
 env -i LC_ALL=C "$reference" || fail "pinned-musl legacy.misc fixture failed"
 
-# The composite legacy.misc archive adds only fmtmsg to the default archive.
-build_source_runtime_libc "$base_target/x86_64-unknown-linux-musl/debug/libc.a"
-[ -f "$base_archive" ] || fail "cargo did not emit the default x86 archive"
-collect_global_surface "$base_archive" "$base_surface" "$work_dir/base-members"
-collect_global_bindings "$base_archive" "$base_bindings" "$work_dir/base-binding-members"
-grep -Ev '^(#|$)' "$STATIC_C_ABI_EXPORTS" | LC_ALL=C sort -u >"$expected_surface"
-if ! cmp -s "$expected_surface" "$base_surface"; then
-    diff -u "$expected_surface" "$base_surface" >&2 || true
-    fail "default selected-static C ABI export surface drifted"
-fi
-if grep -Fxq fmtmsg "$base_surface"; then
-    fail "default archive unexpectedly exposes opt-in fmtmsg"
-fi
-
 archive="$(python3 "$source_runtime_helper" build \
-    --work "$source_runtime_work" --features "$FEATURE" --print-archive)"
-[ -f "$archive" ] || fail "cargo did not emit the opt-in x86 archive"
+    --work "$source_runtime_work" --print-archive)"
+[ -f "$archive" ] || fail "cargo did not emit the default x86 archive"
 [ -f "$source_runtime_receipt" ] || fail "source-built libc lacks runtime closure receipt"
-collect_global_surface "$archive" "$feature_surface" "$work_dir/feature-members"
-collect_global_bindings "$archive" "$feature_bindings" "$work_dir/feature-binding-members"
-comm -13 "$base_surface" "$feature_surface" >"$observed_additions"
-printf '%s\n' "${COMPOSITE_EXPORTS[@]}" | LC_ALL=C sort -u >"$expected_additions"
-if ! cmp -s "$expected_additions" "$observed_additions"; then
-    diff -u "$expected_additions" "$observed_additions" >&2 || true
-    fail "composite legacy.misc changed more than fmtmsg beyond the default archive"
-fi
-LC_ALL=C sort -u "$base_surface" "$expected_additions" >"$expected_feature_surface"
-if ! cmp -s "$expected_feature_surface" "$feature_surface"; then
-    diff -u "$expected_feature_surface" "$feature_surface" >&2 || true
-    fail "composite legacy.misc did not preserve the default export surface"
-fi
-printf '%s T\n' "${COMPOSITE_EXPORTS[@]}" | LC_ALL=C sort -u >"$feature_addition_bindings"
-LC_ALL=C sort -u "$base_bindings" "$feature_addition_bindings" >"$expected_feature_bindings"
-if ! cmp -s "$expected_feature_bindings" "$feature_bindings"; then
-    diff -u "$expected_feature_bindings" "$feature_bindings" >&2 || true
-    fail "composite legacy.misc changed the full global binding surface"
+collect_global_surface "$archive" "$archive_surface" "$work_dir/archive-members"
+grep -Ev '^(#|$)' "$STATIC_C_ABI_EXPORTS" | LC_ALL=C sort -u >"$expected_surface"
+if ! cmp -s "$expected_surface" "$archive_surface"; then
+    diff -u "$expected_surface" "$archive_surface" >&2 || true
+    fail "default selected-static C ABI export surface drifted"
 fi
 
 readelf --symbols --wide "$archive" >"$archive_symbols"
@@ -264,16 +157,12 @@ for symbol in "${ALL_SYMBOLS[@]}"; do
             found = 1
         }
         END { exit(found ? 0 : 1) }
-    ' "$archive_symbols" || fail "opt-in archive lacks global-default ${symbol}"
+    ' "$archive_symbols" || fail "default archive lacks global-default ${symbol}"
 done
-mapfile -t base_fmtmsg_members < <(archive_member_for_symbol "$base_archive" fmtmsg)
-mapfile -t fmtmsg_members < <(archive_member_for_symbol "$archive" fmtmsg)
-assert_provider_counts fmtmsg "${#base_fmtmsg_members[@]}" \
-    "${#fmtmsg_members[@]}" 0 1
 readelf --relocs --wide "$archive" >"$archive_relocations"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc' \
     "$archive_relocations"; then
-    fail "opt-in legacy.misc archive selects dynamic TLS or an unowned dependency"
+    fail "default legacy.misc archive selects dynamic TLS or an unowned dependency"
 fi
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -D_XOPEN_SOURCE=700 \
@@ -294,11 +183,6 @@ readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d "$candidate" >"$candidate_disassembly"
-grep -Fq "${fmtmsg_members[0]}" "$link_map" ||
-    fail "candidate link map did not take the fmtmsg defining archive member"
-if grep -Eq 'libc\.a\(fmtmsg\.lo\)' "$link_map"; then
-    fail "candidate selected a pinned-musl fmtmsg implementation"
-fi
 for symbol in _start __errno_location __crabc_x86_static_tls_bootstrap \
     __libc_start_main "${ALL_SYMBOLS[@]}"; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" ||
@@ -320,7 +204,7 @@ fi
 if grep -Eq '[[:space:]]\.plt([[:space:]]|$)' "$candidate_sections"; then
     fail "candidate retains a PLT"
 fi
-if grep -Eq '(/opt/musl-|glibc|ld-linux|libc\.so\.6|crabc_core|mimalloc|sha_crypt)' \
+if grep -Eq '(/opt/musl-|glibc|ld-linux|libc\.so\.6|crabc_core|mimalloc)' \
     "$candidate_headers" "$candidate_dynamic" "$candidate_symbols" \
     "$candidate_disassembly" "$link_map"; then
     fail "candidate selects an ambient runtime or unowned dependency"

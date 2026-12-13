@@ -37,14 +37,6 @@ reader = "runner"
 capabilities = ["error.reporting-termination"]
 
 [[component]]
-id = "fmtmsg"
-command = "owned-fmtmsg"
-runner = "compat/x86_64/run_owned_fmtmsg.sh"
-products = "static-and-dynamic"
-reader = "runner"
-capabilities = ["legacy.misc"]
-
-[[component]]
 id = "process-globals"
 command = "owned-process-globals"
 runner = "compat/x86_64/run_owned_process_globals.sh"
@@ -112,10 +104,6 @@ capabilities = ["numeric.qsort-helper"]
 [[libc_test_unit]]
 id = "api/nl_types"
 capabilities = ["catalog.gettext"]
-
-[[libc_test_unit]]
-id = "api/fmtmsg"
-capabilities = ["legacy.misc"]
 
 [[libc_test_unit]]
 id = "api/errno"

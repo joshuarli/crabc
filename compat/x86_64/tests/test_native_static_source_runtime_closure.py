@@ -215,7 +215,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
     def test_c_allocator_is_appended_exactly_when_libc_selects_its_wrapper(self) -> None:
         archive = Path("/fixture/libc.a")
         work = Path("/fixture/work")
-        unselected = ["rustc", "--crate-name", "c", "--cfg", 'feature="x86-legacy-misc"']
+        unselected = ["rustc", "--crate-name", "c", "--cfg", 'feature="x86-scandir"']
         selected = ["rustc", "--crate-name", "c", "--cfg", 'feature="x86-allocator-runtime"']
         self.assertIsNone(CLOSURE.append_c_allocator(Path("llvm-ar"), archive, work, unselected, None, release=False))
         with self.assertRaisesRegex(CLOSURE.ClosureError, "without the C allocator wrapper"):
@@ -244,7 +244,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
                                         str(Path("/fixture/c-allocator") / products.C_ALLOCATOR_MEMBER)])
 
     def test_selected_static_c_profiles_exclude_optional_runtime_dependencies(self) -> None:
-        for features in ("", "x86-legacy-misc"):
+        for features in ("",):
             with self.subTest(features=features):
                 profile = CLOSURE.source_runtime_profile(features)
                 self.assertEqual(profile["staticlib_runtime_names"], ("core", "compiler_builtins"))
@@ -298,7 +298,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
         self.assertIsNone(profile["libc_externs"])
         self.assertEqual(CLOSURE.normalized_features(" x86-ualarm  x86-resolver-runtime,x86-scandir "),
                          "x86-ualarm,x86-resolver-runtime,x86-scandir")
-        self.assertEqual(CLOSURE.source_runtime_profile("x86-legacy-misc ")["name"], "selected-static-legacy-misc")
+        self.assertEqual(CLOSURE.source_runtime_profile(" ")["name"], "selected-static-c-abi")
         for malformed in ("--all-features", "crabc-libc/x86-scandir", "dep:rand_pcg", "X86-scandir"):
             with self.subTest(features=malformed):
                 with self.assertRaisesRegex(CLOSURE.ClosureError, "malformed source-runtime feature list"):

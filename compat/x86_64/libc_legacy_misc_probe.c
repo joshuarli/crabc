@@ -1,15 +1,9 @@
 /* Static Linux/x86-64 frozen legacy.misc behavior fixture.
  *
  * The aggregate is deliberately narrow: its retained system-information and
- * `issetugid` observations are existing x86 prerequisites, while this slice
- * adds only fmtmsg.  Pinned musl 1.2.6 remains the fmtmsg and declaration
- * oracle.
- *
- * The fixture redirects fd 2 to private pipes instead of relying on host
- * stderr.  It verifies MSGVERB selection, exact normal output, a closed-fd
- * MM_NOMSG/EBADF path, and a forced partial nonblocking write followed by
- * MM_NOMSG/EAGAIN.  The console route compares fmtmsg's failure errno with a
- * direct /dev/console open when the native container has no usable console.
+ * `issetugid` observations are the five frozen spellings.  The same fixture
+ * runs once through pinned musl and once through the default selected-static
+ * crabc-libc archive.
  */
 
 #ifndef _GNU_SOURCE
@@ -25,22 +19,15 @@
 #error "this fixture requires native Linux/x86-64 little-endian LP64"
 #endif
 
-#include <errno.h>
-#include <fcntl.h>
-#include <fmtmsg.h>
 #include <stdlib.h>
 #include <sys/sysinfo.h>
 #include <unistd.h>
 
-typedef int (*fmtmsg_signature)(long, const char *, int, const char *,
-    const char *, const char *);
 typedef int (*get_nprocs_signature)(void);
 typedef long (*get_pages_signature)(void);
 typedef int (*issetugid_signature)(void);
 
 _Static_assert(sizeof(long) == 8, "x86 LP64 long");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&fmtmsg), fmtmsg_signature),
-    "fmtmsg declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&get_nprocs_conf),
     get_nprocs_signature), "get_nprocs_conf declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&get_nprocs),
@@ -51,203 +38,6 @@ _Static_assert(__builtin_types_compatible_p(__typeof__(&get_avphys_pages),
     get_pages_signature), "get_avphys_pages declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&issetugid),
     issetugid_signature), "issetugid declaration");
-
-static size_t c_length(const char *text)
-{
-    size_t length = 0;
-    while (text[length] != '\0')
-        ++length;
-    return length;
-}
-
-static int bytes_equal(const char *left, const char *right, size_t length)
-{
-    size_t index;
-    for (index = 0; index < length; ++index)
-        if (left[index] != right[index])
-            return 0;
-    return 1;
-}
-
-static int set_msgverb(const char *value)
-{
-    return setenv("MSGVERB", value, 1) == 0 ? 0 : 1;
-}
-
-static int capture_print(const char *verb, int severity, const char *expected)
-{
-    int descriptors[2];
-    int saved_stderr;
-    int result;
-    int saved_errno;
-    char output[128];
-    ssize_t received;
-
-    if (set_msgverb(verb) != 0)
-        return 1;
-    if (pipe(descriptors) != 0)
-        return 2;
-    saved_stderr = dup(2);
-    if (saved_stderr < 0)
-        return 3;
-    if (dup2(descriptors[1], 2) != 2)
-        return 4;
-    if (close(descriptors[1]) != 0)
-        return 5;
-
-    errno = E2BIG;
-    result = fmtmsg(MM_PRINT, "LBL", severity, "TEXT", "FIX", "TAG");
-    saved_errno = errno;
-    if (dup2(saved_stderr, 2) != 2)
-        return 6;
-    if (close(saved_stderr) != 0)
-        return 7;
-    received = read(descriptors[0], output, sizeof output);
-    if (close(descriptors[0]) != 0)
-        return 8;
-    if (result != MM_OK || saved_errno != E2BIG)
-        return 9;
-    if (received != (ssize_t)c_length(expected))
-        return 10;
-    if (!bytes_equal(output, expected, (size_t)received))
-        return 11;
-    return 0;
-}
-
-static int check_print_paths(void)
-{
-    static const char all_components[] =
-        "LBL: ERROR: TEXT\nTO FIX: FIX TAG\n";
-    static const char label_and_text[] = "LBL: TEXT\n";
-    static const char unknown_severity[] =
-        "LBL: (null)TEXT\nTO FIX: FIX TAG\n";
-    int result;
-
-    errno = E2BIG;
-    if (fmtmsg(MM_NULLMC, "ignored", MM_ERROR, "ignored", NULL, NULL) != MM_OK ||
-        errno != E2BIG)
-        return 1;
-    result = capture_print("label:severity:text:action:tag", MM_ERROR, all_components);
-    if (result != 0)
-        return 10 + result;
-    result = capture_print("label:text", MM_ERROR, label_and_text);
-    if (result != 0)
-        return 30 + result;
-    /* Musl treats an unrecognized MSGVERB component as all components. */
-    result = capture_print("not-a-component", MM_ERROR, all_components);
-    if (result != 0)
-        return 50 + result;
-    result = capture_print("", MM_ERROR, all_components);
-    if (result != 0)
-        return 70 + result;
-    /* Musl's nonzero unknown severity passes null to dprintf's %s. */
-    result = capture_print("label:severity:text:action:tag", 5, unknown_severity);
-    if (result != 0)
-        return 90 + result;
-    return 0;
-}
-
-static int check_closed_stderr_error(void)
-{
-    int saved_stderr = dup(2);
-    int result;
-    int saved_errno;
-
-    if (saved_stderr < 0)
-        return 1;
-    if (close(2) != 0)
-        return 2;
-    if (set_msgverb("text") != 0)
-        return 3;
-    errno = E2BIG;
-    result = fmtmsg(MM_PRINT, NULL, MM_NOSEV, "closed", NULL, NULL);
-    saved_errno = errno;
-    if (dup2(saved_stderr, 2) != 2)
-        return 4;
-    if (close(saved_stderr) != 0)
-        return 5;
-    return result == MM_NOMSG && saved_errno == EBADF ? 0 : 6;
-}
-
-static int check_short_write_error(void)
-{
-    enum { pipe_atomic_bytes = 4096, message_bytes = pipe_atomic_bytes * 2 };
-    int descriptors[2];
-    int saved_stderr;
-    int result;
-    int saved_errno;
-    char fill[pipe_atomic_bytes];
-    char drained[pipe_atomic_bytes];
-    static char text[message_bytes + 1];
-    size_t index;
-    ssize_t count;
-
-    for (index = 0; index < sizeof fill; ++index)
-        fill[index] = 'F';
-    for (index = 0; index < message_bytes; ++index)
-        text[index] = 'X';
-    text[message_bytes] = '\0';
-    if (set_msgverb("text") != 0)
-        return 1;
-    if (pipe2(descriptors, O_NONBLOCK) != 0)
-        return 2;
-    for (;;) {
-        count = write(descriptors[1], fill, sizeof fill);
-        if (count > 0)
-            continue;
-        if (count == -1 && errno == EAGAIN)
-            break;
-        return 3;
-    }
-    count = read(descriptors[0], drained, sizeof drained);
-    if (count != (ssize_t)sizeof drained)
-        return 4;
-    saved_stderr = dup(2);
-    if (saved_stderr < 0)
-        return 5;
-    if (dup2(descriptors[1], 2) != 2)
-        return 6;
-    if (close(descriptors[1]) != 0)
-        return 7;
-    errno = E2BIG;
-    result = fmtmsg(MM_PRINT, NULL, MM_NOSEV, text, NULL, NULL);
-    saved_errno = errno;
-    if (dup2(saved_stderr, 2) != 2)
-        return 8;
-    if (close(saved_stderr) != 0)
-        return 9;
-    if (close(descriptors[0]) != 0)
-        return 10;
-    return result == MM_NOMSG && saved_errno == EAGAIN ? 0 : 11;
-}
-
-static int check_console_path(void)
-{
-    int direct_console = open("/dev/console", O_WRONLY);
-    int direct_errno;
-    int result;
-    int saved_errno;
-
-    if (direct_console >= 0) {
-        if (close(direct_console) != 0)
-            return 1;
-        errno = E2BIG;
-        result = fmtmsg(MM_CONSOLE, "LBL", MM_ERROR, "TEXT", "FIX", "TAG");
-        saved_errno = errno;
-        /* A usable device may still disappear or reject its write.  In that
-         * case fmtmsg must report only the documented console bit and retain
-         * the underlying failing syscall's errno. */
-        if (result == MM_OK && saved_errno == E2BIG)
-            return 0;
-        return result == MM_NOCON && saved_errno != 0 ? 0 : 2;
-    }
-
-    direct_errno = errno;
-    errno = E2BIG;
-    result = fmtmsg(MM_CONSOLE, "LBL", MM_ERROR, "TEXT", "FIX", "TAG");
-    saved_errno = errno;
-    return result == MM_NOCON && saved_errno == direct_errno ? 0 : 3;
-}
 
 static int check_retained_observations(void)
 {
@@ -276,24 +66,9 @@ static int check_retained_observations(void)
 
 int crabc_x86_64_legacy_misc_probe(void)
 {
-    int result;
+    int result = check_retained_observations();
 
-    result = check_retained_observations();
-    if (result != 0)
-        return 10 + result;
-    result = check_print_paths();
-    if (result != 0)
-        return 30 + result;
-    result = check_closed_stderr_error();
-    if (result != 0)
-        return 120 + result;
-    result = check_short_write_error();
-    if (result != 0)
-        return 140 + result;
-    result = check_console_path();
-    if (result != 0)
-        return 170 + result;
-    return 0;
+    return result == 0 ? 0 : 10 + result;
 }
 
 #ifndef CRABC_LEGACY_MISC_FREESTANDING

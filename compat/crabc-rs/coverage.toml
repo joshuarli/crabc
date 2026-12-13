@@ -3159,7 +3159,7 @@ rationale = "The C ABI behavior remains a separately evidenced libc track. These
 [[capability]]
 id = "legacy.misc"
 kind = "semantic"
-symbols = ["fmtmsg", "get_avphys_pages", "get_nprocs", "get_nprocs_conf", "get_phys_pages", "issetugid"]
+symbols = ["get_avphys_pages", "get_nprocs", "get_nprocs_conf", "get_phys_pages", "issetugid"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "These unrelated legacy exports do not define one useful native capability; system observations use existing APIs."

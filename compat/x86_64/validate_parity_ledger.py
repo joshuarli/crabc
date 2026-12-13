@@ -2121,7 +2121,6 @@ INET_NTOA_SYMBOLS = ("inet_ntoa",)
 GETHOSTID_SYMBOLS = ("gethostid",)
 ISSETUGID_SYMBOLS = ("issetugid",)
 LEGACY_MISC_SYMBOLS = (
-    "fmtmsg",
     "get_avphys_pages",
     "get_nprocs",
     "get_nprocs_conf",

@@ -575,9 +575,6 @@ mod auxv_observation;
 mod startup_security;
 #[path = "issetugid.rs"]
 mod issetugid;
-#[cfg(all(feature = "x86-legacy-misc", not(crabc_x86_owned_runtime)))]
-#[path = "legacy_misc.rs"]
-mod legacy_misc;
 #[path = "secure_environment.rs"]
 mod secure_environment;
 #[path = "allocator_environment.rs"]
@@ -733,9 +730,6 @@ mod owned_mount_table;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_syslog.rs"]
 mod owned_syslog;
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_fmtmsg.rs"]
-mod owned_fmtmsg;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_utmpx.rs"]
 mod owned_utmpx;

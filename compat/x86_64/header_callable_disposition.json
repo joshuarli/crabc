@@ -307,6 +307,21 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 crypt.h, unistd.h, stdlib.h and src/crypt/{crypt,crypt_r}.c, src/legacy/encrypt.c"
+    },
+    {
+      "declarations": [],
+      "headers": [
+        "fmtmsg.h"
+      ],
+      "id": "n3-cut-fmtmsg-v1",
+      "members": [
+        "fmtmsg"
+      ],
+      "private_exports": [],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer formats XSI messages through fmtmsg; the five legacy.misc system-observation and issetugid spellings stay.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 fmtmsg.h and src/misc/fmtmsg.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -1876,12 +1891,6 @@
         ]
       },
       {
-        "id": "x86-legacy-misc",
-        "members": [
-          "fmtmsg"
-        ]
-      },
-      {
         "id": "x86-signal-legacy-aliases",
         "members": [
           "bsd_signal"
@@ -1933,7 +1942,7 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1471,
+    "candidate_external_callable_count": 1470,
     "declared_unverified_feature_callable_count": 305,
     "default_static_callable_count": 1116,
     "deferred_resolution_counts": {
@@ -1944,15 +1953,15 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 55,
-    "missing_reference_declaration_record_count": 310,
+    "missing_reference_declaration_name_count": 56,
+    "missing_reference_declaration_record_count": 317,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,
     "undispositioned_candidate_callable_count": 0,
     "undispositioned_missing_reference_name_count": 0,
     "unprovided_callable_count": 11,
-    "verified_feature_callable_count": 39
+    "verified_feature_callable_count": 38
   },
   "target": "x86_64-unknown-linux-musl",
   "work_package": {

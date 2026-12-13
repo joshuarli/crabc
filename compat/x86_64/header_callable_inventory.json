@@ -1760,7 +1760,6 @@
           "fgets",
           "fileno",
           "fileno_unlocked",
-          "fmtmsg",
           "fopen",
           "fpathconf",
           "fputc",
@@ -1957,16 +1956,6 @@
           "res_send"
         ],
         "runner": "compat/x86_64/run_libc_resolver_runtime.sh",
-        "state": "verified"
-      },
-      {
-        "aliases": [],
-        "evidence_record": "legacy.misc",
-        "id": "x86-legacy-misc",
-        "members": [
-          "fmtmsg"
-        ],
-        "runner": "compat/x86_64/run_libc_legacy_misc.sh",
         "state": "verified"
       },
       {
@@ -8069,21 +8058,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "fmtmsg.h",
-      "line": 41,
-      "name": "fmtmsg",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (long, const char *, int, const char *, const char *, const char *)",
-      "visible_from_headers": [
-        "fmtmsg.h"
       ]
     },
     {
@@ -38563,21 +38537,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "fmtmsg.h",
-      "line": 41,
-      "name": "fmtmsg",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (long, const char *, int, const char *, const char *, const char *)",
-      "visible_from_headers": [
-        "fmtmsg.h"
       ]
     },
     {
@@ -69914,21 +69873,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "fmtmsg.h",
-      "line": 41,
-      "name": "fmtmsg",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (long, const char *, int, const char *, const char *, const char *)",
-      "visible_from_headers": [
-        "fmtmsg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "fnmatch.h",
       "line": 18,
       "name": "fnmatch",
@@ -96523,21 +96467,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "fmtmsg.h",
-      "line": 41,
-      "name": "fmtmsg",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (long, const char *, int, const char *, const char *, const char *)",
-      "visible_from_headers": [
-        "fmtmsg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "fnmatch.h",
       "line": 18,
       "name": "fnmatch",
@@ -121521,21 +121450,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "fmtmsg.h",
-      "line": 41,
-      "name": "fmtmsg",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (long, const char *, int, const char *, const char *, const char *)",
-      "visible_from_headers": [
-        "fmtmsg.h"
       ]
     },
     {
@@ -149940,21 +149854,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "fmtmsg.h",
-      "line": 41,
-      "name": "fmtmsg",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (long, const char *, int, const char *, const char *, const char *)",
-      "visible_from_headers": [
-        "fmtmsg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "fnmatch.h",
       "line": 18,
       "name": "fnmatch",
@@ -181267,21 +181166,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "fmtmsg.h",
-      "line": 41,
-      "name": "fmtmsg",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (long, const char *, int, const char *, const char *, const char *)",
-      "visible_from_headers": [
-        "fmtmsg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "fnmatch.h",
       "line": 18,
       "name": "fnmatch",
@@ -206619,6 +206503,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "fmtmsg.h",
+      "line": 41,
+      "name": "fmtmsg",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "fmtmsg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "time.h",
       "line": 126,
       "name": "getdate",
@@ -207282,6 +207179,19 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "fmtmsg.h",
+      "line": 41,
+      "name": "fmtmsg",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "fmtmsg.h"
       ]
     },
     {
@@ -207929,6 +207839,19 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "fmtmsg.h",
+      "line": 41,
+      "name": "fmtmsg",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "fmtmsg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 21,
       "name": "hcreate",
@@ -208288,6 +208211,19 @@
       "tree": "comparison",
       "visible_from_headers": [
         "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "fmtmsg.h",
+      "line": 41,
+      "name": "fmtmsg",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "fmtmsg.h"
       ]
     },
     {
@@ -208713,6 +208649,19 @@
       "tree": "comparison",
       "visible_from_headers": [
         "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "fmtmsg.h",
+      "line": 41,
+      "name": "fmtmsg",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "fmtmsg.h"
       ]
     },
     {
@@ -209330,6 +209279,19 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "fmtmsg.h",
+      "line": 41,
+      "name": "fmtmsg",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "fmtmsg.h"
       ]
     },
     {
@@ -210090,6 +210052,19 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "fmtmsg.h",
+      "line": 41,
+      "name": "fmtmsg",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "fmtmsg.h"
       ]
     },
     {
@@ -416269,13 +416244,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "fmtmsg.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "fnmatch.h",
       "profile": "c11-bsd",
       "status": "ok",
@@ -417558,13 +417526,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "float.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "fmtmsg.h",
       "profile": "c11-gnu",
       "status": "ok",
       "tree": "candidate"
@@ -418859,13 +418820,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "fmtmsg.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "fnmatch.h",
       "profile": "c11-posix-2008",
       "status": "ok",
@@ -420148,13 +420102,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "float.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "fmtmsg.h",
       "profile": "c11-strict",
       "status": "ok",
       "tree": "candidate"
@@ -421449,13 +421396,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "fmtmsg.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "fnmatch.h",
       "profile": "c11-xopen-700",
       "status": "ok",
@@ -422744,13 +422684,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "fmtmsg.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "fnmatch.h",
       "profile": "cxx17-gnu",
       "status": "ok",
@@ -424033,13 +423966,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "float.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "fmtmsg.h",
       "profile": "cxx17-strict",
       "status": "ok",
       "tree": "candidate"
@@ -434265,7 +434191,6 @@
       "fma",
       "fmaf",
       "fmemopen",
-      "fmtmsg",
       "fnmatch",
       "fopencookie",
       "forkpty",
@@ -434542,19 +434467,19 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19005,
+      "external": 18998,
       "inline": 518,
       "macro": 5202,
-      "missing": 310
+      "missing": 317
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 305,
       "default_static": 1116,
       "unprovided": 11,
-      "verified_feature_archives": 39
+      "verified_feature_archives": 38
     },
-    "candidate_external_callable_count": 1471,
-    "candidate_public_header_count": 185,
+    "candidate_external_callable_count": 1470,
+    "candidate_public_header_count": 184,
     "complete": false,
     "incomplete_reasons": [
       "one or more pinned-musl callable names are absent from the candidate inventory",
@@ -434562,10 +434487,10 @@
     ],
     "pinned_public_header_count": 183,
     "profile_run_counts": {
-      "ok": 2575,
+      "ok": 2568,
       "oracle-not-applicable": 1
     },
-    "static_export_complement_count": 355
+    "static_export_complement_count": 354
   },
   "target": "x86_64-unknown-linux-musl"
 }

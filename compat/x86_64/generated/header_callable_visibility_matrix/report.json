@@ -3149,95 +3149,130 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 1,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
-      "matched_callable_count": 1,
+      "matched_callable_count": 0,
       "profile": "c11-gnu",
       "reference_callable_count": 1,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "fmtmsg"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 1,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
-      "matched_callable_count": 1,
+      "matched_callable_count": 0,
       "profile": "cxx17-gnu",
       "reference_callable_count": 1,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "fmtmsg"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 1,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
-      "matched_callable_count": 1,
+      "matched_callable_count": 0,
       "profile": "c11-strict",
       "reference_callable_count": 1,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "fmtmsg"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 1,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
-      "matched_callable_count": 1,
+      "matched_callable_count": 0,
       "profile": "c11-posix-2008",
       "reference_callable_count": 1,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "fmtmsg"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 1,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
-      "matched_callable_count": 1,
+      "matched_callable_count": 0,
       "profile": "c11-xopen-700",
       "reference_callable_count": 1,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "fmtmsg"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 1,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
-      "matched_callable_count": 1,
+      "matched_callable_count": 0,
       "profile": "c11-bsd",
       "reference_callable_count": 1,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "fmtmsg"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 1,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
-      "matched_callable_count": 1,
+      "matched_callable_count": 0,
       "profile": "cxx17-strict",
       "reference_callable_count": 1,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "fmtmsg"
+        }
+      ]
     },
     {
       "candidate_callable_count": 1,
@@ -23337,20 +23372,20 @@
   },
   "summary": {
     "candidate_only_callable_count": 28,
-    "candidate_public_header_count": 185,
-    "comparable_row_count": 1217,
+    "candidate_public_header_count": 184,
+    "comparable_row_count": 1210,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1217,
+      "matched": 1210,
       "oracle-not-applicable": 1,
-      "scope-cut": 35
+      "scope-cut": 42
     },
     "complete": false,
     "incomplete_reasons": [
       "1 pinned-musl header/profile rows are oracle-not-applicable"
     ],
-    "matched_callable_count": 33724,
+    "matched_callable_count": 33717,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_visible_callable_count": 21,
     "oracle_not_applicable_row_count": 1,
@@ -23364,7 +23399,7 @@
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_callable_count": 968
+    "scope_cut_callable_count": 975
   },
   "target": "x86_64-unknown-linux-musl"
 }

@@ -82,7 +82,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
                 "x86-allocator-runtime",
                 "x86-allocator-string-duplication",
                 "x86-environment-runtime",
-                "x86-legacy-misc",
                 "x86-resolver-runtime",
                 "x86-scandir",
                 "x86-temporary-names",
@@ -118,7 +117,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
                 "fgets",
                 "fileno",
                 "fileno_unlocked",
-                "fmtmsg",
                 "fopen",
                 "fpathconf",
                 "fputc",
@@ -549,9 +547,9 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         self.assertEqual(
             report,
             {
-                "feature_archive_count": 18,
+                "feature_archive_count": 17,
                 "planned_feature_archive_count": 5,
-                "verified_feature_archive_count": 13,
+                "verified_feature_archive_count": 12,
             },
         )
 
@@ -595,7 +593,7 @@ class FeatureArchiveRosterTests(unittest.TestCase):
                 with self.assertRaises(ROSTER.FeatureArchiveRosterError):
                     ROSTER.parse_feature_archive_roster(changed, features)
         changed = dict(features)
-        changed[native_id] = tuple(feature for feature in changed[native_id] if feature != 'x86-legacy-misc')
+        changed[native_id] = tuple(feature for feature in changed[native_id] if feature != 'x86-resolver-runtime')
         with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, 'source capabilities'):
             ROSTER.parse_feature_archive_roster(raw, changed)
 
@@ -616,22 +614,22 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         cargo_features = {"x86-owned": ("x86-leaf",), "x86-leaf": (), "x86-other": ()}
         rows = ROSTER.parse_feature_archive_roster([
             row("x86-owned", state="planned", baseline_features=["x86-leaf"],
-                replacement_callables=["fmtmsg"]),
-            row("x86-leaf", additive_callables=["fmtmsg"]),
+                replacement_callables=["abort"]),
+            row("x86-leaf", additive_callables=["abort"]),
             row("x86-other", additive_callables=["unrelated"]),
         ], cargo_features)
         partition = ROSTER.partition_candidate_callables(
-            rows, candidate_callables={"fmtmsg", "unrelated"}, static_exports=set(),
+            rows, candidate_callables={"abort", "unrelated"}, static_exports=set(),
         )
-        self.assertEqual(partition.verified_feature_archives[0][1], ("fmtmsg",))
-        self.assertEqual(partition.replacement_variants, ((rows[0], ("fmtmsg",)),))
+        self.assertEqual(partition.verified_feature_archives[0][1], ("abort",))
+        self.assertEqual(partition.replacement_variants, ((rows[0], ("abort",)),))
         self.assertEqual(partition.unprovided, ())
         self.assertEqual(partition.declared_unverified_feature_archives[0][1], ())
         from dataclasses import replace
         invalid = (replace(rows[0], replacement_callables=("unrelated",)), *rows[1:])
         with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, "selected baseline"):
             ROSTER.partition_candidate_callables(
-                invalid, candidate_callables={"fmtmsg", "unrelated"}, static_exports=set(),
+                invalid, candidate_callables={"abort", "unrelated"}, static_exports=set(),
             )
 
     def test_abi_only_callables_stay_out_of_header_provider_accounting(self) -> None:

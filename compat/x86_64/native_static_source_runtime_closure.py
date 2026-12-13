@@ -129,12 +129,6 @@ SOURCE_RUNTIME_PROFILES: dict[str, dict[str, object]] = {
         "staticlib_runtime_names": ("core", "compiler_builtins"),
         "libc_externs": SELECTED_STATIC_LIBC_EXTERNS,
     },
-    "x86-legacy-misc": {
-        "name": "selected-static-legacy-misc",
-        "builds_crabc_mimalloc": False,
-        "staticlib_runtime_names": ("core", "compiler_builtins"),
-        "libc_externs": SELECTED_STATIC_LIBC_EXTERNS,
-    },
     "x86-owned-static-native-shadow,native-mimalloc-shadow-test-audit": {
         "name": "native-mimalloc-shadow",
         "builds_crabc_mimalloc": True,

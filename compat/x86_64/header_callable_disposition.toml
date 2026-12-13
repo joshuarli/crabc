@@ -249,3 +249,12 @@ private_exports = ["__crypt_blowfish", "__crypt_md5", "__crypt_r", "__crypt_sha2
 declarations = [
   { kind = "record", name = "crypt_data" },
 ]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-fmtmsg-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 fmtmsg.h and src/misc/fmtmsg.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer formats XSI messages through fmtmsg; the five legacy.misc system-observation and issetugid spellings stay."
+headers = ["fmtmsg.h"]
+members = ["fmtmsg"]

@@ -139,8 +139,8 @@ in the native shadow profile. The staticlib must contain every source-built
 when some crate in the graph uses `alloc`, or wholly absent. Feature lists use
 Cargo's comma or space separators and are recorded comma-joined.
 
-The selected-static C profiles use either no feature or `x86-legacy-misc`.
-Their Cargo graph has no optional production dependency, and the emitted
+The selected-static C profile uses no feature.
+Its Cargo graph has no optional production dependency, and the emitted
 archive contains source-built `core` and `compiler_builtins` members, with no
 `alloc` members. The C fixture's final link map and personality trace are
 audited against the same source-runtime receipt.

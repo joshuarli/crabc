@@ -42,7 +42,6 @@ x86-owned-static-runtime-core = [
     "x86-temporary-names",
     "x86-scandir",
     "x86-resolver-runtime",
-    "x86-legacy-misc",
     "dep:rand_pcg",
 ]
 # Share the owned leaf roster; process linkage is selected independently in
@@ -54,7 +53,6 @@ x86-owned-dynamic-runtime = ["x86-owned-static-runtime"]
 x86-owned-static-native-shadow = [
     "native-mimalloc-shadow",
     "x86-resolver-runtime",
-    "x86-legacy-misc",
     "dep:rand_pcg",
 ]
 x86-owned-dynamic-native-shadow = ["x86-owned-static-native-shadow"]
@@ -88,8 +86,6 @@ x86-allocator-observability = ["x86-allocator-runtime"]
 # the stateless no_std DNS transport. It remains opt-in so
 # the frozen default archive does not silently acquire resolver state or I/O.
 x86-resolver-runtime = ["dep:crabc-core"]
-# The legacy.misc aggregate retains only its bounded formatting addition.
-x86-legacy-misc = []
 # Pinned musl's `signal.c` exports two historical weak spellings at the exact
 # `signal` address. Keep this ABI-only compatibility leaf opt-in so the frozen
 # selected-static archive does not silently gain legacy signal names.
@@ -647,11 +643,6 @@ path = "../tests/ldso_tls.rs"
 [[test]]
 name = "ldso_tls_alignment"
 path = "../tests/ldso_tls_alignment.rs"
-
-
-[[test]]
-name = "legacy_formatting"
-path = "../tests/legacy_formatting.rs"
 
 
 [[test]]

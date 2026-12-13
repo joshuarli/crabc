@@ -4,7 +4,7 @@
 # Pinned musl 1.2.6 is the declaration and linkage oracle.  The raw project
 # pass uses only project headers plus compiler builtin headers, so a host libc
 # cannot make an unavailable spelling look visible.  This checks the frozen
-# aggregate's profile split without claiming a legacy runtime: `fmtmsg` and
+# aggregate's profile split without claiming a legacy runtime: the
 # page/processor observations are ordinary declarations; `issetugid` requires
 # GNU or BSD.
 set -euo pipefail
@@ -88,7 +88,7 @@ set_profile_args() {
 symbols_for_expectation() {
     case "$1" in
         base)
-            printf '%s\n' fmtmsg get_nprocs_conf get_nprocs get_phys_pages \
+            printf '%s\n' get_nprocs_conf get_nprocs get_phys_pages \
                 get_avphys_pages
             ;;
         gnu-bsd)
@@ -200,7 +200,7 @@ while IFS= read -r path; do
         *) fail "project GNU header trace escaped its declared roots: $path" ;;
     esac
 done < <(trace_paths "$header_trace")
-for header in fmtmsg.h stdlib.h sys/sysinfo.h unistd.h features.h bits/alltypes.h; do
+for header in stdlib.h sys/sysinfo.h unistd.h features.h bits/alltypes.h; do
     grep -Fq "$PROJECT_INCLUDE/$header" "$header_trace" ||
         fail "GNU C probe did not use the project <$header>"
 done

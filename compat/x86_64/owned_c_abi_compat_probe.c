@@ -16,7 +16,6 @@
 #define _GNU_SOURCE
 #include <err.h>
 #include <errno.h>
-#include <fmtmsg.h>
 #include <libintl.h>
 #include <locale.h>
 #include <malloc.h>
@@ -442,7 +441,7 @@ static const struct {
     ENTRY(quick_exit), ENTRY(secure_getenv), ENTRY(strerror), ENTRY(strerror_r),
     ENTRY(strsignal), ENTRY(verr), ENTRY(verrx), ENTRY(vwarn), ENTRY(vwarnx), ENTRY(warn),
     ENTRY(warnx),
-    ENTRY(fmtmsg), ENTRY(get_avphys_pages), ENTRY(get_nprocs),
+    ENTRY(get_avphys_pages), ENTRY(get_nprocs),
     ENTRY(get_nprocs_conf), ENTRY(get_phys_pages), ENTRY(issetugid),
     ENTRY(__qsort_r), ENTRY(qsort_r), ENTRY(qsort),
     ENTRY(tdelete), ENTRY(tdestroy), ENTRY(tfind),
