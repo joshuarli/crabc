@@ -23,11 +23,11 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Restore native image cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@v6.1.0
         with:
           path: .work/x86_64/image-cache/image.tar
           key: core-image-${{ runner.os }}-${{ hashFiles('docker/image/**', 'docker/x86_64-mold-gcc', 'docker/x86_64-musl-oracle-gcc', 'compat/x86_64/core_image.py') }}
@@ -42,7 +42,7 @@ jobs:
         run: ./scripts/dev-x86_64.sh ci-image
       - name: test
         run: make test
-      - uses: laputa-systems/buildlib/setup@33193d4e6de02cd035fd4f8aff99b87e2f82eb86 # v0.14.0
+      - uses: laputa-systems/buildlib/setup@v0.15.0
         with:
           tools: cpython
           lock: .github/tools.lock.json
