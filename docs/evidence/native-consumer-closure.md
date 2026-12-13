@@ -745,10 +745,36 @@ section GC does the pruning. Ranked by count and by use in the measured paths:
 | 7 | Identity (`pwd.h`, `grp.h`, `setres*id`) | 2 + 4 + part of 46 | — |
 | 8 | Narrow consumers: `regex.h` (4), `locale.h` (3), `math.h`/`tgmath.h` long double (6), `mqueue.h`/`semaphore.h`/`sys/sem.h` (7), `dlfcn.h` (4, SQLite extension loading), `swapon`/`klogctl`/`prctl`/`flock`/`sendfile` | 33 | regex and numeric rows |
 
-The other 2,770 public symbols are not referenced by XSH. That makes them
-candidates for removal only once the selected Asterinas userspace has had the
-same check. Internal dependencies, meaning libc code reached only through the
-symbols above, were not separated out in this pass.
+The other 2,770 public symbols are not referenced by XSH.
+
+**Asterinas userspace capabilities.** Laputa's current Asterinas guest build
+(Laputa `8ad3fd1c`, build `fc7228a6…`, kernel pin `21c9e9fb4`, XSH
+`748dc69e5`) has 11 ELF files in its root filesystem. They are static `xsh`,
+`xsht` and a disabled `xshi` stub, musl's `libc.so` and CRT objects, and
+two dynamic musl executables, `mdevd` (117 imports) and `mdevd-coldplug` (66).
+Everything else is scripts. The same check ran on every ELF, using dynamic
+imports for the two `mdevd` programs:
+
+| Consumer | Public `libc.a` symbols referenced |
+| --- | --- |
+| `xsh` | 239 |
+| `xsht` only | 2: `isatty`, `ptrace` |
+| `mdevd` and `mdevd-coldplug` only | 27, including `signalfd`, `setlocale`, `fprintf`, the `pthread_rwlock` lock calls, `mknodat`, `symlinkat`, `umask`, `getpwnam` and `getgrnam` |
+| Union | 264 |
+
+Four `mdevd` imports have no crabc definition: `pidfd_spawnp` and
+`pidfd_getpid`, and the weak `__register_frame_info` and
+`__deregister_frame_info` crtbegin hooks. crabc ships no dynamic product for
+these programs, so serving them would also need a static rebuild. They stay
+on musl until a consumer decision says otherwise.
+
+Inside `libc.a`, members reference 595 public symbols, 529 of them outside
+the union. This overcounts internal dependencies, because Rust codegen units
+cross-reference symbols that section GC later drops. Subtracting the union
+and those 529 leaves 2,216 public symbols with no consumer and no internal
+reference. That list is the N3 cut inventory. Each removal still needs the
+link and behavior checks under [required
+closure](#required-closure-and-current-family-dispositions).
 
 ### Cost attribution and proposed decision
 

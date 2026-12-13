@@ -79,7 +79,9 @@ host, with instruction, fault and syscall counts and sampled attribution.
 
 **Owner decision, 2026-12-12 (after the measurement pass): narrow go, no
 expansion.** Maintain the static sysroot. Run N3 against the referenced set
-once Asterinas userspace has had the same check. Run the single N4 startup
+once Asterinas userspace has had the same check (done: the
+[union](evidence/native-consumer-closure.md#measurement-pass) is 264 symbols
+and leaves 2,216 cut candidates). Run the single N4 startup
 fix and re-measure startup (done).
 Drop N1 and broad N4. Scope N2 to qualifying the existing sysroot for XSH and
 Asterinas, with no new ABI.
