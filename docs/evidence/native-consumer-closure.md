@@ -895,6 +895,14 @@ available` and never started init. The two builds share the codegen backend,
 so this comparison isolates the libc and allocator. The earlier LLVM+musl
 result stays the distribution control.
 
+**Step 4: first process/filesystem witness passes on the alternate pair.**
+The [same pinned Crabc-linked XSH](https://github.com/laputa-systems/asterinas/blob/8315b97d683a3e3f96790bfa5f7c805410668d60/docs/forge-pvh-xsh-step4.md)
+spawned and reaped both children, verified binary pipe input through EOF,
+and created, read, renamed and unlinked temporary files in one boot on all
+three kernels. All deliberate wrong-status controls rejected without success
+markers. This covers named consumer behavior, not a persistence, full
+lifecycle, KVM, or promotion gate.
+
 ### Cost attribution and proposed decision
 
 The [measurement pass](#measurement-pass) puts numbers on the replaced
