@@ -83,12 +83,6 @@ int rand(void);
 int rand_r(unsigned *);
 #endif
 
-#if defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) || defined(_BSD_SOURCE)
-void srandom(unsigned);
-long random(void);
-char *initstate(unsigned, char *, size_t);
-char *setstate(char *);
-#endif
 #if defined(_GNU_SOURCE) || defined(_BSD_SOURCE)
 int getloadavg(double *, int);
 #endif

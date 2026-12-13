@@ -250,7 +250,7 @@ class PlanTests(unittest.TestCase):
 
         plain = {
             "abi-bootstrap-primitives", "abi-binary80-math", "abi-compiler-helper-aggregate",
-            "abi-errno-storage", "abi-bsd-random", "abi-pthread-timed-feature",
+            "abi-errno-storage", "abi-pthread-timed-feature",
             "abi-public-data-runtime", "abi-feature-alias-passwd", "abi-feature-alias-exec",
             "abi-feature-alias-temporary", "abi-feature-alias-signal", "abi-feature-alias-netdb",
             "abi-runtime-private-facades", "abi-utmpx", "abi-pthread-alias", "abi-stdio-alias",

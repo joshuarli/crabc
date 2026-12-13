@@ -482,7 +482,7 @@ rationale = "The C ABI behavior remains a separately evidenced libc track. The n
 [[capability]]
 id = "random.state"
 kind = "semantic"
-symbols = ["getrandom", "rand", "rand_r", "random", "srand", "srandom", "initstate", "setstate"]
+symbols = ["getrandom", "rand", "rand_r", "srand"]
 classification = "native-safe"
 status = "verified"
 rust_api = ["rand::{RandomState, random_u32, getrandom, GetRandomFlags}"]

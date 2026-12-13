@@ -62,11 +62,11 @@ class HeaderCallableDispositionTests(unittest.TestCase):
                 default_static=("kill",),
             )
 
-    def test_rand_and_bsd_state_apis_are_owned_by_the_installed_runtime(self) -> None:
+    def test_rand_state_apis_are_owned_by_the_installed_runtime(self) -> None:
         primary = json.loads(CHECKED_REPORT.read_text(encoding="utf-8"))["primary_disposition"]
         owned = next(row for row in primary["declared_unverified_feature_archives"]
                      if row["id"] == "x86-owned-static-runtime")
-        names = {"rand", "srand", "random", "srandom", "initstate", "setstate"}
+        names = {"rand", "srand"}
         self.assertTrue(names <= set(owned["members"]))
         self.assertFalse(names & set(primary["default_static"]["members"]))
         deferred = {name for row in primary["deferred_owner_groups"] for name in row["members"]}

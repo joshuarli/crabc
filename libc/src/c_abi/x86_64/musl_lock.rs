@@ -15,8 +15,8 @@
 //! do: the elision has no observable effect for a single-threaded caller and
 //! would add a process-global threading-state owner here.
 //!
-//! Directory streams use one word per `DIR`; the syslog, quick-exit,
-//! BSD-random, and named-semaphore owners each lock one static word. Each
+//! Directory streams use one word per `DIR`; the syslog, quick-exit, and
+//! named-semaphore owners each lock one static word. Each
 //! owner keeps its own fork-child reset. This adds no reusable mutex, fork
 //! protocol, poisoning, or recursion. A word must be zero-initialized, stay at
 //! one address while any task can reach it, and be released only by the task

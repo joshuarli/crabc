@@ -103,7 +103,7 @@ flow protections are separate future enhancements, not implicit core gates.
 | Regex and frameworks | Selected POSIX regex/glob/fnmatch compatibility, not a competing Rust regex ecosystem. Synchronous OS mechanisms, not an async runtime, process supervisor, security-policy language, plugin registry or portability emulation. |
 | Allocation | Pinned upstream C mimalloc v3.5.0 for the active native x86 runtime, with crabc glue open for feature integration and correctness fixes. The faithful Rust port is retained but frozen; it is a separate completion obligation, not a prerequisite to this runtime's feature milestone. No allocator invention or backend switch. Rust APIs use normal Rust allocation. Converging AArch64 moves to the same pinned C mimalloc glue (CRAB-8 D3); its `libmimalloc-sys` route is deleted with the old composition. |
 | Cryptography | OS entropy and surrounding state machines are allowed. Cryptographic primitives come from reviewed focused dependencies, never local implementations; otherwise the feature is explicitly limited. `crypt`, `crypt_r`, `encrypt` and `setkey` are not provided (N3 scope cut). |
-| Legacy PRNG | Only the provenance-preserving musl 1.2.6 `random`/`srandom`/`initstate`/`setstate` semantic port, including recurrence, seeding and state switching. Never security-sensitive randomness, entropy or allocator hardening. |
+| Legacy PRNG | `rand`/`srand` on a reviewed focused dependency. `random`, `srandom`, `initstate` and `setstate` are not provided (N3 scope cut). Never security-sensitive randomness, entropy or allocator hardening. |
 
 Allocator evidence alone cannot establish runtime/public-platform support.
 In native x86 allocator products, a `realloc` operation that terminally retains

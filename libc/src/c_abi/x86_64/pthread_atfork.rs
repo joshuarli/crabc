@@ -373,7 +373,7 @@ static_archive_member! { fork_source {
     ///
     /// The caller is the owned initial task or one selected worker. The dynamic
     /// adapter first retains graph/callback ownership, then both linkage modes
-    /// follow musl's key -> BSD-random -> stdio -> syslog -> timezone -> thread-list ->
+    /// follow musl's key -> stdio -> syslog -> timezone -> thread-list ->
     /// process-creation order. Parent/error completion releases that ownership
     /// before user hooks.
     /// The child keeps its FS image, adopts TSD/cleanup/robust/main-task state and
@@ -416,11 +416,9 @@ static_archive_member! { fork_source {
         #[cfg(crabc_x86_owned_runtime)]
         unsafe {
             // Musl `fork.c` locks __at_quick_exit_lockptr after pthread-key
-            // metadata, then __atexit_lockptr. Its random lock is next,
-            // before named IPC and stdio.
+            // metadata, then __atexit_lockptr, before named IPC and stdio.
             crate::x86_64_static_c_abi::owned_quick_exit::pthread_fork_prepare();
             ordinary_exit_registry::pthread_fork_prepare();
-            crate::x86_64_static_c_abi::bsd_random::pthread_fork_prepare();
             crate::x86_64_static_c_abi::owned_named_ipc::pthread_fork_prepare();
             crate::x86_64_static_c_abi::stdio_standard::pthread_fork_prepare();
             crate::x86_64_static_c_abi::owned_syslog::pthread_fork_prepare();
@@ -457,10 +455,9 @@ static_archive_member! { fork_source {
             #[cfg(crabc_x86_owned_runtime)]
             unsafe {
                 // `fork.c` completes its private atfork locks forward: the copied
-                // quick-exit guard, BSD random, then named IPC/stdio-family state.
+                // quick-exit guard, then named IPC/stdio-family state.
                 crate::x86_64_static_c_abi::owned_quick_exit::pthread_fork_child();
                 ordinary_exit_registry::pthread_fork_child();
-                crate::x86_64_static_c_abi::bsd_random::pthread_fork_child();
                 crate::x86_64_static_c_abi::owned_named_ipc::pthread_fork_child();
                 crate::x86_64_static_c_abi::stdio_standard::pthread_fork_child();
                 crate::x86_64_static_c_abi::owned_syslog::pthread_fork_child();
@@ -489,10 +486,9 @@ static_archive_member! { fork_source {
             #[cfg(crabc_x86_owned_runtime)]
             unsafe {
                 // `fork.c` completes its private atfork locks forward before user
-                // parent callbacks: quick-exit, BSD random, then named IPC/stdio.
+                // parent callbacks: quick-exit, then named IPC/stdio.
                 crate::x86_64_static_c_abi::owned_quick_exit::pthread_fork_parent();
                 ordinary_exit_registry::pthread_fork_parent();
-                crate::x86_64_static_c_abi::bsd_random::pthread_fork_parent();
                 crate::x86_64_static_c_abi::owned_named_ipc::pthread_fork_parent();
                 crate::x86_64_static_c_abi::stdio_standard::pthread_fork_parent();
                 crate::x86_64_static_c_abi::owned_syslog::pthread_fork_parent();

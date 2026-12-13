@@ -226,6 +226,16 @@
       "scope_cuts": [
         "n3-cut-sysv-semaphore-calls-v1"
       ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "6721383169fc2d5f43c35fe1386b342e355638885788e93bd4aeeff2f7cf87fa",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: BSD random generator state (initstate, random, setstate, srandom) removed; rand, srand and rand_r retained",
+      "scope_cuts": [
+        "n3-cut-bsd-random-v1"
+      ]
     }
   ]
 }

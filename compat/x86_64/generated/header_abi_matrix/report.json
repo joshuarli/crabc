@@ -57712,9 +57712,9 @@
     },
     {
       "candidate": {
-        "count": 110,
+        "count": 106,
         "kind_counts": {
-          "function": 73,
+          "function": 69,
           "macro": 31,
           "record": 1,
           "typedef": 5
@@ -57727,7 +57727,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 110,
+        "matched_count": 106,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -57776,6 +57776,11 @@
         },
         {
           "kind": "function",
+          "name": "initstate",
+          "signature": "char *(unsigned int, char *, size_t)|mangled=initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48",
           "signature": "long (unsigned short *)|mangled=jrand48"
         },
@@ -57806,6 +57811,11 @@
         },
         {
           "kind": "function",
+          "name": "random",
+          "signature": "long (void)|mangled=random"
+        },
+        {
+          "kind": "function",
           "name": "seed48",
           "signature": "unsigned short *(unsigned short *)|mangled=seed48"
         },
@@ -57816,16 +57826,26 @@
         },
         {
           "kind": "function",
+          "name": "setstate",
+          "signature": "char *(char *)|mangled=setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48",
           "signature": "void (long)|mangled=srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom",
+          "signature": "void (unsigned int)|mangled=srandom"
         }
       ]
     },
     {
       "candidate": {
-        "count": 108,
+        "count": 104,
         "kind_counts": {
-          "function": 73,
+          "function": 69,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -57838,7 +57858,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 108,
+        "matched_count": 104,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -57887,6 +57907,11 @@
         },
         {
           "kind": "function",
+          "name": "initstate",
+          "signature": "char *(unsigned int, char *, size_t)|mangled=initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48",
           "signature": "long (unsigned short *)|mangled=jrand48"
         },
@@ -57917,6 +57942,11 @@
         },
         {
           "kind": "function",
+          "name": "random",
+          "signature": "long ()|mangled=random"
+        },
+        {
+          "kind": "function",
           "name": "seed48",
           "signature": "unsigned short *(unsigned short *)|mangled=seed48"
         },
@@ -57927,8 +57957,18 @@
         },
         {
           "kind": "function",
+          "name": "setstate",
+          "signature": "char *(char *)|mangled=setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48",
           "signature": "void (long)|mangled=srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom",
+          "signature": "void (unsigned int)|mangled=srandom"
         }
       ]
     },
@@ -58000,9 +58040,9 @@
     },
     {
       "candidate": {
-        "count": 90,
+        "count": 86,
         "kind_counts": {
-          "function": 58,
+          "function": 54,
           "macro": 27,
           "typedef": 5
         }
@@ -58014,7 +58054,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 90,
+        "matched_count": 86,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -58047,6 +58087,11 @@
         },
         {
           "kind": "function",
+          "name": "initstate",
+          "signature": "char *(unsigned int, char *, size_t)|mangled=initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48",
           "signature": "long (unsigned short *)|mangled=jrand48"
         },
@@ -58077,6 +58122,11 @@
         },
         {
           "kind": "function",
+          "name": "random",
+          "signature": "long (void)|mangled=random"
+        },
+        {
+          "kind": "function",
           "name": "seed48",
           "signature": "unsigned short *(unsigned short *)|mangled=seed48"
         },
@@ -58087,16 +58137,26 @@
         },
         {
           "kind": "function",
+          "name": "setstate",
+          "signature": "char *(char *)|mangled=setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48",
           "signature": "void (long)|mangled=srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom",
+          "signature": "void (unsigned int)|mangled=srandom"
         }
       ]
     },
     {
       "candidate": {
-        "count": 104,
+        "count": 100,
         "kind_counts": {
-          "function": 68,
+          "function": 64,
           "macro": 31,
           "typedef": 5
         }
@@ -58108,7 +58168,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 104,
+        "matched_count": 100,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -58141,6 +58201,11 @@
         },
         {
           "kind": "function",
+          "name": "initstate",
+          "signature": "char *(unsigned int, char *, size_t)|mangled=initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48",
           "signature": "long (unsigned short *)|mangled=jrand48"
         },
@@ -58171,6 +58236,11 @@
         },
         {
           "kind": "function",
+          "name": "random",
+          "signature": "long (void)|mangled=random"
+        },
+        {
+          "kind": "function",
           "name": "seed48",
           "signature": "unsigned short *(unsigned short *)|mangled=seed48"
         },
@@ -58181,16 +58251,26 @@
         },
         {
           "kind": "function",
+          "name": "setstate",
+          "signature": "char *(char *)|mangled=setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48",
           "signature": "void (long)|mangled=srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom",
+          "signature": "void (unsigned int)|mangled=srandom"
         }
       ]
     },
     {
       "candidate": {
-        "count": 108,
+        "count": 104,
         "kind_counts": {
-          "function": 73,
+          "function": 69,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -58203,7 +58283,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 108,
+        "matched_count": 104,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -58252,6 +58332,11 @@
         },
         {
           "kind": "function",
+          "name": "initstate",
+          "signature": "char *(unsigned int, char *, size_t)|mangled=initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48",
           "signature": "long (unsigned short *)|mangled=jrand48"
         },
@@ -58282,6 +58367,11 @@
         },
         {
           "kind": "function",
+          "name": "random",
+          "signature": "long ()|mangled=random"
+        },
+        {
+          "kind": "function",
           "name": "seed48",
           "signature": "unsigned short *(unsigned short *)|mangled=seed48"
         },
@@ -58292,8 +58382,18 @@
         },
         {
           "kind": "function",
+          "name": "setstate",
+          "signature": "char *(char *)|mangled=setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48",
           "signature": "void (long)|mangled=srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom",
+          "signature": "void (unsigned int)|mangled=srandom"
         }
       ]
     },

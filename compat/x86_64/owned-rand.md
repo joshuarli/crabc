@@ -10,8 +10,7 @@ unchanged.
 This is compatibility state for the C ABI. It does not provide entropy,
 cryptographic randomness, PID/fork reseeding, TLS state, cancellation
 behavior, `errno` effects, an atfork hook, or a general random-number API.
-It does not add the BSD `random` / `srandom` / `initstate` / `setstate` family,
-nor does it affect mimalloc's private PRNG.
+It does not affect mimalloc's private PRNG.
 
 ## Source and dependency provenance
 
@@ -113,6 +112,5 @@ TMPDIR="$PWD/.work/x86_64/tmp" \
 ```
 
 The component does not close the broader random C ABI family or promote
-native x86-64 support. It does not qualify AArch64, BSD random interfaces,
-cryptographic randomness, entropy acquisition, racy musl schedules, or any
+native x86-64 support. It does not qualify AArch64, cryptographic randomness, entropy acquisition, racy musl schedules, or any
 consumer that relies on such behavior.

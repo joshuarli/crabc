@@ -91,7 +91,7 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         # rather than restating the whole generated tuple.
         callables = owned_static.additive_callables
         self.assertEqual(callables, tuple(sorted(set(callables))))
-        for name in ("abort", "initstate", "random", "glob"):
+        for name in ("abort", "rand", "srand", "glob"):
             self.assertIn(name, callables)
         self.assertEqual(
             owned_static.replacement_callables,

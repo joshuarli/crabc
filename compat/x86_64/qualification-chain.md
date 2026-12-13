@@ -288,7 +288,7 @@ requirements; it does not inherit a performance pass from the feature waiver.
 7. ABI: `abi-inventory`, `abi-elf-facts`, `abi-declarations`,
    `abi-public-data`, `abi-evidence`, `publish-abi-evidence`, then the plain
    behavior steps `abi-bootstrap-primitives`, `abi-binary80-math`,
-   `abi-compiler-helper-aggregate`, `abi-errno-storage`, `abi-bsd-random`,
+   `abi-compiler-helper-aggregate`, `abi-errno-storage`,
    `abi-pthread-timed-feature`, `abi-public-data-runtime`,
    `abi-feature-alias-passwd`, `abi-feature-alias-exec`,
    `abi-feature-alias-temporary`, `abi-feature-alias-signal`,

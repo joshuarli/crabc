@@ -475,8 +475,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   downstream-consumer --static-product DIR --archive FILE --work-dir NEW_DIR  build and run the pinned zlib consumer through the installed static sysroot
   downstream-consumer-fetch [--output FILE]  fetch and verify the pinned consumer source archive on the host
   owned-locale [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed fixed locale, multibyte and UTF iconv behavior
-  owned-bsd-random [--extracted] --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT  qualify installed legacy random state and synchronization
-  owned-bsd-random-receipt validate-report REPORT  replay an installed BSD random receipt in its native product mount
   owned-stdio [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed byte/wide streams, positioning and format/scan
   owned-stdio-file-engine [--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT]  replay the installed FILE-engine rows; builds current products without a supplied pair
   owned-numeric-calendar [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed numeric conversions and clock/calendar behavior
@@ -2399,7 +2397,6 @@ general facade admission, or C ABI support claim.
   libc-pthread-mutexattr-type-setter  run the static x86 crabc-libc mutex-attribute type-bit setter slice
   libc-pthread-setconcurrency  run the static x86 crabc-libc stateless pthread concurrency-status slice
   libc-rand-r  run the static x86 crabc-libc caller-state rand_r slice
-  libc-bsd-random [--expect-missing]  run the static x86 BSD random-state provider slice
   libc-confstr  run the static x86 crabc-libc confstr leaf
   libc-fpathconf  run the static x86 crabc-libc fpathconf leaf
   libc-getdtablesize  run the static x86 crabc-libc getdtablesize leaf
@@ -3173,23 +3170,6 @@ prepare_owned_pthread_lifecycle_arguments() {
         PTHREAD_LIFECYCLE_ARGUMENTS+=(--static-sysroot "$static_product")
     fi
     [ "$retain" -eq 0 ] || PTHREAD_LIFECYCLE_ARGUMENTS+=(--retain)
-}
-
-prepare_owned_bsd_random_arguments() {
-    local expected='usage: ./scripts/dev-x86_64.sh owned-bsd-random [--extracted] --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT'
-    local extracted=0
-    if [ "${1:-}" = --extracted ]; then
-        extracted=1
-        shift
-    fi
-    [ "$#" -eq 3 ] && [ "$1" = --static-sysroot ] && [ -n "$2" ] && [ -n "$3" ] \
-        && [[ "$2" != -* ]] && [[ "$3" != -* ]] || fail "$expected"
-    prepare_owned_posix_replay_arguments owned-bsd-random "$@"
-    BSD_RANDOM_ARGUMENTS=()
-    if [ "$extracted" -eq 1 ]; then
-        BSD_RANDOM_ARGUMENTS+=(--extracted)
-    fi
-    BSD_RANDOM_ARGUMENTS+=("${POSIX_REPLAY_ARGUMENTS[@]}")
 }
 
 prepare_owned_dynamic_product_argument() {
@@ -4324,10 +4304,6 @@ run_libc_stateful_byte_strings() {
 
 run_libc_rand_r() {
     run_in_container bash /workspace/compat/x86_64/run_libc_rand_r.sh
-}
-
-run_libc_bsd_random() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_bsd_random.sh "$@"
 }
 
 run_libc_allocator_runtime() {
@@ -6374,7 +6350,7 @@ case "$command" in
     libc-math-log2) ;;
     libc-fdim) ;;
     libc-crt1-static-tls) ;;
-    owned-atomic-addressable-profile|owned-bsd-random|owned-bsd-random-receipt) ;;
+    owned-atomic-addressable-profile) ;;
     native-thread-signal-abi) ;;
     owned-system-cancellation) ;;
     owned-rand|downstream-consumer|downstream-consumer-fetch) ;;
@@ -6490,10 +6466,6 @@ case "$command" in
     libc-pthread-getconcurrency) ;;
     libc-pthread-setconcurrency) ;;
     libc-rand-r) ;;
-    libc-bsd-random)
-        [ "$#" -le 1 ] || fail "libc-bsd-random takes no more than --expect-missing"
-        [ "$#" -eq 0 ] || [ "$1" = --expect-missing ] || fail "libc-bsd-random only accepts --expect-missing"
-        ;;
     terminal-streams-header-topology) ;;
     link-header-source-form) ;;
     reboot-header-source-form) ;;
@@ -6559,15 +6531,6 @@ case "$command" in
     owned-atomic-addressable-profile)
         prepare_owned_dynamic_product_argument "$command" "$@"
         set -- "${OWNED_DYNAMIC_PRODUCT_ARGUMENTS[@]}"
-        ;;
-    owned-bsd-random)
-        prepare_owned_bsd_random_arguments "$@"
-        set -- "${BSD_RANDOM_ARGUMENTS[@]}"
-        ;;
-    owned-bsd-random-receipt)
-        [ "$#" -eq 2 ] && [ "$1" = validate-report ] || fail 'owned-bsd-random-receipt requires validate-report REPORT'
-        bsd_random_receipt="$(translate_owned_posix_product "$2" receipt-file)" || exit 2
-        set -- validate-report "$bsd_random_receipt"
         ;;
     owned-pthread-family)
         prepare_owned_pthread_family_arguments "$@"
@@ -7889,14 +7852,6 @@ case "$command" in
     owned-locale)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_locale.sh "$@"
-        ;;
-    owned-bsd-random)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_bsd_random.sh "$@"
-        ;;
-    owned-bsd-random-receipt)
-        ensure_image
-        run_in_chroot_cap_container python3 -B /workspace/compat/x86_64/owned_bsd_random_receipt.py "$@"
         ;;
     owned-stdio)
         ensure_image
@@ -9586,10 +9541,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-rand-r takes no arguments"
         ensure_image
         run_libc_rand_r
-        ;;
-    libc-bsd-random)
-        ensure_image
-        run_libc_bsd_random "$@"
         ;;
     libc-network-byte-order)
         [ "$#" -eq 0 ] || fail "libc-network-byte-order takes no arguments"

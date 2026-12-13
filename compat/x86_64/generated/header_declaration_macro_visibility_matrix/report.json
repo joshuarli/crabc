@@ -48147,9 +48147,9 @@
     },
     {
       "candidate": {
-        "count": 110,
+        "count": 106,
         "kind_counts": {
-          "function": 73,
+          "function": 69,
           "macro": 31,
           "record": 1,
           "typedef": 5
@@ -48159,7 +48159,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 110,
+      "matched_identity_count": 106,
       "profile": "c11-gnu",
       "reference": {
         "count": 125,
@@ -48199,6 +48199,10 @@
         },
         {
           "kind": "function",
+          "name": "initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48"
         },
         {
@@ -48223,6 +48227,10 @@
         },
         {
           "kind": "function",
+          "name": "random"
+        },
+        {
+          "kind": "function",
           "name": "seed48"
         },
         {
@@ -48231,7 +48239,15 @@
         },
         {
           "kind": "function",
+          "name": "setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -48239,9 +48255,9 @@
     },
     {
       "candidate": {
-        "count": 108,
+        "count": 104,
         "kind_counts": {
-          "function": 73,
+          "function": 69,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -48251,7 +48267,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 108,
+      "matched_identity_count": 104,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 123,
@@ -48291,6 +48307,10 @@
         },
         {
           "kind": "function",
+          "name": "initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48"
         },
         {
@@ -48315,6 +48335,10 @@
         },
         {
           "kind": "function",
+          "name": "random"
+        },
+        {
+          "kind": "function",
           "name": "seed48"
         },
         {
@@ -48323,7 +48347,15 @@
         },
         {
           "kind": "function",
+          "name": "setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -48389,9 +48421,9 @@
     },
     {
       "candidate": {
-        "count": 90,
+        "count": 86,
         "kind_counts": {
-          "function": 58,
+          "function": 54,
           "macro": 27,
           "typedef": 5
         }
@@ -48400,7 +48432,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 90,
+      "matched_identity_count": 86,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 102,
@@ -48427,6 +48459,10 @@
         },
         {
           "kind": "function",
+          "name": "initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48"
         },
         {
@@ -48451,6 +48487,10 @@
         },
         {
           "kind": "function",
+          "name": "random"
+        },
+        {
+          "kind": "function",
           "name": "seed48"
         },
         {
@@ -48459,7 +48499,15 @@
         },
         {
           "kind": "function",
+          "name": "setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -48467,9 +48515,9 @@
     },
     {
       "candidate": {
-        "count": 104,
+        "count": 100,
         "kind_counts": {
-          "function": 68,
+          "function": 64,
           "macro": 31,
           "typedef": 5
         }
@@ -48478,7 +48526,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 104,
+      "matched_identity_count": 100,
       "profile": "c11-bsd",
       "reference": {
         "count": 116,
@@ -48505,6 +48553,10 @@
         },
         {
           "kind": "function",
+          "name": "initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48"
         },
         {
@@ -48529,6 +48581,10 @@
         },
         {
           "kind": "function",
+          "name": "random"
+        },
+        {
+          "kind": "function",
           "name": "seed48"
         },
         {
@@ -48537,7 +48593,15 @@
         },
         {
           "kind": "function",
+          "name": "setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -48545,9 +48609,9 @@
     },
     {
       "candidate": {
-        "count": 108,
+        "count": 104,
         "kind_counts": {
-          "function": 73,
+          "function": 69,
           "macro": 30,
           "record": 1,
           "typedef": 4
@@ -48557,7 +48621,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_identity_count": 108,
+      "matched_identity_count": 104,
       "profile": "cxx17-strict",
       "reference": {
         "count": 123,
@@ -48597,6 +48661,10 @@
         },
         {
           "kind": "function",
+          "name": "initstate"
+        },
+        {
+          "kind": "function",
           "name": "jrand48"
         },
         {
@@ -48621,6 +48689,10 @@
         },
         {
           "kind": "function",
+          "name": "random"
+        },
+        {
+          "kind": "function",
           "name": "seed48"
         },
         {
@@ -48629,7 +48701,15 @@
         },
         {
           "kind": "function",
+          "name": "setstate"
+        },
+        {
+          "kind": "function",
           "name": "srand48"
+        },
+        {
+          "kind": "function",
+          "name": "srandom"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -74076,7 +74156,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 286405,
+    "matched_identity_count": 286385,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -74091,7 +74171,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_identity_count": 8850,
+    "scope_cut_identity_count": 8870,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,

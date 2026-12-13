@@ -325,11 +325,6 @@ mod rand_r;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_rand.rs"]
 mod owned_rand;
-// The selected owned product carries musl's separately locked BSD random
-// state. Keep the frozen default archive at the caller-owned rand_r leaf.
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "bsd_random.rs"]
-mod bsd_random;
 #[path = "fenv.rs"]
 mod fenv;
 #[path = "math_complex.rs"]

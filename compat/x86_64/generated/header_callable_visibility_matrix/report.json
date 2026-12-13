@@ -13139,12 +13139,12 @@
       ]
     },
     {
-      "candidate_callable_count": 83,
+      "candidate_callable_count": 79,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 83,
+      "matched_callable_count": 79,
       "profile": "c11-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
@@ -13176,6 +13176,10 @@
         },
         {
           "classification": "external",
+          "name": "initstate"
+        },
+        {
+          "classification": "external",
           "name": "jrand48"
         },
         {
@@ -13200,6 +13204,10 @@
         },
         {
           "classification": "external",
+          "name": "random"
+        },
+        {
+          "classification": "external",
           "name": "seed48"
         },
         {
@@ -13208,17 +13216,25 @@
         },
         {
           "classification": "external",
+          "name": "setstate"
+        },
+        {
+          "classification": "external",
           "name": "srand48"
+        },
+        {
+          "classification": "external",
+          "name": "srandom"
         }
       ]
     },
     {
-      "candidate_callable_count": 83,
+      "candidate_callable_count": 79,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 83,
+      "matched_callable_count": 79,
       "profile": "cxx17-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
@@ -13250,6 +13266,10 @@
         },
         {
           "classification": "external",
+          "name": "initstate"
+        },
+        {
+          "classification": "external",
           "name": "jrand48"
         },
         {
@@ -13274,6 +13294,10 @@
         },
         {
           "classification": "external",
+          "name": "random"
+        },
+        {
+          "classification": "external",
           "name": "seed48"
         },
         {
@@ -13282,7 +13306,15 @@
         },
         {
           "classification": "external",
+          "name": "setstate"
+        },
+        {
+          "classification": "external",
           "name": "srand48"
+        },
+        {
+          "classification": "external",
+          "name": "srandom"
         }
       ]
     },
@@ -13313,12 +13345,12 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 65,
+      "candidate_callable_count": 61,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 65,
+      "matched_callable_count": 61,
       "profile": "c11-xopen-700",
       "reference_callable_count": 77,
       "reference_only": [],
@@ -13338,6 +13370,10 @@
         },
         {
           "classification": "external",
+          "name": "initstate"
+        },
+        {
+          "classification": "external",
           "name": "jrand48"
         },
         {
@@ -13362,6 +13398,10 @@
         },
         {
           "classification": "external",
+          "name": "random"
+        },
+        {
+          "classification": "external",
           "name": "seed48"
         },
         {
@@ -13370,17 +13410,25 @@
         },
         {
           "classification": "external",
+          "name": "setstate"
+        },
+        {
+          "classification": "external",
           "name": "srand48"
+        },
+        {
+          "classification": "external",
+          "name": "srandom"
         }
       ]
     },
     {
-      "candidate_callable_count": 78,
+      "candidate_callable_count": 74,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 78,
+      "matched_callable_count": 74,
       "profile": "c11-bsd",
       "reference_callable_count": 90,
       "reference_only": [],
@@ -13400,6 +13448,10 @@
         },
         {
           "classification": "external",
+          "name": "initstate"
+        },
+        {
+          "classification": "external",
           "name": "jrand48"
         },
         {
@@ -13424,6 +13476,10 @@
         },
         {
           "classification": "external",
+          "name": "random"
+        },
+        {
+          "classification": "external",
           "name": "seed48"
         },
         {
@@ -13432,17 +13488,25 @@
         },
         {
           "classification": "external",
+          "name": "setstate"
+        },
+        {
+          "classification": "external",
           "name": "srand48"
+        },
+        {
+          "classification": "external",
+          "name": "srandom"
         }
       ]
     },
     {
-      "candidate_callable_count": 83,
+      "candidate_callable_count": 79,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 83,
+      "matched_callable_count": 79,
       "profile": "cxx17-strict",
       "reference_callable_count": 98,
       "reference_only": [],
@@ -13474,6 +13538,10 @@
         },
         {
           "classification": "external",
+          "name": "initstate"
+        },
+        {
+          "classification": "external",
           "name": "jrand48"
         },
         {
@@ -13498,6 +13566,10 @@
         },
         {
           "classification": "external",
+          "name": "random"
+        },
+        {
+          "classification": "external",
           "name": "seed48"
         },
         {
@@ -13506,7 +13578,15 @@
         },
         {
           "classification": "external",
+          "name": "setstate"
+        },
+        {
+          "classification": "external",
           "name": "srand48"
+        },
+        {
+          "classification": "external",
+          "name": "srandom"
         }
       ]
     },
@@ -23954,7 +24034,7 @@
     "incomplete_reasons": [
       "1 pinned-musl header/profile rows are oracle-not-applicable"
     ],
-    "matched_callable_count": 33585,
+    "matched_callable_count": 33565,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_visible_callable_count": 21,
     "oracle_not_applicable_row_count": 1,
@@ -23968,7 +24048,7 @@
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_callable_count": 1107
+    "scope_cut_callable_count": 1127
   },
   "target": "x86_64-unknown-linux-musl"
 }

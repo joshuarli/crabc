@@ -375,6 +375,22 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 sys/sem.h and src/ipc/{semget,semop,semtimedop}.c"
+    },
+    {
+      "declarations": [],
+      "headers": [],
+      "id": "n3-cut-bsd-random-v1",
+      "members": [
+        "initstate",
+        "random",
+        "setstate",
+        "srandom"
+      ],
+      "private_exports": [],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer seeds or switches BSD lagged-Fibonacci generator state; rand, srand and rand_r stay as the C PRNG surface.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/prng/random.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -527,7 +543,6 @@
           "hypotf",
           "init_module",
           "initgroups",
-          "initstate",
           "isastream",
           "klogctl",
           "lckpwdf",
@@ -606,7 +621,6 @@
           "quick_exit",
           "quotactl",
           "rand",
-          "random",
           "realpath",
           "reboot",
           "remap_file_pages",
@@ -625,13 +639,11 @@
           "setns",
           "setpwent",
           "setspent",
-          "setstate",
           "setutent",
           "setutxent",
           "shm_open",
           "shm_unlink",
           "srand",
-          "srandom",
           "statx",
           "strftime",
           "strftime_l",
@@ -1985,8 +1997,8 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1460,
-    "declared_unverified_feature_callable_count": 299,
+    "candidate_external_callable_count": 1456,
+    "declared_unverified_feature_callable_count": 295,
     "default_static_callable_count": 1112,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
@@ -1996,8 +2008,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 66,
-    "missing_reference_declaration_record_count": 374,
+    "missing_reference_declaration_name_count": 70,
+    "missing_reference_declaration_record_count": 394,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

@@ -1844,6 +1844,16 @@
         "scope_cuts": [
           "n3-cut-sysv-semaphore-calls-v1"
         ]
+      },
+      {
+        "capability_count": 217,
+        "capability_ledger_sha256": "6721383169fc2d5f43c35fe1386b342e355638885788e93bd4aeeff2f7cf87fa",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: BSD random generator state (initstate, random, setstate, srandom) removed; rand, srand and rand_r retained",
+        "scope_cuts": [
+          "n3-cut-bsd-random-v1"
+        ]
       }
     ]
   },
@@ -3297,7 +3307,7 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "6e67bea97f4f25affd5b80e98b8530620ec60d38f91724d0b8fbc83310fbb34c",
+    "aarch64_capability_ledger": "6721383169fc2d5f43c35fe1386b342e355638885788e93bd4aeeff2f7cf87fa",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
     "x86_static_c_exports": "4ce560d8eeb1fa7948e9d6059157adbb493e75a183d390c120cba79ceed62239"

@@ -134,11 +134,11 @@ shutdown sockatmark socket socketpair
 abs asctime clock clock_getres closelog ctime ctime_r div endspent ffs ffsl
 ffsll fgetgrent fgetpwent fgetspent ftok getgrent getgrgid getgrgid_r getgrnam
 getgrnam_r getgrouplist getpwent getpwnam getpwuid getspent getspnam
-gettimeofday gmtime imaxabs imaxdiv initgroups initstate labs lckpwdf ldiv
+gettimeofday gmtime imaxabs imaxdiv initgroups labs lckpwdf ldiv
 llabs lldiv localtime mktime mq_close mq_getattr mq_notify mq_receive mq_send
 mq_timedreceive mq_timedsend mq_unlink openlog putgrent putpwent putspent
-random sem_close sem_unlink semctl setgrent setlogmask
-setpwent setspent setstate srandom strptime syslog time timegm times
+sem_close sem_unlink semctl setgrent setlogmask
+setpwent setspent strptime syslog time timegm times
 timespec_get ulckpwdf
 
 # Hand-written assembly: math, fenv, setjmp; dlfcn, mq_open, sem_open, vfork, netdb stubs

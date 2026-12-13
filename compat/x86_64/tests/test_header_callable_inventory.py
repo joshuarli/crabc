@@ -575,7 +575,7 @@ class HeaderCallableInventoryTests(unittest.TestCase):
             self.assertEqual(planned[feature], set())
         # The partition is derived from the ledger roster; spot-check owned members
         # instead of restating the whole generated set.
-        for name in ("abort", "asctime", "aio_read", "__fpending", "random", "srandom"):
+        for name in ("abort", "asctime", "aio_read", "__fpending", "rand", "srand"):
             self.assertIn(name, planned["x86-owned-static-runtime"])
         self.assertTrue(planned["x86-owned-static-runtime"].isdisjoint(unprovided))
         self.assertEqual(
