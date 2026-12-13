@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 33
+Next: 34
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -37,6 +37,15 @@ Next: 33
 - **Recommendation:** D25 M4 owns the remaining progress question. Investigate the shared native arm64 VM scheduling stall or repeat the test on another native arm64 host; retain the control and limits. Run the dynamic reproducer. Contention cost alone stays deferred.
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
+
+### CRAB-33 · P2 · Static-PIE startup rescans program headers for every relocation
+
+- **Area:** CRT / static-PIE startup
+- **Where:** crt/src/x86_64_rcrt1.rs:173-215 (and the AArch64 counterpart in crt/src/aarch64_rcrt1.rs:180-211)
+- **Problem:** The hardened relocation pass validates each `R_X86_64_RELATIVE` target by scanning the program headers for its writable `PT_LOAD`. For release XSH (10,156 relocations) that loop is 41% of startup user instructions, about 540 K against about 100 K for musl's `_start_c`. Owned XSH startup costs 1.34 M user instructions against 0.52 M for the control, and 0.75 ms CPU against 0.63 ms (median of 20 alternating pairs, ratio range 1.00–1.35). See docs/evidence/native-consumer-closure.md#measurement-pass.
+- **Recommendation:** Keep the validation but make it cost O(1) per relocation, for example by resolving the writable segment bounds once and checking each target against them. Re-measure startup instructions and the startup row against the control.
+- **Fix with:** make-it-fast
+- **Effort:** S
 
 ### CRAB-27 · P2 · Dynamic reproducibility build takes the first build's compiled libc from kache
 
