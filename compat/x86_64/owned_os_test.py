@@ -1179,7 +1179,7 @@ def control_shell_launcher_source() -> str:
     The fixture begins under the candidate loader, then explicitly execs the
     separate host-musl loader and BusyBox beneath `/control`. It therefore
     preserves the selected product's `/lib/ld-musl-x86_64.so.1` alias while
-    allowing libc APIs such as `popen`, `system`, and `wordexp` to execute the
+    allowing libc APIs such as `popen` and `system` to execute the
     conventional shell pathname inside the disposable root.
     """
     return """#include <unistd.h>

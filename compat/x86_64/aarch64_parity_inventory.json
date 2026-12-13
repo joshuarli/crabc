@@ -2,7 +2,7 @@
   "baseline": {
     "aarch64_dynamic_export_count": 1673,
     "aarch64_public_header_count": 183,
-    "capability_count": 218,
+    "capability_count": 217,
     "platform": "Linux/AArch64 little-endian"
   },
   "capabilities": [
@@ -763,12 +763,6 @@
       "x86_family": "libc.text-math-locale-stdio"
     },
     {
-      "aarch64_classification": "abi-only",
-      "contract_state": "implemented-foundation",
-      "id": "pattern.wordexp",
-      "x86_family": "libc.text-math-locale-stdio"
-    },
-    {
       "aarch64_classification": "native-safe",
       "contract_state": "implemented-foundation",
       "id": "pipe.basic",
@@ -1316,7 +1310,7 @@
     }
   ],
   "capability_state_counts": {
-    "implemented-foundation": 218
+    "implemented-foundation": 217
   },
   "families": [
     {
@@ -1425,11 +1419,11 @@
         "differential",
         "os-test"
       ],
-      "capability_count": 16,
+      "capability_count": 15,
       "contract_state": "implemented-foundation",
       "id": "libc.text-math-locale-stdio",
       "verified_artifact_count": 77,
-      "verified_slice_count": 13
+      "verified_slice_count": 12
     },
     {
       "aarch64_gates": [
@@ -1819,6 +1813,16 @@
         "reason": "Cut fmtmsg: remove it from the legacy.misc capability (five symbols remain), delete the x86-legacy-misc feature archive and the owned-fmtmsg component, and remove fmtmsg.h.",
         "scope_cuts": [
           "n3-cut-fmtmsg-v1"
+        ]
+      },
+      {
+        "capability_count": 217,
+        "capability_ledger_sha256": "40c6416c95ea783f4aedc5cb29730c91c2460f1eaa131894b7851d06b2dc5e8b",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 wordexp cut: pattern.wordexp capability removed",
+        "scope_cuts": [
+          "n3-cut-wordexp-v1"
         ]
       }
     ]
@@ -3277,7 +3281,7 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "3f620e5ed97451d7b23f849a2391965545f9225b37b341035586b46407827f6f",
+    "aarch64_capability_ledger": "40c6416c95ea783f4aedc5cb29730c91c2460f1eaa131894b7851d06b2dc5e8b",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
     "x86_static_c_exports": "bca539bc8645c1e8d63d34e2fe4c5bc5fa0b32d9f54696dc45eb66c7ba6a7ae6"

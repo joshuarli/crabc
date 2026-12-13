@@ -677,17 +677,6 @@ evidence = ["crabc-rs/src/pattern.rs", "crabc-rs/tests/glob.rs", "crabc-rs/examp
 rationale = "The native expansion owns each result, preserves non-UTF-8 pathname bytes, excludes dot entries from wildcard traversal, rejects absolute/empty/parent-escaping patterns, returns an empty vector for no matches, and propagates root/directory-read errors. It uses an explicit path or descriptor root and never wraps C glob_t, C glob, C globfree, or hidden CWD policy."
 
 [[capability]]
-id = "pattern.wordexp"
-kind = "semantic"
-symbols = ["wordexp", "wordfree"]
-classification = "abi-only"
-status = "documented"
-why_no_native_operation = "wordexp deliberately has no native crabc-rs API: implicit shell expansion and command-substitution policy are outside the capability profile."
-reviewed = "Scope reset 2026-08-21"
-review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md"]
-rationale = "The C ABI behavior remains a separately evidenced libc track. crabc-rs does not wrap shell expansion, and callers needing command construction must choose an explicit process API and policy."
-
-[[capability]]
 id = "stdio.memory-stream"
 kind = "semantic"
 symbols = ["fmemopen"]

@@ -53,7 +53,6 @@ CAPABILITIES = (
     "text.wide-multibyte",
     "text.iconv",
     "pattern.regex",
-    "pattern.wordexp",
     "stdio.path-stream",
     "stdio.fopen64-alias",
     "stdio.stream-io",
@@ -168,10 +167,6 @@ COMPONENTS = {
         ("math.elementary-long-double", "math.elementary-fenv-sensitive", "math.special", "math.complex"),
         ("math.elementary-long-double", "math.elementary-fenv-sensitive", "math.special", "math.complex"),
     ),
-    "wordexp": ComponentSpec(
-        "compat/x86_64/owned_wordexp_evidence.py", ("pattern.wordexp",), ("pattern.wordexp",),
-        request_kind="wordexp-pairs",
-    ),
     "stdio": ComponentSpec(
         "compat/x86_64/owned_stdio_component_receipt.py",
         ("stdio.path-stream", "stdio.stream-io", "stdio.position-buffering", "stdio.format-scan", "stdio.fopen64-alias"),
@@ -198,7 +193,6 @@ class ComponentRequest:
     """Declared retained component inputs, with no implicit report discovery."""
 
     reports: Mapping[str, Path]
-    expected_inputs: Mapping[str, Path] | None = None
     receipt: Path | None = None
     evidence_roots: Mapping[str, Path] | None = None
 
@@ -461,20 +455,9 @@ def _request(root: Path, path: Path) -> tuple[dict[str, Any], Path, Path, dict[s
             continue
         require(isinstance(value, dict) and set(value) == set(PAIRS), f"{name} product-pair roster differs")
         reports: dict[str, Path] = {}
-        expected: dict[str, Path] | None = {} if specification.request_kind == "wordexp-pairs" else None
         for pair in PAIRS:
-            pair_value = value[pair]
-            if specification.request_kind == "wordexp-pairs":
-                require(isinstance(pair_value, dict) and set(pair_value) == {"report", "expected_inputs"},
-                        "wordexp product-pair request fields differ")
-                reports[pair] = _physical(root, pair_value["report"], f"wordexp {pair} report", below_work=True)
-                assert expected is not None
-                expected[pair] = _physical(
-                    root, pair_value["expected_inputs"], f"wordexp {pair} expected inputs", below_work=True,
-                )
-            else:
-                reports[pair] = _physical(root, pair_value, f"{name} {pair} report", below_work=True)
-        parsed[name] = ComponentRequest(reports=reports, expected_inputs=expected)
+            reports[pair] = _physical(root, value[pair], f"{name} {pair} report", below_work=True)
+        parsed[name] = ComponentRequest(reports=reports)
     return request, matrix, pthread_receipt, parsed
 
 
@@ -618,45 +601,6 @@ def _math_adapter(root: Path, request: ComponentRequest, context: MatrixContext)
             scope=COMPONENTS["math"].scope, rows={},
         )
     return values
-
-
-def _wordexp_adapter(root: Path, request: ComponentRequest, _context: MatrixContext) -> dict[str, ComponentEvidence]:
-    try:
-        module = importlib.import_module("owned_wordexp_evidence")
-    except ImportError as error:
-        raise FamilyError(f"wordexp public reader is unavailable: {error}") from error
-    require(request.expected_inputs is not None, "wordexp expected-input roster is missing")
-    result: dict[str, ComponentEvidence] = {}
-    for pair in PAIRS:
-        expected = _strict_json(request.expected_inputs[pair], f"wordexp {pair} expected inputs")
-        try:
-            report = module.validate_report(root, request.reports[pair], expected)
-        except Exception as error:
-            raise FamilyError(f"wordexp {pair} public receipt rejected: {error}") from error
-        require(isinstance(report, Mapping) and report.get("schema") == "crabc.x86_64-owned-wordexp-products/v5"
-                and report.get("status") == "component-verified-not-family-qualified"
-                and report.get("links") is not None and report.get("cells") is not None,
-                f"wordexp {pair} public receipt contract differs")
-        inputs = report.get("inputs")
-        require(isinstance(inputs, Mapping) and same(inputs.get("before"), inputs.get("after")),
-                f"wordexp {pair} source/product seals differ")
-        products = inputs["before"].get("products") if isinstance(inputs.get("before"), Mapping) else None
-        require(isinstance(products, Mapping) and isinstance(products.get("static"), Mapping)
-                and isinstance(products.get("dynamic"), Mapping), f"wordexp {pair} lacks a static/dynamic pair")
-        source_mount = getattr(module, "SOURCE_MOUNT", "/workspace")
-        converted: dict[str, Path] = {}
-        for kind in ("static", "dynamic"):
-            record = products[kind]
-            require(isinstance(record, Mapping) and isinstance(record.get("root"), str),
-                    f"wordexp {pair} {kind} product record differs")
-            converted[kind] = _reported_product(
-                root, record["root"], f"wordexp {pair} {kind} product", source_mount=source_mount,
-            )
-        result[pair] = ComponentEvidence(
-            source=_source_after_reader(root), products=converted, modes=PAIR_MODES,
-            scope=COMPONENTS["wordexp"].scope, rows={},
-        )
-    return result
 
 
 def _stdio_adapter(root: Path, request: ComponentRequest, _context: MatrixContext) -> dict[str, ComponentEvidence]:
@@ -868,7 +812,6 @@ def _reader_adapters() -> dict[str, ComponentAdapter]:
         ),
         "text-locale-numeric": _text_locale_numeric_adapter,
         "math": _math_adapter,
-        "wordexp": _wordexp_adapter,
         "stdio": _stdio_adapter,
         "stdio-engine": _stdio_engine_adapter,
         "regex": _report_adapter("owned_regex_component_receipt", "crabc.x86_64-owned-regex-products/v2", "regex"),
@@ -957,8 +900,6 @@ def _pair_record(root: Path, request: ComponentRequest, pair: str, evidence: Com
     }
     if request.evidence_roots is not None:
         record["evidence_root"] = snapshot_identity(request.evidence_roots[pair])
-    if request.expected_inputs is not None:
-        record["expected_inputs"] = _identity(root, request.expected_inputs[pair])
     return record
 
 
@@ -1000,8 +941,6 @@ def _input_snapshots(root: Path, request_path: Path, matrix_path: Path, pthread_
             _physical(root, specification.reader, "component reader source"),
         ))
     for request in requests.values():
-        if request.expected_inputs is not None:
-            file_inputs.extend(("wordexp expected inputs " + pair, request.expected_inputs[pair]) for pair in PAIRS)
         if request.receipt is not None:
             file_inputs.append(("text-locale-numeric aggregate receipt", request.receipt))
     return _snapshot_directories(root, directory_inputs), _snapshot_files(root, file_inputs)
@@ -1174,29 +1113,6 @@ def _assembly_report_mapping(root: Path, values: Mapping[str, Mapping[str, Path 
     return _assembly_reports(root, entries)
 
 
-def _assembly_expected_inputs(root: Path, values: Mapping[str, Path | str]) -> dict[str, Path]:
-    require(isinstance(values, Mapping) and set(values) == set(PAIRS),
-            "wordexp expected input pair roster differs")
-    resolved: dict[str, Path] = {}
-    for pair in PAIRS:
-        path = Path(values[pair])
-        if path.is_absolute():
-            root = root.resolve(strict=True)
-            require(path.is_relative_to(root), f"wordexp {pair} expected inputs path escapes checkout")
-            path = path.relative_to(root)
-        resolved[pair] = _physical(root, path, f"wordexp {pair} expected inputs", below_work=True)
-    return resolved
-
-
-def _assembly_expected_input_entries(values: list[tuple[str, Path]]) -> dict[str, Path]:
-    expected: dict[str, Path] = {}
-    for pair, path in values:
-        require(pair not in expected, f"wordexp expected input is duplicated: {pair}")
-        expected[pair] = path
-    require(set(expected) == set(PAIRS), "wordexp expected input pair roster differs")
-    return expected
-
-
 def _fresh_assembly_directory(root: Path, path: Path) -> Path:
     """Create one exclusive `.work` directory for an assembled immutable receipt."""
 
@@ -1256,11 +1172,10 @@ def _assembly_matrix_context(root: Path, family_execution: Path | str,
 
 def assemble(root: Path, family_execution: Path | str, pthread_family: Path | str,
              reports: Mapping[str, Mapping[str, Path | str]],
-             wordexp_expected_inputs: Mapping[str, Path | str], output: Path) -> Path:
+             output: Path) -> Path:
     """Assemble and replay one complete component input set without native execution.
 
-    Callers name every retained report and every wordexp native-input seal.
-    The only derived file is the existing text/locale/numeric aggregate; the
+    Callers name every retained report.  The only derived file is the existing text/locale/numeric aggregate; the
     normal coordinator then invokes every public reader before writing its
     ordinary non-promoting receipt.  This remains an input assembly boundary,
     never a product producer, workload runner, or family promotion mechanism.
@@ -1269,7 +1184,6 @@ def assemble(root: Path, family_execution: Path | str, pthread_family: Path | st
     with family.reuse_validated_receipts():
         root = root.resolve(strict=True)
         resolved_reports = _assembly_report_mapping(root, reports)
-        expected_inputs = _assembly_expected_inputs(root, wordexp_expected_inputs)
         matrix_path, pthread_path, context, initial_matrix = _assembly_matrix_context(root, family_execution, pthread_family)
         try:
             text_component = importlib.import_module("owned_text_locale_numeric_component_receipt")
@@ -1297,14 +1211,7 @@ def assemble(root: Path, family_execution: Path | str, pthread_family: Path | st
                     {"receipt": aggregate_path.relative_to(root).as_posix()}
                     if name == "text-locale-numeric"
                     else {
-                        pair: (
-                            {
-                                "report": resolved_reports[name][pair].relative_to(root).as_posix(),
-                                "expected_inputs": expected_inputs[pair].relative_to(root).as_posix(),
-                            }
-                            if COMPONENTS[name].request_kind == "wordexp-pairs"
-                            else resolved_reports[name][pair].relative_to(root).as_posix()
-                        )
+                        pair: resolved_reports[name][pair].relative_to(root).as_posix()
                         for pair in PAIRS
                     }
                 )
@@ -1333,13 +1240,6 @@ def _assembly_report_argument(value: str) -> tuple[str, str, Path]:
     if not separator or not equals or component not in COMPONENTS or pair not in PAIRS or not path:
         raise argparse.ArgumentTypeError("report must be COMPONENT:PAIR=CHECKOUT_RELATIVE_PATH")
     return component, pair, Path(path)
-
-
-def _assembly_expected_input_argument(value: str) -> tuple[str, Path]:
-    pair, separator, path = value.partition("=")
-    if not separator or pair not in PAIRS or not path:
-        raise argparse.ArgumentTypeError("expected input must be PAIR=CHECKOUT_RELATIVE_PATH")
-    return pair, Path(path)
 
 
 def validate_receipt(root: Path, receipt: Path) -> dict[str, Any]:
@@ -1446,7 +1346,6 @@ def admission_facts(root: Path, receipt_path: Path) -> dict[str, object]:
                 f"family admission {name} pair roster differs")
         request_pair = requests[name]
         retained_inputs = ({"receipt", "evidence_root"} if request_pair.receipt is not None else
-                           {"report", "expected_inputs"} if request_pair.expected_inputs is not None else
                            {"report"})
         for pair in PAIRS:
             record = pairs[pair]
@@ -1470,11 +1369,6 @@ def admission_facts(root: Path, receipt_path: Path) -> dict[str, object]:
                 require(same(record["report"], _identity(root, request_pair.reports[pair])),
                         f"family admission {name} {pair} report changed")
                 checked_files[request_pair.reports[pair]] = record["report"]
-                if request_pair.expected_inputs is not None:
-                    require(same(record["expected_inputs"],
-                                 _identity(root, request_pair.expected_inputs[pair])),
-                            f"family admission {name} {pair} expected inputs changed")
-                    checked_files[request_pair.expected_inputs[pair]] = record["expected_inputs"]
     result = {
         "assessment": _identity(root, receipt),
         "source": source,
@@ -1509,11 +1403,7 @@ def main() -> int:
     assemble_parser.add_argument("--pthread-family", type=Path, required=True)
     assemble_parser.add_argument(
         "--report", type=_assembly_report_argument, action="append", required=True,
-        help="COMPONENT:PAIR=CHECKOUT_RELATIVE_PATH; name all 27 component reports",
-    )
-    assemble_parser.add_argument(
-        "--wordexp-expected-input", type=_assembly_expected_input_argument, action="append", required=True,
-        help="PAIR=CHECKOUT_RELATIVE_PATH; name all three independently captured wordexp input seals",
+        help="COMPONENT:PAIR=CHECKOUT_RELATIVE_PATH; name all 24 component reports",
     )
     assemble_parser.add_argument("--output", type=Path, required=True,
                                 help="fresh checkout-relative .work directory for request and receipt")
@@ -1528,12 +1418,11 @@ def main() -> int:
         elif values.command == "assemble":
             report_entries = values.report
             reports = _assembly_reports(ROOT, report_entries)
-            expected_inputs = _assembly_expected_input_entries(values.wordexp_expected_input)
             # `assemble` accepts the same strict, physical paths as the
             # programmatic boundary; recover its mapping only after duplicate
             # CLI spelling has been rejected.
             print(assemble(
-                ROOT, values.family_execution, values.pthread_family, reports, expected_inputs, values.output,
+                ROOT, values.family_execution, values.pthread_family, reports, values.output,
             ))
         else:
             validate_receipt(ROOT, values.receipt)

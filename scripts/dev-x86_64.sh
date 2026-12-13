@@ -475,14 +475,8 @@ Native Linux/x86-64 staged-foundation evidence commands:
   downstream-consumer --static-product DIR --archive FILE --work-dir NEW_DIR  build and run the pinned zlib consumer through the installed static sysroot
   downstream-consumer-fetch [--output FILE]  fetch and verify the pinned consumer source archive on the host
   owned-locale [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed fixed locale, multibyte and UTF iconv behavior
-  owned-wordexp [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed word expansion across controlled shell states
-  owned-wordexp-expected-inputs [--static-sysroot STATIC_SYSROOT] DYNAMIC_SYSROOT  capture the independent wordexp native tool/oracle input seal for supplied products
   owned-bsd-random [--extracted] --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT  qualify installed legacy random state and synchronization
   owned-bsd-random-receipt validate-report REPORT  replay an installed BSD random receipt in its native product mount
-  wordexp-process-adapter  run the private wordexp process-adapter boundary tests
-  wordexp-process-private  run the private actual-spawn wordexp process fixture
-  wordexp-paths-private  run the private wordexp pathname and passwd fixture
-  wordexp-result-private  test wordexp partial-result ownership with result allocation failures
   owned-stdio [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed byte/wide streams, positioning and format/scan
   owned-stdio-file-engine [--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT]  replay the installed FILE-engine rows; builds current products without a supplied pair
   owned-numeric-calendar [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed numeric conversions and clock/calendar behavior
@@ -500,7 +494,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-posix-composition [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test shared POSIX process state and cancellation
   owned-posix-static-products WORK [--allocator-backend accepted-c|native-shadow]  prepare two reproducible static trees and an extracted tree
   owned-posix-family --static-preparation FILE --dynamic-qualification FILE --output NEW_DIR  execute the prepared static and dynamic POSIX family matrix
-  owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR  execute the five native POSIX components on the matrix's installed product
+  owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --output NEW_DIR  execute the five native POSIX components on the matrix's installed product
   owned-pthread-family --family-execution FILE --output NEW_DIR [--jobs 1|2|3]  validate installed pthread/TLS behavior on the matrix products
   owned-pthread-family-composition --static-sysroot STATIC DYNAMIC  replay the bounded supplied-product C11/TLS composition
   owned-posix-filesystem [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed POSIX filesystem provider composition
@@ -517,7 +511,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   lua-static-source-build [--allocator-backend native-shadow]  build installed x86 static Lua source/bytecode ET_EXEC/static-PIE qualification
   lua-dynamic-source-build [--allocator-backend native-shadow]  qualify pinned Lua through installed/extracted x86 dynamic sysroots
   lua-source-build-admission [--output NEW_DIR] [--static-report FILE] [--dynamic-report FILE]  validate physical current-source Lua reports; explicit reports must be physical .work files
-  libc-owned-wordexp  run the installed x86 wordexp/wordfree ET_EXEC/static-PIE gate
   owned-loader-short-stack  compare owned dynamic startup with musl at libc-test's 100 KiB stack limit
   general-dynamic-dlopen [--entry-mode dynamic-pie|dynamic-non-pie] DYNAMIC_SYSROOT  run bounded runtime loader dlfcn evidence against one supplied product
   general-dynamic-failed-open DYNAMIC_SYSROOT  compare failed loader transactions and retry with pinned musl
@@ -3025,8 +3018,8 @@ prepare_owned_c_abi_compat_family_arguments() {
 }
 
 prepare_owned_posix_native_arguments() {
-    local family_receipt='' atomic_receipt='' wordexp_receipt='' wordexp_inputs='' output=''
-    local expected='usage: ./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR'
+    local family_receipt='' atomic_receipt='' output=''
+    local expected='usage: ./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --output NEW_DIR'
     while [ "$#" -gt 0 ]; do
         [ "$#" -ge 2 ] && [ -n "$2" ] && [[ "$2" != -* ]] || fail "$expected"
         case "$1" in
@@ -3038,14 +3031,6 @@ prepare_owned_posix_native_arguments() {
                 [ -z "$atomic_receipt" ] || fail "$expected"
                 atomic_receipt="$2"
                 ;;
-            --wordexp-profile)
-                [ -z "$wordexp_receipt" ] || fail "$expected"
-                wordexp_receipt="$2"
-                ;;
-            --wordexp-expected-native-inputs)
-                [ -z "$wordexp_inputs" ] || fail "$expected"
-                wordexp_inputs="$2"
-                ;;
             --output)
                 [ -z "$output" ] || fail "$expected"
                 output="$2"
@@ -3054,15 +3039,12 @@ prepare_owned_posix_native_arguments() {
         esac
         shift 2
     done
-    [ -n "$family_receipt" ] && [ -n "$atomic_receipt" ] && \
-        [ -n "$wordexp_receipt" ] && [ -n "$wordexp_inputs" ] && [ -n "$output" ] || fail "$expected"
+    [ -n "$family_receipt" ] && [ -n "$atomic_receipt" ] && [ -n "$output" ] || fail "$expected"
     family_receipt="$(translate_owned_posix_product "$family_receipt" receipt-file)" || exit 2
     atomic_receipt="$(translate_owned_posix_product "$atomic_receipt" receipt-file)" || exit 2
-    wordexp_receipt="$(translate_owned_posix_product "$wordexp_receipt" receipt-file)" || exit 2
-    wordexp_inputs="$(translate_owned_posix_product "$wordexp_inputs" receipt-file)" || exit 2
     output="$(translate_owned_posix_product "$output" fresh-output)" || exit 2
     POSIX_NATIVE_ARGUMENTS=(--family-execution "$family_receipt" --atomic-addressable-profile "$atomic_receipt" \
-        --wordexp-profile "$wordexp_receipt" --wordexp-expected-native-inputs "$wordexp_inputs" --output "$output")
+        --output "$output")
 }
 
 prepare_owned_pthread_family_arguments() {
@@ -3135,7 +3117,7 @@ prepare_owned_posix_replay_arguments() {
     local static_product=''
     local dynamic_product=''
     local expected="usage: ./scripts/dev-x86_64.sh $selected_command [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]"
-    if [ "$selected_command" = owned-pthread-signal ] || [ "$selected_command" = owned-wordexp-expected-inputs ]; then
+    if [ "$selected_command" = owned-pthread-signal ]; then
         expected="usage: ./scripts/dev-x86_64.sh $selected_command [--static-sysroot STATIC_SYSROOT] DYNAMIC_SYSROOT"
     fi
     if [ "${1:-}" = --static-sysroot ]; then
@@ -3148,10 +3130,10 @@ prepare_owned_posix_replay_arguments() {
         [ -n "$1" ] && [[ "$1" != -* ]] || fail "$expected"
         dynamic_product="$1"
     fi
-    if { [ "$selected_command" = owned-pthread-signal ] || [ "$selected_command" = owned-wordexp-expected-inputs ]; } && [ -z "$dynamic_product" ]; then
+    if [ "$selected_command" = owned-pthread-signal ] && [ -z "$dynamic_product" ]; then
         fail "$expected"
     fi
-    if { [ "$selected_command" = owned-locale ] || [ "$selected_command" = owned-wordexp ] || [ "$selected_command" = owned-stdio ] || [ "$selected_command" = owned-numeric-calendar ] || [ "$selected_command" = owned-math-fenv-all-entry ] || [ "$selected_command" = owned-aio ]; } && [ -n "$static_product" ] && [ -z "$dynamic_product" ]; then
+    if { [ "$selected_command" = owned-locale ] || [ "$selected_command" = owned-stdio ] || [ "$selected_command" = owned-numeric-calendar ] || [ "$selected_command" = owned-math-fenv-all-entry ] || [ "$selected_command" = owned-aio ]; } && [ -n "$static_product" ] && [ -z "$dynamic_product" ]; then
         fail "$expected"
     fi
     if { [ "$selected_command" = owned-pthread-join-cancel ] || [ "$selected_command" = owned-pthread-cond-cancel ] || [ "$selected_command" = owned-pthread-cond-timed ] || [ "$selected_command" = owned-pthread-mutex ]; } && [ -n "$static_product" ] && [ -z "$dynamic_product" ]; then
@@ -5846,13 +5828,6 @@ run_lua_dynamic_source_build_probe() {
         --timeout "${CRABC_X86_64_LUA_TIMEOUT:-180}" "$@"
 }
 
-run_libc_owned_wordexp_probe() {
-    # The runner executes both static images under a private `/bin/sh` chroot
-    # so ordinary expansion and missing/invalid shell behavior cannot borrow
-    # the container's ambient shell namespace.
-    run_in_chroot_cap_container bash /workspace/compat/x86_64/run_libc_owned_wordexp.sh
-}
-
 run_owned_dynamic_sysroot_probe() {
     run_in_dynamic_loader_mount_container bash /workspace/compat/x86_64/run_owned_dynamic_sysroot.sh
 }
@@ -6408,7 +6383,7 @@ case "$command" in
     native-thread-signal-abi) ;;
     owned-system-cancellation) ;;
     owned-rand|downstream-consumer|downstream-consumer-fetch) ;;
-    owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-c-abi-compat|owned-utmpx|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-wordexp|owned-wordexp-expected-inputs|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
+    owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-c-abi-compat|owned-utmpx|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
     owned-assert|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-native-allocator-dso) ;;
     owned-process-globals) ;;
     owned-pthread-spin) ;;
@@ -6426,7 +6401,6 @@ case "$command" in
     lua-static-source-build) ;;
     lua-dynamic-source-build) ;;
     lua-source-build-admission) ;;
-    libc-owned-wordexp) ;;
     owned-loader-short-stack|owned-dynamic-sysroot|owned-combined-sysroot) ;;
     owned-dynamic-pthread-exit) ;;
     owned-dynamic-fork) ;;
@@ -6538,7 +6512,6 @@ case "$command" in
     sysmacros-header-source-form) ;;
     ioctl-header-source-form) ;;
     fcntl-event-header-topology) ;;
-    wordexp-process-adapter|wordexp-process-private|wordexp-paths-private|wordexp-result-private) ;;
 
     *)
         usage >&2
@@ -6636,7 +6609,7 @@ case "$command" in
             set -- "${POSIX_REPLAY_ARGUMENTS[@]}"
         fi
         ;;
-    owned-rand|owned-aio|owned-posix-filesystem|owned-process-control|owned-posix-signals|owned-posix-composition|owned-credentials-profile|owned-environment-lifecycle|owned-kernel-residual|owned-linux-control|owned-dynamic-spawn|owned-c-abi-compat|owned-utmpx|owned-account-files|owned-locale|owned-wordexp|owned-wordexp-expected-inputs|owned-stdio|owned-numeric-calendar|owned-math-fenv-all-entry|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-syslog|owned-system-cancellation|owned-signal-helpers|owned-pthread-signal|owned-posix-timers|owned-dynamic-io-cancellation|project-header-extension-policy|owned-regex)
+    owned-rand|owned-aio|owned-posix-filesystem|owned-process-control|owned-posix-signals|owned-posix-composition|owned-credentials-profile|owned-environment-lifecycle|owned-kernel-residual|owned-linux-control|owned-dynamic-spawn|owned-c-abi-compat|owned-utmpx|owned-account-files|owned-locale|owned-stdio|owned-numeric-calendar|owned-math-fenv-all-entry|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-syslog|owned-system-cancellation|owned-signal-helpers|owned-pthread-signal|owned-posix-timers|owned-dynamic-io-cancellation|project-header-extension-policy|owned-regex)
         prepare_owned_posix_replay_arguments "$command" "$@"
         set -- "${POSIX_REPLAY_ARGUMENTS[@]}"
         ;;
@@ -7508,26 +7481,6 @@ case "$command" in
             run_core_tests
         fi
         ;;
-    wordexp-process-adapter)
-        [ "$#" -eq 0 ] || fail "wordexp-process-adapter takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_owned_wordexp_process_adapter.sh
-        ;;
-    wordexp-process-private)
-        [ "$#" -eq 0 ] || fail "wordexp-process-private takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_owned_wordexp_process_private.sh
-        ;;
-    wordexp-paths-private)
-        [ "$#" -eq 0 ] || fail "wordexp-paths-private takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_owned_wordexp_paths_private.sh
-        ;;
-    wordexp-result-private)
-        [ "$#" -eq 0 ] || fail "wordexp-result-private takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_owned_wordexp_result_private.sh
-        ;;
     facade)
         [ "$#" -eq 0 ] || fail "facade takes no arguments"
         ensure_image
@@ -7942,14 +7895,6 @@ case "$command" in
     owned-locale)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_locale.sh "$@"
-        ;;
-    owned-wordexp)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_wordexp.sh "$@"
-        ;;
-    owned-wordexp-expected-inputs)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_wordexp_expected_inputs.sh "$@"
         ;;
     owned-bsd-random)
         ensure_image
@@ -8415,11 +8360,6 @@ PY
         done
         ensure_image
         run_in_container python3 -B /workspace/compat/lua/source_build_admission.py "${lua_admission_arguments[@]}"
-        ;;
-    libc-owned-wordexp)
-        [ "$#" -eq 0 ] || fail "libc-owned-wordexp takes no arguments"
-        ensure_image
-        run_libc_owned_wordexp_probe
         ;;
     owned-loader-short-stack)
         [ "$#" -eq 0 ] || fail "owned-loader-short-stack takes no arguments"

@@ -196,6 +196,16 @@
       "scope_cuts": [
         "n3-cut-fmtmsg-v1"
       ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "40c6416c95ea783f4aedc5cb29730c91c2460f1eaa131894b7851d06b2dc5e8b",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 wordexp cut: pattern.wordexp capability removed",
+      "scope_cuts": [
+        "n3-cut-wordexp-v1"
+      ]
     }
   ]
 }

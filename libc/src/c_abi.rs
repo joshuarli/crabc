@@ -22537,7 +22537,6 @@ pub unsafe extern "C" fn dlerror() -> *const c_char {
 
 include!("locale_ctype.rs");
 include!("regression_stubs.rs");
-include!("wordexp.rs");
 include!("locale_exports.rs");
 include!("syscall_exports.rs");
 include!("stdio_exports.rs");

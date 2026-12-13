@@ -228,9 +228,6 @@ fn main() {
     // This fixture bridge is enabled only in a disposable private static
     // archive built for tests, never an installed product.
     println!("cargo::rustc-check-cfg=cfg(crabc_owned_pattern_private_test)");
-    println!("cargo::rustc-check-cfg=cfg(crabc_owned_wordexp_paths_private_test)");
-    println!("cargo::rustc-check-cfg=cfg(crabc_owned_wordexp_process_private_test)");
-    println!("cargo::rustc-check-cfg=cfg(crabc_owned_wordexp_result_private_test)");
     // Rust's cdylib linker otherwise adds the platform crt startup objects.
     // Their linker-generated global `_init`/`_fini` symbols override the
     // musl ABI's weak exports.  libc has no crt entry point of its own, so

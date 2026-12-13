@@ -138,8 +138,8 @@ pub(super) enum ShellGlobOutcome {
     Matches(ShellGlob),
 }
 
-/// Private glob failure mapping. Wordexp maps `NoSpace` precisely and treats
-/// an interrupted directory walk as its existing failure path; neither C
+/// Private glob failure mapping. A shell consumer maps `NoSpace` precisely and
+/// treats an interrupted directory walk as an abort; neither C
 /// `glob` record fields nor interior allocation pointers cross this boundary.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum ShellGlobError {
@@ -189,7 +189,7 @@ impl<'result> ShellGlobPath<'result> {
     }
 }
 
-/// Use the existing Sea-of-Stars matcher for bounded wordexp parameter text.
+/// Use the existing Sea-of-Stars matcher for bounded shell parameter text.
 #[inline]
 pub(super) fn shell_matches(pattern: ShellPattern<'_>, text: &[u8]) -> bool {
     owned_fnmatch::shell_matches(pattern, text)
@@ -223,8 +223,8 @@ unsafe fn private_test_slice<'a>(pointer: *const u8, length: usize) -> Option<&'
 /// bytes for the entire call. The pattern arrays must have the terminal-NUL
 /// form accepted by `ShellPattern::new`; malformed arrays return `-1`.
 /// Callers must not mutate those ranges or change the selected CTYPE locale
-/// concurrently. This bridge assumes the normal wordexp envelope's
-/// cancellation suppression; fixture callers must not permit cancellation or
+/// concurrently. This bridge assumes the caller suppresses
+/// cancellation; fixture callers must not permit cancellation or
 /// unwinding across this Rust call.
 #[cfg(crabc_owned_pattern_private_test)]
 #[no_mangle]
@@ -260,7 +260,7 @@ pub unsafe extern "C" fn __crabc_test_shell_match(
 /// and writable for one `usize`. Callers must neither mutate those ranges nor
 /// change the selected CTYPE locale concurrently. Glob allocates and walks
 /// directory state, so fixture callers must also keep cancellation or
-/// unwinding from crossing this Rust call, as the normal wordexp envelope does.
+/// unwinding from crossing this Rust call.
 #[cfg(crabc_owned_pattern_private_test)]
 #[no_mangle]
 pub unsafe extern "C" fn __crabc_test_shell_glob(
@@ -305,7 +305,7 @@ pub unsafe extern "C" fn __crabc_test_shell_glob(
 /// `ShellPattern::new`; `expected` must designate `expected_length` readable
 /// bytes. None of those ranges may be mutated during the call. The caller must
 /// serialize CTYPE locale changes and must prevent cancellation or unwinding
-/// across the glob traversal, matching the normal wordexp envelope.
+/// across the glob traversal.
 #[cfg(crabc_owned_pattern_private_test)]
 #[no_mangle]
 pub unsafe extern "C" fn __crabc_test_shell_glob_contains(

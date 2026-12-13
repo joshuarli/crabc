@@ -115,7 +115,6 @@ CASES = {
     "rand": ("run_owned_rand.sh", None),
     "pattern": ("run_owned_pattern.sh", None),
     "regex": ("run_owned_regex.sh", None),
-    "wordexp": ("run_owned_wordexp.sh", None),
     "wide-calendar": ("run_owned_wcsftime.sh", None),
     "classic-netdb": ("run_owned_classic_netdb.sh", None),
     "posix-filesystem": ("run_owned_posix_filesystem.sh", None),

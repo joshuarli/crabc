@@ -573,8 +573,6 @@
           "wcsftime",
           "wcsftime_l",
           "wcsnrtombs",
-          "wordexp",
-          "wordfree",
           "wprintf",
           "wscanf"
         ],
@@ -24549,36 +24547,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 31,
-      "name": "wordexp",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *restrict, wordexp_t *restrict, int)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 32,
-      "name": "wordfree",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (wordexp_t *)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 111,
       "name": "wprintf",
@@ -28955,8 +28923,7 @@
         "values.h",
         "wait.h",
         "wchar.h",
-        "wctype.h",
-        "wordexp.h"
+        "wctype.h"
       ]
     },
     {
@@ -56243,36 +56210,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 31,
-      "name": "wordexp",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *restrict, wordexp_t *restrict, int)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 32,
-      "name": "wordfree",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (wordexp_t *)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 111,
       "name": "wprintf",
@@ -61096,8 +61033,7 @@
         "values.h",
         "wait.h",
         "wchar.h",
-        "wctype.h",
-        "wordexp.h"
+        "wctype.h"
       ]
     },
     {
@@ -84249,36 +84185,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 31,
-      "name": "wordexp",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *restrict, wordexp_t *restrict, int)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 32,
-      "name": "wordfree",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (wordexp_t *)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 111,
       "name": "wprintf",
@@ -88363,8 +88269,7 @@
         "values.h",
         "wait.h",
         "wchar.h",
-        "wctype.h",
-        "wordexp.h"
+        "wctype.h"
       ]
     },
     {
@@ -108901,36 +108806,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 31,
-      "name": "wordexp",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *restrict, wordexp_t *restrict, int)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 32,
-      "name": "wordfree",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (wordexp_t *)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 111,
       "name": "wprintf",
@@ -113009,8 +112884,7 @@
         "values.h",
         "wait.h",
         "wchar.h",
-        "wctype.h",
-        "wordexp.h"
+        "wctype.h"
       ]
     },
     {
@@ -136572,36 +136446,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 31,
-      "name": "wordexp",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *restrict, wordexp_t *restrict, int)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 32,
-      "name": "wordfree",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (wordexp_t *)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 111,
       "name": "wprintf",
@@ -140734,8 +140578,7 @@
         "values.h",
         "wait.h",
         "wchar.h",
-        "wctype.h",
-        "wordexp.h"
+        "wctype.h"
       ]
     },
     {
@@ -167571,36 +167414,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 31,
-      "name": "wordexp",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *__restrict, wordexp_t *__restrict, int)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 32,
-      "name": "wordfree",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (wordexp_t *)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 111,
       "name": "wprintf",
@@ -172304,8 +172117,7 @@
         "values.h",
         "wait.h",
         "wchar.h",
-        "wctype.h",
-        "wordexp.h"
+        "wctype.h"
       ]
     },
     {
@@ -198883,36 +198695,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 31,
-      "name": "wordexp",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *__restrict, wordexp_t *__restrict, int)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "wordexp.h",
-      "line": 32,
-      "name": "wordfree",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (wordexp_t *)",
-      "visible_from_headers": [
-        "wordexp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 111,
       "name": "wprintf",
@@ -203616,8 +203398,7 @@
         "values.h",
         "wait.h",
         "wchar.h",
-        "wctype.h",
-        "wordexp.h"
+        "wctype.h"
       ]
     },
     {
@@ -206923,6 +206704,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 34,
+      "name": "wordexp",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 35,
+      "name": "wordfree",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 126,
       "name": "a64l",
@@ -207696,6 +207503,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 34,
+      "name": "wordexp",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 35,
+      "name": "wordfree",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "crypt.h",
       "line": 13,
       "name": "crypt",
@@ -208073,6 +207906,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 34,
+      "name": "wordexp",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 35,
+      "name": "wordfree",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "crypt.h",
       "line": 13,
       "name": "crypt",
@@ -208445,6 +208304,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 34,
+      "name": "wordexp",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 35,
+      "name": "wordfree",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
       ]
     },
     {
@@ -209018,6 +208903,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 34,
+      "name": "wordexp",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 35,
+      "name": "wordfree",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
       ]
     },
     {
@@ -209796,6 +209707,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 34,
+      "name": "wordexp",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 35,
+      "name": "wordfree",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 126,
       "name": "a64l",
@@ -210564,6 +210501,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 34,
+      "name": "wordexp",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "wordexp.h",
+      "line": 35,
+      "name": "wordfree",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "wordexp.h"
       ]
     },
     {
@@ -417343,13 +417306,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "wordexp.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "aio.h",
       "profile": "c11-gnu",
       "status": "ok",
@@ -418625,13 +418581,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "wctype.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "wordexp.h",
       "profile": "c11-gnu",
       "status": "ok",
       "tree": "candidate"
@@ -419919,13 +419868,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "wordexp.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "aio.h",
       "profile": "c11-strict",
       "status": "ok",
@@ -421201,13 +421143,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "wctype.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "wordexp.h",
       "profile": "c11-strict",
       "status": "ok",
       "tree": "candidate"
@@ -422495,13 +422430,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "wordexp.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "aio.h",
       "profile": "cxx17-gnu",
       "status": "ok",
@@ -423783,13 +423711,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "wordexp.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "aio.h",
       "profile": "cxx17-strict",
       "status": "ok",
@@ -425065,13 +424986,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "wctype.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "wordexp.h",
       "profile": "cxx17-strict",
       "status": "ok",
       "tree": "candidate"
@@ -434459,27 +434373,25 @@
       "wcsftime",
       "wcsftime_l",
       "wcsnrtombs",
-      "wordexp",
-      "wordfree",
       "wprintf",
       "wscanf"
     ]
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 18998,
+      "external": 18984,
       "inline": 518,
       "macro": 5202,
-      "missing": 317
+      "missing": 331
     },
     "callable_provider_counts": {
-      "declared_unverified_feature_archives": 305,
+      "declared_unverified_feature_archives": 303,
       "default_static": 1116,
       "unprovided": 11,
       "verified_feature_archives": 38
     },
-    "candidate_external_callable_count": 1470,
-    "candidate_public_header_count": 184,
+    "candidate_external_callable_count": 1468,
+    "candidate_public_header_count": 183,
     "complete": false,
     "incomplete_reasons": [
       "one or more pinned-musl callable names are absent from the candidate inventory",
@@ -434487,10 +434399,10 @@
     ],
     "pinned_public_header_count": 183,
     "profile_run_counts": {
-      "ok": 2568,
+      "ok": 2561,
       "oracle-not-applicable": 1
     },
-    "static_export_complement_count": 354
+    "static_export_complement_count": 352
   },
   "target": "x86_64-unknown-linux-musl"
 }

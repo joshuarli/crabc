@@ -85,13 +85,6 @@ are invalid in the current locale; the `fnmatch-pathname-unmatchable` selector
 runs five such calls in alarmed children, and the runner requires each musl
 child to die of `SIGALRM` and each owned child to report `FNM_NOMATCH`.
 
-Word-expansion preflight is covered by the separate installed `wordexp`
-component. Its `nocmd-source` selector in `owned_wordexp_probe.c` checks the
-owned evaluator's `WRDE_CMDSUB` result and musl's distinct `WRDE_BADCHAR`
-observation for the ambiguous subshell input, plus the ordinary command
-control. `owned_wordexp_evidence.py` requires each exact result; the filename
-pattern fixture does not carry the retired whole-input scanner expectation.
-
 The header provider catalog moves exactly `fnmatch`, `glob`, and `globfree`
 from the deferred text/locale group into the planned owned-static provider
 roster. The owned dynamic qualification catalog repeats the same installed

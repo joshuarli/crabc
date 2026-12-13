@@ -164,7 +164,6 @@ class DynamicLoaderDispatchTests(unittest.TestCase):
                 ("owned-posix-family", True),
                 ("owned-pty", True),
                 ("owned-pty-product", True),
-                ("libc-owned-wordexp", False),
                 ("crt-object-bundle", False),
                 ("qualification-manifest", False),
                 ("qualification-manifest-prefix", False),

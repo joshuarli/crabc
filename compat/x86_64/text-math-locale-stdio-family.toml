@@ -1,5 +1,5 @@
 # Immutable installed-product composition roster for the planned native x86
-# text, math, locale, stdio, regex, wordexp, and calendar family. Component
+# text, math, locale, stdio, regex, and calendar family. Component
 # readers own behavior. This roster joins only retained evidence that is bound
 # to the current POSIX product matrix; it cannot complete a family or promote
 # x86 support.
@@ -15,7 +15,6 @@ capabilities = [
   "text.wide-multibyte",
   "text.iconv",
   "pattern.regex",
-  "pattern.wordexp",
   "stdio.path-stream",
   "stdio.fopen64-alias",
   "stdio.stream-io",
@@ -103,11 +102,6 @@ credits = [
   "math.special",
   "math.complex",
 ]
-
-[components.wordexp]
-reader = "compat/x86_64/owned_wordexp_evidence.py"
-scope = ["pattern.wordexp"]
-credits = ["pattern.wordexp"]
 
 # v3 proves the macro/ET_REL/header slice. The full engine below remains a
 # separate required reader before any stdio capability can receive credit.

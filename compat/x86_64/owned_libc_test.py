@@ -118,7 +118,6 @@ SHELL_RUNTIME_UNITS = frozenset(
     {
         "functional/popen",
         "functional/vfork",
-        "functional/wordexp",
         "regression/execle-env",
     }
 )

@@ -9,22 +9,21 @@ declared component input to that component's public reader. They never invoke
 a producer, compiler, or native workload.
 
 `assemble` is the narrow runnable hand-off from those existing producers. It
-accepts only explicitly named physical reports for all three pairs, plus the
-independently captured Wordexp input seals. Before it writes anything it
+accepts only explicitly named physical reports for all three pairs. Before it writes anything it
 authenticates the POSIX matrix and pthread receipt, including the matrix's
 non-reused `primary`, `reproduction`, and `extracted` product pairs. It uses
 the existing `owned_text_locale_numeric_component_receipt.py` public collector
 to make that component's aggregate, writes the ordinary request, and invokes
 the coordinator's normal public-reader replay before writing `receipt.json`.
 It does not discover reports, build a product, execute a workload, or change
-the sixteen-capability/false-promotion boundary.
+the fifteen-capability/false-promotion boundary.
 
 The POSIX matrix's `request` field identifies a retained file; it does not
 contain the producer request itself. `_product_pairs` authenticates that file
 against the matrix identity before passing its contents to `input_products`.
 A changed request fails before product replay.
 
-The fixed roster in `text-math-locale-stdio-family.toml` has the sixteen
+The fixed roster in `text-math-locale-stdio-family.toml` has the fifteen
 capabilities from `compat/x86_64/parity.toml`. Every admitted component must
 bind the current product-owner source identity and the same three non-reused
 static/dynamic pairs: `primary`, `reproduction`, and `extracted`. Each pair must
@@ -35,8 +34,7 @@ products.
 
 The coordinator snapshots the declared matrix, pthread, component-evidence,
 and product roots before reader replay. It snapshots the request, product
-receipts, reader sources, roster, and Wordexp expected-input files as exact
-files. It rechecks all of them after reader replay and again after constructing
+receipts, reader sources, and roster as exact files. It rechecks all of them after reader replay and again after constructing
 the returned product-tree identities. A changed nested retained object or
 payload therefore invalidates collection even when its JSON report was not
 rewritten. Snapshots are bounded to those declared evidence/product roots; the
@@ -68,7 +66,6 @@ not a host replay substitute.
 ./scripts/dev-x86_64.sh owned-numeric-calendar --static-sysroot "$static" "$dynamic"
 ./scripts/dev-x86_64.sh owned-text-locale-numeric-component --static-sysroot "$static" "$dynamic"
 ./scripts/dev-x86_64.sh owned-math-fenv-all-entry --static-sysroot "$static" "$dynamic"
-./scripts/dev-x86_64.sh owned-wordexp --static-sysroot "$static" "$dynamic"
 ./scripts/dev-x86_64.sh owned-stdio --static-sysroot "$static" "$dynamic"
 ./scripts/dev-x86_64.sh owned-stdio-file-engine --static-sysroot "$static" "$dynamic"
 ./scripts/dev-x86_64.sh owned-regex --static-sysroot "$static" "$dynamic"
@@ -78,25 +75,14 @@ not a host replay substitute.
 The associated report files in those printed roots are, in order,
 `owned-locale-products.json`, `owned-numeric-calendar-products.json`,
 `owned-text-locale-numeric.json`, `owned-math-fenv-all-entry.json`,
-`owned-wordexp-products.json`, `owned-stdio-products.json`,
+`owned-stdio-products.json`,
 `owned-stdio-file-engine.json`, `owned-regex-products.json`, and
 `owned-calendar-products.json`. The calendar command derives its own fresh
 TZif input in the observed pinned image (see
-[`owned-calendar-component.md`](owned-calendar-component.md)). Wordexp also
-requires a distinct expected-input capture for each pair:
-
-```sh
-TMPDIR="$PWD/.work/x86_64/tmp" python3 -B compat/x86_64/owned_wordexp_evidence.py capture-expected-inputs \
-  --static-sysroot "$static" "$dynamic"
-```
-
-Run that capture in the same pinned native container as the producer; it
-prints its physical `expected-native-inputs.json` path. Do not reuse a
-Wordexp seal from another pair.
+[`owned-calendar-component.md`](owned-calendar-component.md)).
 
 With `*_primary`, `*_reproduction`, and `*_extracted` set to the recorded
-report paths (and `wordexp_expected_*` set to the three independently captured
-seals), assemble the exact input set. This command intentionally names every
+report paths, assemble the exact input set. This command intentionally names every
 physical input; it has no report-directory scan or default path.
 
 ```sh
@@ -107,8 +93,6 @@ python3 -B compat/x86_64/owned_text_math_locale_stdio_family.py assemble \
   --report numeric:primary="$numeric_primary" --report numeric:reproduction="$numeric_reproduction" --report numeric:extracted="$numeric_extracted" \
   --report text-locale-numeric:primary="$text_primary" --report text-locale-numeric:reproduction="$text_reproduction" --report text-locale-numeric:extracted="$text_extracted" \
   --report math:primary="$math_primary" --report math:reproduction="$math_reproduction" --report math:extracted="$math_extracted" \
-  --report wordexp:primary="$wordexp_primary" --report wordexp:reproduction="$wordexp_reproduction" --report wordexp:extracted="$wordexp_extracted" \
-  --wordexp-expected-input primary="$wordexp_expected_primary" --wordexp-expected-input reproduction="$wordexp_expected_reproduction" --wordexp-expected-input extracted="$wordexp_expected_extracted" \
   --report stdio:primary="$stdio_primary" --report stdio:reproduction="$stdio_reproduction" --report stdio:extracted="$stdio_extracted" \
   --report stdio-engine:primary="$stdio_engine_primary" --report stdio-engine:reproduction="$stdio_engine_reproduction" --report stdio-engine:extracted="$stdio_engine_extracted" \
   --report regex:primary="$regex_primary" --report regex:reproduction="$regex_reproduction" --report regex:extracted="$regex_extracted" \
@@ -159,7 +143,7 @@ every frozen `stdio.path-stream`, `stdio.stream-io`,
 requires the reader's `frozen_surface` result for all four. There is no
 fallback from the bounded stdio receipt to those rows.
 
-Math, Wordexp, regex, and calendar retain their own public evidence contracts.
+Math, regex, and calendar retain their own public evidence contracts.
 The calendar component requires all five named calendar rows; its malformed
 TZif support probe is not a sixth credited row. Its public report records
 row/role pairs and the `full-six-mode` execution contract; the calendar reader

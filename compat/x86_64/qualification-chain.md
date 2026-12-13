@@ -275,11 +275,10 @@ requirements; it does not inherit a performance pass from the feature waiver.
    `dynamic-products` (`materialized-dynamic-sysroot`), then
    `publish-dynamic-product` after its receipt passes the product reader.
 2. POSIX: `posix-family`, `atomic-profile`,
-   `wordexp-profile`, `wordexp-inputs`, `posix-native`, `publish-posix-native`,
+   `posix-native`, `publish-posix-native`,
    `posix-admission`; then `pthread-family`.
 3. Text family: `text-{primary,reproduction,extracted}-<producer>` for the
-   producers in `TEXT_PRODUCERS` (the primary pair has no `wordexp` step; the
-   reproduction and extracted pairs add a `wordexp-inputs` step), then
+   producers in `TEXT_PRODUCERS`, then
    `text-family`.
 4. `resolver-family`, `c-abi-compat-family`.
 5. Loader: `loader-inventory-{installed,second,extracted}`, `loader-request`,
@@ -342,7 +341,7 @@ step runs, and is checked again on resume and after each consumer. This lets a
 correctness prefix resume after performance inputs are added for
 `performance-release`.
 
-Fresh candidate runs keep the POSIX companion profiles, wordexp input seals
+Fresh candidate runs keep the POSIX companion profile
 and text-family reports with their raw evidence in `NAME/steps/*/evidence/`.
 The dispatcher supplies that directory only to the producer for that step.
 If a historical step points into native scratch, keep its checkout and run a

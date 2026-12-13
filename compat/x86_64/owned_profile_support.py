@@ -10,7 +10,6 @@ import sys
 import owned_posix_family_execution as family
 import owned_posix_native_observations as native
 import owned_posix_native_dispositions as dispositions
-import owned_posix_product_evidence as products
 from native_arch import native_arch
 
 ENVIRONMENT = {'LC_ALL': 'C', 'PATH': '/usr/bin:/bin', 'SOURCE_DATE_EPOCH': '1', 'TZ': 'UTC'}
@@ -139,12 +138,6 @@ def profile_reader(work, mount, product, root):
         import owned_atomic_addressable_profile as atomic
         return atomic.Aarch64Reader(work, mount, product, root)
     return native.Reader(work, mount, product, root)
-
-
-def aarch64_link_identity(root, product, obj, binary, receipt_path, mode, *, relative_output=True):
-    # The shared reader reconstructs the input roster and link plan independently
-    # and enforces the selected product's static or dynamic profile.
-    return products.validate_link(Path(product), Path(obj), Path(binary), Path(receipt_path), mode)
 
 
 def collect_command(reader, label, command, *, raw_stdout=None, environment=ENVIRONMENT):

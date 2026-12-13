@@ -429,7 +429,7 @@ def publish(gate: str, publication_id: str, receipt_text: str) -> Path:
 
 POSIX_NATIVE_COMMAND = (
     "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE "
-    "--atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE "
+    "--atomic-addressable-profile FILE "
     "--output NEW_DIR"
 )
 POSIX_PROCESS_COMPONENTS = ("differential", "os-test", "signal-process", "pthread-stress", "libc-test")

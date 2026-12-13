@@ -606,17 +606,15 @@ def source_tree(directory, *, ignore_git_metadata=False, allow_symlinks=False):
 
 
 def profile_companions(inputs):
-    """Shape the atomic and wordexp companions the native aggregate validated against its product."""
-    require(isinstance(inputs, dict) and {'atomic_addressable_profile', 'wordexp_profile',
-            'wordexp_expected_native_inputs', 'profile_companions'} <= set(inputs),
+    """Shape the atomic companion the native aggregate validated against its product."""
+    require(isinstance(inputs, dict) and {'atomic_addressable_profile', 'profile_companions'} <= set(inputs),
             'native profile prerequisite inputs are missing')
     records = inputs['profile_companions']
-    keys(records, ('atomic', 'wordexp'), 'native profile companion records')
+    keys(records, ('atomic',), 'native profile companion records')
+    require(isinstance(records['atomic'], dict) and 'entries' in records['atomic'],
+            'native atomic companion record lacks its dynamic entries')
     return {'atomic': {'receipt': inputs['atomic_addressable_profile'],
-                       'selected_dynamic_entries': records['atomic']['entries']},
-            'wordexp': {'receipt': inputs['wordexp_profile'],
-                        'expected_native_inputs': inputs['wordexp_expected_native_inputs'],
-                        **records['wordexp']}}
+                       'selected_dynamic_entries': records['atomic']['entries']}}
 
 
 def collect(component, leaf_root, *, source_mount, dynamic_product, root=ROOT, profile_companions=None):
@@ -1251,7 +1249,6 @@ def _libc_test(reader):
     # execution/ELF validators remain its responsibility; no compiler is loaded.
     import owned_libc_test as contract
     import owned_math_oracle_defects as math_oracle
-    import owned_wordexp_upstream_policy as wordexp_policy
     leaf = reader.leaf
     report = read_json(leaf / 'libc-test.json')
     profiled = reader.profile_companions is not None
@@ -1317,10 +1314,9 @@ def _libc_test(reader):
     for definition, unit in zip(units, report['units']):
         name, kind = definition['id'], definition['kind']
         strptime_profile = profiled and name == 'functional/strptime'
-        wordexp_profile = profiled and name == 'functional/wordexp'
         math_oracle_defect = profiled and name in math_oracle.ORACLE_DEFECTS
         math_pow_discrepancy = profiled and name == 'math/pow'
-        profiled_runtime = strptime_profile or wordexp_profile or math_oracle_defect or math_pow_discrepancy
+        profiled_runtime = strptime_profile or math_oracle_defect or math_pow_discrepancy
         same([unit['id'], unit['kind'], unit['suite'], unit['status']],
              [name, kind, definition['suite'], 'runtime-failed' if profiled_runtime else 'passed'], 'libc-test unit role and status')
         source, obj = leaf / 'source-prepared' / definition['source'], object_paths[name]
@@ -1370,12 +1366,12 @@ def _libc_test(reader):
         runtime = unit['runtime']
         same(runtime['comparison'], {'status': 'failed', 'detail': 'candidate raw status/stdout/stderr differs from pinned musl'}
              if math_pow_discrepancy else {'status': 'blocked', 'reason': 'pinned-musl runtime did not pass this prepared root'}
-             if strptime_profile or wordexp_profile or math_oracle_defect else {'status': 'passed', 'detail': 'passed'},
+             if strptime_profile or math_oracle_defect else {'status': 'passed', 'detail': 'passed'},
              'libc-test runtime comparison')
         results, raw = {}, {}
         for side in ('oracle', 'candidate'):
             run = runtime[side]
-            failed = wordexp_profile or (side == 'candidate' and strptime_profile) or (
+            failed = (side == 'candidate' and strptime_profile) or (
                 side == 'oracle' and (strptime_profile or math_oracle_defect))
             same([run['status'], run['root_reclaimed']], ['failed' if failed else 'passed', True],
                  'libc-test private-root raw result')
@@ -1413,14 +1409,6 @@ def _libc_test(reader):
             dispositions.append(profile_contract.strptime_disposition(reader, source,
                 candidate_status=runtime['candidate']['record']['exit_status'], candidate_stdout=raw['candidate'][0], candidate_stderr=raw['candidate'][1],
                 oracle_status=runtime['oracle']['record']['exit_status'], oracle_stdout=raw['oracle'][0], oracle_stderr=raw['oracle'][1]))
-        elif wordexp_profile:
-            import owned_posix_native_dispositions as profile_contract
-            disposition = wordexp_policy.upstream_disposition(reader, source,
-                candidate_status=runtime['candidate']['record']['exit_status'], candidate_stdout=raw['candidate'][0], candidate_stderr=raw['candidate'][1],
-                oracle_status=runtime['oracle']['record']['exit_status'], oracle_stdout=raw['oracle'][0], oracle_stderr=raw['oracle'][1],
-                companion=reader.profile_companions['wordexp'])
-            disposition['profiles'] = profile_contract.profile_sources(reader.root)
-            dispositions.append(disposition)
         elif math_pow_discrepancy:
             dispositions.append(math_oracle.pow_disposition(reader, source, unit=name,
                 candidate_status=runtime['candidate']['record']['exit_status'], candidate_stdout=raw['candidate'][0], candidate_stderr=raw['candidate'][1],
@@ -1432,7 +1420,7 @@ def _libc_test(reader):
         else:
             require(raw['oracle'] == raw['candidate'], 'libc-test raw runtime streams differ: ' + name)
         observations[name] = {'kind': kind, **results}
-    expected_dispositions = ['functional/strptime', 'functional/wordexp', *sorted((*math_oracle.ORACLE_DEFECTS, 'math/pow'))]
+    expected_dispositions = ['functional/strptime', *sorted((*math_oracle.ORACLE_DEFECTS, 'math/pow'))]
     require(not profiled or [entry['unit'] for entry in dispositions] == expected_dispositions,
             'libc-test fixed profile and math oracle-defect dispositions are missing')
     return reader.finish('libc-test', 'libc-test.json', observations, objects,

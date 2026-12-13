@@ -313,7 +313,6 @@ class HeaderCallableDispositionTests(unittest.TestCase):
             for member in row["members"]
         }
         components = {
-            "word expansion": {"wordexp", "wordfree"},
             "pthread scheduling": {
                 "pthread_getattr_default_np", "pthread_getschedparam",
                 "pthread_setattr_default_np", "pthread_setschedparam", "pthread_setschedprio",

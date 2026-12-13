@@ -1,29 +1,22 @@
 # Native POSIX aggregate execution
 
 `owned_posix_native_execution.py` consumes a fully validated three-product POSIX
-family `execution.json`, an installed-product
-`atomic-addressable-profile.json` receipt, a complete wordexp product report,
-and a separately captured wordexp expected-native-inputs file. It selects their
-shared installed dynamic product and executes five fresh component commands in
+family `execution.json` and an installed-product
+`atomic-addressable-profile.json` receipt. It selects their shared installed
+dynamic product and executes five fresh component commands in
 fixed order: differential, os-test, signal-process, pthread-stress, and
 libc-test. It neither builds products nor substitutes the static workload
 matrix for these native runs.
 
-The v2 `native-execution.json` request has exactly four prerequisite fields besides
-its schema and source mount: `family_execution`,
-`atomic_addressable_profile`, `wordexp_profile`, and
-`wordexp_expected_native_inputs`. All must be physical checkout-relative files;
+The v2 `native-execution.json` request has exactly two prerequisite fields besides
+its schema and source mount: `family_execution` and
+`atomic_addressable_profile`. Both must be physical checkout-relative files;
 the coordinator rejects a missing, extra, or renamed request field before it
 creates output.
 
-The wordexp report is replayed through the full
-`owned_wordexp_evidence.validate_report` contract using the supplied expected
-inputs, rather than a report-derived expectation. The coordinator binds both
-files and their parent trees before and after execution. The replay must bind
-the selected dynamic product and its manifest, and it must retain all four
-dynamic `source-policy` cells. The finite native accounting of the original
-raw `functional/wordexp` failure is described in
-[`owned-posix-native-dispositions.md`](owned-posix-native-dispositions.md).
+The coordinator binds the profile receipt and its parent tree before and after
+execution. The finite native accounting of original raw failures is described
+in [`owned-posix-native-dispositions.md`](owned-posix-native-dispositions.md).
 
 The pthread stress command uses `native-v1`, ten iterations and a ten-second
 case timeout. Its delegated `READ_FILE` and `ASYNC_LOOP` observations are bound
@@ -67,8 +60,6 @@ starts the pinned native container with private mount authority and no network:
 ./scripts/dev-x86_64.sh owned-posix-native \
   --family-execution .work/x86_64/posix-matrix/execution.json \
   --atomic-addressable-profile .work/x86_64/atomic/atomic-addressable-profile.json \
-  --wordexp-profile .work/x86_64/wordexp/owned-wordexp-products.json \
-  --wordexp-expected-native-inputs .work/x86_64/wordexp-inputs/expected-native-inputs.json \
   --output .work/x86_64/posix-native
 ```
 
@@ -83,8 +74,6 @@ and the read-only host validation command are:
 python3 -B compat/x86_64/owned_posix_native_execution.py run \
   --family-execution .work/x86_64/posix-matrix/execution.json \
   --atomic-addressable-profile .work/x86_64/atomic/atomic-addressable-profile.json \
-  --wordexp-profile .work/x86_64/wordexp/owned-wordexp-products.json \
-  --wordexp-expected-native-inputs .work/x86_64/wordexp-inputs/expected-native-inputs.json \
   --output .work/x86_64/posix-native
 python3 -B compat/x86_64/owned_posix_native_execution.py validate \
   .work/x86_64/posix-native/native-execution.json
@@ -160,12 +149,8 @@ STATIC=.work/x86_64/posix-static/products/primary
   --static-preparation .work/x86_64/posix-static/preparation.json \
   --dynamic-qualification "$DYN/qualification.json" --output .work/x86_64/posix-family
 ./scripts/dev-x86_64.sh owned-atomic-addressable-profile "$DYN/installed"
-./scripts/dev-x86_64.sh owned-wordexp --static-sysroot "$STATIC" "$DYN/installed"
-./scripts/dev-x86_64.sh owned-wordexp-expected-inputs --static-sysroot "$STATIC" "$DYN/installed"
 ./scripts/dev-x86_64.sh owned-posix-native --family-execution .work/x86_64/posix-family/execution.json \
   --atomic-addressable-profile ATOMIC/evidence/atomic-addressable-profile.json \
-  --wordexp-profile WORDEXP/owned-wordexp-products.json \
-  --wordexp-expected-native-inputs EXPECTED/expected-native-inputs.json \
   --output .work/x86_64/posix-native
 python3 -B compat/x86_64/owned_posix_native_execution.py admit \
   --native-execution .work/x86_64/posix-native/native-execution.json \
@@ -176,16 +161,13 @@ python3 -B compat/x86_64/validate_parity_ledger.py
 ./scripts/dev-x86_64.sh campaign-status
 ```
 
-Steps 1 and 2 are independent, as are the matrix and the three companions.
-`owned-wordexp-expected-inputs` only captures the independent native
-tool/oracle seal in the same pinned image; it runs no wordexp cell.
+Steps 1 and 2 are independent, as are the matrix and the atomic companion.
 
-The finite credential-alias, address-taken atomic, strptime, and wordexp
+The finite credential-alias, address-taken atomic, and strptime
 differences retain upstream reports, counts and raw failures. The separately
 bounded corrected-math entries retain their candidate-pass/pinned-musl-oracle-
 defect accounting. Only the strict native collector may admit those named
 records; all other outcomes still require raw success. See
 [`owned-posix-native-dispositions.md`](owned-posix-native-dispositions.md) for
-the exact source roster and mandatory same-product companions. The atomic,
-wordexp report, expected-input seal, and every retained companion
-artifact are rehashed between steps.
+the exact source roster and mandatory same-product companions. The atomic
+profile and every retained companion artifact are rehashed between steps.

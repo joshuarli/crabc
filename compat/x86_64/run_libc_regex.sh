@@ -4,7 +4,7 @@
 # This runner compares the selected grammar against pinned musl 1.2.6, then
 # links the same body as a true freestanding candidate through the selected
 # crabc archive. It additionally pins the intentional fixed-capacity and
-# unsupported-grammar results without selecting a C allocator or wordexp.
+# unsupported-grammar results without selecting a C allocator.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/source_runtime_libc.sh"
 export LC_ALL=C
@@ -134,7 +134,7 @@ for symbol in regcomp regexec regerror regfree; do
     grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$archive_symbols" ||
         fail "archive does not define ${symbol}"
 done
-for unselected in fnmatch glob globfree wordexp wordfree malloc calloc realloc free; do
+for unselected in fnmatch glob globfree malloc calloc realloc free; do
     if grep -Eq "[[:space:]][TW][[:space:]]${unselected}$" "$archive_symbols"; then
         fail "archive accidentally exports unselected ${unselected}"
     fi

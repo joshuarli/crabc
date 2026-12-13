@@ -258,3 +258,15 @@ source_oracle = "Pinned musl 1.2.6 fmtmsg.h and src/misc/fmtmsg.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer formats XSI messages through fmtmsg; the five legacy.misc system-observation and issetugid spellings stay."
 headers = ["fmtmsg.h"]
 members = ["fmtmsg"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-wordexp-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 wordexp.h and src/misc/wordexp.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer expands shell words through wordexp; the shell-pattern matching under fnmatch and glob stays."
+headers = ["wordexp.h"]
+members = ["wordexp", "wordfree"]
+declarations = [
+  { kind = "typedef", name = "wordexp_t" },
+]

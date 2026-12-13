@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -36,7 +37,6 @@ import source_seal
 import owned_posix_product_evidence as products
 import owned_posix_static_products as static_products
 import owned_static_consumer_matrix as consumer_matrix
-import owned_wordexp_evidence as wordexp
 
 SCHEMA = "crabc.x86_64-public-data-ordinary-link/v3"
 IMAGE_ENV = "CRABC_X86_PUBLIC_DATA_IMAGE_ID"
@@ -445,6 +445,45 @@ def fixed_image_tool_identity(path: Path, description: str) -> dict[str, Any]:
     return {key: record[key] for key in ("path", "sha256", "mode")}
 
 
+def resolved_tool_identity(path: Path, description: str) -> dict[str, Any]:
+    """Seal the regular executable behind a command spelling.
+
+    Image commands such as chroot can be symlinks to a multicall executable;
+    the identity records the resolved bytes while argv keeps the spelling that
+    is invoked.
+    """
+    return fixed_image_tool_identity(Path(os.path.realpath(path)), description)
+
+
+def installed_tool_roster(dynamic_product: Path, static_product: Path) -> dict[str, dict[str, Any]]:
+    """Resolve the source compiler and LLD behind the installed drivers."""
+    helper = dynamic_product / "share/crabc/crabc_cc_static.py"
+    try:
+        inventory.physical_regular(helper, "installed compiler helper")
+    except inventory.InventoryError as error:
+        raise PublicDataEvidenceError(f"cannot identify installed compiler helper: {error}") from error
+    specification = importlib.util.spec_from_file_location("ordinary_link_installed_compiler", helper)
+    require(specification is not None and specification.loader is not None,
+            "installed compiler helper cannot be loaded")
+    module = importlib.util.module_from_spec(specification)
+    sys.modules[specification.name] = module
+    try:
+        specification.loader.exec_module(module)
+        compiler = Path(module.compiler())
+        linker = Path(module.linker(dynamic_product))
+    except (AttributeError, OSError, RuntimeError) as error:
+        raise PublicDataEvidenceError("installed compiler helper cannot resolve fixed tools") from error
+    finally:
+        sys.modules.pop(specification.name, None)
+    return {
+        "dynamic-driver": resolved_tool_identity(dynamic_product / "bin/crabc-cc-dynamic", "installed dynamic driver"),
+        "static-driver": resolved_tool_identity(static_product / "bin/crabc-cc", "installed static driver"),
+        "compiler": resolved_tool_identity(compiler, "pinned source compiler"),
+        "linker": resolved_tool_identity(linker, "installed linker"),
+        "chroot": resolved_tool_identity(Path("/usr/sbin/chroot"), "chroot"),
+    }
+
+
 def capture_chroot_invocation(source: Mapping[str, Any]) -> dict[str, str]:
     """Bind the chroot applet spelling to its sealed multicall executable.
 
@@ -501,12 +540,12 @@ def capture_tool_roster(root: Path, output: Path, static_product: Path, dynamic_
     """Copy the exact native command tools before the first observed command.
 
     Installed drivers are not enough to identify the source compiler and LLD
-    selected through their installed helper.  The existing wordexp reader
+    selected through their installed helper.  The installed compiler helper
     resolves that constrained pair; this component retains every resolved
     executable byte for host-side replay without running it again.
     """
     try:
-        installed = wordexp._installed_tool_roster(dynamic_product, static_product)
+        installed = installed_tool_roster(dynamic_product, static_product)
         sources = {
             "static_driver": installed["static-driver"],
             "dynamic_driver": installed["dynamic-driver"],
@@ -525,7 +564,7 @@ def capture_tool_roster(root: Path, output: Path, static_product: Path, dynamic_
             if role == "chroot":
                 result[role]["invocation"] = capture_chroot_invocation(source)
         return result
-    except (wordexp.EvidenceError, inventory.InventoryError, OSError, ValueError) as error:
+    except (inventory.InventoryError, OSError, ValueError) as error:
         raise PublicDataEvidenceError(f"cannot seal ordinary-link native tools: {error}") from error
 
 

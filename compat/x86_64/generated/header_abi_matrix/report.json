@@ -86059,25 +86059,9 @@
       "scope_cut": []
     },
     {
-      "candidate": {
-        "count": 28,
-        "kind_counts": {
-          "function": 2,
-          "macro": 24,
-          "typedef": 2
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 28,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-gnu",
       "reference": {
@@ -86089,28 +86073,153 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "wordexp",
+          "signature": "int (const char *restrict, wordexp_t *restrict, int)|mangled=wordexp"
+        },
+        {
+          "kind": "function",
+          "name": "wordfree",
+          "signature": "void (wordexp_t *)|mangled=wordfree"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_APPEND",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADCHAR",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADVAL",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_CMDSUB",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_DOOFFS",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOCMD",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSPACE",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSYS",
+          "signature": "object-like: -1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_REUSE",
+          "signature": "object-like: 8"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SHOWERR",
+          "signature": "object-like: 16"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SYNTAX",
+          "signature": "object-like: 5"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_UNDEF",
+          "signature": "object-like: 32"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_WORDEXP_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "wordexp_t",
+          "signature": "struct wordexp_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 28,
-        "kind_counts": {
-          "function": 2,
-          "macro": 24,
-          "typedef": 2
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 28,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -86122,28 +86231,153 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "wordexp",
+          "signature": "int (const char *__restrict, wordexp_t *__restrict, int)|mangled=wordexp"
+        },
+        {
+          "kind": "function",
+          "name": "wordfree",
+          "signature": "void (wordexp_t *)|mangled=wordfree"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_APPEND",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADCHAR",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADVAL",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_CMDSUB",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_DOOFFS",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOCMD",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSPACE",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSYS",
+          "signature": "object-like: -1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_REUSE",
+          "signature": "object-like: 8"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SHOWERR",
+          "signature": "object-like: 16"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SYNTAX",
+          "signature": "object-like: 5"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_UNDEF",
+          "signature": "object-like: 32"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn",
+          "signature": "object-like: __attribute__((__noreturn__))"
+        },
+        {
+          "kind": "macro",
+          "name": "_WORDEXP_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "wordexp_t",
+          "signature": "struct wordexp_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 28,
-        "kind_counts": {
-          "function": 2,
-          "macro": 24,
-          "typedef": 2
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 28,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-strict",
       "reference": {
@@ -86155,28 +86389,153 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "wordexp",
+          "signature": "int (const char *restrict, wordexp_t *restrict, int)|mangled=wordexp"
+        },
+        {
+          "kind": "function",
+          "name": "wordfree",
+          "signature": "void (wordexp_t *)|mangled=wordfree"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_APPEND",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADCHAR",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADVAL",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_CMDSUB",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_DOOFFS",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOCMD",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSPACE",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSYS",
+          "signature": "object-like: -1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_REUSE",
+          "signature": "object-like: 8"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SHOWERR",
+          "signature": "object-like: 16"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SYNTAX",
+          "signature": "object-like: 5"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_UNDEF",
+          "signature": "object-like: 32"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_WORDEXP_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "wordexp_t",
+          "signature": "struct wordexp_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 28,
-        "kind_counts": {
-          "function": 2,
-          "macro": 24,
-          "typedef": 2
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 28,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -86188,28 +86547,153 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "wordexp",
+          "signature": "int (const char *restrict, wordexp_t *restrict, int)|mangled=wordexp"
+        },
+        {
+          "kind": "function",
+          "name": "wordfree",
+          "signature": "void (wordexp_t *)|mangled=wordfree"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_APPEND",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADCHAR",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADVAL",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_CMDSUB",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_DOOFFS",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOCMD",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSPACE",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSYS",
+          "signature": "object-like: -1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_REUSE",
+          "signature": "object-like: 8"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SHOWERR",
+          "signature": "object-like: 16"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SYNTAX",
+          "signature": "object-like: 5"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_UNDEF",
+          "signature": "object-like: 32"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_WORDEXP_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "wordexp_t",
+          "signature": "struct wordexp_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 28,
-        "kind_counts": {
-          "function": 2,
-          "macro": 24,
-          "typedef": 2
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 28,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -86221,28 +86705,153 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "wordexp",
+          "signature": "int (const char *restrict, wordexp_t *restrict, int)|mangled=wordexp"
+        },
+        {
+          "kind": "function",
+          "name": "wordfree",
+          "signature": "void (wordexp_t *)|mangled=wordfree"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_APPEND",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADCHAR",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADVAL",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_CMDSUB",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_DOOFFS",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOCMD",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSPACE",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSYS",
+          "signature": "object-like: -1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_REUSE",
+          "signature": "object-like: 8"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SHOWERR",
+          "signature": "object-like: 16"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SYNTAX",
+          "signature": "object-like: 5"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_UNDEF",
+          "signature": "object-like: 32"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_WORDEXP_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "wordexp_t",
+          "signature": "struct wordexp_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 28,
-        "kind_counts": {
-          "function": 2,
-          "macro": 24,
-          "typedef": 2
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 28,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-bsd",
       "reference": {
@@ -86254,28 +86863,153 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "wordexp",
+          "signature": "int (const char *restrict, wordexp_t *restrict, int)|mangled=wordexp"
+        },
+        {
+          "kind": "function",
+          "name": "wordfree",
+          "signature": "void (wordexp_t *)|mangled=wordfree"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_APPEND",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADCHAR",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADVAL",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_CMDSUB",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_DOOFFS",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOCMD",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSPACE",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSYS",
+          "signature": "object-like: -1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_REUSE",
+          "signature": "object-like: 8"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SHOWERR",
+          "signature": "object-like: 16"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SYNTAX",
+          "signature": "object-like: 5"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_UNDEF",
+          "signature": "object-like: 32"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_WORDEXP_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "wordexp_t",
+          "signature": "struct wordexp_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 28,
-        "kind_counts": {
-          "function": 2,
-          "macro": 24,
-          "typedef": 2
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 28,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -86287,7 +87021,148 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "wordexp",
+          "signature": "int (const char *__restrict, wordexp_t *__restrict, int)|mangled=wordexp"
+        },
+        {
+          "kind": "function",
+          "name": "wordfree",
+          "signature": "void (wordexp_t *)|mangled=wordfree"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_APPEND",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADCHAR",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_BADVAL",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_CMDSUB",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_DOOFFS",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOCMD",
+          "signature": "object-like: 4"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSPACE",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_NOSYS",
+          "signature": "object-like: -1"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_REUSE",
+          "signature": "object-like: 8"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SHOWERR",
+          "signature": "object-like: 16"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_SYNTAX",
+          "signature": "object-like: 5"
+        },
+        {
+          "kind": "macro",
+          "name": "WRDE_UNDEF",
+          "signature": "object-like: 32"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn",
+          "signature": "object-like: __attribute__((__noreturn__))"
+        },
+        {
+          "kind": "macro",
+          "name": "_WORDEXP_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "wordexp_t",
+          "signature": "struct wordexp_t"
+        }
+      ]
     }
   ],
   "schema": "crabc.x86_64-header-abi-matrix-report/v2",
@@ -86305,14 +87180,14 @@
     "runtime": false
   },
   "summary": {
-    "candidate_public_header_count": 184,
+    "candidate_public_header_count": 183,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1208,
+      "matched": 1201,
       "mismatch": 2,
       "oracle-not-applicable": 1,
-      "scope-cut": 42
+      "scope-cut": 49
     },
     "complete": false,
     "incomplete_reasons": [

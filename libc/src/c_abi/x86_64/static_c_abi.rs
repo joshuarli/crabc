@@ -1226,35 +1226,6 @@ mod owned_filesystem_mechanisms;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_vm_mechanisms.rs"]
 mod owned_vm_mechanisms;
-// Word expansion owns parsing/evaluation and uses the selected environment,
-// pathname, spawn, and C result-allocation owners. Keep
-// it inside the aggregate so the frozen default archive remains export-free.
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_wordexp.rs"]
-mod owned_wordexp;
-// The C adapter and deterministic core share one result-record owner. The
-// private Rust boundaries are not additional exported C records or APIs.
-#[cfg(crabc_x86_owned_runtime)]
-#[allow(dead_code)] // Includes deterministic core-test views.
-#[path = "owned_wordexp_engine.rs"]
-mod owned_wordexp_engine;
-// Only selected command substitutions reach this process/environment owner.
-#[cfg(crabc_x86_owned_runtime)]
-#[allow(dead_code)]
-#[path = "owned_wordexp_process.rs"]
-mod owned_wordexp_process;
-#[cfg(crabc_x86_owned_runtime)]
-#[allow(dead_code)]
-#[path = "owned_wordexp_paths.rs"]
-mod owned_wordexp_paths;
-#[cfg(crabc_x86_owned_runtime)]
-#[allow(dead_code)] // Includes standalone record-ownership test constructors.
-#[path = "owned_wordexp_results.rs"]
-mod owned_wordexp_results;
-// Allocation budgets exist only in a disposable private witness archive.
-#[cfg(all(crabc_x86_owned_runtime, crabc_owned_wordexp_result_private_test))]
-#[path = "owned_wordexp_result_failure.rs"]
-mod owned_wordexp_result_failure;
 // The installed owned-static composition additionally needs Lua's complete
 // binary32/binary64 inverse-trigonometry set. Keep it at this aggregate
 // boundary: the frozen default archive must not acquire any of these entries.

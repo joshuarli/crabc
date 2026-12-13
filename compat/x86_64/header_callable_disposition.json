@@ -322,6 +322,27 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 fmtmsg.h and src/misc/fmtmsg.c"
+    },
+    {
+      "declarations": [
+        {
+          "kind": "typedef",
+          "name": "wordexp_t"
+        }
+      ],
+      "headers": [
+        "wordexp.h"
+      ],
+      "id": "n3-cut-wordexp-v1",
+      "members": [
+        "wordexp",
+        "wordfree"
+      ],
+      "private_exports": [],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer expands shell words through wordexp; the shell-pattern matching under fnmatch and glob stays.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 wordexp.h and src/misc/wordexp.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -632,8 +653,6 @@
           "wcsftime",
           "wcsftime_l",
           "wcsnrtombs",
-          "wordexp",
-          "wordfree",
           "wprintf",
           "wscanf"
         ]
@@ -1942,8 +1961,8 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1470,
-    "declared_unverified_feature_callable_count": 305,
+    "candidate_external_callable_count": 1468,
+    "declared_unverified_feature_callable_count": 303,
     "default_static_callable_count": 1116,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
@@ -1953,8 +1972,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 56,
-    "missing_reference_declaration_record_count": 317,
+    "missing_reference_declaration_name_count": 58,
+    "missing_reference_declaration_record_count": 331,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

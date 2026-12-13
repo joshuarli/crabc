@@ -125,7 +125,7 @@ existing family corpora; the document separates installed-product evidence.
 The native libc-test observer records only `math/fmal` and `math/powf` as
 source-bound candidate-pass/native-musl-oracle-defect dispositions. The active
 snapshot passes the original `math/fmaf` and `math/nextafterl` units, which
-remain raw observations; `wordexp` and `random` are not math dispositions.
+remain raw observations; `random` is not a math disposition.
 
 [owned-static-dl-iterate-phdr.md](owned-static-dl-iterate-phdr.md) records the
 installed static main-executable program-header and calling-thread TLS
@@ -361,12 +361,6 @@ DSO init/fini, dl*, locking, retained close/reopen, and admitted reentrancy
 covered by its contracts. Fixed graphs and isolated artifacts are not
 equivalent. Machine-readable requirements live in `static-product.toml` and
 `dynamic-product.toml`.
-
-The [owned word-expansion record](owned-wordexp.md) defines its x86 evaluator,
-typed errors, result ownership, and fixed musl/POSIX comparisons. Ordinary
-expansion uses owned runtime code; only selected command bodies reach the
-bounded external shell fixture. The same installed-header object proves its
-C boundary across the selected static and dynamic modes.
 
 [owned-libc-test.md](owned-libc-test.md) defines the finite 434-source
 upstream libc-test aggregate. It keeps the pinned source graph, installed
