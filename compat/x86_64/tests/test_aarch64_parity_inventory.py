@@ -23,6 +23,10 @@ sys.modules[SPEC.name] = inventory
 SPEC.loader.exec_module(inventory)
 
 
+def settled_capability_count() -> int:
+    return inventory.settled_capability_ledger(inventory.load_frozen_baseline())[1]
+
+
 class AArch64ParityInventoryTests(unittest.TestCase):
     @staticmethod
     def family(data: dict[str, object], identifier: str) -> dict[str, object]:
@@ -59,7 +63,7 @@ class AArch64ParityInventoryTests(unittest.TestCase):
         report = self.build_with_x86_ledger(self.completed())
         self.assertTrue(report["x86_boundary"]["public_support"])
         self.assertFalse(report["x86_boundary"]["promotion_ready"])
-        self.assertEqual(report["capability_state_counts"], {inventory.STATE_IMPLEMENTED: 223})
+        self.assertEqual(report["capability_state_counts"], {inventory.STATE_IMPLEMENTED: settled_capability_count()})
         self.assertEqual(report["x86_boundary"]["promotion_family_count"], 26)
         self.assertEqual(report["frozen_baseline"], inventory.validate_frozen_baseline())
         performance = next(row for row in report["families"] if row["id"] == "performance.release")
@@ -86,10 +90,61 @@ class AArch64ParityInventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(inventory.InventoryError, "capabilit"):
             self.build_with_x86_ledger(data)
 
+    def changed_frozen_record(self, directory: str, change) -> Path:
+        record = json.loads(inventory.FROZEN_BASELINE_PATH.read_text(encoding="utf-8"))
+        change(record)
+        path = Path(directory) / "frozen-baseline.json"
+        path.write_text(json.dumps(record), encoding="utf-8")
+        return path
+
+    def test_frozen_baseline_accepts_only_its_recorded_transition_chain(self) -> None:
+        scratch = ROOT / ".work" / "tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        cases = (
+            (lambda record: record["transitions"].clear(), "capability_ledger digest drifted"),
+            (
+                lambda record: record["transitions"][-1].update(capability_ledger_sha256="0" * 64),
+                "capability_ledger digest drifted",
+            ),
+            (
+                lambda record: record["transitions"].append(dict(record["transitions"][-1])),
+                "does not change the capability ledger",
+            ),
+            (
+                lambda record: record["transitions"][-1].update(scope_cuts=["unrecorded-cut"]),
+                "must name exactly the recorded scope cuts",
+            ),
+            (lambda record: record["transitions"][-1].update(capability_count=222), "capability count drifted"),
+            (lambda record: record["transitions"][-1].pop("direction"), "fields changed"),
+            (lambda record: record["transitions"][-1].update(date="2026-01-01T00:00"), "ISO date"),
+            (lambda record: record["transitions"][-1].update(date="2026-02-30"), "ISO date"),
+            (
+                lambda record: record["transitions"].append(
+                    dict(record["transitions"][-1], date="2026-12-01", capability_ledger_sha256="1" * 64)
+                ),
+                "earlier than the previous transition",
+            ),
+        )
+        for change, message in cases:
+            with self.subTest(message=message), tempfile.TemporaryDirectory(dir=scratch) as directory:
+                changed = self.changed_frozen_record(directory, change)
+                with patch.object(inventory, "FROZEN_BASELINE_PATH", changed):
+                    with self.assertRaisesRegex(inventory.InventoryError, message):
+                        inventory.validate_frozen_baseline()
+
+    def test_inventory_counts_capabilities_against_the_settled_transition(self) -> None:
+        scratch = ROOT / ".work" / "tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+            changed = self.changed_frozen_record(directory, lambda record: record.update(capability_count=1))
+            with patch.object(inventory, "FROZEN_BASELINE_PATH", changed):
+                report = inventory.build_inventory()
+        self.assertEqual(report["baseline"]["capability_count"], settled_capability_count())
+
     def test_frozen_baseline_record_captures_the_settlement_identity(self) -> None:
         frozen = inventory.validate_frozen_baseline()
         self.assertEqual(
-            frozen["schema"], "crabc.x86_64-frozen-aarch64-baseline/v1"
+            frozen["schema"], "crabc.x86_64-frozen-aarch64-baseline/v2"
         )
         self.assertEqual(
             frozen["source_commit"], "3e100d45c5a0798c2d3862d5e2eef584c610ccf9"
@@ -100,6 +155,16 @@ class AArch64ParityInventoryTests(unittest.TestCase):
         self.assertEqual(
             frozen["aarch64_inputs"]["capability_ledger"]["sha256"],
             "4c774b50acb3aea5cb9a5e6be2af4ac1dfae50e377f3d113d66a9d47375ce875",
+        )
+        migration = frozen["transitions"][0]
+        self.assertEqual(migration["date"], "2026-12-13")
+        self.assertEqual(migration["scope_cuts"], [])
+        self.assertEqual(
+            inventory.settled_capability_ledger(frozen),
+            (
+                inventory.sha256(inventory.BASELINE_CAPABILITIES_PATH),
+                len(inventory.load_toml(inventory.BASELINE_CAPABILITIES_PATH)["capability"]),
+            ),
         )
 
     def test_frozen_baseline_rejects_changed_live_aarch64_input(self) -> None:
@@ -163,15 +228,15 @@ class AArch64ParityInventoryTests(unittest.TestCase):
     def test_checked_snapshot_is_source_derived_and_non_promoting(self) -> None:
         report = inventory.validate_inventory()
         self.assertEqual(report["schema"], "crabc.x86_64-aarch64-parity-inventory/v1")
-        self.assertEqual(report["baseline"]["capability_count"], 223)
+        self.assertEqual(report["baseline"]["capability_count"], settled_capability_count())
         self.assertEqual(report["frozen_baseline"]["capability_count"], 223)
         self.assertEqual(report["baseline"]["aarch64_public_header_count"], 183)
         self.assertEqual(report["x86_boundary"]["promotion_family_count"], 26)
         self.assertFalse(report["x86_boundary"]["promotion_ready"])
         self.assertFalse(report["x86_boundary"]["public_support"])
-        self.assertEqual(sum(report["capability_state_counts"].values()), 223)
+        self.assertEqual(sum(report["capability_state_counts"].values()), settled_capability_count())
         self.assertEqual(len(report["families"]), 26)
-        self.assertEqual(len(report["capabilities"]), 223)
+        self.assertEqual(len(report["capabilities"]), settled_capability_count())
         for identifier in ("crypto.crypt", "crypto.crypt-helpers"):
             crypt_capability = next(
                 row for row in report["capabilities"] if row["id"] == identifier

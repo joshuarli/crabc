@@ -47545,7 +47545,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:18:2)"
+              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -47565,7 +47565,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:18:1",
+          "key": "union-anonymous:17:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -47727,7 +47727,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:18:2)"
+              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -47747,7 +47747,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:18:1",
+          "key": "union-anonymous:17:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -47909,7 +47909,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:18:2)"
+              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -47929,7 +47929,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:18:1",
+          "key": "union-anonymous:17:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -48091,7 +48091,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:18:2)"
+              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -48111,7 +48111,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:18:1",
+          "key": "union-anonymous:17:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -48273,7 +48273,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:18:2)"
+              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -48293,7 +48293,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:18:1",
+          "key": "union-anonymous:17:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -48455,7 +48455,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:18:2)"
+              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -48475,7 +48475,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:18:1",
+          "key": "union-anonymous:17:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -48637,7 +48637,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:18:2)"
+              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -48657,7 +48657,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:18:1",
+          "key": "union-anonymous:17:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -51142,7 +51142,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:44:2)"
+              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -51496,7 +51496,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:44:2)"
+              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -51850,7 +51850,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:44:2)"
+              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -52204,7 +52204,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:44:2)"
+              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -52558,7 +52558,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:44:2)"
+              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -52912,7 +52912,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:44:2)"
+              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -53266,7 +53266,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:44:2)"
+              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -96245,7 +96245,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:12:2)"
+              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -96571,7 +96571,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:12:1",
+          "key": "union-anonymous:11:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -97201,7 +97201,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:12:2)"
+              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -97527,7 +97527,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:12:1",
+          "key": "union-anonymous:11:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -98157,7 +98157,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:12:2)"
+              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -98483,7 +98483,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:12:1",
+          "key": "union-anonymous:11:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -99113,7 +99113,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:12:2)"
+              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -99439,7 +99439,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:12:1",
+          "key": "union-anonymous:11:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -100069,7 +100069,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:12:2)"
+              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -100395,7 +100395,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:12:1",
+          "key": "union-anonymous:11:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -101025,7 +101025,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:12:2)"
+              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -101351,7 +101351,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:12:1",
+          "key": "union-anonymous:11:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -101981,7 +101981,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:12:2)"
+              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -102307,7 +102307,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:12:1",
+          "key": "union-anonymous:11:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -106865,7 +106865,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:121:2",
+          "key": "struct-anonymous:120:2",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -106876,7 +106876,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:152:3",
+          "key": "struct-anonymous:151:3",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -107540,7 +107540,7 @@
               "offset": null,
               "offset_bits": 0,
               "reason": "non-addressable-field",
-              "type": "union tcphdr::(anonymous at /workspace/include/netinet/tcp.h:121:2)"
+              "type": "union tcphdr::(anonymous at /workspace/include/netinet/tcp.h:120:2)"
             }
           ],
           "key": "struct:tcphdr",
@@ -107553,7 +107553,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:121:1",
+          "key": "union-anonymous:120:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -108309,7 +108309,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:121:2",
+          "key": "struct-anonymous:120:2",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -108320,7 +108320,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:152:3",
+          "key": "struct-anonymous:151:3",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -108984,7 +108984,7 @@
               "offset": null,
               "offset_bits": 0,
               "reason": "non-addressable-field",
-              "type": "tcphdr::(anonymous union at /workspace/include/netinet/tcp.h:121:2)"
+              "type": "tcphdr::(anonymous union at /workspace/include/netinet/tcp.h:120:2)"
             }
           ],
           "key": "struct:tcphdr",
@@ -108997,7 +108997,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:121:1",
+          "key": "union-anonymous:120:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -110061,7 +110061,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:121:2",
+          "key": "struct-anonymous:120:2",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -110072,7 +110072,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:152:3",
+          "key": "struct-anonymous:151:3",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -110736,7 +110736,7 @@
               "offset": null,
               "offset_bits": 0,
               "reason": "non-addressable-field",
-              "type": "tcphdr::(anonymous union at /workspace/include/netinet/tcp.h:121:2)"
+              "type": "tcphdr::(anonymous union at /workspace/include/netinet/tcp.h:120:2)"
             }
           ],
           "key": "struct:tcphdr",
@@ -110749,7 +110749,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:121:1",
+          "key": "union-anonymous:120:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -122774,7 +122774,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:25:1",
+          "key": "struct-anonymous:24:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -122822,7 +122822,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:25:2)[2]"
+              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -122950,7 +122950,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:25:1",
+          "key": "struct-anonymous:24:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -122998,7 +122998,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:25:2)[2]"
+              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -123126,7 +123126,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:25:1",
+          "key": "struct-anonymous:24:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -123156,7 +123156,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:25:2)[2]"
+              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -123266,7 +123266,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:25:1",
+          "key": "struct-anonymous:24:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -123296,7 +123296,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:25:2)[2]"
+              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -123406,7 +123406,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:25:1",
+          "key": "struct-anonymous:24:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -123436,7 +123436,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:25:2)[2]"
+              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -123546,7 +123546,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:25:1",
+          "key": "struct-anonymous:24:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -123576,7 +123576,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:25:2)[2]"
+              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -123686,7 +123686,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:25:1",
+          "key": "struct-anonymous:24:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -123734,7 +123734,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:25:2)[2]"
+              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -135441,7 +135441,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:108:3",
+          "key": "struct-anonymous:107:3",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135452,7 +135452,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:110:5",
+          "key": "struct-anonymous:109:5",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135463,7 +135463,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:114:6",
+          "key": "struct-anonymous:113:6",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135474,7 +135474,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:121:8",
+          "key": "struct-anonymous:120:8",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135485,7 +135485,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:127:9",
+          "key": "struct-anonymous:126:9",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135496,7 +135496,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:131:11",
+          "key": "struct-anonymous:130:11",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135507,7 +135507,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:138:12",
+          "key": "struct-anonymous:137:12",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135518,7 +135518,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:142:13",
+          "key": "struct-anonymous:141:13",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135529,7 +135529,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:192:16",
+          "key": "struct-anonymous:191:16",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135566,7 +135566,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:106:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -135584,7 +135584,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:171:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -135655,7 +135655,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:189:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -135732,7 +135732,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:106:2",
+          "key": "union-anonymous:105:2",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135743,7 +135743,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:109:4",
+          "key": "union-anonymous:108:4",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135754,7 +135754,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:119:7",
+          "key": "union-anonymous:118:7",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135765,7 +135765,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:130:10",
+          "key": "union-anonymous:129:10",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135776,7 +135776,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:171:14",
+          "key": "union-anonymous:170:14",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -135787,7 +135787,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:189:15",
+          "key": "union-anonymous:188:15",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136247,7 +136247,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:108:3",
+          "key": "struct-anonymous:107:3",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136258,7 +136258,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:110:5",
+          "key": "struct-anonymous:109:5",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136269,7 +136269,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:114:6",
+          "key": "struct-anonymous:113:6",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136280,7 +136280,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:121:8",
+          "key": "struct-anonymous:120:8",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136291,7 +136291,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:127:9",
+          "key": "struct-anonymous:126:9",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136302,7 +136302,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:131:11",
+          "key": "struct-anonymous:130:11",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136313,7 +136313,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:138:12",
+          "key": "struct-anonymous:137:12",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136324,7 +136324,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:142:13",
+          "key": "struct-anonymous:141:13",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136335,7 +136335,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:192:16",
+          "key": "struct-anonymous:191:16",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136372,7 +136372,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:106:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -136390,7 +136390,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:171:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -136461,7 +136461,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:189:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -136538,7 +136538,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:106:2",
+          "key": "union-anonymous:105:2",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136549,7 +136549,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:109:4",
+          "key": "union-anonymous:108:4",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136560,7 +136560,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:119:7",
+          "key": "union-anonymous:118:7",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136571,7 +136571,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:130:10",
+          "key": "union-anonymous:129:10",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136582,7 +136582,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:171:14",
+          "key": "union-anonymous:170:14",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -136593,7 +136593,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:189:15",
+          "key": "union-anonymous:188:15",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137087,7 +137087,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:108:4",
+          "key": "struct-anonymous:107:4",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137098,7 +137098,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:110:6",
+          "key": "struct-anonymous:109:6",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137109,7 +137109,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:114:7",
+          "key": "struct-anonymous:113:7",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137120,7 +137120,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:121:9",
+          "key": "struct-anonymous:120:9",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137131,7 +137131,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:127:10",
+          "key": "struct-anonymous:126:10",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137142,7 +137142,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:131:12",
+          "key": "struct-anonymous:130:12",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137153,7 +137153,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:138:13",
+          "key": "struct-anonymous:137:13",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137164,7 +137164,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:142:14",
+          "key": "struct-anonymous:141:14",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137175,7 +137175,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:192:17",
+          "key": "struct-anonymous:191:17",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137223,7 +137223,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:106:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -137241,7 +137241,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:171:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -137312,7 +137312,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:189:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -137336,7 +137336,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:106:3",
+          "key": "union-anonymous:105:3",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137347,7 +137347,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:109:5",
+          "key": "union-anonymous:108:5",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137358,7 +137358,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:119:8",
+          "key": "union-anonymous:118:8",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137369,7 +137369,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:130:11",
+          "key": "union-anonymous:129:11",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137380,7 +137380,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:171:15",
+          "key": "union-anonymous:170:15",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137391,7 +137391,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:189:16",
+          "key": "union-anonymous:188:16",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137809,7 +137809,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:108:4",
+          "key": "struct-anonymous:107:4",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137820,7 +137820,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:110:6",
+          "key": "struct-anonymous:109:6",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137831,7 +137831,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:114:7",
+          "key": "struct-anonymous:113:7",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137842,7 +137842,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:121:9",
+          "key": "struct-anonymous:120:9",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137853,7 +137853,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:127:10",
+          "key": "struct-anonymous:126:10",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137864,7 +137864,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:131:12",
+          "key": "struct-anonymous:130:12",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137875,7 +137875,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:138:13",
+          "key": "struct-anonymous:137:13",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137886,7 +137886,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:142:14",
+          "key": "struct-anonymous:141:14",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137897,7 +137897,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:192:17",
+          "key": "struct-anonymous:191:17",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -137945,7 +137945,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:106:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -137963,7 +137963,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:171:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -138034,7 +138034,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:189:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -138058,7 +138058,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:106:3",
+          "key": "union-anonymous:105:3",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138069,7 +138069,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:109:5",
+          "key": "union-anonymous:108:5",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138080,7 +138080,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:119:8",
+          "key": "union-anonymous:118:8",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138091,7 +138091,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:130:11",
+          "key": "union-anonymous:129:11",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138102,7 +138102,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:171:15",
+          "key": "union-anonymous:170:15",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138113,7 +138113,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:189:16",
+          "key": "union-anonymous:188:16",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138531,7 +138531,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:108:3",
+          "key": "struct-anonymous:107:3",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138542,7 +138542,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:110:5",
+          "key": "struct-anonymous:109:5",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138553,7 +138553,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:114:6",
+          "key": "struct-anonymous:113:6",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138564,7 +138564,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:121:8",
+          "key": "struct-anonymous:120:8",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138575,7 +138575,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:127:9",
+          "key": "struct-anonymous:126:9",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138586,7 +138586,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:131:11",
+          "key": "struct-anonymous:130:11",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138597,7 +138597,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:138:12",
+          "key": "struct-anonymous:137:12",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138608,7 +138608,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:142:13",
+          "key": "struct-anonymous:141:13",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138619,7 +138619,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:192:16",
+          "key": "struct-anonymous:191:16",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138656,7 +138656,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:106:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -138674,7 +138674,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:171:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -138745,7 +138745,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:189:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -138769,7 +138769,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:106:2",
+          "key": "union-anonymous:105:2",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138780,7 +138780,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:109:4",
+          "key": "union-anonymous:108:4",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138791,7 +138791,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:119:7",
+          "key": "union-anonymous:118:7",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138802,7 +138802,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:130:10",
+          "key": "union-anonymous:129:10",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138813,7 +138813,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:171:14",
+          "key": "union-anonymous:170:14",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -138824,7 +138824,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:189:15",
+          "key": "union-anonymous:188:15",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139231,7 +139231,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:108:3",
+          "key": "struct-anonymous:107:3",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139242,7 +139242,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:110:5",
+          "key": "struct-anonymous:109:5",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139253,7 +139253,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:114:6",
+          "key": "struct-anonymous:113:6",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139264,7 +139264,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:121:8",
+          "key": "struct-anonymous:120:8",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139275,7 +139275,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:127:9",
+          "key": "struct-anonymous:126:9",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139286,7 +139286,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:131:11",
+          "key": "struct-anonymous:130:11",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139297,7 +139297,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:138:12",
+          "key": "struct-anonymous:137:12",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139308,7 +139308,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:142:13",
+          "key": "struct-anonymous:141:13",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139319,7 +139319,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:192:16",
+          "key": "struct-anonymous:191:16",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139356,7 +139356,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:106:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -139374,7 +139374,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:171:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -139445,7 +139445,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:189:2)"
+              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -139522,7 +139522,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:106:2",
+          "key": "union-anonymous:105:2",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139533,7 +139533,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:109:4",
+          "key": "union-anonymous:108:4",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139544,7 +139544,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:119:7",
+          "key": "union-anonymous:118:7",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139555,7 +139555,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:130:10",
+          "key": "union-anonymous:129:10",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139566,7 +139566,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:171:14",
+          "key": "union-anonymous:170:14",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -139577,7 +139577,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "union-anonymous:189:15",
+          "key": "union-anonymous:188:15",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -249588,7 +249588,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:30:1",
+          "key": "struct-anonymous:27:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -249653,7 +249653,7 @@
               "name": "ut_exit",
               "offset": 332,
               "offset_bits": 2656,
-              "type": "struct (unnamed at /workspace/include/utmpx.h:30:5)"
+              "type": "struct (unnamed at /workspace/include/utmpx.h:27:5)"
             },
             {
               "applicability": "applicable",
@@ -249854,7 +249854,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:30:1",
+          "key": "struct-anonymous:27:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -249919,7 +249919,7 @@
               "name": "ut_exit",
               "offset": 332,
               "offset_bits": 2656,
-              "type": "struct (unnamed at /workspace/include/utmpx.h:30:5)"
+              "type": "struct (unnamed at /workspace/include/utmpx.h:27:5)"
             },
             {
               "applicability": "applicable",
@@ -250120,7 +250120,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:30:1",
+          "key": "struct-anonymous:27:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -250185,7 +250185,7 @@
               "name": "ut_exit",
               "offset": 332,
               "offset_bits": 2656,
-              "type": "struct (unnamed at /workspace/include/utmpx.h:30:5)"
+              "type": "struct (unnamed at /workspace/include/utmpx.h:27:5)"
             },
             {
               "applicability": "applicable",
@@ -250386,7 +250386,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:30:1",
+          "key": "struct-anonymous:27:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -250451,7 +250451,7 @@
               "name": "ut_exit",
               "offset": 332,
               "offset_bits": 2656,
-              "type": "struct (unnamed at /workspace/include/utmpx.h:30:5)"
+              "type": "struct (unnamed at /workspace/include/utmpx.h:27:5)"
             },
             {
               "applicability": "applicable",
@@ -250652,7 +250652,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:30:1",
+          "key": "struct-anonymous:27:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -250717,7 +250717,7 @@
               "name": "ut_exit",
               "offset": 332,
               "offset_bits": 2656,
-              "type": "struct (unnamed at /workspace/include/utmpx.h:30:5)"
+              "type": "struct (unnamed at /workspace/include/utmpx.h:27:5)"
             },
             {
               "applicability": "applicable",
@@ -250918,7 +250918,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:30:1",
+          "key": "struct-anonymous:27:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -250983,7 +250983,7 @@
               "name": "ut_exit",
               "offset": 332,
               "offset_bits": 2656,
-              "type": "struct (unnamed at /workspace/include/utmpx.h:30:5)"
+              "type": "struct (unnamed at /workspace/include/utmpx.h:27:5)"
             },
             {
               "applicability": "applicable",
@@ -251184,7 +251184,7 @@
           "alignment": null,
           "applicability": "not-applicable",
           "fields": [],
-          "key": "struct-anonymous:30:1",
+          "key": "struct-anonymous:27:1",
           "name": null,
           "reason": "anonymous-only",
           "size": null,
@@ -251249,7 +251249,7 @@
               "name": "ut_exit",
               "offset": 332,
               "offset_bits": 2656,
-              "type": "struct (unnamed at /workspace/include/utmpx.h:30:5)"
+              "type": "struct (unnamed at /workspace/include/utmpx.h:27:5)"
             },
             {
               "applicability": "applicable",
@@ -253325,7 +253325,10 @@
       "incomplete": 115
     },
     "reference_record_count": 2562,
-    "row_count": 1337
+    "row_count": 1337,
+    "scope_cut_field_categories": {},
+    "scope_cut_record_categories": {},
+    "scope_cut_record_count": 0
   },
   "target": "x86_64-unknown-linux-musl"
 }

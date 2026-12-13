@@ -458,7 +458,9 @@ def selection_source_snapshot(project_include: Path) -> tuple[dict[str, Any], ab
     project_include = require_physical_directory(normalized_repository_path(project_include), "project include root")
     contract = abi_matrix.load_contract()
     pinned_headers = callable_inventory.load_headers(contract.public_headers)
-    candidate_headers = callable_inventory.candidate_header_paths(project_include, pinned_headers)
+    candidate_headers = callable_inventory.candidate_header_paths(
+        project_include, pinned_headers, scope_cut_headers=abi_matrix.scope_cut_record().headers
+    )
     source_digests = {
         relative: sha256_file(ROOT / relative)
         for relative in SOURCE_CONTRACT_FILES

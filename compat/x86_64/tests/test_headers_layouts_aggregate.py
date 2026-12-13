@@ -154,6 +154,7 @@ class HeadersLayoutsAggregateTests(unittest.TestCase):
             missing_reference_declaration_record_count=0,
             undispositioned_candidate_callable_count=0,
             undispositioned_missing_reference_name_count=0,
+            scope_cut_callable_count=0,
         )
 
     def assess(self, facts):
@@ -372,7 +373,7 @@ class HeadersLayoutsAggregateTests(unittest.TestCase):
                 summary: dict[str, object]
                 if identifier == "callable-disposition":
                     summary = {
-                        "candidate_external_callable_count": 1526,
+                        "candidate_external_callable_count": 1526 - len(AGGREGATE.recorded_scope_cut_callables()),
                         "reviewed_native_callable_extension_provider_route_count": 1,
                     }
                 else:
@@ -470,6 +471,25 @@ class HeadersLayoutsAggregateTests(unittest.TestCase):
                 assessment = self.assess(facts)
                 self.assertFalse(assessment["complete"])
                 self.assertIn(expected_blocker, assessment["blockers"])
+
+    def test_recorded_scope_cuts_account_for_missing_reference_names(self) -> None:
+        green = self.green_facts()
+        cut = dataclasses.replace(
+            green,
+            scope_cut_callable_count=7,
+            missing_reference_declaration_name_count=7,
+            missing_reference_declaration_record_count=49,
+        )
+        self.assertTrue(self.assess(cut)["complete"])
+        for facts in (
+            dataclasses.replace(cut, scope_cut_callable_count=6),
+            dataclasses.replace(cut, missing_reference_declaration_record_count=0),
+            dataclasses.replace(green, missing_reference_declaration_name_count=7, missing_reference_declaration_record_count=49),
+        ):
+            with self.subTest(facts=facts):
+                assessment = self.assess(facts)
+                self.assertFalse(assessment["complete"])
+                self.assertIn("callable-ownership-routing", assessment["blockers"])
 
     def test_provider_gaps_do_not_block_green_header_assessment(self) -> None:
         facts = self.green_facts()

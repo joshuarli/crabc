@@ -47,6 +47,7 @@ TARGET = "x86_64-unknown-linux-musl"
 PLATFORM = "Linux/x86-64 little-endian"
 ORACLE = "Pinned musl 1.2.6"
 SYMBOL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+HEADER_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_][A-Za-z0-9_+-]*)*\.h$")
 DEFERRED_RESOLUTIONS = {
     "planned-provider",
     "compiler-builtin",
@@ -54,7 +55,7 @@ DEFERRED_RESOLUTIONS = {
     "oracle-declared-no-provider",
     "policy-decision-required",
 }
-MISSING_REFERENCE_RESOLUTION = "candidate-declaration-missing"
+MISSING_REFERENCE_RESOLUTION = "scope-cut"
 
 
 class HeaderCallableDispositionError(ValueError):
@@ -87,20 +88,53 @@ class DeferredOwnerGroup:
 
 @dataclass(frozen=True)
 class MissingReferenceDeclarationGroup:
+    """One owner-directed scope cut of pinned-musl public surface."""
+
     identifier: str
     semantic_family: str
     resolution: str
     source_oracle: str
+    reason: str
+    headers: tuple[str, ...]
     members: tuple[str, ...]
 
     def as_report(self) -> dict[str, Any]:
         return {
+            "headers": list(self.headers),
             "id": self.identifier,
             "members": list(self.members),
+            "reason": self.reason,
             "resolution": self.resolution,
             "semantic_family": self.semantic_family,
             "source_oracle": self.source_oracle,
         }
+
+
+@dataclass(frozen=True)
+class ScopeCutRecord:
+    """The recorded pinned-musl headers and callables the project no longer provides."""
+
+    groups: tuple[MissingReferenceDeclarationGroup, ...] = ()
+
+    @property
+    def callables(self) -> frozenset[str]:
+        return frozenset(member for group in self.groups for member in group.members)
+
+    @property
+    def headers(self) -> frozenset[str]:
+        return frozenset(header for group in self.groups for header in group.headers)
+
+    def comparison_counts(self, baseline: Mapping[str, int], profile_count: int) -> dict[str, int]:
+        """Move each cut header's rows from the pinned baseline's matched rows to the scope-cut comparison."""
+
+        cut_rows = len(self.headers) * profile_count
+        counts = dict(baseline)
+        counts["matched"] -= cut_rows
+        if counts["matched"] < 0:
+            raise HeaderCallableDispositionError("recorded scope-cut headers exceed the pinned baseline's matched rows")
+        if cut_rows:
+            counts[MISSING_REFERENCE_RESOLUTION] = cut_rows
+        return dict(sorted(counts.items()))
 
 
 @dataclass(frozen=True)
@@ -270,13 +304,27 @@ def deferred_groups(value: object, known_families: set[str]) -> tuple[DeferredOw
     return tuple(rows)
 
 
+def header_list(value: object, location: str) -> tuple[str, ...]:
+    require(isinstance(value, list), f"{location} must be an array")
+    headers: list[str] = []
+    for index, header in enumerate(value):
+        require(
+            isinstance(header, str) and HEADER_RE.fullmatch(header) is not None and not header.startswith("bits/"),
+            f"{location}[{index}] is not a public header path",
+        )
+        headers.append(header)
+    require(headers == sorted(headers), f"{location} must be ASCII sorted")
+    require(len(headers) == len(set(headers)), f"{location} contains duplicates")
+    return tuple(headers)
+
+
 def missing_reference_groups(
-    value: object, known_families: set[str]
+    value: object, known_families: set[str] | None
 ) -> tuple[MissingReferenceDeclarationGroup, ...]:
     require(isinstance(value, list), "missing_reference_declaration_group rows are invalid")
     rows: list[MissingReferenceDeclarationGroup] = []
     identifiers: set[str] = set()
-    expected = {"id", "semantic_family", "resolution", "source_oracle", "members"}
+    expected = {"id", "semantic_family", "resolution", "source_oracle", "reason", "headers", "members"}
     for index, raw in enumerate(value):
         location = f"missing_reference_declaration_group[{index}]"
         require(isinstance(raw, Mapping), f"{location} must be a table")
@@ -285,7 +333,10 @@ def missing_reference_groups(
         require(identifier not in identifiers, f"missing reference group {identifier} is duplicated")
         identifiers.add(identifier)
         semantic_family = nonempty_string(raw.get("semantic_family"), f"{location}.semantic_family")
-        require(semantic_family in known_families, f"{location}.semantic_family is not a parity family")
+        require(
+            known_families is None or semantic_family in known_families,
+            f"{location}.semantic_family is not a parity family",
+        )
         resolution = raw.get("resolution")
         require(resolution == MISSING_REFERENCE_RESOLUTION, f"{location}.resolution drifted")
         rows.append(
@@ -294,10 +345,25 @@ def missing_reference_groups(
                 semantic_family=semantic_family,
                 resolution=str(resolution),
                 source_oracle=nonempty_string(raw.get("source_oracle"), f"{location}.source_oracle"),
+                reason=nonempty_string(raw.get("reason"), f"{location}.reason"),
+                headers=header_list(raw.get("headers"), f"{location}.headers"),
                 members=string_list(raw.get("members"), f"{location}.members"),
             )
         )
+    headers = [header for row in rows for header in row.headers]
+    require(len(headers) == len(set(headers)), "missing reference groups repeat a removed header")
     return tuple(rows)
+
+
+def load_scope_cut_record(path: Path = CONTRACT_PATH) -> ScopeCutRecord:
+    """Read only the recorded scope cuts, for consumers that do not route callables."""
+
+    try:
+        with path.open("rb") as stream:
+            raw = tomllib.load(stream)
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        raise HeaderCallableDispositionError(f"cannot load {path.relative_to(ROOT)}: {error}") from error
+    return ScopeCutRecord(missing_reference_groups(raw.get("missing_reference_declaration_group"), None))
 
 
 def load_contract(path: Path = CONTRACT_PATH) -> DispositionContract:

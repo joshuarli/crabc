@@ -126,12 +126,15 @@ class HeaderCallableVisibilityMatrixTests(unittest.TestCase):
         self.assertEqual(headers["stdatomic.h"].cxx_linkage, "no-callable-surface")
         self.assertEqual(
             report["summary"]["comparison_counts"],
-            {
-                "candidate-only-reviewed-project-c-abi-extension": 56,
-                "candidate-only-reviewed-native-callable-extension": 28,
-                "matched": 1252,
-                "oracle-not-applicable": 1,
-            },
+            MATRIX.load_scope_cut_record().comparison_counts(
+                {
+                    "candidate-only-reviewed-project-c-abi-extension": 56,
+                    "candidate-only-reviewed-native-callable-extension": 28,
+                    "matched": 1252,
+                    "oracle-not-applicable": 1,
+                },
+                7,
+            ),
         )
         self.assertEqual(report["summary"]["candidate_only_callable_count"], 28)
         self.assertEqual(report["summary"]["reference_only_callable_count"], 0)
@@ -367,6 +370,96 @@ class HeaderCallableVisibilityMatrixTests(unittest.TestCase):
                 inventory=inventory,
                 pinned_headers=("alpha.h", "beta.h"),
                 candidate_headers=("alpha.h", "beta.h", "extension.h"),
+            )
+
+    def test_recorded_scope_cuts_leave_the_matrix_without_counting_as_differences(self) -> None:
+        import header_callable_disposition as disposition
+
+        contract = MATRIX.MatrixContract(
+            inventory=ROOT / "compat" / "x86_64" / "header_callable_inventory.json",
+            public_headers=ROOT / "compat" / "x86_64" / "public_headers.txt",
+            generated_report=ROOT / "compat" / "x86_64" / "generated" / "header_callable_visibility_matrix" / "report.json",
+            profiles=("c11-gnu",),
+            oracle_not_applicable={},
+            project_only_headers=(),
+            callable_extension_contract=ROOT / "compat" / "x86_64" / "header_callable_extension_contract.toml",
+            reviewed_callable_extensions=MATRIX.callable_extension_contract.CallableExtensionContract(
+                profiles=("c11-gnu",),
+                extensions=(),
+            ),
+        )
+
+        def unit(tree: str, name: str, header: str) -> dict[str, object]:
+            return {
+                "tree": tree,
+                "profile": "c11-gnu",
+                "classification": "external",
+                "name": name,
+                "visible_from_headers": [header],
+            }
+
+        inventory = {
+            "schema": MATRIX.INVENTORY_SCHEMA,
+            "profiles": [{"id": "c11-gnu"}],
+            "profile_runs": [
+                {"tree": "candidate", "header": "alpha.h", "profile": "c11-gnu", "status": "ok"},
+                {"tree": "reference", "header": "alpha.h", "profile": "c11-gnu", "status": "ok"},
+                {"tree": "reference", "header": "gamma.h", "profile": "c11-gnu", "status": "ok"},
+            ],
+            "callables": [
+                unit("candidate", "kept", "alpha.h"),
+                unit("reference", "kept", "alpha.h"),
+                unit("reference", "cut_callable", "alpha.h"),
+                unit("reference", "gamma_callable", "gamma.h"),
+            ],
+        }
+
+        def record(headers: tuple[str, ...], members: tuple[str, ...]):
+            return disposition.ScopeCutRecord(
+                (
+                    disposition.MissingReferenceDeclarationGroup(
+                        identifier="synthetic-cut",
+                        semantic_family="libc.headers-layouts",
+                        resolution="scope-cut",
+                        source_oracle="synthetic",
+                        reason="synthetic",
+                        headers=headers,
+                        members=members,
+                    ),
+                )
+            )
+
+        def build(scope_cut, candidate=("alpha.h",), callables=None):
+            return MATRIX.build_report(
+                contract=contract,
+                inventory={**inventory, "callables": callables or inventory["callables"]},
+                pinned_headers=("alpha.h", "gamma.h"),
+                candidate_headers=candidate,
+                scope_cut=scope_cut,
+            )
+
+        report = build(record(("gamma.h",), ("cut_callable", "gamma_callable")))
+        rows = {row["header"]: row for row in report["rows"]}
+        self.assertEqual(rows["alpha.h"]["comparison"], "matched")
+        self.assertEqual(rows["alpha.h"]["reference_only"], [])
+        self.assertEqual(rows["alpha.h"]["scope_cut"], [{"classification": "external", "name": "cut_callable"}])
+        self.assertEqual(rows["gamma.h"]["comparison"], "scope-cut")
+        self.assertEqual(rows["gamma.h"]["scope_cut"], [{"classification": "external", "name": "gamma_callable"}])
+        self.assertEqual(report["summary"]["matched_callable_count"], 1)
+        self.assertEqual(report["summary"]["scope_cut_callable_count"], 2)
+        self.assertEqual(report["summary"]["mismatch_row_count"], 0)
+        self.assertEqual(report["summary"]["row_count"], 2)
+
+        with self.assertRaisesRegex(MATRIX.MatrixError, "minus recorded cuts"):
+            build(disposition.ScopeCutRecord())
+        unrecorded = build(record(("gamma.h",), ("gamma_callable",)))
+        alpha = next(row for row in unrecorded["rows"] if row["header"] == "alpha.h")
+        self.assertEqual(alpha["comparison"], "mismatch")
+        self.assertEqual(alpha["reference_only"], [{"classification": "external", "name": "cut_callable"}])
+        with self.assertRaisesRegex(MATRIX.MatrixError, "still visible"):
+            build(
+                record(("gamma.h",), ("cut_callable", "gamma_callable")),
+                callables=[*inventory["callables"], unit("candidate", "cut_callable", "alpha.h")],
             )
 
     def test_reviewed_native_callable_extension_keeps_exact_raw_rows(self) -> None:

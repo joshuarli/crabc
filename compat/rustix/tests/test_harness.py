@@ -60,10 +60,15 @@ class CoverageLedgerTests(unittest.TestCase):
         raise AssertionError(f"missing capability fixture: {identifier}")
 
     def test_current_report_has_exact_zero_unclassified_accounting(self) -> None:
-        coverage = harness.validate_coverage(self.ledger())
+        ledger = self.ledger()
+        coverage = harness.validate_coverage(ledger)
+        candidate = set(ledger["dynamic_exports"]["candidate_symbols"])
         self.assertTrue(coverage["ledger_green"])
         self.assertEqual(coverage["symbol_count"], 1673)
-        self.assertEqual(coverage["classified_symbol_count"], 1673)
+        self.assertEqual(
+            coverage["scope_cut_symbol_count"], len(harness.recorded_scope_cut_callables() & candidate)
+        )
+        self.assertEqual(coverage["classified_symbol_count"] + coverage["scope_cut_symbol_count"], 1673)
         self.assertEqual(coverage["unclassified_symbol_count"], 0)
         self.assertEqual(coverage["unclassified_capability_count"], 0)
 

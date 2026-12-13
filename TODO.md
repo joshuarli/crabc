@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 34
+Next: 36
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -47,6 +47,15 @@ Next: 34
 - **Fix with:** root-cause
 - **Effort:** S
 
+### CRAB-35 · P2 · Native header-closure runners ignore the scope-cut record
+
+- **Area:** Harness runners · N3 scope cuts
+- **Where:** compat/x86_64/run_public_header_surface.sh, run_candidate_header_closure.sh, run_installed_header_tree_closure.sh, run_selected_header_install_projection.sh and selected_header_install_projection.py (`EXPECTED_*` counts 183/191/1281/1337); the literal-phrase checks for them in validate_parity_ledger.py
+- **Problem:** The generator checks and the parity validator subtract the headers named by recorded scope cuts in header_callable_disposition.toml. These native runners do not. They still iterate all 183 paths in public_headers.txt against the project tree and require fixed counts, so a qualification run fails on the first deleted public header (for example `netinet/ether.h`). A callable-only cut does not affect them.
+- **Recommendation:** Have each runner read the recorded cut headers through header_callable_disposition.load_scope_cut_record, then derive its pinned and candidate rosters and expected counts from that record. Replace the validator's literal-count phrase checks for these runners with a behavioral run (see CRAB-9).
+- **Fix with:** single-source-of-truth
+- **Effort:** M
+
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
 
 - **Area:** compat · qualification
@@ -91,15 +100,6 @@ Next: 34
 - **Recommendation:** Record which environment each module needs (host, image, image without network) where the runner can read it, make the runner skip with a reason elsewhere, and get one command that passes at the head in each environment. Acceptance: that command exits 0 on Lisa at the current head.
 - **Fix with:** test-audit
 - **Effort:** M
-
-### CRAB-34 · P3 · Three header generator checks fail at main
-
-- **Area:** Harness generators
-- **Where:** compat/x86_64/header_abi_matrix.py, header_record_layout_matrix.py, header_callable_inventory.py; their checked reports under compat/x86_64/generated/ and header_callable_inventory.json
-- **Problem:** In the pinned image at `a9b1bcfe3`, `header_abi_matrix.py --check` fails ("extension tgkill reviewed row has additional raw declaration differences"), `header_record_layout_matrix.py --check` reports "output drifted", and `header_callable_inventory.py --check` is stale on line numbers only. Their checked reports cannot be regenerated, so a header change leaves them describing the old headers; the N3 `ether` cut hit this.
-- **Recommendation:** Decide with the N3 parity migration whether these matrices stay as gates. If they stay, fix the tgkill row and the layout drift, regenerate, and make each `--check` pass at the head.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ### CRAB-23 · P4 · Validators and the parity ledger read plan.md, blocking its move into the roadmap
 

@@ -210,7 +210,31 @@ class HeaderFoundationCompletionFacts:
     missing_reference_declaration_record_count: int
     undispositioned_candidate_callable_count: int
     undispositioned_missing_reference_name_count: int
+    scope_cut_callable_count: int
     reviewed_cpp_linkage_differences: tuple[Mapping[str, Any], ...] = ()
+
+
+def recorded_scope_cut_comparison_counts(baseline: object, profile_count: int) -> dict[str, int]:
+    from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record
+
+    require(
+        isinstance(baseline, Mapping)
+        and all(isinstance(count, int) and not isinstance(count, bool) for count in baseline.values()),
+        "header foundation comparison counts are invalid",
+    )
+    try:
+        return load_scope_cut_record().comparison_counts(baseline, profile_count)
+    except HeaderCallableDispositionError as error:
+        raise AggregateError(f"scope-cut record is invalid: {error}") from error
+
+
+def recorded_scope_cut_callables() -> frozenset[str]:
+    from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record
+
+    try:
+        return load_scope_cut_record().callables
+    except HeaderCallableDispositionError as error:
+        raise AggregateError(f"scope-cut record is invalid: {error}") from error
 
 
 def require(condition: bool, message: str) -> None:
@@ -652,7 +676,7 @@ def generic_reports(foundation: Mapping[str, Any]) -> list[dict[str, Any]]:
         require(isinstance(summary, Mapping), f"generic report {identifier} summary is invalid")
         if identifier == "callable-disposition":
             require(
-                summary.get("candidate_external_callable_count") == 1526,
+                summary.get("candidate_external_callable_count") == 1526 - len(recorded_scope_cut_callables()),
                 "generic report callable-disposition candidate count drifted",
             )
             require(
@@ -669,7 +693,11 @@ def generic_reports(foundation: Mapping[str, Any]) -> list[dict[str, Any]]:
         if "record_count" in value:
             require(summary.get("row_count") == value.get("record_count"), f"generic report {identifier} record count drifted")
         if "comparison_counts" in value:
-            require(summary.get("comparison_counts") == value.get("comparison_counts"), f"generic report {identifier} comparison counts drifted")
+            require(
+                summary.get("comparison_counts")
+                == recorded_scope_cut_comparison_counts(value.get("comparison_counts"), 7),
+                f"generic report {identifier} comparison counts drifted",
+            )
         result.append(
             {
                 "id": identifier,
@@ -1261,6 +1289,7 @@ def header_completion_facts(
         missing_reference_declaration_record_count=missing_reference_records,
         undispositioned_candidate_callable_count=undispositioned_candidates,
         undispositioned_missing_reference_name_count=undispositioned_missing_names,
+        scope_cut_callable_count=len(recorded_scope_cut_callables()),
         reviewed_cpp_linkage_differences=reviewed_cpp_linkage_differences(reports),
     )
 
@@ -1272,8 +1301,8 @@ def exact_callable_ownership_routing(
     """Check routing directly, without requiring a provider or archive member."""
 
     if (
-        facts.missing_reference_declaration_name_count != 0
-        or facts.missing_reference_declaration_record_count != 0
+        facts.missing_reference_declaration_name_count != facts.scope_cut_callable_count
+        or (facts.missing_reference_declaration_record_count == 0) != (facts.scope_cut_callable_count == 0)
         or facts.undispositioned_candidate_callable_count != 0
         or facts.undispositioned_missing_reference_name_count != 0
     ):

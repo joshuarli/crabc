@@ -3,8 +3,9 @@
 # This contract consumes the compiler-derived callable inventory but does not
 # claim archive extraction or runtime behavior.  It makes every currently
 # selected external callable either a current selected provider assignment or
-# one exact deferred owner, while keeping any missing pinned-musl declarations
-# as a separate headers blocker.
+# one exact deferred owner, and it is the single record of owner-directed scope
+# cuts: every pinned-musl callable absent from the project headers must belong
+# to exactly one scope-cut group.
 schema = "crabc.x86_64-header-callable-disposition/v2"
 target = "x86_64-unknown-linux-musl"
 platform = "Linux/x86-64 little-endian"
@@ -15,10 +16,12 @@ parity_ledger = "compat/x86_64/parity.toml"
 generated_report = "compat/x86_64/header_callable_disposition.json"
 callable_extension_contract = "compat/x86_64/header_callable_extension_contract.toml"
 
-# An empty array is intentional: the checked inventory presently has no
-# pinned-musl callable declaration absent from the project headers. Keeping
-# this explicit lets the contract distinguish zero missing declarations from
-# an omitted routing dimension.
+# Scope-cut groups. Each group names the pinned-musl callables (members) and
+# whole public headers (headers) the owner removed, the reason, and its parity
+# family. The callable matrices subtract recorded cuts from the pinned-musl
+# baseline; a callable or header that leaves the tree without a group fails
+# them, and the AArch64 settlement must name each group in a transition.
+# An empty array records that nothing has been cut.
 missing_reference_declaration_group = []
 
 [policy]

@@ -1183,6 +1183,31 @@ def compare_facts(
     }
 
 
+SCOPE_CUT_FACT_KINDS = frozenset({"function", "macro"})
+
+
+def scope_cut_record() -> callable_inventory.ScopeCutRecord:
+    try:
+        return callable_inventory.scope_cut_record()
+    except callable_inventory.InventoryError as error:
+        raise HeaderAbiMatrixError(str(error)) from error
+
+
+def split_scope_cut_facts(
+    facts: Iterable[Mapping[str, str]], scope_cut: callable_inventory.ScopeCutRecord
+) -> tuple[list[Mapping[str, str]], list[dict[str, str]]]:
+    """Separate reference declarations of recorded scope-cut callables from retained ones."""
+
+    retained: list[Mapping[str, str]] = []
+    cut: list[dict[str, str]] = []
+    for entry in facts:
+        if entry["kind"] in SCOPE_CUT_FACT_KINDS and entry["name"] in scope_cut.callables:
+            cut.append({"kind": str(entry["kind"]), "name": str(entry["name"]), "signature": str(entry["signature"])})
+        else:
+            retained.append(entry)
+    return retained, sorted(cut, key=lambda entry: (entry["kind"], entry["name"]))
+
+
 def facts_summary(records: Sequence[Mapping[str, str]]) -> dict[str, Any]:
     return {
         "count": len(records),
@@ -1524,15 +1549,19 @@ def build_report(
     linux_uapi_include: Path,
     contract: MatrixContract | None = None,
     workers: int = DEFAULT_COLLECTION_WORKERS,
+    scope_cut: callable_inventory.ScopeCutRecord | None = None,
 ) -> dict[str, Any]:
     """Compile the finite profile cross-product and return its canonical report."""
     contract = load_contract() if contract is None else contract
+    scope_cut = scope_cut_record() if scope_cut is None else scope_cut
     require(project_include.is_dir() and not project_include.is_symlink(), "project include root is unsafe")
     callable_inventory.require_pinned_musl_include(musl_include)
     callable_inventory.require_pinned_linux_uapi_include(linux_uapi_include)
     pinned_headers = callable_inventory.load_headers(contract.public_headers)
     require(callable_inventory.public_header_paths(musl_include) == pinned_headers, "pinned musl public header tree drifted")
-    candidate_headers = callable_inventory.candidate_header_paths(project_include, pinned_headers)
+    candidate_headers = callable_inventory.candidate_header_paths(
+        project_include, pinned_headers, scope_cut_headers=scope_cut.headers
+    )
     resource_include = callable_inventory.compiler_resource_include(compiler)
     candidate = collect_tree(
         tree="candidate",
@@ -1558,17 +1587,50 @@ def build_report(
     )
 
     rows: list[dict[str, Any]] = []
-    for header in candidate_headers:
+    for header in sorted(set(candidate_headers) | scope_cut.headers):
         for profile in contract.profiles:
             key = (header, profile.identifier)
+            if header in scope_cut.headers:
+                reference_result = reference[key]
+                require(
+                    reference_result["status"] == "ok",
+                    f"recorded scope-cut header has no comparable reference row: {header}:{profile.identifier}",
+                )
+                reference_facts = reference_result["facts"]
+                rows.append(
+                    {
+                        "candidate": None,
+                        "candidate_status": "scope-cut",
+                        "comparison": "scope-cut",
+                        "header": header,
+                        "profile": profile.identifier,
+                        "reference": facts_summary(reference_facts),
+                        "reference_status": "ok",
+                        "scope_cut": [
+                            {"kind": entry["kind"], "name": entry["name"], "signature": entry["signature"]}
+                            for entry in reference_facts
+                        ],
+                    }
+                )
+                continue
             candidate_result = candidate[key]
             require(candidate_result["status"] == "ok", f"candidate ABI matrix row failed: {header}:{profile.identifier}: {candidate_result['detail']}")
             candidate_facts = candidate_result["facts"]
+            still_declared = sorted(
+                entry["name"]
+                for entry in candidate_facts
+                if entry["kind"] in SCOPE_CUT_FACT_KINDS and entry["name"] in scope_cut.callables
+            )
+            require(
+                not still_declared,
+                f"recorded scope-cut callables are still declared by {header}:{profile.identifier}: {still_declared}",
+            )
             row: dict[str, Any] = {
                 "candidate": facts_summary(candidate_facts),
                 "candidate_status": candidate_result["status"],
                 "header": header,
                 "profile": profile.identifier,
+                "scope_cut": [],
             }
             if header not in pinned_headers:
                 row.update(
@@ -1590,7 +1652,9 @@ def build_report(
                     )
                 else:
                     require(reference_result["status"] == "ok", f"reference ABI matrix row failed: {header}:{profile.identifier}: {reference_result['detail']}")
-                    comparison = compare_facts(candidate_facts, reference_result["facts"])
+                    retained_reference, cut_facts = split_scope_cut_facts(reference_result["facts"], scope_cut)
+                    row["scope_cut"] = cut_facts
+                    comparison = compare_facts(candidate_facts, retained_reference)
                     reviewed_extension = reviewed_declaration_difference(
                         contract,
                         header=header,
@@ -1695,8 +1759,26 @@ def reviewed_declaration_difference(
         raise HeaderAbiMatrixError(f"header ABI extension policy rejected row: {error}") from error
 
 
-def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract) -> None:
+def validate_scope_cut_facts(value: object, location: str) -> list[Mapping[str, Any]]:
+    require(isinstance(value, list), f"{location} must be an array")
+    for entry in value:
+        require(
+            isinstance(entry, Mapping)
+            and set(entry) == {"kind", "name", "signature"}
+            and entry["kind"] in FACT_KINDS
+            and all(isinstance(entry[key], str) and entry[key] for key in entry),
+            f"{location} is not reviewable",
+        )
+    return value
+
+
+def validate_checked_report(
+    report: Mapping[str, Any],
+    contract: MatrixContract,
+    scope_cut: callable_inventory.ScopeCutRecord | None = None,
+) -> None:
     """Reject stale or accidentally promoting checked output without compiling."""
+    scope_cut = scope_cut_record() if scope_cut is None else scope_cut
     expected_keys = {
         "schema",
         "contract_schema",
@@ -1737,10 +1819,12 @@ def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract)
     rows = report["rows"]
     require(isinstance(rows, list) and len(rows) == 1337, "checked header ABI matrix row count changed")
     pinned_headers = callable_inventory.load_headers(contract.public_headers)
-    candidate_headers = callable_inventory.candidate_header_paths(ROOT / "include", pinned_headers)
+    candidate_headers = callable_inventory.candidate_header_paths(
+        ROOT / "include", pinned_headers, scope_cut_headers=scope_cut.headers
+    )
     expected_row_order = [
         (header, profile.identifier)
-        for header in candidate_headers
+        for header in sorted(set(candidate_headers) | scope_cut.headers)
         for profile in contract.profiles
     ]
     observed_row_order = [(str(row.get("header", "")), str(row.get("profile", ""))) for row in rows if isinstance(row, Mapping)]
@@ -1755,11 +1839,32 @@ def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract)
         assert isinstance(row, Mapping)
         header = row["header"]
         profile = row["profile"]
-        require(row.get("candidate_status") == "ok", f"checked header ABI matrix candidate row is not usable: {header}:{profile}")
         comparison = row.get("comparison")
         require(isinstance(comparison, str), f"checked header ABI matrix comparison is invalid: {header}:{profile}")
         comparison_counts[comparison] += 1
         key = (header, profile)
+        cut_facts = validate_scope_cut_facts(row.get("scope_cut"), f"checked header ABI matrix scope cut {header}:{profile}")
+        if header in scope_cut.headers:
+            reference = row.get("reference")
+            require(
+                comparison == "scope-cut"
+                and row.get("candidate") is None
+                and row.get("candidate_status") == "scope-cut"
+                and row.get("reference_status") == "ok"
+                and isinstance(reference, Mapping)
+                and reference.get("count") == len(cut_facts)
+                and "difference" not in row,
+                f"checked header ABI matrix scope-cut row drifted: {header}:{profile}",
+            )
+            continue
+        require(row.get("candidate_status") == "ok", f"checked header ABI matrix candidate row is not usable: {header}:{profile}")
+        require(
+            all(
+                entry["kind"] in SCOPE_CUT_FACT_KINDS and entry["name"] in scope_cut.callables
+                for entry in cut_facts
+            ),
+            f"checked header ABI matrix scope cut names an unrecorded callable: {header}:{profile}",
+        )
         if header not in pinned_headers:
             require(
                 comparison == "candidate-only-reviewed-project-c-abi-extension"

@@ -976,13 +976,16 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         self.assertEqual(checked["summary"]["row_count"], 1337)
         self.assertEqual(
             checked["summary"]["comparison_counts"],
-            {
-                "candidate-only-reviewed-native-callable-extension": 28,
-                "candidate-only-reviewed-project-c-abi-extension": 56,
-                "matched": 1250,
-                "mismatch": 2,
-                "oracle-not-applicable": 1,
-            },
+            MATRIX.scope_cut_record().comparison_counts(
+                {
+                    "candidate-only-reviewed-native-callable-extension": 28,
+                    "candidate-only-reviewed-project-c-abi-extension": 56,
+                    "matched": 1250,
+                    "mismatch": 2,
+                    "oracle-not-applicable": 1,
+                },
+                7,
+            ),
         )
         mismatches = [row for row in checked["rows"] if row["comparison"] == "mismatch"]
         self.assertEqual({(row["header"], row["profile"]) for row in mismatches}, {

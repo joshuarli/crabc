@@ -26,6 +26,7 @@ import stat
 import tomllib
 from typing import Any, Mapping
 
+from aarch64_parity_inventory import settled_capability_ledger
 from native_arch import native_arch
 import owned_c_abi_compat_family_cohort as cohort
 import owned_posix_family_execution as family
@@ -237,7 +238,7 @@ def frozen_capabilities(root: Path, capabilities: tuple[str, ...]) -> dict[str, 
     record = baseline.get("aarch64_inputs", {}).get("capability_ledger")
     ledger = root / "compat/crabc-rs/coverage.toml"
     require(isinstance(record, dict) and record.get("path") == "compat/crabc-rs/coverage.toml"
-            and record.get("sha256") == sha256(ledger.read_bytes()).hexdigest(),
+            and settled_capability_ledger(baseline)[0] == sha256(ledger.read_bytes()).hexdigest(),
             "frozen capability ledger has drifted")
     found: dict[str, dict[str, object]] = {}
     for row in _load_toml(ledger, "frozen capability ledger").get("capability", []):

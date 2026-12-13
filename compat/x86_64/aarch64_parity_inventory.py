@@ -17,11 +17,19 @@ import shlex
 import sys
 import tomllib
 from collections import Counter
+from datetime import date
 from pathlib import Path
 from typing import Any, Mapping
 
 
 ROOT = Path(__file__).resolve().parents[2]
+LOCAL_MODULE_DIR = ROOT / "compat" / "x86_64"
+if str(LOCAL_MODULE_DIR) not in sys.path:
+    sys.path.insert(0, str(LOCAL_MODULE_DIR))
+
+from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record  # noqa: E402
+from header_callable_inventory import public_header_paths  # noqa: E402
+
 INVENTORY_PATH = ROOT / "compat" / "x86_64" / "aarch64_parity_inventory.json"
 FROZEN_BASELINE_PATH = ROOT / "compat" / "x86_64" / "aarch64_frozen_baseline.json"
 X86_LEDGER_PATH = ROOT / "compat" / "x86_64" / "parity.toml"
@@ -35,7 +43,10 @@ CRT_EVIDENCE_DISPATCHER_PATH = ROOT / "crt" / "run-x86_64.sh"
 X86_HEADER_ABI_CASES_PATH = ROOT / "compat" / "x86_64" / "header_abi_cases.txt"
 
 SCHEMA = "crabc.x86_64-aarch64-parity-inventory/v1"
-FROZEN_BASELINE_SCHEMA = "crabc.x86_64-frozen-aarch64-baseline/v1"
+FROZEN_BASELINE_SCHEMA = "crabc.x86_64-frozen-aarch64-baseline/v2"
+TRANSITION_KEYS = frozenset(
+    {"date", "direction", "reason", "scope_cuts", "capability_ledger_sha256", "capability_count"}
+)
 STATE_IMPLEMENTED = "implemented-foundation"
 STATE_SELECTED = "selected-private"
 STATE_MISSING = "missing"
@@ -86,6 +97,7 @@ def load_frozen_baseline() -> dict[str, Any]:
             "capability_count",
             "required_family_count",
             "aarch64_inputs",
+            "transitions",
         },
         "frozen AArch64 baseline fields changed",
     )
@@ -129,7 +141,78 @@ def load_frozen_baseline() -> dict[str, Any]:
             isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest),
             f"frozen AArch64 input {identifier} digest is invalid",
         )
+    validate_transitions(record)
     return record
+
+
+def validate_transitions(record: Mapping[str, Any]) -> None:
+    """Accept only an append-only chain of owner-directed capability-ledger changes.
+
+    The settlement's own digests never change. Each transition names the
+    capability-ledger digest and capability count it settles, the owner
+    direction that authorized it, and the recorded scope cuts it applies.
+    """
+
+    transitions = record["transitions"]
+    require(isinstance(transitions, list), "frozen AArch64 baseline transitions must be an array")
+    previous_date: date | None = None
+    previous_digest = record["aarch64_inputs"]["capability_ledger"]["sha256"]
+    named_cuts: set[str] = set()
+    for index, transition in enumerate(transitions):
+        location = f"frozen AArch64 baseline transition[{index}]"
+        require(
+            isinstance(transition, Mapping) and set(transition) == TRANSITION_KEYS,
+            f"{location} fields changed",
+        )
+        transition_date = parse_transition_date(transition["date"], location)
+        require(
+            previous_date is None or transition_date >= previous_date,
+            f"{location}.date is earlier than the previous transition",
+        )
+        for text_field in ("direction", "reason"):
+            value = transition[text_field]
+            require(isinstance(value, str) and value.strip() == value and value, f"{location}.{text_field} is invalid")
+        digest = transition["capability_ledger_sha256"]
+        require(
+            isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest) is not None,
+            f"{location}.capability_ledger_sha256 is invalid",
+        )
+        require(digest != previous_digest, f"{location} does not change the capability ledger")
+        count = transition["capability_count"]
+        require(
+            isinstance(count, int) and not isinstance(count, bool) and count > 0,
+            f"{location}.capability_count is invalid",
+        )
+        cuts = transition["scope_cuts"]
+        require(
+            isinstance(cuts, list)
+            and all(isinstance(cut, str) and cut for cut in cuts)
+            and cuts == sorted(set(cuts)),
+            f"{location}.scope_cuts must be sorted unique cut identifiers",
+        )
+        repeated = named_cuts.intersection(cuts)
+        require(not repeated, f"{location} repeats scope cuts: {sorted(repeated)}")
+        named_cuts.update(cuts)
+        previous_date = transition_date
+        previous_digest = digest
+
+
+def parse_transition_date(value: object, location: str) -> date:
+    message = f"{location}.date must be an ISO date"
+    require(isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) is not None, message)
+    try:
+        return date.fromisoformat(value)
+    except ValueError as error:
+        raise InventoryError(message) from error
+
+
+def settled_capability_ledger(record: Mapping[str, Any]) -> tuple[str, int]:
+    """Return the capability-ledger digest and capability count the record currently settles."""
+
+    transitions = record["transitions"]
+    if transitions:
+        return transitions[-1]["capability_ledger_sha256"], transitions[-1]["capability_count"]
+    return record["aarch64_inputs"]["capability_ledger"]["sha256"], record["capability_count"]
 
 
 def validate_frozen_baseline() -> dict[str, Any]:
@@ -137,19 +220,32 @@ def validate_frozen_baseline() -> dict[str, Any]:
     record = load_frozen_baseline()
     inputs = record["aarch64_inputs"]
     assert isinstance(inputs, Mapping)
+    settled_digest, settled_count = settled_capability_ledger(record)
     for identifier, live_path in FROZEN_AARCH64_INPUTS.items():
         entry = inputs[identifier]
         assert isinstance(entry, Mapping)
+        expected = settled_digest if identifier == "capability_ledger" else entry["sha256"]
         require(
-            sha256(live_path) == entry["sha256"],
+            sha256(live_path) == expected,
             f"frozen AArch64 input {identifier} digest drifted",
         )
+
+    try:
+        scope_cut = load_scope_cut_record()
+    except HeaderCallableDispositionError as error:
+        raise InventoryError(f"scope-cut record is invalid: {error}") from error
+    recorded = {group.identifier for group in scope_cut.groups}
+    named = {cut for transition in record["transitions"] for cut in transition["scope_cuts"]}
+    require(
+        named == recorded,
+        "frozen AArch64 baseline transitions must name exactly the recorded scope cuts",
+    )
 
     baseline = load_toml(BASELINE_CAPABILITIES_PATH)
     capabilities = baseline.get("capability")
     require(isinstance(capabilities, list), "AArch64 capability ledger has no capability list")
     require(
-        len(capabilities) == record["capability_count"],
+        len(capabilities) == settled_count,
         "frozen AArch64 capability count drifted",
     )
     return record
@@ -520,7 +616,7 @@ def build_inventory() -> dict[str, Any]:
         )
     require(set(owners) == set(baseline_capabilities), "x86 ledger no longer maps every AArch64 capability exactly once")
     require(
-        len(owners) == frozen_baseline["capability_count"],
+        len(owners) == settled_capability_ledger(frozen_baseline)[1],
         "x86 ledger no longer maps the frozen AArch64 capability count exactly once",
     )
 
@@ -550,6 +646,19 @@ def build_inventory() -> dict[str, Any]:
     require(isinstance(manifest_headers, Mapping), "AArch64 ABI manifest headers section is invalid")
     require(manifest_headers.get("public_records") == len(baseline_headers), "AArch64 ABI manifest/header TSV public count differs")
     require(public_headers == baseline_headers, "x86 public-header inventory no longer equals the pinned AArch64 public-header oracle")
+    try:
+        scope_cut_headers = load_scope_cut_record().headers
+    except HeaderCallableDispositionError as error:
+        raise InventoryError(f"scope-cut record is invalid: {error}") from error
+    require(
+        scope_cut_headers <= set(baseline_headers),
+        "a recorded scope-cut header is not in the pinned AArch64 public-header oracle",
+    )
+    project_headers = set(public_header_paths(ROOT / "include"))
+    require(
+        project_headers & set(baseline_headers) == set(baseline_headers) - scope_cut_headers,
+        "project public-header tree differs from the pinned AArch64 public-header oracle minus the recorded scope cuts",
+    )
 
     static_exports = sorted_unique_lines(X86_STATIC_EXPORTS_PATH, comments=True)
     candidate_symbols = baseline.get("dynamic_exports", {}).get("candidate_symbols")
