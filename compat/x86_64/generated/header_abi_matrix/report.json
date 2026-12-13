@@ -63080,9 +63080,9 @@
     },
     {
       "candidate": {
-        "count": 855,
+        "count": 852,
         "kind_counts": {
-          "function": 134,
+          "function": 131,
           "macro": 612,
           "record": 12,
           "typedef": 91,
@@ -63096,7 +63096,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 855,
+        "matched_count": 852,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -63113,13 +63113,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 854,
+        "count": 851,
         "kind_counts": {
-          "function": 134,
+          "function": 131,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -63133,7 +63149,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 854,
+        "matched_count": 851,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -63150,7 +63166,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
@@ -63265,9 +63297,9 @@
     },
     {
       "candidate": {
-        "count": 842,
+        "count": 839,
         "kind_counts": {
-          "function": 124,
+          "function": 121,
           "macro": 610,
           "record": 12,
           "typedef": 91,
@@ -63281,7 +63313,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 842,
+        "matched_count": 839,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -63298,13 +63330,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 854,
+        "count": 851,
         "kind_counts": {
-          "function": 134,
+          "function": 131,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -63318,7 +63366,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 854,
+        "matched_count": 851,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -63335,7 +63383,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
@@ -64277,9 +64341,9 @@
     },
     {
       "candidate": {
-        "count": 570,
+        "count": 567,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -64292,7 +64356,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 570,
+        "matched_count": 567,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -64308,13 +64372,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 570,
+        "count": 567,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -64327,7 +64407,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 570,
+        "matched_count": 567,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -64343,7 +64423,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
@@ -64452,9 +64548,9 @@
     },
     {
       "candidate": {
-        "count": 559,
+        "count": 556,
         "kind_counts": {
-          "function": 110,
+          "function": 107,
           "macro": 436,
           "typedef": 8,
           "variable": 5
@@ -64467,7 +64563,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 559,
+        "matched_count": 556,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -64483,13 +64579,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 570,
+        "count": 567,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -64502,7 +64614,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 570,
+        "matched_count": 567,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -64518,7 +64630,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
@@ -65257,9 +65385,9 @@
     },
     {
       "candidate": {
-        "count": 433,
+        "count": 430,
         "kind_counts": {
-          "function": 121,
+          "function": 118,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -65272,7 +65400,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 433,
+        "matched_count": 430,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -65288,13 +65416,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 433,
+        "count": 430,
         "kind_counts": {
-          "function": 121,
+          "function": 118,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -65307,7 +65451,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 433,
+        "matched_count": 430,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -65323,7 +65467,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
@@ -65432,9 +65592,9 @@
     },
     {
       "candidate": {
-        "count": 422,
+        "count": 419,
         "kind_counts": {
-          "function": 111,
+          "function": 108,
           "macro": 298,
           "typedef": 8,
           "variable": 5
@@ -65447,7 +65607,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 422,
+        "matched_count": 419,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -65463,13 +65623,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 433,
+        "count": 430,
         "kind_counts": {
-          "function": 121,
+          "function": 118,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -65482,7 +65658,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 433,
+        "matched_count": 430,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -65498,7 +65674,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
@@ -71457,9 +71649,9 @@
     },
     {
       "candidate": {
-        "count": 666,
+        "count": 663,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -71473,7 +71665,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 666,
+        "matched_count": 663,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -71490,13 +71682,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 666,
+        "count": 663,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -71510,7 +71718,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 666,
+        "matched_count": 663,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -71527,7 +71735,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
@@ -71642,9 +71866,9 @@
     },
     {
       "candidate": {
-        "count": 655,
+        "count": 652,
         "kind_counts": {
-          "function": 110,
+          "function": 107,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -71658,7 +71882,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 655,
+        "matched_count": 652,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -71675,13 +71899,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 666,
+        "count": 663,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -71695,7 +71935,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 666,
+        "matched_count": 663,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -71712,7 +71952,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
@@ -75430,9 +75686,9 @@
     },
     {
       "candidate": {
-        "count": 431,
+        "count": 428,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -75445,7 +75701,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 431,
+        "matched_count": 428,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -75461,13 +75717,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 431,
+        "count": 428,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -75480,7 +75752,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 431,
+        "matched_count": 428,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -75496,7 +75768,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
@@ -75605,9 +75893,9 @@
     },
     {
       "candidate": {
-        "count": 420,
+        "count": 417,
         "kind_counts": {
-          "function": 110,
+          "function": 107,
           "macro": 297,
           "typedef": 8,
           "variable": 5
@@ -75620,7 +75908,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 420,
+        "matched_count": 417,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -75636,13 +75924,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void (void)|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *(void)|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void (void)|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 431,
+        "count": 428,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -75655,7 +75959,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 431,
+        "matched_count": 428,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -75671,7 +75975,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell",
+          "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell",
+          "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell",
+          "signature": "void ()|mangled=setusershell"
+        }
+      ]
     },
     {
       "candidate": {

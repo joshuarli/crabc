@@ -90,9 +90,9 @@ class HeaderCallableDispositionTests(unittest.TestCase):
         primary = report["primary_disposition"]
         owned = next(row for row in primary["declared_unverified_feature_archives"]
                      if row["id"] == "x86-owned-static-runtime")
-        names = {"cuserid", "endspent", "endusershell", "fgetspent", "getspent",
-                 "getspnam", "getspnam_r", "getusershell", "lckpwdf", "putspent",
-                 "setspent", "setusershell", "ulckpwdf"}
+        names = {"cuserid", "endspent", "fgetspent", "getspent",
+                 "getspnam", "getspnam_r", "lckpwdf", "putspent",
+                 "setspent", "ulckpwdf"}
         self.assertTrue(names <= set(owned["members"]))
         self.assertFalse(names & set(primary["default_static"]["members"]))
         self.assertFalse(names & {name for row in primary["deferred_owner_groups"]

@@ -14,7 +14,7 @@ RUNNER = ROOT / "compat/x86_64/run_owned_account_files.sh"
 HEADER_C = ROOT / "compat/x86_64/owned_account_files_header_abi_probe.c"
 HEADER_CXX = ROOT / "compat/x86_64/owned_account_files_header_abi_probe.cpp"
 SYMBOLS = (
-    "cuserid", "getusershell", "setusershell", "endusershell", "endspent",
+    "cuserid", "endspent",
     "setspent", "getspent", "fgetspent", "getspnam", "getspnam_r",
     "putspent", "lckpwdf", "ulckpwdf",
 )

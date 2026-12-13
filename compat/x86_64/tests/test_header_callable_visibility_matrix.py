@@ -227,7 +227,7 @@ class HeaderCallableVisibilityMatrixTests(unittest.TestCase):
                 self.assertEqual(row["candidate_only"], [])
                 self.assertEqual(row["reference_only"], [])
                 self.assertEqual(
-                    row["candidate_callable_count"],
+                    row["candidate_callable_count"] + len(row["scope_cut"]),
                     row["reference_callable_count"],
                 )
                 self.assertEqual(

@@ -1145,11 +1145,6 @@ path = "../tests/unicode_encoders.rs"
 
 
 [[test]]
-name = "usershell_exports"
-path = "../tests/usershell_exports.rs"
-
-
-[[test]]
 name = "utmp_databases"
 path = "../tests/utmp_databases.rs"
 

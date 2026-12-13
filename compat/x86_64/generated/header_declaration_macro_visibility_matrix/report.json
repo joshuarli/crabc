@@ -53074,9 +53074,9 @@
     },
     {
       "candidate": {
-        "count": 855,
+        "count": 852,
         "kind_counts": {
-          "function": 134,
+          "function": 131,
           "macro": 612,
           "record": 12,
           "typedef": 91,
@@ -53087,7 +53087,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 855,
+      "matched_identity_count": 852,
       "profile": "c11-gnu",
       "reference": {
         "count": 855,
@@ -53101,15 +53101,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 854,
+        "count": 851,
         "kind_counts": {
-          "function": 134,
+          "function": 131,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -53120,7 +53133,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 854,
+      "matched_identity_count": 851,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 854,
@@ -53134,7 +53147,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -53239,9 +53265,9 @@
     },
     {
       "candidate": {
-        "count": 842,
+        "count": 839,
         "kind_counts": {
-          "function": 124,
+          "function": 121,
           "macro": 610,
           "record": 12,
           "typedef": 91,
@@ -53252,7 +53278,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 842,
+      "matched_identity_count": 839,
       "profile": "c11-bsd",
       "reference": {
         "count": 842,
@@ -53266,15 +53292,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 854,
+        "count": 851,
         "kind_counts": {
-          "function": 134,
+          "function": 131,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -53285,7 +53324,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 854,
+      "matched_identity_count": 851,
       "profile": "cxx17-strict",
       "reference": {
         "count": 854,
@@ -53299,7 +53338,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -54131,9 +54183,9 @@
     },
     {
       "candidate": {
-        "count": 570,
+        "count": 567,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -54143,7 +54195,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 570,
+      "matched_identity_count": 567,
       "profile": "c11-gnu",
       "reference": {
         "count": 570,
@@ -54156,15 +54208,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 570,
+        "count": 567,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -54174,7 +54239,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 570,
+      "matched_identity_count": 567,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 570,
@@ -54187,7 +54252,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -54286,9 +54364,9 @@
     },
     {
       "candidate": {
-        "count": 559,
+        "count": 556,
         "kind_counts": {
-          "function": 110,
+          "function": 107,
           "macro": 436,
           "typedef": 8,
           "variable": 5
@@ -54298,7 +54376,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 559,
+      "matched_identity_count": 556,
       "profile": "c11-bsd",
       "reference": {
         "count": 559,
@@ -54311,15 +54389,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 570,
+        "count": 567,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -54329,7 +54420,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 570,
+      "matched_identity_count": 567,
       "profile": "cxx17-strict",
       "reference": {
         "count": 570,
@@ -54342,7 +54433,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -54999,9 +55103,9 @@
     },
     {
       "candidate": {
-        "count": 433,
+        "count": 430,
         "kind_counts": {
-          "function": 121,
+          "function": 118,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -55011,7 +55115,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 433,
+      "matched_identity_count": 430,
       "profile": "c11-gnu",
       "reference": {
         "count": 433,
@@ -55024,15 +55128,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 433,
+        "count": 430,
         "kind_counts": {
-          "function": 121,
+          "function": 118,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -55042,7 +55159,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 433,
+      "matched_identity_count": 430,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 433,
@@ -55055,7 +55172,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -55154,9 +55284,9 @@
     },
     {
       "candidate": {
-        "count": 422,
+        "count": 419,
         "kind_counts": {
-          "function": 111,
+          "function": 108,
           "macro": 298,
           "typedef": 8,
           "variable": 5
@@ -55166,7 +55296,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 422,
+      "matched_identity_count": 419,
       "profile": "c11-bsd",
       "reference": {
         "count": 422,
@@ -55179,15 +55309,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 433,
+        "count": 430,
         "kind_counts": {
-          "function": 121,
+          "function": 118,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -55197,7 +55340,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 433,
+      "matched_identity_count": 430,
       "profile": "cxx17-strict",
       "reference": {
         "count": 433,
@@ -55210,7 +55353,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -60471,9 +60627,9 @@
     },
     {
       "candidate": {
-        "count": 666,
+        "count": 663,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -60484,7 +60640,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 666,
+      "matched_identity_count": 663,
       "profile": "c11-gnu",
       "reference": {
         "count": 666,
@@ -60498,15 +60654,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 666,
+        "count": 663,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -60517,7 +60686,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 666,
+      "matched_identity_count": 663,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 666,
@@ -60531,7 +60700,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -60636,9 +60818,9 @@
     },
     {
       "candidate": {
-        "count": 655,
+        "count": 652,
         "kind_counts": {
-          "function": 110,
+          "function": 107,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -60649,7 +60831,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 655,
+      "matched_identity_count": 652,
       "profile": "c11-bsd",
       "reference": {
         "count": 655,
@@ -60663,15 +60845,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 666,
+        "count": 663,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -60682,7 +60877,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 666,
+      "matched_identity_count": 663,
       "profile": "cxx17-strict",
       "reference": {
         "count": 666,
@@ -60696,7 +60891,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -63968,9 +64176,9 @@
     },
     {
       "candidate": {
-        "count": 431,
+        "count": 428,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -63980,7 +64188,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 431,
+      "matched_identity_count": 428,
       "profile": "c11-gnu",
       "reference": {
         "count": 431,
@@ -63993,15 +64201,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 431,
+        "count": 428,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -64011,7 +64232,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 431,
+      "matched_identity_count": 428,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 431,
@@ -64024,7 +64245,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -64123,9 +64357,9 @@
     },
     {
       "candidate": {
-        "count": 420,
+        "count": 417,
         "kind_counts": {
-          "function": 110,
+          "function": 107,
           "macro": 297,
           "typedef": 8,
           "variable": 5
@@ -64135,7 +64369,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 420,
+      "matched_identity_count": 417,
       "profile": "c11-bsd",
       "reference": {
         "count": 420,
@@ -64148,15 +64382,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 431,
+        "count": 428,
         "kind_counts": {
-          "function": 120,
+          "function": 117,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -64166,7 +64413,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 431,
+      "matched_identity_count": 428,
       "profile": "cxx17-strict",
       "reference": {
         "count": 431,
@@ -64179,7 +64426,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "setusershell"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -65931,7 +66191,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288559,
+    "matched_identity_count": 288499,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -65946,7 +66206,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_identity_count": 6696,
+    "scope_cut_identity_count": 6756,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 56,

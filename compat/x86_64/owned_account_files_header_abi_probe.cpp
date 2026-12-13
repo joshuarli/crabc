@@ -14,8 +14,6 @@
 #include <unistd.h>
 
 using cuserid_signature = char *(*)(char *);
-using usershell_void_signature = void (*)(void);
-using getusershell_signature = char *(*)(void);
 using spent_void_signature = void (*)(void);
 using getspent_signature = spwd *(*)(void);
 using fgetspent_signature = spwd *(*)(FILE *);
@@ -32,9 +30,6 @@ static_assert(offsetof(spwd, sp_lstchg) == 16, "spwd date offset");
 static_assert(offsetof(spwd, sp_flag) == 64, "spwd flag offset");
 static_assert(L_cuserid == 20, "cuserid public limit");
 static_assert(__is_same(decltype(&cuserid), cuserid_signature), "cuserid declaration");
-static_assert(__is_same(decltype(&setusershell), usershell_void_signature), "setusershell declaration");
-static_assert(__is_same(decltype(&endusershell), usershell_void_signature), "endusershell declaration");
-static_assert(__is_same(decltype(&getusershell), getusershell_signature), "getusershell declaration");
 static_assert(__is_same(decltype(&setspent), spent_void_signature), "setspent declaration");
 static_assert(__is_same(decltype(&endspent), spent_void_signature), "endspent declaration");
 static_assert(__is_same(decltype(&getspent), getspent_signature), "getspent declaration");
@@ -46,9 +41,6 @@ static_assert(__is_same(decltype(&lckpwdf), lock_signature), "lckpwdf declaratio
 static_assert(__is_same(decltype(&ulckpwdf), lock_signature), "ulckpwdf declaration");
 
 extern "C" cuserid_signature crabc_x86_64_account_files_cuserid_cxx() { return cuserid; }
-extern "C" usershell_void_signature crabc_x86_64_account_files_setusershell_cxx() { return setusershell; }
-extern "C" usershell_void_signature crabc_x86_64_account_files_endusershell_cxx() { return endusershell; }
-extern "C" getusershell_signature crabc_x86_64_account_files_getusershell_cxx() { return getusershell; }
 extern "C" spent_void_signature crabc_x86_64_account_files_setspent_cxx() { return setspent; }
 extern "C" spent_void_signature crabc_x86_64_account_files_endspent_cxx() { return endspent; }
 extern "C" getspent_signature crabc_x86_64_account_files_getspent_cxx() { return getspent; }

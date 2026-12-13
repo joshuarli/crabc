@@ -1,10 +1,9 @@
 # Owned account-file C ABI
 
-The owned Linux/x86-64 runtime selects thirteen conventional-account-file C
-ABI entries: `cuserid`; `getusershell`, `setusershell`, and `endusershell`;
-and `endspent`, `setspent`, `getspent`, `fgetspent`, `getspnam`,
-`getspnam_r`, `putspent`, `lckpwdf`, and `ulckpwdf`. The implementations are
-`libc/src/c_abi/x86_64/owned_cuserid.rs`, `owned_usershell.rs`, and
+The owned Linux/x86-64 runtime selects ten conventional-account-file C
+ABI entries: `cuserid` and `endspent`, `setspent`, `getspent`, `fgetspent`,
+`getspnam`, `getspnam_r`, `putspent`, `lckpwdf`, and `ulckpwdf`. The
+implementations are `libc/src/c_abi/x86_64/owned_cuserid.rs` and
 `owned_shadow.rs`; they are selected only with `x86-owned-static-runtime`.
 They do not alter the frozen default archive, the AArch64 baseline, or the
 Rust facade.
@@ -26,7 +25,6 @@ license (`COPYRIGHT`). The pinned archive is
 | Source file and SHA-256 | Owned mapping |
 | --- | --- |
 | `src/legacy/cuserid.c` — `2b535e75996253ab9eb43d77690fb7487538b0c5516722c43a4fd688f365ff40` | `owned_cuserid.rs`: `cuserid`, with the existing owned local `getpwuid_r` provider |
-| `src/legacy/getusershell.c` — `cc9db6faa24725cfc696c9b2cf1d46ca3f936435af6bdc03bc743cce7371d8fa` | `owned_usershell.rs`: `getusershell`, `setusershell`, `endusershell` |
 | `src/passwd/getspent.c` — `ff51e025d46e18d362ff37ba68c5025cd18437d4f08e499db2b8e48af3e01f99` | `owned_shadow.rs`: `setspent`, `endspent`, `getspent` |
 | `src/passwd/fgetspent.c` — `0e81db6aebfa337e30d478d10a933044d7960a1fd8b8e952a6d250d33b8b504a` | `owned_shadow.rs`: `FGETSPENT_*`, `fgetspent` |
 | `src/passwd/getspnam.c` — `dbc13dbbd8fcc7698801cb82845adc1196e5aaa280356fccf5678a7f4fed1466` | `owned_shadow.rs`: `GETSPNAM_*`, `getspnam` |
@@ -71,12 +69,7 @@ authentication state. `putspent` writes the source's literal `fprintf` form:
 null strings are empty and each signed or unsigned `-1` field becomes empty.
 It neither validates nor escapes field bytes.
 
-`getusershell` lazily reads `/etc/shells` in the source's `rbe` mode, or an
-in-memory `/bin/sh\n/bin/csh\n` fallback. It skips only lines whose first byte
-is `#` or newline, removes only a final newline, and does not rewind an open
-stream in `setusershell`. Its shared stream and line have caller serialization
-and borrowed-result lifetime requirements. `cuserid` uses the effective UID
-through the existing local `getpwuid_r` provider and the source's
+`cuserid` uses the effective UID through the existing local `getpwuid_r` provider and the source's
 `L_cuserid == 20` bound; its null-buffer result is shared storage while a
 supplied buffer stays caller-owned.
 
@@ -105,8 +98,7 @@ and unterminated records, empty `-1` fields, unsigned flag conversion,
 pointer relocation, early errno/result behavior, missing/denied/nonregular/
 symlink TCB paths and allowed fallback, static-record lifetime, input/output
 errors, source no-ops, reentrant workers, pending cancellation plus the
-post-join descriptor count, usershell reset/fallback/EOF/comments/no-final
-newline, and effective-UID `cuserid` bounds and storage.
+post-join descriptor count, and effective-UID `cuserid` bounds and storage.
 
 The same installed-header object also composes the separately selected
 `getpw*` and `getgr*` providers over private `/etc/passwd` and `/etc/group`

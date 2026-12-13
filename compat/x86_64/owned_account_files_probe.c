@@ -76,9 +76,6 @@ static void symbol_smoke(void)
     CHECK(result == NULL);
     CHECK(putspent(&record, stream) == 0);
     CHECK(lckpwdf() == 0 && ulckpwdf() == 0);
-    setusershell();
-    (void)getusershell();
-    endusershell();
     (void)cuserid(user);
     CHECK(fclose(stream) == 0);
 }
@@ -486,36 +483,6 @@ static void source_noops(void)
     CHECK(ulckpwdf() == 0 && ulckpwdf() == 0);
 }
 
-static void usershell(void)
-{
-    static const char shells[] =
-        "# comment\n"
-        "\n"
-        "/bin/one\n"
-        " # preserved\n"
-        "/bin/two\n"
-        "last";
-    write_file("/etc/shells", shells, sizeof shells - 1);
-    endusershell();
-    CHECK(!strcmp(getusershell(), "/bin/one"));
-    setusershell();
-    CHECK(!strcmp(getusershell(), " # preserved"));
-    CHECK(!strcmp(getusershell(), "/bin/two"));
-    CHECK(!strcmp(getusershell(), "last"));
-    CHECK(getusershell() == NULL);
-    setusershell();
-    CHECK(getusershell() == NULL);
-    endusershell();
-    CHECK(!strcmp(getusershell(), "/bin/one"));
-    endusershell();
-
-    CHECK(unlink("/etc/shells") == 0);
-    CHECK(!strcmp(getusershell(), "/bin/sh"));
-    CHECK(!strcmp(getusershell(), "/bin/csh"));
-    CHECK(getusershell() == NULL);
-    endusershell();
-}
-
 static void cuserid_case(void)
 {
     static const char records[] =
@@ -736,7 +703,6 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[1], "workers")) shadow_workers();
     else if (!strcmp(argv[1], "cancellation")) shadow_cancellation();
     else if (!strcmp(argv[1], "noops")) source_noops();
-    else if (!strcmp(argv[1], "usershell")) usershell();
     else if (!strcmp(argv[1], "cuserid")) cuserid_case();
     else if (!strcmp(argv[1], "identity-fields")) check_identity_fields();
     else if (!strcmp(argv[1], "identity-lifetime")) check_identity_lifetime(0);

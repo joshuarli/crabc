@@ -701,7 +701,7 @@ formatting. [`owned-passwd.md`](owned-passwd.md) records the pinned source,
 local-only provider boundary, storage/cancellation contracts, and same-object
 musl/static/dynamic evidence. The Rust facade's snapshot semantics and the
 remaining `users.databases` C roster are separate contracts. The installed
-`owned-account-files` companion covers conventional shadow and usershell
+`owned-account-files` companion covers conventional shadow
 files plus `cuserid`; [`owned-account-files.md`](owned-account-files.md)
 records the opaque hash-field, TCB fallback, source no-op, storage, and
 same-object musl/static/dynamic boundaries.

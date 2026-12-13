@@ -322,7 +322,6 @@
           "endmntent",
           "endpwent",
           "endspent",
-          "endusershell",
           "endutent",
           "endutxent",
           "err",
@@ -403,7 +402,6 @@
           "getspent",
           "getspnam",
           "getspnam_r",
-          "getusershell",
           "getutent",
           "getutid",
           "getutline",
@@ -523,7 +521,6 @@
           "setspent",
           "setstate",
           "settimeofday",
-          "setusershell",
           "setutent",
           "setutxent",
           "shm_open",
@@ -6500,25 +6497,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 177,
-      "name": "endusershell",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "utmp.h",
       "line": 29,
       "name": "endutent",
@@ -6929,7 +6907,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 181,
+      "line": 178,
       "name": "execvpe",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -9396,7 +9374,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 183,
+      "line": 180,
       "name": "getentropy",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -10558,25 +10536,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "uid_t (void)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 178,
-      "name": "getusershell",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(void)",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -11862,7 +11821,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 182,
+      "line": 179,
       "name": "issetugid",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -20095,25 +20054,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 176,
-      "name": "setusershell",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "utmp.h",
       "line": 34,
       "name": "setutent",
@@ -22259,7 +22199,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 180,
+      "line": 177,
       "name": "syscall",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -36127,7 +36067,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 197,
+      "line": 194,
       "name": "copy_file_range",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -37257,7 +37197,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 196,
+      "line": 193,
       "name": "eaccess",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -37424,25 +37364,6 @@
       "type": "void (void)",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 177,
-      "name": "endusershell",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
       ]
     },
     {
@@ -37699,7 +37620,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 195,
+      "line": 192,
       "name": "euidaccess",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -37877,7 +37798,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 181,
+      "line": 178,
       "name": "execvpe",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -40301,7 +40222,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 193,
+      "line": 190,
       "name": "get_current_dir_name",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -40603,7 +40524,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 183,
+      "line": 180,
       "name": "getentropy",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -41470,7 +41391,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 192,
+      "line": 189,
       "name": "getresgid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -41489,7 +41410,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 191,
+      "line": 188,
       "name": "getresuid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -41775,7 +41696,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 198,
+      "line": 195,
       "name": "gettid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -41822,25 +41743,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "uid_t (void)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 178,
-      "name": "getusershell",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *(void)",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -43201,7 +43103,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 182,
+      "line": 179,
       "name": "issetugid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -51951,7 +51853,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 190,
+      "line": 187,
       "name": "setresgid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -51970,7 +51872,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 189,
+      "line": 186,
       "name": "setresuid",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -52149,25 +52051,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (uid_t)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 176,
-      "name": "setusershell",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -54577,7 +54460,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 194,
+      "line": 191,
       "name": "syncfs",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -54596,7 +54479,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 180,
+      "line": 177,
       "name": "syscall",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -149561,7 +149444,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 197,
+      "line": 194,
       "name": "copy_file_range",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -150691,7 +150574,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 196,
+      "line": 193,
       "name": "eaccess",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -150858,25 +150741,6 @@
       "type": "void ()",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 177,
-      "name": "endusershell",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
       ]
     },
     {
@@ -151133,7 +150997,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 195,
+      "line": 192,
       "name": "euidaccess",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -151311,7 +151175,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 181,
+      "line": 178,
       "name": "execvpe",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -153735,7 +153599,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 193,
+      "line": 190,
       "name": "get_current_dir_name",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -154037,7 +153901,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 183,
+      "line": 180,
       "name": "getentropy",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -154904,7 +154768,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 192,
+      "line": 189,
       "name": "getresgid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -154923,7 +154787,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 191,
+      "line": 188,
       "name": "getresuid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -155225,7 +155089,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 198,
+      "line": 195,
       "name": "gettid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -155272,25 +155136,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "uid_t ()",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 178,
-      "name": "getusershell",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *()",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -156651,7 +156496,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 182,
+      "line": 179,
       "name": "issetugid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -165401,7 +165246,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 190,
+      "line": 187,
       "name": "setresgid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -165420,7 +165265,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 189,
+      "line": 186,
       "name": "setresuid",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -165599,25 +165444,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (uid_t)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 176,
-      "name": "setusershell",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -168027,7 +167853,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 194,
+      "line": 191,
       "name": "syncfs",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -168046,7 +167872,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 180,
+      "line": 177,
       "name": "syscall",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -181607,7 +181433,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 197,
+      "line": 194,
       "name": "copy_file_range",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -182737,7 +182563,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 196,
+      "line": 193,
       "name": "eaccess",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -182904,25 +182730,6 @@
       "type": "void ()",
       "visible_from_headers": [
         "shadow.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 177,
-      "name": "endusershell",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
       ]
     },
     {
@@ -183179,7 +182986,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 195,
+      "line": 192,
       "name": "euidaccess",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -183357,7 +183164,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 181,
+      "line": 178,
       "name": "execvpe",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -185781,7 +185588,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 193,
+      "line": 190,
       "name": "get_current_dir_name",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -186083,7 +185890,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 183,
+      "line": 180,
       "name": "getentropy",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -186950,7 +186757,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 192,
+      "line": 189,
       "name": "getresgid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -186969,7 +186776,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 191,
+      "line": 188,
       "name": "getresuid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -187271,7 +187078,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 198,
+      "line": 195,
       "name": "gettid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -187318,25 +187125,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "uid_t ()",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 178,
-      "name": "getusershell",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "char *()",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -188697,7 +188485,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 182,
+      "line": 179,
       "name": "issetugid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -197447,7 +197235,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 190,
+      "line": 187,
       "name": "setresgid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -197466,7 +197254,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 189,
+      "line": 186,
       "name": "setresuid",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -197645,25 +197433,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (uid_t)",
-      "visible_from_headers": [
-        "sys/procfs.h",
-        "sys/reg.h",
-        "sys/sendfile.h",
-        "sys/user.h",
-        "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "unistd.h",
-      "line": 176,
-      "name": "setusershell",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
       "visible_from_headers": [
         "sys/procfs.h",
         "sys/reg.h",
@@ -200073,7 +199842,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 194,
+      "line": 191,
       "name": "syncfs",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -200092,7 +199861,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "unistd.h",
-      "line": 180,
+      "line": 177,
       "name": "syscall",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -210543,6 +210312,23 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 177,
+      "name": "endusershell",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -210634,6 +210420,23 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 178,
+      "name": "getusershell",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 37,
       "name": "insque",
@@ -210668,6 +210471,23 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 176,
+      "name": "setusershell",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
       ]
     },
     {
@@ -210686,6 +210506,23 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 177,
+      "name": "endusershell",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -210777,6 +210614,23 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 178,
+      "name": "getusershell",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 37,
       "name": "insque",
@@ -210811,6 +210665,23 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 176,
+      "name": "setusershell",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
       ]
     },
     {
@@ -211206,6 +211077,23 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 177,
+      "name": "endusershell",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -211297,6 +211185,23 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 178,
+      "name": "getusershell",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 37,
       "name": "insque",
@@ -211331,6 +211236,23 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 176,
+      "name": "setusershell",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
       ]
     },
     {
@@ -211349,6 +211271,23 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 177,
+      "name": "endusershell",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -211440,6 +211379,23 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 178,
+      "name": "getusershell",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 37,
       "name": "insque",
@@ -211474,6 +211430,23 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "unistd.h",
+      "line": 176,
+      "name": "setusershell",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/procfs.h",
+        "sys/reg.h",
+        "sys/sendfile.h",
+        "sys/user.h",
+        "unistd.h"
       ]
     },
     {
@@ -435374,7 +435347,6 @@
       "endmntent",
       "endpwent",
       "endspent",
-      "endusershell",
       "endutent",
       "endutxent",
       "err",
@@ -435458,7 +435430,6 @@
       "getspent",
       "getspnam",
       "getspnam_r",
-      "getusershell",
       "getutent",
       "getutid",
       "getutline",
@@ -435606,7 +435577,6 @@
       "setspent",
       "setstate",
       "settimeofday",
-      "setusershell",
       "setutent",
       "setutxent",
       "shm_open",
@@ -435683,18 +435653,18 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19260,
+      "external": 19248,
       "inline": 518,
       "macro": 5202,
-      "missing": 73
+      "missing": 85
     },
     "callable_provider_counts": {
-      "declared_unverified_feature_archives": 314,
+      "declared_unverified_feature_archives": 311,
       "default_static": 1149,
       "unprovided": 11,
       "verified_feature_archives": 41
     },
-    "candidate_external_callable_count": 1515,
+    "candidate_external_callable_count": 1512,
     "candidate_public_header_count": 190,
     "complete": false,
     "incomplete_reasons": [
@@ -435706,7 +435676,7 @@
       "ok": 2610,
       "oracle-not-applicable": 1
     },
-    "static_export_complement_count": 366
+    "static_export_complement_count": 363
   },
   "target": "x86_64-unknown-linux-musl"
 }
