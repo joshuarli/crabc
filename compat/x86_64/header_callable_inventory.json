@@ -1064,7 +1064,6 @@
         "inotify_init",
         "inotify_init1",
         "inotify_rm_watch",
-        "insque",
         "ioctl",
         "ioperm",
         "iopl",
@@ -1431,7 +1430,6 @@
         "remainderl",
         "remove",
         "removexattr",
-        "remque",
         "remquo",
         "remquof",
         "remquol",
@@ -11509,21 +11507,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "insque",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *, void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stropts.h",
       "line": 133,
       "name": "ioctl",
@@ -12736,7 +12719,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 38,
       "name": "lfind",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -13566,7 +13549,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 39,
+      "line": 36,
       "name": "lsearch",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -18478,21 +18461,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 37,
-      "name": "remque",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 399,
       "name": "remquo",
@@ -22694,7 +22662,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 41,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -22756,7 +22724,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 45,
+      "line": 42,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23446,7 +23414,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 46,
+      "line": 43,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23559,7 +23527,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 47,
+      "line": 44,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -42908,21 +42876,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "insque",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *, void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stropts.h",
       "line": 133,
       "name": "ioctl",
@@ -44135,7 +44088,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 38,
       "name": "lfind",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -44981,7 +44934,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 39,
+      "line": 36,
       "name": "lsearch",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -50424,21 +50377,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 37,
-      "name": "remque",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 399,
       "name": "remquo",
@@ -55091,7 +55029,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 41,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55106,7 +55044,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 55,
+      "line": 52,
       "name": "tdestroy",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55190,7 +55128,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 45,
+      "line": 42,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55880,7 +55818,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 46,
+      "line": 43,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55993,7 +55931,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 47,
+      "line": 44,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -74133,21 +74071,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "insque",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *, void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stropts.h",
       "line": 133,
       "name": "ioctl",
@@ -75178,7 +75101,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 38,
       "name": "lfind",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -75946,7 +75869,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 39,
+      "line": 36,
       "name": "lsearch",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -80477,21 +80400,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 37,
-      "name": "remque",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 399,
       "name": "remquo",
@@ -83971,7 +83879,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 41,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -84001,7 +83909,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 45,
+      "line": 42,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -84648,7 +84556,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 46,
+      "line": 43,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -84761,7 +84669,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 47,
+      "line": 44,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -101019,21 +100927,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "insque",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *, void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stropts.h",
       "line": 133,
       "name": "ioctl",
@@ -101653,7 +101546,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 38,
       "name": "lfind",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -102401,7 +102294,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 39,
+      "line": 36,
       "name": "lsearch",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -106609,21 +106502,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 37,
-      "name": "remque",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 399,
       "name": "remquo",
@@ -109560,7 +109438,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 41,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -109590,7 +109468,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 45,
+      "line": 42,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -110047,7 +109925,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 46,
+      "line": 43,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -110160,7 +110038,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 47,
+      "line": 44,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -126795,21 +126673,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "insque",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *, void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stropts.h",
       "line": 133,
       "name": "ioctl",
@@ -127939,7 +127802,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 38,
       "name": "lfind",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -128727,7 +128590,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 39,
+      "line": 36,
       "name": "lsearch",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -133403,21 +133266,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 37,
-      "name": "remque",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 399,
       "name": "remquo",
@@ -137252,7 +137100,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 41,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -137314,7 +137162,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 45,
+      "line": 42,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -137963,7 +137811,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 46,
+      "line": 43,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -138076,7 +137924,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 47,
+      "line": 44,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -156538,21 +156386,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "insque",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *, void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stropts.h",
       "line": 133,
       "name": "ioctl",
@@ -157765,7 +157598,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 38,
       "name": "lfind",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -158611,7 +158444,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 39,
+      "line": 36,
       "name": "lsearch",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -164054,21 +163887,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 37,
-      "name": "remque",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 399,
       "name": "remquo",
@@ -168721,7 +168539,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 41,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -168736,7 +168554,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 55,
+      "line": 52,
       "name": "tdestroy",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -168820,7 +168638,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 45,
+      "line": 42,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -169510,7 +169328,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 46,
+      "line": 43,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -169623,7 +169441,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 47,
+      "line": 44,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -188644,21 +188462,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "insque",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *, void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stropts.h",
       "line": 133,
       "name": "ioctl",
@@ -189871,7 +189674,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 38,
       "name": "lfind",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -190717,7 +190520,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 39,
+      "line": 36,
       "name": "lsearch",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -196160,21 +195963,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 37,
-      "name": "remque",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void *)",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 399,
       "name": "remquo",
@@ -200827,7 +200615,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 41,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -200842,7 +200630,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 55,
+      "line": 52,
       "name": "tdestroy",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -200926,7 +200714,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 45,
+      "line": 42,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -201616,7 +201404,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 46,
+      "line": 43,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -201729,7 +201517,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 47,
+      "line": 44,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -210985,6 +210773,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 37,
+      "name": "insque",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 38,
+      "name": "remque",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -211076,6 +210890,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 37,
+      "name": "insque",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 38,
+      "name": "remque",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -211167,6 +211007,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 37,
+      "name": "insque",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 38,
+      "name": "remque",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -211258,6 +211124,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 37,
+      "name": "insque",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 38,
+      "name": "remque",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -211349,6 +211241,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 37,
+      "name": "insque",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 38,
+      "name": "remque",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -211440,6 +211358,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 37,
+      "name": "insque",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 38,
+      "name": "remque",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "netinet/ether.h",
       "line": 11,
       "name": "ether_aton",
@@ -211526,6 +211470,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "netinet/ether.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 37,
+      "name": "insque",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 38,
+      "name": "remque",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
       ]
     },
     {
@@ -435735,18 +435705,18 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19284,
+      "external": 19270,
       "inline": 518,
       "macro": 5202,
-      "missing": 49
+      "missing": 63
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 314,
-      "default_static": 1153,
+      "default_static": 1151,
       "unprovided": 11,
       "verified_feature_archives": 41
     },
-    "candidate_external_callable_count": 1519,
+    "candidate_external_callable_count": 1517,
     "candidate_public_header_count": 190,
     "complete": false,
     "incomplete_reasons": [

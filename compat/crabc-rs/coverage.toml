@@ -3183,7 +3183,7 @@ rationale = "The hash-table capability is better represented by an owning typed 
 [[capability]]
 id = "search.tree-intrusive"
 kind = "semantic"
-symbols = ["insque", "remque", "tdelete", "tdestroy", "tfind", "tsearch", "twalk"]
+symbols = ["tdelete", "tdestroy", "tfind", "tsearch", "twalk"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "Rust ownership-oriented collections subsume ordinary tree/list use; crabc-rs does not need to expose intrusive C links or callback-driven traversal as a native API."

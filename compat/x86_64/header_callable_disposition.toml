@@ -95,3 +95,12 @@ source_oracle = "Pinned musl 1.2.6 netinet/ether.h and src/network/ether.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer references the Ethernet address or /etc/ethers entry points."
 headers = ["netinet/ether.h"]
 members = ["ether_aton", "ether_aton_r", "ether_hostton", "ether_line", "ether_ntoa", "ether_ntoa_r", "ether_ntohost"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-insque-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 search.h and src/search/insque.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer references the intrusive queue entry points."
+headers = []
+members = ["insque", "remque"]

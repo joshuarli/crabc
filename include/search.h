@@ -33,9 +33,6 @@ void hdestroy_r(struct hsearch_data *);
 int hsearch_r(ENTRY, ACTION, ENTRY **, struct hsearch_data *);
 #endif
 
-void insque(void *, void *);
-void remque(void *);
-
 void *lsearch(const void *, void *, size_t *, size_t,
 	int (*)(const void *, const void *));
 void *lfind(const void *, const void *, size_t *, size_t,

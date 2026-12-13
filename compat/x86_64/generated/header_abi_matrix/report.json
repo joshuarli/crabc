@@ -52095,9 +52095,9 @@
     },
     {
       "candidate": {
-        "count": 35,
+        "count": 33,
         "kind_counts": {
-          "function": 15,
+          "function": 13,
           "macro": 12,
           "record": 4,
           "typedef": 4
@@ -52110,7 +52110,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 35,
+        "matched_count": 33,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52126,13 +52126,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "insque",
+          "signature": "void (void *, void *)|mangled=insque"
+        },
+        {
+          "kind": "function",
+          "name": "remque",
+          "signature": "void (void *)|mangled=remque"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 35,
+        "count": 33,
         "kind_counts": {
-          "function": 15,
+          "function": 13,
           "macro": 12,
           "record": 4,
           "typedef": 4
@@ -52145,7 +52156,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 35,
+        "matched_count": 33,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52161,13 +52172,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "insque",
+          "signature": "void (void *, void *)|mangled=insque"
+        },
+        {
+          "kind": "function",
+          "name": "remque",
+          "signature": "void (void *)|mangled=remque"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 28,
+        "count": 26,
         "kind_counts": {
-          "function": 11,
+          "function": 9,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -52180,7 +52202,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 28,
+        "matched_count": 26,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52196,13 +52218,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "insque",
+          "signature": "void (void *, void *)|mangled=insque"
+        },
+        {
+          "kind": "function",
+          "name": "remque",
+          "signature": "void (void *)|mangled=remque"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 28,
+        "count": 26,
         "kind_counts": {
-          "function": 11,
+          "function": 9,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -52215,7 +52248,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 28,
+        "matched_count": 26,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52231,13 +52264,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "insque",
+          "signature": "void (void *, void *)|mangled=insque"
+        },
+        {
+          "kind": "function",
+          "name": "remque",
+          "signature": "void (void *)|mangled=remque"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 28,
+        "count": 26,
         "kind_counts": {
-          "function": 11,
+          "function": 9,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -52250,7 +52294,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 28,
+        "matched_count": 26,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52266,13 +52310,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "insque",
+          "signature": "void (void *, void *)|mangled=insque"
+        },
+        {
+          "kind": "function",
+          "name": "remque",
+          "signature": "void (void *)|mangled=remque"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 28,
+        "count": 26,
         "kind_counts": {
-          "function": 11,
+          "function": 9,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -52285,7 +52340,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 28,
+        "matched_count": 26,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52301,13 +52356,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "insque",
+          "signature": "void (void *, void *)|mangled=insque"
+        },
+        {
+          "kind": "function",
+          "name": "remque",
+          "signature": "void (void *)|mangled=remque"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 35,
+        "count": 33,
         "kind_counts": {
-          "function": 15,
+          "function": 13,
           "macro": 12,
           "record": 4,
           "typedef": 4
@@ -52320,7 +52386,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 35,
+        "matched_count": 33,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52336,7 +52402,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "insque",
+          "signature": "void (void *, void *)|mangled=insque"
+        },
+        {
+          "kind": "function",
+          "name": "remque",
+          "signature": "void (void *)|mangled=remque"
+        }
+      ]
     },
     {
       "candidate": {

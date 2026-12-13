@@ -19,6 +19,18 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 netinet/ether.h and src/network/ether.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-insque-v1",
+      "members": [
+        "insque",
+        "remque"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer references the intrusive queue entry points.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 search.h and src/search/insque.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -802,7 +814,6 @@
         "inotify_init",
         "inotify_init1",
         "inotify_rm_watch",
-        "insque",
         "ioctl",
         "ioperm",
         "iopl",
@@ -1169,7 +1180,6 @@
         "remainderl",
         "remove",
         "removexattr",
-        "remque",
         "remquo",
         "remquof",
         "remquol",
@@ -1702,9 +1712,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1519,
+    "candidate_external_callable_count": 1517,
     "declared_unverified_feature_callable_count": 314,
-    "default_static_callable_count": 1153,
+    "default_static_callable_count": 1151,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1713,8 +1723,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 7,
-    "missing_reference_declaration_record_count": 49,
+    "missing_reference_declaration_name_count": 9,
+    "missing_reference_declaration_record_count": 63,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

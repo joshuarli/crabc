@@ -2187,8 +2187,6 @@ BSEARCH_SYMBOLS = ("bsearch",)
 
 LINEAR_SEARCH_SYMBOLS = ("lfind", "lsearch")
 
-INTRUSIVE_QUEUE_SYMBOLS = ("insque", "remque")
-
 QSORT_SYMBOLS = ("qsort",)
 
 INET_ADDRESS_UNSELECTED_SYMBOLS = (

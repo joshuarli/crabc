@@ -294,15 +294,6 @@ static void exercise_callback_owner(void)
     ENTRY *entry = hsearch(lookup, FIND);
     if (entry != owner->entry || !entry || entry->data != &owner->hash_value ||
             entry->key != owner->hash_key) owner->failed = 1;
-    struct queue_node { struct queue_node *next, *previous; int value; };
-    struct queue_node first = {0}, second = {0};
-    insque(&first, NULL);
-    insque(&second, &first);
-    if (first.next != &second || second.previous != &first ||
-            first.previous || second.next) owner->failed = 1;
-    remque(&second);
-    if (first.next || second.previous != &first) owner->failed = 1;
-    remque(&first);
     ++owner->calls;
 }
 

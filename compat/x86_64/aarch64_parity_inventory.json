@@ -1469,7 +1469,7 @@
       "capability_count": 11,
       "contract_state": "implemented-foundation",
       "id": "libc.c-abi-compat",
-      "verified_artifact_count": 29,
+      "verified_artifact_count": 28,
       "verified_slice_count": 10
     },
     {
@@ -1678,6 +1678,16 @@
         "scope_cuts": [
           "n3-cut-ether-v1"
         ]
+      },
+      {
+        "capability_count": 221,
+        "capability_ledger_sha256": "1e05694db176ae25a375fcf43e474cef657a3cad9e8f3e7385c275980603bab5",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "The search.tree-intrusive capability no longer owns insque and remque, which the insque cut removes; its remaining tree symbols are unchanged.",
+        "scope_cuts": [
+          "n3-cut-insque-v1"
+        ]
       }
     ]
   },
@@ -1787,10 +1797,6 @@
     {
       "family": "libc.c-abi-compat",
       "id": "static-c-gettid"
-    },
-    {
-      "family": "libc.c-abi-compat",
-      "id": "static-c-intrusive-queue"
     },
     {
       "family": "libc.c-abi-compat",
@@ -3167,10 +3173,10 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "8c4de82709ab4869871068132ab397dcd4b233d08d30e42c35cdf62eb5a7b8aa",
+    "aarch64_capability_ledger": "1e05694db176ae25a375fcf43e474cef657a3cad9e8f3e7385c275980603bab5",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "9a5da57c92af81a88331fb7f3ea279cf02bd69fe4cfff7d50f0ff380a7122c87"
+    "x86_static_c_exports": "73a4d7fc4433ace2bf536ed2bce7e2246e8e88463f6246b8a517374460c0e7d2"
   },
   "unsupported_contracts": [
     {
@@ -3182,7 +3188,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1317,
-    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1250
+    "selected_static_export_count": 1315,
+    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1248
   }
 }

@@ -36,6 +36,16 @@
       "scope_cuts": [
         "n3-cut-ether-v1"
       ]
+    },
+    {
+      "capability_count": 221,
+      "capability_ledger_sha256": "1e05694db176ae25a375fcf43e474cef657a3cad9e8f3e7385c275980603bab5",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "The search.tree-intrusive capability no longer owns insque and remque, which the insque cut removes; its remaining tree symbols are unchanged.",
+      "scope_cuts": [
+        "n3-cut-insque-v1"
+      ]
     }
   ]
 }

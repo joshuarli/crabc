@@ -115,10 +115,6 @@ id = "functional/search_hsearch"
 capabilities = ["search.hash-table"]
 
 [[libc_test_unit]]
-id = "functional/search_insque"
-capabilities = ["search.tree-intrusive"]
-
-[[libc_test_unit]]
 id = "functional/search_tsearch"
 capabilities = ["search.tree-intrusive"]
 

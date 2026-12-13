@@ -21119,44 +21119,6 @@ pub unsafe extern "C" fn hsearch_r(
 }
 
 // ============================================================
-// Search: insque / remque
-// ============================================================
-
-#[repr(C)]
-struct QueNode {
-    next: *mut QueNode,
-    prev: *mut QueNode,
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn insque(element: *mut c_void, pred: *mut c_void) {
-    let e = element as *mut QueNode;
-    let p = pred as *mut QueNode;
-    if p.is_null() {
-        (*e).next = core::ptr::null_mut();
-        (*e).prev = core::ptr::null_mut();
-        return;
-    }
-    (*e).next = (*p).next;
-    (*e).prev = p;
-    (*p).next = e;
-    if !(*e).next.is_null() {
-        (*(*e).next).prev = e;
-    }
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn remque(element: *mut c_void) {
-    let e = element as *mut QueNode;
-    if !(*e).next.is_null() {
-        (*(*e).next).prev = (*e).prev;
-    }
-    if !(*e).prev.is_null() {
-        (*(*e).prev).next = (*e).next;
-    }
-}
-
-// ============================================================
 // Search: lsearch / lfind
 // ============================================================
 

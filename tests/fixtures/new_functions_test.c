@@ -38,19 +38,6 @@ static void test_hsearch(void) {
     hdestroy();
 }
 
-static void test_insque(void) {
-    struct q { struct q *next, *prev; int val; };
-    struct q a = {0,0,1}, b = {0,0,2}, c = {0,0,3};
-    insque(&a, 0);
-    insque(&b, &a);
-    insque(&c, &a);
-    if (a.next != &c || c.prev != &a || c.next != &b || b.prev != &c) {
-        puts("insque fail"); exit(1);
-    }
-    remque(&c);
-    if (a.next != &b || b.prev != &a) { puts("remque fail"); exit(1); }
-}
-
 static int icmp(const void *a, const void *b) {
     return *(const int*)a - *(const int*)b;
 }
@@ -382,7 +369,6 @@ static void test_fwscanf(void) {
 
 int main(void) {
     test_hsearch();
-    test_insque();
     test_lsearch();
     test_tsearch();
     test_fnmatch();
