@@ -387,7 +387,7 @@ allocator cohorts and label warm/cold caches and build profiles.
 | Priority startup, JSON, spawn/pipeline and selected corpus time/CPU | Waived by the owner, 2026-12-12 | Roadmap proposal: >=10% on one preselected important row, no >5% regression on priority rows, with a baseline-derived absolute noise allowance where needed. |
 | Named burst/idle/pressure memory and tail latency | Waived by the owner, 2026-12-12 | Roadmap proposal: >=25% memory improvement; predeclare the workload/idle interval and reject material memory or P95/P99 regressions. |
 | Runtime versus allocator versus application/kernel attribution | Structural only: replaced components and allocator ownership | Explain which replaced component accounts for the gain before expanding runtime investment. |
-| Forge clean/warm/no-change/edit build cost | Waived by the owner, 2026-12-12. Forge builds the product after FRG-1; cache identity is untested (`--no-store`) | Declare separate per-build budgets after baseline; test product/backend/header changes and cache correctness before sharing stores. |
+| Forge clean/warm/no-change/edit build cost | Waived by the owner, 2026-12-12. Forge builds the product after FRG-1; the store is reproducible and relinks through the owned linker, but store and `--no-store` output differ (FRG-2) | Declare separate per-build budgets after baseline; test product/backend/header changes and cache correctness before sharing stores. |
 | Same static executable on Asterinas | Witness, startup and SQLite pass on an Asterinas `main` kernel and a lane-built kernel | CRT/TLS then selected XSH behavior; explicit kernel capability refusals and support matrix. |
 
 The percentages remain proposals, not ratified budgets or measured wins.
@@ -396,7 +396,8 @@ baselines. A maintenance/security-only benefit needs the roadmap's explicit
 alternative decision.
 
 **Spend:** the replay took about 1.2 active worker-hours in one pass. The
-FRG-1 fix and the Forge rerun took about 0.8 more, inside the
+FRG-1 fix and the Forge rerun took about 0.8 more, and the LTO and
+cache-identity checks about 0.5, inside the
 two-pass/eight-hour cap. Admission did not need broad toolchain or runtime
 repair.
 
@@ -604,14 +605,37 @@ for any target unit. `xsht` (`native-tests`) was built the same way.
 | sha256 | `284d318c9049a133d3123baf4260eee032106002c7257299827916e1799c527d` | `550debb2…` |
 | Size | 32,169,328 bytes | 30,885,744 bytes |
 | ELF | Static PIE, no `INTERP` or `NEEDED`, `BIND_NOW`, RELRO, TLS segment, SHA-1 build ID | same |
-| Link inputs | 198 application inputs (Rust objects and 195 rlibs); the `dist` profile's `lto = "fat"` produced no single LTO object | One fat-LTO object and five residue rlibs |
+| Link inputs | Forge's whole-program mode stands in for fat LTO. 206 crates wrote `.forge-lto` modules, and the `xsh` link merged them into its own objects. The 195 rlib members the linker loaded are 824-byte placeholders, each defining one `__forge_deferred_native_code_*` marker. | One fat-LTO object and five residue rlibs |
 | Runtime inputs and allocator | Same owned CRT, `libc.a`, builtins and provider; one allocator member, `libc.a(mimalloc-v3.5.0-static.o)` | same |
 | Native members | 111: the LLVM build's 110 plus `graviola…rcgu.forge-helpers.asm.o`, which Forge emits into the `graviola` rlib; none defines an owned-runtime symbol | 110 |
 
 Every behavior row matched the owned and control builds, including the same
 `unix_process` harness failure. Startup and SQLite also passed as `/init` on
-the Asterinas `main` kernel (`fdd83111…`). Cache identity was not tested,
-and build cost is waived.
+the Asterinas `main` kernel (`fdd83111…`). Build cost is waived.
+
+**Cache identity.** Four builds against the published release shared one
+isolated store. Each started from a fresh target directory:
+
+| Build | Store units | Result |
+| --- | --- | --- |
+| Cold | 254 miss | `xsh` `98412d8d…` |
+| Warm | 253 hit, 1 miss (the `xsh` link) | Identical binary; the owned linker ran again and wrote a fresh receipt |
+| Warm, product copied to a new path | 253 hit, 1 miss | Identical binary; the receipt names the new product |
+| Warm, one product header edited in place | 253 hit, 1 rerun | Owned linker refuses: `usr/include/string.h hash differs from the physical artifact` |
+
+The store never serves the executable's link: it reruns, so crabc's linker
+re-checks the product every time and refuses a product that no longer matches
+its manifest.
+
+A store build is not byte-identical to a `--no-store` build. Two
+`--no-store` builds from different target directories both gave
+`284d318c…`, and the store builds gave `98412d8d…`. All 202 library
+`.forge-lto` modules are identical between the modes. The binaries differ only
+in the build ID and in 15 bytes of stack-slot layout in one function, which
+puts the difference in the executable's whole-program step. Each mode is
+reproducible on its own, and the store-built `xsh` passes the startup and
+SQLite rows. This is filed as [Forge FRG-2][forge-frg2]. Until it is fixed, a
+qualification build has to state its store mode.
 
 ### Cost attribution and proposed decision
 
@@ -627,8 +651,10 @@ the owned build replaces, not what they cost:
   evidence, which is waived.
 - **Compiler:** LLVM remains the distribution control. After FRG-1, Forge
   builds the same product against the owned runtime and matches on the
-  selected rows. Two Forge questions are still open: cache identity, and why
-  the Forge link receives no fat-LTO object.
+  selected rows. Its whole-program mode stands in for fat LTO. Its store
+  reuses every library unit, always relinks through the owned linker, and is
+  reproducible. Store-mode output still differs from `--no-store` output
+  (FRG-2).
 
 The owner decided on 2026-12-12 to keep the static XSH path and to hold
 allocator adaptation, runtime expansion and Forge distribution claims. After the
@@ -641,6 +667,7 @@ under [required closure](#required-closure-and-current-family-dispositions).
 [asterinas]: https://github.com/laputa-systems/asterinas/tree/1b328a52a952e491095ba6634916c790b4ac78c2
 [forge]: https://github.com/laputa-systems/forge/tree/aaf861b4359779e39baf840737882b4073bbb10c
 [forge-frg1]: https://github.com/laputa-systems/forge/pull/5
+[forge-frg2]: https://github.com/laputa-systems/forge/blob/main/TODO.md
 [forge-fixed-release]: https://github.com/laputa-systems/forge/releases/tag/release-f69f189183dca49437143aad9144c8ffb0cbc62e
 [xsh-manifest]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/Cargo.toml
 [xsh-lock]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/Cargo.lock

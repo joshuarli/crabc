@@ -39,8 +39,10 @@ covers the Linux static path, the guest and Forge:
 - **Forge:** the pinned release could not build the `-Z build-std` product
   (FRG-1). With [the fix](https://github.com/laputa-systems/forge/pull/5),
   Forge builds it with no LLVM fallback for any target unit, links it with the
-  owned runtime, and matches on every selected row and both guest rows. Cache
-  identity is untested. Forge
+  owned runtime, and matches on every selected row and both guest rows. Its
+  store is reproducible and relinks through the owned linker every time, but
+  store-mode and `--no-store` executables differ by one function's stack
+  layout ([FRG-2](https://github.com/laputa-systems/forge/blob/main/TODO.md)). Forge
   [`release-f69f189…`](https://github.com/laputa-systems/forge/releases/tag/release-f69f189183dca49437143aad9144c8ffb0cbc62e)
   ships a backend byte-identical to the one the rerun used, and XSH's tool lock
   pins it ([xsh#172](https://github.com/laputa-systems/xsh/pull/172)).
@@ -55,8 +57,10 @@ day.
 distribution claims. Forge may be named the distribution codegen for this static
 XSH product, within the recorded evidence: no fallback on target units, the
 selected Linux rows, and guest startup and SQLite. LLVM stays the retained
-control. Cache identity and the missing fat-LTO object remain open, and
-allocator adaptation and runtime expansion stay held.
+control. Allocator adaptation and runtime expansion stay held. The two Forge
+questions left open by this decision are settled: Forge's whole-program mode
+stands in for fat LTO, and the store relinks every time; store and
+`--no-store` builds still differ (FRG-2).
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;
