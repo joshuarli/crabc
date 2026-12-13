@@ -1432,9 +1432,6 @@
         "sem_trywait",
         "sem_wait",
         "semctl",
-        "semget",
-        "semop",
-        "semtimedop",
         "send",
         "sendfile",
         "sendmmsg",
@@ -18705,36 +18702,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (int, int, int, ...)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 58,
-      "name": "semget",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int, int)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 59,
-      "name": "semop",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t)",
       "visible_from_headers": [
         "sys/sem.h"
       ]
@@ -49813,51 +49780,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (int, int, int, ...)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 58,
-      "name": "semget",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int, int)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 59,
-      "name": "semop",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 62,
-      "name": "semtimedop",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t, const struct timespec *)",
       "visible_from_headers": [
         "sys/sem.h"
       ]
@@ -79090,36 +79012,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 58,
-      "name": "semget",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int, int)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 59,
-      "name": "semop",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/socket.h",
       "line": 394,
       "name": "send",
@@ -104668,36 +104560,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (int, int, int, ...)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 58,
-      "name": "semget",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int, int)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 59,
-      "name": "semop",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t)",
       "visible_from_headers": [
         "sys/sem.h"
       ]
@@ -130882,36 +130744,6 @@
       "storage_class": "extern",
       "tree": "candidate",
       "type": "int (int, int, int, ...)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 58,
-      "name": "semget",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int, int)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 59,
-      "name": "semop",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t)",
       "visible_from_headers": [
         "sys/sem.h"
       ]
@@ -160842,51 +160674,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 58,
-      "name": "semget",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int, int)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 59,
-      "name": "semop",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 62,
-      "name": "semtimedop",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t, const struct timespec *)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/socket.h",
       "line": 394,
       "name": "send",
@@ -192031,51 +191818,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 58,
-      "name": "semget",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int, int)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 59,
-      "name": "semop",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/sem.h",
-      "line": 62,
-      "name": "semtimedop",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, struct sembuf *, size_t, const struct timespec *)",
-      "visible_from_headers": [
-        "sys/sem.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/socket.h",
       "line": 394,
       "name": "send",
@@ -206165,6 +205907,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 56,
+      "name": "semget",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 57,
+      "name": "semop",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 127,
       "name": "setkey",
@@ -207046,6 +206814,45 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 56,
+      "name": "semget",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 57,
+      "name": "semop",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 60,
+      "name": "semtimedop",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 127,
       "name": "setkey",
@@ -207555,6 +207362,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 56,
+      "name": "semget",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 57,
+      "name": "semop",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
       "line": 61,
       "name": "shmat",
@@ -207979,6 +207812,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 56,
+      "name": "semget",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 57,
+      "name": "semop",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
       ]
     },
     {
@@ -208578,6 +208437,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 56,
+      "name": "semget",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 57,
+      "name": "semop",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
       ]
     },
     {
@@ -209410,6 +209295,45 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 56,
+      "name": "semget",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 57,
+      "name": "semop",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 60,
+      "name": "semtimedop",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 127,
       "name": "setkey",
@@ -210286,6 +210210,45 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 56,
+      "name": "semget",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 57,
+      "name": "semop",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/sem.h",
+      "line": 60,
+      "name": "semtimedop",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/sem.h"
       ]
     },
     {
@@ -434318,18 +434281,18 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 18958,
+      "external": 18941,
       "inline": 518,
       "macro": 5202,
-      "missing": 357
+      "missing": 374
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 299,
-      "default_static": 1115,
+      "default_static": 1112,
       "unprovided": 11,
       "verified_feature_archives": 38
     },
-    "candidate_external_callable_count": 1463,
+    "candidate_external_callable_count": 1460,
     "candidate_public_header_count": 183,
     "complete": false,
     "incomplete_reasons": [

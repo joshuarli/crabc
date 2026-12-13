@@ -279,3 +279,12 @@ source_oracle = "Pinned musl 1.2.6 sys/time.h, sys/timex.h, time.h and src/linux
 reason = "N3 scope cut: no XSH or Asterinas guest consumer steps or disciplines the system clock; clock_settime stays as the sole clock-setting call and the sys/timex.h types stay."
 headers = []
 members = ["adjtime", "adjtimex", "clock_adjtime", "settimeofday", "stime"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-sysv-semaphore-calls-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 sys/sem.h and src/ipc/{semget,semop,semtimedop}.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer creates or operates on SysV semaphore sets; semctl, sys/sem.h and the unnamed POSIX sem_* calls stay."
+headers = []
+members = ["semget", "semop", "semtimedop"]

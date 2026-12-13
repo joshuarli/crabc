@@ -1834,6 +1834,16 @@
         "scope_cuts": [
           "n3-cut-clock-administration-v1"
         ]
+      },
+      {
+        "capability_count": 217,
+        "capability_ledger_sha256": "6e67bea97f4f25affd5b80e98b8530620ec60d38f91724d0b8fbc83310fbb34c",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: SysV semaphore creation and operation calls (semget, semop, semtimedop) removed; semctl retained",
+        "scope_cuts": [
+          "n3-cut-sysv-semaphore-calls-v1"
+        ]
       }
     ]
   },
@@ -3287,10 +3297,10 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "3a5f74c57f8493f76f7570807b665bfae59b786684df3eae28c530163634cdf0",
+    "aarch64_capability_ledger": "6e67bea97f4f25affd5b80e98b8530620ec60d38f91724d0b8fbc83310fbb34c",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "12beaca370dc16e64d7222496fd9a18185f68fd9a994bfa29a8b192f2c0f2a16"
+    "x86_static_c_exports": "4ce560d8eeb1fa7948e9d6059157adbb493e75a183d390c120cba79ceed62239"
   },
   "unsupported_contracts": [
     {
@@ -3302,7 +3312,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1287,
-    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1220
+    "selected_static_export_count": 1284,
+    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1217
   }
 }

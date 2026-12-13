@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Native Linux/x86-64 selected static crabc-libc SysV-semaphore evidence.
+# Native Linux/x86-64 selected static crabc-libc SysV-semaphore control evidence.
 #
 # The same project-header fixture first runs against pinned musl 1.2.6, then
 # as a true `-nostdlib -static` candidate linked only with the selected crabc
-# archive.  It proves the bounded single-set semget/semop/semtimedop/semctl
-# lifecycle, including SETVAL/GETVAL scalar unions, SETALL/GETALL array
-# unions, IPC_STAT semid_ds output, direct Linux errno, stale errno after
-# success, and explicit IPC_RMID cleanup.  It is not full SysV IPC,
+# archive.  It proves variadic semctl over one set created by a raw Linux
+# syscall, including SETVAL/GETVAL scalar unions, SETALL/GETALL array
+# unions, IPC_STAT semid_ds output, the no-vararg GETPID/GETNCNT/GETZCNT forms,
+# direct Linux errno, stale errno after success, and explicit IPC_RMID
+# cleanup.  It is not full SysV IPC,
 # cross-process coordination, SEM_UNDO, IPC_SET, allocator, CRT, loader,
 # sysroot, or public x86 support.
 set -euo pipefail
@@ -58,18 +59,6 @@ assert_selected_c_abi_surface() {
         diff -u "$expected_path" "$symbols_path" >&2 || true
         fail "selected static C ABI export surface drifted"
     fi
-}
-
-assert_named_syscall() {
-    local symbol="$1"
-    local syscall_word="$2"
-    local disassembly="$work_dir/${symbol}-disassembly"
-
-    objdump -d --disassemble="$symbol" "$candidate" >"$disassembly"
-    grep -Eq "\\\$0x${syscall_word}(,|[[:space:]]|\\\$)" "$disassembly" ||
-        fail "${symbol} lacks Linux syscall ${syscall_word}"
-    grep -Eq '[[:space:]]syscall([[:space:]]|$)' "$disassembly" ||
-        fail "${symbol} lacks its Linux syscall instruction"
 }
 
 helper_symbol() {
@@ -169,7 +158,7 @@ cd "$ROOT_DIR"
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -I"$ROOT_DIR/include" -E -H \
     compat/x86_64/libc_sysv_semaphore_probe.c >/dev/null 2>"$header_trace"
 for header in errno.h stdint.h sys/ipc.h sys/sem.h sys/syscall.h sys/types.h \
-    time.h bits/alltypes.h bits/syscall.h; do
+    bits/alltypes.h bits/syscall.h; do
     grep -Fq "$ROOT_DIR/include/$header" "$header_trace" ||
         fail "fixture did not use the project $header header"
 done
@@ -192,15 +181,14 @@ nm -A --defined-only "$archive" >"$archive_symbols"
 readelf --symbols --wide "$archive" >"$archive_elf_symbols"
 assert_selected_c_abi_surface "$archive" "$selected_c_abi_symbols" \
     "$expected_c_abi_symbols"
-for symbol in __errno_location __crabc_x86_static_tls_bootstrap \
-    semget semop semtimedop semctl; do
+for symbol in __errno_location __crabc_x86_static_tls_bootstrap semctl; do
     grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$archive_symbols" ||
         fail "archive does not define ${symbol}"
 done
 grep -Eq 'GLOBAL +HIDDEN +.*__crabc_x86_static_tls_bootstrap$' "$archive_elf_symbols" ||
     fail "archive Static Initial TLS v1 bootstrap is not hidden"
-for unselected in sem_close sem_open sem_unlink sem_timedwait \
-    malloc free calloc realloc __tls_get_addr; do
+for unselected in semget semop semtimedop sem_close sem_open sem_unlink \
+    sem_timedwait malloc free calloc realloc __tls_get_addr; do
     if grep -Eq "[[:space:]][TW][[:space:]]${unselected}$" "$archive_symbols"; then
         fail "archive accidentally exports unselected ${unselected}"
     fi
@@ -225,8 +213,7 @@ readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d "$candidate" >"$candidate_disassembly"
-for symbol in __errno_location __crabc_x86_static_tls_bootstrap \
-    semget semop semtimedop semctl; do
+for symbol in __errno_location __crabc_x86_static_tls_bootstrap semctl; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" ||
         fail "candidate does not define ${symbol}"
 done
@@ -260,9 +247,6 @@ if grep -Eqi 'arch_prctl|mov[[:space:]]+%rsi,[[:space:]]*%fs:0' \
     fail "fixture start must not install a private FS base"
 fi
 
-assert_named_syscall semget 40
-assert_named_syscall semop 41
-assert_named_syscall semtimedop dc
 assert_semctl_dispatch_paths
 
 if timeout "$EXECUTION_TIMEOUT" "$candidate"; then

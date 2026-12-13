@@ -1858,35 +1858,6 @@ FILESYSTEM_ACCESS_SYMBOLS = ("access", "faccessat", "euidaccess", "eaccess")
 
 FFS_SYMBOLS = ("ffs", "ffsl", "ffsll")
 
-SYSV_SEMAPHORE_SYMBOLS = ("semget", "semop", "semtimedop", "semctl")
-
-SYSV_SEMAPHORE_UNION_COMMANDS = (
-    "SETVAL",
-    "GETALL",
-    "SETALL",
-    "IPC_SET",
-    "IPC_INFO",
-    "SEM_INFO",
-    "IPC_STAT",
-    "SEM_STAT",
-    "SEM_STAT_ANY",
-)
-
-SYSV_SEMAPHORE_NO_ARGUMENT_COMMANDS = (
-    "IPC_RMID=0",
-    "GETPID=11",
-    "GETVAL=12",
-    "GETNCNT=14",
-    "GETZCNT=15",
-)
-
-SYSV_SEMAPHORE_UNSELECTED_SYMBOLS = (
-    "sem_close",
-    "sem_open",
-    "sem_timedwait",
-    "sem_unlink",
-)
-
 POSIX_SEMAPHORE_SYMBOLS = (
     "sem_destroy",
     "sem_getvalue",

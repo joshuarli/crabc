@@ -658,7 +658,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-filesystem-capacity  run the static x86 crabc-libc filesystem-capacity slice
   libc-vector-io  run the static x86 crabc-libc vector-I/O slice
   libc-ioctl  run the static x86 crabc-libc generic ioctl slice
-  libc-sysv-semaphore  run the static x86 crabc-libc SysV semaphore slice
+  libc-sysv-semaphore  run the static x86 crabc-libc SysV semctl slice
   libc-posix-semaphore  run the static x86 crabc-libc unnamed POSIX semaphore slice
   libc-sysv-ftok  run the static x86 crabc-libc SysV ftok slice
   libc-descriptor-io  run the static x86 crabc-libc selected descriptor-I/O slice

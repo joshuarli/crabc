@@ -59053,9 +59053,9 @@
     },
     {
       "candidate": {
-        "count": 68,
+        "count": 65,
         "kind_counts": {
-          "function": 5,
+          "function": 2,
           "macro": 51,
           "record": 5,
           "typedef": 7
@@ -59065,7 +59065,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sem.h",
-      "matched_identity_count": 68,
+      "matched_identity_count": 65,
       "profile": "c11-gnu",
       "reference": {
         "count": 68,
@@ -59078,15 +59078,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop"
+        },
+        {
+          "kind": "function",
+          "name": "semtimedop"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 68,
+        "count": 65,
         "kind_counts": {
-          "function": 5,
+          "function": 2,
           "macro": 51,
           "record": 5,
           "typedef": 7
@@ -59096,7 +59109,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sem.h",
-      "matched_identity_count": 68,
+      "matched_identity_count": 65,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 68,
@@ -59109,15 +59122,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop"
+        },
+        {
+          "kind": "function",
+          "name": "semtimedop"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 62,
+        "count": 60,
         "kind_counts": {
-          "function": 4,
+          "function": 2,
           "macro": 47,
           "record": 4,
           "typedef": 7
@@ -59127,7 +59153,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sem.h",
-      "matched_identity_count": 62,
+      "matched_identity_count": 60,
       "profile": "c11-strict",
       "reference": {
         "count": 62,
@@ -59140,15 +59166,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 62,
+        "count": 60,
         "kind_counts": {
-          "function": 4,
+          "function": 2,
           "macro": 47,
           "record": 4,
           "typedef": 7
@@ -59158,7 +59193,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sem.h",
-      "matched_identity_count": 62,
+      "matched_identity_count": 60,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 62,
@@ -59171,15 +59206,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 62,
+        "count": 60,
         "kind_counts": {
-          "function": 4,
+          "function": 2,
           "macro": 47,
           "record": 4,
           "typedef": 7
@@ -59189,7 +59233,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sem.h",
-      "matched_identity_count": 62,
+      "matched_identity_count": 60,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 62,
@@ -59202,15 +59246,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 64,
+        "count": 62,
         "kind_counts": {
-          "function": 4,
+          "function": 2,
           "macro": 49,
           "record": 4,
           "typedef": 7
@@ -59220,7 +59273,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sem.h",
-      "matched_identity_count": 64,
+      "matched_identity_count": 62,
       "profile": "c11-bsd",
       "reference": {
         "count": 64,
@@ -59233,15 +59286,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 68,
+        "count": 65,
         "kind_counts": {
-          "function": 5,
+          "function": 2,
           "macro": 51,
           "record": 5,
           "typedef": 7
@@ -59251,7 +59313,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sem.h",
-      "matched_identity_count": 68,
+      "matched_identity_count": 65,
       "profile": "cxx17-strict",
       "reference": {
         "count": 68,
@@ -59264,7 +59326,20 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop"
+        },
+        {
+          "kind": "function",
+          "name": "semtimedop"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -74001,7 +74076,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 286422,
+    "matched_identity_count": 286405,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -74016,7 +74091,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_identity_count": 8833,
+    "scope_cut_identity_count": 8850,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,

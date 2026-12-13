@@ -70342,9 +70342,9 @@
     },
     {
       "candidate": {
-        "count": 68,
+        "count": 65,
         "kind_counts": {
-          "function": 5,
+          "function": 2,
           "macro": 51,
           "record": 5,
           "typedef": 7
@@ -70357,7 +70357,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 68,
+        "matched_count": 65,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -70373,13 +70373,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget",
+          "signature": "int (key_t, int, int)|mangled=semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop",
+          "signature": "int (int, struct sembuf *, size_t)|mangled=semop"
+        },
+        {
+          "kind": "function",
+          "name": "semtimedop",
+          "signature": "int (int, struct sembuf *, size_t, const struct timespec *)|mangled=semtimedop"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 68,
+        "count": 65,
         "kind_counts": {
-          "function": 5,
+          "function": 2,
           "macro": 51,
           "record": 5,
           "typedef": 7
@@ -70392,7 +70408,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 68,
+        "matched_count": 65,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -70408,13 +70424,29 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget",
+          "signature": "int (key_t, int, int)|mangled=semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop",
+          "signature": "int (int, struct sembuf *, size_t)|mangled=semop"
+        },
+        {
+          "kind": "function",
+          "name": "semtimedop",
+          "signature": "int (int, struct sembuf *, size_t, const struct timespec *)|mangled=semtimedop"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 62,
+        "count": 60,
         "kind_counts": {
-          "function": 4,
+          "function": 2,
           "macro": 47,
           "record": 4,
           "typedef": 7
@@ -70427,7 +70459,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 62,
+        "matched_count": 60,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -70443,13 +70475,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget",
+          "signature": "int (key_t, int, int)|mangled=semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop",
+          "signature": "int (int, struct sembuf *, size_t)|mangled=semop"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 62,
+        "count": 60,
         "kind_counts": {
-          "function": 4,
+          "function": 2,
           "macro": 47,
           "record": 4,
           "typedef": 7
@@ -70462,7 +70505,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 62,
+        "matched_count": 60,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -70478,14 +70521,71 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget",
+          "signature": "int (key_t, int, int)|mangled=semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop",
+          "signature": "int (int, struct sembuf *, size_t)|mangled=semop"
+        }
+      ]
+    },
+    {
+      "candidate": {
+        "count": 60,
+        "kind_counts": {
+          "function": 2,
+          "macro": 47,
+          "record": 4,
+          "typedef": 7
+        }
+      },
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 60,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
+      "header": "sys/sem.h",
+      "profile": "c11-xopen-700",
+      "reference": {
+        "count": 62,
+        "kind_counts": {
+          "function": 4,
+          "macro": 47,
+          "record": 4,
+          "typedef": 7
+        }
+      },
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget",
+          "signature": "int (key_t, int, int)|mangled=semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop",
+          "signature": "int (int, struct sembuf *, size_t)|mangled=semop"
+        }
+      ]
     },
     {
       "candidate": {
         "count": 62,
         "kind_counts": {
-          "function": 4,
-          "macro": 47,
+          "function": 2,
+          "macro": 49,
           "record": 4,
           "typedef": 7
         }
@@ -70502,41 +70602,6 @@
         "reference_only_count": 0
       },
       "header": "sys/sem.h",
-      "profile": "c11-xopen-700",
-      "reference": {
-        "count": 62,
-        "kind_counts": {
-          "function": 4,
-          "macro": 47,
-          "record": 4,
-          "typedef": 7
-        }
-      },
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate": {
-        "count": 64,
-        "kind_counts": {
-          "function": 4,
-          "macro": 49,
-          "record": 4,
-          "typedef": 7
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 64,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
-      "header": "sys/sem.h",
       "profile": "c11-bsd",
       "reference": {
         "count": 64,
@@ -70548,13 +70613,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget",
+          "signature": "int (key_t, int, int)|mangled=semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop",
+          "signature": "int (int, struct sembuf *, size_t)|mangled=semop"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 68,
+        "count": 65,
         "kind_counts": {
-          "function": 5,
+          "function": 2,
           "macro": 51,
           "record": 5,
           "typedef": 7
@@ -70567,7 +70643,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 68,
+        "matched_count": 65,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -70583,7 +70659,23 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "semget",
+          "signature": "int (key_t, int, int)|mangled=semget"
+        },
+        {
+          "kind": "function",
+          "name": "semop",
+          "signature": "int (int, struct sembuf *, size_t)|mangled=semop"
+        },
+        {
+          "kind": "function",
+          "name": "semtimedop",
+          "signature": "int (int, struct sembuf *, size_t, const struct timespec *)|mangled=semtimedop"
+        }
+      ]
     },
     {
       "candidate": {

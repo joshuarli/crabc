@@ -137,7 +137,7 @@ getgrnam_r getgrouplist getpwent getpwnam getpwuid getspent getspnam
 gettimeofday gmtime imaxabs imaxdiv initgroups initstate labs lckpwdf ldiv
 llabs lldiv localtime mktime mq_close mq_getattr mq_notify mq_receive mq_send
 mq_timedreceive mq_timedsend mq_unlink openlog putgrent putpwent putspent
-random sem_close sem_unlink semctl semget semop semtimedop setgrent setlogmask
+random sem_close sem_unlink semctl setgrent setlogmask
 setpwent setspent setstate srandom strptime syslog time timegm times
 timespec_get ulckpwdf
 

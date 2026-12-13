@@ -994,9 +994,6 @@ sem_post
 sem_trywait
 sem_wait
 semctl
-semget
-semop
-semtimedop
 send
 sendfile
 sendmmsg

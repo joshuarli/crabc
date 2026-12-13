@@ -2823,7 +2823,7 @@ rationale = "The C pthread/C11 ABI remains compatibility work, while crabc-rs ke
 [[capability]]
 id = "ipc"
 kind = "semantic"
-symbols = ["aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "ftok", "lio_listio", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_setattr", "mq_timedreceive", "mq_timedsend", "mq_unlink", "sem_close", "sem_destroy", "sem_getvalue", "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink", "sem_wait", "semctl", "semget", "semop", "semtimedop"]
+symbols = ["aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "ftok", "lio_listio", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_setattr", "mq_timedreceive", "mq_timedsend", "mq_unlink", "sem_close", "sem_destroy", "sem_getvalue", "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink", "sem_wait", "semctl"]
 classification = "native-safe"
 status = "verified"
 rust_api = ["ipc::{MessageQueue, QueueAttributes, MessagePriority, OpenFlags, CreateFlags}::{open, create, unlink, attributes, set_nonblocking, send, receive, send_until, receive_until}"]

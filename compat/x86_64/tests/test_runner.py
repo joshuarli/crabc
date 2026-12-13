@@ -7748,11 +7748,8 @@ esac
 
         self.assertIn('#[path = "sysv_semaphore.rs"]', static_root)
         for required in (
-            "Selected static Linux/x86-64 SysV semaphore C boundary",
+            "Selected static Linux/x86-64 SysV semaphore control C boundary",
             "musl 1.2.6 release commit",
-            "src/ipc/semget.c",
-            "src/ipc/semop.c",
-            "src/ipc/semtimedop.c",
             "src/ipc/semctl.c",
             "global_asm!",
             "Semun",
@@ -7777,9 +7774,6 @@ esac
             "SEM_INFO",
             "SEM_STAT_ANY",
             "other command, including the five standard",
-            "raw_syscall::SYS_SEMGET",
-            "raw_syscall::SYS_SEMOP",
-            "raw_syscall::SYS_SEMTIMEDOP",
             "raw_syscall::SYS_SEMCTL",
             "rcx",
             "r10",
@@ -7797,9 +7791,6 @@ esac
             for required in (
                 "sys/sem.h",
                 "semctl",
-                "semget",
-                "semop",
-                "semtimedop",
                 "struct ipc_perm",
                 "struct semid_ds",
                 "struct sembuf",
@@ -7808,11 +7799,8 @@ esac
                 self.assertIn(required, header_probe)
         for required in (
             "EXPECTED_PROFILE_COUNT=8",
-            "EXPECTED_GNU_PROFILE_COUNT=2",
-            "EXPECTED_GNU_HIDDEN_PROFILE_COUNT=6",
             "sys/sem.h",
             "sys/ipc.h",
-            "GNU semtimedop",
             "C++ probe",
             "mangled SysV semaphore reference",
         ):
@@ -7820,10 +7808,9 @@ esac
         for required in (
             "#include <sys/sem.h>",
             "union semun",
-            "semget(IPC_PRIVATE, 65536, 0600)",
+            "crabc_x86_64_raw_syscall3(SYS_semget",
             "semctl(semaphore_id, 0, SETVAL, argument)",
             "semctl(semaphore_id, 0, GETVAL)",
-            "semtimedop(semaphore_id",
             "IPC_RMID",
             "#include <sys/prctl.h>",
             "CRABC_UNKNOWN_SEMCTL_COMMAND",
@@ -7852,25 +7839,24 @@ esac
             "-nostdlib -static",
             "-Wl,-e,_start",
             "R_X86_64_TPOFF",
-            "assert_named_syscall semget 40",
-            "assert_named_syscall semop 41",
-            "assert_named_syscall semtimedop dc",
             "assert_semctl_dispatch_paths",
             "semctl_no_argument",
             "semctl_word",
             "0x10 0xd 0x11 0x1 0x3 0x13 0x2 0x12 0x14",
             "runtime seccomp regression",
-            "unselected in sem_close",
+            "unselected in semget semop semtimedop",
             "SEM_UNDO",
             "unowned runtime dependency",
         ):
             self.assertIn(required, artifact_runner)
         self.assertNotIn("--whole-archive", artifact_runner)
-        expected_symbols = {"semget", "semop", "semtimedop", "semctl"}
-        self.assertTrue(expected_symbols <= static_export_names)
+        self.assertIn("semctl", static_export_names)
         self.assertFalse(
             static_export_names
             & {
+                "semget",
+                "semop",
+                "semtimedop",
                 "sem_close",
                 "sem_open",
                 "sem_timedwait",

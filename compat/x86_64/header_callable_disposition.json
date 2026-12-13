@@ -360,6 +360,21 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 sys/time.h, sys/timex.h, time.h and src/linux/{adjtime,adjtimex,clock_adjtime,settimeofday,stime}.c"
+    },
+    {
+      "declarations": [],
+      "headers": [],
+      "id": "n3-cut-sysv-semaphore-calls-v1",
+      "members": [
+        "semget",
+        "semop",
+        "semtimedop"
+      ],
+      "private_exports": [],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer creates or operates on SysV semaphore sets; semctl, sys/sem.h and the unnamed POSIX sem_* calls stay.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 sys/sem.h and src/ipc/{semget,semop,semtimedop}.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -1511,9 +1526,6 @@
         "sem_trywait",
         "sem_wait",
         "semctl",
-        "semget",
-        "semop",
-        "semtimedop",
         "send",
         "sendfile",
         "sendmmsg",
@@ -1973,9 +1985,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1463,
+    "candidate_external_callable_count": 1460,
     "declared_unverified_feature_callable_count": 299,
-    "default_static_callable_count": 1115,
+    "default_static_callable_count": 1112,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1984,8 +1996,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 63,
-    "missing_reference_declaration_record_count": 357,
+    "missing_reference_declaration_name_count": 66,
+    "missing_reference_declaration_record_count": 374,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

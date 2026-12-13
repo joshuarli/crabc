@@ -36,7 +36,6 @@ LIBC_C_ABI_MODULES = (
     "random_exports",
     "scalar_exports",
     "select_exports",
-    "semtimedop_exports",
     "statvfs",
     "strverscmp",
     "syscall",

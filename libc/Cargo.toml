@@ -866,11 +866,6 @@ path = "../tests/select.rs"
 
 
 [[test]]
-name = "semtimedop"
-path = "../tests/semtimedop.rs"
-
-
-[[test]]
 name = "setjmp"
 path = "../tests/setjmp.rs"
 

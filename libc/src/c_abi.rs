@@ -70,8 +70,6 @@ mod time_extensions_exports;
 mod quick_exit_exports;
 #[path = "break_exports.rs"]
 mod break_exports;
-#[path = "semtimedop_exports.rs"]
-mod semtimedop_exports;
 #[path = "init_fini_exports.rs"]
 mod init_fini_exports;
 
@@ -170,7 +168,7 @@ const MAP_ANONYMOUS: i32 = 0x20;
 
 mod aarch64;
 
-use aarch64::syscall::{SYS_CLOSE, SYS_LSEEK, SYS_NANOSLEEP, SYS_SETITIMER, SYS_SOCKET, SYS_CONNECT, SYS_ACCEPT, SYS_SHUTDOWN, SYS_BIND, SYS_LISTEN, SYS_GETSOCKNAME, SYS_SETSOCKOPT, SYS_EXECVE, SYS_KILL, SYS_UNAME, SYS_SEMGET, SYS_SEMOP, SYS_SEMCTL, SYS_SEMTIMEDOP, SYS_FCNTL, SYS_TRUNCATE, SYS_GETCWD, SYS_CHDIR, SYS_UMASK, SYS_GETRLIMIT, SYS_SETUID, SYS_SETGID, SYS_SETPGID, SYS_GETGROUPS, SYS_SETGROUPS, SYS_GETPGID, SYS_GETSID, SYS_SETRLIMIT, SYS_SETHOSTNAME, SYS_FUTEX, SYS_CLOCK_NANOSLEEP, SYS_EXIT_GROUP, SYS_NEWFSTATAT, SYS_SET_ROBUST_LIST, SYS_FACCESSAT, SYS_STATFS, SYS_FSTATFS, SYS_GETPID, SYS_EXIT, SYS_SETSID, SYS_SYNC, SYS_GETGID, SYS_GETEUID, SYS_GETEGID, SYS_GETTID, SYS_CLOCK_SETTIME, SYS_PPOLL, SYS_PREAD64, SYS_PWRITE64};
+use aarch64::syscall::{SYS_CLOSE, SYS_LSEEK, SYS_NANOSLEEP, SYS_SETITIMER, SYS_SOCKET, SYS_CONNECT, SYS_ACCEPT, SYS_SHUTDOWN, SYS_BIND, SYS_LISTEN, SYS_GETSOCKNAME, SYS_SETSOCKOPT, SYS_EXECVE, SYS_KILL, SYS_UNAME, SYS_SEMCTL, SYS_FCNTL, SYS_TRUNCATE, SYS_GETCWD, SYS_CHDIR, SYS_UMASK, SYS_GETRLIMIT, SYS_SETUID, SYS_SETGID, SYS_SETPGID, SYS_GETGROUPS, SYS_SETGROUPS, SYS_GETPGID, SYS_GETSID, SYS_SETRLIMIT, SYS_SETHOSTNAME, SYS_FUTEX, SYS_CLOCK_NANOSLEEP, SYS_EXIT_GROUP, SYS_NEWFSTATAT, SYS_SET_ROBUST_LIST, SYS_FACCESSAT, SYS_STATFS, SYS_FSTATFS, SYS_GETPID, SYS_EXIT, SYS_SETSID, SYS_SYNC, SYS_GETGID, SYS_GETEUID, SYS_GETEGID, SYS_GETTID, SYS_CLOCK_SETTIME, SYS_PPOLL, SYS_PREAD64, SYS_PWRITE64};
 
 // ============================================================
 // Syscall wrappers (raw, no_std)
@@ -21411,16 +21409,6 @@ const ENAMETOOLONG: c_int = 36;
 const EMFILE: c_int = 24;
 
 #[inline]
-unsafe fn sys_semget(key: c_int, nsems: c_int, semflg: c_int) -> i64 {
-    aarch64::syscall::syscall3(SYS_SEMGET, key as i64, nsems as i64, semflg as i64)
-}
-
-#[inline]
-unsafe fn sys_semop(semid: c_int, sops: *const c_void, nsops: usize) -> i64 {
-    aarch64::syscall::syscall3(SYS_SEMOP, semid as i64, sops as i64, nsops as i64)
-}
-
-#[inline]
 unsafe fn sys_semctl(semid: c_int, semnum: c_int, cmd: c_int, arg: *mut c_void) -> i64 {
     aarch64::syscall::syscall4(
         SYS_SEMCTL,
@@ -21441,34 +21429,6 @@ pub unsafe extern "C" fn ftok(path: *const c_char, id: c_int) -> c_int {
         return -1;
     }
     ((st.st_ino & 0xffff) | ((st.st_dev & 0xff) << 16) | ((id as u32 & 0xff) << 24) as u64) as c_int
-}
-
-// semget
-#[no_mangle]
-pub unsafe extern "C" fn semget(key: c_int, nsems: c_int, semflg: c_int) -> c_int {
-    if nsems > 65535 {
-        ERRNO = 22;
-        return -1;
-    }
-    let r = sys_semget(key, nsems, semflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// semop
-#[no_mangle]
-pub unsafe extern "C" fn semop(semid: c_int, sops: *const c_void, nsops: usize) -> c_int {
-    let r = sys_semop(semid, sops, nsops);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
 }
 
 // semctl - C variadic

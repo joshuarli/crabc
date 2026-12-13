@@ -55,11 +55,10 @@ struct sembuf {
 };
 
 int semctl(int, int, int, ...);
-int semget(key_t, int, int);
-int semop(int, struct sembuf *, size_t);
 #ifdef _GNU_SOURCE
+/* semtimedop is not provided; musl's GNU-only timespec declaration stays so
+ * the header's remaining surface matches the pinned reference. */
 struct timespec;
-int semtimedop(int, struct sembuf *, size_t, const struct timespec *);
 #endif
 
 #ifdef __cplusplus
