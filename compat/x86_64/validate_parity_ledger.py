@@ -1919,34 +1919,6 @@ MQ_SETATTR_UNSELECTED_SYMBOLS = (
     "mq_unlink",
 )
 
-SYSV_MESSAGE_SHARED_MEMORY_SYMBOLS = (
-    "ftok",
-    "msgget",
-    "msgsnd",
-    "msgrcv",
-    "msgctl",
-    "shmget",
-    "shmat",
-    "shmdt",
-    "shmctl",
-)
-
-SYSV_MESSAGE_SHARED_MEMORY_UNSELECTED_SYMBOLS = (
-    "mq_close",
-    "mq_getattr",
-    "mq_notify",
-    "mq_open",
-    "mq_receive",
-    "mq_send",
-    "mq_timedreceive",
-    "mq_timedsend",
-    "mq_unlink",
-    "sem_close",
-    "sem_open",
-    "sem_timedwait",
-    "sem_unlink",
-)
-
 EVENT_DESCRIPTOR_SYMBOLS = (
     "epoll_create",
     "epoll_create1",

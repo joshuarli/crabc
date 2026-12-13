@@ -202,7 +202,6 @@ syscall	run_x86_syscall_header.sh
 sysconf	run_sysconf_header_abi.sh
 syslog	run_syslog_header_abi.sh
 system	run_system_header_abi.sh
-sysv-message-shared-memory	run_sysv_message_shared_memory_header_abi.sh
 sysv-semaphore	run_sysv_semaphore_header_abi.sh
 tcgetpgrp	run_tcgetpgrp_header_abi.sh
 tcp	run_tcp_header_abi.sh

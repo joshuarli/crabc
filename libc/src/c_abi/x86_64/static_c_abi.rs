@@ -986,8 +986,8 @@ mod posix_semaphore;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_named_ipc.rs"]
 mod owned_named_ipc;
-#[path = "sysv_message_shared_memory.rs"]
-mod sysv_message_shared_memory;
+#[path = "sysv_ftok.rs"]
+mod sysv_ftok;
 // Installed dynamic product: the general runtime loader bridge. Installed
 // static product: musl's loaderless libc.a stubs. Otherwise the staged
 // fixed-graph bridge of the private ldso-* artifacts.

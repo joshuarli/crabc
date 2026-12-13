@@ -53287,20 +53287,10 @@
       "source_form_comparison": "matched"
     },
     {
-      "candidate": {
-        "count": 64,
-        "kind_counts": {
-          "function": 5,
-          "macro": 45,
-          "record": 4,
-          "typedef": 10
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
-      "matched_identity_count": 64,
       "profile": "c11-gnu",
       "reference": {
         "count": 64,
@@ -53311,27 +53301,271 @@
           "typedef": 10
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "msgbuf"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 64,
-        "kind_counts": {
-          "function": 5,
-          "macro": 45,
-          "record": 4,
-          "typedef": 10
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
-      "matched_identity_count": 64,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 64,
@@ -53342,27 +53576,271 @@
           "typedef": 10
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "msgbuf"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 5,
-          "macro": 43,
-          "record": 3,
-          "typedef": 10
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
-      "matched_identity_count": 61,
       "profile": "c11-strict",
       "reference": {
         "count": 61,
@@ -53373,27 +53851,259 @@
           "typedef": 10
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 5,
-          "macro": 43,
-          "record": 3,
-          "typedef": 10
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
-      "matched_identity_count": 61,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 61,
@@ -53404,27 +54114,259 @@
           "typedef": 10
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 5,
-          "macro": 43,
-          "record": 3,
-          "typedef": 10
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
-      "matched_identity_count": 61,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 61,
@@ -53435,27 +54377,259 @@
           "typedef": 10
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 64,
-        "kind_counts": {
-          "function": 5,
-          "macro": 45,
-          "record": 4,
-          "typedef": 10
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
-      "matched_identity_count": 64,
       "profile": "c11-bsd",
       "reference": {
         "count": 64,
@@ -53466,27 +54640,271 @@
           "typedef": 10
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "msgbuf"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 64,
-        "kind_counts": {
-          "function": 5,
-          "macro": 45,
-          "record": 4,
-          "typedef": 10
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
-      "matched_identity_count": 64,
       "profile": "cxx17-strict",
       "reference": {
         "count": 64,
@@ -53497,11 +54915,265 @@
           "typedef": 10
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "msgbuf"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
       "candidate": {
@@ -56907,20 +58579,10 @@
       "source_form_comparison": "matched"
     },
     {
-      "candidate": {
-        "count": 87,
-        "kind_counts": {
-          "function": 5,
-          "macro": 70,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
-      "matched_identity_count": 87,
       "profile": "c11-gnu",
       "reference": {
         "count": 87,
@@ -56931,27 +58593,363 @@
           "typedef": 8
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_attempts"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_successes"
+        },
+        {
+          "kind": "macro",
+          "name": "__used_ids"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 87,
-        "kind_counts": {
-          "function": 5,
-          "macro": 70,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
-      "matched_identity_count": 87,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 87,
@@ -56962,27 +58960,363 @@
           "typedef": 8
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_attempts"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_successes"
+        },
+        {
+          "kind": "macro",
+          "name": "__used_ids"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 82,
-        "kind_counts": {
-          "function": 5,
-          "macro": 65,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
-      "matched_identity_count": 82,
       "profile": "c11-strict",
       "reference": {
         "count": 82,
@@ -56993,27 +59327,343 @@
           "typedef": 8
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 82,
-        "kind_counts": {
-          "function": 5,
-          "macro": 65,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
-      "matched_identity_count": 82,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 82,
@@ -57024,27 +59674,343 @@
           "typedef": 8
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 82,
-        "kind_counts": {
-          "function": 5,
-          "macro": 65,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
-      "matched_identity_count": 82,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 82,
@@ -57055,27 +60021,343 @@
           "typedef": 8
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 84,
-        "kind_counts": {
-          "function": 5,
-          "macro": 67,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
-      "matched_identity_count": 84,
       "profile": "c11-bsd",
       "reference": {
         "count": 84,
@@ -57086,27 +60368,351 @@
           "typedef": 8
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 87,
-        "kind_counts": {
-          "function": 5,
-          "macro": 70,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
-      "matched_identity_count": 87,
       "profile": "cxx17-strict",
       "reference": {
         "count": 87,
@@ -57117,11 +60723,357 @@
           "typedef": 8
         }
       },
-      "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H"
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t"
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_attempts"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_successes"
+        },
+        {
+          "kind": "macro",
+          "name": "__used_ids"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t"
+        }
+      ]
     },
     {
       "candidate": {
@@ -67978,14 +71930,14 @@
   "summary": {
     "candidate_only_identity_count": 0,
     "candidate_only_identity_kind_counts": {},
-    "candidate_public_header_count": 188,
-    "comparable_row_count": 1238,
+    "candidate_public_header_count": 186,
+    "comparable_row_count": 1224,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1238,
+      "matched": 1224,
       "oracle-not-applicable": 1,
-      "scope-cut": 14
+      "scope-cut": 28
     },
     "complete": false,
     "incomplete_reasons": [
@@ -67993,7 +71945,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288014,
+    "matched_identity_count": 286984,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -68008,14 +71960,14 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_identity_count": 7241,
+    "scope_cut_identity_count": 8271,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1236,
+      "matched": 1222,
       "mismatch": 2,
       "oracle-not-applicable": 1,
-      "scope-cut": 14
+      "scope-cut": 28
     },
     "source_form_difference_count": 2,
     "source_form_difference_row_count": 2,

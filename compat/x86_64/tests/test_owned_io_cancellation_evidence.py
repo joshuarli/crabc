@@ -1,4 +1,4 @@
-"""The whole I/O cancellation case binds ten objects and every raw result."""
+"""The whole I/O cancellation case binds nine objects and every raw result."""
 
 import os
 import json
@@ -20,7 +20,7 @@ PROBES = (
     "owned_io_cancellation", "owned_descriptor_cancellation", "owned_socket_cancellation",
     "owned_sleep_wait_cancellation", "owned_open_lock_cancellation",
     "owned_semaphore_wait_cancellation", "owned_semaphore_cancellation",
-    "owned_signal_wait_cancellation", "owned_entropy_cancellation", "owned_sysv_message_cancellation",
+    "owned_signal_wait_cancellation", "owned_entropy_cancellation",
 )
 
 
@@ -188,13 +188,13 @@ class IoCancellationEvidenceTests(unittest.TestCase):
                 with self.subTest(relocation=relocation), self.assertRaises(evidence.EvidenceError):
                     evidence.audit_static_views("static-pie", {**views, "relocations": relocation})
 
-    def test_closed_roster_keeps_all_ten_sources_and_eight_local_witnesses(self):
+    def test_closed_roster_keeps_all_nine_sources_and_seven_local_witnesses(self):
         result = subprocess.check_output(["bash", "-c",
             'source "$1"; printf "%s\\n" "${OWNED_IO_CANCELLATION_PROBES[@]}"', "roster", str(ROSTER)], text=True)
         self.assertEqual(tuple(result.splitlines()), PROBES)
         witness_probes = [probe for probe in PROBES if '"owned_cancellation_proc_witness.h"' in
             (ROOT / "compat/x86_64" / f"{probe}_probe.c").read_text()]
-        self.assertEqual(len(witness_probes), 8)
+        self.assertEqual(len(witness_probes), 7)
         self.assertNotIn("owned_semaphore_wait_cancellation", witness_probes)
         self.assertNotIn("owned_entropy_cancellation", witness_probes)
         self.assertEqual(set(evidence.LOCAL_HEADERS_BY_SOURCE), {f"{probe}_probe.c" for probe in PROBES})

@@ -1195,10 +1195,6 @@
         "modfl",
         "mprotect",
         "mq_setattr",
-        "msgctl",
-        "msgget",
-        "msgrcv",
-        "msgsnd",
         "msync",
         "mtx_destroy",
         "mtx_init",
@@ -1482,10 +1478,6 @@
         "setuid",
         "setvbuf",
         "setxattr",
-        "shmat",
-        "shmctl",
-        "shmdt",
-        "shmget",
         "shutdown",
         "sigaction",
         "sigaddset",
@@ -8744,9 +8736,7 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/msg.h",
-        "sys/sem.h",
-        "sys/shm.h"
+        "sys/sem.h"
       ]
     },
     {
@@ -14143,66 +14133,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 44,
-      "name": "msgctl",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct msqid_ds *)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 45,
-      "name": "msgget",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 46,
-      "name": "msgrcv",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (int, void *, size_t, long, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 47,
-      "name": "msgsnd",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, const void *, size_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
       ]
     },
     {
@@ -19826,66 +19756,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 67,
-      "name": "shmat",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(int, const void *, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 68,
-      "name": "shmctl",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct shmid_ds *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 69,
-      "name": "shmdt",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const void *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 70,
-      "name": "shmget",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, size_t, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
       ]
     },
     {
@@ -29157,7 +29027,6 @@
         "sys/io.h",
         "sys/ipc.h",
         "sys/mman.h",
-        "sys/msg.h",
         "sys/mtio.h",
         "sys/param.h",
         "sys/poll.h",
@@ -29167,7 +29036,6 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
-        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -39495,9 +39363,7 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/msg.h",
-        "sys/sem.h",
-        "sys/shm.h"
+        "sys/sem.h"
       ]
     },
     {
@@ -45099,66 +44965,6 @@
       "type": "void *(void *, size_t, size_t, int, ...)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 44,
-      "name": "msgctl",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct msqid_ds *)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 45,
-      "name": "msgget",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 46,
-      "name": "msgrcv",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (int, void *, size_t, long, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 47,
-      "name": "msgsnd",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, const void *, size_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
       ]
     },
     {
@@ -51365,66 +51171,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 67,
-      "name": "shmat",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(int, const void *, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 68,
-      "name": "shmctl",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct shmid_ds *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 69,
-      "name": "shmdt",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const void *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 70,
-      "name": "shmget",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, size_t, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
       ]
     },
     {
@@ -61506,7 +61252,6 @@
         "sys/io.h",
         "sys/ipc.h",
         "sys/mman.h",
-        "sys/msg.h",
         "sys/mtio.h",
         "sys/param.h",
         "sys/poll.h",
@@ -61516,7 +61261,6 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
-        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -70914,9 +70658,7 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/msg.h",
-        "sys/sem.h",
-        "sys/shm.h"
+        "sys/sem.h"
       ]
     },
     {
@@ -75467,66 +75209,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 44,
-      "name": "msgctl",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct msqid_ds *)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 45,
-      "name": "msgget",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 46,
-      "name": "msgrcv",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (int, void *, size_t, long, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 47,
-      "name": "msgsnd",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, const void *, size_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
       ]
     },
     {
@@ -80579,66 +80261,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 67,
-      "name": "shmat",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(int, const void *, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 68,
-      "name": "shmctl",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct shmid_ds *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 69,
-      "name": "shmdt",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const void *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 70,
-      "name": "shmget",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, size_t, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
       ]
     },
     {
@@ -88942,7 +88564,6 @@
         "sys/io.h",
         "sys/ipc.h",
         "sys/mman.h",
-        "sys/msg.h",
         "sys/mtio.h",
         "sys/param.h",
         "sys/poll.h",
@@ -88952,7 +88573,6 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
-        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -97630,9 +97250,7 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/msg.h",
-        "sys/sem.h",
-        "sys/shm.h"
+        "sys/sem.h"
       ]
     },
     {
@@ -101544,66 +101162,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 44,
-      "name": "msgctl",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct msqid_ds *)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 45,
-      "name": "msgget",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 46,
-      "name": "msgrcv",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (int, void *, size_t, long, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 47,
-      "name": "msgsnd",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, const void *, size_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
       ]
     },
     {
@@ -106379,66 +105937,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 67,
-      "name": "shmat",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(int, const void *, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 68,
-      "name": "shmctl",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct shmid_ds *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 69,
-      "name": "shmdt",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const void *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 70,
-      "name": "shmget",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, size_t, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
       ]
     },
     {
@@ -113757,7 +113255,6 @@
         "sys/io.h",
         "sys/ipc.h",
         "sys/mman.h",
-        "sys/msg.h",
         "sys/mtio.h",
         "sys/param.h",
         "sys/poll.h",
@@ -113767,7 +113264,6 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
-        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -122858,9 +122354,7 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/msg.h",
-        "sys/sem.h",
-        "sys/shm.h"
+        "sys/sem.h"
       ]
     },
     {
@@ -127640,66 +127134,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "mqueue.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 44,
-      "name": "msgctl",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct msqid_ds *)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 45,
-      "name": "msgget",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 46,
-      "name": "msgrcv",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (int, void *, size_t, long, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 47,
-      "name": "msgsnd",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, const void *, size_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
       ]
     },
     {
@@ -132979,66 +132413,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 67,
-      "name": "shmat",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(int, const void *, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 68,
-      "name": "shmctl",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct shmid_ds *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 69,
-      "name": "shmdt",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const void *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 70,
-      "name": "shmget",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, size_t, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
       ]
     },
     {
@@ -141690,7 +141064,6 @@
         "sys/io.h",
         "sys/ipc.h",
         "sys/mman.h",
-        "sys/msg.h",
         "sys/mtio.h",
         "sys/param.h",
         "sys/poll.h",
@@ -141700,7 +141073,6 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
-        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -151561,9 +150933,7 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/msg.h",
-        "sys/sem.h",
-        "sys/shm.h"
+        "sys/sem.h"
       ]
     },
     {
@@ -157181,66 +156551,6 @@
       "type": "void *(void *, size_t, size_t, int, ...)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 44,
-      "name": "msgctl",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct msqid_ds *)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 45,
-      "name": "msgget",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 46,
-      "name": "msgrcv",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (int, void *, size_t, long, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 47,
-      "name": "msgsnd",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, const void *, size_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
       ]
     },
     {
@@ -163447,66 +162757,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 67,
-      "name": "shmat",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(int, const void *, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 68,
-      "name": "shmctl",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct shmid_ds *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 69,
-      "name": "shmdt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const void *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 70,
-      "name": "shmget",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, size_t, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
       ]
     },
     {
@@ -173468,7 +172718,6 @@
         "sys/io.h",
         "sys/ipc.h",
         "sys/mman.h",
-        "sys/msg.h",
         "sys/mtio.h",
         "sys/param.h",
         "sys/poll.h",
@@ -173478,7 +172727,6 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
-        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -183081,9 +182329,7 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/msg.h",
-        "sys/sem.h",
-        "sys/shm.h"
+        "sys/sem.h"
       ]
     },
     {
@@ -188701,66 +187947,6 @@
       "type": "void *(void *, size_t, size_t, int, ...)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 44,
-      "name": "msgctl",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct msqid_ds *)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 45,
-      "name": "msgget",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 46,
-      "name": "msgrcv",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "ssize_t (int, void *, size_t, long, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/msg.h",
-      "line": 47,
-      "name": "msgsnd",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, const void *, size_t, int)",
-      "visible_from_headers": [
-        "sys/msg.h"
       ]
     },
     {
@@ -194967,66 +194153,6 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 67,
-      "name": "shmat",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(int, const void *, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 68,
-      "name": "shmctl",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, int, struct shmid_ds *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 69,
-      "name": "shmdt",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const void *)",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 70,
-      "name": "shmget",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (key_t, size_t, int)",
-      "visible_from_headers": [
-        "sys/shm.h"
       ]
     },
     {
@@ -204988,7 +204114,6 @@
         "sys/io.h",
         "sys/ipc.h",
         "sys/mman.h",
-        "sys/msg.h",
         "sys/mtio.h",
         "sys/param.h",
         "sys/poll.h",
@@ -204998,7 +204123,6 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
-        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -208068,6 +207192,58 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 37,
+      "name": "msgctl",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 38,
+      "name": "msgget",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 39,
+      "name": "msgrcv",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 40,
+      "name": "msgsnd",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 131,
       "name": "nrand48",
@@ -208119,6 +207295,58 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 61,
+      "name": "shmat",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 62,
+      "name": "shmctl",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 63,
+      "name": "shmdt",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 64,
+      "name": "shmget",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -208623,6 +207851,58 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 37,
+      "name": "msgctl",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 38,
+      "name": "msgget",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 39,
+      "name": "msgrcv",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 40,
+      "name": "msgsnd",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "fcntl.h",
       "line": 192,
       "name": "name_to_handle_at",
@@ -208714,6 +207994,58 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 61,
+      "name": "shmat",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 62,
+      "name": "shmctl",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 63,
+      "name": "shmdt",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 64,
+      "name": "shmget",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -208953,6 +208285,58 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 37,
+      "name": "msgctl",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 38,
+      "name": "msgget",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 39,
+      "name": "msgrcv",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 40,
+      "name": "msgsnd",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
@@ -208961,6 +208345,58 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 61,
+      "name": "shmat",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 62,
+      "name": "shmctl",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 63,
+      "name": "shmdt",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 64,
+      "name": "shmget",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -209187,6 +208623,58 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 37,
+      "name": "msgctl",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 38,
+      "name": "msgget",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 39,
+      "name": "msgrcv",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 40,
+      "name": "msgsnd",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
@@ -209195,6 +208683,58 @@
       "tree": "comparison",
       "visible_from_headers": [
         "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 61,
+      "name": "shmat",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 62,
+      "name": "shmctl",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 63,
+      "name": "shmdt",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 64,
+      "name": "shmget",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -209543,6 +209083,58 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 37,
+      "name": "msgctl",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 38,
+      "name": "msgget",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 39,
+      "name": "msgrcv",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 40,
+      "name": "msgsnd",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 131,
       "name": "nrand48",
@@ -209577,6 +209169,58 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 61,
+      "name": "shmat",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 62,
+      "name": "shmctl",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 63,
+      "name": "shmdt",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 64,
+      "name": "shmget",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -210081,6 +209725,58 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 37,
+      "name": "msgctl",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 38,
+      "name": "msgget",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 39,
+      "name": "msgrcv",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 40,
+      "name": "msgsnd",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "fcntl.h",
       "line": 192,
       "name": "name_to_handle_at",
@@ -210172,6 +209868,58 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 61,
+      "name": "shmat",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 62,
+      "name": "shmctl",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 63,
+      "name": "shmdt",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 64,
+      "name": "shmget",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -210676,6 +210424,58 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 37,
+      "name": "msgctl",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 38,
+      "name": "msgget",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 39,
+      "name": "msgrcv",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/msg.h",
+      "line": 40,
+      "name": "msgsnd",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/msg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "fcntl.h",
       "line": 192,
       "name": "name_to_handle_at",
@@ -210767,6 +210567,58 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 61,
+      "name": "shmat",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 62,
+      "name": "shmctl",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 63,
+      "name": "shmdt",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 64,
+      "name": "shmget",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -417151,13 +417003,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "sys/msg.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "sys/mtio.h",
       "profile": "c11-bsd",
       "status": "ok",
@@ -417257,13 +417102,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "sys/sendfile.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "sys/shm.h",
       "profile": "c11-bsd",
       "status": "ok",
       "tree": "candidate"
@@ -418467,13 +418305,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "sys/msg.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "sys/mtio.h",
       "profile": "c11-gnu",
       "status": "ok",
@@ -418573,13 +418404,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "sys/sendfile.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "sys/shm.h",
       "profile": "c11-gnu",
       "status": "ok",
       "tree": "candidate"
@@ -419783,13 +419607,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "sys/msg.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "sys/mtio.h",
       "profile": "c11-posix-2008",
       "status": "ok",
@@ -419889,13 +419706,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "sys/sendfile.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "sys/shm.h",
       "profile": "c11-posix-2008",
       "status": "ok",
       "tree": "candidate"
@@ -421099,13 +420909,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "sys/msg.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "sys/mtio.h",
       "profile": "c11-strict",
       "status": "ok",
@@ -421205,13 +421008,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "sys/sendfile.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "sys/shm.h",
       "profile": "c11-strict",
       "status": "ok",
       "tree": "candidate"
@@ -422415,13 +422211,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "sys/msg.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "sys/mtio.h",
       "profile": "c11-xopen-700",
       "status": "ok",
@@ -422521,13 +422310,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "sys/sendfile.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "sys/shm.h",
       "profile": "c11-xopen-700",
       "status": "ok",
       "tree": "candidate"
@@ -423731,13 +423513,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "sys/msg.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "sys/mtio.h",
       "profile": "cxx17-gnu",
       "status": "ok",
@@ -423837,13 +423612,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "sys/sendfile.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "sys/shm.h",
       "profile": "cxx17-gnu",
       "status": "ok",
       "tree": "candidate"
@@ -425047,13 +424815,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "sys/msg.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "sys/mtio.h",
       "profile": "cxx17-strict",
       "status": "ok",
@@ -425153,13 +424914,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "sys/sendfile.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "sys/shm.h",
       "profile": "cxx17-strict",
       "status": "ok",
       "tree": "candidate"
@@ -434908,19 +434662,19 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19085,
+      "external": 19029,
       "inline": 518,
       "macro": 5202,
-      "missing": 230
+      "missing": 286
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 305,
-      "default_static": 1126,
+      "default_static": 1118,
       "unprovided": 11,
       "verified_feature_archives": 41
     },
-    "candidate_external_callable_count": 1483,
-    "candidate_public_header_count": 188,
+    "candidate_external_callable_count": 1475,
+    "candidate_public_header_count": 186,
     "complete": false,
     "incomplete_reasons": [
       "one or more pinned-musl callable names are absent from the candidate inventory",
@@ -434928,7 +434682,7 @@
     ],
     "pinned_public_header_count": 183,
     "profile_run_counts": {
-      "ok": 2596,
+      "ok": 2582,
       "oracle-not-applicable": 1
     },
     "static_export_complement_count": 357

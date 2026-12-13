@@ -727,7 +727,7 @@ unsafe fn join_selected_worker_inner(
         self.assertIn("libc-descriptor-lifecycle", source)
         self.assertIn("libc-timestamp-updates", source)
         self.assertIn("libc-sysv-semaphore", source)
-        self.assertIn("libc-sysv-message-shared-memory", source)
+        self.assertIn("libc-sysv-ftok", source)
         self.assertIn("libc-event-descriptors", source)
         self.assertIn("libc-pathname-lifecycle", source)
         self.assertIn("libc-directory-streams", source)

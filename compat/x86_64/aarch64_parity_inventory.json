@@ -1802,6 +1802,16 @@
         "scope_cuts": [
           "n3-cut-strfmon-v1"
         ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "0d0577f4a3afb499f3e7c5e03dda6eeb9e93ebedbd713bf0eb685cb04b6e3439",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "Cut the SysV message-queue and shared-memory calls from the ipc capability and remove sys/msg.h and sys/shm.h.",
+        "scope_cuts": [
+          "n3-cut-sysv-message-shared-memory-v1"
+        ]
       }
     ]
   },
@@ -2606,7 +2616,7 @@
     },
     {
       "family": "libc.posix-runtime",
-      "id": "static-c-sysv-message-shared-memory"
+      "id": "static-c-sysv-ftok"
     },
     {
       "family": "libc.posix-runtime",
@@ -3263,7 +3273,7 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "aba7d9d76aa0e0a579d9811e38a9c4d76d406a4ae14501b72c90354f7f6a2374",
+    "aarch64_capability_ledger": "0d0577f4a3afb499f3e7c5e03dda6eeb9e93ebedbd713bf0eb685cb04b6e3439",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
     "x86_static_c_exports": "07601bea5873c85d7e5497832d52986bb289879353266b1616f313b79334c634"

@@ -671,7 +671,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-ioctl  run the static x86 crabc-libc generic ioctl slice
   libc-sysv-semaphore  run the static x86 crabc-libc SysV semaphore slice
   libc-posix-semaphore  run the static x86 crabc-libc unnamed POSIX semaphore slice
-  libc-sysv-message-shared-memory  run the static x86 crabc-libc SysV message/shared-memory slice
+  libc-sysv-ftok  run the static x86 crabc-libc SysV ftok slice
   libc-descriptor-io  run the static x86 crabc-libc selected descriptor-I/O slice
   libc-process-resources  run the static x86 crabc-libc selected resource slice
   libc-sched-cpucount  run the static x86 crabc-libc GNU CPU-count helper slice
@@ -4435,8 +4435,8 @@ run_libc_posix_semaphore() {
     run_in_container bash /workspace/compat/x86_64/run_libc_posix_semaphore.sh
 }
 
-run_libc_sysv_message_shared_memory() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_sysv_message_shared_memory.sh
+run_libc_sysv_ftok() {
+    run_in_container bash /workspace/compat/x86_64/run_libc_sysv_ftok.sh
 }
 
 run_libc_event_descriptors() {
@@ -6517,7 +6517,7 @@ case "$command" in
     libc-readiness-waits|libc-system-observation|libc-system-information|libc-fcntl-record-locks|libc-flock|libc-sendfile|libc-posix-fallocate|libc-descriptor-advice|libc-filesystem-capacity|libc-uts-identity|libc-ctype|libc-locale-profile|libc-locale-multibyte|libc-locale-wide-iconv|libc-wide-character|libc-wcswcs|libc-locale-object-wide|libc-locale-narrow|libc-locale-ctype-locators|libc-locale-error-strings|libc-regex|owned-regex-compiler|owned-regex-execution|libc-integer-arithmetic|libc-integer-parse|libc-float-parse|libc-getsubopt|libc-crypt|libc-crypt-allocator-composition|libc-intmax-arithmetic|libc-credential-observation|libc-secure-environment|libc-login-name|libc-child-reaping|libc-wait-extensions|libc-immediate-termination|libc-bsearch|libc-qsort|libc-callback-algorithms|libc-search-tree-intrusive|libc-gettext-catalog|libc-access|libc-clock-gettime|libc-time-observation|libc-difftime|libc-timegm|libc-gmtime-r|libc-system-configuration|libc-mapping-core|libc-header-layouts-baseline|libc-nanosleep|libc-clock-nanosleep|libc-descriptor-entry|libc-fcntl-status-control|libc-ioctl|libc-ffs|libc-byte-strings|libc-in6addr-any|libc-in6addr-loopback|libc-process-globals-getopt|libc-auxv-observation|libc-inet-address|libc-inet-ntoa|libc-inet-classful|libc-hstrerror|libc-endservent|libc-service-lifecycle|libc-numeric-netdb|libc-random-entropy|libc-memory-search|libc-string-copy|libc-error-strings|libc-strsignal|libc-descriptor-pipeline|libc-c32rtomb|libc-uchar-stateful|libc-memccpy|libc-aio-error|libc-inet-netof|libc-inet-network) ;;
     libc-vector-io|libc-uio-cxx-linkage) ;;
     libc-sysv-semaphore|libc-posix-semaphore) ;;
-    libc-sysv-message-shared-memory) ;;
+    libc-sysv-ftok) ;;
     libc-math-exp) ;;
     libc-math-cos) ;;
     libc-math-cosh) ;;
@@ -9480,10 +9480,10 @@ PY
         ensure_image
         run_libc_posix_semaphore
         ;;
-    libc-sysv-message-shared-memory)
-        [ "$#" -eq 0 ] || fail "libc-sysv-message-shared-memory takes no arguments"
+    libc-sysv-ftok)
+        [ "$#" -eq 0 ] || fail "libc-sysv-ftok takes no arguments"
         ensure_image
-        run_libc_sysv_message_shared_memory
+        run_libc_sysv_ftok
         ;;
     libc-event-descriptors)
         [ "$#" -eq 0 ] || fail "libc-event-descriptors takes no arguments"

@@ -227,3 +227,12 @@ source_oracle = "Pinned musl 1.2.6 monetary.h and src/locale/strfmon.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer formats monetary values; the C, POSIX and C.UTF-8 profile carries no currency data to format."
 headers = ["monetary.h"]
 members = ["strfmon", "strfmon_l"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-sysv-message-shared-memory-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 sys/msg.h, sys/shm.h and src/ipc/{msgget,msgsnd,msgrcv,msgctl,shmget,shmat,shmdt,shmctl}.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer uses SysV message queues or shared memory; ftok and the SysV semaphore calls stay."
+headers = ["sys/msg.h", "sys/shm.h"]
+members = ["msgctl", "msgget", "msgrcv", "msgsnd", "shmat", "shmctl", "shmdt", "shmget"]

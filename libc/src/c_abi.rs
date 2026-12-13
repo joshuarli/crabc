@@ -172,7 +172,7 @@ const MAP_ANONYMOUS: i32 = 0x20;
 
 mod aarch64;
 
-use aarch64::syscall::{SYS_CLOSE, SYS_LSEEK, SYS_SHMGET, SYS_SHMAT, SYS_SHMCTL, SYS_NANOSLEEP, SYS_SETITIMER, SYS_SOCKET, SYS_CONNECT, SYS_ACCEPT, SYS_SHUTDOWN, SYS_BIND, SYS_LISTEN, SYS_GETSOCKNAME, SYS_SETSOCKOPT, SYS_EXECVE, SYS_KILL, SYS_UNAME, SYS_SEMGET, SYS_SEMOP, SYS_SEMCTL, SYS_SEMTIMEDOP, SYS_SHMDT, SYS_MSGGET, SYS_MSGSND, SYS_MSGRCV, SYS_MSGCTL, SYS_FCNTL, SYS_TRUNCATE, SYS_GETCWD, SYS_CHDIR, SYS_UMASK, SYS_GETRLIMIT, SYS_SETUID, SYS_SETGID, SYS_SETPGID, SYS_GETGROUPS, SYS_SETGROUPS, SYS_GETPGID, SYS_GETSID, SYS_SETRLIMIT, SYS_SETHOSTNAME, SYS_FUTEX, SYS_CLOCK_NANOSLEEP, SYS_EXIT_GROUP, SYS_NEWFSTATAT, SYS_SET_ROBUST_LIST, SYS_FACCESSAT, SYS_STATFS, SYS_FSTATFS, SYS_GETPID, SYS_EXIT, SYS_SETSID, SYS_SYNC, SYS_GETGID, SYS_GETEUID, SYS_GETEGID, SYS_GETTID, SYS_CLOCK_SETTIME, SYS_PPOLL, SYS_PREAD64, SYS_PWRITE64};
+use aarch64::syscall::{SYS_CLOSE, SYS_LSEEK, SYS_NANOSLEEP, SYS_SETITIMER, SYS_SOCKET, SYS_CONNECT, SYS_ACCEPT, SYS_SHUTDOWN, SYS_BIND, SYS_LISTEN, SYS_GETSOCKNAME, SYS_SETSOCKOPT, SYS_EXECVE, SYS_KILL, SYS_UNAME, SYS_SEMGET, SYS_SEMOP, SYS_SEMCTL, SYS_SEMTIMEDOP, SYS_FCNTL, SYS_TRUNCATE, SYS_GETCWD, SYS_CHDIR, SYS_UMASK, SYS_GETRLIMIT, SYS_SETUID, SYS_SETGID, SYS_SETPGID, SYS_GETGROUPS, SYS_SETGROUPS, SYS_GETPGID, SYS_GETSID, SYS_SETRLIMIT, SYS_SETHOSTNAME, SYS_FUTEX, SYS_CLOCK_NANOSLEEP, SYS_EXIT_GROUP, SYS_NEWFSTATAT, SYS_SET_ROBUST_LIST, SYS_FACCESSAT, SYS_STATFS, SYS_FSTATFS, SYS_GETPID, SYS_EXIT, SYS_SETSID, SYS_SYNC, SYS_GETGID, SYS_GETEUID, SYS_GETEGID, SYS_GETTID, SYS_CLOCK_SETTIME, SYS_PPOLL, SYS_PREAD64, SYS_PWRITE64};
 
 // ============================================================
 // Syscall wrappers (raw, no_std)
@@ -21404,53 +21404,13 @@ pub unsafe extern "C" fn hasmntopt(mnt: *const MntEnt, opt: *const c_char) -> *m
 }
 
 // ============================================================
-// SysV IPC: ftok, msg*, sem*, shm*. The AArch64 syscall numbers are imported
+// SysV IPC: ftok and the semaphore calls. The AArch64 syscall numbers are imported
 // from the single `aarch64::syscall` source of truth.
 // ============================================================
 
 const EEXIST: c_int = 17;
 const ENAMETOOLONG: c_int = 36;
 const EMFILE: c_int = 24;
-const EIDRM: c_int = 43;
-
-#[inline]
-unsafe fn sys_msgget(key: c_int, msgflg: c_int) -> i64 {
-    aarch64::syscall::syscall2(SYS_MSGGET, key as i64, msgflg as i64)
-}
-
-#[inline]
-unsafe fn sys_msgsnd(msqid: c_int, msgp: *const c_void, msgsz: usize, msgflg: c_int) -> i64 {
-    aarch64::syscall::syscall4(
-        SYS_MSGSND,
-        msqid as i64,
-        msgp as i64,
-        msgsz as i64,
-        msgflg as i64,
-    )
-}
-
-#[inline]
-unsafe fn sys_msgrcv(
-    msqid: c_int,
-    msgp: *mut c_void,
-    msgsz: usize,
-    msgtyp: c_long,
-    msgflg: c_int,
-) -> i64 {
-    aarch64::syscall::syscall5(
-        SYS_MSGRCV,
-        msqid as i64,
-        msgp as i64,
-        msgsz as i64,
-        msgtyp as i64,
-        msgflg as i64,
-    )
-}
-
-#[inline]
-unsafe fn sys_msgctl(msqid: c_int, cmd: c_int, buf: *mut c_void) -> i64 {
-    aarch64::syscall::syscall3(SYS_MSGCTL, msqid as i64, cmd as i64, buf as i64)
-}
 
 #[inline]
 unsafe fn sys_semget(key: c_int, nsems: c_int, semflg: c_int) -> i64 {
@@ -21473,26 +21433,6 @@ unsafe fn sys_semctl(semid: c_int, semnum: c_int, cmd: c_int, arg: *mut c_void) 
     )
 }
 
-#[inline]
-unsafe fn sys_shmget(key: c_int, size: usize, shmflg: c_int) -> i64 {
-    aarch64::syscall::syscall3(SYS_SHMGET, key as i64, size as i64, shmflg as i64)
-}
-
-#[inline]
-unsafe fn sys_shmat(shmid: c_int, shmaddr: *const c_void, shmflg: c_int) -> i64 {
-    aarch64::syscall::syscall3(SYS_SHMAT, shmid as i64, shmaddr as i64, shmflg as i64)
-}
-
-#[inline]
-unsafe fn sys_shmdt(shmaddr: *const c_void) -> i64 {
-    aarch64::syscall::syscall1(SYS_SHMDT, shmaddr as i64)
-}
-
-#[inline]
-unsafe fn sys_shmctl(shmid: c_int, cmd: c_int, buf: *mut c_void) -> i64 {
-    aarch64::syscall::syscall3(SYS_SHMCTL, shmid as i64, cmd as i64, buf as i64)
-}
-
 // ftok
 #[no_mangle]
 pub unsafe extern "C" fn ftok(path: *const c_char, id: c_int) -> c_int {
@@ -21503,65 +21443,6 @@ pub unsafe extern "C" fn ftok(path: *const c_char, id: c_int) -> c_int {
         return -1;
     }
     ((st.st_ino & 0xffff) | ((st.st_dev & 0xff) << 16) | ((id as u32 & 0xff) << 24) as u64) as c_int
-}
-
-// msgget
-#[no_mangle]
-pub unsafe extern "C" fn msgget(key: c_int, msgflg: c_int) -> c_int {
-    let r = sys_msgget(key, msgflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// msgsnd
-#[no_mangle]
-pub unsafe extern "C" fn msgsnd(
-    msqid: c_int,
-    msgp: *const c_void,
-    msgsz: usize,
-    msgflg: c_int,
-) -> c_int {
-    let r = sys_msgsnd(msqid, msgp, msgsz, msgflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// msgrcv
-#[no_mangle]
-pub unsafe extern "C" fn msgrcv(
-    msqid: c_int,
-    msgp: *mut c_void,
-    msgsz: usize,
-    msgtyp: c_long,
-    msgflg: c_int,
-) -> isize {
-    let r = sys_msgrcv(msqid, msgp, msgsz, msgtyp, msgflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as isize
-    }
-}
-
-// msgctl
-#[no_mangle]
-pub unsafe extern "C" fn msgctl(msqid: c_int, cmd: c_int, buf: *mut c_void) -> c_int {
-    let r = sys_msgctl(msqid, cmd, buf);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
 }
 
 // semget
@@ -21604,53 +21485,6 @@ pub unsafe extern "C" fn semctl(semid: c_int, semnum: c_int, cmd: c_int, mut arg
         _ => {}
     }
     let r = sys_semctl(semid, semnum, cmd, arg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// shmget
-#[no_mangle]
-pub unsafe extern "C" fn shmget(key: c_int, size: usize, shmflg: c_int) -> c_int {
-    let r = sys_shmget(key, size, shmflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// shmat
-#[no_mangle]
-pub unsafe extern "C" fn shmat(shmid: c_int, shmaddr: *const c_void, shmflg: c_int) -> *mut c_void {
-    let r = sys_shmat(shmid, shmaddr, shmflg);
-    if (r as usize) > (-(4096isize as isize)) as usize {
-        ERRNO = (-r) as c_int;
-        return core::ptr::null_mut();
-    }
-    r as *mut c_void
-}
-
-// shmdt
-#[no_mangle]
-pub unsafe extern "C" fn shmdt(shmaddr: *const c_void) -> c_int {
-    let r = sys_shmdt(shmaddr);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// shmctl
-#[no_mangle]
-pub unsafe extern "C" fn shmctl(shmid: c_int, cmd: c_int, buf: *mut c_void) -> c_int {
-    let r = sys_shmctl(shmid, cmd, buf);
     if r < 0 {
         ERRNO = (-r) as c_int;
         -1

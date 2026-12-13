@@ -48,7 +48,7 @@ class StaticProductContractTests(unittest.TestCase):
             "owner_family": "sysroot.static-tls",
             "modes": 2,
             "coverage_obligations": 9,
-            "suite_cases": 36,
+            "suite_cases": 35,
         })
         # Only a published live receipt qualifies the product; the checked-in
         # contract can never claim it.

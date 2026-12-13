@@ -241,6 +241,28 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 monetary.h and src/locale/strfmon.c"
+    },
+    {
+      "declarations": [],
+      "headers": [
+        "sys/msg.h",
+        "sys/shm.h"
+      ],
+      "id": "n3-cut-sysv-message-shared-memory-v1",
+      "members": [
+        "msgctl",
+        "msgget",
+        "msgrcv",
+        "msgsnd",
+        "shmat",
+        "shmctl",
+        "shmdt",
+        "shmget"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer uses SysV message queues or shared memory; ftok and the SysV semaphore calls stay.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 sys/msg.h, sys/shm.h and src/ipc/{msgget,msgsnd,msgrcv,msgctl,shmget,shmat,shmdt,shmctl}.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -1155,10 +1177,6 @@
         "modfl",
         "mprotect",
         "mq_setattr",
-        "msgctl",
-        "msgget",
-        "msgrcv",
-        "msgsnd",
         "msync",
         "mtx_destroy",
         "mtx_init",
@@ -1442,10 +1460,6 @@
         "setuid",
         "setvbuf",
         "setxattr",
-        "shmat",
-        "shmctl",
-        "shmdt",
-        "shmget",
         "shutdown",
         "sigaction",
         "sigaddset",
@@ -1888,9 +1902,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1483,
+    "candidate_external_callable_count": 1475,
     "declared_unverified_feature_callable_count": 305,
-    "default_static_callable_count": 1126,
+    "default_static_callable_count": 1118,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1899,8 +1913,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 43,
-    "missing_reference_declaration_record_count": 230,
+    "missing_reference_declaration_name_count": 51,
+    "missing_reference_declaration_record_count": 286,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

@@ -39,7 +39,6 @@ LOCAL_HEADERS_BY_SOURCE = {
     "owned_semaphore_cancellation_probe.c": (LOCAL_WITNESS,),
     "owned_signal_wait_cancellation_probe.c": (LOCAL_WITNESS,),
     "owned_entropy_cancellation_probe.c": (),
-    "owned_sysv_message_cancellation_probe.c": (LOCAL_WITNESS,),
 }
 COMPILE_FLAGS = ["-std=c11", "-fno-builtin", "-fno-stack-protector"]
 SCHEMA = "crabc.x86_64-owned-io-cancellation-compile/v1"
@@ -87,7 +86,7 @@ def dependency_identity(root: Path, product: Path, source: Path, text: str,
     """Admit installed headers, this source, and the one quoted witness header.
 
     A checkout include directory or another fixture-local header is never an
-    implicit allowance. The eight proc-witness fixtures use the exact named
+    implicit allowance. The seven proc-witness fixtures use the exact named
     local header; the other two need no local dependency beyond their source.
     """
     regular(source)

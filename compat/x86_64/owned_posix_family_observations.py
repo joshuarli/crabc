@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODES = ('static', 'static-pie', 'pie-kernel', 'pie-direct', 'non-pie-kernel', 'non-pie-direct')
 IO_SCENARIOS = tuple('owned_' + name + '_cancellation' for name in (
     'io', 'descriptor', 'socket', 'sleep_wait', 'open_lock', 'semaphore_wait',
-    'semaphore', 'signal_wait', 'entropy', 'sysv_message'))
+    'semaphore', 'signal_wait', 'entropy'))
 FORK_SCENARIOS = ('main', 'worker', 'kernel-main', 'kernel-worker', 'recursive',
                   'abandoned', 'failure', 'finalizer-single', 'finalizer-held', 'worker-survivor')
 CONSTRUCTOR_FORK_STDOUT = (b'ctor-child\nmain-child\nfini-child\n'

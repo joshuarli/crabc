@@ -63519,26 +63519,9 @@
       "scope_cut": []
     },
     {
-      "candidate": {
-        "count": 64,
-        "kind_counts": {
-          "function": 5,
-          "macro": 45,
-          "record": 4,
-          "typedef": 10
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 64,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
       "profile": "c11-gnu",
       "reference": {
@@ -63551,29 +63534,333 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl",
+          "signature": "int (int, int, struct msqid_ds *)|mangled=msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget",
+          "signature": "int (key_t, int)|mangled=msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv",
+          "signature": "ssize_t (int, void *, size_t, long, int)|mangled=msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd",
+          "signature": "int (int, const void *, size_t, int)|mangled=msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT",
+          "signature": "object-like: (11 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key",
+          "signature": "object-like: key"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes",
+          "signature": "object-like: msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq",
+          "signature": "object-like: seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "msgbuf",
+          "signature": "struct{mtype:long,mtext:char[1]}"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo",
+          "signature": "struct{msgpool:int,msgmap:int,msgmax:int,msgmnb:int,msgmni:int,msgssz:int,msgtql:int,msgseg:unsigned short}"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds",
+          "signature": "struct{msg_perm:struct ipc_perm,msg_stime:time_t,msg_rtime:time_t,msg_ctime:time_t,msg_cbytes:unsigned long,msg_qnum:msgqnum_t,msg_qbytes:msglen_t,msg_lspid:pid_t,msg_lrpid:pid_t,__unused:unsigned long[2]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 64,
-        "kind_counts": {
-          "function": 5,
-          "macro": 45,
-          "record": 4,
-          "typedef": 10
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 64,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -63586,29 +63873,333 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl",
+          "signature": "int (int, int, struct msqid_ds *)|mangled=msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget",
+          "signature": "int (key_t, int)|mangled=msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv",
+          "signature": "ssize_t (int, void *, size_t, long, int)|mangled=msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd",
+          "signature": "int (int, const void *, size_t, int)|mangled=msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT",
+          "signature": "object-like: (11 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn",
+          "signature": "object-like: __attribute__((__noreturn__))"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key",
+          "signature": "object-like: key"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes",
+          "signature": "object-like: msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq",
+          "signature": "object-like: seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "msgbuf",
+          "signature": "struct{mtype:long,mtext:char[1]}"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo",
+          "signature": "struct{msgpool:int,msgmap:int,msgmax:int,msgmnb:int,msgmni:int,msgssz:int,msgtql:int,msgseg:unsigned short}"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds",
+          "signature": "struct{msg_perm:struct ipc_perm,msg_stime:time_t,msg_rtime:time_t,msg_ctime:time_t,msg_cbytes:unsigned long,msg_qnum:msgqnum_t,msg_qbytes:msglen_t,msg_lspid:pid_t,msg_lrpid:pid_t,__unused:unsigned long[2]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 5,
-          "macro": 43,
-          "record": 3,
-          "typedef": 10
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 61,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
       "profile": "c11-strict",
       "reference": {
@@ -63621,29 +64212,318 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl",
+          "signature": "int (int, int, struct msqid_ds *)|mangled=msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget",
+          "signature": "int (key_t, int)|mangled=msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv",
+          "signature": "ssize_t (int, void *, size_t, long, int)|mangled=msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd",
+          "signature": "int (int, const void *, size_t, int)|mangled=msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT",
+          "signature": "object-like: (11 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes",
+          "signature": "object-like: msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{__key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,__seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo",
+          "signature": "struct{msgpool:int,msgmap:int,msgmax:int,msgmnb:int,msgmni:int,msgssz:int,msgtql:int,msgseg:unsigned short}"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds",
+          "signature": "struct{msg_perm:struct ipc_perm,msg_stime:time_t,msg_rtime:time_t,msg_ctime:time_t,msg_cbytes:unsigned long,msg_qnum:msgqnum_t,msg_qbytes:msglen_t,msg_lspid:pid_t,msg_lrpid:pid_t,__unused:unsigned long[2]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 5,
-          "macro": 43,
-          "record": 3,
-          "typedef": 10
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 61,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -63656,29 +64536,318 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl",
+          "signature": "int (int, int, struct msqid_ds *)|mangled=msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget",
+          "signature": "int (key_t, int)|mangled=msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv",
+          "signature": "ssize_t (int, void *, size_t, long, int)|mangled=msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd",
+          "signature": "int (int, const void *, size_t, int)|mangled=msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT",
+          "signature": "object-like: (11 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes",
+          "signature": "object-like: msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{__key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,__seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo",
+          "signature": "struct{msgpool:int,msgmap:int,msgmax:int,msgmnb:int,msgmni:int,msgssz:int,msgtql:int,msgseg:unsigned short}"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds",
+          "signature": "struct{msg_perm:struct ipc_perm,msg_stime:time_t,msg_rtime:time_t,msg_ctime:time_t,msg_cbytes:unsigned long,msg_qnum:msgqnum_t,msg_qbytes:msglen_t,msg_lspid:pid_t,msg_lrpid:pid_t,__unused:unsigned long[2]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 5,
-          "macro": 43,
-          "record": 3,
-          "typedef": 10
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 61,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -63691,29 +64860,318 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl",
+          "signature": "int (int, int, struct msqid_ds *)|mangled=msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget",
+          "signature": "int (key_t, int)|mangled=msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv",
+          "signature": "ssize_t (int, void *, size_t, long, int)|mangled=msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd",
+          "signature": "int (int, const void *, size_t, int)|mangled=msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT",
+          "signature": "object-like: (11 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes",
+          "signature": "object-like: msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{__key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,__seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo",
+          "signature": "struct{msgpool:int,msgmap:int,msgmax:int,msgmnb:int,msgmni:int,msgssz:int,msgtql:int,msgseg:unsigned short}"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds",
+          "signature": "struct{msg_perm:struct ipc_perm,msg_stime:time_t,msg_rtime:time_t,msg_ctime:time_t,msg_cbytes:unsigned long,msg_qnum:msgqnum_t,msg_qbytes:msglen_t,msg_lspid:pid_t,msg_lrpid:pid_t,__unused:unsigned long[2]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 64,
-        "kind_counts": {
-          "function": 5,
-          "macro": 45,
-          "record": 4,
-          "typedef": 10
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 64,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
       "profile": "c11-bsd",
       "reference": {
@@ -63726,29 +65184,333 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl",
+          "signature": "int (int, int, struct msqid_ds *)|mangled=msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget",
+          "signature": "int (key_t, int)|mangled=msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv",
+          "signature": "ssize_t (int, void *, size_t, long, int)|mangled=msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd",
+          "signature": "int (int, const void *, size_t, int)|mangled=msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT",
+          "signature": "object-like: (11 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key",
+          "signature": "object-like: key"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes",
+          "signature": "object-like: msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq",
+          "signature": "object-like: seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "msgbuf",
+          "signature": "struct{mtype:long,mtext:char[1]}"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo",
+          "signature": "struct{msgpool:int,msgmap:int,msgmax:int,msgmnb:int,msgmni:int,msgssz:int,msgtql:int,msgseg:unsigned short}"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds",
+          "signature": "struct{msg_perm:struct ipc_perm,msg_stime:time_t,msg_rtime:time_t,msg_ctime:time_t,msg_cbytes:unsigned long,msg_qnum:msgqnum_t,msg_qbytes:msglen_t,msg_lspid:pid_t,msg_lrpid:pid_t,__unused:unsigned long[2]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 64,
-        "kind_counts": {
-          "function": 5,
-          "macro": 45,
-          "record": 4,
-          "typedef": 10
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 64,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/msg.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -63761,7 +65523,328 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "msgctl",
+          "signature": "int (int, int, struct msqid_ds *)|mangled=msgctl"
+        },
+        {
+          "kind": "function",
+          "name": "msgget",
+          "signature": "int (key_t, int)|mangled=msgget"
+        },
+        {
+          "kind": "function",
+          "name": "msgrcv",
+          "signature": "ssize_t (int, void *, size_t, long, int)|mangled=msgrcv"
+        },
+        {
+          "kind": "function",
+          "name": "msgsnd",
+          "signature": "int (int, const void *, size_t, int)|mangled=msgsnd"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_EXCEPT",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_INFO",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_NOERROR",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT",
+          "signature": "object-like: (11 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "MSG_STAT_ANY",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn",
+          "signature": "object-like: __attribute__((__noreturn__))"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_MSG_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_ssize_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key",
+          "signature": "object-like: key"
+        },
+        {
+          "kind": "macro",
+          "name": "__msg_cbytes",
+          "signature": "object-like: msg_cbytes"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq",
+          "signature": "object-like: seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "msgbuf",
+          "signature": "struct{mtype:long,mtext:char[1]}"
+        },
+        {
+          "kind": "record",
+          "name": "msginfo",
+          "signature": "struct{msgpool:int,msgmap:int,msgmax:int,msgmnb:int,msgmni:int,msgssz:int,msgtql:int,msgseg:unsigned short}"
+        },
+        {
+          "kind": "record",
+          "name": "msqid_ds",
+          "signature": "struct{msg_perm:struct ipc_perm,msg_stime:time_t,msg_rtime:time_t,msg_ctime:time_t,msg_cbytes:unsigned long,msg_qnum:msgqnum_t,msg_qbytes:msglen_t,msg_lspid:pid_t,msg_lrpid:pid_t,__unused:unsigned long[2]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "msglen_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "msgqnum_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "ssize_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
       "candidate": {
@@ -67635,26 +69718,9 @@
       ]
     },
     {
-      "candidate": {
-        "count": 87,
-        "kind_counts": {
-          "function": 5,
-          "macro": 70,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 87,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
       "profile": "c11-gnu",
       "reference": {
@@ -67667,29 +69733,448 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat",
+          "signature": "void *(int, const void *, int)|mangled=shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl",
+          "signature": "int (int, int, struct shmid_ds *)|mangled=shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt",
+          "signature": "int (const void *)|mangled=shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget",
+          "signature": "int (key_t, size_t, int)|mangled=shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA",
+          "signature": "object-like: 4096"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC",
+          "signature": "object-like: 0100000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB",
+          "signature": "object-like: (34U << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB",
+          "signature": "object-like: (24 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB",
+          "signature": "object-like: (30 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB",
+          "signature": "object-like: (20 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB",
+          "signature": "object-like: (28 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB",
+          "signature": "object-like: (31 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB",
+          "signature": "object-like: (21 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB",
+          "signature": "object-like: (25 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB",
+          "signature": "object-like: (19 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB",
+          "signature": "object-like: (29 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB",
+          "signature": "object-like: (16 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB",
+          "signature": "object-like: (23 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK",
+          "signature": "object-like: 0x3f"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT",
+          "signature": "object-like: 26"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO",
+          "signature": "object-like: 14"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK",
+          "signature": "object-like: 11"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R",
+          "signature": "object-like: 0400"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP",
+          "signature": "object-like: 040000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY",
+          "signature": "object-like: (15 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W",
+          "signature": "object-like: 0200"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key",
+          "signature": "object-like: key"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq",
+          "signature": "object-like: seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_attempts",
+          "signature": "object-like: swap_attempts"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_successes",
+          "signature": "object-like: swap_successes"
+        },
+        {
+          "kind": "macro",
+          "name": "__used_ids",
+          "signature": "object-like: used_ids"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info",
+          "signature": "struct{used_ids:int,shm_tot:unsigned long,shm_rss:unsigned long,shm_swp:unsigned long,swap_attempts:unsigned long,swap_successes:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds",
+          "signature": "struct{shm_perm:struct ipc_perm,shm_segsz:size_t,shm_atime:time_t,shm_dtime:time_t,shm_ctime:time_t,shm_cpid:pid_t,shm_lpid:pid_t,shm_nattch:unsigned long,__pad1:unsigned long,__pad2:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo",
+          "signature": "struct{shmmax:unsigned long,shmmin:unsigned long,shmmni:unsigned long,shmseg:unsigned long,shmall:unsigned long,__unused:unsigned long[4]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 87,
-        "kind_counts": {
-          "function": 5,
-          "macro": 70,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 87,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -67702,29 +70187,448 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat",
+          "signature": "void *(int, const void *, int)|mangled=shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl",
+          "signature": "int (int, int, struct shmid_ds *)|mangled=shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt",
+          "signature": "int (const void *)|mangled=shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget",
+          "signature": "int (key_t, size_t, int)|mangled=shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA",
+          "signature": "object-like: 4096"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC",
+          "signature": "object-like: 0100000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB",
+          "signature": "object-like: (34U << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB",
+          "signature": "object-like: (24 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB",
+          "signature": "object-like: (30 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB",
+          "signature": "object-like: (20 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB",
+          "signature": "object-like: (28 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB",
+          "signature": "object-like: (31 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB",
+          "signature": "object-like: (21 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB",
+          "signature": "object-like: (25 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB",
+          "signature": "object-like: (19 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB",
+          "signature": "object-like: (29 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB",
+          "signature": "object-like: (16 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB",
+          "signature": "object-like: (23 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK",
+          "signature": "object-like: 0x3f"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT",
+          "signature": "object-like: 26"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO",
+          "signature": "object-like: 14"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK",
+          "signature": "object-like: 11"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R",
+          "signature": "object-like: 0400"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP",
+          "signature": "object-like: 040000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY",
+          "signature": "object-like: (15 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W",
+          "signature": "object-like: 0200"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn",
+          "signature": "object-like: __attribute__((__noreturn__))"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key",
+          "signature": "object-like: key"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq",
+          "signature": "object-like: seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_attempts",
+          "signature": "object-like: swap_attempts"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_successes",
+          "signature": "object-like: swap_successes"
+        },
+        {
+          "kind": "macro",
+          "name": "__used_ids",
+          "signature": "object-like: used_ids"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info",
+          "signature": "struct{used_ids:int,shm_tot:unsigned long,shm_rss:unsigned long,shm_swp:unsigned long,swap_attempts:unsigned long,swap_successes:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds",
+          "signature": "struct{shm_perm:struct ipc_perm,shm_segsz:size_t,shm_atime:time_t,shm_dtime:time_t,shm_ctime:time_t,shm_cpid:pid_t,shm_lpid:pid_t,shm_nattch:unsigned long,__pad1:unsigned long,__pad2:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo",
+          "signature": "struct{shmmax:unsigned long,shmmin:unsigned long,shmmni:unsigned long,shmseg:unsigned long,shmall:unsigned long,__unused:unsigned long[4]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 82,
-        "kind_counts": {
-          "function": 5,
-          "macro": 65,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 82,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
       "profile": "c11-strict",
       "reference": {
@@ -67737,29 +70641,423 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat",
+          "signature": "void *(int, const void *, int)|mangled=shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl",
+          "signature": "int (int, int, struct shmid_ds *)|mangled=shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt",
+          "signature": "int (const void *)|mangled=shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget",
+          "signature": "int (key_t, size_t, int)|mangled=shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA",
+          "signature": "object-like: 4096"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC",
+          "signature": "object-like: 0100000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB",
+          "signature": "object-like: (34U << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB",
+          "signature": "object-like: (24 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB",
+          "signature": "object-like: (30 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB",
+          "signature": "object-like: (20 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB",
+          "signature": "object-like: (28 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB",
+          "signature": "object-like: (31 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB",
+          "signature": "object-like: (21 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB",
+          "signature": "object-like: (25 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB",
+          "signature": "object-like: (19 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB",
+          "signature": "object-like: (29 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB",
+          "signature": "object-like: (16 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB",
+          "signature": "object-like: (23 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK",
+          "signature": "object-like: 0x3f"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT",
+          "signature": "object-like: 26"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO",
+          "signature": "object-like: 14"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK",
+          "signature": "object-like: 11"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R",
+          "signature": "object-like: 0400"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP",
+          "signature": "object-like: 040000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY",
+          "signature": "object-like: (15 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W",
+          "signature": "object-like: 0200"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{__key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,__seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info",
+          "signature": "struct{__used_ids:int,shm_tot:unsigned long,shm_rss:unsigned long,shm_swp:unsigned long,__swap_attempts:unsigned long,__swap_successes:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds",
+          "signature": "struct{shm_perm:struct ipc_perm,shm_segsz:size_t,shm_atime:time_t,shm_dtime:time_t,shm_ctime:time_t,shm_cpid:pid_t,shm_lpid:pid_t,shm_nattch:unsigned long,__pad1:unsigned long,__pad2:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo",
+          "signature": "struct{shmmax:unsigned long,shmmin:unsigned long,shmmni:unsigned long,shmseg:unsigned long,shmall:unsigned long,__unused:unsigned long[4]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 82,
-        "kind_counts": {
-          "function": 5,
-          "macro": 65,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 82,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -67772,29 +71070,423 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat",
+          "signature": "void *(int, const void *, int)|mangled=shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl",
+          "signature": "int (int, int, struct shmid_ds *)|mangled=shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt",
+          "signature": "int (const void *)|mangled=shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget",
+          "signature": "int (key_t, size_t, int)|mangled=shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA",
+          "signature": "object-like: 4096"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC",
+          "signature": "object-like: 0100000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB",
+          "signature": "object-like: (34U << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB",
+          "signature": "object-like: (24 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB",
+          "signature": "object-like: (30 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB",
+          "signature": "object-like: (20 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB",
+          "signature": "object-like: (28 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB",
+          "signature": "object-like: (31 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB",
+          "signature": "object-like: (21 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB",
+          "signature": "object-like: (25 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB",
+          "signature": "object-like: (19 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB",
+          "signature": "object-like: (29 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB",
+          "signature": "object-like: (16 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB",
+          "signature": "object-like: (23 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK",
+          "signature": "object-like: 0x3f"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT",
+          "signature": "object-like: 26"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO",
+          "signature": "object-like: 14"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK",
+          "signature": "object-like: 11"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R",
+          "signature": "object-like: 0400"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP",
+          "signature": "object-like: 040000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY",
+          "signature": "object-like: (15 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W",
+          "signature": "object-like: 0200"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{__key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,__seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info",
+          "signature": "struct{__used_ids:int,shm_tot:unsigned long,shm_rss:unsigned long,shm_swp:unsigned long,__swap_attempts:unsigned long,__swap_successes:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds",
+          "signature": "struct{shm_perm:struct ipc_perm,shm_segsz:size_t,shm_atime:time_t,shm_dtime:time_t,shm_ctime:time_t,shm_cpid:pid_t,shm_lpid:pid_t,shm_nattch:unsigned long,__pad1:unsigned long,__pad2:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo",
+          "signature": "struct{shmmax:unsigned long,shmmin:unsigned long,shmmni:unsigned long,shmseg:unsigned long,shmall:unsigned long,__unused:unsigned long[4]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 82,
-        "kind_counts": {
-          "function": 5,
-          "macro": 65,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 82,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -67807,29 +71499,423 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat",
+          "signature": "void *(int, const void *, int)|mangled=shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl",
+          "signature": "int (int, int, struct shmid_ds *)|mangled=shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt",
+          "signature": "int (const void *)|mangled=shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget",
+          "signature": "int (key_t, size_t, int)|mangled=shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA",
+          "signature": "object-like: 4096"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC",
+          "signature": "object-like: 0100000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB",
+          "signature": "object-like: (34U << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB",
+          "signature": "object-like: (24 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB",
+          "signature": "object-like: (30 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB",
+          "signature": "object-like: (20 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB",
+          "signature": "object-like: (28 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB",
+          "signature": "object-like: (31 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB",
+          "signature": "object-like: (21 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB",
+          "signature": "object-like: (25 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB",
+          "signature": "object-like: (19 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB",
+          "signature": "object-like: (29 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB",
+          "signature": "object-like: (16 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB",
+          "signature": "object-like: (23 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK",
+          "signature": "object-like: 0x3f"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT",
+          "signature": "object-like: 26"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO",
+          "signature": "object-like: 14"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK",
+          "signature": "object-like: 11"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R",
+          "signature": "object-like: 0400"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP",
+          "signature": "object-like: 040000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY",
+          "signature": "object-like: (15 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W",
+          "signature": "object-like: 0200"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{__key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,__seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info",
+          "signature": "struct{__used_ids:int,shm_tot:unsigned long,shm_rss:unsigned long,shm_swp:unsigned long,__swap_attempts:unsigned long,__swap_successes:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds",
+          "signature": "struct{shm_perm:struct ipc_perm,shm_segsz:size_t,shm_atime:time_t,shm_dtime:time_t,shm_ctime:time_t,shm_cpid:pid_t,shm_lpid:pid_t,shm_nattch:unsigned long,__pad1:unsigned long,__pad2:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo",
+          "signature": "struct{shmmax:unsigned long,shmmin:unsigned long,shmmni:unsigned long,shmseg:unsigned long,shmall:unsigned long,__unused:unsigned long[4]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 84,
-        "kind_counts": {
-          "function": 5,
-          "macro": 67,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 84,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
       "profile": "c11-bsd",
       "reference": {
@@ -67842,29 +71928,433 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat",
+          "signature": "void *(int, const void *, int)|mangled=shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl",
+          "signature": "int (int, int, struct shmid_ds *)|mangled=shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt",
+          "signature": "int (const void *)|mangled=shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget",
+          "signature": "int (key_t, size_t, int)|mangled=shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA",
+          "signature": "object-like: 4096"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC",
+          "signature": "object-like: 0100000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB",
+          "signature": "object-like: (34U << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB",
+          "signature": "object-like: (24 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB",
+          "signature": "object-like: (30 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB",
+          "signature": "object-like: (20 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB",
+          "signature": "object-like: (28 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB",
+          "signature": "object-like: (31 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB",
+          "signature": "object-like: (21 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB",
+          "signature": "object-like: (25 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB",
+          "signature": "object-like: (19 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB",
+          "signature": "object-like: (29 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB",
+          "signature": "object-like: (16 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB",
+          "signature": "object-like: (23 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK",
+          "signature": "object-like: 0x3f"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT",
+          "signature": "object-like: 26"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO",
+          "signature": "object-like: 14"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK",
+          "signature": "object-like: 11"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R",
+          "signature": "object-like: 0400"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP",
+          "signature": "object-like: 040000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY",
+          "signature": "object-like: (15 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W",
+          "signature": "object-like: 0200"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key",
+          "signature": "object-like: key"
+        },
+        {
+          "kind": "macro",
+          "name": "__restrict",
+          "signature": "object-like: restrict"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq",
+          "signature": "object-like: seq"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info",
+          "signature": "struct{__used_ids:int,shm_tot:unsigned long,shm_rss:unsigned long,shm_swp:unsigned long,__swap_attempts:unsigned long,__swap_successes:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds",
+          "signature": "struct{shm_perm:struct ipc_perm,shm_segsz:size_t,shm_atime:time_t,shm_dtime:time_t,shm_ctime:time_t,shm_cpid:pid_t,shm_lpid:pid_t,shm_nattch:unsigned long,__pad1:unsigned long,__pad2:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo",
+          "signature": "struct{shmmax:unsigned long,shmmin:unsigned long,shmmni:unsigned long,shmseg:unsigned long,shmall:unsigned long,__unused:unsigned long[4]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
-      "candidate": {
-        "count": 87,
-        "kind_counts": {
-          "function": 5,
-          "macro": 70,
-          "record": 4,
-          "typedef": 8
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 87,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "sys/shm.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -67877,7 +72367,443 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "ftok",
+          "signature": "key_t (const char *, int)|mangled=ftok"
+        },
+        {
+          "kind": "function",
+          "name": "shmat",
+          "signature": "void *(int, const void *, int)|mangled=shmat"
+        },
+        {
+          "kind": "function",
+          "name": "shmctl",
+          "signature": "int (int, int, struct shmid_ds *)|mangled=shmctl"
+        },
+        {
+          "kind": "function",
+          "name": "shmdt",
+          "signature": "int (const void *)|mangled=shmdt"
+        },
+        {
+          "kind": "function",
+          "name": "shmget",
+          "signature": "int (key_t, size_t, int)|mangled=shmget"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_CREAT",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_EXCL",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_INFO",
+          "signature": "object-like: 3"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_NOWAIT",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_PRIVATE",
+          "signature": "object-like: ((key_t) 0)"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_RMID",
+          "signature": "object-like: 0"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_SET",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "IPC_STAT",
+          "signature": "object-like: 2"
+        },
+        {
+          "kind": "macro",
+          "name": "SHMLBA",
+          "signature": "object-like: 4096"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_DEST",
+          "signature": "object-like: 01000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_EXEC",
+          "signature": "object-like: 0100000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGETLB",
+          "signature": "object-like: 04000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16GB",
+          "signature": "object-like: (34U << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_16MB",
+          "signature": "object-like: (24 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1GB",
+          "signature": "object-like: (30 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_1MB",
+          "signature": "object-like: (20 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_256MB",
+          "signature": "object-like: (28 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2GB",
+          "signature": "object-like: (31 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_2MB",
+          "signature": "object-like: (21 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_32MB",
+          "signature": "object-like: (25 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512KB",
+          "signature": "object-like: (19 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_512MB",
+          "signature": "object-like: (29 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_64KB",
+          "signature": "object-like: (16 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_8MB",
+          "signature": "object-like: (23 << 26)"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_MASK",
+          "signature": "object-like: 0x3f"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_HUGE_SHIFT",
+          "signature": "object-like: 26"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_INFO",
+          "signature": "object-like: 14"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCK",
+          "signature": "object-like: 11"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_LOCKED",
+          "signature": "object-like: 02000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_NORESERVE",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_R",
+          "signature": "object-like: 0400"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RDONLY",
+          "signature": "object-like: 010000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_REMAP",
+          "signature": "object-like: 040000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_RND",
+          "signature": "object-like: 020000"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT",
+          "signature": "object-like: (13 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_STAT_ANY",
+          "signature": "object-like: (15 | (IPC_STAT & 0x100))"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_UNLOCK",
+          "signature": "object-like: 12"
+        },
+        {
+          "kind": "macro",
+          "name": "SHM_W",
+          "signature": "object-like: 0200"
+        },
+        {
+          "kind": "macro",
+          "name": "_FEATURES_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_Noreturn",
+          "signature": "object-like: __attribute__((__noreturn__))"
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_IPC_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "_SYS_SHM_H",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__BIG_ENDIAN",
+          "signature": "object-like: 4321"
+        },
+        {
+          "kind": "macro",
+          "name": "__BYTE_ORDER",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__DEFINED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__LITTLE_ENDIAN",
+          "signature": "object-like: 1234"
+        },
+        {
+          "kind": "macro",
+          "name": "__LONG_MAX",
+          "signature": "object-like: 0x7fffffffffffffffL"
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_gid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_key_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_mode_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_pid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_size_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_time_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__NEED_uid_t",
+          "signature": "object-like: "
+        },
+        {
+          "kind": "macro",
+          "name": "__REDIR",
+          "signature": "function-like:(x,y) __typeof__(x) x __asm__(#y)"
+        },
+        {
+          "kind": "macro",
+          "name": "__USE_TIME_BITS64",
+          "signature": "object-like: 1"
+        },
+        {
+          "kind": "macro",
+          "name": "__inline",
+          "signature": "object-like: inline"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_key",
+          "signature": "object-like: __key"
+        },
+        {
+          "kind": "macro",
+          "name": "__ipc_perm_seq",
+          "signature": "object-like: __seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__key",
+          "signature": "object-like: key"
+        },
+        {
+          "kind": "macro",
+          "name": "__seq",
+          "signature": "object-like: seq"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_attempts",
+          "signature": "object-like: swap_attempts"
+        },
+        {
+          "kind": "macro",
+          "name": "__swap_successes",
+          "signature": "object-like: swap_successes"
+        },
+        {
+          "kind": "macro",
+          "name": "__used_ids",
+          "signature": "object-like: used_ids"
+        },
+        {
+          "kind": "record",
+          "name": "ipc_perm",
+          "signature": "struct{key:key_t,uid:uid_t,gid:gid_t,cuid:uid_t,cgid:gid_t,mode:mode_t,seq:int,__pad1:long,__pad2:long}"
+        },
+        {
+          "kind": "record",
+          "name": "shm_info",
+          "signature": "struct{used_ids:int,shm_tot:unsigned long,shm_rss:unsigned long,shm_swp:unsigned long,swap_attempts:unsigned long,swap_successes:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shmid_ds",
+          "signature": "struct{shm_perm:struct ipc_perm,shm_segsz:size_t,shm_atime:time_t,shm_dtime:time_t,shm_ctime:time_t,shm_cpid:pid_t,shm_lpid:pid_t,shm_nattch:unsigned long,__pad1:unsigned long,__pad2:unsigned long}"
+        },
+        {
+          "kind": "record",
+          "name": "shminfo",
+          "signature": "struct{shmmax:unsigned long,shmmin:unsigned long,shmmni:unsigned long,shmseg:unsigned long,shmall:unsigned long,__unused:unsigned long[4]}"
+        },
+        {
+          "kind": "typedef",
+          "name": "gid_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "key_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "mode_t",
+          "signature": "unsigned int"
+        },
+        {
+          "kind": "typedef",
+          "name": "pid_t",
+          "signature": "int"
+        },
+        {
+          "kind": "typedef",
+          "name": "shmatt_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "size_t",
+          "signature": "unsigned long"
+        },
+        {
+          "kind": "typedef",
+          "name": "time_t",
+          "signature": "long"
+        },
+        {
+          "kind": "typedef",
+          "name": "uid_t",
+          "signature": "unsigned int"
+        }
+      ]
     },
     {
       "candidate": {
@@ -80217,14 +85143,14 @@
     "runtime": false
   },
   "summary": {
-    "candidate_public_header_count": 188,
+    "candidate_public_header_count": 186,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1236,
+      "matched": 1222,
       "mismatch": 2,
       "oracle-not-applicable": 1,
-      "scope-cut": 14
+      "scope-cut": 28
     },
     "complete": false,
     "incomplete_reasons": [

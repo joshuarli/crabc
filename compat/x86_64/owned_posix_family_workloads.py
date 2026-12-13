@@ -155,8 +155,6 @@ _IO_CANCELLATION_ROLES = (
          "owned_signal_wait_cancellation.o"),
     role("entropy-cancellation", "compat/x86_64/owned_entropy_cancellation_probe.c",
          "owned_entropy_cancellation.o"),
-    role("sysv-message-cancellation", "compat/x86_64/owned_sysv_message_cancellation_probe.c",
-         "owned_sysv_message_cancellation.o"),
 )
 
 WORKLOADS = (

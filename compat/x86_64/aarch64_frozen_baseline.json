@@ -166,6 +166,16 @@
       "scope_cuts": [
         "n3-cut-strfmon-v1"
       ]
+    },
+    {
+      "capability_count": 220,
+      "capability_ledger_sha256": "0d0577f4a3afb499f3e7c5e03dda6eeb9e93ebedbd713bf0eb685cb04b6e3439",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "Cut the SysV message-queue and shared-memory calls from the ipc capability and remove sys/msg.h and sys/shm.h.",
+      "scope_cuts": [
+        "n3-cut-sysv-message-shared-memory-v1"
+      ]
     }
   ]
 }
