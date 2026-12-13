@@ -776,6 +776,62 @@ reference. That list is the N3 cut inventory. Each removal still needs the
 link and behavior checks under [required
 closure](#required-closure-and-current-family-dispositions).
 
+### Joint guest qualification (2026-12-13)
+
+This runs the [joint guest qualification](../roadmap.md#joint-guest-qualification)
+steps on crabc `main` `3a986f00b`, which includes the CRT relocation cache.
+
+**Step 1: userspace pin.** The product was rebuilt with
+`owned-posix-static-products`. Its manifest is `7ad6645b…`, `libc.a` is
+unchanged at `056c94e7…`, `rcrt1.o` is `c8732e14…` and the unwind provider
+is `48c22269…`. XSH stays at the replay pin `5cfbcda1`. Both builds use Forge
+`release-f69f189…` with `--no-store --no-llvm-fallback`, a fresh target
+directory, the [build recipe](#build-recipe) and
+`SOURCE_DATE_EPOCH=1797109913`, the XSH commit time.
+
+| Build | sha256 | Size | Reproduced |
+| --- | --- | --- | --- |
+| crabc-linked (`net,ssh,tools`, owned linker) | `cea5da89749987c2ed474c3a68b283f3cea1de559698af9a42ba5ac3754fc0d7` | 32,169,328 | Two fresh target directories, with and without `SOURCE_DATE_EPOCH` |
+| musl-linked (`net,ssh,tools,allocator-mimalloc`, `crabc-x86_64-mold-gcc`, Rust's self-contained musl) | `7a0777644116bf6748d4756f4b7f54c7f06eda91999d36bc3f130c5427d402e6` | 31,981,168 | Two fresh target directories, only with `SOURCE_DATE_EPOCH` |
+
+The musl build needs `SOURCE_DATE_EPOCH` because `libmimalloc-sys` 0.1.49
+compiles mimalloc's `options.c`, which embeds `__DATE__` and `__TIME__`.
+Without it two builds differ only in that string. The crabc-linked build does
+not compile that file. Its owned-link receipt,
+`xsh.crabc-owned-rust-link.json` in the `xsh` build-script output directory,
+names every product file by digest.
+
+**Step 2: blocked.** The pinned control kernel (`34e18c3d…`), the
+Forge-runtime candidate (raw `3730d6d9…`, OSDK `6b08c685…`), the two pinned
+initrds and the pair runner exist only on Asterinas branch
+`review/forge-pvh-runtime-replay` (`a9ca5325f`). That branch's replay notes
+keep capture directories machine-local, and no host here has the ELFs. The
+runner also pins QEMU 11.0.5 and its own initrd digest. The x86 host has QEMU
+11.1.2, and a crabc-linked XSH initrd needs a runner that accepts it. The step
+needs both ELFs, or a rebuild per that branch's replay notes, plus an
+Asterinas runner change for the XSH initrd and either QEMU 11.0.5 or an
+explicit repin.
+
+**Step 3: pass.** Both builds ran as `/init` on one fixed kernel, the
+Asterinas `main` kernel `fdd83111…` recorded under [Asterinas
+guest](#asterinas-guest). QEMU 11.1.2 used TCG, Q35, `-cpu max`, one vCPU,
+1 GiB and `-no-reboot`, with
+`console=ttyS0 earlycon loglevel=error panic=-1 -- ARGS`. The initramfs came
+from Asterinas's newc writer. It holds `/dev` nodes, `/proc`, `/tmp`,
+`/init` and the script.
+
+| Case | crabc-linked | musl-linked |
+| --- | --- | --- |
+| `/startup.xsh` (`print "ready"`) | `ready` | `ready` |
+| `/sqlite.xsh --database /tmp/settings.sqlite` (XSH's `sqlite-settings.xsh` example) | `1 rows updated`, `feature = enabled` | same |
+
+Every run logged `running /init as the init process` and
+`The init process terminates with code 0`. An initramfs without `/init`
+reported `neither an initramfs init nor a usable root filesystem was
+available` and never started init. The two builds share the codegen backend,
+so this comparison isolates the libc and allocator. The earlier LLVM+musl
+result stays the distribution control. Step 4 waits for step 2.
+
 ### Cost attribution and proposed decision
 
 The [measurement pass](#measurement-pass) puts numbers on the replaced
