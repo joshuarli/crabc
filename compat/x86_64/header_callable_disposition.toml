@@ -21,8 +21,8 @@ callable_extension_contract = "compat/x86_64/header_callable_extension_contract.
 # family. The callable matrices subtract recorded cuts from the pinned-musl
 # baseline; a callable or header that leaves the tree without a group fails
 # them, and the AArch64 settlement must name each group in a transition.
-# An empty array records that nothing has been cut.
-missing_reference_declaration_group = []
+# The groups are the array-of-tables entries at the end of this file; they must
+# stay last.
 
 [policy]
 compiler_derived_candidate_externals = true
@@ -86,3 +86,66 @@ resolution = "oracle-declared-no-provider"
 provider_target = "Pinned musl declares these names without a pinned x86 libc.a or libc.so provider; do not invent one"
 source_oracle = "Pinned musl 1.2.6 x86 header and archive export inventory"
 members = ["_flush_cache", "cachectl", "cacheflush", "getcontext", "makecontext", "pthread_mutexattr_getprioceiling", "pthread_mutexattr_setprioceiling", "setcontext", "swapcontext"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-ether-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 netinet/ether.h and src/network/ether.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer references the Ethernet address or /etc/ethers entry points."
+headers = ["netinet/ether.h"]
+members = ["ether_aton", "ether_aton_r", "ether_hostton", "ether_line", "ether_ntoa", "ether_ntoa_r", "ether_ntohost"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-insque-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 search.h and src/search/insque.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer references the intrusive queue entry points."
+headers = []
+members = ["insque", "remque"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-a64l-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 stdlib.h and src/misc/a64l.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer references the radix-64 entry points."
+headers = []
+members = ["a64l", "l64a"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-usershell-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 unistd.h and src/legacy/getusershell.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer reads the /etc/shells cursor."
+headers = []
+members = ["endusershell", "getusershell", "setusershell"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-cuserid-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 stdio.h and src/legacy/cuserid.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point. The L_cuserid macro stays in stdio.h because the scope-cut record covers callables only."
+headers = []
+members = ["cuserid"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-getpass-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 unistd.h and src/legacy/getpass.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer prompts for a password through the legacy terminal helper."
+headers = []
+members = ["getpass"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-lsearch-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 search.h and src/search/lsearch.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the linear-search entry points."
+headers = []
+members = ["lfind", "lsearch"]

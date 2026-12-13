@@ -103,7 +103,7 @@ fi
 if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$symbols" "$disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi
-if grep -Eq '[[:space:]](getpass|ttyname|ttyname_r|tcgetattr|tcsetattr|openpty|forkpty|login_tty|vhangup|ioctl|open|read|write|close|strcpy|memcpy)$' "$symbols"; then
+if grep -Eq '[[:space:]](ttyname|ttyname_r|tcgetattr|tcsetattr|openpty|forkpty|login_tty|vhangup|ioctl|open|read|write|close|strcpy|memcpy)$' "$symbols"; then
     fail "candidate selects terminal, filesystem, or string helper behavior"
 fi
 if grep -Eq '[[:space:]]syscall([[:space:]]|$)' "$ctermid_disassembly"; then

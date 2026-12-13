@@ -713,7 +713,6 @@ unsafe fn join_selected_worker_inner(
         self.assertIn("libc-ctermid", source)
         self.assertIn("libc-grantpt", source)
         self.assertIn("libc-tcsetpgrp", source)
-        self.assertIn("libc-getpass", source)
         self.assertIn("libc-mkfifo", source)
         self.assertIn("libc-mkdirat", source)
         self.assertIn("libc-mkfifoat", source)
@@ -2117,14 +2116,6 @@ unsafe fn join_selected_worker_inner(
         )
         self.assertIn(
             '    libc-tcsetpgrp)\n        [ "$#" -eq 0 ] || fail "libc-tcsetpgrp takes no arguments"',
-            source,
-        )
-        self.assertIn('run_libc_getpass_probe()', source)
-        self.assertIn(
-            '/workspace/compat/x86_64/run_libc_getpass.sh', source
-        )
-        self.assertIn(
-            '    libc-getpass)\n        [ "$#" -eq 0 ] || fail "libc-getpass takes no arguments"',
             source,
         )
         self.assertIn('run_libc_mktemp_probe()', source)

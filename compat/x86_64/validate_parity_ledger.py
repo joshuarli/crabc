@@ -1629,8 +1629,6 @@ STRING_DUPLICATION_SYMBOLS = ("strdup", "strndup")
 
 STRSIGNAL_SYMBOLS = ("strsignal",)
 
-L64A_SYMBOLS = ("l64a",)
-
 CTYPE_SYMBOLS = (
     "isalnum",
     "isalpha",
@@ -2184,10 +2182,6 @@ INET_NETWORK_SYMBOLS = ("inet_network",)
 
 GETSUBOPT_SYMBOLS = ("getsubopt",)
 BSEARCH_SYMBOLS = ("bsearch",)
-
-LINEAR_SEARCH_SYMBOLS = ("lfind", "lsearch")
-
-INTRUSIVE_QUEUE_SYMBOLS = ("insque", "remque")
 
 QSORT_SYMBOLS = ("qsort",)
 
@@ -4532,7 +4526,8 @@ def validate_header_layout_foundation_manifest(
     closure_runner = CANDIDATE_HEADER_CLOSURE_RUNNER_PATH.read_text(encoding="utf-8")
     for phrase in (
         "readonly EXPECTED_PROFILE_COUNT=7",
-        "readonly EXPECTED_RECORD_COUNT=1337",
+        "readonly BASELINE_RECORD_COUNT=1337",
+        "--retained-public-headers",
         "readonly -a PROFILES=(c11-gnu cxx17-gnu c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict)",
         "readonly -a ORACLE_NOT_APPLICABLE_ROWS=(aio.h:c11-strict aio.h:cxx17-strict)",
         "validate_profile_contract",
@@ -6865,9 +6860,10 @@ def require_public_header_surface_artifact(family: Mapping[str, Any]) -> int:
         "prepare_report_path()",
         "report path component is a symlink",
         "EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183",
-        "EXPECTED_CANDIDATE_PUBLIC_HEADER_COUNT=191",
-        "EXPECTED_COMPILE_OK_COUNT=180",
-        "EXPECTED_REFERENCE_UAPI_UNAVAILABLE_COUNT=3",
+        "BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=191",
+        "BASELINE_COMPILE_OK_COUNT=180",
+        "BASELINE_REFERENCE_UAPI_UNAVAILABLE_COUNT=3",
+        "--retained-public-headers",
         "EXPECTED_CANDIDATE_ONLY_COUNT=8",
         "intentionally does not add the image's declared",
     ):
@@ -9794,7 +9790,6 @@ def require_unistd_header_trace_ownership(family: Mapping[str, Any]) -> None:
         "static-c-ttyname-r",
         "static-c-tcgetpgrp",
         "static-c-tcsetpgrp",
-        "static-c-getpass",
         "static-c-confstr",
         "static-c-fpathconf",
         "static-c-pathconf",

@@ -590,7 +590,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-ttyname-r  run the static x86 crabc-libc terminal-name slice
   libc-tcgetpgrp  run the static x86 crabc-libc foreground-group observation slice
   libc-tcsetpgrp  run the static x86 crabc-libc foreground-group assignment slice
-  libc-getpass  run the static x86 crabc-libc getpass terminal slice
   libc-mkfifo  run the static x86 crabc-libc mkfifo leaf
   libc-mkdirat  run the static x86 crabc-libc mkdirat leaf
   libc-mkfifoat  run the static x86 crabc-libc mkfifoat leaf
@@ -619,8 +618,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-posix-spawnattr-getschedparam  run the static x86 crabc-libc spawn-attribute scheduler-parameter compatibility slice
   libc-posix-spawnattr-getschedpolicy  run the static x86 crabc-libc spawn-attribute scheduler-policy compatibility slice
   libc-bsearch  run the static x86 crabc-libc standalone bsearch slice
-  libc-linear-search  run the static x86 crabc-libc standalone lfind/lsearch slice
-  libc-intrusive-queue  run the static x86 crabc-libc standalone insque/remque slice
   libc-wcswcs  run the static x86 crabc-libc standalone wcswcs slice
   libc-qsort  run the static x86 crabc-libc standalone qsort slice
   libc-callback-algorithms  run the static x86 crabc-libc callback-algorithms slice
@@ -709,8 +706,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-getsubopt  run the static x86 crabc-libc state-free getsubopt slice
   libc-crypt  run the private static x86 bounded SHA-crypt compatibility slice
   libc-crypt-allocator-composition  run the private x86 crypt/allocator provider composition
-  libc-l64a  run the static x86 crabc-libc shared radix-64 result-buffer slice
-  libc-a64l  run the opt-in static x86 crabc-libc radix-64 decoder slice
   libc-stdio-standard  run the static x86 crabc-libc permanent standard-stream slice
   libc-stdio-format-scan  run the static x86 crabc-libc byte-string format/scan slice
   libc-stdio-permanent-format-scan  run the opt-in permanent-stream formatted-I/O slice
@@ -2371,8 +2366,6 @@ runner does not itself install or deliver a handler; the selected
 `libc-signal-control` artifact owns the narrow public action/set/mask surface.
 None of the other C-runtime commands is a crabc-libc or crabc-ldso build,
 general facade admission, or C ABI support claim.
-  libc-ether-line  run the static x86 crabc-libc legacy Ethernet-line slice
-  libc-ether  run the static x86 crabc-libc complete musl ether.c provider slice
   libc-protocol-database  run the static x86 crabc-libc musl proto.c provider slice
   libc-posix-spawn-file-actions-init  run the static x86 crabc-libc POSIX spawn file-actions init slice
   libc-posix-spawnattr-destroy  run the static x86 crabc-libc POSIX spawn-attribute destroy slice
@@ -4246,14 +4239,6 @@ run_libc_bsearch() {
     run_in_container bash /workspace/compat/x86_64/run_libc_bsearch.sh
 }
 
-run_libc_linear_search() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_linear_search.sh
-}
-
-run_libc_intrusive_queue() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_intrusive_queue.sh
-}
-
 run_libc_wcswcs() {
     run_in_container bash /workspace/compat/x86_64/run_libc_wcswcs.sh
 }
@@ -5986,10 +5971,6 @@ run_libc_tcsetpgrp_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_tcsetpgrp.sh
 }
 
-run_libc_getpass_probe() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_getpass.sh
-}
-
 run_libc_mktemp_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_mktemp.sh
 }
@@ -6422,7 +6403,7 @@ case "$command" in
     libc-timerfd|libc-signalfd|libc-sigpause|libc-sigisemptyset|libc-sigandset-sigorset|libc-sigpending|libc-sigrtmax|libc-sigrtmin|libc-sched-getscheduler|libc-sched-rr-interval|libc-alarm|libc-ualarm|libc-interval-timers|libc-usleep|libc-sigaddset-sigdelset-sigfillset|libc-sched-getparam|libc-sched-setparam|libc-sched-setscheduler|libc-sched-getaffinity|libc-sched-setaffinity|libc-setfsuid|libc-setfsgid|libc-personality|libc-io-permissions) ;;
     libc-sched-cpucount|libc-sched-getcpu|libc-sched-priority-bounds|libc-sched-yield|libc-sched-get-priority-max|libc-sched-get-priority-min) ;;
     sched-cpu-set-source-form) ;;
-    libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-ether-line|libc-ether|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-getpass|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
+    libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
     libc-temporary-names|libc-temporary-objects) ;;
     libc-file-handles) ;;
     libc-posix-spawn-file-actions|libc-process-exec) ;;
@@ -6504,7 +6485,7 @@ case "$command" in
     param-header-source-form) ;;
     madvise-reference) ;;
     libc-basename|libc-siginterrupt|libc-mlockall|libc-munlockall|libc-ftime|libc-clock-getcpuclockid) ;;
-    libc-umask|libc-intrusive-queue|libc-getdtablesize|libc-membarrier|libc-syncfs|libc-confstr|libc-fpathconf|libc-pathconf|libc-sysconf) ;;
+    libc-umask|libc-getdtablesize|libc-membarrier|libc-syncfs|libc-confstr|libc-fpathconf|libc-pathconf|libc-sysconf) ;;
     libc-event-descriptors) ;;
     libc-extended-attributes) ;;
     libc-pathname-lifecycle) ;;
@@ -6550,7 +6531,7 @@ case "$command" in
     libc-timer-settime) ;;
     libc-tee|libc-splice) ;;
     libc-sync-file-range|libc-copy-file-range) ;;
-    libc-readiness-waits|libc-system-observation|libc-system-information|libc-fcntl-record-locks|libc-flock|libc-sendfile|libc-posix-fallocate|libc-descriptor-advice|libc-filesystem-capacity|libc-uts-identity|libc-ctype|libc-locale-profile|libc-locale-multibyte|libc-locale-wide-iconv|libc-wide-character|libc-wcswcs|libc-locale-object-wide|libc-locale-narrow|libc-locale-ctype-locators|libc-locale-error-strings|libc-regex|owned-regex-compiler|owned-regex-execution|libc-integer-arithmetic|libc-integer-parse|libc-float-parse|libc-getsubopt|libc-crypt|libc-crypt-allocator-composition|libc-l64a|libc-a64l|libc-intmax-arithmetic|libc-credential-observation|libc-secure-environment|libc-login-name|libc-child-reaping|libc-wait-extensions|libc-immediate-termination|libc-bsearch|libc-linear-search|libc-intrusive-queue|libc-qsort|libc-callback-algorithms|libc-search-tree-intrusive|libc-search-hash-table|libc-gettext-catalog|libc-access|libc-clock-gettime|libc-time-observation|libc-difftime|libc-timegm|libc-gmtime-r|libc-system-configuration|libc-mapping-core|libc-header-layouts-baseline|libc-nanosleep|libc-clock-nanosleep|libc-descriptor-entry|libc-fcntl-status-control|libc-ioctl|libc-ffs|libc-byte-strings|libc-in6addr-any|libc-in6addr-loopback|libc-process-globals-getopt|libc-auxv-observation|libc-inet-address|libc-inet-ntoa|libc-inet-classful|libc-hstrerror|libc-endservent|libc-service-lifecycle|libc-numeric-netdb|libc-random-entropy|libc-memory-search|libc-string-copy|libc-error-strings|libc-strsignal|libc-descriptor-pipeline|libc-c32rtomb|libc-uchar-stateful|libc-memccpy|libc-aio-error|libc-inet-netof|libc-inet-network) ;;
+    libc-readiness-waits|libc-system-observation|libc-system-information|libc-fcntl-record-locks|libc-flock|libc-sendfile|libc-posix-fallocate|libc-descriptor-advice|libc-filesystem-capacity|libc-uts-identity|libc-ctype|libc-locale-profile|libc-locale-multibyte|libc-locale-wide-iconv|libc-wide-character|libc-wcswcs|libc-locale-object-wide|libc-locale-narrow|libc-locale-ctype-locators|libc-locale-error-strings|libc-regex|owned-regex-compiler|owned-regex-execution|libc-integer-arithmetic|libc-integer-parse|libc-float-parse|libc-getsubopt|libc-crypt|libc-crypt-allocator-composition|libc-intmax-arithmetic|libc-credential-observation|libc-secure-environment|libc-login-name|libc-child-reaping|libc-wait-extensions|libc-immediate-termination|libc-bsearch|libc-qsort|libc-callback-algorithms|libc-search-tree-intrusive|libc-search-hash-table|libc-gettext-catalog|libc-access|libc-clock-gettime|libc-time-observation|libc-difftime|libc-timegm|libc-gmtime-r|libc-system-configuration|libc-mapping-core|libc-header-layouts-baseline|libc-nanosleep|libc-clock-nanosleep|libc-descriptor-entry|libc-fcntl-status-control|libc-ioctl|libc-ffs|libc-byte-strings|libc-in6addr-any|libc-in6addr-loopback|libc-process-globals-getopt|libc-auxv-observation|libc-inet-address|libc-inet-ntoa|libc-inet-classful|libc-hstrerror|libc-endservent|libc-service-lifecycle|libc-numeric-netdb|libc-random-entropy|libc-memory-search|libc-string-copy|libc-error-strings|libc-strsignal|libc-descriptor-pipeline|libc-c32rtomb|libc-uchar-stateful|libc-memccpy|libc-aio-error|libc-inet-netof|libc-inet-network) ;;
     libc-vector-io|libc-uio-cxx-linkage) ;;
     libc-sysv-semaphore|libc-posix-semaphore) ;;
     libc-sysv-message-shared-memory) ;;
@@ -8761,11 +8742,6 @@ PY
         ensure_image
         run_libc_tcsetpgrp_probe
         ;;
-    libc-getpass)
-        [ "$#" -eq 0 ] || fail "libc-getpass takes no arguments"
-        ensure_image
-        run_libc_getpass_probe
-        ;;
     libc-mkfifo)
         [ "$#" -eq 0 ] || fail "libc-mkfifo takes no arguments"
         ensure_image
@@ -9096,16 +9072,6 @@ PY
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_crypt_allocator_composition.sh
         ;;
-    libc-l64a)
-        [ "$#" -eq 0 ] || fail "libc-l64a takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_l64a.sh
-        ;;
-    libc-a64l)
-        [ "$#" -eq 0 ] || fail "libc-a64l takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_a64l.sh
-        ;;
     libc-stdio-standard)
         [ "$#" -eq 0 ] || fail "libc-stdio-standard takes no arguments"
         ensure_image
@@ -9334,16 +9300,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-bsearch takes no arguments"
         ensure_image
         run_libc_bsearch
-        ;;
-    libc-linear-search)
-        [ "$#" -eq 0 ] || fail "libc-linear-search takes no arguments"
-        ensure_image
-        run_libc_linear_search
-        ;;
-    libc-intrusive-queue)
-        [ "$#" -eq 0 ] || fail "libc-intrusive-queue takes no arguments"
-        ensure_image
-        run_libc_intrusive_queue
         ;;
     libc-wcswcs)
         [ "$#" -eq 0 ] || fail "libc-wcswcs takes no arguments"
@@ -10101,11 +10057,6 @@ PY
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_umask.sh
         ;;
-    libc-intrusive-queue)
-        [ "$#" -eq 0 ] || fail "libc-intrusive-queue takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_intrusive_queue.sh
-        ;;
     libc-getdtablesize)
         [ "$#" -eq 0 ] || fail "libc-getdtablesize takes no arguments"
         ensure_image
@@ -10140,16 +10091,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-sysconf takes no arguments"
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_sysconf.sh
-        ;;
-    libc-ether-line)
-        [ "$#" -eq 0 ] || fail "libc-ether-line takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_ether_line.sh
-        ;;
-    libc-ether)
-        [ "$#" -eq 0 ] || fail "libc-ether takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_ether.sh
         ;;
     libc-posix-spawn-file-actions-init)
         [ "$#" -eq 0 ] || fail "libc-posix-spawn-file-actions-init takes no arguments"

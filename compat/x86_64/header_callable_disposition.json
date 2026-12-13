@@ -1,6 +1,97 @@
 {
   "contract_schema": "crabc.x86_64-header-callable-disposition/v2",
-  "missing_reference_declaration_groups": [],
+  "missing_reference_declaration_groups": [
+    {
+      "headers": [
+        "netinet/ether.h"
+      ],
+      "id": "n3-cut-ether-v1",
+      "members": [
+        "ether_aton",
+        "ether_aton_r",
+        "ether_hostton",
+        "ether_line",
+        "ether_ntoa",
+        "ether_ntoa_r",
+        "ether_ntohost"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer references the Ethernet address or /etc/ethers entry points.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 netinet/ether.h and src/network/ether.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-insque-v1",
+      "members": [
+        "insque",
+        "remque"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer references the intrusive queue entry points.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 search.h and src/search/insque.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-a64l-v1",
+      "members": [
+        "a64l",
+        "l64a"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer references the radix-64 entry points.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 stdlib.h and src/misc/a64l.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-usershell-v1",
+      "members": [
+        "endusershell",
+        "getusershell",
+        "setusershell"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer reads the /etc/shells cursor.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getusershell.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-cuserid-v1",
+      "members": [
+        "cuserid"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point. The L_cuserid macro stays in stdio.h because the scope-cut record covers callables only.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 stdio.h and src/legacy/cuserid.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-getpass-v1",
+      "members": [
+        "getpass"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer prompts for a password through the legacy terminal helper.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getpass.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-lsearch-v1",
+      "members": [
+        "lfind",
+        "lsearch"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the linear-search entry points.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 search.h and src/search/lsearch.c"
+    }
+  ],
   "oracle": "Pinned musl 1.2.6",
   "platform": "Linux/x86-64 little-endian",
   "primary_disposition": {
@@ -50,7 +141,6 @@
           "cnd_timedwait",
           "ctime",
           "ctime_r",
-          "cuserid",
           "daemon",
           "delete_module",
           "dprintf",
@@ -58,7 +148,6 @@
           "endmntent",
           "endpwent",
           "endspent",
-          "endusershell",
           "endutent",
           "endutxent",
           "err",
@@ -139,7 +228,6 @@
           "getspent",
           "getspnam",
           "getspnam_r",
-          "getusershell",
           "getutent",
           "getutid",
           "getutline",
@@ -259,7 +347,6 @@
           "setspent",
           "setstate",
           "settimeofday",
-          "setusershell",
           "setutent",
           "setutxent",
           "shm_open",
@@ -369,7 +456,6 @@
         "_pthread_cleanup_pop",
         "_pthread_cleanup_push",
         "_setjmp",
-        "a64l",
         "abs",
         "accept",
         "accept4",
@@ -570,13 +656,6 @@
         "erfcl",
         "erff",
         "erfl",
-        "ether_aton",
-        "ether_aton_r",
-        "ether_hostton",
-        "ether_line",
-        "ether_ntoa",
-        "ether_ntoa_r",
-        "ether_ntohost",
         "euidaccess",
         "eventfd",
         "eventfd_read",
@@ -725,7 +804,6 @@
         "getopt_long",
         "getopt_long_only",
         "getpagesize",
-        "getpass",
         "getpeername",
         "getpgid",
         "getpgrp",
@@ -789,7 +867,6 @@
         "inotify_init",
         "inotify_init1",
         "inotify_rm_watch",
-        "insque",
         "ioctl",
         "ioperm",
         "iopl",
@@ -855,7 +932,6 @@
         "jrand48",
         "kill",
         "killpg",
-        "l64a",
         "labs",
         "lchmod",
         "lchown",
@@ -864,7 +940,6 @@
         "ldexpf",
         "ldexpl",
         "ldiv",
-        "lfind",
         "lgamma",
         "lgamma_r",
         "lgammaf",
@@ -908,7 +983,6 @@
         "lround",
         "lroundf",
         "lroundl",
-        "lsearch",
         "lseek",
         "lsetxattr",
         "lstat",
@@ -1156,7 +1230,6 @@
         "remainderl",
         "remove",
         "removexattr",
-        "remque",
         "remquo",
         "remquof",
         "remquol",
@@ -1689,9 +1762,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1526,
-    "declared_unverified_feature_callable_count": 314,
-    "default_static_callable_count": 1160,
+    "candidate_external_callable_count": 1508,
+    "declared_unverified_feature_callable_count": 310,
+    "default_static_callable_count": 1146,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1700,8 +1773,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 0,
-    "missing_reference_declaration_record_count": 0,
+    "missing_reference_declaration_name_count": 18,
+    "missing_reference_declaration_record_count": 107,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

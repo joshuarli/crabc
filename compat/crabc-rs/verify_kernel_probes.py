@@ -29,8 +29,6 @@ INTERFACE_NAMES_C_ABI_FORBIDDEN = (
     "inet_addr", "inet_aton", "inet_ntoa", "inet_ntop", "inet_pton",
     "inet_lnaof", "inet_makeaddr", "inet_netof", "inet_network",
     "htonl", "htons", "ntohl", "ntohs",
-    "ether_aton", "ether_aton_r", "ether_ntoa", "ether_ntoa_r",
-    "ether_hostton", "ether_line", "ether_ntohost",
     "malloc", "calloc", "realloc", "reallocarray", "free",
     "aligned_alloc", "posix_memalign", "memalign", "malloc_usable_size",
     "socket", "sendto", "recvfrom", "close", "__errno_location",

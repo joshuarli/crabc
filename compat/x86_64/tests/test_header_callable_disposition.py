@@ -90,9 +90,9 @@ class HeaderCallableDispositionTests(unittest.TestCase):
         primary = report["primary_disposition"]
         owned = next(row for row in primary["declared_unverified_feature_archives"]
                      if row["id"] == "x86-owned-static-runtime")
-        names = {"cuserid", "endspent", "endusershell", "fgetspent", "getspent",
-                 "getspnam", "getspnam_r", "getusershell", "lckpwdf", "putspent",
-                 "setspent", "setusershell", "ulckpwdf"}
+        names = {"endspent", "fgetspent", "getspent",
+                 "getspnam", "getspnam_r", "lckpwdf", "putspent",
+                 "setspent", "ulckpwdf"}
         self.assertTrue(names <= set(owned["members"]))
         self.assertFalse(names & set(primary["default_static"]["members"]))
         self.assertFalse(names & {name for row in primary["deferred_owner_groups"]
@@ -639,13 +639,13 @@ class HeaderCallableDispositionTests(unittest.TestCase):
 
     def test_cut_headers_move_their_matched_rows_to_the_scope_cut_comparison(self) -> None:
         group = DISPOSITION.MissingReferenceDeclarationGroup(
-            identifier="scope-cut-ether",
+            identifier="scope-cut-example",
             semantic_family="libc.c-abi-compat",
             resolution="scope-cut",
-            source_oracle="Pinned musl 1.2.6 netinet/ether.h",
+            source_oracle="Pinned musl 1.2.6 example.h",
             reason="No consumer references the entry points.",
-            headers=("netinet/ether.h",),
-            members=("ether_aton",),
+            headers=("example.h",),
+            members=("example_call",),
         )
         record = DISPOSITION.ScopeCutRecord((group,))
         baseline = {"matched": 1252, "oracle-not-applicable": 1}
@@ -657,6 +657,34 @@ class HeaderCallableDispositionTests(unittest.TestCase):
         self.assertEqual(DISPOSITION.ScopeCutRecord().comparison_counts(baseline, 7), baseline)
         with self.assertRaises(DISPOSITION.HeaderCallableDispositionError):
             record.comparison_counts({"matched": 6}, 7)
+
+    def test_retained_public_headers_accept_a_recorded_cut_and_reject_an_unrecorded_one(self) -> None:
+        group = DISPOSITION.MissingReferenceDeclarationGroup(
+            identifier="scope-cut-example",
+            semantic_family="libc.c-abi-compat",
+            resolution="scope-cut",
+            source_oracle="Pinned musl 1.2.6 example.h",
+            reason="No consumer references the entry points.",
+            headers=("example.h",),
+            members=("example_call",),
+        )
+        recorded = DISPOSITION.ScopeCutRecord((group,))
+        pinned = ("a.h", "b.h", "example.h")
+
+        self.assertEqual(
+            DISPOSITION.retained_public_headers(pinned, ("a.h", "b.h", "project-only.h"), recorded),
+            ("a.h", "b.h"),
+        )
+        self.assertEqual(
+            DISPOSITION.retained_public_headers(pinned, pinned, DISPOSITION.ScopeCutRecord()),
+            pinned,
+        )
+        with self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, "no recorded scope cut"):
+            DISPOSITION.retained_public_headers(pinned, ("a.h", "b.h"), DISPOSITION.ScopeCutRecord())
+        with self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, "still in the project tree"):
+            DISPOSITION.retained_public_headers(pinned, pinned, recorded)
+        with self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, "not pinned public headers"):
+            DISPOSITION.retained_public_headers(("a.h",), ("a.h",), recorded)
 
     def test_zero_missing_reference_names_do_not_complete_header_declaration_parity(self) -> None:
         contract = DISPOSITION.load_contract()

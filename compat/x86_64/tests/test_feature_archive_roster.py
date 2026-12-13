@@ -284,7 +284,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
             ("x86-interval-timers", {"getitimer", "setitimer"}),
             ("x86-file-handles", {"name_to_handle_at", "open_by_handle_at"}),
             ("x86-process-exec", {"execl", "execv", "execve", "execvp", "execvpe", "fexecve"}),
-            ("x86-a64l", {"a64l"}),
             ("x86-ualarm", {"ualarm"}),
             ("x86-h-errno", {"h_errno", "__h_errno_location"}),
             ("x86-kernel-admin", {"arch_prctl"}),

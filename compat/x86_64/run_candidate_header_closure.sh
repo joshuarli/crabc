@@ -16,20 +16,24 @@ readonly MUSL_ROOT=/opt/musl-1.2.6
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
 readonly CANDIDATE_CC=/usr/bin/gcc
 readonly INVENTORY="$ROOT_DIR/compat/x86_64/public_headers.txt"
+readonly SCOPE_CUT_RECORD="$ROOT_DIR/compat/x86_64/header_callable_disposition.py"
 readonly CXX_CLOSURE_PROBE="$ROOT_DIR/compat/x86_64/header_cxx_closure.cpp"
 readonly REPORT_DIR="$ROOT_DIR/compat/reports/x86_64/candidate-header-closure"
 readonly REPORT_PATH="$REPORT_DIR/latest.tsv"
 readonly PROJECT_INCLUDE="$ROOT_DIR/include"
 readonly LINUX_UAPI_ROOT=/opt/linux-5.10-uapi
 readonly LINUX_UAPI_INCLUDE="$LINUX_UAPI_ROOT/include"
+# The counts are the pinned-musl baseline. Whole headers that the scope-cut
+# record (header_callable_disposition.toml) removes leave the project tree, so
+# the candidate and record counts are derived from it below.
 readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183
-readonly EXPECTED_CANDIDATE_PUBLIC_HEADER_COUNT=191
+readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=191
 readonly EXPECTED_CANDIDATE_ONLY_HEADER_COUNT=8
 # One record is one resolved public header through one intentional language /
 # feature-profile consumer. Keep this closed seven-profile matrix distinct
 # from declaration, layout, linkage, and runtime evidence.
 readonly EXPECTED_PROFILE_COUNT=7
-readonly EXPECTED_RECORD_COUNT=1337
+readonly BASELINE_RECORD_COUNT=1337
 readonly -a PROFILES=(c11-gnu cxx17-gnu c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict)
 # Pinned musl 1.2.6 itself cannot consume <aio.h> in the macro-free C11/C++17
 # profiles: its public record embeds struct sigevent while <signal.h> keeps
@@ -365,6 +369,7 @@ done
 [ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
 [ -d "$PROJECT_INCLUDE" ] || fail "missing project include tree"
 [ -f "$INVENTORY" ] || fail "missing checked-in public-header inventory"
+[ -f "$SCOPE_CUT_RECORD" ] || fail "missing scope-cut record reader"
 [ -f "$CXX_CLOSURE_PROBE" ] || fail "missing focused C++ header-closure probe"
 validate_profile_contract
 validate_oracle_not_applicable_contract
@@ -392,6 +397,7 @@ trap 'rm -rf -- "$work_dir"; [ -z "$report_tmp" ] || rm -f -- "$report_tmp"' EXI
 
 pinned_observed="$work_dir/pinned-public-headers"
 candidate_observed="$work_dir/candidate-public-headers"
+retained_pinned="$work_dir/retained-pinned-public-headers"
 candidate_only="$work_dir/candidate-only"
 records="$work_dir/records.tsv"
 source="$work_dir/header.c"
@@ -406,14 +412,22 @@ list_public_headers "$PROJECT_INCLUDE" > "$candidate_observed"
 if ! diff -u "$INVENTORY" "$pinned_observed"; then
     fail "checked-in inventory drifted from pinned musl 1.2.6 public headers"
 fi
+if ! python3 -B "$SCOPE_CUT_RECORD" --retained-public-headers "$pinned_observed" "$candidate_observed" \
+    > "$retained_pinned"; then
+    fail "project public-header tree differs from the pinned musl inventory minus the recorded scope cuts"
+fi
 comm -13 "$pinned_observed" "$candidate_observed" > "$candidate_only"
 pinned_public_header_count="$(wc -l < "$pinned_observed" | tr -d '[:space:]')"
+retained_public_header_count="$(wc -l < "$retained_pinned" | tr -d '[:space:]')"
+scope_cut_header_count=$((pinned_public_header_count - retained_public_header_count))
 candidate_public_header_count="$(wc -l < "$candidate_observed" | tr -d '[:space:]')"
+expected_candidate_public_header_count=$((BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT - scope_cut_header_count))
+expected_record_count=$((BASELINE_RECORD_COUNT - scope_cut_header_count * EXPECTED_PROFILE_COUNT))
 candidate_only_header_count="$(wc -l < "$candidate_only" | tr -d '[:space:]')"
 [ "$pinned_public_header_count" = "$EXPECTED_PINNED_PUBLIC_HEADER_COUNT" ] ||
     fail "pinned public-header count drifted: expected $EXPECTED_PINNED_PUBLIC_HEADER_COUNT, got $pinned_public_header_count"
-[ "$candidate_public_header_count" = "$EXPECTED_CANDIDATE_PUBLIC_HEADER_COUNT" ] ||
-    fail "candidate public-header count drifted: expected $EXPECTED_CANDIDATE_PUBLIC_HEADER_COUNT, got $candidate_public_header_count"
+[ "$candidate_public_header_count" = "$expected_candidate_public_header_count" ] ||
+    fail "candidate public-header count drifted: expected $expected_candidate_public_header_count, got $candidate_public_header_count"
 [ "$candidate_only_header_count" = "$EXPECTED_CANDIDATE_ONLY_HEADER_COUNT" ] ||
     fail "candidate-only public-header count drifted: expected $EXPECTED_CANDIDATE_ONLY_HEADER_COUNT, got $candidate_only_header_count"
 
@@ -621,7 +635,7 @@ compile_candidate_only_header() {
 for profile in "${PROFILES[@]}"; do
     while IFS= read -r header; do
         compile_pinned_header "$header" "$profile"
-    done < "$pinned_observed"
+    done < "$retained_pinned"
 done
 
 for profile in "${PROFILES[@]}"; do
@@ -637,8 +651,8 @@ done
 [ "${#observed_oracle_not_applicable_rows[@]}" -eq "${#ORACLE_NOT_APPLICABLE_ROWS[@]}" ] ||
     fail "oracle-not-applicable row drifted: observed an undeclared row"
 
-[ "$record_count" = "$EXPECTED_RECORD_COUNT" ] ||
-    fail "header-closure record count drifted: expected $EXPECTED_RECORD_COUNT, got $record_count"
+[ "$record_count" = "$expected_record_count" ] ||
+    fail "header-closure record count drifted: expected $expected_record_count, got $record_count"
 
 result=pass
 [ "$incomplete_count" -eq 0 ] || result=incomplete
@@ -654,6 +668,7 @@ result=pass
     printf '# candidate_isolation=-nostdinc for all profiles; C++ also uses -nostdinc++; trace rejects any musl or non-project bits escape\n'
     printf '# scope=empty-TU include closure only; not declaration/layout/linkage/runtime/installed-header/public-support parity\n'
     printf '# pinned_public_header_count=%s\n' "$pinned_public_header_count"
+    printf '# scope_cut_header_count=%s\n' "$scope_cut_header_count"
     printf '# candidate_public_header_count=%s\n' "$candidate_public_header_count"
     printf '# candidate_only_header_count=%s\n' "$candidate_only_header_count"
     printf '# record_count=%s\n' "$record_count"

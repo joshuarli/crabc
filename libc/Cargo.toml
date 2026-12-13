@@ -443,11 +443,6 @@ path = "../tests/error_reporting_exports.rs"
 
 
 [[test]]
-name = "ether_interfaces"
-path = "../tests/ether_interfaces.rs"
-
-
-[[test]]
 name = "exec_family"
 path = "../tests/exec_family.rs"
 
@@ -570,11 +565,6 @@ path = "../tests/iconv.rs"
 [[test]]
 name = "iconv_error_progress"
 path = "../tests/iconv_error_progress.rs"
-
-
-[[test]]
-name = "identity_exports"
-path = "../tests/identity_exports.rs"
 
 
 [[test]]
@@ -1147,11 +1137,6 @@ path = "../tests/ttyname_exports.rs"
 [[test]]
 name = "unicode_encoders"
 path = "../tests/unicode_encoders.rs"
-
-
-[[test]]
-name = "usershell_exports"
-path = "../tests/usershell_exports.rs"
 
 
 [[test]]

@@ -69,7 +69,7 @@ for symbol in getlogin getlogin_r; do
 done
 # The separately selected secure-environment archive export is not part of
 # this candidate. Login-name still excludes passwd/utmp/terminal/allocator use.
-for unselected in getusershell setusershell endusershell getpwnam getpwuid \
+for unselected in getpwnam getpwuid \
     getutent ttyname malloc free calloc realloc; do
     if grep -Eq "[[:space:]][TW][[:space:]]${unselected}$" "$archive_symbols"; then
         fail "archive accidentally exports unselected $unselected"

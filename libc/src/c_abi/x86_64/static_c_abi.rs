@@ -311,10 +311,6 @@ mod float_parse;
 mod float_parse_locale;
 #[path = "getsubopt.rs"]
 mod getsubopt;
-#[path = "l64a.rs"]
-mod l64a;
-#[path = "a64l.rs"]
-mod a64l;
 #[path = "intmax_arithmetic.rs"]
 mod intmax_arithmetic;
 #[path = "ffs.rs"]
@@ -401,16 +397,10 @@ mod owned_passwd;
 // Conventional account-file compatibility owners compose the existing local
 // passwd parser and owned FILE/cancellation state. They remain confined to
 // installed owned products; the frozen default archive does not gain a
-// shadow cursor, usershell state, or legacy effective-user-name provider.
+// shadow cursor.
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_shadow.rs"]
 mod owned_shadow;
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_usershell.rs"]
-mod owned_usershell;
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_cuserid.rs"]
-mod owned_cuserid;
 #[cfg_attr(crabc_x86_owned_runtime, path = "owned_siginterrupt.rs")]
 #[cfg_attr(not(crabc_x86_owned_runtime), path = "siginterrupt.rs")]
 mod siginterrupt;
@@ -546,8 +536,6 @@ mod owned_pty;
 mod tcgetpgrp;
 #[path = "tcsetpgrp.rs"]
 mod tcsetpgrp;
-#[path = "getpass.rs"]
-mod getpass;
 #[path = "process_context.rs"]
 mod process_context;
 // The legacy dependency-free archive keeps its bounded fixed-storage owner so
@@ -679,10 +667,6 @@ mod stdio_format_scan;
 mod bsearch;
 #[path = "basename.rs"]
 mod basename;
-#[path = "linear_search.rs"]
-mod linear_search;
-#[path = "intrusive_queue.rs"]
-mod intrusive_queue;
 #[path = "qsort.rs"]
 mod qsort;
 #[path = "callback_algorithms.rs"]
@@ -959,13 +943,6 @@ mod hstrerror;
 mod endhostent;
 #[path = "sethostent.rs"]
 mod sethostent;
-#[path = "ether_line.rs"]
-mod ether_line;
-// The six parser/presentation/host-stub siblings of `ether_line` intentionally
-// remain a separate target-local module. The retained leaf fixture proves
-// ordinary archive extraction of `ether_line` alone does not pull them in.
-#[path = "ether.rs"]
-mod ether;
 #[path = "h_errno.rs"]
 mod h_errno;
 #[cfg(feature = "x86-resolver-runtime")]

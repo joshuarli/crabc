@@ -639,13 +639,14 @@
       "summary": {
         "candidate_only_identity_count": 0,
         "candidate_only_identity_kind_counts": {},
-        "candidate_public_header_count": 191,
-        "comparable_row_count": 1252,
+        "candidate_public_header_count": 190,
+        "comparable_row_count": 1245,
         "comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
           "candidate-only-reviewed-project-c-abi-extension": 56,
-          "matched": 1252,
-          "oracle-not-applicable": 1
+          "matched": 1245,
+          "oracle-not-applicable": 1,
+          "scope-cut": 7
         },
         "complete": false,
         "incomplete_reasons": [
@@ -653,7 +654,7 @@
           "1 pinned-musl header/profile rows are oracle-not-applicable",
           "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
         ],
-        "matched_identity_count": 295255,
+        "matched_identity_count": 288457,
         "mismatch_row_count": 0,
         "oracle_not_applicable_candidate_fact_count": 104,
         "oracle_not_applicable_row_count": 1,
@@ -668,13 +669,14 @@
         "reviewed_native_callable_extension_identity_count": 28,
         "reviewed_native_callable_extension_row_count": 28,
         "row_count": 1337,
-        "scope_cut_identity_count": 0,
+        "scope_cut_identity_count": 6798,
         "source_form_comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
           "candidate-only-reviewed-project-c-abi-extension": 56,
-          "matched": 1250,
+          "matched": 1243,
           "mismatch": 2,
-          "oracle-not-applicable": 1
+          "oracle-not-applicable": 1,
+          "scope-cut": 7
         },
         "source_form_difference_count": 2,
         "source_form_difference_row_count": 2,
@@ -688,19 +690,20 @@
       "schema": "crabc.x86_64-header-callable-feature-visibility-matrix-report/v2",
       "summary": {
         "candidate_only_callable_count": 28,
-        "candidate_public_header_count": 191,
-        "comparable_row_count": 1252,
+        "candidate_public_header_count": 190,
+        "comparable_row_count": 1245,
         "comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
           "candidate-only-reviewed-project-c-abi-extension": 56,
-          "matched": 1252,
-          "oracle-not-applicable": 1
+          "matched": 1245,
+          "oracle-not-applicable": 1,
+          "scope-cut": 7
         },
         "complete": false,
         "incomplete_reasons": [
           "1 pinned-musl header/profile rows are oracle-not-applicable"
         ],
-        "matched_callable_count": 34692,
+        "matched_callable_count": 34074,
         "mismatch_row_count": 0,
         "oracle_not_applicable_candidate_visible_callable_count": 21,
         "oracle_not_applicable_row_count": 1,
@@ -714,7 +717,7 @@
         "reviewed_native_callable_extension_callable_count": 28,
         "reviewed_native_callable_extension_row_count": 28,
         "row_count": 1337,
-        "scope_cut_callable_count": 0
+        "scope_cut_callable_count": 618
       },
       "table": "callable_feature_visibility_matrix"
     },
@@ -807,13 +810,14 @@
       "path": "compat/x86_64/generated/header_abi_matrix/report.json",
       "schema": "crabc.x86_64-header-abi-matrix-report/v2",
       "summary": {
-        "candidate_public_header_count": 191,
+        "candidate_public_header_count": 190,
         "comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
           "candidate-only-reviewed-project-c-abi-extension": 56,
-          "matched": 1250,
+          "matched": 1243,
           "mismatch": 2,
-          "oracle-not-applicable": 1
+          "oracle-not-applicable": 1,
+          "scope-cut": 7
         },
         "complete": false,
         "incomplete_reasons": [
@@ -845,7 +849,7 @@
           "flexible-tail": 31,
           "non-addressable-field": 10
         },
-        "candidate_public_header_count": 191,
+        "candidate_public_header_count": 190,
         "candidate_record_categories": {
           "anonymous-only": 452,
           "incomplete": 118
@@ -853,8 +857,9 @@
         "candidate_record_count": 2615,
         "comparison_counts": {
           "candidate-only-reviewed-project-c-abi-extension": 56,
-          "matched": 1280,
-          "oracle-not-applicable": 1
+          "matched": 1273,
+          "oracle-not-applicable": 1,
+          "scope-cut": 7
         },
         "complete": false,
         "incomplete_reasons": [
@@ -887,9 +892,9 @@
       "path": "compat/x86_64/header_callable_disposition.json",
       "schema": "crabc.x86_64-header-callable-disposition-report/v2",
       "summary": {
-        "candidate_external_callable_count": 1526,
-        "declared_unverified_feature_callable_count": 314,
-        "default_static_callable_count": 1160,
+        "candidate_external_callable_count": 1508,
+        "declared_unverified_feature_callable_count": 310,
+        "default_static_callable_count": 1146,
         "deferred_resolution_counts": {
           "compiler-builtin": 1,
           "consumer-supplied": 1,
@@ -898,8 +903,8 @@
         "final_provider_archive_closure_complete": false,
         "header_declaration_parity_complete": false,
         "header_ownership_routing_complete": true,
-        "missing_reference_declaration_name_count": 0,
-        "missing_reference_declaration_record_count": 0,
+        "missing_reference_declaration_name_count": 18,
+        "missing_reference_declaration_record_count": 107,
         "missing_reference_declaration_routing_complete": true,
         "primary_disposition_exact_coverage": true,
         "reviewed_native_callable_extension_provider_route_count": 1,

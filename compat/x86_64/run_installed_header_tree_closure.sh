@@ -17,13 +17,18 @@ readonly MUSL_ORACLE_RUNNER="$ROOT_DIR/compat/x86_64/run_musl_oracle.sh"
 readonly MUSL_ORACLE_PROBE="$ROOT_DIR/compat/x86_64/musl_oracle_probe.c"
 readonly LINUX_UAPI_RUNNER="$ROOT_DIR/compat/x86_64/run_linux_5_10_uapi.sh"
 readonly INVENTORY="$ROOT_DIR/compat/x86_64/public_headers.txt"
+readonly SCOPE_CUT_RECORD="$ROOT_DIR/compat/x86_64/header_callable_disposition.py"
+readonly SCOPE_CUT_CONTRACT="$ROOT_DIR/compat/x86_64/header_callable_disposition.toml"
 readonly CXX_CLOSURE_PROBE="$ROOT_DIR/compat/x86_64/header_cxx_closure.cpp"
 readonly REPORT_DIR="$ROOT_DIR/compat/reports/x86_64/installed-header-tree-closure"
 readonly REPORT_PATH="$REPORT_DIR/latest.tsv"
+# The counts are the pinned-musl baseline. Whole headers that the scope-cut
+# record removes leave the installed tree, so the candidate and record counts
+# are derived from it below.
 readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183
-readonly EXPECTED_CANDIDATE_PUBLIC_HEADER_COUNT=191
+readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=191
 readonly EXPECTED_PROFILE_COUNT=7
-readonly EXPECTED_RECORD_COUNT=1337
+readonly BASELINE_RECORD_COUNT=1337
 readonly -a ORACLE_NOT_APPLICABLE_ROWS=(aio.h:c11-strict aio.h:cxx17-strict)
 
 fail() {
@@ -160,6 +165,12 @@ prepare_materialized_runner() {
     copy_runner_input "$LINUX_UAPI_RUNNER" "$project_root/compat/x86_64/run_linux_5_10_uapi.sh"
     copy_runner_input "$INVENTORY" "$project_root/compat/x86_64/public_headers.txt"
     copy_runner_input "$CXX_CLOSURE_PROBE" "$project_root/compat/x86_64/header_cxx_closure.cpp"
+    # The copied runner reads the scope-cut record to reconcile its tree.
+    copy_runner_input "$SCOPE_CUT_RECORD" "$project_root/compat/x86_64/header_callable_disposition.py"
+    copy_runner_input "$SCOPE_CUT_CONTRACT" "$project_root/compat/x86_64/header_callable_disposition.toml"
+    for module in header_callable_extension_contract header_callable_linkage_audit; do
+        copy_runner_input "$ROOT_DIR/compat/x86_64/$module.py" "$project_root/compat/x86_64/$module.py"
+    done
 
     # Repoint exactly the existing runner's candidate tree. Every compiler
     # argument, profile, oracle exception, trace check, row count, and report
@@ -189,6 +200,15 @@ done
 [ -f "$MUSL_ORACLE_PROBE" ] || fail "missing pinned musl oracle probe"
 [ -f "$INVENTORY" ] || fail "missing checked-in public-header inventory"
 [ -f "$CXX_CLOSURE_PROBE" ] || fail "missing focused C++ header-closure probe"
+[ -f "$SCOPE_CUT_RECORD" ] && [ -f "$SCOPE_CUT_CONTRACT" ] || fail "missing scope-cut record"
+scope_cut_headers="$(python3 -B "$SCOPE_CUT_RECORD" --scope-cut-headers)" ||
+    fail "cannot read the scope-cut record"
+scope_cut_count=0
+if [ -n "$scope_cut_headers" ]; then
+    scope_cut_count="$(printf '%s\n' "$scope_cut_headers" | wc -l | tr -d '[:space:]')"
+fi
+expected_candidate_public_header_count=$((BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT - scope_cut_count))
+expected_record_count=$((BASELINE_RECORD_COUNT - scope_cut_count * EXPECTED_PROFILE_COUNT))
 
 readonly temporary_root="${TMPDIR:-}"
 case "$temporary_root" in
@@ -231,11 +251,13 @@ if ! TMPDIR="$materialized_temporary" "$materialized_project/compat/x86_64/run_c
 fi
 [ -f "$child_report" ] && [ ! -L "$child_report" ] ||
     fail "existing closure runner did not produce a regular report"
-grep -Fxq "# record_count=$EXPECTED_RECORD_COUNT" "$child_report" ||
-    fail "existing closure report lost the 1,337-row contract"
+grep -Fxq "# record_count=$expected_record_count" "$child_report" ||
+    fail "existing closure report lost the $expected_record_count-row contract"
 grep -Fxq "# pinned_public_header_count=$EXPECTED_PINNED_PUBLIC_HEADER_COUNT" "$child_report" ||
     fail "existing closure report lost the pinned public-header inventory"
-grep -Fxq "# candidate_public_header_count=$EXPECTED_CANDIDATE_PUBLIC_HEADER_COUNT" "$child_report" ||
+grep -Fxq "# scope_cut_header_count=$scope_cut_count" "$child_report" ||
+    fail "existing closure report lost the recorded scope-cut headers"
+grep -Fxq "# candidate_public_header_count=$expected_candidate_public_header_count" "$child_report" ||
     fail "existing closure report lost the materialized candidate public-header inventory"
 grep -Fq "# profiles=c11-gnu cxx17-gnu c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict" \
     "$child_report" || fail "existing closure report lost the seven-profile contract"
@@ -271,8 +293,8 @@ report_tmp="$(mktemp "$REPORT_DIR/.latest.tsv.tmp.XXXXXX")"
     printf '# manifest=deterministic relative-path plus SHA-256; sha256=%s\n' "$source_manifest_sha256"
     printf '# closure_runner=run_candidate_header_closure.sh redirected only to the materialized usr/include\n'
     printf '# oracle=pinned musl 1.2.6; linux_uapi=hash-pinned Linux 5.10; candidate_compiler=raw GCC with -nostdinc\n'
-    printf '# closure_contract=%s records; aio strict oracle-not-applicable rows=%s\n' \
-        "$EXPECTED_RECORD_COUNT" "${#ORACLE_NOT_APPLICABLE_ROWS[@]}"
+    printf '# closure_contract=%s records; %s recorded scope-cut headers; aio strict oracle-not-applicable rows=%s\n' \
+        "$expected_record_count" "$scope_cut_count" "${#ORACLE_NOT_APPLICABLE_ROWS[@]}"
     printf '# scope=header-tree closure only; not ABI/layout/linkage/sysroot/promotion/public-support parity\n'
     printf '# result=pass\n'
     printf '# candidate-closure-report-begin\n'
@@ -283,4 +305,4 @@ report_tmp=''
 chown "$(python3 "$ROOT_DIR/compat/x86_64/file_metadata.py" owner "$ROOT_DIR")" "$REPORT_DIR" "$REPORT_PATH"
 
 printf 'x86 installed header-tree closure: PASS (%s records; %s)\n' \
-    "$EXPECTED_RECORD_COUNT" "$REPORT_PATH"
+    "$expected_record_count" "$REPORT_PATH"

@@ -47,15 +47,6 @@ Next: 36
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-35 · P2 · Native header-closure runners ignore the scope-cut record
-
-- **Area:** Harness runners · N3 scope cuts
-- **Where:** compat/x86_64/run_public_header_surface.sh, run_candidate_header_closure.sh, run_installed_header_tree_closure.sh, run_selected_header_install_projection.sh and selected_header_install_projection.py (`EXPECTED_*` counts 183/191/1281/1337); the literal-phrase checks for them in validate_parity_ledger.py
-- **Problem:** The generator checks and the parity validator subtract the headers named by recorded scope cuts in header_callable_disposition.toml. These native runners do not. They still iterate all 183 paths in public_headers.txt against the project tree and require fixed counts, so a qualification run fails on the first deleted public header (for example `netinet/ether.h`). A callable-only cut does not affect them.
-- **Recommendation:** Have each runner read the recorded cut headers through header_callable_disposition.load_scope_cut_record, then derive its pinned and candidate rosters and expected counts from that record. Replace the validator's literal-count phrase checks for these runners with a behavioral run (see CRAB-9).
-- **Fix with:** single-source-of-truth
-- **Effort:** M
-
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
 
 - **Area:** compat · qualification

@@ -3,7 +3,7 @@
 //! This leaf owns exactly the public `qsort` entry and its non-exported
 //! smoothsort worker. It sorts caller-owned contiguous byte records through one
 //! caller-owned two-argument C comparison callback. It is not a public
-//! `qsort_r`/`__qsort_r` ABI, `bsearch`, lfind/lsearch, `search.h` trees or
+//! `qsort_r`/`__qsort_r` ABI, `bsearch`, `search.h` trees or
 //! hashes, locale-aware ordering, callback registration, C++ exception or C
 //! longjmp transport across Rust, libc.so, a CRT, a loader, or a sysroot.
 //!

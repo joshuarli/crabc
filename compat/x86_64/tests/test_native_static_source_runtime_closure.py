@@ -298,8 +298,8 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
         self.assertIsNone(profile["builds_crabc_mimalloc"])
         self.assertIsNone(profile["staticlib_runtime_names"])
         self.assertIsNone(profile["libc_externs"])
-        self.assertEqual(CLOSURE.normalized_features(" x86-a64l  x86-crypt,x86-scandir "),
-                         "x86-a64l,x86-crypt,x86-scandir")
+        self.assertEqual(CLOSURE.normalized_features(" x86-ualarm  x86-crypt,x86-scandir "),
+                         "x86-ualarm,x86-crypt,x86-scandir")
         self.assertEqual(CLOSURE.source_runtime_profile("x86-legacy-misc ")["name"], "selected-static-legacy-misc")
         for malformed in ("--all-features", "crabc-libc/x86-crypt", "dep:rand_pcg", "X86-crypt"):
             with self.subTest(features=malformed):

@@ -182,7 +182,6 @@ _ns_flagdata
 _pthread_cleanup_pop
 _pthread_cleanup_push
 _setjmp
-a64l
 abs
 accept
 accept4
@@ -385,13 +384,6 @@ erfcf
 erfcl
 erff
 erfl
-ether_aton
-ether_aton_r
-ether_hostton
-ether_line
-ether_ntoa
-ether_ntoa_r
-ether_ntohost
 euidaccess
 eventfd
 eventfd_read
@@ -540,7 +532,6 @@ getopt
 getopt_long
 getopt_long_only
 getpagesize
-getpass
 getpeername
 getpgid
 getpgrp
@@ -607,7 +598,6 @@ inotify_add_watch
 inotify_init
 inotify_init1
 inotify_rm_watch
-insque
 ioctl
 ioperm
 iopl
@@ -673,7 +663,6 @@ jnf
 jrand48
 kill
 killpg
-l64a
 labs
 lchmod
 lchown
@@ -682,7 +671,6 @@ ldexp
 ldexpf
 ldexpl
 ldiv
-lfind
 lgamma
 lgamma_r
 lgammaf
@@ -726,7 +714,6 @@ lrintl
 lround
 lroundf
 lroundl
-lsearch
 lseek
 lsetxattr
 lstat
@@ -981,7 +968,6 @@ remainderf
 remainderl
 remove
 removexattr
-remque
 remquo
 remquof
 remquol

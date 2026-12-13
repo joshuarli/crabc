@@ -117,8 +117,8 @@ coverage-ledger edit and settlement transition. Continue family by family.
 Partial cuts can record callables only. A family that removes a type, object
 or non-callable macro from a retained header (for example `getdate_err` or
 `struct file_handle`) needs its own baseline change. Before the first
-whole-header cut is qualified, the native header-closure runners must read
-the cut record (CRAB-35).
+whole-header cut is qualified, the native header-closure runners read the
+cut record and derive their rosters and counts from it.
 
 **Joint guest qualification, 2026-12-13: steps 1 and 3 pass; step 2 blocked.**
 The [run](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)

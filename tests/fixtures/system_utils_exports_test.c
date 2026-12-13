@@ -28,29 +28,7 @@ static int compare_ints_with_direction(const void *left, const void *right, void
 
 int main(void)
 {
-    const long value = 0x23456789L;
-    char *encoded;
-    long decoded;
     int priority;
-
-    encoded = l64a(value);
-    if (!encoded || !*encoded)
-        return 1;
-    decoded = a64l(encoded);
-    if (decoded != value)
-        return 2;
-    if (a64l(l64a(0xdeadbeefL)) != (long)(int32_t)0xdeadbeef)
-        return 3;
-    /* a64l retains the low 32-bit payload, even though long is 64-bit. */
-    if (a64l("./0123") != (long)(int32_t)((1u << 6) + (2u << 12) +
-                                            (3u << 18) + (4u << 24) +
-                                            (5u << 30)))
-        return 4;
-    if (a64l("2!") != 4)
-        return 5;
-    encoded = l64a(0);
-    if (!encoded || *encoded)
-        return 6;
 
     if (bsd_signal(SIGUSR1, SIG_IGN) != SIG_DFL)
         return 7;
@@ -68,20 +46,12 @@ int main(void)
         return 12;
 
     {
-        /* lsearch may append one value, so reserve that caller-owned slot. */
-        int values[6] = {1, 3, 5, 7, 9};
+        int values[5] = {1, 3, 5, 7, 9};
         int key = 5;
         size_t count = 5;
         int *found = bsearch(&key, values, count, sizeof(values[0]), compare_ints);
         if (!found || *found != 5)
             return 13;
-        found = lfind(&key, values, &count, sizeof(values[0]), compare_ints);
-        if (!found || *found != 5)
-            return 14;
-        key = 6;
-        found = lsearch(&key, values, &count, sizeof(values[0]), compare_ints);
-        if (!found || *found != 6 || count != 6)
-            return 15;
 
         int sortable[] = {1, 4, 2, 3};
         int reverse = 1;

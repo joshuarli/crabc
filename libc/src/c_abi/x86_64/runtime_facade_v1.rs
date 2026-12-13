@@ -78,8 +78,7 @@ extern "C" {
 #[allow(improper_ctypes)]
 unsafe extern "C" {
     // The fixed-buffer backend is private to the stream engine module; its
-    // one C definition in this libc binds locally in the shared link. This
-    // repeats `owned_usershell`'s declaration of the same symbol.
+    // one C definition in this libc binds locally in the shared link.
     fn fmemopen(buffer: *mut c_void, size: usize, mode: *const c_char) -> *mut StandardStream;
 }
 

@@ -113,7 +113,6 @@ source_owners = [
   "crabc-rs/src/io.rs",
   "crabc-rs/src/mm.rs",
   "crabc-rs/src/net.rs",
-  "crabc-rs/src/ethers.rs",
   "crabc-rs/src/pattern.rs",
   "crabc-rs/src/pipe.rs",
   "crabc-rs/src/param.rs",
@@ -468,8 +467,6 @@ capabilities = [
   "thread.cpu-affinity-mutation",
   "network.byte-order",
   "network.ipv6-constants",
-  "network.ethernet-database",
-  "network.ethernet-codec",
   "network.ipv4-classful",
   "network.ipv4-legacy-codec",
   "network.ip-address-types",
@@ -2024,7 +2021,6 @@ native_evidence = [
   { state = "required", command = "./scripts/dev-x86_64.sh libc-isatty", scope = "The completed selected-private static descriptor-observation artifact is recorded under libc.posix-runtime as `verified_artifact`; it does not close terminal, descriptor, header, or archive families." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-tcgetpgrp", scope = "The completed selected-private static foreground-group-observation artifact is recorded under libc.posix-runtime as `verified_artifact`; it does not close terminal, session, process-control, header, or archive families." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-tcsetpgrp", scope = "The completed selected-private static foreground-group-assignment artifact is recorded under libc.posix-runtime as `verified_artifact`; it does not close terminal, session, process-control, header, or archive families." },
-  { state = "required", command = "./scripts/dev-x86_64.sh libc-getpass", scope = "The completed historical static terminal-input artifact is recorded under libc.posix-runtime as `verified_artifact`; it does not close a terminal, password, session, or archive family." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-process-context", scope = "The completed static artifact is recorded under libc.posix-runtime as `verified_artifact`; aggregate header/layout closure remains required." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-child-reaping", scope = "The completed static artifact is recorded under libc.posix-runtime as `verified_artifact`; aggregate header/layout closure remains required." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-immediate-termination", scope = "The completed static artifact is recorded under libc.posix-runtime as `verified_artifact`; aggregate header/layout closure remains required." },
@@ -2685,7 +2681,6 @@ source_owners = [
   "libc/src/c_abi/x86_64/uts_identity.rs",
   "libc/src/c_abi/x86_64/termios_control.rs",
   "libc/src/c_abi/x86_64/ctermid.rs",
-  "libc/src/c_abi/x86_64/getpass.rs",
   "libc/src/filesystem_paths_exports.rs",
   "libc/src/filesystem_stats_exports.rs",
   "libc/src/lib.rs",
@@ -3304,51 +3299,6 @@ x86_abi_prerequisites = [
 x86_header_prerequisites = ["The focused pinned-musl/project-header-first strict, POSIX, X/Open, GNU, and BSD C11/C++17 gate proves the unconditional `int tcsetpgrp(int, pid_t)` `unistd.h` declaration, exact C++ C linkage, and project `features.h`/`bits/alltypes.h` provenance. It selects no terminal behavior, static archive linkage, installed-header completion, or public x86 support."]
 native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-tcsetpgrp", scope = "Pinned-musl/project C/C++ header compilation plus equivalent pinned-musl C execution and a true dependency-free x86 crabc-libc archive with a `-nostdlib -static` candidate under a deterministic timeout. The fixture proves distinct in-session foreground-group assignment and stale-errno preservation, invalid-fd EBADF, and /dev/null ENOTTY. Its child-only raw fork/setsid/TIOCSCTTY/setpgid devpts transition supplies a kernel precondition and a distinct target group only; the archive neither exports nor selects it as session/process-control policy. The gate audits exact crate-owned exports, initial-TLS errno, no interpreter/DT_NEEDED/unresolved symbol or dynamic-TLS resolver, direct tcsetpgrp ioctl=16/TIOCSPGRP=0x5410 code, raw TIOCGPGRP postcondition, and absence of TCGETS/TCSETS, TIOCGSID, or terminal naming/password/PTY/session helpers. It excludes terminal discovery, terminal path/session discovery, termios mutation/control, PTY/session policy, tcgetpgrp, tcgetsid, ttyname, getpass, generic ioctl, dynamic runtime, family completion, promotion, and public x86 support." }]
 oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source mapping: src/unistd/tcsetpgrp.c supplies the fixed TIOCSPGRP private-int-copy behavior oracle." }, { kind = "kernel-abi", source = "Linux 5.10 x86-64 ABI", role = "ioctl=16 register words, TIOCSPGRP=0x5410 private pid input, EBADF/ENOTTY, and child-only devpts foreground-group fixture contract." }, { kind = "elf-abi", source = "System V AMD64 psABI", role = "int/pid_t argument/result ABI and static initial-exec TLS Variant-II fixture contract." }]
-
-[[family.verified_artifact]]
-id = "static-c-getpass"
-description = "Private native x86 selected-static-archive historical `getpass` terminal-input boundary inside still-planned `libc.posix-runtime`. One dependency-free `crabc-libc` archive resolves only `getpass` into its ordinary 128-byte C static result buffer after an equivalent pinned-musl execution. The leaf opens the calling process's `/dev/tty` with `O_RDWR|O_NOCTTY|O_CLOEXEC`, saves the public x86 termios image, applies canonical no echo/no signal input with `TCSAFLUSH`, performs musl's private fixed `TCSBRK` drain request, optionally writes a prompt, reads one line, restores the saved image, writes a newline, and closes the temporary descriptor. The fixture proves the direct no-controlling-terminal `ENXIO` result, prompt and newline behavior without echoing the secret to the PTY master, static-buffer reuse/127-byte truncation, and exact terminal restoration. It has no Rust secret type or password API and selects no account database, environment, utmp, NSS, C PTY allocator, generic ioctl, process/session helper, cancellation protocol, terminal policy framework, static-buffer thread safety, secret-memory erasure, dynamic runtime, CRT, loader, sysroot, family completion, promotion, or public x86 support. The existing `getlogin`/`getlogin_r` archive siblings remain separately owned by `static-c-login-name` and are not selected by this candidate."
-source_owners = [
-  "compat/upstreams.toml",
-  "libc/Cargo.toml",
-  "libc/src/lib.rs",
-  "libc/src/c_abi/x86_64/static_c_abi.rs",
-  "libc/src/c_abi/x86_64/errno.rs",
-  "libc/src/c_abi/x86_64/syscall.rs",
-  "libc/src/c_abi/x86_64/termios_control.rs",
-  "libc/src/c_abi/x86_64/getpass.rs",
-  "include/errno.h",
-  "include/fcntl.h",
-  "include/termios.h",
-  "include/unistd.h",
-  "include/features.h",
-  "include/bits/alltypes.h",
-  "include/sys/syscall.h",
-  "include/bits/syscall.h",
-  "compat/x86_64/getpass_header_abi_probe.c",
-  "compat/x86_64/getpass_header_abi_probe.cpp",
-  "compat/x86_64/run_getpass_header_abi.sh",
-  "compat/x86_64/static_c_abi_exports.txt",
-  "compat/x86_64/libc_getpass_probe.c",
-  "compat/x86_64/libc_getpass_start.S",
-  "compat/x86_64/run_libc_getpass.sh",
-  "compat/x86_64/tests/test_parity_ledger.py",
-  "compat/x86_64/tests/test_runner.py",
-  "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/README.md",
-  "plan.md",
-  "scripts/dev-x86_64.sh",
-  "scripts/check_structure.py",
-]
-x86_abi_prerequisites = [
-  "The installed x86 public struct termios is 60-byte align-4 C storage, while the selected named tcgetattr/tcsetattr sibling forwards only Linux's shared 36-byte TCGETS/TCSETSF kernel prefix. getpass retains a complete public image locally so its restore preserves the caller-visible tail",
-  "Linux x86-64 open=2 receives the fixed `/dev/tty` pointer and O_RDWR=2|O_NOCTTY=0x100|O_CLOEXEC=0x80000 in rdi/rsi, then read=0, write=1, close=3, and ioctl=16 use the normal rdi/rsi/rdx register order. The fixed private TCSBRK=0x5409 drain uses argument one. A process without a controlling terminal receives the raw ENXIO=6 result from the open operation",
-  "The historical C result is exactly one process-global 128-byte writable buffer. The selected read reserves its final byte for a terminator when the input fills the buffer and removes one trailing newline when present; it does not introduce Rust ownership, concurrent safety, or secret-memory wiping",
-  "The final static candidate has a PT_TLS errno datum with direct initial-exec TPOFF access and no TLSGD/TLSLD/TLSDESC/GOTTPOFF/DTPMOD/DTPOFF model form or __tls_get_addr; fixture-local startup writes one Variant-II thread-pointer self word at %fs:0 without claiming CRT/TLS lifecycle",
-]
-x86_header_prerequisites = ["The focused pinned-musl/project-header-first C11/C++17 gate proves the GNU/BSD-selected char *getpass(const char *) declaration and unmangled C++ reference from unistd.h through features.h/bits/alltypes.h. It also proves that strict POSIX, POSIX.1-2008, and X/Open profiles hide the historical extension. This header-only check does not establish terminal behavior, static archive linkage, installed-header completion, or public x86 support."]
-native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-getpass", scope = "Pinned-musl/project GNU/BSD C/C++ header compilation plus equivalent pinned-musl C execution and a true dependency-free x86 crabc-libc archive with a `-nostdlib -static` candidate under a deterministic timeout. The fixture-local raw devpts setup is harness-only and proves getpass's no-controlling-terminal ENXIO result; optional prompt and newline output; no echo of the answer to the PTY master; the one shared 128-byte static result buffer with 127-byte truncation; and exact 36-byte terminal-record restoration across two calls. The gate audits exact crate-owned exports, initial-TLS errno, no interpreter/DT_NEEDED/unresolved symbol or dynamic-TLS resolver, direct getpass open=2/O_CLOEXEC code, private TCSBRK drain composition, and no forkpty/openpty/login_tty/vhangup/TIOCGPTPEER delegation. It excludes C PTY/session APIs, generic ioctl, account data, Rust secret APIs, cancellation, terminal policy, dynamic runtime, family completion, promotion, and public x86 support." }]
-oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source mapping: src/legacy/getpass.c supplies the historical /dev/tty/O_CLOEXEC, termios/drain, prompt, static-buffer, restoration, newline, and errno behavior oracle." }, { kind = "kernel-abi", source = "Linux 5.10 x86-64 ABI", role = "open/read/write/close/ioctl calling words, /dev/tty ENXIO behavior, devpts fixture session, and TCGETS/TCSETSF/TCSBRK terminal state contract." }, { kind = "elf-abi", source = "System V AMD64 psABI", role = "C pointer/result ABI, process-global C static storage, static initial-exec TLS, and Variant-II thread-pointer fixture contract." }]
 
 [[family.verified_artifact]]
 id = "static-c-mktemp"
@@ -18729,88 +18679,6 @@ native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc
 oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source, unconditional stdlib declaration, and executable behavior oracle for src/stdlib/bsearch.c::bsearch: midpoint selection, signed comparator branches, found pointer, miss, and zero-count behavior." }, { kind = "elf-abi", source = "System V AMD64 psABI", role = "LP64 five-argument function/callback register convention, pointer/int result ABI, C++ C linkage, and true-static ET_EXEC closure." }]
 
 [[family.verified_artifact]]
-id = "static-c-linear-search"
-description = "Private native x86 selected-static-archive `lfind`/`lsearch` compatibility artifact inside still-planned `libc.c-abi-compat`. One dependency-free `crabc-libc` archive resolves exactly the paired linear lookup/append entries into a freestanding C fixture after an equivalent pinned-musl execution. Musl's complete `src/search/lsearch.c` leaf retains its forward first matching record scan over valid caller-owned records: direct and function-pointer calls cover lfind's first duplicate/miss result without count mutation, an existing lsearch hit, a missed `lsearch` copy/count update at the caller-owned spare record, a non-int record width, and zero elements without a callback. The final candidate rejects `bsearch`, `qsort`, `qsort_r`, `__qsort_r`, search-container helpers, byte-copy helpers, TLS/errno, allocation, locale, locks, syscalls, and runtime state. This capability-free ABI artifact does not select general sorting/searching or callback ownership, C longjmp/C++ exception transport, libc.so, CRT, loader, sysroot, family completion, promotion, or public x86 support."
-source_owners = [
-  "compat/upstreams.toml",
-  "libc/Cargo.toml",
-  "libc/src/lib.rs",
-  "libc/src/c_abi/x86_64/static_c_abi.rs",
-  "libc/src/c_abi/x86_64/linear_search.rs",
-  "include/features.h",
-  "include/bits/alltypes.h",
-  "include/stddef.h",
-  "include/search.h",
-  "compat/x86_64/linear_search_header_abi_probe.c",
-  "compat/x86_64/linear_search_header_abi_probe.cpp",
-  "compat/x86_64/run_linear_search_header_abi.sh",
-  "compat/x86_64/static_c_abi_exports.txt",
-  "compat/x86_64/libc_linear_search_probe.c",
-  "compat/x86_64/libc_linear_search_start.S",
-  "compat/x86_64/run_libc_linear_search.sh",
-  "compat/x86_64/tests/test_parity_ledger.py",
-  "compat/x86_64/tests/test_runner.py",
-  "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/README.md",
-  "plan.md",
-  "scripts/dev-x86_64.sh",
-  "scripts/check_structure.py",
-]
-x86_abi_prerequisites = [
-  "The SysV AMD64 LP64 C ABI passes lfind/lsearch(key, base, nelp, width, cmp) in rdi/rsi/rdx/rcx/r8, returns the found or appended mutable record pointer (or NULL) in rax, and invokes cmp(key, record) with two pointers in rdi/rsi and a signed four-byte int result in eax.",
-  "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417 maps src/search/lsearch.c::{lsearch,lfind} directly to the paired forward loops. On the C-defined record-array domain, lfind keeps *nelp unchanged and a missed lsearch writes n + 1 before copying width bytes to record n; lsearch's source memcpy requires a distinct destination range.",
-  "The final `-nostdlib -static` candidate has no interpreter, DT_NEEDED, unresolved symbol, PT_TLS, errno path, allocation, locale, byte-copy helper, or ambient runtime dependency. It exposes lfind/lsearch while rejecting bsearch, qsort_r, and search-container helpers; apart from the test entry's one exit syscall, its linear-search closure has no syscall boundary.",
-]
-x86_header_prerequisites = [
-  "The focused pinned-musl/project-first C11/C++17 `<search.h>` matrix proves unconditional `void *lfind(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))` and `void *lsearch(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))` under strict, POSIX, X/Open, GNU, and BSD profiles, with exact function-pointer types and unmangled C++ linkage. It selects no tree/hash declaration, general search lifecycle, archive linkage, installed-header completion, or public x86 support.",
-]
-native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-linear-search", scope = "Pinned-musl/project C11/C++ header compilation plus equivalent pinned-musl C execution and one true dependency-free x86 crabc-libc `-nostdlib -static` candidate. The fixture proves the SysV callback ABI through direct and function-pointer calls; lfind's first matching record and miss without count mutation; lsearch's existing hit; a non-int stride miss copy and count increment; and zero-count callback suppression. It audits exact crate-owned export closure, no interpreter/DT_NEEDED/unresolved symbol/PT_TLS/errno/allocation/locale/panic path, no byte-copy helper, and no linear-search syscall beyond the fixture entry. It rejects bsearch/qsort/qsort_r plus search-container extraction. It does not select general sorting/searching or callback ownership, libc.so, CRT, loader, sysroot, family promotion, or public x86 support." }]
-oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source, unconditional search.h declaration, and executable behavior oracle for src/search/lsearch.c::{lsearch,lfind}: forward first-match lookup, unchanged count for lfind and existing lsearch hits, missed append/copy/count order, and zero-count callback suppression." }, { kind = "elf-abi", source = "System V AMD64 psABI", role = "LP64 five-argument function/two-pointer callback register convention, mutable pointer/int result ABI, C++ C linkage, and true-static ET_EXEC closure." }]
-
-[[family.verified_artifact]]
-id = "static-c-intrusive-queue"
-description = "Private native x86 selected-static-archive paired `insque`/`remque` compatibility artifact inside still-planned `libc.c-abi-compat`. One dependency-free `crabc-libc` archive resolves exactly musl's one `src/search/insque.c` object into a freestanding C fixture after equivalent pinned-musl execution. The caller owns a writable node whose first two pointer fields (the first two pointer words) are links: `insque(element, predecessor)` clears both links for a null predecessor, performs the null-predecessor reset, or inserts directly after a non-null predecessor; `remque(element)` reconnects each present neighbor, leaves the removed element's link words stale, and does so without clearing the removed node's own links. The final candidate rejects bsearch/lfind/lsearch/qsort and also rejects `bsearch`, `lfind`, `lsearch`, `qsort`, `qsort_r`, `__qsort_r`, tree/hash helpers, TLS/errno, allocation, byte-copy helpers, callbacks, locks, syscalls, and runtime state. This capability-free ABI artifact does not select general searching, trees, lists, containers, a queue container, queue/search lifecycle, caller-node validation, callback ownership, concurrency policy, allocator/runtime behavior, libc.so, CRT, loader, sysroot, family completion, promotion, or public x86 support. It does not alter the separately selected `search.tree-intrusive` capability accounting."
-source_owners = [
-  "compat/upstreams.toml",
-  "compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv",
-  "libc/Cargo.toml",
-  "libc/src/lib.rs",
-  "libc/src/c_abi/x86_64/static_c_abi.rs",
-  "libc/src/c_abi/x86_64/intrusive_queue.rs",
-  "include/features.h",
-  "include/bits/alltypes.h",
-  "include/stddef.h",
-  "include/search.h",
-  "compat/x86_64/intrusive_queue_header_abi_probe.c",
-  "compat/x86_64/intrusive_queue_header_abi_probe.cpp",
-  "compat/x86_64/run_intrusive_queue_header_abi.sh",
-  "compat/x86_64/static_c_abi_exports.txt",
-  "compat/x86_64/libc_intrusive_queue_probe.c",
-  "compat/x86_64/libc_intrusive_queue_start.S",
-  "compat/x86_64/run_libc_intrusive_queue.sh",
-  "compat/x86_64/tests/test_aarch64_parity_inventory.py",
-  "compat/x86_64/tests/test_parity_ledger.py",
-  "compat/x86_64/tests/test_runner.py",
-  "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/aarch64_parity_inventory.py",
-  "compat/x86_64/aarch64_parity_inventory.json",
-  "compat/x86_64/README.md",
-  "plan.md",
-  "scripts/dev-x86_64.sh",
-  "scripts/check_structure.py",
-]
-x86_abi_prerequisites = [
-  "The SysV AMD64 LP64 C ABI passes `void insque(void *element, void *pred)` in rdi/rsi and `void remque(void *element)` in rdi; each void entry returns no value. A valid caller-owned node exposes writable next and previous pointer words at offsets 0 and 8, respectively.",
-  "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417 maps `src/search/insque.c::{insque,remque}` directly to the paired state-free rewiring operations. `insque` with a null pred resets only element's two links; otherwise it saves the predecessor's successor, writes element next/previous, reconnects predecessor and successor, and `remque` reconnects only non-null neighbors without clearing its element links. The pinned AArch64 static ABI inventory fixes `insque\\tinsque.lo\\tT\\tGLOBAL\\t0\\t28` and `remque\\tinsque.lo\\tT\\tGLOBAL\\t0\\t24` in one object.",
-  "The final `-nostdlib -static` candidate has no interpreter, DT_NEEDED, unresolved symbol, PT_TLS, errno path, allocation, byte/text helper, callback, lock, or ambient runtime dependency. It exposes exactly the paired insque/remque archive owner while rejecting bsearch, lfind/lsearch, qsort/qsort_r, and tree/hash helpers; apart from the test entry's one exit syscall, the two rewiring entries have no call or syscall boundary.",
-]
-x86_header_prerequisites = [
-  "The focused pinned-musl/project-first C11/C++17 `<search.h>` matrix proves unconditional `void insque(void *, void *)` and `void remque(void *)` declarations under strict, POSIX, X/Open, GNU, and BSD profiles, with exact function-pointer types and unmangled C++ linkage. It selects no queue container/search lifecycle, archive linkage, installed-header completion, or public x86 support.",
-]
-native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-intrusive-queue", scope = "Pinned-musl/project C11/C++ header compilation plus equivalent pinned-musl C execution and one true dependency-free x86 crabc-libc `-nostdlib -static` candidate. The fixture proves null-predecessor reset and null-predecessor link clearing, insertion before a successor, neighbor reconnection, direct and function-pointer calls, remque retaining the removed node links, and intentionally stale removed-node links. It audits the exact paired one-member archive owner, no interpreter/DT_NEEDED/unresolved symbol/PT_TLS/errno/allocation/byte-text helper/panic path, no leaf call or syscall beyond the fixture entry, and rejects bsearch/lfind/lsearch/qsort plus tree/hash extraction. It does not select a queue container, queue/search lifecycle, caller-node validation, callback ownership, concurrency policy, allocator/runtime behavior, libc.so, CRT, loader, sysroot, family promotion, or public x86 support." }]
-oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source, unconditional search.h declarations, static-object ownership, and executable behavior oracle for src/search/insque.c::{insque,remque}: caller-owned first-two-word links, null-predecessor clearing, adjacent splice, neighbor reconnection, and stale removed links." }, { kind = "elf-abi", source = "System V AMD64 psABI", role = "LP64 void function register conventions, two pointer-word caller-node prefix, C++ C linkage, link-time section collection, and true-static ET_EXEC closure without TLS." }]
-
-[[family.verified_artifact]]
 id = "static-c-qsort"
 description = "Private native x86 selected-static-archive `qsort` compatibility artifact inside still-planned `libc.c-abi-compat`. One dependency-free `crabc-libc` archive resolves exactly `qsort` and its non-exported smoothsort worker into a freestanding C fixture after an equivalent pinned-musl execution. Musl's complete `src/stdlib/qsort.c` smoothsort and `src/stdlib/qsort_nr.c` two-argument comparator adapter retain their O(1) 256-byte cycling buffer, unsigned Leonardo state, and unstable equal-key behavior for valid caller-owned records: direct and function-pointer calls cover signed integer ordering, duplicate keys, record permutation, a 308-byte record width, and zero elements without a callback. The target-local private worker preserves the existing `__qsort_r`/weak `qsort_r` context-ABI behavior without extracting either symbol into this candidate. The checked multiplication guard applies only outside the valid C array domain, where musl's source multiplication/pointer expression is already undefined. The final candidate rejects `bsearch`, `__qsort_r`, `qsort_r`, search-container helpers, TLS/errno, allocation, locale, locks, syscalls, and runtime state. This capability-free ABI artifact does not select general sorting/searching or callback ownership, alter qsort_r behavior, or select libc.so, CRT, loader, sysroot, family completion, promotion, or public x86 support."
 source_owners = [
@@ -18989,93 +18857,6 @@ oracle = [
 ]
 
 [[family.verified_artifact]]
-id = "static-c-l64a"
-description = "Private native x86 selected-static-archive `l64a` artifact inside still-planned `libc.c-abi-compat`. One one-symbol Rust archive member and a true `-nostdlib -static` candidate select only musl's `l64a` low-32-bit radix-64 encoder: it casts the LP64 `long` input to `uint32_t`, emits at most six low-to-high `./0-9A-Za-z` digits, terminates one process-global `static char s[7]`, and returns that same mutable address. Musl's shared `src/misc/a64l.c` and `a64l.lo` also define the state-free `a64l` decoder; this source split deliberately excludes `a64l` and all decode behavior. Strict/POSIX C/C++ hides the declaration, while X/Open 700, GNU, and BSD profiles expose exactly unmangled `char *(long)` linkage. The shared result is non-reentrant: callers synchronize concurrent calls and copy a result before a later call overwrites it. This direct leaf owns no errno, TLS, locale, allocator, syscall, or runtime edge. It does not alter separately selected Rust-facade `numeric.scalar-legacy-callback` accounting, complete `legacy.misc`, select general numeric parsing/conversion, libc.so, CRT, loader, sysroot, family completion, promotion, or public x86 support."
-source_owners = [
-  "compat/upstreams.toml",
-  "compat/crabc-rs/coverage.toml",
-  "libc/Cargo.toml",
-  "libc/src/lib.rs",
-  "libc/src/c_abi/x86_64/static_c_abi.rs",
-  "libc/src/c_abi/x86_64/l64a.rs",
-  "include/features.h",
-  "include/bits/alltypes.h",
-  "include/stdlib.h",
-  "compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv",
-  "compat/x86_64/l64a_header_abi_probe.c",
-  "compat/x86_64/l64a_header_abi_probe.cpp",
-  "compat/x86_64/run_l64a_header_abi.sh",
-  "compat/x86_64/static_c_abi_exports.txt",
-  "compat/x86_64/libc_l64a_probe.c",
-  "compat/x86_64/libc_l64a_start.S",
-  "compat/x86_64/run_libc_l64a.sh",
-  "compat/x86_64/aarch64_parity_inventory.py",
-  "compat/x86_64/aarch64_parity_inventory.json",
-  "compat/x86_64/tests/test_aarch64_parity_inventory.py",
-  "compat/x86_64/tests/test_parity_ledger.py",
-  "compat/x86_64/tests/test_runner.py",
-  "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/README.md",
-  "plan.md",
-  "scripts/dev-x86_64.sh",
-  "scripts/check_structure.py",
-]
-x86_abi_prerequisites = [
-  "The selected SysV AMD64 LP64 C boundary passes the signed `long` input in rdi and returns the `char *` result address in rax. The source converts through `uint32_t`, so only the low 32 bits contribute; the at-most-six low-to-high six-bit digits occupy a zero-initialized seven-byte process-global object and the seventh byte always remains available for NUL.",
-  "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417 maps `src/misc/a64l.c::l64a` directly to `libc/src/c_abi/x86_64/l64a.rs`. Musl's shared `a64l.lo` and source also define `a64l`; the target-local `DIGITS` table and `remaining as u32` loop preserve `*p = digits[x & 63]; x >>= 6; *p = 0` without importing the sibling decoder or a byte-string archive leaf.",
-  "The selected static object has exactly one ordinary mutable seven-byte result buffer. Its zero-initialized first call for zero, same-address successive calls, and overwrite-visible prior pointer are differentially proved. A caller must not use a result as independent storage and must externally synchronize concurrent calls or prior-result reads; this is musl's non-reentrant static-storage contract, not TLS, locking, allocation, or a general runtime-state claim.",
-]
-x86_header_prerequisites = [
-  "The pinned-musl/project `<stdlib.h>` C11/C++17 matrix proves strict C/C++ and POSIX.1-2008 hide `l64a`, while X/Open 700, GNU, and BSD profiles expose exactly `char *(long)` with unmangled C++ linkage. The raw project pass uses `-nostdinc`/`-nostdinc++`, only compiler builtin headers, and traces project `stdlib.h`, `features.h`, and `bits/alltypes.h`; it is declaration evidence, not general stdlib/header-family completion.",
-]
-native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-l64a", scope = "Pinned-musl project-header X/Open C execution and shared `a64l.lo` provenance precede a true x86 one-member `-nostdlib -static` candidate. The C/C++ header gate ratchets strict/POSIX hiding, X/Open/GNU/BSD visibility, and unmangled linkage. The differential checks exact alphabet, low-to-high ordering, low-32-bit truncation, zero output, same-address overwrite, and reference-only stale errno. Archive and final-ELF evidence require source provenance for both `l64a`/`a64l`, select exactly `l64a` plus its seven-byte mutable result object, and reject `a64l`, unresolved symbols, interpreter/DT_NEEDED, PLT, TLS/errno, calls/syscalls, byte-string or numeric-parsing helpers, allocator, and ambient runtime inputs. This does not alter Rust-facade accounting, select legacy.misc/general numeric conversion, complete the family, promote x86, or claim public x86 support." }]
-oracle = [
-  { kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source, installed `<stdlib.h>` declaration, shared static a64l.lo provenance, and C behavior oracle for src/misc/a64l.c::l64a: uint32_t low-word conversion, exact low-to-high alphabet, seven-byte static output, same-address overwrite, and no errno. The source's separate a64l decoder half remains unselected." },
-  { kind = "elf-abi", source = "System V AMD64 psABI and pinned musl stdlib.h", role = "LP64 rdi long argument, rax mutable-char-pointer result, ordinary BSS static-object, and selected installed C/C++ declaration/linkage oracle for the freestanding candidate." },
-]
-
-[[family.verified_artifact]]
-id = "static-c-a64l"
-description = "Private native x86 `a64l` selected-static-archive artifact inside still-planned `libc.c-abi-compat`. The unconditional `a64l` owner exports exactly `a64l` in the default C ABI surface; one Rust archive member and a true `-nostdlib -static` candidate map pinned musl's state-free radix-64 decoder. It reads at most six caller bytes, stops at NUL or the first byte outside `./0-9A-Za-z`, packs each valid low-to-high six-bit digit into `uint32_t`, and returns the resulting `int32_t` through LP64 `long`, including signed bit-31 results. Musl's shared `src/misc/a64l.c` and `a64l.lo` also define `l64a`; this source split deliberately excludes its mutable seven-byte result buffer. Musl calls `strchr(digits, *s)` over its immutable literal; the target-local owner intentionally scans the same fixed 64-byte alphabet, preserving its exact match/first-invalid behavior without importing a broad byte-string archive object. Strict/POSIX C/C++ hides `a64l`, while the shared X/Open 700, GNU, and BSD gate exposes exactly unmangled `long(const char *)` linkage. The decoder owns no mutable state, errno, TLS, locale, allocator, syscall, or runtime edge. It does not complete `legacy.misc` or general numeric parsing/conversion, alter Rust-facade `numeric.scalar-legacy-callback` accounting, select libc.so, CRT, loader, sysroot, family completion, promotion, or public x86 support."
-source_owners = [
-  "compat/upstreams.toml",
-  "compat/crabc-rs/coverage.toml",
-  "libc/Cargo.toml",
-  "libc/src/lib.rs",
-  "libc/src/c_abi/x86_64/static_c_abi.rs",
-  "libc/src/c_abi/x86_64/a64l.rs",
-  "include/features.h",
-  "include/bits/alltypes.h",
-  "include/stdlib.h",
-  "compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv",
-  "compat/x86_64/l64a_header_abi_probe.c",
-  "compat/x86_64/l64a_header_abi_probe.cpp",
-  "compat/x86_64/run_l64a_header_abi.sh",
-  "compat/x86_64/static_c_abi_exports.txt",
-  "compat/x86_64/libc_a64l_probe.c",
-  "compat/x86_64/libc_a64l_start.S",
-  "compat/x86_64/run_libc_a64l.sh",
-  "compat/x86_64/tests/test_parity_ledger.py",
-  "compat/x86_64/tests/test_runner.py",
-  "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/README.md",
-  "plan.md",
-  "scripts/dev-x86_64.sh",
-  "scripts/check_structure.py",
-]
-x86_abi_prerequisites = [
-  "The SysV AMD64 LP64 C boundary passes the caller's `const char *` in rdi and returns signed `long` in rax. The decoder reads no more than six non-NUL input bytes, packs successive six-bit values into `uint32_t` at offsets 0 through 30, then converts through `int32_t` so bit 31 sign-extends in the LP64 result.",
-  "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417 maps `src/misc/a64l.c::a64l` directly to `libc/src/c_abi/x86_64/a64l.rs` from shared `a64l.lo`. Musl's `strchr(digits, *s)` step is intentionally represented by a local bounded scan of the exact immutable 64-byte `DIGITS` table; it preserves valid positions, NUL stopping, first-invalid stopping, and unsigned high-byte nonmatching without a byte-string archive dependency.",
-  "The opt-in archive feature delta is exactly public `a64l`; its one selected owner has no direct undefined runtime dependency, mutable storage, call, TLS, errno, allocator, or syscall edge. The true freestanding candidate has no l64a result object, byte-string helper, PT_TLS, interpreter, DT_NEEDED, PLT, unresolved symbol, or ambient libc input.",
-]
-x86_header_prerequisites = ["The shared pinned-musl/project `<stdlib.h>` C11/C++17 matrix independently proves strict C/C++ and POSIX.1-2008 hide both `a64l` and `l64a`, while X/Open 700, GNU, and BSD expose exact `long(const char *)` and `char *(long)` types with unmangled C++ linkage. The raw project pass uses `-nostdinc`/`-nostdinc++`, only compiler builtin headers, and traces project `stdlib.h`, `features.h`, and `bits/alltypes.h`; it is declaration evidence, not general stdlib/header-family completion."]
-native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-a64l", scope = "Pinned-musl project-header X/Open C execution and shared `a64l.lo` provenance precede a one-member `-nostdlib -static` candidate. The shared C/C++ header gate independently ratchets strict/POSIX hiding and X/Open/GNU/BSD unmangled visibility for `a64l`/`l64a`. The differential covers every alphabet position, low-to-high packing, first-invalid and high-byte stopping, NUL/six-byte bounds, signed `int32_t` result, input immutability, and reference-only stale errno. Archive evidence requires the default surface to contain exactly a64l as the unconditional owner addition and a no-dependency/no-call decoder owner, then rejects l64a, byte-string helpers, TLS/errno, dynamic/runtime, allocator, and ambient libc inputs from the candidate. It does not complete legacy.misc or general numeric parsing/conversion, complete the family, promote x86, or claim public x86 support." }]
-oracle = [
-  { kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source, installed `<stdlib.h>` declaration, shared `a64l.lo` provenance, and C behavior oracle for src/misc/a64l.c::a64l: six-byte `strchr`-alphabet search, first-invalid/NUL stop, uint32_t packing, int32_t result conversion, caller-input preservation, and no errno. The local 64-byte table scan is the recorded intentional source-level representation of that fixed immutable strchr search; l64a's separate static result half remains unselected." },
-  { kind = "elf-abi", source = "System V AMD64 psABI and pinned musl stdlib.h", role = "LP64 rdi const-char-pointer input, rax signed-long result, exact installed C/C++ declaration/linkage, one-owner static archive feature delta, and dependency-free freestanding final-ELF boundary." },
-]
-
-[[family.verified_artifact]]
 id = "static-c-alloca-builtin"
 description = "Private native x86 allocation-adjacent compiler-builtin artifact within still-planned `libc.c-abi-compat`. The project `alloca.h` byte-matches pinned musl 1.2.6: it requests size_t from bits/alltypes.h, declares the legacy spelling, and maps `alloca` exactly to `__builtin_alloca`. Pinned-musl and project-header C/C++ compile probes retain that macro with no callable alloca reference. One positive-size dynamic-request/nested-frame C fixture then executes first through pinned musl and then as a true `-nostdlib -static` candidate made with no crabc archive, only the fixture and an exit syscall shim. The candidate proves 16-byte-aligned stack storage and preserved outer-frame bytes while rejecting a callable alloca symbol, public allocator/runtime symbols, PT_TLS, interpreter, DT_NEEDED, PLT, unresolved, dynamic-TLS, and ambient-backend paths. It is not a crabc-libc archive or runtime artifact and does not select `memory.allocator-basic`, `memory.allocator-observability`, callable linkage for the declared alloca spelling, heap allocation/lifecycle/interposition, alloca(0), stack-overflow/guard policy, VLA/unwind behavior, CRT/sysroot, family promotion, or public x86 support."
 source_owners = [
@@ -19225,7 +19006,7 @@ capabilities = ["error.reporting-termination"]
 
 [[family.verified_slice]]
 id = "search.tree-intrusive"
-description = "Private native x86 selected-static-archive completion of the AArch64 `search.tree-intrusive` capability inside still-planned `libc.c-abi-compat`. This independent musl-compatible AVL leaf supplies strong `tdelete`, `tdestroy`, `tfind`, `tsearch`, and `twalk` plus hidden global archive helper `__tsearch_balance`, with no weak aliases. Caller-owned roots and keys retain duplicate identity, comparator order, deterministic AVL rotations, musl parent-return deletion, predecessor-node release, four-phase traversal, optional key destruction, allocation-failure rollback, and repeated create/destroy ownership. Musl's malloc/free node ownership is represented by private mmap/munmap nodes without any public or hidden C allocator export. This selects only the private capability: `libc.c-abi-compat` remains planned, the separate `search.hash-table` selection remains private, promotion/public_support=false is unchanged, and general allocation/containers, process/environment state, stdio/locale, and public x86 support remain outside it. Installed owned static and dynamic products instead select musl's public malloc/free node ownership, and `owned-c-abi-compat` verifies the frozen seven-spelling roster, including `insque`/`remque`, through installed libc.a and libc.so in all six product entries against pinned musl, with executable malloc-family interposition traces equal to dynamic musl."
+description = "Private native x86 selected-static-archive completion of the AArch64 `search.tree-intrusive` capability inside still-planned `libc.c-abi-compat`. This independent musl-compatible AVL leaf supplies strong `tdelete`, `tdestroy`, `tfind`, `tsearch`, and `twalk` plus hidden global archive helper `__tsearch_balance`, with no weak aliases. Caller-owned roots and keys retain duplicate identity, comparator order, deterministic AVL rotations, musl parent-return deletion, predecessor-node release, four-phase traversal, optional key destruction, allocation-failure rollback, and repeated create/destroy ownership. Musl's malloc/free node ownership is represented by private mmap/munmap nodes without any public or hidden C allocator export. This selects only the private capability: `libc.c-abi-compat` remains planned, the separate `search.hash-table` selection remains private, promotion/public_support=false is unchanged, and general allocation/containers, process/environment state, stdio/locale, and public x86 support remain outside it. Installed owned static and dynamic products instead select musl's public malloc/free node ownership, and `owned-c-abi-compat` verifies the frozen five-spelling roster through installed libc.a and libc.so in all six product entries against pinned musl, with executable malloc-family interposition traces equal to dynamic musl."
 source_owners = [
   "compat/upstreams.toml",
   "libc/Cargo.toml",
@@ -19275,7 +19056,7 @@ x86_header_prerequisites = [
 ]
 native_evidence = [
   { state = "verified", command = "./scripts/dev-x86_64.sh libc-search-tree-intrusive", scope = "Runs a six-profile pinned-musl/project C/C++ tree header matrix with negative GNU-only visibility, pinned-musl static project-header reference with wrapped malloc/free, and a true `-nostdlib -static` selected-archive candidate. It ratchets strong public and hidden-global helper ABI; proves AVL single/double rotations, ascending-tree height/traversal, comparator order, duplicate/find identity, exact tdelete parent/predecessor semantics, optional key callbacks, null/empty calls, allocation-failure rollback/retry, repeated create/destroy, RLIMIT_AS injection, mincore node unmap, and exact no-allocator export/dependency. The gate also rejects weak public tree bindings, panic machinery, dynamic TLS, unresolved symbols, interpreter/DT_NEEDED, general allocator/process/environment/stdio/locale dependencies, family promotion, hash-table capability promotion, and public x86 support." },
-  { state = "verified", command = "./scripts/dev-x86_64.sh owned-c-abi-compat", scope = "Builds one owned static and dynamic product pair and compiles one installed-header object through the installed dynamic driver. That object runs unchanged through pinned static musl and the sealed owned static ET_EXEC, static PIE, dynamic PIE, and dynamic non-PIE links, dynamic ones by kernel and direct-interpreter entry; stdout, stderr, and status must equal musl for every scenario. owned_c_abi_provider_closure.py then compares the capability's frozen coverage.toml roster in the owned libc.a and libc.so with pinned musl libc.a/libc.so: type, binding, visibility, version, archive-index extraction, and whole-library storage identity (each spelling shares its address only with the spellings musl shares it with). It does not claim family completion, promotion, or public x86 support. Its search scenario covers AVL insertion, duplicate identity, find/delete parent results, four-phase walks, tdestroy key release, repeated cycles, and linear and circular insque/remque queues; its tree interposition scenario compares public allocation traces with dynamic musl." },
+  { state = "verified", command = "./scripts/dev-x86_64.sh owned-c-abi-compat", scope = "Builds one owned static and dynamic product pair and compiles one installed-header object through the installed dynamic driver. That object runs unchanged through pinned static musl and the sealed owned static ET_EXEC, static PIE, dynamic PIE, and dynamic non-PIE links, dynamic ones by kernel and direct-interpreter entry; stdout, stderr, and status must equal musl for every scenario. owned_c_abi_provider_closure.py then compares the capability's frozen coverage.toml roster in the owned libc.a and libc.so with pinned musl libc.a/libc.so: type, binding, visibility, version, archive-index extraction, and whole-library storage identity (each spelling shares its address only with the spellings musl shares it with). It does not claim family completion, promotion, or public x86 support. Its search scenario covers AVL insertion, duplicate identity, find/delete parent results, four-phase walks, tdestroy key release, and repeated cycles; its tree interposition scenario compares public allocation traces with dynamic musl." },
 ]
 oracle = [
   { kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source, header-feature, strong/hidden ELF binding, AVL behavior, callback order, allocation rollback, deletion, and destruction oracle for include/search.h plus src/search/{tsearch,tdelete,tfind,twalk,tdestroy}.c and tsearch.h." },
@@ -19760,64 +19541,6 @@ oracle = [
   { kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source, installed `<libgen.h>` declaration, basename.lo provenance, and C behavior oracle for src/misc/basename.c::basename: strlen-backed backward scan, null/empty dot fallback, trailing slash mutation, final-component pointer, and weak same-address __xpg_basename alias. The separately mapped dirname source remains unselected." },
   { kind = "elf-abi", source = "System V AMD64 psABI and pinned musl libgen.h", role = "LP64 rdi mutable-char-pointer argument, rax char-pointer return, unmangled C++ linkage, weak same-address alias binding, and closed static ET_EXEC candidate contract." },
 ]
-
-[[family.verified_artifact]]
-id = "static-c-ether"
-description = "Private native x86 selected-static-archive complete pinned-musl `ether.c` provider artifact inside still-planned `libc.c-abi-compat`. One ordinary `crabc-libc` archive resolves all seven public source entries: `ether_aton`, `ether_aton_r`, `ether_ntoa`, `ether_ntoa_r`, `ether_line`, `ether_ntohost`, and `ether_hostton`. The two parser entries retain musl's base-16 `strtoul` grammar, destination-unchanged-on-failure rule, process-static `ether_aton` storage, and calling-thread errno effects; the two renderer entries preserve the caller/static 18-byte uppercase text buffers without selecting stdio. `ether_line`, `ether_ntohost`, and `ether_hostton` retain their exact `return -1` source bodies without dereferencing arguments, including null-pointer calls. The retained leaf runner proves its ordinary link does not select the separate conversion/provider archive member; section GC then closes unrelated sections that cohabit in ether_line's compiler-generated object. This block has no `/etc/ethers`, Ethernet database, resolver, socket, interface, allocation, stdio, libc.so, CRT, loader, sysroot, family completion, promotion, capability selection, or public x86 support."
-source_owners = [
-  "compat/upstreams.toml",
-  "libc/Cargo.toml",
-  "libc/src/lib.rs",
-  "libc/src/c_abi/x86_64/static_c_abi.rs",
-  "libc/src/c_abi/x86_64/ether_line.rs",
-  "libc/src/c_abi/x86_64/ether.rs",
-  "libc/src/c_abi/x86_64/integer_parse.rs",
-  "libc/src/c_abi/x86_64/errno.rs",
-  "libc/src/c_abi/x86_64/static_tls.rs",
-  "include/bits/alltypes.h",
-  "include/errno.h",
-  "include/net/ethernet.h",
-  "include/netinet/ether.h",
-  "include/netinet/if_ether.h",
-  "include/stdlib.h",
-  "include/stdint.h",
-  "include/sys/types.h",
-  "compat/x86_64/ether_line_header_abi_probe.c",
-  "compat/x86_64/ether_line_header_abi_probe.cpp",
-  "compat/x86_64/run_ether_line_header_abi.sh",
-  "compat/x86_64/ether_header_abi_probe.c",
-  "compat/x86_64/ether_header_abi_probe.cpp",
-  "compat/x86_64/run_ether_header_abi.sh",
-  "compat/x86_64/static_c_abi_exports.txt",
-  "compat/x86_64/libc_ether_line_probe.c",
-  "compat/x86_64/libc_ether_line_start.S",
-  "compat/x86_64/run_libc_ether_line.sh",
-  "compat/x86_64/libc_ether_probe.c",
-  "compat/x86_64/libc_ether_start.S",
-  "compat/x86_64/run_libc_ether.sh",
-  "compat/x86_64/aarch64_parity_inventory.py",
-  "compat/x86_64/aarch64_parity_inventory.json",
-  "compat/x86_64/tests/test_aarch64_parity_inventory.py",
-  "compat/x86_64/tests/test_header_callable_inventory.py",
-  "compat/x86_64/tests/test_parity_ledger.py",
-  "compat/x86_64/tests/test_runner.py",
-  "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/README.md",
-  "plan.md",
-  "scripts/dev-x86_64.sh",
-  "scripts/check_structure.py",
-]
-x86_abi_prerequisites = [
-  "The SysV AMD64 ABI passes each pointer pair for `ether_aton[_r]` and `ether_ntoa[_r]` in rdi/rsi and returns their pointers in rax; it passes each three-pointer `ether_line`/host-stub shape in rdi/rsi/rdx where applicable and returns signed int in eax. `struct ether_addr` stays a six-byte, align-one caller record and the formatter requires eighteen writable output bytes.",
-  "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417 maps `src/network/ether.c::{ether_aton_r, ether_aton, ether_ntoa_r, ether_ntoa, ether_ntohost, ether_hostton}` to `libc/src/c_abi/x86_64/ether.rs` and `ether_line` to `ether_line.rs`. The intentional two-module split preserves the former leaf's ordinary archive-selection regression, not a source semantic divergence: the runner requires each conversion/provider symbol to have a distinct generated archive owner from `ether_line` and rejects that owner from the ether_line candidate's link map. The parser calls the selected `integer_parse::strtoul` base-16 boundary, and direct fixed rendering is equivalent to musl's bounded six-field `sprintf` loop without selecting stdio.",
-  "The four conversion functions retain musl's direct C-pointer preconditions: inputs must be NUL terminated, address records readable/writable as applicable, and `ether_ntoa_r` output writable for eighteen bytes. They add no null or bounds fallback. In contrast, the three exact -1 source stubs do not dereference arguments, so valid and null pointer values return -1, leave ordinary caller storage and stale errno unchanged, and do not read `/etc/ethers`.",
-  "The full true `-nostdlib -static` candidate has no interpreter, DT_NEEDED, unresolved symbol, PLT, dynamic-TLS model, allocator, compiler runtime, stdio, syscall, resolver, socket, or ambient runtime dependency. Its selected `strtoul` scanner legitimately retains direct initial-TLS errno; the test-only first-thread bootstrap is not a CRT. The retained ether_line-only candidate proves that no complete-provider archive member is extracted through its link map, then uses section GC solely to remove unrelated cohabiting sections and remains TLS-free while rejecting all sibling final retention.",
-]
-x86_header_prerequisites = [
-  "The focused pinned-musl/project-first C11/C++17 `<netinet/ether.h>` matrix proves all seven exact pointer function types, `ETH_ALEN == 6`, six-byte align-one `struct ether_addr` layout, project-header provenance, and unmangled C++ linkage through installed `extern \"C\"` guards under strict, POSIX, X/Open, GNU, and BSD C plus strict/GNU C++ profiles. It is declaration evidence only, not installed-header completion, generic networking, archive closure, family promotion, or public x86 support.",
-]
-native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-ether", scope = "The seven-profile project/pinned-musl C/C++ header gate precedes equivalent pinned-musl C execution and a true ordinary-extraction x86 `-nostdlib -static` candidate. The shared fixture proves successful mixed-case/variable-width/prefix parsing, musl's empty-field strtoul quirk, bad/trailing/oversized destination preservation and errno effects, process-static parser/presenter storage, exact uppercase eighteen-byte rendering, and direct/function-pointer -1 host/line stubs with valid and null pointers. Archive and final-ELF evidence ratchet all ether.lo/AArch64 strong globals, all selected exports, ordinary per-symbol extraction, direct initial-TLS errno only, no interpreter/DT_NEEDED/unresolved symbol/PLT/dynamic TLS/allocator/stdio/compiler-runtime/syscall/ambient runtime, and no `/etc/ethers`, resolver, socket, or interface selection. The companion ether_line runner requires separate complete-provider archive ownership and a link map without that owner before section GC establishes its narrower TLS-free final closure. This is not Ethernet database, generic networking, libc.so, CRT, loader, sysroot, family completion, promotion, or public x86 support." }]
-oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT src/network/ether.c and unconditional netinet/ether.h declaration oracle for all seven strong ether.lo globals: strtoul parser grammar/errno and delayed destination publication, process-static address/text buffers, six-field uppercase rendering, and three no-dereference -1 stubs." }, { kind = "elf-abi", source = "System V AMD64 psABI and pinned musl x86 static object", role = "LP64 pointer/result register shapes, six-octet ether_addr caller layout, C++ C linkage, archive ownership, direct initial-TLS errno, and true-static ET_EXEC closure contract." }]
 
 [[family.verified_artifact]]
 id = "static-c-protocol-database"
@@ -21022,7 +20745,7 @@ feature_selection_source = "scripts/build_x86_64_owned_sysroot.py"
 baseline_features = ["x86-allocator-observability", "x86-allocator-runtime", "x86-allocator-string-duplication", "x86-crypt", "x86-crypt-allocator-composition", "x86-environment-runtime", "x86-legacy-misc", "x86-resolver-runtime", "x86-scandir", "x86-temporary-names"]
 enabled_features = ["x86-owned-static-runtime"]
 abi_only_callables = ["__xmknod", "__xmknodat", "_fini", "_init"]
-additive_callables = ["_Fork", "__assert_fail", "__fpending", "__fpurge", "__freadahead", "__freadptr", "__freadptrinc", "__fwriting", "_flushlbf", "abort", "acct", "acos", "acosf", "addmntent", "adjtime", "adjtimex", "aio_cancel", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "asctime", "asctime_r", "asin", "asinf", "asprintf", "at_quick_exit", "atan", "atan2", "atan2f", "atanf", "brk", "capget", "capset", "chroot", "clearerr_unlocked", "clone", "closelog", "cnd_timedwait", "ctime", "ctime_r", "cuserid", "daemon", "delete_module", "dprintf", "endgrent", "endmntent", "endpwent", "endspent", "endusershell", "endutent", "endutxent", "err", "errx", "fallocate", "fanotify_init", "fanotify_mark", "fchmodat", "fchown", "fchownat", "fdopen", "fflush_unlocked", "fgetc_unlocked", "fgetgrent", "fgetln", "fgetpwent", "fgets_unlocked", "fgetspent", "fgetwc", "fgetwc_unlocked", "fgetws", "fgetws_unlocked", "flockfile", "fma", "fmaf", "fmemopen", "fnmatch", "fopencookie", "forkpty", "fputc_unlocked", "fputs_unlocked", "fputwc", "fputwc_unlocked", "fputws", "fputws_unlocked", "fread_unlocked", "freopen", "ftrylockfile", "funlockfile", "fwide", "fwprintf", "fwrite_unlocked", "fwscanf", "get_current_dir_name", "getc_unlocked", "getchar_unlocked", "getdate", "getdelim", "getgrent", "getgrgid", "getgrgid_r", "getgrnam", "getgrnam_r", "getgrouplist", "gethostbyaddr", "gethostbyaddr_r", "gethostbyname", "gethostbyname2", "gethostbyname2_r", "gethostbyname_r", "gethostent", "getline", "getmntent", "getmntent_r", "getnetbyaddr", "getnetbyname", "getnetent", "getpwent", "getpwnam", "getpwnam_r", "getpwuid", "getpwuid_r", "gets", "getservbyname", "getservbyname_r", "getservbyport", "getservbyport_r", "getspent", "getspnam", "getspnam_r", "getusershell", "getutent", "getutid", "getutline", "getutxent", "getutxid", "getutxline", "getw", "getwc", "getwc_unlocked", "getwchar", "getwchar_unlocked", "glob", "globfree", "gmtime", "herror", "hypot", "hypotf", "init_module", "initgroups", "initstate", "isastream", "klogctl", "lckpwdf", "lio_listio", "localtime", "localtime_r", "lockf", "log1p", "log1pf", "login_tty", "mbsnrtowcs", "mkdtemp", "mknod", "mknodat", "mkostemp", "mkostemps", "mkstemp", "mkstemps", "mktime", "mount", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_timedreceive", "mq_timedsend", "mq_unlink", "mremap", "mtx_timedlock", "open_memstream", "open_wmemstream", "openlog", "openpty", "pclose", "perror", "popen", "posix_openpt", "posix_spawn", "posix_spawnp", "prctl", "preadv2", "process_vm_readv", "process_vm_writev", "pthread_cond_timedwait", "pthread_getattr_default_np", "pthread_getattr_np", "pthread_getschedparam", "pthread_kill", "pthread_mutex_setprioceiling", "pthread_mutex_timedlock", "pthread_mutexattr_setprotocol", "pthread_setattr_default_np", "pthread_setschedparam", "pthread_setschedprio", "pthread_sigmask", "pthread_timedjoin_np", "pthread_tryjoin_np", "ptrace", "ptsname", "ptsname_r", "putc_unlocked", "putchar_unlocked", "putgrent", "putpwent", "putspent", "pututline", "pututxline", "putw", "putwc", "putwc_unlocked", "putwchar", "putwchar_unlocked", "pwritev2", "quick_exit", "quotactl", "rand", "random", "realpath", "reboot", "remap_file_pages", "renameat", "sbrk", "sem_close", "sem_open", "sem_timedwait", "sem_unlink", "setbuf", "setbuffer", "setgrent", "setlinebuf", "setlogmask", "setmntent", "setns", "setpwent", "setspent", "setstate", "settimeofday", "setusershell", "setutent", "setutxent", "shm_open", "shm_unlink", "srand", "srandom", "statx", "stime", "strfmon", "strfmon_l", "strftime", "strftime_l", "strptime", "swapoff", "swapon", "swprintf", "swscanf", "symlinkat", "syscall", "syslog", "system", "tcdrain", "tcgetsid", "timer_create", "times", "ttyname", "tzset", "ulckpwdf", "umount", "umount2", "ungetwc", "unshare", "updwtmp", "updwtmpx", "utmpname", "utmpxname", "vasprintf", "vdprintf", "verr", "verrx", "vfork", "vfwprintf", "vfwscanf", "vhangup", "vmsplice", "vswprintf", "vswscanf", "vsyslog", "vwarn", "vwarnx", "vwprintf", "vwscanf", "warn", "warnx", "wcsdup", "wcsftime", "wcsftime_l", "wcsnrtombs", "wordexp", "wordfree", "wprintf", "wscanf"]
+additive_callables = ["_Fork", "__assert_fail", "__fpending", "__fpurge", "__freadahead", "__freadptr", "__freadptrinc", "__fwriting", "_flushlbf", "abort", "acct", "acos", "acosf", "addmntent", "adjtime", "adjtimex", "aio_cancel", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "asctime", "asctime_r", "asin", "asinf", "asprintf", "at_quick_exit", "atan", "atan2", "atan2f", "atanf", "brk", "capget", "capset", "chroot", "clearerr_unlocked", "clone", "closelog", "cnd_timedwait", "ctime", "ctime_r", "daemon", "delete_module", "dprintf", "endgrent", "endmntent", "endpwent", "endspent", "endutent", "endutxent", "err", "errx", "fallocate", "fanotify_init", "fanotify_mark", "fchmodat", "fchown", "fchownat", "fdopen", "fflush_unlocked", "fgetc_unlocked", "fgetgrent", "fgetln", "fgetpwent", "fgets_unlocked", "fgetspent", "fgetwc", "fgetwc_unlocked", "fgetws", "fgetws_unlocked", "flockfile", "fma", "fmaf", "fmemopen", "fnmatch", "fopencookie", "forkpty", "fputc_unlocked", "fputs_unlocked", "fputwc", "fputwc_unlocked", "fputws", "fputws_unlocked", "fread_unlocked", "freopen", "ftrylockfile", "funlockfile", "fwide", "fwprintf", "fwrite_unlocked", "fwscanf", "get_current_dir_name", "getc_unlocked", "getchar_unlocked", "getdate", "getdelim", "getgrent", "getgrgid", "getgrgid_r", "getgrnam", "getgrnam_r", "getgrouplist", "gethostbyaddr", "gethostbyaddr_r", "gethostbyname", "gethostbyname2", "gethostbyname2_r", "gethostbyname_r", "gethostent", "getline", "getmntent", "getmntent_r", "getnetbyaddr", "getnetbyname", "getnetent", "getpwent", "getpwnam", "getpwnam_r", "getpwuid", "getpwuid_r", "gets", "getservbyname", "getservbyname_r", "getservbyport", "getservbyport_r", "getspent", "getspnam", "getspnam_r", "getutent", "getutid", "getutline", "getutxent", "getutxid", "getutxline", "getw", "getwc", "getwc_unlocked", "getwchar", "getwchar_unlocked", "glob", "globfree", "gmtime", "herror", "hypot", "hypotf", "init_module", "initgroups", "initstate", "isastream", "klogctl", "lckpwdf", "lio_listio", "localtime", "localtime_r", "lockf", "log1p", "log1pf", "login_tty", "mbsnrtowcs", "mkdtemp", "mknod", "mknodat", "mkostemp", "mkostemps", "mkstemp", "mkstemps", "mktime", "mount", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_timedreceive", "mq_timedsend", "mq_unlink", "mremap", "mtx_timedlock", "open_memstream", "open_wmemstream", "openlog", "openpty", "pclose", "perror", "popen", "posix_openpt", "posix_spawn", "posix_spawnp", "prctl", "preadv2", "process_vm_readv", "process_vm_writev", "pthread_cond_timedwait", "pthread_getattr_default_np", "pthread_getattr_np", "pthread_getschedparam", "pthread_kill", "pthread_mutex_setprioceiling", "pthread_mutex_timedlock", "pthread_mutexattr_setprotocol", "pthread_setattr_default_np", "pthread_setschedparam", "pthread_setschedprio", "pthread_sigmask", "pthread_timedjoin_np", "pthread_tryjoin_np", "ptrace", "ptsname", "ptsname_r", "putc_unlocked", "putchar_unlocked", "putgrent", "putpwent", "putspent", "pututline", "pututxline", "putw", "putwc", "putwc_unlocked", "putwchar", "putwchar_unlocked", "pwritev2", "quick_exit", "quotactl", "rand", "random", "realpath", "reboot", "remap_file_pages", "renameat", "sbrk", "sem_close", "sem_open", "sem_timedwait", "sem_unlink", "setbuf", "setbuffer", "setgrent", "setlinebuf", "setlogmask", "setmntent", "setns", "setpwent", "setspent", "setstate", "settimeofday", "setutent", "setutxent", "shm_open", "shm_unlink", "srand", "srandom", "statx", "stime", "strfmon", "strfmon_l", "strftime", "strftime_l", "strptime", "swapoff", "swapon", "swprintf", "swscanf", "symlinkat", "syscall", "syslog", "system", "tcdrain", "tcgetsid", "timer_create", "times", "ttyname", "tzset", "ulckpwdf", "umount", "umount2", "ungetwc", "unshare", "updwtmp", "updwtmpx", "utmpname", "utmpxname", "vasprintf", "vdprintf", "verr", "verrx", "vfork", "vfwprintf", "vfwscanf", "vhangup", "vmsplice", "vswprintf", "vswscanf", "vsyslog", "vwarn", "vwarnx", "vwprintf", "vwscanf", "warn", "warnx", "wcsdup", "wcsftime", "wcsftime_l", "wcsnrtombs", "wordexp", "wordfree", "wprintf", "wscanf"]
 replacement_callables = ["__fbufsize", "__flbf", "__freadable", "__freading", "__fseterr", "__fsetlocking", "__fwritable", "aio_error", "clearerr", "confstr", "fclose", "feof", "feof_unlocked", "ferror", "ferror_unlocked", "fflush", "fgetc", "fgetpos", "fgets", "fileno", "fileno_unlocked", "fmtmsg", "fopen", "fpathconf", "fputc", "fputs", "fread", "fseek", "fseeko", "fsetpos", "ftell", "ftello", "fwrite", "getaddrinfo", "getc", "getchar", "getdtablesize", "getnameinfo", "getpagesize", "lchmod", "pathconf", "putc", "putchar", "puts", "regcomp", "regerror", "regexec", "regfree", "rewind", "setvbuf", "sigaltstack", "siginterrupt", "sigpause", "snprintf", "sprintf", "sscanf", "sysconf", "timer_delete", "timer_getoverrun", "timer_gettime", "timer_settime", "tmpfile", "ungetc", "vsnprintf", "vsprintf", "vsscanf"]
 aliases = [
   { name = "_IO_feof_unlocked", target = "feof", binding = "weak-same-address" },

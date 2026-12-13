@@ -182,7 +182,7 @@ grep -Eq '\$0x5413,%(esi|rsi|edx|rdx)' \
     fail "ttyname_r closure lacks isatty's fixed TIOCGWINSZ request"
 strings "$candidate" | grep -Fx '/proc/self/fd/' >/dev/null ||
     fail "ttyname_r lacks the fixed /proc/self/fd path spelling"
-if grep -Eq '[[:space:]](stat|fstat|fstatat|readlink|ttyname|tcgetattr|tcsetattr|tcgetwinsize|tcsetwinsize|tcgetpgrp|tcsetpgrp|tcgetsid|getpass|openpty|forkpty|login_tty|vhangup|posix_openpt|grantpt|unlockpt|ptsname|ptsname_r)$' \
+if grep -Eq '[[:space:]](stat|fstat|fstatat|readlink|ttyname|tcgetattr|tcsetattr|tcgetwinsize|tcsetwinsize|tcgetpgrp|tcsetpgrp|tcgetsid|openpty|forkpty|login_tty|vhangup|posix_openpt|grantpt|unlockpt|ptsname|ptsname_r)$' \
     "$work_dir/candidate-symbols"; then
     fail "ttyname_r candidate selects an excluded public helper"
 fi

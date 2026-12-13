@@ -366,6 +366,31 @@ def load_scope_cut_record(path: Path = CONTRACT_PATH) -> ScopeCutRecord:
     return ScopeCutRecord(missing_reference_groups(raw.get("missing_reference_declaration_group"), None))
 
 
+def retained_public_headers(
+    pinned: Sequence[str], candidate: Sequence[str], record: ScopeCutRecord
+) -> tuple[str, ...]:
+    """Return the pinned public headers the project tree must still provide.
+
+    The project tree must lack exactly the headers a recorded scope cut names:
+    a pinned header that left the tree without a recorded cut, and a recorded
+    cut header that is still present, are both rejected. Native runners that
+    walk the pinned roster read this instead of a fixed header count.
+    """
+
+    pinned_set = frozenset(pinned)
+    candidate_set = frozenset(candidate)
+    unknown = record.headers - pinned_set
+    require(not unknown, f"recorded scope-cut headers are not pinned public headers: {sorted(unknown)}")
+    present = record.headers & candidate_set
+    require(not present, f"recorded scope-cut headers are still in the project tree: {sorted(present)}")
+    unrecorded = (pinned_set - candidate_set) - record.headers
+    require(
+        not unrecorded,
+        f"project public-header tree lacks pinned headers with no recorded scope cut: {sorted(unrecorded)}",
+    )
+    return tuple(sorted(pinned_set - record.headers))
+
+
 def load_contract(path: Path = CONTRACT_PATH) -> DispositionContract:
     try:
         with path.open("rb") as stream:
@@ -642,8 +667,33 @@ def main(arguments: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="update the reviewed checked disposition report")
     parser.add_argument("--check", action="store_true", help="require the checked disposition report to match its inputs")
+    parser.add_argument(
+        "--scope-cut-headers",
+        action="store_true",
+        help="print the whole public headers the scope-cut record removes, one per line",
+    )
+    parser.add_argument(
+        "--retained-public-headers",
+        nargs=2,
+        metavar=("PINNED_LIST", "PROJECT_LIST"),
+        help="print the pinned headers the project must still provide after the recorded scope cuts",
+    )
     parsed = parser.parse_args(arguments)
     require(not (parsed.write and parsed.check), "--write and --check cannot be combined")
+    if parsed.scope_cut_headers or parsed.retained_public_headers:
+        require(
+            not (parsed.write or parsed.check or (parsed.scope_cut_headers and parsed.retained_public_headers)),
+            "--scope-cut-headers and --retained-public-headers are standalone",
+        )
+        record = load_scope_cut_record()
+        if parsed.scope_cut_headers:
+            names = sorted(record.headers)
+        else:
+            pinned, project = (Path(name).read_text(encoding="utf-8").splitlines() for name in parsed.retained_public_headers)
+            names = retained_public_headers(pinned, project, record)
+        for name in names:
+            sys.stdout.write(f"{name}\n")
+        return 0
     contract = load_contract()
     rendered = canonical_json(build_report(contract))
     if parsed.write:

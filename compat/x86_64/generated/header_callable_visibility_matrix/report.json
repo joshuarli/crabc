@@ -6502,95 +6502,2070 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 83,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
-      "matched_callable_count": 83,
+      "matched_callable_count": 0,
       "profile": "c11-gnu",
       "reference_callable_count": 83,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "accept"
+        },
+        {
+          "classification": "external",
+          "name": "accept4"
+        },
+        {
+          "classification": "external",
+          "name": "bind"
+        },
+        {
+          "classification": "external",
+          "name": "connect"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_hostton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_line"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntohost"
+        },
+        {
+          "classification": "external",
+          "name": "getpeername"
+        },
+        {
+          "classification": "external",
+          "name": "getsockname"
+        },
+        {
+          "classification": "external",
+          "name": "getsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "imaxabs"
+        },
+        {
+          "classification": "external",
+          "name": "imaxdiv"
+        },
+        {
+          "classification": "external",
+          "name": "listen"
+        },
+        {
+          "classification": "external",
+          "name": "pselect"
+        },
+        {
+          "classification": "external",
+          "name": "recv"
+        },
+        {
+          "classification": "external",
+          "name": "recvfrom"
+        },
+        {
+          "classification": "external",
+          "name": "recvmmsg"
+        },
+        {
+          "classification": "external",
+          "name": "recvmsg"
+        },
+        {
+          "classification": "external",
+          "name": "select"
+        },
+        {
+          "classification": "external",
+          "name": "send"
+        },
+        {
+          "classification": "external",
+          "name": "sendmmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendto"
+        },
+        {
+          "classification": "external",
+          "name": "setsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "shutdown"
+        },
+        {
+          "classification": "external",
+          "name": "sockatmark"
+        },
+        {
+          "classification": "external",
+          "name": "socket"
+        },
+        {
+          "classification": "external",
+          "name": "socketpair"
+        },
+        {
+          "classification": "external",
+          "name": "strtoimax"
+        },
+        {
+          "classification": "external",
+          "name": "strtoumax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoimax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoumax"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap16"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap32"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap64"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_ALIGN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_DATA"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_FIRSTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_NXTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_SPACE"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_IS_VALID_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_MAP_IP_MULTICAST"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_CLR"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_ISSET"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_SET"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_ZERO"
+        },
+        {
+          "classification": "macro",
+          "name": "INT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_NEXT"
+        },
+        {
+          "classification": "macro",
+          "name": "__MHDR_END"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "classification": "macro",
+          "name": "be16toh"
+        },
+        {
+          "classification": "macro",
+          "name": "be32toh"
+        },
+        {
+          "classification": "macro",
+          "name": "be64toh"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh16"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh32"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh64"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe16"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe32"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe64"
+        },
+        {
+          "classification": "macro",
+          "name": "htole16"
+        },
+        {
+          "classification": "macro",
+          "name": "htole32"
+        },
+        {
+          "classification": "macro",
+          "name": "htole64"
+        },
+        {
+          "classification": "macro",
+          "name": "le16toh"
+        },
+        {
+          "classification": "macro",
+          "name": "le32toh"
+        },
+        {
+          "classification": "macro",
+          "name": "le64toh"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh16"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh32"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh64"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 83,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
-      "matched_callable_count": 83,
+      "matched_callable_count": 0,
       "profile": "cxx17-gnu",
       "reference_callable_count": 83,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "accept"
+        },
+        {
+          "classification": "external",
+          "name": "accept4"
+        },
+        {
+          "classification": "external",
+          "name": "bind"
+        },
+        {
+          "classification": "external",
+          "name": "connect"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_hostton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_line"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntohost"
+        },
+        {
+          "classification": "external",
+          "name": "getpeername"
+        },
+        {
+          "classification": "external",
+          "name": "getsockname"
+        },
+        {
+          "classification": "external",
+          "name": "getsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "imaxabs"
+        },
+        {
+          "classification": "external",
+          "name": "imaxdiv"
+        },
+        {
+          "classification": "external",
+          "name": "listen"
+        },
+        {
+          "classification": "external",
+          "name": "pselect"
+        },
+        {
+          "classification": "external",
+          "name": "recv"
+        },
+        {
+          "classification": "external",
+          "name": "recvfrom"
+        },
+        {
+          "classification": "external",
+          "name": "recvmmsg"
+        },
+        {
+          "classification": "external",
+          "name": "recvmsg"
+        },
+        {
+          "classification": "external",
+          "name": "select"
+        },
+        {
+          "classification": "external",
+          "name": "send"
+        },
+        {
+          "classification": "external",
+          "name": "sendmmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendto"
+        },
+        {
+          "classification": "external",
+          "name": "setsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "shutdown"
+        },
+        {
+          "classification": "external",
+          "name": "sockatmark"
+        },
+        {
+          "classification": "external",
+          "name": "socket"
+        },
+        {
+          "classification": "external",
+          "name": "socketpair"
+        },
+        {
+          "classification": "external",
+          "name": "strtoimax"
+        },
+        {
+          "classification": "external",
+          "name": "strtoumax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoimax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoumax"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap16"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap32"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap64"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_ALIGN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_DATA"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_FIRSTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_NXTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_SPACE"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_IS_VALID_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_MAP_IP_MULTICAST"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_CLR"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_ISSET"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_SET"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_ZERO"
+        },
+        {
+          "classification": "macro",
+          "name": "INT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_NEXT"
+        },
+        {
+          "classification": "macro",
+          "name": "__MHDR_END"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "classification": "macro",
+          "name": "be16toh"
+        },
+        {
+          "classification": "macro",
+          "name": "be32toh"
+        },
+        {
+          "classification": "macro",
+          "name": "be64toh"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh16"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh32"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh64"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe16"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe32"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe64"
+        },
+        {
+          "classification": "macro",
+          "name": "htole16"
+        },
+        {
+          "classification": "macro",
+          "name": "htole32"
+        },
+        {
+          "classification": "macro",
+          "name": "htole64"
+        },
+        {
+          "classification": "macro",
+          "name": "le16toh"
+        },
+        {
+          "classification": "macro",
+          "name": "le32toh"
+        },
+        {
+          "classification": "macro",
+          "name": "le64toh"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh16"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh32"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh64"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 54,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
-      "matched_callable_count": 54,
+      "matched_callable_count": 0,
       "profile": "c11-strict",
       "reference_callable_count": 54,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "accept"
+        },
+        {
+          "classification": "external",
+          "name": "accept4"
+        },
+        {
+          "classification": "external",
+          "name": "bind"
+        },
+        {
+          "classification": "external",
+          "name": "connect"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_hostton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_line"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntohost"
+        },
+        {
+          "classification": "external",
+          "name": "getpeername"
+        },
+        {
+          "classification": "external",
+          "name": "getsockname"
+        },
+        {
+          "classification": "external",
+          "name": "getsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "imaxabs"
+        },
+        {
+          "classification": "external",
+          "name": "imaxdiv"
+        },
+        {
+          "classification": "external",
+          "name": "listen"
+        },
+        {
+          "classification": "external",
+          "name": "recv"
+        },
+        {
+          "classification": "external",
+          "name": "recvfrom"
+        },
+        {
+          "classification": "external",
+          "name": "recvmsg"
+        },
+        {
+          "classification": "external",
+          "name": "send"
+        },
+        {
+          "classification": "external",
+          "name": "sendmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendto"
+        },
+        {
+          "classification": "external",
+          "name": "setsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "shutdown"
+        },
+        {
+          "classification": "external",
+          "name": "sockatmark"
+        },
+        {
+          "classification": "external",
+          "name": "socket"
+        },
+        {
+          "classification": "external",
+          "name": "socketpair"
+        },
+        {
+          "classification": "external",
+          "name": "strtoimax"
+        },
+        {
+          "classification": "external",
+          "name": "strtoumax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoimax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoumax"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_ALIGN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_DATA"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_FIRSTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_NXTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_SPACE"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_IS_VALID_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_MAP_IP_MULTICAST"
+        },
+        {
+          "classification": "macro",
+          "name": "INT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_NEXT"
+        },
+        {
+          "classification": "macro",
+          "name": "__MHDR_END"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 54,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
-      "matched_callable_count": 54,
+      "matched_callable_count": 0,
       "profile": "c11-posix-2008",
       "reference_callable_count": 54,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "accept"
+        },
+        {
+          "classification": "external",
+          "name": "accept4"
+        },
+        {
+          "classification": "external",
+          "name": "bind"
+        },
+        {
+          "classification": "external",
+          "name": "connect"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_hostton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_line"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntohost"
+        },
+        {
+          "classification": "external",
+          "name": "getpeername"
+        },
+        {
+          "classification": "external",
+          "name": "getsockname"
+        },
+        {
+          "classification": "external",
+          "name": "getsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "imaxabs"
+        },
+        {
+          "classification": "external",
+          "name": "imaxdiv"
+        },
+        {
+          "classification": "external",
+          "name": "listen"
+        },
+        {
+          "classification": "external",
+          "name": "recv"
+        },
+        {
+          "classification": "external",
+          "name": "recvfrom"
+        },
+        {
+          "classification": "external",
+          "name": "recvmsg"
+        },
+        {
+          "classification": "external",
+          "name": "send"
+        },
+        {
+          "classification": "external",
+          "name": "sendmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendto"
+        },
+        {
+          "classification": "external",
+          "name": "setsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "shutdown"
+        },
+        {
+          "classification": "external",
+          "name": "sockatmark"
+        },
+        {
+          "classification": "external",
+          "name": "socket"
+        },
+        {
+          "classification": "external",
+          "name": "socketpair"
+        },
+        {
+          "classification": "external",
+          "name": "strtoimax"
+        },
+        {
+          "classification": "external",
+          "name": "strtoumax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoimax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoumax"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_ALIGN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_DATA"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_FIRSTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_NXTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_SPACE"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_IS_VALID_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_MAP_IP_MULTICAST"
+        },
+        {
+          "classification": "macro",
+          "name": "INT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_NEXT"
+        },
+        {
+          "classification": "macro",
+          "name": "__MHDR_END"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 54,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
-      "matched_callable_count": 54,
+      "matched_callable_count": 0,
       "profile": "c11-xopen-700",
       "reference_callable_count": 54,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "accept"
+        },
+        {
+          "classification": "external",
+          "name": "accept4"
+        },
+        {
+          "classification": "external",
+          "name": "bind"
+        },
+        {
+          "classification": "external",
+          "name": "connect"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_hostton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_line"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntohost"
+        },
+        {
+          "classification": "external",
+          "name": "getpeername"
+        },
+        {
+          "classification": "external",
+          "name": "getsockname"
+        },
+        {
+          "classification": "external",
+          "name": "getsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "imaxabs"
+        },
+        {
+          "classification": "external",
+          "name": "imaxdiv"
+        },
+        {
+          "classification": "external",
+          "name": "listen"
+        },
+        {
+          "classification": "external",
+          "name": "recv"
+        },
+        {
+          "classification": "external",
+          "name": "recvfrom"
+        },
+        {
+          "classification": "external",
+          "name": "recvmsg"
+        },
+        {
+          "classification": "external",
+          "name": "send"
+        },
+        {
+          "classification": "external",
+          "name": "sendmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendto"
+        },
+        {
+          "classification": "external",
+          "name": "setsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "shutdown"
+        },
+        {
+          "classification": "external",
+          "name": "sockatmark"
+        },
+        {
+          "classification": "external",
+          "name": "socket"
+        },
+        {
+          "classification": "external",
+          "name": "socketpair"
+        },
+        {
+          "classification": "external",
+          "name": "strtoimax"
+        },
+        {
+          "classification": "external",
+          "name": "strtoumax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoimax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoumax"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_ALIGN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_DATA"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_FIRSTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_NXTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_SPACE"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_IS_VALID_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_MAP_IP_MULTICAST"
+        },
+        {
+          "classification": "macro",
+          "name": "INT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_NEXT"
+        },
+        {
+          "classification": "macro",
+          "name": "__MHDR_END"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 81,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
-      "matched_callable_count": 81,
+      "matched_callable_count": 0,
       "profile": "c11-bsd",
       "reference_callable_count": 81,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "accept"
+        },
+        {
+          "classification": "external",
+          "name": "accept4"
+        },
+        {
+          "classification": "external",
+          "name": "bind"
+        },
+        {
+          "classification": "external",
+          "name": "connect"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_hostton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_line"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntohost"
+        },
+        {
+          "classification": "external",
+          "name": "getpeername"
+        },
+        {
+          "classification": "external",
+          "name": "getsockname"
+        },
+        {
+          "classification": "external",
+          "name": "getsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "imaxabs"
+        },
+        {
+          "classification": "external",
+          "name": "imaxdiv"
+        },
+        {
+          "classification": "external",
+          "name": "listen"
+        },
+        {
+          "classification": "external",
+          "name": "pselect"
+        },
+        {
+          "classification": "external",
+          "name": "recv"
+        },
+        {
+          "classification": "external",
+          "name": "recvfrom"
+        },
+        {
+          "classification": "external",
+          "name": "recvmsg"
+        },
+        {
+          "classification": "external",
+          "name": "select"
+        },
+        {
+          "classification": "external",
+          "name": "send"
+        },
+        {
+          "classification": "external",
+          "name": "sendmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendto"
+        },
+        {
+          "classification": "external",
+          "name": "setsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "shutdown"
+        },
+        {
+          "classification": "external",
+          "name": "sockatmark"
+        },
+        {
+          "classification": "external",
+          "name": "socket"
+        },
+        {
+          "classification": "external",
+          "name": "socketpair"
+        },
+        {
+          "classification": "external",
+          "name": "strtoimax"
+        },
+        {
+          "classification": "external",
+          "name": "strtoumax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoimax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoumax"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap16"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap32"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap64"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_ALIGN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_DATA"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_FIRSTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_NXTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_SPACE"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_IS_VALID_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_MAP_IP_MULTICAST"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_CLR"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_ISSET"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_SET"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_ZERO"
+        },
+        {
+          "classification": "macro",
+          "name": "INT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_NEXT"
+        },
+        {
+          "classification": "macro",
+          "name": "__MHDR_END"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "classification": "macro",
+          "name": "be16toh"
+        },
+        {
+          "classification": "macro",
+          "name": "be32toh"
+        },
+        {
+          "classification": "macro",
+          "name": "be64toh"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh16"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh32"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh64"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe16"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe32"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe64"
+        },
+        {
+          "classification": "macro",
+          "name": "htole16"
+        },
+        {
+          "classification": "macro",
+          "name": "htole32"
+        },
+        {
+          "classification": "macro",
+          "name": "htole64"
+        },
+        {
+          "classification": "macro",
+          "name": "le16toh"
+        },
+        {
+          "classification": "macro",
+          "name": "le32toh"
+        },
+        {
+          "classification": "macro",
+          "name": "le64toh"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh16"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh32"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh64"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 83,
+      "candidate_callable_count": 0,
       "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "netinet/ether.h",
-      "matched_callable_count": 83,
+      "matched_callable_count": 0,
       "profile": "cxx17-strict",
       "reference_callable_count": 83,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "accept"
+        },
+        {
+          "classification": "external",
+          "name": "accept4"
+        },
+        {
+          "classification": "external",
+          "name": "bind"
+        },
+        {
+          "classification": "external",
+          "name": "connect"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_aton_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_hostton"
+        },
+        {
+          "classification": "external",
+          "name": "ether_line"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntoa_r"
+        },
+        {
+          "classification": "external",
+          "name": "ether_ntohost"
+        },
+        {
+          "classification": "external",
+          "name": "getpeername"
+        },
+        {
+          "classification": "external",
+          "name": "getsockname"
+        },
+        {
+          "classification": "external",
+          "name": "getsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "imaxabs"
+        },
+        {
+          "classification": "external",
+          "name": "imaxdiv"
+        },
+        {
+          "classification": "external",
+          "name": "listen"
+        },
+        {
+          "classification": "external",
+          "name": "pselect"
+        },
+        {
+          "classification": "external",
+          "name": "recv"
+        },
+        {
+          "classification": "external",
+          "name": "recvfrom"
+        },
+        {
+          "classification": "external",
+          "name": "recvmmsg"
+        },
+        {
+          "classification": "external",
+          "name": "recvmsg"
+        },
+        {
+          "classification": "external",
+          "name": "select"
+        },
+        {
+          "classification": "external",
+          "name": "send"
+        },
+        {
+          "classification": "external",
+          "name": "sendmmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendmsg"
+        },
+        {
+          "classification": "external",
+          "name": "sendto"
+        },
+        {
+          "classification": "external",
+          "name": "setsockopt"
+        },
+        {
+          "classification": "external",
+          "name": "shutdown"
+        },
+        {
+          "classification": "external",
+          "name": "sockatmark"
+        },
+        {
+          "classification": "external",
+          "name": "socket"
+        },
+        {
+          "classification": "external",
+          "name": "socketpair"
+        },
+        {
+          "classification": "external",
+          "name": "strtoimax"
+        },
+        {
+          "classification": "external",
+          "name": "strtoumax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoimax"
+        },
+        {
+          "classification": "external",
+          "name": "wcstoumax"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap16"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap32"
+        },
+        {
+          "classification": "inline",
+          "name": "__bswap64"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_ALIGN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_DATA"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_FIRSTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_NXTHDR"
+        },
+        {
+          "classification": "macro",
+          "name": "CMSG_SPACE"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_IS_VALID_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "ETHER_MAP_IP_MULTICAST"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_CLR"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_ISSET"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_SET"
+        },
+        {
+          "classification": "macro",
+          "name": "FD_ZERO"
+        },
+        {
+          "classification": "macro",
+          "name": "INT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "INTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT16_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT32_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT64_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINT8_C"
+        },
+        {
+          "classification": "macro",
+          "name": "UINTMAX_C"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_LEN"
+        },
+        {
+          "classification": "macro",
+          "name": "__CMSG_NEXT"
+        },
+        {
+          "classification": "macro",
+          "name": "__MHDR_END"
+        },
+        {
+          "classification": "macro",
+          "name": "__REDIR"
+        },
+        {
+          "classification": "macro",
+          "name": "be16toh"
+        },
+        {
+          "classification": "macro",
+          "name": "be32toh"
+        },
+        {
+          "classification": "macro",
+          "name": "be64toh"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh16"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh32"
+        },
+        {
+          "classification": "macro",
+          "name": "betoh64"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe16"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe32"
+        },
+        {
+          "classification": "macro",
+          "name": "htobe64"
+        },
+        {
+          "classification": "macro",
+          "name": "htole16"
+        },
+        {
+          "classification": "macro",
+          "name": "htole32"
+        },
+        {
+          "classification": "macro",
+          "name": "htole64"
+        },
+        {
+          "classification": "macro",
+          "name": "le16toh"
+        },
+        {
+          "classification": "macro",
+          "name": "le32toh"
+        },
+        {
+          "classification": "macro",
+          "name": "le64toh"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh16"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh32"
+        },
+        {
+          "classification": "macro",
+          "name": "letoh64"
+        }
+      ]
     },
     {
       "candidate_callable_count": 164,
@@ -8812,69 +10787,184 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 16,
+      "candidate_callable_count": 12,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_callable_count": 16,
+      "matched_callable_count": 12,
       "profile": "c11-gnu",
       "reference_callable_count": 16,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "insque"
+        },
+        {
+          "classification": "external",
+          "name": "lfind"
+        },
+        {
+          "classification": "external",
+          "name": "lsearch"
+        },
+        {
+          "classification": "external",
+          "name": "remque"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 16,
+      "candidate_callable_count": 12,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_callable_count": 16,
+      "matched_callable_count": 12,
       "profile": "cxx17-gnu",
       "reference_callable_count": 16,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "insque"
+        },
+        {
+          "classification": "external",
+          "name": "lfind"
+        },
+        {
+          "classification": "external",
+          "name": "lsearch"
+        },
+        {
+          "classification": "external",
+          "name": "remque"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 12,
+      "candidate_callable_count": 8,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_callable_count": 12,
+      "matched_callable_count": 8,
       "profile": "c11-strict",
       "reference_callable_count": 12,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "insque"
+        },
+        {
+          "classification": "external",
+          "name": "lfind"
+        },
+        {
+          "classification": "external",
+          "name": "lsearch"
+        },
+        {
+          "classification": "external",
+          "name": "remque"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 12,
+      "candidate_callable_count": 8,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_callable_count": 12,
+      "matched_callable_count": 8,
       "profile": "c11-posix-2008",
       "reference_callable_count": 12,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "insque"
+        },
+        {
+          "classification": "external",
+          "name": "lfind"
+        },
+        {
+          "classification": "external",
+          "name": "lsearch"
+        },
+        {
+          "classification": "external",
+          "name": "remque"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 12,
+      "candidate_callable_count": 8,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_callable_count": 12,
+      "matched_callable_count": 8,
       "profile": "c11-xopen-700",
       "reference_callable_count": 12,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "insque"
+        },
+        {
+          "classification": "external",
+          "name": "lfind"
+        },
+        {
+          "classification": "external",
+          "name": "lsearch"
+        },
+        {
+          "classification": "external",
+          "name": "remque"
+        }
+      ]
+    },
+    {
+      "candidate_callable_count": 8,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "search.h",
+      "matched_callable_count": 8,
+      "profile": "c11-bsd",
+      "reference_callable_count": 12,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "insque"
+        },
+        {
+          "classification": "external",
+          "name": "lfind"
+        },
+        {
+          "classification": "external",
+          "name": "lsearch"
+        },
+        {
+          "classification": "external",
+          "name": "remque"
+        }
+      ]
     },
     {
       "candidate_callable_count": 12,
@@ -8883,24 +10973,28 @@
       "comparison": "matched",
       "header": "search.h",
       "matched_callable_count": 12,
-      "profile": "c11-bsd",
-      "reference_callable_count": 12,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 16,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "search.h",
-      "matched_callable_count": 16,
       "profile": "cxx17-strict",
       "reference_callable_count": 16,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "insque"
+        },
+        {
+          "classification": "external",
+          "name": "lfind"
+        },
+        {
+          "classification": "external",
+          "name": "lsearch"
+        },
+        {
+          "classification": "external",
+          "name": "remque"
+        }
+      ]
     },
     {
       "candidate_callable_count": 26,
@@ -10780,30 +12874,40 @@
       "scope_cut": []
     },
     {
+      "candidate_callable_count": 88,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "stdio.h",
+      "matched_callable_count": 88,
+      "profile": "c11-gnu",
+      "reference_callable_count": 89,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "cuserid"
+        }
+      ]
+    },
+    {
       "candidate_callable_count": 89,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio.h",
       "matched_callable_count": 89,
-      "profile": "c11-gnu",
-      "reference_callable_count": 89,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 90,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "stdio.h",
-      "matched_callable_count": 90,
       "profile": "cxx17-gnu",
       "reference_callable_count": 90,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "cuserid"
+        }
+      ]
     },
     {
       "candidate_callable_count": 46,
@@ -10845,30 +12949,58 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 85,
+      "candidate_callable_count": 84,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio.h",
-      "matched_callable_count": 85,
+      "matched_callable_count": 84,
       "profile": "c11-bsd",
       "reference_callable_count": 85,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "cuserid"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 90,
+      "candidate_callable_count": 89,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio.h",
-      "matched_callable_count": 90,
+      "matched_callable_count": 89,
       "profile": "cxx17-strict",
       "reference_callable_count": 90,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "cuserid"
+        }
+      ]
+    },
+    {
+      "candidate_callable_count": 102,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "stdio_ext.h",
+      "matched_callable_count": 102,
+      "profile": "c11-gnu",
+      "reference_callable_count": 103,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "cuserid"
+        }
+      ]
     },
     {
       "candidate_callable_count": 103,
@@ -10877,24 +13009,16 @@
       "comparison": "matched",
       "header": "stdio_ext.h",
       "matched_callable_count": 103,
-      "profile": "c11-gnu",
-      "reference_callable_count": 103,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 104,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "stdio_ext.h",
-      "matched_callable_count": 104,
       "profile": "cxx17-gnu",
       "reference_callable_count": 104,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "cuserid"
+        }
+      ]
     },
     {
       "candidate_callable_count": 60,
@@ -10936,56 +13060,84 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 99,
+      "candidate_callable_count": 98,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio_ext.h",
-      "matched_callable_count": 99,
+      "matched_callable_count": 98,
       "profile": "c11-bsd",
       "reference_callable_count": 99,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "cuserid"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 104,
+      "candidate_callable_count": 103,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdio_ext.h",
-      "matched_callable_count": 104,
+      "matched_callable_count": 103,
       "profile": "cxx17-strict",
       "reference_callable_count": 104,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "cuserid"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 98,
+      "candidate_callable_count": 96,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 98,
+      "matched_callable_count": 96,
       "profile": "c11-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 98,
+      "candidate_callable_count": 96,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 98,
+      "matched_callable_count": 96,
       "profile": "cxx17-gnu",
       "reference_callable_count": 98,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
       "candidate_callable_count": 41,
@@ -11014,43 +13166,70 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 77,
+      "candidate_callable_count": 75,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 77,
+      "matched_callable_count": 75,
       "profile": "c11-xopen-700",
       "reference_callable_count": 77,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 90,
+      "candidate_callable_count": 88,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 90,
+      "matched_callable_count": 88,
       "profile": "c11-bsd",
       "reference_callable_count": 90,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 98,
+      "candidate_callable_count": 96,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "stdlib.h",
-      "matched_callable_count": 98,
+      "matched_callable_count": 96,
       "profile": "cxx17-strict",
       "reference_callable_count": 98,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "a64l"
+        },
+        {
+          "classification": "external",
+          "name": "l64a"
+        }
+      ]
     },
     {
       "candidate_callable_count": 1,
@@ -14063,30 +16242,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 174,
+      "candidate_callable_count": 170,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_callable_count": 174,
+      "matched_callable_count": 170,
       "profile": "c11-gnu",
       "reference_callable_count": 174,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 174,
+      "candidate_callable_count": 170,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_callable_count": 174,
+      "matched_callable_count": 170,
       "profile": "cxx17-gnu",
       "reference_callable_count": 174,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 98,
@@ -14128,30 +16341,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 162,
+      "candidate_callable_count": 158,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_callable_count": 162,
+      "matched_callable_count": 158,
       "profile": "c11-bsd",
       "reference_callable_count": 162,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 174,
+      "candidate_callable_count": 170,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_callable_count": 174,
+      "matched_callable_count": 170,
       "profile": "cxx17-strict",
       "reference_callable_count": 174,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 11,
@@ -14518,30 +16765,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 121,
+      "candidate_callable_count": 117,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_callable_count": 121,
+      "matched_callable_count": 117,
       "profile": "c11-gnu",
       "reference_callable_count": 121,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 121,
+      "candidate_callable_count": 117,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_callable_count": 121,
+      "matched_callable_count": 117,
       "profile": "cxx17-gnu",
       "reference_callable_count": 121,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 78,
@@ -14583,30 +16864,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 111,
+      "candidate_callable_count": 107,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_callable_count": 111,
+      "matched_callable_count": 107,
       "profile": "c11-bsd",
       "reference_callable_count": 111,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 121,
+      "candidate_callable_count": 117,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_callable_count": 121,
+      "matched_callable_count": 117,
       "profile": "cxx17-strict",
       "reference_callable_count": 121,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 29,
@@ -14882,30 +17197,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 122,
+      "candidate_callable_count": 118,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_callable_count": 122,
+      "matched_callable_count": 118,
       "profile": "c11-gnu",
       "reference_callable_count": 122,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 122,
+      "candidate_callable_count": 118,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_callable_count": 122,
+      "matched_callable_count": 118,
       "profile": "cxx17-gnu",
       "reference_callable_count": 122,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 79,
@@ -14947,30 +17296,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 112,
+      "candidate_callable_count": 108,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_callable_count": 112,
+      "matched_callable_count": 108,
       "profile": "c11-bsd",
       "reference_callable_count": 112,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 122,
+      "candidate_callable_count": 118,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_callable_count": 122,
+      "matched_callable_count": 118,
       "profile": "cxx17-strict",
       "reference_callable_count": 122,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 6,
@@ -17288,30 +19671,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 131,
+      "candidate_callable_count": 127,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_callable_count": 131,
+      "matched_callable_count": 127,
       "profile": "c11-gnu",
       "reference_callable_count": 131,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 131,
+      "candidate_callable_count": 127,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_callable_count": 131,
+      "matched_callable_count": 127,
       "profile": "cxx17-gnu",
       "reference_callable_count": 131,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 88,
@@ -17353,30 +19770,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 121,
+      "candidate_callable_count": 117,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_callable_count": 121,
+      "matched_callable_count": 117,
       "profile": "c11-bsd",
       "reference_callable_count": 121,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 131,
+      "candidate_callable_count": 127,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_callable_count": 131,
+      "matched_callable_count": 127,
       "profile": "cxx17-strict",
       "reference_callable_count": 131,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 2,
@@ -18875,30 +21326,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 121,
+      "candidate_callable_count": 117,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_callable_count": 121,
+      "matched_callable_count": 117,
       "profile": "c11-gnu",
       "reference_callable_count": 121,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 121,
+      "candidate_callable_count": 117,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_callable_count": 121,
+      "matched_callable_count": 117,
       "profile": "cxx17-gnu",
       "reference_callable_count": 121,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 78,
@@ -18940,30 +21425,64 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 111,
+      "candidate_callable_count": 107,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_callable_count": 111,
+      "matched_callable_count": 107,
       "profile": "c11-bsd",
       "reference_callable_count": 111,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 121,
+      "candidate_callable_count": 117,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_callable_count": 121,
+      "matched_callable_count": 117,
       "profile": "cxx17-strict",
       "reference_callable_count": 121,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "endusershell"
+        },
+        {
+          "classification": "external",
+          "name": "getpass"
+        },
+        {
+          "classification": "external",
+          "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "setusershell"
+        }
+      ]
     },
     {
       "candidate_callable_count": 2,
@@ -19729,19 +22248,20 @@
   },
   "summary": {
     "candidate_only_callable_count": 28,
-    "candidate_public_header_count": 191,
-    "comparable_row_count": 1252,
+    "candidate_public_header_count": 190,
+    "comparable_row_count": 1245,
     "comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 56,
-      "matched": 1252,
-      "oracle-not-applicable": 1
+      "matched": 1245,
+      "oracle-not-applicable": 1,
+      "scope-cut": 7
     },
     "complete": false,
     "incomplete_reasons": [
       "1 pinned-musl header/profile rows are oracle-not-applicable"
     ],
-    "matched_callable_count": 34692,
+    "matched_callable_count": 34074,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_visible_callable_count": 21,
     "oracle_not_applicable_row_count": 1,
@@ -19755,7 +22275,7 @@
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_callable_count": 0
+    "scope_cut_callable_count": 618
   },
   "target": "x86_64-unknown-linux-musl"
 }

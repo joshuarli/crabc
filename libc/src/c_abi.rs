@@ -21119,89 +21119,6 @@ pub unsafe extern "C" fn hsearch_r(
 }
 
 // ============================================================
-// Search: insque / remque
-// ============================================================
-
-#[repr(C)]
-struct QueNode {
-    next: *mut QueNode,
-    prev: *mut QueNode,
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn insque(element: *mut c_void, pred: *mut c_void) {
-    let e = element as *mut QueNode;
-    let p = pred as *mut QueNode;
-    if p.is_null() {
-        (*e).next = core::ptr::null_mut();
-        (*e).prev = core::ptr::null_mut();
-        return;
-    }
-    (*e).next = (*p).next;
-    (*e).prev = p;
-    (*p).next = e;
-    if !(*e).next.is_null() {
-        (*(*e).next).prev = e;
-    }
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn remque(element: *mut c_void) {
-    let e = element as *mut QueNode;
-    if !(*e).next.is_null() {
-        (*(*e).next).prev = (*e).prev;
-    }
-    if !(*e).prev.is_null() {
-        (*(*e).prev).next = (*e).next;
-    }
-}
-
-// ============================================================
-// Search: lsearch / lfind
-// ============================================================
-
-#[no_mangle]
-pub unsafe extern "C" fn lsearch(
-    key: *const c_void,
-    base: *mut c_void,
-    nelp: *mut usize,
-    width: usize,
-    compar: Option<unsafe extern "C" fn(*const c_void, *const c_void) -> c_int>,
-) -> *mut c_void {
-    let n = *nelp;
-    let p = base as *mut u8;
-    for i in 0..n {
-        let elem = p.add(i * width);
-        if compar.unwrap()(key, elem as *const c_void) == 0 {
-            return elem as *mut c_void;
-        }
-    }
-    let dest = p.add(n * width);
-    memcpy(dest as *mut c_void, key as *const c_void, width);
-    *nelp = n + 1;
-    dest as *mut c_void
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn lfind(
-    key: *const c_void,
-    base: *const c_void,
-    nelp: *mut usize,
-    width: usize,
-    compar: Option<unsafe extern "C" fn(*const c_void, *const c_void) -> c_int>,
-) -> *mut c_void {
-    let n = *nelp;
-    let p = base as *const u8;
-    for i in 0..n {
-        let elem = p.add(i * width);
-        if compar.unwrap()(key, elem as *const c_void) == 0 {
-            return elem as *mut c_void;
-        }
-    }
-    core::ptr::null_mut()
-}
-
-// ============================================================
 // Search: tsearch / tfind / tdelete / twalk / tdestroy (BST, no balancing)
 // ============================================================
 
@@ -23055,11 +22972,9 @@ include!("network_globals_exports.rs");
 include!("network_interface_exports.rs");
 include!("network_databases_exports.rs");
 include!("legacy_resolver_exports.rs");
-include!("ether_exports.rs");
-include!("usershell_exports.rs");
+include!("passwd_exports.rs");
 include!("utmp_databases.rs");
 include!("shadow_exports.rs");
-include!("identity_exports.rs");
 include!("mqueue_exports.rs");
 include!("clone_exports.rs");
 include!("process_control_exports.rs");

@@ -14,7 +14,7 @@ RUNNER = ROOT / "compat/x86_64/run_owned_account_files.sh"
 HEADER_C = ROOT / "compat/x86_64/owned_account_files_header_abi_probe.c"
 HEADER_CXX = ROOT / "compat/x86_64/owned_account_files_header_abi_probe.cpp"
 SYMBOLS = (
-    "cuserid", "getusershell", "setusershell", "endusershell", "endspent",
+    "endspent",
     "setspent", "getspent", "fgetspent", "getspnam", "getspnam_r",
     "putspent", "lckpwdf", "ulckpwdf",
 )
@@ -70,7 +70,7 @@ class OwnedAccountFilesTests(unittest.TestCase):
         try:
             symbols.write_text(
                 "".join(f"00000000 T {name}\n" for name in SYMBOLS)
-                + "00000000 W cuserid\n",
+                + "00000000 W endspent\n",
                 encoding="utf-8",
             )
             result = subprocess.run(
@@ -99,7 +99,7 @@ class OwnedAccountFilesTests(unittest.TestCase):
                 "".join(
                     f"  1: 00000000 0 FUNC GLOBAL DEFAULT 1 {name}\n" for name in SYMBOLS
                 )
-                + "  1: 00000000 0 FUNC WEAK DEFAULT 1 cuserid\n",
+                + "  1: 00000000 0 FUNC WEAK DEFAULT 1 endspent\n",
                 encoding="utf-8",
             )
             result = subprocess.run(

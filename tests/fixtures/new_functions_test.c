@@ -38,37 +38,6 @@ static void test_hsearch(void) {
     hdestroy();
 }
 
-static void test_insque(void) {
-    struct q { struct q *next, *prev; int val; };
-    struct q a = {0,0,1}, b = {0,0,2}, c = {0,0,3};
-    insque(&a, 0);
-    insque(&b, &a);
-    insque(&c, &a);
-    if (a.next != &c || c.prev != &a || c.next != &b || b.prev != &c) {
-        puts("insque fail"); exit(1);
-    }
-    remque(&c);
-    if (a.next != &b || b.prev != &a) { puts("remque fail"); exit(1); }
-}
-
-static int icmp(const void *a, const void *b) {
-    return *(const int*)a - *(const int*)b;
-}
-
-static void test_lsearch(void) {
-    int arr[16] = {1,2,3};
-    size_t n = 3;
-    int key = 2;
-    int *found = lfind(&key, arr, &n, sizeof(int), icmp);
-    if (!found || *found != 2) { puts("lfind fail"); exit(1); }
-    key = 5;
-    found = lsearch(&key, arr, &n, sizeof(int), icmp);
-    if (!found || *found != 5 || n != 4) { puts("lsearch fail"); exit(1); }
-    key = 5;
-    found = lfind(&key, arr, &n, sizeof(int), icmp);
-    if (!found || *found != 5) { puts("lfind after lsearch fail"); exit(1); }
-}
-
 static int tree_keys_visited = 0;
 static void tree_action(const void *node, VISIT which, int depth) {
     (void)node; (void)depth;
@@ -382,8 +351,6 @@ static void test_fwscanf(void) {
 
 int main(void) {
     test_hsearch();
-    test_insque();
-    test_lsearch();
     test_tsearch();
     test_fnmatch();
     test_mntent();

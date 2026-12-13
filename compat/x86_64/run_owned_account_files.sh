@@ -18,10 +18,9 @@ readonly HEADER_CXX="$ROOT/compat/x86_64/owned_account_files_header_abi_probe.cp
 readonly INTERPRETER="/lib/ld-crabc-$arch.so.1"
 readonly -a SCENARIOS=(
     symbols fields early tcb tcb-denied global stream read-error workers
-    cancellation noops usershell cuserid identity-fields identity-lifetime
+    cancellation noops identity-fields identity-lifetime
 )
 readonly -a ACCOUNT_SYMBOLS=(
-    cuserid getusershell setusershell endusershell
     endspent setspent getspent fgetspent getspnam getspnam_r putspent
     lckpwdf ulckpwdf
 )
@@ -568,5 +567,5 @@ elif [ "$dynamic_was_supplied" -eq 1 ]; then
 else
     matrix='disposable static/static-PIE plus dynamic PIE/non-PIE kernel/direct'
 fi
-printf 'owned account files: PASS (same installed-header object through pinned musl; %s; source-and-installed-header C/C++ ABI, installed-header workload receipt, conventional private /etc fixtures, source-exact shadow parsing/TCB/no-ops/stream errors, usershell state, cuserid, workers, cancellation cleanup, raw status/stdout/stderr, and sealed link identities retained); evidence: %s\n' \
+printf 'owned account files: PASS (same installed-header object through pinned musl; %s; source-and-installed-header C/C++ ABI, installed-header workload receipt, conventional private /etc fixtures, source-exact shadow parsing/TCB/no-ops/stream errors, workers, cancellation cleanup, raw status/stdout/stderr, and sealed link identities retained); evidence: %s\n' \
     "$matrix" "$work"

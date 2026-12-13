@@ -11,7 +11,7 @@
 //!
 //! On macOS/AArch64 the crate builds a libSystem backend for a subset of its
 //! modules instead: [`buffer`], [`collections`], [`fd`], [`ffi`], [`fs`],
-//! [`io`], [`mm`], [`net`], `netdb`, [`numeric`], [`path`], [`pipe`],
+//! [`io`], [`mm`], [`net`], `netdb`, [`path`], [`pipe`],
 //! [`process`], [`pty`], [`rand`], [`shm`], [`signal`], [`termios`],
 //! [`time`] and `timezone`. The other modules are not compiled there, so
 //! using one is a compile-time error. libSystem reports
@@ -86,7 +86,6 @@ pub mod mount;
 pub mod net;
 #[cfg(all(feature = "alloc", any(target_arch = "aarch64", target_arch = "x86_64")))]
 pub mod netdb;
-pub mod numeric;
 #[cfg(target_os = "linux")]
 pub mod param;
 // Path arguments and borrowed component extraction use byte/C-string values,

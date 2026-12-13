@@ -909,7 +909,7 @@ case "$command" in
         run_in_container cargo check -p crabc-rs --no-default-features --features runtime-thread-alloc
         run_in_container cargo check -p crabc-rs --no-default-features --features runtime-stdio
         run_in_container cargo test -p crabc-core --lib
-        run_in_container cargo test -p crabc-rs --test direct --test foundation --test filesystem --test core_os --test process_system --test fs_io --test event_time --test file_mapping --test descriptor_stdio --test signal_process --test synchronization --test resolver_netdb --test fenv --test fnmatch --test glob --test text --test text_stateful --test ctype --test format --test number --test numeric_legacy --test random --test memory_special --test memory_vm --test fs_metadata --test statx --test positioned --test vectored --test positioned_vectored --test preadv2 --test directory --test memfd --test fallocate --test fadvise --test sendfile --test syncfs --test ppoll --test readiness --test msync --test mincore --test mlock --test mremap --test madvise --test identity --test rusage --test getgroups --test priority --test setpriority --test rlimit --test sleep --test clock_nanosleep --test time --test time_dynamic --test getitimer --test time_timers --test calendar_utc --test calendar_local --test time_realtime_millis --test readahead --test copy_file_range --test sync_file_range --test network_address --test ethernet_address --test ethers --test network_socket --test network_socket_options --test network_messages --test network_mmsg --test network_connect --test network_bind_getsockname --test network_getpeername --test network_listen_accept --test network_datagram --test descriptor --test subsumed --test resolver_transport --test timezone_rules
+        run_in_container cargo test -p crabc-rs --test direct --test foundation --test filesystem --test core_os --test process_system --test fs_io --test event_time --test file_mapping --test descriptor_stdio --test signal_process --test synchronization --test resolver_netdb --test fenv --test fnmatch --test glob --test text --test text_stateful --test ctype --test format --test number --test random --test memory_special --test memory_vm --test fs_metadata --test statx --test positioned --test vectored --test positioned_vectored --test preadv2 --test directory --test memfd --test fallocate --test fadvise --test sendfile --test syncfs --test ppoll --test readiness --test msync --test mincore --test mlock --test mremap --test madvise --test identity --test rusage --test getgroups --test priority --test setpriority --test rlimit --test sleep --test clock_nanosleep --test time --test time_dynamic --test getitimer --test time_timers --test calendar_utc --test calendar_local --test time_realtime_millis --test readahead --test copy_file_range --test sync_file_range --test network_address --test network_socket --test network_socket_options --test network_messages --test network_mmsg --test network_connect --test network_bind_getsockname --test network_getpeername --test network_listen_accept --test network_datagram --test descriptor --test subsumed --test resolver_transport --test timezone_rules
         run_in_container cargo test -p crabc-rs --test resolver_system
         run_in_container cargo test -p crabc-rs --test cfile --features runtime-stdio
         run_in_container cargo test -p crabc-rs --test directory_position
@@ -1044,7 +1044,6 @@ case "$command" in
         run_in_container python3 compat/crabc-rs/verify_special_memory.py --target-dir target
         run_in_container python3 compat/crabc-rs/verify_format.py --target-dir target
         run_in_container python3 compat/crabc-rs/verify_number.py --target-dir target
-        run_in_container python3 compat/crabc-rs/verify_numeric_legacy.py --target-dir target
         run_in_container python3 compat/crabc-rs/verify_random.py --target-dir target
         run_in_container python3 compat/crabc-rs/verify_kernel_probes.py fs-metadata --target-dir target
         run_in_container python3 compat/crabc-rs/verify_kernel_probes.py fs-canonicalize --target-dir target
@@ -1166,8 +1165,6 @@ case "$command" in
         run_in_container python3 compat/crabc-rs/verify_network_address.py ipaddr --target-dir target
         run_in_container python3 compat/crabc-rs/verify_network_address.py ipv4-legacy --target-dir target
         run_in_container python3 compat/crabc-rs/verify_network_address.py ipv4-classful --target-dir target
-        run_in_container python3 compat/crabc-rs/verify_network_address.py ethernet-address --target-dir target
-        run_in_container python3 compat/crabc-rs/verify_network_address.py ethers --target-dir target
         ;;
     abi-probe)
         ensure_image

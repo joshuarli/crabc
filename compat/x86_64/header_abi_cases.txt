@@ -22,8 +22,6 @@ endhostent	run_endhostent_header_abi.sh
 endservent	run_endservent_header_abi.sh
 epoll	run_epoll_header_abi.sh
 error-strings	run_error_strings_header_abi.sh
-ether	run_ether_header_abi.sh
-ether-line	run_ether_line_header_abi.sh
 event-descriptors	run_event_descriptors_header_abi.sh
 fanotify	run_fanotify_header_abi.sh
 fchdir	run_fchdir_header_abi.sh
@@ -42,7 +40,6 @@ getdtablesize	run_getdtablesize_header_abi.sh
 gethostid	run_gethostid_header_abi.sh
 getloadavg	run_getloadavg_header_abi.sh
 getpagesize	run_getpagesize_header_abi.sh
-getpass	run_getpass_header_abi.sh
 getsubopt	run_getsubopt_header_abi.sh
 gettext-catalog	run_gettext_catalog_header_abi.sh
 gettid	run_gettid_header_abi.sh
@@ -55,14 +52,11 @@ inet-address	run_inet_address_header_abi.sh
 integer-arithmetic	run_integer_arithmetic_header_abi.sh
 integer-parse	run_integer_parse_header_abi.sh
 intmax-arithmetic	run_intmax_arithmetic_header_abi.sh
-intrusive-queue	run_intrusive_queue_header_abi.sh
 ioctl	run_ioctl_header_abi.sh
 isatty	run_isatty_header_abi.sh
 issetugid	run_issetugid_header_abi.sh
-l64a	run_l64a_header_abi.sh
 lchown	run_lchown_header_abi.sh
 legacy-misc	run_legacy_misc_header_abi.sh
-linear-search	run_linear_search_header_abi.sh
 linkat	run_linkat_header_abi.sh
 locale-multibyte	run_locale_multibyte_header_abi.sh
 locale-narrow	run_locale_narrow_header_abi.sh

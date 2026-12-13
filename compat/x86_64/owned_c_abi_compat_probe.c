@@ -1,6 +1,6 @@
 // Installed-product behavior for the selected libc.c-abi-compat capabilities
 // that have only private selected-archive evidence: callback-tree,
-// hash-table and intrusive-queue search, the qsort context helper, bounded
+// hash-table search, the qsort context helper, bounded
 // gettext state, diagnostic strings and legacy observations, and the C
 // malloc-family policy boundary. One object runs through pinned musl 1.2.6
 // and every owned product mode; each compared scenario prints only facts that
@@ -167,23 +167,6 @@ static void scenario_search(void)
             check(tdelete(&keys[value], &cycle_root, compare_int) != 0, "tdelete cycle");
         tdestroy(cycle_root, 0);
     }
-
-    // Intrusive queue: linear and circular forms.
-    struct qelem a = { 0 }, b = { 0 }, c = { 0 };
-    insque(&a, 0);
-    insque(&b, &a);
-    insque(&c, &a);
-    check(a.q_forw == &c && c.q_forw == &b && b.q_forw == 0, "insque linear forward");
-    check(b.q_back == &c && c.q_back == &a && a.q_back == 0, "insque linear back");
-    remque(&c);
-    check(a.q_forw == &b && b.q_back == &a, "remque linear");
-    struct qelem ring = { 0 }, member = { 0 };
-    ring.q_forw = ring.q_back = &ring;
-    insque(&member, &ring);
-    check(ring.q_forw == &member && ring.q_back == &member, "insque circular");
-    remque(&member);
-    check(ring.q_forw == &ring && ring.q_back == &ring, "remque circular");
-    printf("queue=ok\n");
 
     // Process-global hash table: zero-capacity create, growth, duplicates.
     char names[40][8];
@@ -519,7 +502,7 @@ static const struct {
     ENTRY(__qsort_r), ENTRY(qsort_r), ENTRY(qsort),
     ENTRY(hcreate), ENTRY(hcreate_r), ENTRY(hdestroy), ENTRY(hdestroy_r), ENTRY(hsearch),
     ENTRY(hsearch_r),
-    ENTRY(insque), ENTRY(remque), ENTRY(tdelete), ENTRY(tdestroy), ENTRY(tfind),
+    ENTRY(tdelete), ENTRY(tdestroy), ENTRY(tfind),
     ENTRY(tsearch), ENTRY(twalk),
 };
 

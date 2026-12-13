@@ -151,9 +151,7 @@ int mkstemp(char *);
 int mkostemp(char *, int);
 #endif
 #if defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) || defined(_BSD_SOURCE)
-long a64l(const char *);
 int grantpt(int);
-char *l64a(long);
 char *ptsname(int);
 #endif
 
