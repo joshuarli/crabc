@@ -823,16 +823,35 @@ not compile that file. Its owned-link receipt,
 `xsh.crabc-owned-rust-link.json` in the `xsh` build-script output directory,
 names every product file by digest.
 
-**Step 2: blocked.** The pinned control kernel (`34e18c3d…`), the
-Forge-runtime candidate (raw `3730d6d9…`, OSDK `6b08c685…`), the two pinned
-initrds and the pair runner exist only on Asterinas branch
-`review/forge-pvh-runtime-replay` (`a9ca5325f`). That branch's replay notes
-keep capture directories machine-local, and no host here has the ELFs. The
-runner also pins QEMU 11.0.5 and its own initrd digest. The x86 host has QEMU
-11.1.2, and a crabc-linked XSH initrd needs a runner that accepts it. The step
-needs both ELFs, or a rebuild per that branch's replay notes, plus an
-Asterinas runner change for the XSH initrd and either QEMU 11.0.5 or an
-explicit repin.
+**Step 2: blocked; the pinned kernel pair is lost.** The pinned control kernel
+(`34e18c3d…`) and the Forge-runtime candidate (raw `3730d6d9…`, OSDK
+`6b08c685…`) were built from Asterinas `0fb0860c0af7433a74af51f55e46dd0c69907b49`
+in a cloud sandbox whose native artifacts were not kept. A search on
+2026-12-13 found none of them:
+
+- `0fb0860c` is not reachable from any of the 438 refs on
+  `laputa-systems/asterinas` (all heads and `refs/pull/*`) or from upstream,
+  and neither remote serves it directly.
+- No file on threadripper or the Mac hashes to either kernel or to the pinned
+  `init.cpio.gz` (`461de04a…`) or `no-init.cpio.gz` (`2e78a4d3…`).
+  Regenerating the archives from the preflight recipe gives different bytes
+  (`9adbc524…`, 633 bytes, against 557), so the recipe is not reproducible
+  either.
+- The Forge guest backend `8c65638e…` is not identified by source revision
+  and is not on any host. The Nov 9 musl toolchain image and the Forge sources
+  of the two reviewed runtime objects (`review/asterinas-memory-native`
+  `d888ee5e`, `review/asterinas-i128-div-native` `503049cc`) are still
+  available.
+
+The pair runner also requires QEMU 11.0.5 and its own initrd. Threadripper's
+QEMU 11.1.2 already matches the runner's firmware pins (`bios-256k.bin`,
+`pvh.bin`). Its binary is `e507a412…`.
+
+Step 2 therefore needs a new control and candidate pair, built at a reachable
+Asterinas commit with a named Forge backend and requalified by its own link
+replay and ownership review. That is Asterinas Forge-kernel work, not a crabc
+runtime question, and a new pair would not reproduce the recorded pins.
+Step 4 waits for step 2.
 
 **Step 3: pass.** Both builds ran as `/init` on one fixed kernel, the
 Asterinas `main` kernel `fdd83111…` recorded under [Asterinas

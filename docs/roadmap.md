@@ -91,9 +91,11 @@ Asterinas, with no new ABI.
 The [run](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)
 pins reproducible Forge `--no-store` crabc-linked and musl-linked XSH builds.
 Both run startup and SQLite as `/init` on one fixed Asterinas kernel under
-QEMU TCG, and the missing-init negative holds. Step 2 needs the pinned control
-and Forge-runtime kernel ELFs, which exist on no host here, plus an Asterinas
-runner that accepts the XSH initrd.
+QEMU TCG, and the missing-init negative holds. Step 2 is blocked: the pinned
+control and Forge-runtime kernels, their source commit and their initrds are
+lost, so it needs a new kernel pair built at a reachable Asterinas commit with
+a named Forge backend, qualified on the Asterinas side, plus a runner that
+accepts the XSH initrd.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;
