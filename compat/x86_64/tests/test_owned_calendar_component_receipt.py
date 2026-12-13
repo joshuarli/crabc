@@ -212,10 +212,8 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
             self.write_at(root / "fixture/calendar-private.tzif", b"")
         elif action.startswith("tzif"):
             self.write_at(root / "fixture/tzif-private.tzif", b"")
-        elif action == "getdate":
-            self.write_at(root / "templates/mask", b"")
         before = self.write_json(audit / "before.json", self.module.family.snapshot(root))
-        for leaf in ("fixture/calendar-private.tzif", "fixture/tzif-private.tzif", "templates/mask"):
+        for leaf in ("fixture/calendar-private.tzif", "fixture/tzif-private.tzif"):
             (root / leaf).unlink(missing_ok=True)
         after = self.write_json(audit / "after.json", self.module.family.snapshot(root))
         record: dict[str, object] = {"before": self.identity(before), "after": self.identity(after),
@@ -408,7 +406,6 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
             ("calendar-posix-tz-format", "calendar-differential"),
             ("calendar-tzif-specification", "tzif-specification"),
             ("calendar-strptime", "strptime"),
-            ("calendar-getdate-global", "getdate"),
             ("calendar-clock-adjustment-safe", "legacy-clock-control"),
         ))
         roles = self.module.role_map()

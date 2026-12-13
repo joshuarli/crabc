@@ -425,7 +425,7 @@
   ],
   "rows": [
     {
-      "candidate_callable_count": 75,
+      "candidate_callable_count": 74,
       "candidate_only": [
         {
           "classification": "external",
@@ -435,15 +435,20 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "aio.h",
-      "matched_callable_count": 74,
+      "matched_callable_count": 73,
       "profile": "c11-gnu",
       "reference_callable_count": 74,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 75,
+      "candidate_callable_count": 74,
       "candidate_only": [
         {
           "classification": "external",
@@ -453,12 +458,17 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "aio.h",
-      "matched_callable_count": 74,
+      "matched_callable_count": 73,
       "profile": "cxx17-gnu",
       "reference_callable_count": 74,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 21,
@@ -573,20 +583,25 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 68,
+      "candidate_callable_count": 67,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "aio.h",
-      "matched_callable_count": 68,
+      "matched_callable_count": 67,
       "profile": "c11-xopen-700",
       "reference_callable_count": 68,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 71,
+      "candidate_callable_count": 70,
       "candidate_only": [
         {
           "classification": "external",
@@ -596,15 +611,20 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "aio.h",
-      "matched_callable_count": 70,
+      "matched_callable_count": 69,
       "profile": "c11-bsd",
       "reference_callable_count": 70,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 75,
+      "candidate_callable_count": 74,
       "candidate_only": [
         {
           "classification": "external",
@@ -614,12 +634,17 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "aio.h",
-      "matched_callable_count": 74,
+      "matched_callable_count": 73,
       "profile": "cxx17-strict",
       "reference_callable_count": 74,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 2,
@@ -9869,30 +9894,40 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 189,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "pthread.h",
-      "matched_callable_count": 189,
-      "profile": "c11-gnu",
-      "reference_callable_count": 189,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
       "candidate_callable_count": 188,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
       "matched_callable_count": 188,
+      "profile": "c11-gnu",
+      "reference_callable_count": 189,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
+    },
+    {
+      "candidate_callable_count": 187,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "pthread.h",
+      "matched_callable_count": 187,
       "profile": "cxx17-gnu",
       "reference_callable_count": 188,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 122,
@@ -9921,43 +9956,58 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 141,
+      "candidate_callable_count": 140,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_callable_count": 141,
+      "matched_callable_count": 140,
       "profile": "c11-xopen-700",
       "reference_callable_count": 141,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 143,
+      "candidate_callable_count": 142,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_callable_count": 143,
+      "matched_callable_count": 142,
       "profile": "c11-bsd",
       "reference_callable_count": 143,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 188,
+      "candidate_callable_count": 187,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_callable_count": 188,
+      "matched_callable_count": 187,
       "profile": "cxx17-strict",
       "reference_callable_count": 188,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 1,
@@ -13896,30 +13946,40 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 43,
+      "candidate_callable_count": 42,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_callable_count": 43,
+      "matched_callable_count": 42,
       "profile": "c11-gnu",
       "reference_callable_count": 43,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 43,
+      "candidate_callable_count": 42,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_callable_count": 43,
+      "matched_callable_count": 42,
       "profile": "cxx17-gnu",
       "reference_callable_count": 43,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 22,
@@ -13948,43 +14008,58 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 41,
+      "candidate_callable_count": 40,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_callable_count": 41,
+      "matched_callable_count": 40,
       "profile": "c11-xopen-700",
       "reference_callable_count": 41,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 43,
+      "candidate_callable_count": 42,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_callable_count": 43,
+      "matched_callable_count": 42,
       "profile": "c11-bsd",
       "reference_callable_count": 43,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 43,
+      "candidate_callable_count": 42,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_callable_count": 43,
+      "matched_callable_count": 42,
       "profile": "cxx17-strict",
       "reference_callable_count": 43,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 37,
@@ -19232,17 +19307,21 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 48,
+      "candidate_callable_count": 47,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_callable_count": 48,
+      "matched_callable_count": 47,
       "profile": "c11-gnu",
       "reference_callable_count": 50,
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        },
         {
           "classification": "external",
           "name": "name_to_handle_at"
@@ -19254,17 +19333,21 @@
       ]
     },
     {
-      "candidate_callable_count": 48,
+      "candidate_callable_count": 47,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_callable_count": 48,
+      "matched_callable_count": 47,
       "profile": "cxx17-gnu",
       "reference_callable_count": 50,
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        },
         {
           "classification": "external",
           "name": "name_to_handle_at"
@@ -19302,43 +19385,57 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 39,
+      "candidate_callable_count": 38,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_callable_count": 39,
+      "matched_callable_count": 38,
       "profile": "c11-xopen-700",
       "reference_callable_count": 39,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 42,
+      "candidate_callable_count": 41,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_callable_count": 42,
+      "matched_callable_count": 41,
       "profile": "c11-bsd",
       "reference_callable_count": 42,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 48,
+      "candidate_callable_count": 47,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_callable_count": 48,
+      "matched_callable_count": 47,
       "profile": "cxx17-strict",
       "reference_callable_count": 50,
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        },
         {
           "classification": "external",
           "name": "name_to_handle_at"
@@ -21187,30 +21284,40 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 58,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "threads.h",
-      "matched_callable_count": 58,
-      "profile": "c11-gnu",
-      "reference_callable_count": 58,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
       "candidate_callable_count": 57,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
       "matched_callable_count": 57,
+      "profile": "c11-gnu",
+      "reference_callable_count": 58,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
+    },
+    {
+      "candidate_callable_count": 56,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "threads.h",
+      "matched_callable_count": 56,
       "profile": "cxx17-gnu",
       "reference_callable_count": 57,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 37,
@@ -21239,30 +21346,22 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 56,
+      "candidate_callable_count": 55,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_callable_count": 56,
+      "matched_callable_count": 55,
       "profile": "c11-xopen-700",
       "reference_callable_count": 56,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 58,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "threads.h",
-      "matched_callable_count": 58,
-      "profile": "c11-bsd",
-      "reference_callable_count": 58,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 57,
@@ -21271,37 +21370,70 @@
       "comparison": "matched",
       "header": "threads.h",
       "matched_callable_count": 57,
+      "profile": "c11-bsd",
+      "reference_callable_count": 58,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
+    },
+    {
+      "candidate_callable_count": 56,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "threads.h",
+      "matched_callable_count": 56,
       "profile": "cxx17-strict",
       "reference_callable_count": 57,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 32,
+      "candidate_callable_count": 31,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_callable_count": 32,
+      "matched_callable_count": 31,
       "profile": "c11-gnu",
       "reference_callable_count": 32,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 32,
+      "candidate_callable_count": 31,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_callable_count": 32,
+      "matched_callable_count": 31,
       "profile": "cxx17-gnu",
       "reference_callable_count": 32,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 11,
@@ -21330,43 +21462,58 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 30,
+      "candidate_callable_count": 29,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_callable_count": 30,
+      "matched_callable_count": 29,
       "profile": "c11-xopen-700",
       "reference_callable_count": 30,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 32,
+      "candidate_callable_count": 31,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_callable_count": 32,
+      "matched_callable_count": 31,
       "profile": "c11-bsd",
       "reference_callable_count": 32,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 32,
+      "candidate_callable_count": 31,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_callable_count": 32,
+      "matched_callable_count": 31,
       "profile": "cxx17-strict",
       "reference_callable_count": 32,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "getdate"
+        }
+      ]
     },
     {
       "candidate_callable_count": 5,
@@ -22597,7 +22744,7 @@
     "incomplete_reasons": [
       "1 pinned-musl header/profile rows are oracle-not-applicable"
     ],
-    "matched_callable_count": 33996,
+    "matched_callable_count": 33966,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_visible_callable_count": 21,
     "oracle_not_applicable_row_count": 1,
@@ -22611,7 +22758,7 @@
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_callable_count": 696
+    "scope_cut_callable_count": 726
   },
   "target": "x86_64-unknown-linux-musl"
 }

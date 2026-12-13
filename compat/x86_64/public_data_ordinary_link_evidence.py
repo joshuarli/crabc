@@ -57,7 +57,7 @@ OBJECT_FIELDS = {
     "alignment_bytes", "alias_target", "declaration", "meaning", "c_abi_type",
     "source_mutable", "declaration_kind",
 }
-EXPECTED_OBJECT_COUNT = 32
+EXPECTED_OBJECT_COUNT = 31
 EXPECTED_ALIAS_COUNT = 10
 STATIC_MODES = ("static", "static-pie")
 DYNAMIC_MODES = ("dynamic-pie", "dynamic-non-pie")
@@ -256,7 +256,7 @@ def selected_objects(contract: Mapping[str, Any] | None = None) -> tuple[list[di
     contract = load_contract() if contract is None else contract
     raw = contract["object_contracts"]
     objects = [dict(row) for row in raw if set(row["artifacts"]) == {"candidate-static", "candidate-shared"}]
-    require(len(objects) == EXPECTED_OBJECT_COUNT, "ordinary-link selection does not contain exactly 32 static/shared objects")
+    require(len(objects) == EXPECTED_OBJECT_COUNT, "ordinary-link selection does not contain exactly 31 static/shared objects")
     names = [item["name"] for item in objects]
     require(len(names) == len(set(names)), "ordinary-link selection has duplicate object names")
     require("_dl_debug_addr" not in names, "shared-only _dl_debug_addr entered ordinary-link selection")

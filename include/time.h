@@ -93,8 +93,6 @@ time_t mktime(struct tm *);
 size_t strftime(char *__restrict, size_t, const char *__restrict, const struct tm *__restrict);
 #if defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) || defined(_BSD_SOURCE)
 char *strptime(const char *__restrict, const char *__restrict, struct tm *__restrict);
-struct tm *getdate(const char *);
-extern int getdate_err;
 #endif
 struct tm *gmtime(const time_t *);
 struct tm *localtime(const time_t *);

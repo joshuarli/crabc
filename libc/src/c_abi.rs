@@ -22729,7 +22729,6 @@ include!("system_utils_exports.rs");
 include!("unicode_encoders_exports.rs");
 include!("timer_signal_fds_exports.rs");
 include!("posix_timers_exports.rs");
-include!("getdate_exports.rs");
 include!("legacy_formatting_exports.rs");
 include!("clock_administration_exports.rs");
 include!("sched_affinity_exports.rs");

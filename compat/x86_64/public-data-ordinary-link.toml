@@ -274,23 +274,6 @@ source_mutable = true
 declaration_kind = "installed-variable"
 
 [[object_contracts]]
-id = "object:getdate_err"
-name = "getdate_err"
-sources = ["include/time.h", "libc/src/c_abi/x86_64/owned_getdate.rs"]
-artifacts = ["candidate-static", "candidate-shared"]
-type = "OBJECT"
-binding = "GLOBAL"
-visibility = "DEFAULT"
-size_bytes = 4
-alignment_bytes = 4
-alias_target = ""
-declaration = "extern int getdate_err;"
-meaning = "Shared getdate error indicator. Callers serialize getdate, the shared result record, and accesses to this integer."
-c_abi_type = "int"
-source_mutable = true
-declaration_kind = "installed-variable"
-
-[[object_contracts]]
 id = "object:h_errno"
 name = "h_errno"
 sources = ["include/netdb.h", "libc/src/c_abi/x86_64/h_errno.rs"]

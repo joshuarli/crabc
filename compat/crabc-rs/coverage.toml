@@ -1745,7 +1745,7 @@ rationale = "Anonymous and file-backed mapping, protection, and unmapping are na
 [[capability]]
 id = "time.clock-calendar"
 kind = "semantic"
-symbols = ["adjtime", "adjtimex", "asctime", "asctime_r", "clock_adjtime", "ctime", "ctime_r", "getdate", "getdate_err", "localtime", "localtime_r", "mktime", "settimeofday", "stime", "strftime", "strftime_l", "strptime", "tzset"]
+symbols = ["adjtime", "adjtimex", "asctime", "asctime_r", "clock_adjtime", "ctime", "ctime_r", "localtime", "localtime_r", "mktime", "settimeofday", "stime", "strftime", "strftime_l", "strptime", "tzset"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "The remaining C calendar surface mixes TZ-global discovery, locale formatting/parsing, and privileged clock discipline. The useful native pieces are already explicit UTC calendar values and caller-supplied immutable timezone rules; a global-time facade would violate the scope boundary."

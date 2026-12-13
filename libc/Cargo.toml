@@ -503,11 +503,6 @@ path = "../tests/fnmatch.rs"
 
 
 [[test]]
-name = "getdate"
-path = "../tests/getdate.rs"
-
-
-[[test]]
 name = "getlogin_exports"
 path = "../tests/getlogin_exports.rs"
 

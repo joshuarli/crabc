@@ -131,13 +131,13 @@
   "rows": [
     {
       "candidate": {
-        "count": 352,
+        "count": 350,
         "kind_counts": {
-          "function": 74,
+          "function": 73,
           "macro": 237,
           "record": 14,
           "typedef": 23,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [
@@ -150,7 +150,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "aio.h",
-      "matched_identity_count": 351,
+      "matched_identity_count": 349,
       "profile": "c11-gnu",
       "reference": {
         "count": 351,
@@ -164,19 +164,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
     {
       "candidate": {
-        "count": 351,
+        "count": 349,
         "kind_counts": {
-          "function": 74,
+          "function": 73,
           "macro": 237,
           "record": 13,
           "typedef": 23,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [
@@ -189,7 +198,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "aio.h",
-      "matched_identity_count": 350,
+      "matched_identity_count": 348,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 350,
@@ -203,7 +212,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
@@ -261,20 +279,20 @@
     },
     {
       "candidate": {
-        "count": 307,
+        "count": 305,
         "kind_counts": {
-          "function": 67,
+          "function": 66,
           "macro": 206,
           "record": 12,
           "typedef": 18,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "aio.h",
-      "matched_identity_count": 307,
+      "matched_identity_count": 305,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 307,
@@ -288,19 +306,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 321,
+        "count": 319,
         "kind_counts": {
-          "function": 70,
+          "function": 69,
           "macro": 211,
           "record": 14,
           "typedef": 22,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [
@@ -313,7 +340,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "aio.h",
-      "matched_identity_count": 320,
+      "matched_identity_count": 318,
       "profile": "c11-bsd",
       "reference": {
         "count": 320,
@@ -327,19 +354,28 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
     {
       "candidate": {
-        "count": 351,
+        "count": 349,
         "kind_counts": {
-          "function": 74,
+          "function": 73,
           "macro": 237,
           "record": 13,
           "typedef": 23,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [
@@ -352,7 +388,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "aio.h",
-      "matched_identity_count": 350,
+      "matched_identity_count": 348,
       "profile": "cxx17-strict",
       "reference": {
         "count": 350,
@@ -366,7 +402,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
@@ -41389,20 +41434,20 @@
     },
     {
       "candidate": {
-        "count": 358,
+        "count": 356,
         "kind_counts": {
-          "function": 159,
+          "function": 158,
           "macro": 163,
           "record": 10,
           "typedef": 22,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_identity_count": 358,
+      "matched_identity_count": 356,
       "profile": "c11-gnu",
       "reference": {
         "count": 358,
@@ -41416,26 +41461,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 356,
+        "count": 354,
         "kind_counts": {
-          "function": 159,
+          "function": 158,
           "macro": 162,
           "record": 9,
           "typedef": 22,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_identity_count": 356,
+      "matched_identity_count": 354,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 356,
@@ -41449,7 +41503,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -41519,20 +41582,20 @@
     },
     {
       "candidate": {
-        "count": 282,
+        "count": 280,
         "kind_counts": {
-          "function": 137,
+          "function": 136,
           "macro": 111,
           "record": 9,
           "typedef": 21,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_identity_count": 282,
+      "matched_identity_count": 280,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 282,
@@ -41546,26 +41609,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 286,
+        "count": 284,
         "kind_counts": {
-          "function": 139,
+          "function": 138,
           "macro": 113,
           "record": 9,
           "typedef": 21,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_identity_count": 286,
+      "matched_identity_count": 284,
       "profile": "c11-bsd",
       "reference": {
         "count": 286,
@@ -41579,26 +41651,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 356,
+        "count": 354,
         "kind_counts": {
-          "function": 159,
+          "function": 158,
           "macro": 162,
           "record": 9,
           "typedef": 22,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_identity_count": 356,
+      "matched_identity_count": 354,
       "profile": "cxx17-strict",
       "reference": {
         "count": 356,
@@ -41612,7 +41693,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -48071,20 +48161,20 @@
     },
     {
       "candidate": {
-        "count": 217,
+        "count": 215,
         "kind_counts": {
-          "function": 32,
+          "function": 31,
           "macro": 138,
           "record": 7,
           "typedef": 36,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_identity_count": 217,
+      "matched_identity_count": 215,
       "profile": "c11-gnu",
       "reference": {
         "count": 217,
@@ -48098,26 +48188,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 217,
+        "count": 215,
         "kind_counts": {
-          "function": 32,
+          "function": 31,
           "macro": 138,
           "record": 7,
           "typedef": 36,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_identity_count": 217,
+      "matched_identity_count": 215,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 217,
@@ -48131,7 +48230,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -48201,20 +48309,20 @@
     },
     {
       "candidate": {
-        "count": 213,
+        "count": 211,
         "kind_counts": {
-          "function": 30,
+          "function": 29,
           "macro": 136,
           "record": 7,
           "typedef": 36,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_identity_count": 213,
+      "matched_identity_count": 211,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 213,
@@ -48228,26 +48336,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 217,
+        "count": 215,
         "kind_counts": {
-          "function": 32,
+          "function": 31,
           "macro": 138,
           "record": 7,
           "typedef": 36,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_identity_count": 217,
+      "matched_identity_count": 215,
       "profile": "c11-bsd",
       "reference": {
         "count": 217,
@@ -48261,26 +48378,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 217,
+        "count": 215,
         "kind_counts": {
-          "function": 32,
+          "function": 31,
           "macro": 138,
           "record": 7,
           "typedef": 36,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_identity_count": 217,
+      "matched_identity_count": 215,
       "profile": "cxx17-strict",
       "reference": {
         "count": 217,
@@ -48294,7 +48420,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -59666,20 +59801,20 @@
     },
     {
       "candidate": {
-        "count": 274,
+        "count": 272,
         "kind_counts": {
-          "function": 47,
+          "function": 46,
           "macro": 205,
           "record": 8,
           "typedef": 10,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 274,
+      "matched_identity_count": 272,
       "profile": "c11-gnu",
       "reference": {
         "count": 278,
@@ -59696,6 +59831,10 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "function",
           "name": "name_to_handle_at"
         },
         {
@@ -59709,6 +59848,10 @@
         {
           "kind": "record",
           "name": "file_handle"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -59716,20 +59859,20 @@
     },
     {
       "candidate": {
-        "count": 274,
+        "count": 272,
         "kind_counts": {
-          "function": 47,
+          "function": 46,
           "macro": 205,
           "record": 8,
           "typedef": 10,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 274,
+      "matched_identity_count": 272,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 278,
@@ -59746,6 +59889,10 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "function",
           "name": "name_to_handle_at"
         },
         {
@@ -59759,6 +59906,10 @@
         {
           "kind": "record",
           "name": "file_handle"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -59830,20 +59981,20 @@
     },
     {
       "candidate": {
-        "count": 187,
+        "count": 185,
         "kind_counts": {
-          "function": 38,
+          "function": 37,
           "macro": 130,
           "record": 6,
           "typedef": 9,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 187,
+      "matched_identity_count": 185,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 187,
@@ -59857,26 +60008,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 242,
+        "count": 240,
         "kind_counts": {
-          "function": 41,
+          "function": 40,
           "macro": 182,
           "record": 6,
           "typedef": 9,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 242,
+      "matched_identity_count": 240,
       "profile": "c11-bsd",
       "reference": {
         "count": 242,
@@ -59890,26 +60050,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 274,
+        "count": 272,
         "kind_counts": {
-          "function": 47,
+          "function": 46,
           "macro": 205,
           "record": 8,
           "typedef": 10,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 274,
+      "matched_identity_count": 272,
       "profile": "cxx17-strict",
       "reference": {
         "count": 278,
@@ -59926,6 +60095,10 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "function",
           "name": "name_to_handle_at"
         },
         {
@@ -59939,6 +60112,10 @@
         {
           "kind": "record",
           "name": "file_handle"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
         }
       ],
       "separately_accounted_source_form_difference_count": 0,
@@ -63895,20 +64072,20 @@
     },
     {
       "candidate": {
-        "count": 133,
+        "count": 131,
         "kind_counts": {
-          "function": 56,
+          "function": 55,
           "macro": 53,
           "record": 6,
           "typedef": 14,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_identity_count": 133,
+      "matched_identity_count": 131,
       "profile": "c11-gnu",
       "reference": {
         "count": 133,
@@ -63922,26 +64099,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 130,
+        "count": 128,
         "kind_counts": {
-          "function": 56,
+          "function": 55,
           "macro": 51,
           "record": 5,
           "typedef": 14,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_identity_count": 130,
+      "matched_identity_count": 128,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 130,
@@ -63955,7 +64141,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -64025,20 +64220,20 @@
     },
     {
       "candidate": {
-        "count": 129,
+        "count": 127,
         "kind_counts": {
-          "function": 54,
+          "function": 53,
           "macro": 51,
           "record": 6,
           "typedef": 14,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_identity_count": 129,
+      "matched_identity_count": 127,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 129,
@@ -64052,26 +64247,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 133,
+        "count": 131,
         "kind_counts": {
-          "function": 56,
+          "function": 55,
           "macro": 53,
           "record": 6,
           "typedef": 14,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_identity_count": 133,
+      "matched_identity_count": 131,
       "profile": "c11-bsd",
       "reference": {
         "count": 133,
@@ -64085,26 +64289,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 130,
+        "count": 128,
         "kind_counts": {
-          "function": 56,
+          "function": 55,
           "macro": 51,
           "record": 5,
           "typedef": 14,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_identity_count": 130,
+      "matched_identity_count": 128,
       "profile": "cxx17-strict",
       "reference": {
         "count": 130,
@@ -64118,26 +64331,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 91,
+        "count": 89,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 44,
           "record": 5,
           "typedef": 7,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_identity_count": 91,
+      "matched_identity_count": 89,
       "profile": "c11-gnu",
       "reference": {
         "count": 91,
@@ -64151,26 +64373,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 91,
+        "count": 89,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 44,
           "record": 5,
           "typedef": 7,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_identity_count": 91,
+      "matched_identity_count": 89,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 91,
@@ -64184,7 +64415,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -64254,20 +64494,20 @@
     },
     {
       "candidate": {
-        "count": 87,
+        "count": 85,
         "kind_counts": {
-          "function": 29,
+          "function": 28,
           "macro": 42,
           "record": 5,
           "typedef": 7,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_identity_count": 87,
+      "matched_identity_count": 85,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 87,
@@ -64281,26 +64521,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 91,
+        "count": 89,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 44,
           "record": 5,
           "typedef": 7,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_identity_count": 91,
+      "matched_identity_count": 89,
       "profile": "c11-bsd",
       "reference": {
         "count": 91,
@@ -64314,26 +64563,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 91,
+        "count": 89,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 44,
           "record": 5,
           "typedef": 7,
-          "variable": 4
+          "variable": 3
         }
       },
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_identity_count": 91,
+      "matched_identity_count": 89,
       "profile": "cxx17-strict",
       "reference": {
         "count": 91,
@@ -64347,7 +64605,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "getdate"
+        },
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -67031,7 +67298,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288296,
+    "matched_identity_count": 288236,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -67046,7 +67313,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_identity_count": 6959,
+    "scope_cut_identity_count": 7019,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 56,

@@ -113,7 +113,6 @@ CALENDAR_ROWS = (
     "calendar-posix-tz-format",
     "calendar-tzif-specification",
     "calendar-strptime",
-    "calendar-getdate-global",
     "calendar-clock-adjustment-safe",
 )
 TEXT_COMPONENT_MODES = (

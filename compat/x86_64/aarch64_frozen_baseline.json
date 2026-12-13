@@ -116,6 +116,16 @@
       "scope_cuts": [
         "n3-cut-file-handles-v1"
       ]
+    },
+    {
+      "capability_count": 220,
+      "capability_ledger_sha256": "6023e6cc690e4730055efa48e7d24c5623c5423f2d9ff4ebaeab3941299c68ac",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: remove getdate and the getdate_err variable; time.clock-calendar keeps its other sixteen symbols.",
+      "scope_cuts": [
+        "n3-cut-getdate-v1"
+      ]
     }
   ]
 }

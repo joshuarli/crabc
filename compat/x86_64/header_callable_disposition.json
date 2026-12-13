@@ -162,6 +162,23 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 fcntl.h and src/linux/name_to_handle_at.c, src/linux/open_by_handle_at.c"
+    },
+    {
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "getdate_err"
+        }
+      ],
+      "headers": [],
+      "id": "n3-cut-getdate-v1",
+      "members": [
+        "getdate"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer parses a DATEMSK template file through getdate; strptime stays.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 time.h and src/time/getdate.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -266,7 +283,6 @@
           "get_current_dir_name",
           "getc_unlocked",
           "getchar_unlocked",
-          "getdate",
           "getdelim",
           "getgrent",
           "getgrgid",
@@ -1826,8 +1842,8 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1500,
-    "declared_unverified_feature_callable_count": 310,
+    "candidate_external_callable_count": 1499,
+    "declared_unverified_feature_callable_count": 309,
     "default_static_callable_count": 1138,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
@@ -1837,8 +1853,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 26,
-    "missing_reference_declaration_record_count": 143,
+    "missing_reference_declaration_name_count": 27,
+    "missing_reference_declaration_record_count": 148,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

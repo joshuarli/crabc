@@ -728,8 +728,6 @@ mod owned_strfmon;
 #[path = "owned_strptime.rs"]
 mod owned_strptime;
 #[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_getdate.rs"]
-mod owned_getdate;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_wide_conversion.rs"]
 mod owned_wide_conversion;

@@ -435,8 +435,13 @@ def require_scope_exception_contract(
         )
 
 
-def recorded_scope_cut_callables() -> frozenset[str]:
-    """Read the owner-directed scope cuts that the coverage ledger defers to."""
+def recorded_scope_cut_symbols() -> frozenset[str]:
+    """Read the owner-directed scope cuts that the coverage ledger defers to.
+
+    A cut removes exported callables and exported data objects: the record's
+    members plus its recorded variable declarations are the symbols no
+    capability may own.
+    """
 
     module_dir = str(SCOPE_CUT_RECORD_PATH.parent)
     if module_dir not in sys.path:
@@ -444,9 +449,10 @@ def recorded_scope_cut_callables() -> frozenset[str]:
     from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record
 
     try:
-        return load_scope_cut_record(SCOPE_CUT_RECORD_PATH).callables
+        record = load_scope_cut_record(SCOPE_CUT_RECORD_PATH)
     except HeaderCallableDispositionError as error:
         raise HarnessError(f"scope-cut record is invalid: {error}") from error
+    return record.callables | {name for kind, name in record.declarations if kind == "variable"}
 
 
 def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -455,7 +461,7 @@ def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
         data.get("scope_cut_record") == SCOPE_CUT_RECORD_REFERENCE,
         f"coverage scope_cut_record must be {SCOPE_CUT_RECORD_REFERENCE}",
     )
-    scope_cut = recorded_scope_cut_callables()
+    scope_cut = recorded_scope_cut_symbols()
     require(data.get("target") == TARGET, "coverage target is not AArch64 musl")
     require(data.get("phase") == COVERAGE_PHASE, f"coverage phase is not {COVERAGE_PHASE}")
     dynamic = data.get("dynamic_exports")
@@ -555,7 +561,7 @@ def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
         )
 
     owned_cuts = sorted(scope_cut & set(symbol_owners))
-    require(not owned_cuts, f"capabilities still own recorded scope-cut callables: {', '.join(owned_cuts)}")
+    require(not owned_cuts, f"capabilities still own recorded scope-cut symbols: {', '.join(owned_cuts)}")
     missing_symbols = sorted(set(candidate) - set(symbol_owners) - scope_cut)
     require(not missing_symbols, f"candidate exports have no semantic capability: {', '.join(missing_symbols)}")
     extra_symbols = sorted(set(symbol_owners) - set(candidate))

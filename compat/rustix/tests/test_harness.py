@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -66,11 +67,30 @@ class CoverageLedgerTests(unittest.TestCase):
         self.assertTrue(coverage["ledger_green"])
         self.assertEqual(coverage["symbol_count"], 1673)
         self.assertEqual(
-            coverage["scope_cut_symbol_count"], len(harness.recorded_scope_cut_callables() & candidate)
+            coverage["scope_cut_symbol_count"], len(harness.recorded_scope_cut_symbols() & candidate)
         )
         self.assertEqual(coverage["classified_symbol_count"] + coverage["scope_cut_symbol_count"], 1673)
         self.assertEqual(coverage["unclassified_symbol_count"], 0)
         self.assertEqual(coverage["unclassified_capability_count"], 0)
+
+    def test_recorded_variable_cuts_stand_in_for_exported_data_symbols(self) -> None:
+        """A recorded variable cut covers its export; only the record may do so."""
+
+        ledger = self.ledger()
+        self.assertIn("getdate_err", ledger["dynamic_exports"]["candidate_symbols"])
+        self.assertIn("getdate_err", harness.recorded_scope_cut_symbols())
+        harness.validate_coverage(ledger)
+
+        with mock.patch.object(
+            harness, "recorded_scope_cut_symbols", return_value=harness.recorded_scope_cut_symbols() - {"getdate_err"}
+        ):
+            with self.assertRaisesRegex(harness.HarnessError, "no semantic capability: getdate_err"):
+                harness.validate_coverage(ledger)
+
+        ledger = self.ledger()
+        self.capability(ledger, "pattern.fnmatch")["symbols"].append("getdate_err")
+        with self.assertRaisesRegex(harness.HarnessError, "still own recorded scope-cut symbols: getdate_err"):
+            harness.validate_coverage(ledger)
 
     def test_private_loader_tls_bridges_are_candidate_only_and_owned(self) -> None:
         """Private loader and thread-TLS bridges stay out of Rust-facing coverage."""

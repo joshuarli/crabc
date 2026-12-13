@@ -53,7 +53,6 @@ SOURCE_PATHS = {
     "calendar-real-zones": "compat/x86_64/owned_calendar_real_zone_probe.c",
     "tzif-specification": "compat/x86_64/owned_timezone_tzif_probe.c",
     "strptime": "compat/x86_64/owned_strptime_probe.c",
-    "getdate": "compat/x86_64/owned_getdate_probe.c",
     "legacy-clock-control": "compat/x86_64/owned_legacy_time_probe.c",
     "clock-adjtime-rejected": "compat/x86_64/libc_clock_adjtime_probe.c",
     "runner": "compat/x86_64/run_owned_calendar_component.py",
@@ -67,7 +66,6 @@ ROLE_SPECS = (
     ("calendar-real-zones", SOURCE_PATHS["calendar-real-zones"], (), "real-zone-transitions"),
     ("tzif-specification", SOURCE_PATHS["tzif-specification"], (), "tzif-specification"),
     ("strptime", SOURCE_PATHS["strptime"], (), "musl-differential-with-known-corrections"),
-    ("getdate", SOURCE_PATHS["getdate"], (), "musl-differential"),
     ("legacy-clock-control", SOURCE_PATHS["legacy-clock-control"], (), "safe-clock-controls"),
     ("clock-adjtime-rejected", SOURCE_PATHS["clock-adjtime-rejected"], (), "rejected-clock-ids"),
 )
@@ -75,7 +73,6 @@ ROWS = (
     ("calendar-posix-tz-format", "calendar-differential"),
     ("calendar-tzif-specification", "tzif-specification"),
     ("calendar-strptime", "strptime"),
-    ("calendar-getdate-global", "getdate"),
     ("calendar-clock-adjustment-safe", "legacy-clock-control"),
 )
 # This separately compiled candidate-only object is support for the calendar
@@ -111,7 +108,7 @@ TZIF_EXPECTED_FIXTURES = {
 }
 REAL_ZONE_SUCCESS_STDOUT = b"owned-calendar-real-zones: New_York Berlin Lord_Howe localtime\n"
 REAL_ZONE_MISSING_LORD_HOWE_STDERR = b"owned-calendar-real-zones: fixture assertion failed: Lord_Howe-January\n"
-PRIVATE_FIXTURES = ("/fixture/calendar-private.tzif", "/fixture/tzif-private.tzif", "/templates/mask")
+PRIVATE_FIXTURES = ("/fixture/calendar-private.tzif", "/fixture/tzif-private.tzif")
 CAPABILITY_STATUS_FIELDS = ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")
 CAP_SYS_TIME_BIT = 25
 CLOCK_CONTROL_SCENARIOS = (
@@ -380,7 +377,6 @@ def action_specs() -> tuple[tuple[str, str, tuple[str, ...], str], ...]:
         ("strptime", "strptime", (), "differential"),
         ("strptime-zone-guard", "strptime", ("zone-guard",), "differential"),
         ("strptime-zone-delimiters", "strptime", ("zone-delimiters",), "differential"),
-        ("getdate", "getdate", (), "differential"),
         ("adjustment-query", "legacy-clock-control", ("adjustment-query",), "differential"),
         ("adjustment-guards", "legacy-clock-control", ("adjustment-guards",), "differential-capability-absent"),
         ("settimeofday-null", "legacy-clock-control", ("settimeofday-null",), "differential"),
@@ -685,8 +681,6 @@ def check_execution_root(root: Path, work: Path, dynamic_product: Path, record: 
     expected_leaves = set(base_names) | {consumer_name} | {destination.lstrip("/") for destination in action_fixtures}
     deleted = ({"fixture/calendar-private.tzif"} if action in {"calendar", "calendar-malformed"} else
                {"fixture/tzif-private.tzif"} if action.startswith("tzif") else set())
-    if action == "getdate":
-        deleted.add("templates/mask")
     for snapshot, is_before in ((before, True), (after, False)):
         leaves = {name for name, value in snapshot.items() if isinstance(value, dict) and value.get("kind") != "directory"}
         require(leaves == expected_leaves | (deleted if is_before else set()), f"{cell}/{action} execution root roster differs")

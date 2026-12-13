@@ -62,7 +62,6 @@ EXPECTED_OBJECTS = (
     ("object:_ns_flagdata", "_ns_flagdata", "installed-variable"),
     ("object:daylight", "daylight", "installed-variable"),
     ("object:environ", "environ", "installed-variable"),
-    ("object:getdate_err", "getdate_err", "installed-variable"),
     ("object:h_errno", "h_errno", "accessor-macro"),
     ("object:in6addr_any", "in6addr_any", "installed-variable"),
     ("object:in6addr_loopback", "in6addr_loopback", "installed-variable"),
@@ -321,7 +320,7 @@ def validate_selected_object_contracts(
     selected_objects: Sequence[Mapping[str, Any]],
     contract: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Bind exactly the 33 selected object contracts to reviewed declaration rows.
+    """Bind exactly the 32 selected object contracts to reviewed declaration rows.
 
     The caller supplies selection's exact object-contract records.  Only the
     declaration-facing fields are consumed here; ELF placement and provider
@@ -857,7 +856,7 @@ def account_declarations(
     *,
     contract: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Account the selected 19 + 1 + 13 declaration obligations.
+    """Account the selected 18 + 1 + 13 declaration obligations.
 
     ``header_report_envelope`` must be the result already returned by the
     public declaration-inventory host replay.  This function consumes only its

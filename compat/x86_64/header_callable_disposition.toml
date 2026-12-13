@@ -179,3 +179,15 @@ declarations = [
   { kind = "macro", name = "MAX_HANDLE_SZ" },
   { kind = "record", name = "file_handle" },
 ]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-getdate-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 time.h and src/time/getdate.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer parses a DATEMSK template file through getdate; strptime stays."
+headers = []
+members = ["getdate"]
+declarations = [
+  { kind = "variable", name = "getdate_err" },
+]

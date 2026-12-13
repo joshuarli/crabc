@@ -1,10 +1,10 @@
 # Installed public-data declaration runtime receipt
 
 `owned_public_data_variable_runtime.py` owns one finite native x86-64 C-ABI
-receipt for the nineteen installed variables that the declaration companion
+receipt for the eighteen installed variables that the declaration companion
 otherwise leaves unresolved. Its source contract is
-`owned_public_data_variable_runtime.toml`; it has seven fixed runtime groups:
-immutable network data, environment, getdate, getopt/program names, `signgam`,
+`owned_public_data_variable_runtime.toml`; it has six fixed runtime groups:
+immutable network data, environment, getopt/program names, `signgam`,
 permanent standard-stream slots, and timezone globals.
 
 The receipt is deliberately narrower than an export or family audit. It records
@@ -65,7 +65,7 @@ transcript difference.
 `owned_errno_storage_lifecycle.py` runtime observations remain separate owners;
 this runtime matrix does not compose them.
 
-A valid receipt can complete only the fixed nineteen installed-variable and one
+A valid receipt can complete only the fixed eighteen installed-variable and one
 accessor-macro declaration obligations. It does not select a provider; prove
 strong overrides, interposition, COPY relocations, FILE layout, broad TLS/TCB,
 timezone database behavior, family completion, promotion, qualification, or
@@ -85,8 +85,8 @@ of its `.crabc-link.json` receipt. The sealed static driver records map and
 trace sidecars relative to that receipt, and the retained product reader
 resolves them from the receipt parent. Dynamic links derive their own sidecars
 from `-o` and retain the collection directory as their command working
-directory. The shared ordinary command recorder receives exactly twenty-two
-label-to-directory admissions from this source's eleven-scenario plan: static
+directory. The shared ordinary command recorder receives exactly twenty
+label-to-directory admissions from this source's ten-scenario plan: static
 and static PIE for each scenario. It preserves its root and receipt-root
 defaults and rejects any other label, scenario directory, or symlink before a
 command starts.

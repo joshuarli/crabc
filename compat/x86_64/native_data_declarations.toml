@@ -220,26 +220,6 @@ reference_line = 188
 profile_set = "gnu_effective"
 
 [[objects]]
-id = "object:getdate_err"
-name = "getdate_err"
-declaration_kind = "installed-variable"
-declaration = "extern int getdate_err;"
-c_abi_type = "int"
-source_mutable = true
-header_storage_kind = "installed-variable"
-qual_type = "int"
-desugared_qual_type_observation = "not-emitted"
-object_qualifier = "unqualified-object"
-pointer_target_mutability = "not-a-pointer"
-array_extent = "not-an-array"
-layout_evidence = "not-proved-by-declaration-inventory"
-[[objects.sites]]
-header = "time.h"
-candidate_line = 150
-reference_line = 125
-profile_set = "xopen_gnu_bsd"
-
-[[objects]]
 id = "object:h_errno"
 name = "h_errno"
 declaration_kind = "accessor-macro"

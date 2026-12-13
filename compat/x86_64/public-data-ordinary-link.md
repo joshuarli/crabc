@@ -2,7 +2,7 @@
 
 public_data_ordinary_link_evidence.py is the narrow data counterpart to the
 selected callable/provider work. It proves ordinary C linking and addressability
-for the exact 32 typed object contracts placed in both candidate-static and
+for the exact 31 typed object contracts placed in both candidate-static and
 candidate-shared by public-data-ordinary-link.toml.
 
 The ordinary-link TOML is the authority. The component derives its object

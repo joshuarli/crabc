@@ -76,7 +76,7 @@ class PublicDataOrdinaryLinkEvidenceTests(unittest.TestCase):
 
     def test_policy_selects_exact_32_objects_and_ten_declared_aliases(self) -> None:
         objects, aliases = evidence.selected_objects()
-        self.assertEqual(len(objects), 32)
+        self.assertEqual(len(objects), 31)
         self.assertEqual(len(aliases), 10)
         self.assertEqual({item["name"] for item in objects if item["declaration_kind"] == "abi-only"},
                          evidence.ABI_ONLY_NAMES)
@@ -87,7 +87,7 @@ class PublicDataOrdinaryLinkEvidenceTests(unittest.TestCase):
         contract["object_contracts"] = [
             item for item in contract["object_contracts"] if item["name"] != "stdout"
         ]
-        with self.assertRaisesRegex(evidence.PublicDataEvidenceError, "32"):
+        with self.assertRaisesRegex(evidence.PublicDataEvidenceError, "31"):
             evidence.selected_objects(contract)
         contract = copy.deepcopy(evidence.load_contract())
         next(item for item in contract["object_contracts"] if item["name"] == "tzname")["alias_target"] = ""
@@ -735,7 +735,7 @@ class PublicDataOrdinaryLinkEvidenceTests(unittest.TestCase):
         with mock.patch.object(evidence, "rows_for", side_effect=lambda _work, label:
                                imports if label == "object-symbols" else archive if label == "static-archive-symbols" else current):
             observations = evidence.observe(self.root, self.root / ".work", policy)
-            self.assertEqual(len(observations["imports"]), 33)
+            self.assertEqual(len(observations["imports"]), 32)
 
         bad_archive = static_rows()
         next(item for item in bad_archive if item["name"] == "___environ")["binding"] = "GLOBAL"
