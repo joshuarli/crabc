@@ -585,8 +585,11 @@ comments, outside string literals, from `global_asm!`, `naked_asm!` and x86
 `asm!` text before the system assembler sees it. A regression test fails on
 the release backend and passes on the fix. The rerun used that commit's backend,
 built locally by Forge's own [`buildlib.sh`][forge-release] against
-`nightly-2026-11-09` (backend `71afc2dd…`, `forge` `42e0e420…`; not a
-published release). Everything else matched the first candidate:
+`nightly-2026-11-09` (backend `71afc2dd…`, `forge` `42e0e420…`). Forge
+then published [`release-f69f189183dca49437143aad9144c8ffb0cbc62e`][forge-fixed-release]
+from the merged fix. Its x86_64 musl archive (sha256 `05e4883e…`) contains a
+backend and `forge` byte-identical to the rerun's, so this evidence applies to
+that release. Everything else matched the first candidate:
 `--no-store --no-llvm-fallback`, a fresh target directory, the owned linker
 and inputs.
 
@@ -638,6 +641,7 @@ under [required closure](#required-closure-and-current-family-dispositions).
 [asterinas]: https://github.com/laputa-systems/asterinas/tree/1b328a52a952e491095ba6634916c790b4ac78c2
 [forge]: https://github.com/laputa-systems/forge/tree/aaf861b4359779e39baf840737882b4073bbb10c
 [forge-frg1]: https://github.com/laputa-systems/forge/pull/5
+[forge-fixed-release]: https://github.com/laputa-systems/forge/releases/tag/release-f69f189183dca49437143aad9144c8ffb0cbc62e
 [xsh-manifest]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/Cargo.toml
 [xsh-lock]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/Cargo.lock
 [xsh-dist]: https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/dev/dist.xsh

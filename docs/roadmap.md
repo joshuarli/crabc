@@ -40,7 +40,9 @@ covers the Linux static path, the guest and Forge:
   (FRG-1). With [the fix](https://github.com/laputa-systems/forge/pull/5),
   Forge builds it with no LLVM fallback for any target unit, links it with the
   owned runtime, and matches on every selected row and both guest rows. Cache
-  identity is untested; no Forge release includes the fix yet.
+  identity is untested. Forge
+  [`release-f69f189…`](https://github.com/laputa-systems/forge/releases/tag/release-f69f189183dca49437143aad9144c8ffb0cbc62e)
+  ships a backend byte-identical to the one the rerun used.
 
 **Owner decision, 2026-12-12:** keep this static XSH path; hold allocator
 adaptation, runtime expansion and Forge distribution claims. LLVM remains the
