@@ -568,11 +568,6 @@ path = "../tests/iconv_error_progress.rs"
 
 
 [[test]]
-name = "identity_exports"
-path = "../tests/identity_exports.rs"
-
-
-[[test]]
 name = "if_nameindex"
 path = "../tests/if_nameindex.rs"
 

@@ -397,13 +397,10 @@ mod owned_passwd;
 // Conventional account-file compatibility owners compose the existing local
 // passwd parser and owned FILE/cancellation state. They remain confined to
 // installed owned products; the frozen default archive does not gain a
-// shadow cursor or legacy effective-user-name provider.
+// shadow cursor.
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_shadow.rs"]
 mod owned_shadow;
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_cuserid.rs"]
-mod owned_cuserid;
 #[cfg_attr(crabc_x86_owned_runtime, path = "owned_siginterrupt.rs")]
 #[cfg_attr(not(crabc_x86_owned_runtime), path = "siginterrupt.rs")]
 mod siginterrupt;

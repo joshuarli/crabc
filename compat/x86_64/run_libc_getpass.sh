@@ -118,7 +118,7 @@ for symbol in __errno_location getpass; do
     grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$archive_symbols" ||
         fail "archive does not define ${symbol}"
 done
-for unselected in cuserid getutent \
+for unselected in getutent \
     getpwnam getpwuid; do
     if grep -Eq "[[:space:]][TW][[:space:]]${unselected}$" "$archive_symbols"; then
         fail "archive accidentally exports unselected ${unselected}"
@@ -134,7 +134,7 @@ assert_static_closure "$candidate"
 
 getpass_disassembly="$work_dir/getpass-disassembly"
 objdump -d --disassemble=getpass "$candidate" >"$getpass_disassembly"
-if grep -Eq '[[:space:]](getlogin|getlogin_r|cuserid|getutent|getpwnam|getpwuid)$' \
+if grep -Eq '[[:space:]](getlogin|getlogin_r|getutent|getpwnam|getpwuid)$' \
     "$work_dir/candidate-symbols"; then
     fail "getpass candidate selects an account or login helper"
 fi

@@ -56,6 +56,17 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getusershell.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-cuserid-v1",
+      "members": [
+        "cuserid"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point. The L_cuserid macro stays in stdio.h because the scope-cut record covers callables only.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 stdio.h and src/legacy/cuserid.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -107,7 +118,6 @@
           "cnd_timedwait",
           "ctime",
           "ctime_r",
-          "cuserid",
           "daemon",
           "delete_module",
           "dprintf",
@@ -1732,8 +1742,8 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1512,
-    "declared_unverified_feature_callable_count": 311,
+    "candidate_external_callable_count": 1511,
+    "declared_unverified_feature_callable_count": 310,
     "default_static_callable_count": 1149,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
@@ -1743,8 +1753,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 14,
-    "missing_reference_declaration_record_count": 85,
+    "missing_reference_declaration_name_count": 15,
+    "missing_reference_declaration_record_count": 89,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

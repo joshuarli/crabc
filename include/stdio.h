@@ -174,7 +174,6 @@ char *tempnam(const char *, const char *);
 
 #if defined(_GNU_SOURCE) || defined(_BSD_SOURCE)
 #define L_cuserid 20
-char *cuserid(char *);
 void setlinebuf(FILE *);
 void setbuffer(FILE *, char *, size_t);
 int fgetc_unlocked(FILE *);

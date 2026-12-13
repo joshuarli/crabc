@@ -2972,7 +2972,7 @@ rationale = "This is the validated Linux devpts subset: typed /dev/ptmx opening,
 [[capability]]
 id = "users.databases"
 kind = "semantic"
-symbols = ["addmntent", "cuserid", "endgrent", "endmntent", "endpwent", "endspent", "endutent", "endutxent", "fgetgrent", "fgetpwent", "fgetspent", "getgrent", "getgrgid", "getgrgid_r", "getgrnam", "getgrnam_r", "getgrouplist", "getlogin", "getlogin_r", "getmntent", "getmntent_r", "getpass", "getpwent", "getpwnam", "getpwnam_r", "getpwuid", "getpwuid_r", "getspent", "getspnam", "getspnam_r", "getutent", "getutid", "getutline", "getutxent", "getutxid", "getutxline", "hasmntopt", "initgroups", "lckpwdf", "putgrent", "putpwent", "putspent", "pututline", "pututxline", "setgrent", "setmntent", "setpwent", "setspent", "setutent", "setutxent", "ulckpwdf", "updwtmp", "updwtmpx", "utmpname", "utmpxname"]
+symbols = ["addmntent", "endgrent", "endmntent", "endpwent", "endspent", "endutent", "endutxent", "fgetgrent", "fgetpwent", "fgetspent", "getgrent", "getgrgid", "getgrgid_r", "getgrnam", "getgrnam_r", "getgrouplist", "getlogin", "getlogin_r", "getmntent", "getmntent_r", "getpass", "getpwent", "getpwnam", "getpwnam_r", "getpwuid", "getpwuid_r", "getspent", "getspnam", "getspnam_r", "getutent", "getutid", "getutline", "getutxent", "getutxid", "getutxline", "hasmntopt", "initgroups", "lckpwdf", "putgrent", "putpwent", "putspent", "pututline", "pututxline", "setgrent", "setmntent", "setpwent", "setspent", "setutent", "setutxent", "ulckpwdf", "updwtmp", "updwtmpx", "utmpname", "utmpxname"]
 classification = "native-higher-level"
 status = "verified"
 rust_api = ["users::{Database, UserDatabase, GroupDatabase, User, Group}"]

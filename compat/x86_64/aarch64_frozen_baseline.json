@@ -66,6 +66,16 @@
       "scope_cuts": [
         "n3-cut-usershell-v1"
       ]
+    },
+    {
+      "capability_count": 221,
+      "capability_ledger_sha256": "7ed0dd26c14982206977cc41785fd973df85f498013828314b7d1d4c4bc0ca69",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: remove cuserid.",
+      "scope_cuts": [
+        "n3-cut-cuserid-v1"
+      ]
     }
   ]
 }

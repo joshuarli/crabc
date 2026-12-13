@@ -55044,9 +55044,9 @@
     },
     {
       "candidate": {
-        "count": 150,
+        "count": 149,
         "kind_counts": {
-          "function": 88,
+          "function": 87,
           "macro": 44,
           "record": 3,
           "typedef": 12,
@@ -55060,7 +55060,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 150,
+        "matched_count": 149,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55077,13 +55077,19 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "cuserid",
+          "signature": "char *(char *)|mangled=cuserid"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 153,
+        "count": 152,
         "kind_counts": {
-          "function": 89,
+          "function": 88,
           "macro": 46,
           "record": 3,
           "typedef": 12,
@@ -55097,7 +55103,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 153,
+        "matched_count": 152,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55114,7 +55120,13 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "cuserid",
+          "signature": "char *(char *)|mangled=cuserid"
+        }
+      ]
     },
     {
       "candidate": {
@@ -55229,9 +55241,9 @@
     },
     {
       "candidate": {
-        "count": 137,
+        "count": 136,
         "kind_counts": {
-          "function": 84,
+          "function": 83,
           "macro": 41,
           "record": 2,
           "typedef": 7,
@@ -55245,7 +55257,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 137,
+        "matched_count": 136,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55262,13 +55274,19 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "cuserid",
+          "signature": "char *(char *)|mangled=cuserid"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 153,
+        "count": 152,
         "kind_counts": {
-          "function": 89,
+          "function": 88,
           "macro": 46,
           "record": 3,
           "typedef": 12,
@@ -55282,7 +55300,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 153,
+        "matched_count": 152,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55299,13 +55317,19 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "cuserid",
+          "signature": "char *(char *)|mangled=cuserid"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 168,
+        "count": 167,
         "kind_counts": {
-          "function": 102,
+          "function": 101,
           "macro": 48,
           "record": 3,
           "typedef": 12,
@@ -55319,7 +55343,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 168,
+        "matched_count": 167,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55336,13 +55360,19 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "cuserid",
+          "signature": "char *(char *)|mangled=cuserid"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 171,
+        "count": 170,
         "kind_counts": {
-          "function": 103,
+          "function": 102,
           "macro": 50,
           "record": 3,
           "typedef": 12,
@@ -55356,7 +55386,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 171,
+        "matched_count": 170,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55373,7 +55403,13 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "cuserid",
+          "signature": "char *(char *)|mangled=cuserid"
+        }
+      ]
     },
     {
       "candidate": {
@@ -55488,9 +55524,9 @@
     },
     {
       "candidate": {
-        "count": 155,
+        "count": 154,
         "kind_counts": {
-          "function": 98,
+          "function": 97,
           "macro": 45,
           "record": 2,
           "typedef": 7,
@@ -55504,7 +55540,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 155,
+        "matched_count": 154,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55521,13 +55557,19 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "cuserid",
+          "signature": "char *(char *)|mangled=cuserid"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 171,
+        "count": 170,
         "kind_counts": {
-          "function": 103,
+          "function": 102,
           "macro": 50,
           "record": 3,
           "typedef": 12,
@@ -55541,7 +55583,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 171,
+        "matched_count": 170,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -55558,7 +55600,13 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "cuserid",
+          "signature": "char *(char *)|mangled=cuserid"
+        }
+      ]
     },
     {
       "candidate": {

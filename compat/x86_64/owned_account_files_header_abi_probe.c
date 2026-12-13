@@ -13,7 +13,6 @@
 #include <stdio.h>
 #include <unistd.h>
 
-typedef char *(*cuserid_signature)(char *);
 typedef void (*spent_void_signature)(void);
 typedef struct spwd *(*getspent_signature)(void);
 typedef struct spwd *(*fgetspent_signature)(FILE *);
@@ -29,9 +28,6 @@ _Static_assert(offsetof(struct spwd, sp_namp) == 0, "spwd name offset");
 _Static_assert(offsetof(struct spwd, sp_pwdp) == 8, "spwd password offset");
 _Static_assert(offsetof(struct spwd, sp_lstchg) == 16, "spwd date offset");
 _Static_assert(offsetof(struct spwd, sp_flag) == 64, "spwd flag offset");
-_Static_assert(L_cuserid == 20, "cuserid public limit");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&cuserid), cuserid_signature),
-    "cuserid declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&setspent), spent_void_signature),
     "setspent declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&endspent), spent_void_signature),
@@ -51,7 +47,6 @@ _Static_assert(__builtin_types_compatible_p(__typeof__(&lckpwdf), lock_signature
 _Static_assert(__builtin_types_compatible_p(__typeof__(&ulckpwdf), lock_signature),
     "ulckpwdf declaration");
 
-cuserid_signature crabc_x86_64_account_files_cuserid_c(void) { return cuserid; }
 spent_void_signature crabc_x86_64_account_files_setspent_c(void) { return setspent; }
 spent_void_signature crabc_x86_64_account_files_endspent_c(void) { return endspent; }
 getspent_signature crabc_x86_64_account_files_getspent_c(void) { return getspent; }
