@@ -373,7 +373,7 @@
   ],
   "rows": [
     {
-      "candidate_callable_count": 74,
+      "candidate_callable_count": 73,
       "candidate_only": [
         {
           "classification": "external",
@@ -383,7 +383,7 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "aio.h",
-      "matched_callable_count": 73,
+      "matched_callable_count": 72,
       "profile": "c11-gnu",
       "reference_callable_count": 74,
       "reference_only": [],
@@ -392,11 +392,15 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 74,
+      "candidate_callable_count": 73,
       "candidate_only": [
         {
           "classification": "external",
@@ -406,7 +410,7 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "aio.h",
-      "matched_callable_count": 73,
+      "matched_callable_count": 72,
       "profile": "cxx17-gnu",
       "reference_callable_count": 74,
       "reference_only": [],
@@ -415,6 +419,10 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -549,7 +557,7 @@
       ]
     },
     {
-      "candidate_callable_count": 70,
+      "candidate_callable_count": 69,
       "candidate_only": [
         {
           "classification": "external",
@@ -559,7 +567,7 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "aio.h",
-      "matched_callable_count": 69,
+      "matched_callable_count": 68,
       "profile": "c11-bsd",
       "reference_callable_count": 70,
       "reference_only": [],
@@ -568,11 +576,15 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 74,
+      "candidate_callable_count": 73,
       "candidate_only": [
         {
           "classification": "external",
@@ -582,7 +594,7 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "aio.h",
-      "matched_callable_count": 73,
+      "matched_callable_count": 72,
       "profile": "cxx17-strict",
       "reference_callable_count": 74,
       "reference_only": [],
@@ -591,6 +603,10 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -9681,12 +9697,12 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 188,
+      "candidate_callable_count": 187,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_callable_count": 188,
+      "matched_callable_count": 187,
       "profile": "c11-gnu",
       "reference_callable_count": 189,
       "reference_only": [],
@@ -9695,16 +9711,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 187,
+      "candidate_callable_count": 186,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_callable_count": 187,
+      "matched_callable_count": 186,
       "profile": "cxx17-gnu",
       "reference_callable_count": 188,
       "reference_only": [],
@@ -9713,6 +9733,10 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -9761,12 +9785,12 @@
       ]
     },
     {
-      "candidate_callable_count": 142,
+      "candidate_callable_count": 141,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_callable_count": 142,
+      "matched_callable_count": 141,
       "profile": "c11-bsd",
       "reference_callable_count": 143,
       "reference_only": [],
@@ -9775,16 +9799,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 187,
+      "candidate_callable_count": 186,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_callable_count": 187,
+      "matched_callable_count": 186,
       "profile": "cxx17-strict",
       "reference_callable_count": 188,
       "reference_only": [],
@@ -9793,6 +9821,10 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -13969,12 +14001,12 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 42,
+      "candidate_callable_count": 41,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_callable_count": 42,
+      "matched_callable_count": 41,
       "profile": "c11-gnu",
       "reference_callable_count": 43,
       "reference_only": [],
@@ -13983,16 +14015,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 42,
+      "candidate_callable_count": 41,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_callable_count": 42,
+      "matched_callable_count": 41,
       "profile": "cxx17-gnu",
       "reference_callable_count": 43,
       "reference_only": [],
@@ -14001,6 +14037,10 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -14049,12 +14089,12 @@
       ]
     },
     {
-      "candidate_callable_count": 42,
+      "candidate_callable_count": 41,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_callable_count": 42,
+      "matched_callable_count": 41,
       "profile": "c11-bsd",
       "reference_callable_count": 43,
       "reference_only": [],
@@ -14063,16 +14103,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 42,
+      "candidate_callable_count": 41,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_callable_count": 42,
+      "matched_callable_count": 41,
       "profile": "cxx17-strict",
       "reference_callable_count": 43,
       "reference_only": [],
@@ -14081,6 +14125,10 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -16496,30 +16544,48 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 60,
+      "candidate_callable_count": 58,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/param.h",
-      "matched_callable_count": 60,
+      "matched_callable_count": 58,
       "profile": "c11-gnu",
       "reference_callable_count": 60,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 60,
+      "candidate_callable_count": 58,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/param.h",
-      "matched_callable_count": 60,
+      "matched_callable_count": 58,
       "profile": "cxx17-gnu",
       "reference_callable_count": 60,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 41,
@@ -16561,30 +16627,48 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 57,
+      "candidate_callable_count": 55,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/param.h",
-      "matched_callable_count": 57,
+      "matched_callable_count": 55,
       "profile": "c11-bsd",
       "reference_callable_count": 57,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 60,
+      "candidate_callable_count": 58,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/param.h",
-      "matched_callable_count": 60,
+      "matched_callable_count": 58,
       "profile": "cxx17-strict",
       "reference_callable_count": 60,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 1,
@@ -16860,17 +16944,21 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 168,
+      "candidate_callable_count": 166,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_callable_count": 168,
+      "matched_callable_count": 166,
       "profile": "c11-gnu",
       "reference_callable_count": 174,
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
         {
           "classification": "external",
           "name": "crypt"
@@ -16890,6 +16978,10 @@
         {
           "classification": "external",
           "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
         },
         {
           "classification": "external",
@@ -16898,17 +16990,21 @@
       ]
     },
     {
-      "candidate_callable_count": 168,
+      "candidate_callable_count": 166,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_callable_count": 168,
+      "matched_callable_count": 166,
       "profile": "cxx17-gnu",
       "reference_callable_count": 174,
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
         {
           "classification": "external",
           "name": "crypt"
@@ -16928,6 +17024,10 @@
         {
           "classification": "external",
           "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
         },
         {
           "classification": "external",
@@ -16984,17 +17084,21 @@
       ]
     },
     {
-      "candidate_callable_count": 156,
+      "candidate_callable_count": 154,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_callable_count": 156,
+      "matched_callable_count": 154,
       "profile": "c11-bsd",
       "reference_callable_count": 162,
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
         {
           "classification": "external",
           "name": "crypt"
@@ -17014,6 +17118,10 @@
         {
           "classification": "external",
           "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
         },
         {
           "classification": "external",
@@ -17022,17 +17130,21 @@
       ]
     },
     {
-      "candidate_callable_count": 168,
+      "candidate_callable_count": 166,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_callable_count": 168,
+      "matched_callable_count": 166,
       "profile": "cxx17-strict",
       "reference_callable_count": 174,
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
         {
           "classification": "external",
           "name": "crypt"
@@ -17052,6 +17164,10 @@
         {
           "classification": "external",
           "name": "getusershell"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
         },
         {
           "classification": "external",
@@ -17624,30 +17740,48 @@
       ]
     },
     {
-      "candidate_callable_count": 29,
+      "candidate_callable_count": 27,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/resource.h",
-      "matched_callable_count": 29,
+      "matched_callable_count": 27,
       "profile": "c11-gnu",
       "reference_callable_count": 29,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 29,
+      "candidate_callable_count": 27,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/resource.h",
-      "matched_callable_count": 29,
+      "matched_callable_count": 27,
       "profile": "cxx17-gnu",
       "reference_callable_count": 29,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 16,
@@ -17689,30 +17823,48 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 26,
+      "candidate_callable_count": 24,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/resource.h",
-      "matched_callable_count": 26,
+      "matched_callable_count": 24,
       "profile": "c11-bsd",
       "reference_callable_count": 26,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 29,
+      "candidate_callable_count": 27,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/resource.h",
-      "matched_callable_count": 29,
+      "matched_callable_count": 27,
       "profile": "cxx17-strict",
       "reference_callable_count": 29,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 7,
@@ -19684,69 +19836,26 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 23,
+      "candidate_callable_count": 21,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/time.h",
-      "matched_callable_count": 23,
+      "matched_callable_count": 21,
       "profile": "c11-gnu",
       "reference_callable_count": 23,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 23,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "sys/time.h",
-      "matched_callable_count": 23,
-      "profile": "cxx17-gnu",
-      "reference_callable_count": 23,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 11,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "sys/time.h",
-      "matched_callable_count": 11,
-      "profile": "c11-strict",
-      "reference_callable_count": 11,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 11,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "sys/time.h",
-      "matched_callable_count": 11,
-      "profile": "c11-posix-2008",
-      "reference_callable_count": 11,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate_callable_count": 11,
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "sys/time.h",
-      "matched_callable_count": 11,
-      "profile": "c11-xopen-700",
-      "reference_callable_count": 11,
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 21,
@@ -19755,24 +19864,103 @@
       "comparison": "matched",
       "header": "sys/time.h",
       "matched_callable_count": 21,
-      "profile": "c11-bsd",
-      "reference_callable_count": 21,
+      "profile": "cxx17-gnu",
+      "reference_callable_count": 23,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
+    },
+    {
+      "candidate_callable_count": 11,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "sys/time.h",
+      "matched_callable_count": 11,
+      "profile": "c11-strict",
+      "reference_callable_count": 11,
       "reference_only": [],
       "reference_status": "ok",
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 23,
+      "candidate_callable_count": 11,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/time.h",
-      "matched_callable_count": 23,
+      "matched_callable_count": 11,
+      "profile": "c11-posix-2008",
+      "reference_callable_count": 11,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": []
+    },
+    {
+      "candidate_callable_count": 11,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "sys/time.h",
+      "matched_callable_count": 11,
+      "profile": "c11-xopen-700",
+      "reference_callable_count": 11,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": []
+    },
+    {
+      "candidate_callable_count": 19,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "sys/time.h",
+      "matched_callable_count": 19,
+      "profile": "c11-bsd",
+      "reference_callable_count": 21,
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
+    },
+    {
+      "candidate_callable_count": 21,
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "sys/time.h",
+      "matched_callable_count": 21,
       "profile": "cxx17-strict",
       "reference_callable_count": 23,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 2,
@@ -19866,12 +20054,12 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 47,
+      "candidate_callable_count": 46,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_callable_count": 47,
+      "matched_callable_count": 46,
       "profile": "c11-gnu",
       "reference_callable_count": 50,
       "reference_only": [],
@@ -19888,16 +20076,20 @@
         {
           "classification": "external",
           "name": "open_by_handle_at"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 47,
+      "candidate_callable_count": 46,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_callable_count": 47,
+      "matched_callable_count": 46,
       "profile": "cxx17-gnu",
       "reference_callable_count": 50,
       "reference_only": [],
@@ -19914,6 +20106,10 @@
         {
           "classification": "external",
           "name": "open_by_handle_at"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -19962,12 +20158,12 @@
       ]
     },
     {
-      "candidate_callable_count": 41,
+      "candidate_callable_count": 40,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_callable_count": 41,
+      "matched_callable_count": 40,
       "profile": "c11-bsd",
       "reference_callable_count": 42,
       "reference_only": [],
@@ -19976,16 +20172,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 47,
+      "candidate_callable_count": 46,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_callable_count": 47,
+      "matched_callable_count": 46,
       "profile": "cxx17-strict",
       "reference_callable_count": 50,
       "reference_only": [],
@@ -20002,6 +20202,10 @@
         {
           "classification": "external",
           "name": "open_by_handle_at"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -20097,95 +20301,190 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 25,
+      "candidate_callable_count": 21,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_callable_count": 25,
+      "matched_callable_count": 21,
       "profile": "c11-gnu",
       "reference_callable_count": 25,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "adjtimex"
+        },
+        {
+          "classification": "external",
+          "name": "clock_adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 25,
+      "candidate_callable_count": 21,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_callable_count": 25,
+      "matched_callable_count": 21,
       "profile": "cxx17-gnu",
       "reference_callable_count": 25,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "adjtimex"
+        },
+        {
+          "classification": "external",
+          "name": "clock_adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 13,
+      "candidate_callable_count": 11,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_callable_count": 13,
+      "matched_callable_count": 11,
       "profile": "c11-strict",
       "reference_callable_count": 13,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtimex"
+        },
+        {
+          "classification": "external",
+          "name": "clock_adjtime"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 13,
+      "candidate_callable_count": 11,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_callable_count": 13,
+      "matched_callable_count": 11,
       "profile": "c11-posix-2008",
       "reference_callable_count": 13,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtimex"
+        },
+        {
+          "classification": "external",
+          "name": "clock_adjtime"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 13,
+      "candidate_callable_count": 11,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_callable_count": 13,
+      "matched_callable_count": 11,
       "profile": "c11-xopen-700",
       "reference_callable_count": 13,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtimex"
+        },
+        {
+          "classification": "external",
+          "name": "clock_adjtime"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 23,
+      "candidate_callable_count": 19,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_callable_count": 23,
+      "matched_callable_count": 19,
       "profile": "c11-bsd",
       "reference_callable_count": 23,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "adjtimex"
+        },
+        {
+          "classification": "external",
+          "name": "clock_adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 25,
+      "candidate_callable_count": 21,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_callable_count": 25,
+      "matched_callable_count": 21,
       "profile": "cxx17-strict",
       "reference_callable_count": 25,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "adjtimex"
+        },
+        {
+          "classification": "external",
+          "name": "clock_adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 1,
@@ -21136,7 +21435,7 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 77,
+      "candidate_callable_count": 75,
       "candidate_only": [
         {
           "classification": "external",
@@ -21146,15 +21445,24 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "sys/wait.h",
-      "matched_callable_count": 76,
+      "matched_callable_count": 74,
       "profile": "c11-gnu",
       "reference_callable_count": 76,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 77,
+      "candidate_callable_count": 75,
       "candidate_only": [
         {
           "classification": "external",
@@ -21164,12 +21472,21 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "sys/wait.h",
-      "matched_callable_count": 76,
+      "matched_callable_count": 74,
       "profile": "cxx17-gnu",
       "reference_callable_count": 76,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 11,
@@ -21211,7 +21528,7 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 70,
+      "candidate_callable_count": 68,
       "candidate_only": [
         {
           "classification": "external",
@@ -21221,15 +21538,24 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "sys/wait.h",
-      "matched_callable_count": 69,
+      "matched_callable_count": 67,
       "profile": "c11-bsd",
       "reference_callable_count": 69,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 77,
+      "candidate_callable_count": 75,
       "candidate_only": [
         {
           "classification": "external",
@@ -21239,12 +21565,21 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "sys/wait.h",
-      "matched_callable_count": 76,
+      "matched_callable_count": 74,
       "profile": "cxx17-strict",
       "reference_callable_count": 76,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 12,
@@ -21884,12 +22219,12 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 57,
+      "candidate_callable_count": 56,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_callable_count": 57,
+      "matched_callable_count": 56,
       "profile": "c11-gnu",
       "reference_callable_count": 58,
       "reference_only": [],
@@ -21898,16 +22233,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 56,
+      "candidate_callable_count": 55,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_callable_count": 56,
+      "matched_callable_count": 55,
       "profile": "cxx17-gnu",
       "reference_callable_count": 57,
       "reference_only": [],
@@ -21916,6 +22255,10 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -21964,12 +22307,12 @@
       ]
     },
     {
-      "candidate_callable_count": 57,
+      "candidate_callable_count": 56,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_callable_count": 57,
+      "matched_callable_count": 56,
       "profile": "c11-bsd",
       "reference_callable_count": 58,
       "reference_only": [],
@@ -21978,16 +22321,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 56,
+      "candidate_callable_count": 55,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_callable_count": 56,
+      "matched_callable_count": 55,
       "profile": "cxx17-strict",
       "reference_callable_count": 57,
       "reference_only": [],
@@ -21996,16 +22343,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 31,
+      "candidate_callable_count": 30,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_callable_count": 31,
+      "matched_callable_count": 30,
       "profile": "c11-gnu",
       "reference_callable_count": 32,
       "reference_only": [],
@@ -22014,16 +22365,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 31,
+      "candidate_callable_count": 30,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_callable_count": 31,
+      "matched_callable_count": 30,
       "profile": "cxx17-gnu",
       "reference_callable_count": 32,
       "reference_only": [],
@@ -22032,6 +22387,10 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -22080,12 +22439,12 @@
       ]
     },
     {
-      "candidate_callable_count": 31,
+      "candidate_callable_count": 30,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_callable_count": 31,
+      "matched_callable_count": 30,
       "profile": "c11-bsd",
       "reference_callable_count": 32,
       "reference_only": [],
@@ -22094,16 +22453,20 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
     {
-      "candidate_callable_count": 31,
+      "candidate_callable_count": 30,
       "candidate_only": [],
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_callable_count": 31,
+      "matched_callable_count": 30,
       "profile": "cxx17-strict",
       "reference_callable_count": 32,
       "reference_only": [],
@@ -22112,6 +22475,10 @@
         {
           "classification": "external",
           "name": "getdate"
+        },
+        {
+          "classification": "external",
+          "name": "stime"
         }
       ]
     },
@@ -22973,7 +23340,7 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 77,
+      "candidate_callable_count": 75,
       "candidate_only": [
         {
           "classification": "external",
@@ -22983,15 +23350,24 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "wait.h",
-      "matched_callable_count": 76,
+      "matched_callable_count": 74,
       "profile": "c11-gnu",
       "reference_callable_count": 76,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 77,
+      "candidate_callable_count": 75,
       "candidate_only": [
         {
           "classification": "external",
@@ -23001,12 +23377,21 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "wait.h",
-      "matched_callable_count": 76,
+      "matched_callable_count": 74,
       "profile": "cxx17-gnu",
       "reference_callable_count": 76,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 11,
@@ -23048,7 +23433,7 @@
       "scope_cut": []
     },
     {
-      "candidate_callable_count": 70,
+      "candidate_callable_count": 68,
       "candidate_only": [
         {
           "classification": "external",
@@ -23058,15 +23443,24 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "wait.h",
-      "matched_callable_count": 69,
+      "matched_callable_count": 67,
       "profile": "c11-bsd",
       "reference_callable_count": 69,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
-      "candidate_callable_count": 77,
+      "candidate_callable_count": 75,
       "candidate_only": [
         {
           "classification": "external",
@@ -23076,12 +23470,21 @@
       "candidate_status": "ok",
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "header": "wait.h",
-      "matched_callable_count": 76,
+      "matched_callable_count": 74,
       "profile": "cxx17-strict",
       "reference_callable_count": 76,
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "classification": "external",
+          "name": "adjtime"
+        },
+        {
+          "classification": "external",
+          "name": "settimeofday"
+        }
+      ]
     },
     {
       "candidate_callable_count": 102,
@@ -23476,7 +23879,7 @@
     "incomplete_reasons": [
       "1 pinned-musl header/profile rows are oracle-not-applicable"
     ],
-    "matched_callable_count": 33696,
+    "matched_callable_count": 33602,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_visible_callable_count": 21,
     "oracle_not_applicable_row_count": 1,
@@ -23490,7 +23893,7 @@
     "reviewed_native_callable_extension_callable_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_callable_count": 996
+    "scope_cut_callable_count": 1090
   },
   "target": "x86_64-unknown-linux-musl"
 }

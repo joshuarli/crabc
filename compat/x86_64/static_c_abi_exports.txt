@@ -283,7 +283,6 @@ cimagl
 clearenv
 clearerr
 clock
-clock_adjtime
 clock_getcpuclockid
 clock_getres
 clock_gettime

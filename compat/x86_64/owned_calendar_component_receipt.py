@@ -45,7 +45,7 @@ EXECUTION_CELLS = (
 )
 HEADERS = (
     "errno.h", "locale.h", "pthread.h", "stdio.h", "stdlib.h", "string.h", "time.h",
-    "unistd.h", "sys/time.h", "sys/timex.h", "features.h", "bits/alltypes.h",
+    "unistd.h", "features.h", "bits/alltypes.h",
 )
 SOURCE_PATHS = {
     "calendar-differential": "compat/x86_64/owned_calendar_probe.c",
@@ -53,8 +53,6 @@ SOURCE_PATHS = {
     "calendar-real-zones": "compat/x86_64/owned_calendar_real_zone_probe.c",
     "tzif-specification": "compat/x86_64/owned_timezone_tzif_probe.c",
     "strptime": "compat/x86_64/owned_strptime_probe.c",
-    "legacy-clock-control": "compat/x86_64/owned_legacy_time_probe.c",
-    "clock-adjtime-rejected": "compat/x86_64/libc_clock_adjtime_probe.c",
     "runner": "compat/x86_64/run_owned_calendar_component.py",
     "launcher": "compat/x86_64/run_owned_calendar_component.sh",
     "reader": "compat/x86_64/owned_calendar_component_receipt.py",
@@ -66,14 +64,11 @@ ROLE_SPECS = (
     ("calendar-real-zones", SOURCE_PATHS["calendar-real-zones"], (), "real-zone-transitions"),
     ("tzif-specification", SOURCE_PATHS["tzif-specification"], (), "tzif-specification"),
     ("strptime", SOURCE_PATHS["strptime"], (), "musl-differential-with-known-corrections"),
-    ("legacy-clock-control", SOURCE_PATHS["legacy-clock-control"], (), "safe-clock-controls"),
-    ("clock-adjtime-rejected", SOURCE_PATHS["clock-adjtime-rejected"], (), "rejected-clock-ids"),
 )
 ROWS = (
     ("calendar-posix-tz-format", "calendar-differential"),
     ("calendar-tzif-specification", "tzif-specification"),
     ("calendar-strptime", "strptime"),
-    ("calendar-clock-adjustment-safe", "legacy-clock-control"),
 )
 # This separately compiled candidate-only object is support for the calendar
 # row, never a sixth capability row.
@@ -109,13 +104,6 @@ TZIF_EXPECTED_FIXTURES = {
 REAL_ZONE_SUCCESS_STDOUT = b"owned-calendar-real-zones: New_York Berlin Lord_Howe localtime\n"
 REAL_ZONE_MISSING_LORD_HOWE_STDERR = b"owned-calendar-real-zones: fixture assertion failed: Lord_Howe-January\n"
 PRIVATE_FIXTURES = ("/fixture/calendar-private.tzif", "/fixture/tzif-private.tzif")
-CAPABILITY_STATUS_FIELDS = ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")
-CAP_SYS_TIME_BIT = 25
-CLOCK_CONTROL_SCENARIOS = (
-    "adjustment-query", "adjustment-guards", "settimeofday-null", "settimeofday-guards",
-    "adjustment-seccomp",
-)
-SECCOMP_DENIED_SYSCALLS = ("adjtimex", "clock_adjtime", "settimeofday", "clock_settime")
 TZIF_SPECIFICATION_STDOUT = (
     b"0 initial-strptime-zone=UTC dst=0\n"
     b"1 offset=3600 timezone=-3600 dst=0 name=ONE\n"
@@ -311,7 +299,6 @@ def tool_roster(root: Path, static_product: Path, dynamic_product: Path) -> dict
             "dynamic_driver": recorded_tool_identity(root, dynamic_product / "bin/crabc-cc-dynamic", "dynamic compiler driver"),
             "compiler": recorded_tool_identity(root, Path(module.compiler()), "resolved compiler"),
             "linker": recorded_tool_identity(root, Path(module.linker(dynamic_product)), "resolved linker"),
-            "shell": recorded_command_identity(Path("/bin/sh"), "capability-proof shell"),
             "chroot": recorded_command_identity(Path("/usr/sbin/chroot"), "chroot control command"),
         }
     finally:
@@ -377,12 +364,6 @@ def action_specs() -> tuple[tuple[str, str, tuple[str, ...], str], ...]:
         ("strptime", "strptime", (), "differential"),
         ("strptime-zone-guard", "strptime", ("zone-guard",), "differential"),
         ("strptime-zone-delimiters", "strptime", ("zone-delimiters",), "differential"),
-        ("adjustment-query", "legacy-clock-control", ("adjustment-query",), "differential"),
-        ("adjustment-guards", "legacy-clock-control", ("adjustment-guards",), "differential-capability-absent"),
-        ("settimeofday-null", "legacy-clock-control", ("settimeofday-null",), "differential"),
-        ("settimeofday-guards", "legacy-clock-control", ("settimeofday-guards",), "differential-capability-absent"),
-        ("adjustment-seccomp", "legacy-clock-control", ("adjustment-seccomp",), "differential-seccomp-denied"),
-        ("clock-adjtime-rejected", "clock-adjtime-rejected", (), "differential"),
     )
 
 
@@ -435,11 +416,6 @@ def command_plan(root: Path, work: Path, static_product: Path, dynamic_product: 
             execution_root = execution_roots(work)[f"{cell}/{action}"]
             consumer = f"/consumer-{role}"
             command = [tool("chroot"), m(execution_root), *(([INTERPRETER] if cell.endswith("direct") else [])), consumer, *args]
-            if classification == "differential-capability-absent":
-                capability = work / "capability" / f"{cell}-{action}.status"
-                command = [tool("shell"), "-c",
-                           f"grep -E '^Cap(Eff|Prm|Inh|Amb|Bnd):' /proc/self/status > {m(capability)}; exec \"$@\"",
-                           "calendar-capability-absent", *command]
             plan[f"candidate-{cell}-{action}"] = command
     return plan
 
@@ -589,19 +565,6 @@ def check_fixture_manifest(root: Path, work: Path, record: object) -> dict[str, 
     return result
 
 
-def check_safe_clock_source(root: Path) -> None:
-    source = checkout_path(root, SOURCE_PATHS["legacy-clock-control"], "legacy clock source").read_text(encoding="utf-8")
-    begin = source.index("static void run_adjustment_seccomp(void)")
-    body = source[begin:source.index("int main(", begin)]
-    require(body.index("install_adjustment_denial();") < body.index("adjtimex(&state)"),
-            "legacy seccomp denial is not installed before adjustment")
-    for syscall in SECCOMP_DENIED_SYSCALLS:
-        require(f"SYS_{syscall}" in source, f"legacy seccomp filter omits {syscall}")
-    direct = checkout_path(root, SOURCE_PATHS["clock-adjtime-rejected"], "clock_adjtime source").read_text(encoding="utf-8")
-    for marker in ("(clockid_t)-1", "CLOCK_MONOTONIC", "struct timex record = {0}"):
-        require(marker in direct, f"clock_adjtime rejected-ID fixture omits {marker}")
-
-
 def fixture_destinations_for_action(action: str, fixtures: Mapping[str, Mapping[str, object]]) -> dict[str, Mapping[str, object]]:
     result = dict(fixtures)
     if action == "calendar-real-zones-missing-lord-howe":
@@ -632,35 +595,9 @@ def same_materialized_product_tree(copied: object, supplied: object) -> bool:
     return True
 
 
-def check_capability_absence(path: Path, description: str) -> None:
-    """Require the container boundary to exclude SYS_TIME before direct exec.
-
-    The guard commands cannot add a capability after this point: their shell
-    immediately ``exec``s the recorded chroot command, and an absent bounding
-    bit prevents a privileged executable from reacquiring it.  Requiring every
-    relevant status set avoids mistaking an absent effective bit alone for the
-    confinement boundary.
-    """
-    try:
-        lines = path.read_text(encoding="ascii").splitlines()
-    except (OSError, UnicodeDecodeError) as error:
-        raise CalendarReceiptError(f"{description} cannot be read") from error
-    observed: dict[str, int] = {}
-    for line in lines:
-        raw_name, separator, value = line.partition("\t")
-        name = raw_name.removesuffix(":")
-        require(separator and raw_name == f"{name}:" and name in CAPABILITY_STATUS_FIELDS and name not in observed and
-                len(value) == 16 and all(character in "0123456789abcdef" for character in value),
-                f"{description} fields differ")
-        observed[name] = int(value, 16)
-    require(set(observed) == set(CAPABILITY_STATUS_FIELDS), f"{description} fields differ")
-    for name, value in observed.items():
-        require(not (value & (1 << CAP_SYS_TIME_BIT)), f"{description} retains CAP_SYS_TIME in {name}")
-
-
 def check_execution_root(root: Path, work: Path, dynamic_product: Path, record: object, cell: str, action: str,
                          executable: Path, fixtures: Mapping[str, Mapping[str, object]]) -> None:
-    require(isinstance(record, dict) and set(record) == {"before", "after", "product-copy", "capability"},
+    require(isinstance(record, dict) and set(record) == {"before", "after", "product-copy"},
             f"{cell}/{action} execution-root fields differ")
     execution_root = work / "roots" / cell / action
     audit = work / "root-audits" / f"{cell}-{action}"
@@ -691,13 +628,6 @@ def check_execution_root(root: Path, work: Path, dynamic_product: Path, record: 
             require(isinstance(snapshot.get(leaf), dict) and snapshot[leaf].get("sha256") == staged_identity["sha256"] and
                     snapshot[leaf].get("size") == staged_identity["size"] and snapshot[leaf].get("mode") == 0o644,
                     f"{cell}/{action} sealed TZif fixture differs")
-    if record["capability"] is None:
-        require(action not in {"adjustment-guards", "settimeofday-guards"},
-                f"{cell}/{action} lacks CAP_SYS_TIME-absent boundary proof")
-    else:
-        capability = assert_identity(root, record["capability"], f"{cell}/{action} capability proof",
-                                     expected=work / "capability" / f"{cell}-{action}.status")
-        check_capability_absence(capability, f"{cell}/{action} capability proof")
 
 
 def validate_report(root: Path, report_path: Path, *, require_static: bool = True) -> dict[str, object]:
@@ -733,7 +663,6 @@ def validate_report(root: Path, report_path: Path, *, require_static: bool = Tru
         path = assert_identity(root, seals[name], f"{name} seal", expected=work / f"{name}.json")
         require(read_json(path, name) == current_tools, f"{name} tool semantics differ")
     fixtures = check_fixture_manifest(root, work, report["fixtures"])
-    check_safe_clock_source(root)
 
     objects = report["objects"]
     require(isinstance(objects, dict) and set(objects) == set(role_map()), "calendar object roster differs")
@@ -804,7 +733,7 @@ def validate_report(root: Path, report_path: Path, *, require_static: bool = Tru
             candidate = raw[f"candidate-{cell}-{action}"]
             expected_status = b"1\n" if classification == "fixture-required" else b"0\n"
             require(candidate["status"] == expected_status, f"{cell}/{action} outcome differs")
-            if classification in {"differential", "differential-capability-absent", "differential-seccomp-denied"}:
+            if classification == "differential":
                 oracle = raw[f"oracle-{action}"]
                 require(candidate["stdout"] == oracle["stdout"] and candidate["stderr"] == oracle["stderr"],
                         f"{cell}/{action} transcript differs from pinned musl")

@@ -127,9 +127,9 @@
   "rows": [
     {
       "candidate": {
-        "count": 350,
+        "count": 349,
         "kind_counts": {
-          "function": 73,
+          "function": 72,
           "macro": 237,
           "record": 14,
           "typedef": 23,
@@ -146,7 +146,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "aio.h",
-      "matched_identity_count": 349,
+      "matched_identity_count": 348,
       "profile": "c11-gnu",
       "reference": {
         "count": 351,
@@ -166,6 +166,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -175,9 +179,9 @@
     },
     {
       "candidate": {
-        "count": 349,
+        "count": 348,
         "kind_counts": {
-          "function": 73,
+          "function": 72,
           "macro": 237,
           "record": 13,
           "typedef": 23,
@@ -194,7 +198,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "aio.h",
-      "matched_identity_count": 348,
+      "matched_identity_count": 347,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 350,
@@ -212,6 +216,10 @@
         {
           "kind": "function",
           "name": "getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "variable",
@@ -317,9 +325,9 @@
     },
     {
       "candidate": {
-        "count": 319,
+        "count": 318,
         "kind_counts": {
-          "function": 69,
+          "function": 68,
           "macro": 211,
           "record": 14,
           "typedef": 22,
@@ -336,7 +344,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "aio.h",
-      "matched_identity_count": 318,
+      "matched_identity_count": 317,
       "profile": "c11-bsd",
       "reference": {
         "count": 320,
@@ -356,6 +364,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -365,9 +377,9 @@
     },
     {
       "candidate": {
-        "count": 349,
+        "count": 348,
         "kind_counts": {
-          "function": 73,
+          "function": 72,
           "macro": 237,
           "record": 13,
           "typedef": 23,
@@ -384,7 +396,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "aio.h",
-      "matched_identity_count": 348,
+      "matched_identity_count": 347,
       "profile": "cxx17-strict",
       "reference": {
         "count": 350,
@@ -402,6 +414,10 @@
         {
           "kind": "function",
           "name": "getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "variable",
@@ -42571,9 +42587,9 @@
     },
     {
       "candidate": {
-        "count": 356,
+        "count": 355,
         "kind_counts": {
-          "function": 158,
+          "function": 157,
           "macro": 163,
           "record": 10,
           "typedef": 22,
@@ -42584,7 +42600,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_identity_count": 356,
+      "matched_identity_count": 355,
       "profile": "c11-gnu",
       "reference": {
         "count": 358,
@@ -42604,6 +42620,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -42613,9 +42633,9 @@
     },
     {
       "candidate": {
-        "count": 354,
+        "count": 353,
         "kind_counts": {
-          "function": 158,
+          "function": 157,
           "macro": 162,
           "record": 9,
           "typedef": 22,
@@ -42626,7 +42646,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_identity_count": 354,
+      "matched_identity_count": 353,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 356,
@@ -42644,6 +42664,10 @@
         {
           "kind": "function",
           "name": "getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "variable",
@@ -42761,9 +42785,9 @@
     },
     {
       "candidate": {
-        "count": 284,
+        "count": 283,
         "kind_counts": {
-          "function": 138,
+          "function": 137,
           "macro": 113,
           "record": 9,
           "typedef": 21,
@@ -42774,7 +42798,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_identity_count": 284,
+      "matched_identity_count": 283,
       "profile": "c11-bsd",
       "reference": {
         "count": 286,
@@ -42794,6 +42818,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -42803,9 +42831,9 @@
     },
     {
       "candidate": {
-        "count": 354,
+        "count": 353,
         "kind_counts": {
-          "function": 158,
+          "function": 157,
           "macro": 162,
           "record": 9,
           "typedef": 22,
@@ -42816,7 +42844,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "pthread.h",
-      "matched_identity_count": 354,
+      "matched_identity_count": 353,
       "profile": "cxx17-strict",
       "reference": {
         "count": 356,
@@ -42834,6 +42862,10 @@
         {
           "kind": "function",
           "name": "getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "variable",
@@ -49534,9 +49566,9 @@
     },
     {
       "candidate": {
-        "count": 215,
+        "count": 214,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 138,
           "record": 7,
           "typedef": 36,
@@ -49547,7 +49579,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_identity_count": 215,
+      "matched_identity_count": 214,
       "profile": "c11-gnu",
       "reference": {
         "count": 217,
@@ -49567,6 +49599,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -49576,9 +49612,9 @@
     },
     {
       "candidate": {
-        "count": 215,
+        "count": 214,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 138,
           "record": 7,
           "typedef": 36,
@@ -49589,7 +49625,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_identity_count": 215,
+      "matched_identity_count": 214,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 217,
@@ -49607,6 +49643,10 @@
         {
           "kind": "function",
           "name": "getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "variable",
@@ -49724,9 +49764,9 @@
     },
     {
       "candidate": {
-        "count": 215,
+        "count": 214,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 138,
           "record": 7,
           "typedef": 36,
@@ -49737,7 +49777,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_identity_count": 215,
+      "matched_identity_count": 214,
       "profile": "c11-bsd",
       "reference": {
         "count": 217,
@@ -49757,6 +49797,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -49766,9 +49810,9 @@
     },
     {
       "candidate": {
-        "count": 215,
+        "count": 214,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 138,
           "record": 7,
           "typedef": 36,
@@ -49779,7 +49823,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/acct.h",
-      "matched_identity_count": 215,
+      "matched_identity_count": 214,
       "profile": "cxx17-strict",
       "reference": {
         "count": 217,
@@ -49797,6 +49841,10 @@
         {
           "kind": "function",
           "name": "getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "variable",
@@ -56135,9 +56183,9 @@
     },
     {
       "candidate": {
-        "count": 275,
+        "count": 273,
         "kind_counts": {
-          "function": 20,
+          "function": 18,
           "macro": 236,
           "record": 7,
           "typedef": 12
@@ -56147,7 +56195,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/param.h",
-      "matched_identity_count": 275,
+      "matched_identity_count": 273,
       "profile": "c11-gnu",
       "reference": {
         "count": 275,
@@ -56160,15 +56208,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 275,
+        "count": 273,
         "kind_counts": {
-          "function": 20,
+          "function": 18,
           "macro": 236,
           "record": 7,
           "typedef": 12
@@ -56178,7 +56235,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/param.h",
-      "matched_identity_count": 275,
+      "matched_identity_count": 273,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 275,
@@ -56191,7 +56248,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -56290,9 +56356,9 @@
     },
     {
       "candidate": {
-        "count": 268,
+        "count": 266,
         "kind_counts": {
-          "function": 19,
+          "function": 17,
           "macro": 231,
           "record": 7,
           "typedef": 11
@@ -56302,7 +56368,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/param.h",
-      "matched_identity_count": 268,
+      "matched_identity_count": 266,
       "profile": "c11-bsd",
       "reference": {
         "count": 268,
@@ -56315,15 +56381,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 275,
+        "count": 273,
         "kind_counts": {
-          "function": 20,
+          "function": 18,
           "macro": 236,
           "record": 7,
           "typedef": 12
@@ -56333,7 +56408,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/param.h",
-      "matched_identity_count": 275,
+      "matched_identity_count": 273,
       "profile": "cxx17-strict",
       "reference": {
         "count": 275,
@@ -56346,7 +56421,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -56975,9 +57059,9 @@
     },
     {
       "candidate": {
-        "count": 849,
+        "count": 847,
         "kind_counts": {
-          "function": 128,
+          "function": 126,
           "macro": 612,
           "record": 12,
           "typedef": 91,
@@ -56988,7 +57072,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 849,
+      "matched_identity_count": 847,
       "profile": "c11-gnu",
       "reference": {
         "count": 855,
@@ -57005,6 +57089,10 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
           "name": "crypt"
         },
         {
@@ -57025,6 +57113,10 @@
         },
         {
           "kind": "function",
+          "name": "settimeofday"
+        },
+        {
+          "kind": "function",
           "name": "setusershell"
         }
       ],
@@ -57033,9 +57125,9 @@
     },
     {
       "candidate": {
-        "count": 848,
+        "count": 846,
         "kind_counts": {
-          "function": 128,
+          "function": 126,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -57046,7 +57138,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 848,
+      "matched_identity_count": 846,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 854,
@@ -57063,6 +57155,10 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
           "name": "crypt"
         },
         {
@@ -57080,6 +57176,10 @@
         {
           "kind": "function",
           "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
         },
         {
           "kind": "function",
@@ -57199,9 +57299,9 @@
     },
     {
       "candidate": {
-        "count": 836,
+        "count": 834,
         "kind_counts": {
-          "function": 118,
+          "function": 116,
           "macro": 610,
           "record": 12,
           "typedef": 91,
@@ -57212,7 +57312,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 836,
+      "matched_identity_count": 834,
       "profile": "c11-bsd",
       "reference": {
         "count": 842,
@@ -57229,6 +57329,10 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
           "name": "crypt"
         },
         {
@@ -57249,6 +57353,10 @@
         },
         {
           "kind": "function",
+          "name": "settimeofday"
+        },
+        {
+          "kind": "function",
           "name": "setusershell"
         }
       ],
@@ -57257,9 +57365,9 @@
     },
     {
       "candidate": {
-        "count": 848,
+        "count": 846,
         "kind_counts": {
-          "function": 128,
+          "function": 126,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -57270,7 +57378,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 848,
+      "matched_identity_count": 846,
       "profile": "cxx17-strict",
       "reference": {
         "count": 854,
@@ -57287,6 +57395,10 @@
       "scope_cut": [
         {
           "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
           "name": "crypt"
         },
         {
@@ -57304,6 +57416,10 @@
         {
           "kind": "function",
           "name": "getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
         },
         {
           "kind": "function",
@@ -58467,9 +58583,9 @@
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 17,
+          "function": 15,
           "macro": 74,
           "record": 7,
           "typedef": 9
@@ -58479,7 +58595,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/resource.h",
-      "matched_identity_count": 107,
+      "matched_identity_count": 105,
       "profile": "c11-gnu",
       "reference": {
         "count": 107,
@@ -58492,15 +58608,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 17,
+          "function": 15,
           "macro": 74,
           "record": 7,
           "typedef": 9
@@ -58510,7 +58635,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/resource.h",
-      "matched_identity_count": 107,
+      "matched_identity_count": 105,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 107,
@@ -58523,7 +58648,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -58622,9 +58756,9 @@
     },
     {
       "candidate": {
-        "count": 100,
+        "count": 98,
         "kind_counts": {
-          "function": 16,
+          "function": 14,
           "macro": 69,
           "record": 7,
           "typedef": 8
@@ -58634,7 +58768,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/resource.h",
-      "matched_identity_count": 100,
+      "matched_identity_count": 98,
       "profile": "c11-bsd",
       "reference": {
         "count": 100,
@@ -58647,15 +58781,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 17,
+          "function": 15,
           "macro": 74,
           "record": 7,
           "typedef": 9
@@ -58665,7 +58808,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/resource.h",
-      "matched_identity_count": 107,
+      "matched_identity_count": 105,
       "profile": "cxx17-strict",
       "reference": {
         "count": 107,
@@ -58678,7 +58821,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -64878,165 +65030,10 @@
     },
     {
       "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 11,
-          "macro": 39,
-          "record": 5,
-          "typedef": 6
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "sys/time.h",
-      "matched_identity_count": 61,
-      "profile": "c11-gnu",
-      "reference": {
-        "count": 61,
-        "kind_counts": {
-          "function": 11,
-          "macro": 39,
-          "record": 5,
-          "typedef": 6
-        }
-      },
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
-    },
-    {
-      "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 11,
-          "macro": 39,
-          "record": 5,
-          "typedef": 6
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "sys/time.h",
-      "matched_identity_count": 61,
-      "profile": "cxx17-gnu",
-      "reference": {
-        "count": 61,
-        "kind_counts": {
-          "function": 11,
-          "macro": 39,
-          "record": 5,
-          "typedef": 6
-        }
-      },
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
-    },
-    {
-      "candidate": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "sys/time.h",
-      "matched_identity_count": 47,
-      "profile": "c11-strict",
-      "reference": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
-    },
-    {
-      "candidate": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "sys/time.h",
-      "matched_identity_count": 47,
-      "profile": "c11-posix-2008",
-      "reference": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
-    },
-    {
-      "candidate": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "candidate_only": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "header": "sys/time.h",
-      "matched_identity_count": 47,
-      "profile": "c11-xopen-700",
-      "reference": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "reference_only": [],
-      "reference_status": "ok",
-      "scope_cut": [],
-      "separately_accounted_source_form_difference_count": 0,
-      "source_form_comparison": "matched"
-    },
-    {
-      "candidate": {
         "count": 59,
         "kind_counts": {
-          "function": 11,
-          "macro": 37,
+          "function": 9,
+          "macro": 39,
           "record": 5,
           "typedef": 6
         }
@@ -65046,6 +65043,179 @@
       "comparison": "matched",
       "header": "sys/time.h",
       "matched_identity_count": 59,
+      "profile": "c11-gnu",
+      "reference": {
+        "count": 61,
+        "kind_counts": {
+          "function": 11,
+          "macro": 39,
+          "record": 5,
+          "typedef": 6
+        }
+      },
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
+      "separately_accounted_source_form_difference_count": 0,
+      "source_form_comparison": "matched"
+    },
+    {
+      "candidate": {
+        "count": 59,
+        "kind_counts": {
+          "function": 9,
+          "macro": 39,
+          "record": 5,
+          "typedef": 6
+        }
+      },
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "sys/time.h",
+      "matched_identity_count": 59,
+      "profile": "cxx17-gnu",
+      "reference": {
+        "count": 61,
+        "kind_counts": {
+          "function": 11,
+          "macro": 39,
+          "record": 5,
+          "typedef": 6
+        }
+      },
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
+      "separately_accounted_source_form_difference_count": 0,
+      "source_form_comparison": "matched"
+    },
+    {
+      "candidate": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "sys/time.h",
+      "matched_identity_count": 47,
+      "profile": "c11-strict",
+      "reference": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [],
+      "separately_accounted_source_form_difference_count": 0,
+      "source_form_comparison": "matched"
+    },
+    {
+      "candidate": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "sys/time.h",
+      "matched_identity_count": 47,
+      "profile": "c11-posix-2008",
+      "reference": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [],
+      "separately_accounted_source_form_difference_count": 0,
+      "source_form_comparison": "matched"
+    },
+    {
+      "candidate": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "sys/time.h",
+      "matched_identity_count": 47,
+      "profile": "c11-xopen-700",
+      "reference": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "reference_only": [],
+      "reference_status": "ok",
+      "scope_cut": [],
+      "separately_accounted_source_form_difference_count": 0,
+      "source_form_comparison": "matched"
+    },
+    {
+      "candidate": {
+        "count": 57,
+        "kind_counts": {
+          "function": 9,
+          "macro": 37,
+          "record": 5,
+          "typedef": 6
+        }
+      },
+      "candidate_only": [],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "header": "sys/time.h",
+      "matched_identity_count": 57,
       "profile": "c11-bsd",
       "reference": {
         "count": 59,
@@ -65058,15 +65228,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 61,
+        "count": 59,
         "kind_counts": {
-          "function": 11,
+          "function": 9,
           "macro": 39,
           "record": 5,
           "typedef": 6
@@ -65076,7 +65255,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/time.h",
-      "matched_identity_count": 61,
+      "matched_identity_count": 59,
       "profile": "cxx17-strict",
       "reference": {
         "count": 61,
@@ -65089,7 +65268,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -65312,9 +65500,9 @@
     },
     {
       "candidate": {
-        "count": 272,
+        "count": 271,
         "kind_counts": {
-          "function": 46,
+          "function": 45,
           "macro": 205,
           "record": 8,
           "typedef": 10,
@@ -65325,7 +65513,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 272,
+      "matched_identity_count": 271,
       "profile": "c11-gnu",
       "reference": {
         "count": 278,
@@ -65351,6 +65539,10 @@
         {
           "kind": "function",
           "name": "open_by_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "macro",
@@ -65370,9 +65562,9 @@
     },
     {
       "candidate": {
-        "count": 272,
+        "count": 271,
         "kind_counts": {
-          "function": 46,
+          "function": 45,
           "macro": 205,
           "record": 8,
           "typedef": 10,
@@ -65383,7 +65575,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 272,
+      "matched_identity_count": 271,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 278,
@@ -65409,6 +65601,10 @@
         {
           "kind": "function",
           "name": "open_by_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "macro",
@@ -65534,9 +65730,9 @@
     },
     {
       "candidate": {
-        "count": 240,
+        "count": 239,
         "kind_counts": {
-          "function": 40,
+          "function": 39,
           "macro": 182,
           "record": 6,
           "typedef": 9,
@@ -65547,7 +65743,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 240,
+      "matched_identity_count": 239,
       "profile": "c11-bsd",
       "reference": {
         "count": 242,
@@ -65567,6 +65763,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -65576,9 +65776,9 @@
     },
     {
       "candidate": {
-        "count": 272,
+        "count": 271,
         "kind_counts": {
-          "function": 46,
+          "function": 45,
           "macro": 205,
           "record": 8,
           "typedef": 10,
@@ -65589,7 +65789,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 272,
+      "matched_identity_count": 271,
       "profile": "cxx17-strict",
       "reference": {
         "count": 278,
@@ -65615,6 +65815,10 @@
         {
           "kind": "function",
           "name": "open_by_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "macro",
@@ -65851,9 +66055,9 @@
     },
     {
       "candidate": {
-        "count": 118,
+        "count": 114,
         "kind_counts": {
-          "function": 13,
+          "function": 9,
           "macro": 91,
           "record": 7,
           "typedef": 7
@@ -65863,7 +66067,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_identity_count": 118,
+      "matched_identity_count": 114,
       "profile": "c11-gnu",
       "reference": {
         "count": 118,
@@ -65876,15 +66080,32 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 118,
+        "count": 114,
         "kind_counts": {
-          "function": 13,
+          "function": 9,
           "macro": 91,
           "record": 7,
           "typedef": 7
@@ -65894,7 +66115,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_identity_count": 118,
+      "matched_identity_count": 114,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 118,
@@ -65907,15 +66128,32 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 104,
+        "count": 102,
         "kind_counts": {
-          "function": 8,
+          "function": 6,
           "macro": 83,
           "record": 6,
           "typedef": 7
@@ -65925,7 +66163,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_identity_count": 104,
+      "matched_identity_count": 102,
       "profile": "c11-strict",
       "reference": {
         "count": 104,
@@ -65938,15 +66176,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 104,
+        "count": 102,
         "kind_counts": {
-          "function": 8,
+          "function": 6,
           "macro": 83,
           "record": 6,
           "typedef": 7
@@ -65956,7 +66203,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_identity_count": 104,
+      "matched_identity_count": 102,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 104,
@@ -65969,15 +66216,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 104,
+        "count": 102,
         "kind_counts": {
-          "function": 8,
+          "function": 6,
           "macro": 83,
           "record": 6,
           "typedef": 7
@@ -65987,7 +66243,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_identity_count": 104,
+      "matched_identity_count": 102,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 104,
@@ -66000,15 +66256,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 116,
+        "count": 112,
         "kind_counts": {
-          "function": 13,
+          "function": 9,
           "macro": 89,
           "record": 7,
           "typedef": 7
@@ -66018,7 +66283,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_identity_count": 116,
+      "matched_identity_count": 112,
       "profile": "c11-bsd",
       "reference": {
         "count": 116,
@@ -66031,15 +66296,32 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 118,
+        "count": 114,
         "kind_counts": {
-          "function": 13,
+          "function": 9,
           "macro": 91,
           "record": 7,
           "typedef": 7
@@ -66049,7 +66331,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timex.h",
-      "matched_identity_count": 118,
+      "matched_identity_count": 114,
       "profile": "cxx17-strict",
       "reference": {
         "count": 118,
@@ -66062,7 +66344,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -68030,9 +68329,9 @@
     },
     {
       "candidate": {
-        "count": 368,
+        "count": 366,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 15,
           "typedef": 24
@@ -68048,7 +68347,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "sys/wait.h",
-      "matched_identity_count": 367,
+      "matched_identity_count": 365,
       "profile": "c11-gnu",
       "reference": {
         "count": 367,
@@ -68061,15 +68360,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
     {
       "candidate": {
-        "count": 367,
+        "count": 365,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 14,
           "typedef": 24
@@ -68085,7 +68393,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "sys/wait.h",
-      "matched_identity_count": 366,
+      "matched_identity_count": 364,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 366,
@@ -68098,7 +68406,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
@@ -68195,9 +68512,9 @@
     },
     {
       "candidate": {
-        "count": 333,
+        "count": 331,
         "kind_counts": {
-          "function": 52,
+          "function": 50,
           "macro": 243,
           "record": 15,
           "typedef": 23
@@ -68213,7 +68530,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "sys/wait.h",
-      "matched_identity_count": 332,
+      "matched_identity_count": 330,
       "profile": "c11-bsd",
       "reference": {
         "count": 332,
@@ -68226,15 +68543,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
     {
       "candidate": {
-        "count": 367,
+        "count": 365,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 14,
           "typedef": 24
@@ -68250,7 +68576,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "sys/wait.h",
-      "matched_identity_count": 366,
+      "matched_identity_count": 364,
       "profile": "cxx17-strict",
       "reference": {
         "count": 366,
@@ -68263,7 +68589,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
@@ -69624,9 +69959,9 @@
     },
     {
       "candidate": {
-        "count": 131,
+        "count": 130,
         "kind_counts": {
-          "function": 55,
+          "function": 54,
           "macro": 53,
           "record": 6,
           "typedef": 14,
@@ -69637,7 +69972,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_identity_count": 131,
+      "matched_identity_count": 130,
       "profile": "c11-gnu",
       "reference": {
         "count": 133,
@@ -69657,6 +69992,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -69666,9 +70005,9 @@
     },
     {
       "candidate": {
-        "count": 128,
+        "count": 127,
         "kind_counts": {
-          "function": 55,
+          "function": 54,
           "macro": 51,
           "record": 5,
           "typedef": 14,
@@ -69679,7 +70018,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_identity_count": 128,
+      "matched_identity_count": 127,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 130,
@@ -69697,6 +70036,10 @@
         {
           "kind": "function",
           "name": "getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "variable",
@@ -69814,9 +70157,9 @@
     },
     {
       "candidate": {
-        "count": 131,
+        "count": 130,
         "kind_counts": {
-          "function": 55,
+          "function": 54,
           "macro": 53,
           "record": 6,
           "typedef": 14,
@@ -69827,7 +70170,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_identity_count": 131,
+      "matched_identity_count": 130,
       "profile": "c11-bsd",
       "reference": {
         "count": 133,
@@ -69847,6 +70190,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -69856,9 +70203,9 @@
     },
     {
       "candidate": {
-        "count": 128,
+        "count": 127,
         "kind_counts": {
-          "function": 55,
+          "function": 54,
           "macro": 51,
           "record": 5,
           "typedef": 14,
@@ -69869,7 +70216,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "threads.h",
-      "matched_identity_count": 128,
+      "matched_identity_count": 127,
       "profile": "cxx17-strict",
       "reference": {
         "count": 130,
@@ -69889,6 +70236,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -69898,9 +70249,9 @@
     },
     {
       "candidate": {
-        "count": 89,
+        "count": 88,
         "kind_counts": {
-          "function": 30,
+          "function": 29,
           "macro": 44,
           "record": 5,
           "typedef": 7,
@@ -69911,7 +70262,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_identity_count": 89,
+      "matched_identity_count": 88,
       "profile": "c11-gnu",
       "reference": {
         "count": 91,
@@ -69931,6 +70282,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -69940,9 +70295,9 @@
     },
     {
       "candidate": {
-        "count": 89,
+        "count": 88,
         "kind_counts": {
-          "function": 30,
+          "function": 29,
           "macro": 44,
           "record": 5,
           "typedef": 7,
@@ -69953,7 +70308,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_identity_count": 89,
+      "matched_identity_count": 88,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 91,
@@ -69971,6 +70326,10 @@
         {
           "kind": "function",
           "name": "getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "variable",
@@ -70088,9 +70447,9 @@
     },
     {
       "candidate": {
-        "count": 89,
+        "count": 88,
         "kind_counts": {
-          "function": 30,
+          "function": 29,
           "macro": 44,
           "record": 5,
           "typedef": 7,
@@ -70101,7 +70460,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_identity_count": 89,
+      "matched_identity_count": 88,
       "profile": "c11-bsd",
       "reference": {
         "count": 91,
@@ -70121,6 +70480,10 @@
           "name": "getdate"
         },
         {
+          "kind": "function",
+          "name": "stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err"
         }
@@ -70130,9 +70493,9 @@
     },
     {
       "candidate": {
-        "count": 89,
+        "count": 88,
         "kind_counts": {
-          "function": 30,
+          "function": 29,
           "macro": 44,
           "record": 5,
           "typedef": 7,
@@ -70143,7 +70506,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "time.h",
-      "matched_identity_count": 89,
+      "matched_identity_count": 88,
       "profile": "cxx17-strict",
       "reference": {
         "count": 91,
@@ -70161,6 +70524,10 @@
         {
           "kind": "function",
           "name": "getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime"
         },
         {
           "kind": "variable",
@@ -71985,9 +72352,9 @@
     },
     {
       "candidate": {
-        "count": 368,
+        "count": 366,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 15,
           "typedef": 24
@@ -72003,7 +72370,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "wait.h",
-      "matched_identity_count": 367,
+      "matched_identity_count": 365,
       "profile": "c11-gnu",
       "reference": {
         "count": 367,
@@ -72016,15 +72383,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
     {
       "candidate": {
-        "count": 367,
+        "count": 365,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 14,
           "typedef": 24
@@ -72040,7 +72416,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "wait.h",
-      "matched_identity_count": 366,
+      "matched_identity_count": 364,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 366,
@@ -72053,7 +72429,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
@@ -72150,9 +72535,9 @@
     },
     {
       "candidate": {
-        "count": 333,
+        "count": 331,
         "kind_counts": {
-          "function": 52,
+          "function": 50,
           "macro": 243,
           "record": 15,
           "typedef": 23
@@ -72168,7 +72553,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "wait.h",
-      "matched_identity_count": 332,
+      "matched_identity_count": 330,
       "profile": "c11-bsd",
       "reference": {
         "count": 332,
@@ -72181,15 +72566,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
     {
       "candidate": {
-        "count": 367,
+        "count": 365,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 14,
           "typedef": 24
@@ -72205,7 +72599,7 @@
       "comparison": "candidate-only-reviewed-native-callable-extension",
       "disposition": "retained-reviewed-native-c-abi-callable-extension",
       "header": "wait.h",
-      "matched_identity_count": 366,
+      "matched_identity_count": 364,
       "profile": "cxx17-strict",
       "reference": {
         "count": 366,
@@ -72218,7 +72612,16 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "candidate-only-reviewed-native-callable-extension"
     },
@@ -73598,7 +74001,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 286516,
+    "matched_identity_count": 286422,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -73613,7 +74016,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1330,
-    "scope_cut_identity_count": 8739,
+    "scope_cut_identity_count": 8833,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 49,

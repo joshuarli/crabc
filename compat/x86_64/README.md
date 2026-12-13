@@ -612,7 +612,6 @@ boundaries, and disposable credential-transition evidence.
 workload with pinned musl and the installed static, static-PIE, dynamic PIE,
 and dynamic non-PIE products, including kernel and direct interpreter entry.
 The [component contract](owned-legacy-time.md) records raw `times` result
-handling, reused interval-timer leaves, source-shaped `settimeofday`/`stime`,
-and seccomp-contained clock-mutation errors. The same runner checks
+handling and the reused interval-timer leaves. The same runner checks
 static/shared provider binding and is a required dynamic product qualification
 case.

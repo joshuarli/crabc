@@ -167,5 +167,4 @@ rows = [
   "calendar-posix-tz-format",
   "calendar-tzif-specification",
   "calendar-strptime",
-  "calendar-clock-adjustment-safe",
 ]

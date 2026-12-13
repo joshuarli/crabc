@@ -1826,8 +1826,6 @@ CALLBACK_ALGORITHM_SYMBOLS = ("bsearch", "__qsort_r", "qsort", "qsort_r")
 
 CLOCK_SETTIME_ERROR_ABI_SYMBOLS = ("clock_settime",)
 
-CLOCK_ADJTIME_ERROR_ABI_SYMBOLS = ("clock_adjtime",)
-
 TIMER_GETOVERRUN_ERROR_ABI_SYMBOLS = ("timer_getoverrun",)
 
 TIMER_DELETE_RAW_ERROR_ABI_SYMBOLS = ("timer_delete",)

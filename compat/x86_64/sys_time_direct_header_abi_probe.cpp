@@ -53,10 +53,6 @@ static_assert(__builtin_offsetof(struct timezone, tz_minuteswest) == 0 &&
 using futimes_signature = int (*)(int, const struct timeval *);
 using futimesat_signature = int (*)(int, const char *, const struct timeval *);
 using lutimes_signature = int (*)(const char *, const struct timeval *);
-using settimeofday_signature = int (*)(const struct timeval *,
-                                       const struct timezone *);
-using adjtime_signature = int (*)(const struct timeval *__restrict,
-                                  struct timeval *__restrict);
 
 static_assert(__is_same(decltype(&futimes), futimes_signature),
               "futimes C++ declaration");
@@ -64,17 +60,10 @@ static_assert(__is_same(decltype(&futimesat), futimesat_signature),
               "futimesat C++ declaration");
 static_assert(__is_same(decltype(&lutimes), lutimes_signature),
               "lutimes C++ declaration");
-static_assert(__is_same(decltype(&settimeofday), settimeofday_signature),
-              "settimeofday C++ declaration");
-static_assert(__is_same(decltype(&adjtime), adjtime_signature),
-              "adjtime C++ declaration");
 
 __attribute__((used)) static futimes_signature sys_time_cxx_futimes = futimes;
 __attribute__((used)) static futimesat_signature sys_time_cxx_futimesat = futimesat;
 __attribute__((used)) static lutimes_signature sys_time_cxx_lutimes = lutimes;
-__attribute__((used)) static settimeofday_signature sys_time_cxx_settimeofday =
-    settimeofday;
-__attribute__((used)) static adjtime_signature sys_time_cxx_adjtime = adjtime;
 
 static int exercise_gnu_bsd_timer_macros()
 {

@@ -343,6 +343,23 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 wordexp.h and src/misc/wordexp.c"
+    },
+    {
+      "declarations": [],
+      "headers": [],
+      "id": "n3-cut-clock-administration-v1",
+      "members": [
+        "adjtime",
+        "adjtimex",
+        "clock_adjtime",
+        "settimeofday",
+        "stime"
+      ],
+      "private_exports": [],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer steps or disciplines the system clock; clock_settime stays as the sole clock-setting call and the sys/timex.h types stay.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 sys/time.h, sys/timex.h, time.h and src/linux/{adjtime,adjtimex,clock_adjtime,settimeofday,stime}.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -366,8 +383,6 @@
           "acos",
           "acosf",
           "addmntent",
-          "adjtime",
-          "adjtimex",
           "aio_cancel",
           "aio_fsync",
           "aio_read",
@@ -596,7 +611,6 @@
           "setpwent",
           "setspent",
           "setstate",
-          "settimeofday",
           "setutent",
           "setutxent",
           "shm_open",
@@ -604,7 +618,6 @@
           "srand",
           "srandom",
           "statx",
-          "stime",
           "strftime",
           "strftime_l",
           "strptime",
@@ -802,7 +815,6 @@
         "clearenv",
         "clearerr",
         "clock",
-        "clock_adjtime",
         "clock_getcpuclockid",
         "clock_getres",
         "clock_gettime",
@@ -1961,9 +1973,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1468,
-    "declared_unverified_feature_callable_count": 303,
-    "default_static_callable_count": 1116,
+    "candidate_external_callable_count": 1463,
+    "declared_unverified_feature_callable_count": 299,
+    "default_static_callable_count": 1115,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1972,8 +1984,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 58,
-    "missing_reference_declaration_record_count": 331,
+    "missing_reference_declaration_name_count": 63,
+    "missing_reference_declaration_record_count": 357,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

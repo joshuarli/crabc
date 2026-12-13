@@ -286,8 +286,6 @@
           "acos",
           "acosf",
           "addmntent",
-          "adjtime",
-          "adjtimex",
           "aio_cancel",
           "aio_fsync",
           "aio_read",
@@ -516,7 +514,6 @@
           "setpwent",
           "setspent",
           "setstate",
-          "settimeofday",
           "setutent",
           "setutxent",
           "shm_open",
@@ -524,7 +521,6 @@
           "srand",
           "srandom",
           "statx",
-          "stime",
           "strftime",
           "strftime_l",
           "strptime",
@@ -740,7 +736,6 @@
         "clearenv",
         "clearerr",
         "clock",
-        "clock_adjtime",
         "clock_getcpuclockid",
         "clock_getres",
         "clock_gettime",
@@ -2829,42 +2824,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 36,
-      "name": "adjtime",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const struct timeval *, struct timeval *)",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 106,
-      "name": "adjtimex",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "aio.h",
       "line": 66,
       "name": "aio_cancel",
@@ -4769,21 +4728,6 @@
         "sys/timerfd.h",
         "threads.h",
         "time.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 107,
-      "name": "clock_adjtime",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (clockid_t, struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
       ]
     },
     {
@@ -19509,27 +19453,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 35,
-      "name": "settimeofday",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const struct timeval *, const struct timezone *)",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 117,
       "name": "setuid",
@@ -20572,26 +20495,6 @@
         "sys/statfs.h",
         "sys/statvfs.h",
         "sys/vfs.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "time.h",
-      "line": 133,
-      "name": "stime",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const time_t *)",
-      "visible_from_headers": [
-        "aio.h",
-        "pthread.h",
-        "sys/acct.h",
-        "sys/timerfd.h",
-        "threads.h",
-        "time.h"
       ]
     },
     {
@@ -22839,7 +22742,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "time.h",
-      "line": 138,
+      "line": 134,
       "name": "tzset",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -32036,7 +31939,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 42,
+      "line": 40,
       "macro_form": "function-like",
       "name": "timeradd",
       "profile": "c11-bsd",
@@ -32056,7 +31959,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 39,
+      "line": 37,
       "macro_form": "function-like",
       "name": "timerclear",
       "profile": "c11-bsd",
@@ -32076,7 +31979,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 40,
+      "line": 38,
       "macro_form": "function-like",
       "name": "timercmp",
       "profile": "c11-bsd",
@@ -32096,7 +31999,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 38,
+      "line": 36,
       "macro_form": "function-like",
       "name": "timerisset",
       "profile": "c11-bsd",
@@ -32116,7 +32019,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 45,
+      "line": 43,
       "macro_form": "function-like",
       "name": "timersub",
       "profile": "c11-bsd",
@@ -33030,42 +32933,6 @@
       "type": "int (FILE *, const struct mntent *)",
       "visible_from_headers": [
         "mntent.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 36,
-      "name": "adjtime",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const struct timeval *, struct timeval *)",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 106,
-      "name": "adjtimex",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
       ]
     },
     {
@@ -34998,21 +34865,6 @@
         "sys/timerfd.h",
         "threads.h",
         "time.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 107,
-      "name": "clock_adjtime",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (clockid_t, struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
       ]
     },
     {
@@ -50809,27 +50661,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 35,
-      "name": "settimeofday",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const struct timeval *, const struct timezone *)",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 117,
       "name": "setuid",
@@ -52021,26 +51852,6 @@
       "visible_from_headers": [
         "ftw.h",
         "sys/stat.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "time.h",
-      "line": 133,
-      "name": "stime",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const time_t *)",
-      "visible_from_headers": [
-        "aio.h",
-        "pthread.h",
-        "sys/acct.h",
-        "sys/timerfd.h",
-        "threads.h",
-        "time.h"
       ]
     },
     {
@@ -54448,7 +54259,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "time.h",
-      "line": 138,
+      "line": 134,
       "name": "tzset",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -60053,7 +59864,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 55,
+      "line": 53,
       "macro_form": "function-like",
       "name": "TIMESPEC_TO_TIMEVAL",
       "profile": "c11-gnu",
@@ -60073,7 +59884,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 51,
+      "line": 49,
       "macro_form": "function-like",
       "name": "TIMEVAL_TO_TIMESPEC",
       "profile": "c11-gnu",
@@ -64162,7 +63973,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 42,
+      "line": 40,
       "macro_form": "function-like",
       "name": "timeradd",
       "profile": "c11-gnu",
@@ -64182,7 +63993,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 39,
+      "line": 37,
       "macro_form": "function-like",
       "name": "timerclear",
       "profile": "c11-gnu",
@@ -64202,7 +64013,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 40,
+      "line": 38,
       "macro_form": "function-like",
       "name": "timercmp",
       "profile": "c11-gnu",
@@ -64222,7 +64033,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 38,
+      "line": 36,
       "macro_form": "function-like",
       "name": "timerisset",
       "profile": "c11-gnu",
@@ -64242,7 +64053,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 45,
+      "line": 43,
       "macro_form": "function-like",
       "name": "timersub",
       "profile": "c11-gnu",
@@ -65086,21 +64897,6 @@
       "type": "int (FILE *, const struct mntent *)",
       "visible_from_headers": [
         "mntent.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 106,
-      "name": "adjtimex",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
       ]
     },
     {
@@ -66834,21 +66630,6 @@
         "sys/timerfd.h",
         "threads.h",
         "time.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 107,
-      "name": "clock_adjtime",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (clockid_t, struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
       ]
     },
     {
@@ -82715,7 +82496,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "time.h",
-      "line": 138,
+      "line": 134,
       "name": "tzset",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -91891,21 +91672,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 106,
-      "name": "adjtimex",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "aio.h",
       "line": 66,
       "name": "aio_cancel",
@@ -93614,21 +93380,6 @@
         "sys/timerfd.h",
         "threads.h",
         "time.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 107,
-      "name": "clock_adjtime",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (clockid_t, struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
       ]
     },
     {
@@ -116536,21 +116287,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 106,
-      "name": "adjtimex",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "aio.h",
       "line": 66,
       "name": "aio_cancel",
@@ -118279,21 +118015,6 @@
         "sys/timerfd.h",
         "threads.h",
         "time.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 107,
-      "name": "clock_adjtime",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (clockid_t, struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
       ]
     },
     {
@@ -134930,7 +134651,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "time.h",
-      "line": 138,
+      "line": 134,
       "name": "tzset",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -144313,42 +144034,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 36,
-      "name": "adjtime",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const struct timeval *, struct timeval *)",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 106,
-      "name": "adjtimex",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "aio.h",
       "line": 66,
       "name": "aio_cancel",
@@ -146186,21 +145871,6 @@
         "sys/timerfd.h",
         "threads.h",
         "time.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 107,
-      "name": "clock_adjtime",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (clockid_t, struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
       ]
     },
     {
@@ -162013,27 +161683,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 35,
-      "name": "settimeofday",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const struct timeval *, const struct timezone *)",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 117,
       "name": "setuid",
@@ -163225,26 +162874,6 @@
       "visible_from_headers": [
         "ftw.h",
         "sys/stat.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "time.h",
-      "line": 133,
-      "name": "stime",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const time_t *)",
-      "visible_from_headers": [
-        "aio.h",
-        "pthread.h",
-        "sys/acct.h",
-        "sys/timerfd.h",
-        "threads.h",
-        "time.h"
       ]
     },
     {
@@ -165652,7 +165281,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "time.h",
-      "line": 138,
+      "line": 134,
       "name": "tzset",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -171197,7 +170826,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 55,
+      "line": 53,
       "macro_form": "function-like",
       "name": "TIMESPEC_TO_TIMEVAL",
       "profile": "cxx17-gnu",
@@ -171217,7 +170846,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 51,
+      "line": 49,
       "macro_form": "function-like",
       "name": "TIMEVAL_TO_TIMESPEC",
       "profile": "cxx17-gnu",
@@ -174595,7 +174224,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 42,
+      "line": 40,
       "macro_form": "function-like",
       "name": "timeradd",
       "profile": "cxx17-gnu",
@@ -174615,7 +174244,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 39,
+      "line": 37,
       "macro_form": "function-like",
       "name": "timerclear",
       "profile": "cxx17-gnu",
@@ -174635,7 +174264,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 40,
+      "line": 38,
       "macro_form": "function-like",
       "name": "timercmp",
       "profile": "cxx17-gnu",
@@ -174655,7 +174284,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 38,
+      "line": 36,
       "macro_form": "function-like",
       "name": "timerisset",
       "profile": "cxx17-gnu",
@@ -174675,7 +174304,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 45,
+      "line": 43,
       "macro_form": "function-like",
       "name": "timersub",
       "profile": "cxx17-gnu",
@@ -175594,42 +175223,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 36,
-      "name": "adjtime",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const struct timeval *, struct timeval *)",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 106,
-      "name": "adjtimex",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "aio.h",
       "line": 66,
       "name": "aio_cancel",
@@ -177467,21 +177060,6 @@
         "sys/timerfd.h",
         "threads.h",
         "time.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/timex.h",
-      "line": 107,
-      "name": "clock_adjtime",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (clockid_t, struct timex *)",
-      "visible_from_headers": [
-        "sys/timex.h"
       ]
     },
     {
@@ -193294,27 +192872,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 35,
-      "name": "settimeofday",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const struct timeval *, const struct timezone *)",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 117,
       "name": "setuid",
@@ -194506,26 +194063,6 @@
       "visible_from_headers": [
         "ftw.h",
         "sys/stat.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "time.h",
-      "line": 133,
-      "name": "stime",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const time_t *)",
-      "visible_from_headers": [
-        "aio.h",
-        "pthread.h",
-        "sys/acct.h",
-        "sys/timerfd.h",
-        "threads.h",
-        "time.h"
       ]
     },
     {
@@ -196933,7 +196470,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "time.h",
-      "line": 138,
+      "line": 134,
       "name": "tzset",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -202478,7 +202015,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 55,
+      "line": 53,
       "macro_form": "function-like",
       "name": "TIMESPEC_TO_TIMEVAL",
       "profile": "cxx17-strict",
@@ -202498,7 +202035,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 51,
+      "line": 49,
       "macro_form": "function-like",
       "name": "TIMEVAL_TO_TIMESPEC",
       "profile": "cxx17-strict",
@@ -205876,7 +205413,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 42,
+      "line": 40,
       "macro_form": "function-like",
       "name": "timeradd",
       "profile": "cxx17-strict",
@@ -205896,7 +205433,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 39,
+      "line": 37,
       "macro_form": "function-like",
       "name": "timerclear",
       "profile": "cxx17-strict",
@@ -205916,7 +205453,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 40,
+      "line": 38,
       "macro_form": "function-like",
       "name": "timercmp",
       "profile": "cxx17-strict",
@@ -205936,7 +205473,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 38,
+      "line": 36,
       "macro_form": "function-like",
       "name": "timerisset",
       "profile": "cxx17-strict",
@@ -205956,7 +205493,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 45,
+      "line": 43,
       "macro_form": "function-like",
       "name": "timersub",
       "profile": "cxx17-strict",
@@ -206062,6 +205599,51 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 35,
+      "name": "adjtime",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 91,
+      "name": "adjtimex",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 92,
+      "name": "clock_adjtime",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "crypt.h",
       "line": 13,
       "name": "crypt",
@@ -206596,6 +206178,25 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 34,
+      "name": "settimeofday",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -206678,6 +206279,24 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "time.h",
+      "line": 131,
+      "name": "stime",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "aio.h",
+        "pthread.h",
+        "sys/acct.h",
+        "sys/timerfd.h",
+        "threads.h",
+        "time.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "monetary.h",
       "line": 16,
       "name": "strfmon",
@@ -206738,6 +206357,51 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 35,
+      "name": "adjtime",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 91,
+      "name": "adjtimex",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 92,
+      "name": "clock_adjtime",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
       ]
     },
     {
@@ -207395,6 +207059,25 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 34,
+      "name": "settimeofday",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -207477,6 +207160,24 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "time.h",
+      "line": 131,
+      "name": "stime",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "aio.h",
+        "pthread.h",
+        "sys/acct.h",
+        "sys/timerfd.h",
+        "threads.h",
+        "time.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "monetary.h",
       "line": 16,
       "name": "strfmon",
@@ -207524,6 +207225,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 91,
+      "name": "adjtimex",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 92,
+      "name": "clock_adjtime",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
       ]
     },
     {
@@ -207927,6 +207654,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "wordexp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 91,
+      "name": "adjtimex",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 92,
+      "name": "clock_adjtime",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
       ]
     },
     {
@@ -208343,6 +208096,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 91,
+      "name": "adjtimex",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 92,
+      "name": "clock_adjtime",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
       ]
     },
     {
@@ -208942,6 +208721,51 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 35,
+      "name": "adjtime",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 91,
+      "name": "adjtimex",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 92,
+      "name": "clock_adjtime",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
       ]
     },
     {
@@ -209599,6 +209423,25 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 34,
+      "name": "settimeofday",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -209681,6 +209524,24 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "time.h",
+      "line": 131,
+      "name": "stime",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "aio.h",
+        "pthread.h",
+        "sys/acct.h",
+        "sys/timerfd.h",
+        "threads.h",
+        "time.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "monetary.h",
       "line": 16,
       "name": "strfmon",
@@ -209741,6 +209602,51 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 35,
+      "name": "adjtime",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 91,
+      "name": "adjtimex",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/timex.h",
+      "line": 92,
+      "name": "clock_adjtime",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/timex.h"
       ]
     },
     {
@@ -210398,6 +210304,25 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 34,
+      "name": "settimeofday",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -210475,6 +210400,24 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "time.h",
+      "line": 131,
+      "name": "stime",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "aio.h",
+        "pthread.h",
+        "sys/acct.h",
+        "sys/timerfd.h",
+        "threads.h",
+        "time.h"
       ]
     },
     {
@@ -434039,8 +433982,6 @@
       "acos",
       "acosf",
       "addmntent",
-      "adjtime",
-      "adjtimex",
       "aio_cancel",
       "aio_fsync",
       "aio_read",
@@ -434306,7 +434247,6 @@
       "setpwent",
       "setspent",
       "setstate",
-      "settimeofday",
       "setutent",
       "setutxent",
       "shm_open",
@@ -434318,7 +434258,6 @@
       "srand",
       "srandom",
       "statx",
-      "stime",
       "strdup",
       "strftime",
       "strftime_l",
@@ -434379,18 +434318,18 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 18984,
+      "external": 18958,
       "inline": 518,
       "macro": 5202,
-      "missing": 331
+      "missing": 357
     },
     "callable_provider_counts": {
-      "declared_unverified_feature_archives": 303,
-      "default_static": 1116,
+      "declared_unverified_feature_archives": 299,
+      "default_static": 1115,
       "unprovided": 11,
       "verified_feature_archives": 38
     },
-    "candidate_external_callable_count": 1468,
+    "candidate_external_callable_count": 1463,
     "candidate_public_header_count": 183,
     "complete": false,
     "incomplete_reasons": [
@@ -434402,7 +434341,7 @@
       "ok": 2561,
       "oracle-not-applicable": 1
     },
-    "static_export_complement_count": 352
+    "static_export_complement_count": 348
   },
   "target": "x86_64-unknown-linux-musl"
 }

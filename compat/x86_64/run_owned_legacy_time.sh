@@ -8,7 +8,7 @@ eval "$settings"
 : "${arch:?}" "${oracle:?}"
 readonly ORACLE_CC="$oracle"
 readonly PROBE="$ROOT/compat/x86_64/owned_legacy_time_probe.c"
-readonly SCENARIOS='times timer-query timer-delivery ualarm-cancel timer-errors adjustment-query adjustment-guards settimeofday-null settimeofday-guards adjustment-seccomp'
+readonly SCENARIOS='times timer-query timer-delivery ualarm-cancel timer-errors'
 
 [ "$#" -le 1 ] || { printf 'usage: %s [DYNAMIC_SYSROOT]\n' "$0" >&2; exit 2; }
 provided_dynamic="${1:-}"
@@ -63,7 +63,7 @@ run_cases() (
 assert_static_providers() (
     archive=$1 symbols=$2
     nm -g --defined-only "$archive" >"$symbols"
-    for symbol in times getitimer setitimer ualarm adjtime adjtimex settimeofday stime; do
+    for symbol in times getitimer setitimer ualarm; do
         awk -v name="$symbol" '$2 == "T" && $3 == name { count++ } END { exit count != 1 }' "$symbols" || {
             printf 'owned legacy-time: static archive does not provide exactly one strong %s\n' "$symbol" >&2
             return 1
@@ -74,7 +74,7 @@ assert_static_providers() (
 assert_dynamic_providers() (
     library=$1 symbols=$2
     readelf --dyn-syms --wide "$library" >"$symbols"
-    for symbol in times getitimer setitimer ualarm adjtime adjtimex settimeofday stime; do
+    for symbol in times getitimer setitimer ualarm; do
         awk -v name="$symbol" '$4 == "FUNC" && $5 == "GLOBAL" && $6 == "DEFAULT" && $7 != "UND" && $8 == name { count++ } END { exit count != 1 }' "$symbols" || {
             printf 'owned legacy-time: shared libc does not provide exactly one global-default %s\n' "$symbol" >&2
             return 1

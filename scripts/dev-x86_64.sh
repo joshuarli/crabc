@@ -421,7 +421,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-assert  test installed C assertion diagnostics and termination
   owned-exit-gate   qualify concurrent and recursive exit against musl
   owned-quick-exit  qualify installed C11 at_quick_exit/quick_exit semantics against musl
-  owned-legacy-time  qualify installed legacy interval-timer and safe clock-adjustment C behavior
+  owned-legacy-time  qualify installed legacy times and interval-timer C behavior
   owned-environment-lifecycle [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed POSIX environment lifecycle against musl
   owned-process-globals [--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT]  qualify the frozen process.globals roster and provider closure against musl
   owned-linux-control [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test owned Linux C mechanisms and kernel error translation
@@ -613,7 +613,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-gettext-catalog  run the static x86 crabc-libc no-catalog gettext/catalog slice
   libc-access  run the static x86 crabc-libc access/faccessat slice
   libc-clock-gettime  run the static x86 crabc-libc clock_gettime slice
-  libc-clock-adjtime  run the static x86 crabc-libc clock_adjtime error-ABI slice
   libc-clock-settime  run the static x86 crabc-libc clock_settime error-ABI slice
   libc-timer-getoverrun  run the static x86 crabc-libc timer_getoverrun error-ABI slice
   libc-timer-delete  run the static x86 crabc-libc timer_delete raw-error ABI slice
@@ -4235,10 +4234,6 @@ run_libc_clock_gettime() {
     run_in_container bash /workspace/compat/x86_64/run_libc_clock_gettime.sh
 }
 
-run_libc_clock_adjtime() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_clock_adjtime.sh
-}
-
 run_libc_clock_settime() {
     run_in_container bash /workspace/compat/x86_64/run_libc_clock_settime.sh
 }
@@ -6466,7 +6461,6 @@ case "$command" in
     libc-static-c-abi-same-object-differential|qualification-posix-abi-admission) ;;
     libc-interface-discovery) ;;
     libc-posix-exit|libc-posix-spawnattr-init|libc-posix-spawnattr-getpgroup|libc-posix-spawnattr-signal-fields|libc-posix-spawnattr-getschedparam|libc-posix-spawnattr-getschedpolicy) ;;
-    libc-clock-adjtime) ;;
     libc-clock-settime) ;;
     libc-timer-getoverrun) ;;
     libc-timer-delete) ;;
@@ -9212,11 +9206,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-clock-gettime takes no arguments"
         ensure_image
         run_libc_clock_gettime
-        ;;
-    libc-clock-adjtime)
-        [ "$#" -eq 0 ] || fail "libc-clock-adjtime takes no arguments"
-        ensure_image
-        run_libc_clock_adjtime
         ;;
     libc-clock-settime)
         [ "$#" -eq 0 ] || fail "libc-clock-settime takes no arguments"

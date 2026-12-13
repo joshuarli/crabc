@@ -1734,13 +1734,13 @@ rationale = "Anonymous and file-backed mapping, protection, and unmapping are na
 [[capability]]
 id = "time.clock-calendar"
 kind = "semantic"
-symbols = ["adjtime", "adjtimex", "asctime", "asctime_r", "clock_adjtime", "ctime", "ctime_r", "localtime", "localtime_r", "mktime", "settimeofday", "stime", "strftime", "strftime_l", "strptime", "tzset"]
+symbols = ["asctime", "asctime_r", "ctime", "ctime_r", "localtime", "localtime_r", "mktime", "strftime", "strftime_l", "strptime", "tzset"]
 classification = "abi-only"
 status = "documented"
-why_no_native_operation = "The remaining C calendar surface mixes TZ-global discovery, locale formatting/parsing, and privileged clock discipline. The useful native pieces are already explicit UTC calendar values and caller-supplied immutable timezone rules; a global-time facade would violate the scope boundary."
+why_no_native_operation = "The remaining C calendar surface mixes TZ-global discovery and locale formatting/parsing. The useful native pieces are already explicit UTC calendar values and caller-supplied immutable timezone rules; a global-time facade would violate the scope boundary."
 reviewed = "Scope realignment 2026-08-21"
 review_evidence = ["AGENTS.md", "crabc-rs/src/time.rs", "crabc-rs/src/timezone.rs"]
-rationale = "C time formatting, TZ setup, and clock-control retain their ABI-specific contracts. crabc-rs deliberately provides explicit UnixTime, CalendarTime, TimeZone, and LocalCalendar values instead of bundled tzdata, process-global TZ, locale data, or a clock-policy API."
+rationale = "C time formatting and TZ setup retain their ABI-specific contracts. crabc-rs deliberately provides explicit UnixTime, CalendarTime, TimeZone, and LocalCalendar values instead of bundled tzdata, process-global TZ, or locale data."
 
 [[capability]]
 id = "time.timezone-rules"

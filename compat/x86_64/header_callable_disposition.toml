@@ -270,3 +270,12 @@ members = ["wordexp", "wordfree"]
 declarations = [
   { kind = "typedef", name = "wordexp_t" },
 ]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-clock-administration-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 sys/time.h, sys/timex.h, time.h and src/linux/{adjtime,adjtimex,clock_adjtime,settimeofday,stime}.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer steps or disciplines the system clock; clock_settime stays as the sole clock-setting call and the sys/timex.h types stay."
+headers = []
+members = ["adjtime", "adjtimex", "clock_adjtime", "settimeofday", "stime"]

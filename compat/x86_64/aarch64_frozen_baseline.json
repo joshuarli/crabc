@@ -206,6 +206,16 @@
       "scope_cuts": [
         "n3-cut-wordexp-v1"
       ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "3a5f74c57f8493f76f7570807b665bfae59b786684df3eae28c530163634cdf0",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 clock administration cut: five calls leave time.clock-calendar",
+      "scope_cuts": [
+        "n3-cut-clock-administration-v1"
+      ]
     }
   ]
 }

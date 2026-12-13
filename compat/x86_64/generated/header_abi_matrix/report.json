@@ -100,9 +100,9 @@
   "rows": [
     {
       "candidate": {
-        "count": 350,
+        "count": 349,
         "kind_counts": {
-          "function": 73,
+          "function": 72,
           "macro": 237,
           "record": 14,
           "typedef": 23,
@@ -122,7 +122,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 349,
+        "matched_count": 348,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -146,6 +146,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -154,9 +159,9 @@
     },
     {
       "candidate": {
-        "count": 349,
+        "count": 348,
         "kind_counts": {
-          "function": 73,
+          "function": 72,
           "macro": 237,
           "record": 13,
           "typedef": 23,
@@ -176,7 +181,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 348,
+        "matched_count": 347,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -198,6 +203,11 @@
           "kind": "function",
           "name": "getdate",
           "signature": "struct tm *(const char *)|mangled=getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "variable",
@@ -311,9 +321,9 @@
     },
     {
       "candidate": {
-        "count": 319,
+        "count": 318,
         "kind_counts": {
-          "function": 69,
+          "function": 68,
           "macro": 211,
           "record": 14,
           "typedef": 22,
@@ -333,7 +343,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 318,
+        "matched_count": 317,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -357,6 +367,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -365,9 +380,9 @@
     },
     {
       "candidate": {
-        "count": 349,
+        "count": 348,
         "kind_counts": {
-          "function": 73,
+          "function": 72,
           "macro": 237,
           "record": 13,
           "typedef": 23,
@@ -387,7 +402,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 348,
+        "matched_count": 347,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -409,6 +424,11 @@
           "kind": "function",
           "name": "getdate",
           "signature": "struct tm *(const char *)|mangled=getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "variable",
@@ -51375,9 +51395,9 @@
     },
     {
       "candidate": {
-        "count": 356,
+        "count": 355,
         "kind_counts": {
-          "function": 158,
+          "function": 157,
           "macro": 163,
           "record": 10,
           "typedef": 22,
@@ -51391,7 +51411,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 356,
+        "matched_count": 355,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -51415,6 +51435,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -51423,9 +51448,9 @@
     },
     {
       "candidate": {
-        "count": 354,
+        "count": 353,
         "kind_counts": {
-          "function": 158,
+          "function": 157,
           "macro": 162,
           "record": 9,
           "typedef": 22,
@@ -51439,7 +51464,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 354,
+        "matched_count": 353,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -51461,6 +51486,11 @@
           "kind": "function",
           "name": "getdate",
           "signature": "struct tm *(const char *)|mangled=getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "variable",
@@ -51591,9 +51621,9 @@
     },
     {
       "candidate": {
-        "count": 284,
+        "count": 283,
         "kind_counts": {
-          "function": 138,
+          "function": 137,
           "macro": 113,
           "record": 9,
           "typedef": 21,
@@ -51607,7 +51637,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 284,
+        "matched_count": 283,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -51631,6 +51661,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -51639,9 +51674,9 @@
     },
     {
       "candidate": {
-        "count": 354,
+        "count": 353,
         "kind_counts": {
-          "function": 158,
+          "function": 157,
           "macro": 162,
           "record": 9,
           "typedef": 22,
@@ -51655,7 +51690,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 354,
+        "matched_count": 353,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -51677,6 +51712,11 @@
           "kind": "function",
           "name": "getdate",
           "signature": "struct tm *(const char *)|mangled=getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "variable",
@@ -59293,9 +59333,9 @@
     },
     {
       "candidate": {
-        "count": 215,
+        "count": 214,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 138,
           "record": 7,
           "typedef": 36,
@@ -59309,7 +59349,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 215,
+        "matched_count": 214,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59333,6 +59373,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -59341,9 +59386,9 @@
     },
     {
       "candidate": {
-        "count": 215,
+        "count": 214,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 138,
           "record": 7,
           "typedef": 36,
@@ -59357,7 +59402,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 215,
+        "matched_count": 214,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59379,6 +59424,11 @@
           "kind": "function",
           "name": "getdate",
           "signature": "struct tm *(const char *)|mangled=getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "variable",
@@ -59509,9 +59559,9 @@
     },
     {
       "candidate": {
-        "count": 215,
+        "count": 214,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 138,
           "record": 7,
           "typedef": 36,
@@ -59525,7 +59575,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 215,
+        "matched_count": 214,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59549,6 +59599,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -59557,9 +59612,9 @@
     },
     {
       "candidate": {
-        "count": 215,
+        "count": 214,
         "kind_counts": {
-          "function": 31,
+          "function": 30,
           "macro": 138,
           "record": 7,
           "typedef": 36,
@@ -59573,7 +59628,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 215,
+        "matched_count": 214,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59595,6 +59650,11 @@
           "kind": "function",
           "name": "getdate",
           "signature": "struct tm *(const char *)|mangled=getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "variable",
@@ -67000,9 +67060,9 @@
     },
     {
       "candidate": {
-        "count": 275,
+        "count": 273,
         "kind_counts": {
-          "function": 20,
+          "function": 18,
           "macro": 236,
           "record": 7,
           "typedef": 12
@@ -67015,7 +67075,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 275,
+        "matched_count": 273,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -67031,13 +67091,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 275,
+        "count": 273,
         "kind_counts": {
-          "function": 20,
+          "function": 18,
           "macro": 236,
           "record": 7,
           "typedef": 12
@@ -67050,7 +67121,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 275,
+        "matched_count": 273,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -67066,7 +67137,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
@@ -67175,9 +67257,9 @@
     },
     {
       "candidate": {
-        "count": 268,
+        "count": 266,
         "kind_counts": {
-          "function": 19,
+          "function": 17,
           "macro": 231,
           "record": 7,
           "typedef": 11
@@ -67190,7 +67272,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 268,
+        "matched_count": 266,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -67206,13 +67288,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 275,
+        "count": 273,
         "kind_counts": {
-          "function": 20,
+          "function": 18,
           "macro": 236,
           "record": 7,
           "typedef": 12
@@ -67225,7 +67318,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 275,
+        "matched_count": 273,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -67241,7 +67334,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
@@ -67952,9 +68056,9 @@
     },
     {
       "candidate": {
-        "count": 849,
+        "count": 847,
         "kind_counts": {
-          "function": 128,
+          "function": 126,
           "macro": 612,
           "record": 12,
           "typedef": 91,
@@ -67968,7 +68072,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 849,
+        "matched_count": 847,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -67986,6 +68090,11 @@
       },
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
         {
           "kind": "function",
           "name": "crypt",
@@ -68013,6 +68122,11 @@
         },
         {
           "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        },
+        {
+          "kind": "function",
           "name": "setusershell",
           "signature": "void (void)|mangled=setusershell"
         }
@@ -68020,9 +68134,9 @@
     },
     {
       "candidate": {
-        "count": 848,
+        "count": 846,
         "kind_counts": {
-          "function": 128,
+          "function": 126,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -68036,7 +68150,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 848,
+        "matched_count": 846,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -68054,6 +68168,11 @@
       },
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
         {
           "kind": "function",
           "name": "crypt",
@@ -68078,6 +68197,11 @@
           "kind": "function",
           "name": "getusershell",
           "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
         },
         {
           "kind": "function",
@@ -68210,9 +68334,9 @@
     },
     {
       "candidate": {
-        "count": 836,
+        "count": 834,
         "kind_counts": {
-          "function": 118,
+          "function": 116,
           "macro": 610,
           "record": 12,
           "typedef": 91,
@@ -68226,7 +68350,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 836,
+        "matched_count": 834,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -68244,6 +68368,11 @@
       },
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
         {
           "kind": "function",
           "name": "crypt",
@@ -68271,6 +68400,11 @@
         },
         {
           "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        },
+        {
+          "kind": "function",
           "name": "setusershell",
           "signature": "void (void)|mangled=setusershell"
         }
@@ -68278,9 +68412,9 @@
     },
     {
       "candidate": {
-        "count": 848,
+        "count": 846,
         "kind_counts": {
-          "function": 128,
+          "function": 126,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -68294,7 +68428,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 848,
+        "matched_count": 846,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -68312,6 +68446,11 @@
       },
       "reference_status": "ok",
       "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
         {
           "kind": "function",
           "name": "crypt",
@@ -68336,6 +68475,11 @@
           "kind": "function",
           "name": "getusershell",
           "signature": "char *()|mangled=getusershell"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
         },
         {
           "kind": "function",
@@ -69664,9 +69808,9 @@
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 17,
+          "function": 15,
           "macro": 74,
           "record": 7,
           "typedef": 9
@@ -69679,7 +69823,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -69695,13 +69839,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 17,
+          "function": 15,
           "macro": 74,
           "record": 7,
           "typedef": 9
@@ -69714,7 +69869,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -69730,7 +69885,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
@@ -69839,9 +70005,9 @@
     },
     {
       "candidate": {
-        "count": 100,
+        "count": 98,
         "kind_counts": {
-          "function": 16,
+          "function": 14,
           "macro": 69,
           "record": 7,
           "typedef": 8
@@ -69854,7 +70020,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 100,
+        "matched_count": 98,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -69870,13 +70036,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 17,
+          "function": 15,
           "macro": 74,
           "record": 7,
           "typedef": 9
@@ -69889,7 +70066,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -69905,7 +70082,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
@@ -77208,185 +77396,10 @@
     },
     {
       "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 11,
-          "macro": 39,
-          "record": 5,
-          "typedef": 6
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 61,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
-      "header": "sys/time.h",
-      "profile": "c11-gnu",
-      "reference": {
-        "count": 61,
-        "kind_counts": {
-          "function": 11,
-          "macro": 39,
-          "record": 5,
-          "typedef": 6
-        }
-      },
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate": {
-        "count": 61,
-        "kind_counts": {
-          "function": 11,
-          "macro": 39,
-          "record": 5,
-          "typedef": 6
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 61,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
-      "header": "sys/time.h",
-      "profile": "cxx17-gnu",
-      "reference": {
-        "count": 61,
-        "kind_counts": {
-          "function": 11,
-          "macro": 39,
-          "record": 5,
-          "typedef": 6
-        }
-      },
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 47,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
-      "header": "sys/time.h",
-      "profile": "c11-strict",
-      "reference": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 47,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
-      "header": "sys/time.h",
-      "profile": "c11-posix-2008",
-      "reference": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 47,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
-      "header": "sys/time.h",
-      "profile": "c11-xopen-700",
-      "reference": {
-        "count": 47,
-        "kind_counts": {
-          "function": 6,
-          "macro": 31,
-          "record": 4,
-          "typedef": 6
-        }
-      },
-      "reference_status": "ok",
-      "scope_cut": []
-    },
-    {
-      "candidate": {
         "count": 59,
         "kind_counts": {
-          "function": 11,
-          "macro": 37,
+          "function": 9,
+          "macro": 39,
           "record": 5,
           "typedef": 6
         }
@@ -77403,24 +77416,35 @@
         "reference_only_count": 0
       },
       "header": "sys/time.h",
-      "profile": "c11-bsd",
+      "profile": "c11-gnu",
       "reference": {
-        "count": 59,
+        "count": 61,
         "kind_counts": {
           "function": 11,
-          "macro": 37,
+          "macro": 39,
           "record": 5,
           "typedef": 6
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 61,
+        "count": 59,
         "kind_counts": {
-          "function": 11,
+          "function": 9,
           "macro": 39,
           "record": 5,
           "typedef": 6
@@ -77433,7 +77457,204 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 61,
+        "matched_count": 59,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
+      "header": "sys/time.h",
+      "profile": "cxx17-gnu",
+      "reference": {
+        "count": 61,
+        "kind_counts": {
+          "function": 11,
+          "macro": 39,
+          "record": 5,
+          "typedef": 6
+        }
+      },
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
+    },
+    {
+      "candidate": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 47,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
+      "header": "sys/time.h",
+      "profile": "c11-strict",
+      "reference": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "reference_status": "ok",
+      "scope_cut": []
+    },
+    {
+      "candidate": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 47,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
+      "header": "sys/time.h",
+      "profile": "c11-posix-2008",
+      "reference": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "reference_status": "ok",
+      "scope_cut": []
+    },
+    {
+      "candidate": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 47,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
+      "header": "sys/time.h",
+      "profile": "c11-xopen-700",
+      "reference": {
+        "count": 47,
+        "kind_counts": {
+          "function": 6,
+          "macro": 31,
+          "record": 4,
+          "typedef": 6
+        }
+      },
+      "reference_status": "ok",
+      "scope_cut": []
+    },
+    {
+      "candidate": {
+        "count": 57,
+        "kind_counts": {
+          "function": 9,
+          "macro": 37,
+          "record": 5,
+          "typedef": 6
+        }
+      },
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 57,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
+      "header": "sys/time.h",
+      "profile": "c11-bsd",
+      "reference": {
+        "count": 59,
+        "kind_counts": {
+          "function": 11,
+          "macro": 37,
+          "record": 5,
+          "typedef": 6
+        }
+      },
+      "reference_status": "ok",
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
+    },
+    {
+      "candidate": {
+        "count": 59,
+        "kind_counts": {
+          "function": 9,
+          "macro": 39,
+          "record": 5,
+          "typedef": 6
+        }
+      },
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 59,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -77449,7 +77670,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
@@ -77698,9 +77930,9 @@
     },
     {
       "candidate": {
-        "count": 272,
+        "count": 271,
         "kind_counts": {
-          "function": 46,
+          "function": 45,
           "macro": 205,
           "record": 8,
           "typedef": 10,
@@ -77714,7 +77946,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 272,
+        "matched_count": 271,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -77746,6 +77978,11 @@
           "kind": "function",
           "name": "open_by_handle_at",
           "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "macro",
@@ -77766,9 +78003,9 @@
     },
     {
       "candidate": {
-        "count": 272,
+        "count": 271,
         "kind_counts": {
-          "function": 46,
+          "function": 45,
           "macro": 205,
           "record": 8,
           "typedef": 10,
@@ -77782,7 +78019,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 272,
+        "matched_count": 271,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -77814,6 +78051,11 @@
           "kind": "function",
           "name": "open_by_handle_at",
           "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "macro",
@@ -77954,9 +78196,9 @@
     },
     {
       "candidate": {
-        "count": 240,
+        "count": 239,
         "kind_counts": {
-          "function": 40,
+          "function": 39,
           "macro": 182,
           "record": 6,
           "typedef": 9,
@@ -77970,7 +78212,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 240,
+        "matched_count": 239,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -77994,6 +78236,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -78002,9 +78249,9 @@
     },
     {
       "candidate": {
-        "count": 272,
+        "count": 271,
         "kind_counts": {
-          "function": 46,
+          "function": 45,
           "macro": 205,
           "record": 8,
           "typedef": 10,
@@ -78018,7 +78265,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 272,
+        "matched_count": 271,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -78050,6 +78297,11 @@
           "kind": "function",
           "name": "open_by_handle_at",
           "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "macro",
@@ -78315,9 +78567,9 @@
     },
     {
       "candidate": {
-        "count": 118,
+        "count": 114,
         "kind_counts": {
-          "function": 13,
+          "function": 9,
           "macro": 91,
           "record": 7,
           "typedef": 7
@@ -78330,7 +78582,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 118,
+        "matched_count": 114,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -78346,13 +78598,34 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "adjtimex",
+          "signature": "int (struct timex *)|mangled=adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime",
+          "signature": "int (clockid_t, struct timex *)|mangled=clock_adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 118,
+        "count": 114,
         "kind_counts": {
-          "function": 13,
+          "function": 9,
           "macro": 91,
           "record": 7,
           "typedef": 7
@@ -78365,7 +78638,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 118,
+        "matched_count": 114,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -78381,13 +78654,34 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "adjtimex",
+          "signature": "int (struct timex *)|mangled=adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime",
+          "signature": "int (clockid_t, struct timex *)|mangled=clock_adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 104,
+        "count": 102,
         "kind_counts": {
-          "function": 8,
+          "function": 6,
           "macro": 83,
           "record": 6,
           "typedef": 7
@@ -78400,7 +78694,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 104,
+        "matched_count": 102,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -78416,13 +78710,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtimex",
+          "signature": "int (struct timex *)|mangled=adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime",
+          "signature": "int (clockid_t, struct timex *)|mangled=clock_adjtime"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 104,
+        "count": 102,
         "kind_counts": {
-          "function": 8,
+          "function": 6,
           "macro": 83,
           "record": 6,
           "typedef": 7
@@ -78435,7 +78740,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 104,
+        "matched_count": 102,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -78451,13 +78756,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtimex",
+          "signature": "int (struct timex *)|mangled=adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime",
+          "signature": "int (clockid_t, struct timex *)|mangled=clock_adjtime"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 104,
+        "count": 102,
         "kind_counts": {
-          "function": 8,
+          "function": 6,
           "macro": 83,
           "record": 6,
           "typedef": 7
@@ -78470,7 +78786,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 104,
+        "matched_count": 102,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -78486,13 +78802,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtimex",
+          "signature": "int (struct timex *)|mangled=adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime",
+          "signature": "int (clockid_t, struct timex *)|mangled=clock_adjtime"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 116,
+        "count": 112,
         "kind_counts": {
-          "function": 13,
+          "function": 9,
           "macro": 89,
           "record": 7,
           "typedef": 7
@@ -78505,7 +78832,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 116,
+        "matched_count": 112,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -78521,13 +78848,34 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "adjtimex",
+          "signature": "int (struct timex *)|mangled=adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime",
+          "signature": "int (clockid_t, struct timex *)|mangled=clock_adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 118,
+        "count": 114,
         "kind_counts": {
-          "function": 13,
+          "function": 9,
           "macro": 91,
           "record": 7,
           "typedef": 7
@@ -78540,7 +78888,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 118,
+        "matched_count": 114,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -78556,7 +78904,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "adjtimex",
+          "signature": "int (struct timex *)|mangled=adjtimex"
+        },
+        {
+          "kind": "function",
+          "name": "clock_adjtime",
+          "signature": "int (clockid_t, struct timex *)|mangled=clock_adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
@@ -80800,9 +81169,9 @@
     },
     {
       "candidate": {
-        "count": 368,
+        "count": 366,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 15,
           "typedef": 24
@@ -80821,7 +81190,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 367,
+        "matched_count": 365,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -80837,13 +81206,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 367,
+        "count": 365,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 14,
           "typedef": 24
@@ -80862,7 +81242,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 366,
+        "matched_count": 364,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -80878,7 +81258,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
@@ -80985,9 +81376,9 @@
     },
     {
       "candidate": {
-        "count": 333,
+        "count": 331,
         "kind_counts": {
-          "function": 52,
+          "function": 50,
           "macro": 243,
           "record": 15,
           "typedef": 23
@@ -81006,7 +81397,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 332,
+        "matched_count": 330,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -81022,13 +81413,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 367,
+        "count": 365,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 14,
           "typedef": 24
@@ -81047,7 +81449,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 366,
+        "matched_count": 364,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -81063,7 +81465,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
@@ -82618,9 +83031,9 @@
     },
     {
       "candidate": {
-        "count": 131,
+        "count": 130,
         "kind_counts": {
-          "function": 55,
+          "function": 54,
           "macro": 53,
           "record": 6,
           "typedef": 14,
@@ -82634,7 +83047,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 131,
+        "matched_count": 130,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -82658,6 +83071,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -82666,9 +83084,9 @@
     },
     {
       "candidate": {
-        "count": 128,
+        "count": 127,
         "kind_counts": {
-          "function": 55,
+          "function": 54,
           "macro": 51,
           "record": 5,
           "typedef": 14,
@@ -82682,7 +83100,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 128,
+        "matched_count": 127,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -82704,6 +83122,11 @@
           "kind": "function",
           "name": "getdate",
           "signature": "struct tm *(const char *)|mangled=getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "variable",
@@ -82834,9 +83257,9 @@
     },
     {
       "candidate": {
-        "count": 131,
+        "count": 130,
         "kind_counts": {
-          "function": 55,
+          "function": 54,
           "macro": 53,
           "record": 6,
           "typedef": 14,
@@ -82850,7 +83273,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 131,
+        "matched_count": 130,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -82874,6 +83297,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -82882,9 +83310,9 @@
     },
     {
       "candidate": {
-        "count": 128,
+        "count": 127,
         "kind_counts": {
-          "function": 55,
+          "function": 54,
           "macro": 51,
           "record": 5,
           "typedef": 14,
@@ -82898,7 +83326,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 128,
+        "matched_count": 127,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -82922,6 +83350,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -82930,9 +83363,9 @@
     },
     {
       "candidate": {
-        "count": 89,
+        "count": 88,
         "kind_counts": {
-          "function": 30,
+          "function": 29,
           "macro": 44,
           "record": 5,
           "typedef": 7,
@@ -82946,7 +83379,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 89,
+        "matched_count": 88,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -82970,6 +83403,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -82978,9 +83416,9 @@
     },
     {
       "candidate": {
-        "count": 89,
+        "count": 88,
         "kind_counts": {
-          "function": 30,
+          "function": 29,
           "macro": 44,
           "record": 5,
           "typedef": 7,
@@ -82994,7 +83432,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 89,
+        "matched_count": 88,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -83016,6 +83454,11 @@
           "kind": "function",
           "name": "getdate",
           "signature": "struct tm *(const char *)|mangled=getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "variable",
@@ -83146,9 +83589,9 @@
     },
     {
       "candidate": {
-        "count": 89,
+        "count": 88,
         "kind_counts": {
-          "function": 30,
+          "function": 29,
           "macro": 44,
           "record": 5,
           "typedef": 7,
@@ -83162,7 +83605,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 89,
+        "matched_count": 88,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -83186,6 +83629,11 @@
           "signature": "struct tm *(const char *)|mangled=getdate"
         },
         {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
+        },
+        {
           "kind": "variable",
           "name": "getdate_err",
           "signature": "int"
@@ -83194,9 +83642,9 @@
     },
     {
       "candidate": {
-        "count": 89,
+        "count": 88,
         "kind_counts": {
-          "function": 30,
+          "function": 29,
           "macro": 44,
           "record": 5,
           "typedef": 7,
@@ -83210,7 +83658,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 89,
+        "matched_count": 88,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -83232,6 +83680,11 @@
           "kind": "function",
           "name": "getdate",
           "signature": "struct tm *(const char *)|mangled=getdate"
+        },
+        {
+          "kind": "function",
+          "name": "stime",
+          "signature": "int (const time_t *)|mangled=stime"
         },
         {
           "kind": "variable",
@@ -85305,9 +85758,9 @@
     },
     {
       "candidate": {
-        "count": 368,
+        "count": 366,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 15,
           "typedef": 24
@@ -85326,7 +85779,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 367,
+        "matched_count": 365,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -85342,13 +85795,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 367,
+        "count": 365,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 14,
           "typedef": 24
@@ -85367,7 +85831,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 366,
+        "matched_count": 364,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -85383,7 +85847,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
@@ -85490,9 +85965,9 @@
     },
     {
       "candidate": {
-        "count": 333,
+        "count": 331,
         "kind_counts": {
-          "function": 52,
+          "function": 50,
           "macro": 243,
           "record": 15,
           "typedef": 23
@@ -85511,7 +85986,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 332,
+        "matched_count": 330,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -85527,13 +86002,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 367,
+        "count": 365,
         "kind_counts": {
-          "function": 57,
+          "function": 55,
           "macro": 272,
           "record": 14,
           "typedef": 24
@@ -85552,7 +86038,7 @@
         "candidate_only_count": 1,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 366,
+        "matched_count": 364,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -85568,7 +86054,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "adjtime",
+          "signature": "int (const struct timeval *, struct timeval *)|mangled=adjtime"
+        },
+        {
+          "kind": "function",
+          "name": "settimeofday",
+          "signature": "int (const struct timeval *, const struct timezone *)|mangled=settimeofday"
+        }
+      ]
     },
     {
       "candidate": {

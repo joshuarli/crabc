@@ -7,7 +7,6 @@ c32rtomb	run_c32rtomb_header_abi.sh
 callback-algorithms	run_callback_algorithms_header_abi.sh
 child-reaping	run_child_reaping_header_abi.sh
 chown	run_chown_header_abi.sh
-clock-adjtime	run_clock_adjtime_header_abi.sh
 clock-getcpuclockid	run_clock_getcpuclockid_header_abi.sh
 clock-settime	run_clock_settime_header_abi.sh
 confstr	run_confstr_header_abi.sh

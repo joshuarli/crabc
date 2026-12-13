@@ -455,10 +455,6 @@ def collect_component(args: argparse.Namespace) -> int:
         clean_environment = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LC_ALL": "C", "LANG": "C", "TZ": "UTC"}
         roots: dict[str, object] = {}
         action_roles = {name: role for name, role, _arguments, _classification in receipt.action_specs()}
-        classifications = {name: classification for name, _role, _arguments, classification in receipt.action_specs()}
-        # The two input-validation guards retain their container-boundary
-        # capability status before the shell directly execs chroot.
-        (work / "capability").mkdir()
         # Each musl action has its own sealed chroot root.  The raw oracle
         # command names the root and all candidates below compare to it only
         # where the source contract calls it a differential.
@@ -489,10 +485,7 @@ def collect_component(args: argparse.Namespace) -> int:
                 record: dict[str, object] = {
                     "before": identity(audit / "before.json"), "after": identity(audit / "after.json"),
                     "product-copy": identity(audit / "product-copy.json") if dynamic is not None else None,
-                    "capability": None,
                 }
-                if classifications[action] == "differential-capability-absent":
-                    record["capability"] = identity(work / "capability" / f"{cell}-{action}.status")
                 roots[f"{cell}/{action}"] = record
 
         after_tools = receipt.tool_roster(ROOT, static_product, dynamic_product)

@@ -111,7 +111,6 @@ CALENDAR_ROWS = (
     "calendar-posix-tz-format",
     "calendar-tzif-specification",
     "calendar-strptime",
-    "calendar-clock-adjustment-safe",
 )
 TEXT_COMPONENT_MODES = (
     "static-run", "static-pie-run",

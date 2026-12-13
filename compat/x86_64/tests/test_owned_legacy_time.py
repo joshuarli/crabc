@@ -37,12 +37,12 @@ class OwnedLegacyTimeTests(unittest.TestCase):
             for member in group["members"]
         }
 
-        self.assertTrue({"times", "adjtime", "adjtimex", "settimeofday", "stime"} <= set(owned_static["additive_callables"]))
+        self.assertTrue({"times"} <= set(owned_static["additive_callables"]))
         exports = set(STATIC_EXPORTS.read_text(encoding="utf-8").splitlines())
         self.assertTrue({"getitimer", "setitimer", "ualarm"} <= exports)
         self.assertNotIn("x86-interval-timers", verified)
         self.assertNotIn("x86-ualarm", verified)
-        self.assertFalse({"times", "adjtime", "adjtimex", "settimeofday", "stime"} & deferred)
+        self.assertFalse({"times"} & deferred)
 
         for path in (QUALIFICATION, PRODUCT, DISPATCHER):
             self.assertIn("legacy-time", path.read_text(encoding="utf-8"))

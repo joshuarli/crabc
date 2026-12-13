@@ -306,11 +306,6 @@ path = "../tests/cfile_runtime.rs"
 
 
 [[test]]
-name = "clock_administration"
-path = "../tests/clock_administration.rs"
-
-
-[[test]]
 name = "clone_exports"
 path = "../tests/clone_exports.rs"
 

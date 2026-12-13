@@ -672,8 +672,6 @@ mod clock_nanosleep;
 mod clock_gettime;
 #[path = "clock_settime.rs"]
 mod clock_settime;
-#[path = "clock_adjtime.rs"]
-mod clock_adjtime;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_legacy_time.rs"]
 mod owned_legacy_time;
