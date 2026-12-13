@@ -335,7 +335,9 @@ adaptation, broaden libc, or replace the default guest.
    Use matching QEMU TCG settings and witness inputs. Require a PID 1
    marker, exact SQLite results, and the expected missing-init negative.
    An input-lock mismatch is not a pass: record it and qualify or repin
-   it explicitly.
+   it explicitly. The [alternate pair replay](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)
+   now passes with recovered control `34e18c3d…` and audited native
+   candidate `33ea85a4…`; the original `6b08c685…` remains unqualified.
 3. **Vary only the runtime.** On one fixed kernel, compare the
    Crabc-linked XSH with a musl-linked XSH from the same source and
    settings. Match the codegen backend when isolating libc. Keep the
