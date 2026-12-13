@@ -68,8 +68,8 @@ control `xsh` binaries were compared in 20 alternating pairs on the native
 host, with instruction, fault and syscall counts and sampled attribution.
 
 - Startup was 19% slower in CPU. Most of the gap was the CRT's
-  per-relocation program-header scan. Fixed on x86-64: owned startup is now
-  level with the control. The AArch64 scan remains ([CRAB-33](../TODO.md)).
+  per-relocation program-header scan. Fixed: owned x86-64 startup is now level
+  with the control, and the AArch64 bootstraps use the same cache.
 - JSON, spawn and pipeline show no measurable difference.
 - Traversal (−16%) and sort (−11%) improve. The gains come from crabc's string
   routines and from the allocator's configuration, which cuts page faults
@@ -80,7 +80,7 @@ host, with instruction, fault and syscall counts and sampled attribution.
 **Owner decision, 2026-12-12 (after the measurement pass): narrow go, no
 expansion.** Maintain the static sysroot. Run N3 against the referenced set
 once Asterinas userspace has had the same check. Run the single N4 startup
-fix and re-measure startup (done on x86-64; AArch64 remains as CRAB-33).
+fix and re-measure startup (done).
 Drop N1 and broad N4. Scope N2 to qualifying the existing sysroot for XSH and
 Asterinas, with no new ABI.
 

@@ -38,15 +38,6 @@ Next: 34
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### CRAB-33 · P3 · AArch64 static-PIE startup rescans program headers for every relocation
-
-- **Area:** CRT / static-PIE startup
-- **Where:** crt/src/aarch64_rcrt1.rs:645-682 (`.Lstatic_pie_require_load_range_common`)
-- **Problem:** The AArch64 bootstrap validates each RELA/RELR target by scanning the program headers for a writable `PT_LOAD`, the cost the x86-64 bootstrap had until `perf(crt): cache the writable segment in static-pie relocation checks`. On x86-64 that scan was 41% of release XSH startup instructions; the fix cut startup from 1.34 M to 0.78 M user instructions. See docs/evidence/native-consumer-closure.md#measurement-pass. The AArch64 cost is unmeasured, and no native arm64 devbox currently exists to test a change.
-- **Recommendation:** Port the x86-64 one-entry writable-segment cache (two stack slots below the aligned entry stack, filled only by writable matches, checked before the scan). Run `crt/tests` static-PIE cases, including the retargeted read-only and past-writable relocation cases, natively on arm64.
-- **Fix with:** make-it-fast
-- **Effort:** S
-
 ### CRAB-27 · P2 · Dynamic reproducibility build takes the first build's compiled libc from kache
 
 - **Area:** Product reproducibility · qualification

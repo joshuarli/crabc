@@ -706,8 +706,9 @@ budget.
   1.34 M to 0.78 M user instructions (control 0.52 M), closing two thirds of
   the gap. Its CPU fell by a median 16.5% (0.72–0.96 across 20 rotating rounds
   of 20 invocations) and is now level with the control (0.96, 0.84–1.06). The
-  relinked binary passes the startup and SQLite rows. The AArch64 bootstrap
-  still scans ([CRAB-33](../../TODO.md)).
+  relinked binary passes the startup and SQLite rows. Both AArch64
+  bootstraps now use the same cache. They pass natively on arm64, including
+  the retargeted cases; their startup cost was not measured.
 - **Traversal gain: crabc's string routines and allocator.** In the control,
   musl's `memcpy` and `memcmp` take 12.5% of traversal samples; in the owned
   build `memcpy` takes 3%. Owned traversal also needs 9% fewer instructions
