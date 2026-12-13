@@ -2021,7 +2021,6 @@ native_evidence = [
   { state = "required", command = "./scripts/dev-x86_64.sh libc-isatty", scope = "The completed selected-private static descriptor-observation artifact is recorded under libc.posix-runtime as `verified_artifact`; it does not close terminal, descriptor, header, or archive families." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-tcgetpgrp", scope = "The completed selected-private static foreground-group-observation artifact is recorded under libc.posix-runtime as `verified_artifact`; it does not close terminal, session, process-control, header, or archive families." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-tcsetpgrp", scope = "The completed selected-private static foreground-group-assignment artifact is recorded under libc.posix-runtime as `verified_artifact`; it does not close terminal, session, process-control, header, or archive families." },
-  { state = "required", command = "./scripts/dev-x86_64.sh libc-getpass", scope = "The completed historical static terminal-input artifact is recorded under libc.posix-runtime as `verified_artifact`; it does not close a terminal, password, session, or archive family." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-process-context", scope = "The completed static artifact is recorded under libc.posix-runtime as `verified_artifact`; aggregate header/layout closure remains required." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-child-reaping", scope = "The completed static artifact is recorded under libc.posix-runtime as `verified_artifact`; aggregate header/layout closure remains required." },
   { state = "required", command = "./scripts/dev-x86_64.sh libc-immediate-termination", scope = "The completed static artifact is recorded under libc.posix-runtime as `verified_artifact`; aggregate header/layout closure remains required." },
@@ -2682,7 +2681,6 @@ source_owners = [
   "libc/src/c_abi/x86_64/uts_identity.rs",
   "libc/src/c_abi/x86_64/termios_control.rs",
   "libc/src/c_abi/x86_64/ctermid.rs",
-  "libc/src/c_abi/x86_64/getpass.rs",
   "libc/src/filesystem_paths_exports.rs",
   "libc/src/filesystem_stats_exports.rs",
   "libc/src/lib.rs",
@@ -3301,51 +3299,6 @@ x86_abi_prerequisites = [
 x86_header_prerequisites = ["The focused pinned-musl/project-header-first strict, POSIX, X/Open, GNU, and BSD C11/C++17 gate proves the unconditional `int tcsetpgrp(int, pid_t)` `unistd.h` declaration, exact C++ C linkage, and project `features.h`/`bits/alltypes.h` provenance. It selects no terminal behavior, static archive linkage, installed-header completion, or public x86 support."]
 native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-tcsetpgrp", scope = "Pinned-musl/project C/C++ header compilation plus equivalent pinned-musl C execution and a true dependency-free x86 crabc-libc archive with a `-nostdlib -static` candidate under a deterministic timeout. The fixture proves distinct in-session foreground-group assignment and stale-errno preservation, invalid-fd EBADF, and /dev/null ENOTTY. Its child-only raw fork/setsid/TIOCSCTTY/setpgid devpts transition supplies a kernel precondition and a distinct target group only; the archive neither exports nor selects it as session/process-control policy. The gate audits exact crate-owned exports, initial-TLS errno, no interpreter/DT_NEEDED/unresolved symbol or dynamic-TLS resolver, direct tcsetpgrp ioctl=16/TIOCSPGRP=0x5410 code, raw TIOCGPGRP postcondition, and absence of TCGETS/TCSETS, TIOCGSID, or terminal naming/password/PTY/session helpers. It excludes terminal discovery, terminal path/session discovery, termios mutation/control, PTY/session policy, tcgetpgrp, tcgetsid, ttyname, getpass, generic ioctl, dynamic runtime, family completion, promotion, and public x86 support." }]
 oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source mapping: src/unistd/tcsetpgrp.c supplies the fixed TIOCSPGRP private-int-copy behavior oracle." }, { kind = "kernel-abi", source = "Linux 5.10 x86-64 ABI", role = "ioctl=16 register words, TIOCSPGRP=0x5410 private pid input, EBADF/ENOTTY, and child-only devpts foreground-group fixture contract." }, { kind = "elf-abi", source = "System V AMD64 psABI", role = "int/pid_t argument/result ABI and static initial-exec TLS Variant-II fixture contract." }]
-
-[[family.verified_artifact]]
-id = "static-c-getpass"
-description = "Private native x86 selected-static-archive historical `getpass` terminal-input boundary inside still-planned `libc.posix-runtime`. One dependency-free `crabc-libc` archive resolves only `getpass` into its ordinary 128-byte C static result buffer after an equivalent pinned-musl execution. The leaf opens the calling process's `/dev/tty` with `O_RDWR|O_NOCTTY|O_CLOEXEC`, saves the public x86 termios image, applies canonical no echo/no signal input with `TCSAFLUSH`, performs musl's private fixed `TCSBRK` drain request, optionally writes a prompt, reads one line, restores the saved image, writes a newline, and closes the temporary descriptor. The fixture proves the direct no-controlling-terminal `ENXIO` result, prompt and newline behavior without echoing the secret to the PTY master, static-buffer reuse/127-byte truncation, and exact terminal restoration. It has no Rust secret type or password API and selects no account database, environment, utmp, NSS, C PTY allocator, generic ioctl, process/session helper, cancellation protocol, terminal policy framework, static-buffer thread safety, secret-memory erasure, dynamic runtime, CRT, loader, sysroot, family completion, promotion, or public x86 support. The existing `getlogin`/`getlogin_r` archive siblings remain separately owned by `static-c-login-name` and are not selected by this candidate."
-source_owners = [
-  "compat/upstreams.toml",
-  "libc/Cargo.toml",
-  "libc/src/lib.rs",
-  "libc/src/c_abi/x86_64/static_c_abi.rs",
-  "libc/src/c_abi/x86_64/errno.rs",
-  "libc/src/c_abi/x86_64/syscall.rs",
-  "libc/src/c_abi/x86_64/termios_control.rs",
-  "libc/src/c_abi/x86_64/getpass.rs",
-  "include/errno.h",
-  "include/fcntl.h",
-  "include/termios.h",
-  "include/unistd.h",
-  "include/features.h",
-  "include/bits/alltypes.h",
-  "include/sys/syscall.h",
-  "include/bits/syscall.h",
-  "compat/x86_64/getpass_header_abi_probe.c",
-  "compat/x86_64/getpass_header_abi_probe.cpp",
-  "compat/x86_64/run_getpass_header_abi.sh",
-  "compat/x86_64/static_c_abi_exports.txt",
-  "compat/x86_64/libc_getpass_probe.c",
-  "compat/x86_64/libc_getpass_start.S",
-  "compat/x86_64/run_libc_getpass.sh",
-  "compat/x86_64/tests/test_parity_ledger.py",
-  "compat/x86_64/tests/test_runner.py",
-  "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/README.md",
-  "plan.md",
-  "scripts/dev-x86_64.sh",
-  "scripts/check_structure.py",
-]
-x86_abi_prerequisites = [
-  "The installed x86 public struct termios is 60-byte align-4 C storage, while the selected named tcgetattr/tcsetattr sibling forwards only Linux's shared 36-byte TCGETS/TCSETSF kernel prefix. getpass retains a complete public image locally so its restore preserves the caller-visible tail",
-  "Linux x86-64 open=2 receives the fixed `/dev/tty` pointer and O_RDWR=2|O_NOCTTY=0x100|O_CLOEXEC=0x80000 in rdi/rsi, then read=0, write=1, close=3, and ioctl=16 use the normal rdi/rsi/rdx register order. The fixed private TCSBRK=0x5409 drain uses argument one. A process without a controlling terminal receives the raw ENXIO=6 result from the open operation",
-  "The historical C result is exactly one process-global 128-byte writable buffer. The selected read reserves its final byte for a terminator when the input fills the buffer and removes one trailing newline when present; it does not introduce Rust ownership, concurrent safety, or secret-memory wiping",
-  "The final static candidate has a PT_TLS errno datum with direct initial-exec TPOFF access and no TLSGD/TLSLD/TLSDESC/GOTTPOFF/DTPMOD/DTPOFF model form or __tls_get_addr; fixture-local startup writes one Variant-II thread-pointer self word at %fs:0 without claiming CRT/TLS lifecycle",
-]
-x86_header_prerequisites = ["The focused pinned-musl/project-header-first C11/C++17 gate proves the GNU/BSD-selected char *getpass(const char *) declaration and unmangled C++ reference from unistd.h through features.h/bits/alltypes.h. It also proves that strict POSIX, POSIX.1-2008, and X/Open profiles hide the historical extension. This header-only check does not establish terminal behavior, static archive linkage, installed-header completion, or public x86 support."]
-native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-getpass", scope = "Pinned-musl/project GNU/BSD C/C++ header compilation plus equivalent pinned-musl C execution and a true dependency-free x86 crabc-libc archive with a `-nostdlib -static` candidate under a deterministic timeout. The fixture-local raw devpts setup is harness-only and proves getpass's no-controlling-terminal ENXIO result; optional prompt and newline output; no echo of the answer to the PTY master; the one shared 128-byte static result buffer with 127-byte truncation; and exact 36-byte terminal-record restoration across two calls. The gate audits exact crate-owned exports, initial-TLS errno, no interpreter/DT_NEEDED/unresolved symbol or dynamic-TLS resolver, direct getpass open=2/O_CLOEXEC code, private TCSBRK drain composition, and no forkpty/openpty/login_tty/vhangup/TIOCGPTPEER delegation. It excludes C PTY/session APIs, generic ioctl, account data, Rust secret APIs, cancellation, terminal policy, dynamic runtime, family completion, promotion, and public x86 support." }]
-oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source mapping: src/legacy/getpass.c supplies the historical /dev/tty/O_CLOEXEC, termios/drain, prompt, static-buffer, restoration, newline, and errno behavior oracle." }, { kind = "kernel-abi", source = "Linux 5.10 x86-64 ABI", role = "open/read/write/close/ioctl calling words, /dev/tty ENXIO behavior, devpts fixture session, and TCGETS/TCSETSF/TCSBRK terminal state contract." }, { kind = "elf-abi", source = "System V AMD64 psABI", role = "C pointer/result ABI, process-global C static storage, static initial-exec TLS, and Variant-II thread-pointer fixture contract." }]
 
 [[family.verified_artifact]]
 id = "static-c-mktemp"

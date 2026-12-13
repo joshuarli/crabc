@@ -63128,9 +63128,9 @@
     },
     {
       "candidate": {
-        "count": 852,
+        "count": 851,
         "kind_counts": {
-          "function": 131,
+          "function": 130,
           "macro": 612,
           "record": 12,
           "typedef": 91,
@@ -63144,7 +63144,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 852,
+        "matched_count": 851,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -63169,6 +63169,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -63181,9 +63186,9 @@
     },
     {
       "candidate": {
-        "count": 851,
+        "count": 850,
         "kind_counts": {
-          "function": 131,
+          "function": 130,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -63197,7 +63202,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 851,
+        "matched_count": 850,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -63219,6 +63224,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",
@@ -63345,9 +63355,9 @@
     },
     {
       "candidate": {
-        "count": 839,
+        "count": 838,
         "kind_counts": {
-          "function": 121,
+          "function": 120,
           "macro": 610,
           "record": 12,
           "typedef": 91,
@@ -63361,7 +63371,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 839,
+        "matched_count": 838,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -63386,6 +63396,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -63398,9 +63413,9 @@
     },
     {
       "candidate": {
-        "count": 851,
+        "count": 850,
         "kind_counts": {
-          "function": 131,
+          "function": 130,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -63414,7 +63429,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 851,
+        "matched_count": 850,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -63436,6 +63451,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",
@@ -64389,9 +64409,9 @@
     },
     {
       "candidate": {
-        "count": 567,
+        "count": 566,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -64404,7 +64424,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 567,
+        "matched_count": 566,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -64428,6 +64448,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -64440,9 +64465,9 @@
     },
     {
       "candidate": {
-        "count": 567,
+        "count": 566,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -64455,7 +64480,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 567,
+        "matched_count": 566,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -64476,6 +64501,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",
@@ -64596,9 +64626,9 @@
     },
     {
       "candidate": {
-        "count": 556,
+        "count": 555,
         "kind_counts": {
-          "function": 107,
+          "function": 106,
           "macro": 436,
           "typedef": 8,
           "variable": 5
@@ -64611,7 +64641,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 556,
+        "matched_count": 555,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -64635,6 +64665,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -64647,9 +64682,9 @@
     },
     {
       "candidate": {
-        "count": 567,
+        "count": 566,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -64662,7 +64697,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 567,
+        "matched_count": 566,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -64683,6 +64718,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",
@@ -65433,9 +65473,9 @@
     },
     {
       "candidate": {
-        "count": 430,
+        "count": 429,
         "kind_counts": {
-          "function": 118,
+          "function": 117,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -65448,7 +65488,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 430,
+        "matched_count": 429,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -65472,6 +65512,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -65484,9 +65529,9 @@
     },
     {
       "candidate": {
-        "count": 430,
+        "count": 429,
         "kind_counts": {
-          "function": 118,
+          "function": 117,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -65499,7 +65544,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 430,
+        "matched_count": 429,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -65520,6 +65565,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",
@@ -65640,9 +65690,9 @@
     },
     {
       "candidate": {
-        "count": 419,
+        "count": 418,
         "kind_counts": {
-          "function": 108,
+          "function": 107,
           "macro": 298,
           "typedef": 8,
           "variable": 5
@@ -65655,7 +65705,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 419,
+        "matched_count": 418,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -65679,6 +65729,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -65691,9 +65746,9 @@
     },
     {
       "candidate": {
-        "count": 430,
+        "count": 429,
         "kind_counts": {
-          "function": 118,
+          "function": 117,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -65706,7 +65761,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 430,
+        "matched_count": 429,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -65727,6 +65782,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",
@@ -71697,9 +71757,9 @@
     },
     {
       "candidate": {
-        "count": 663,
+        "count": 662,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -71713,7 +71773,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 663,
+        "matched_count": 662,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -71738,6 +71798,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -71750,9 +71815,9 @@
     },
     {
       "candidate": {
-        "count": 663,
+        "count": 662,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -71766,7 +71831,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 663,
+        "matched_count": 662,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -71788,6 +71853,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",
@@ -71914,9 +71984,9 @@
     },
     {
       "candidate": {
-        "count": 652,
+        "count": 651,
         "kind_counts": {
-          "function": 107,
+          "function": 106,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -71930,7 +72000,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 652,
+        "matched_count": 651,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -71955,6 +72025,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -71967,9 +72042,9 @@
     },
     {
       "candidate": {
-        "count": 663,
+        "count": 662,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -71983,7 +72058,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 663,
+        "matched_count": 662,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -72005,6 +72080,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",
@@ -75734,9 +75814,9 @@
     },
     {
       "candidate": {
-        "count": 428,
+        "count": 427,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -75749,7 +75829,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 428,
+        "matched_count": 427,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -75773,6 +75853,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -75785,9 +75870,9 @@
     },
     {
       "candidate": {
-        "count": 428,
+        "count": 427,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -75800,7 +75885,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 428,
+        "matched_count": 427,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -75821,6 +75906,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",
@@ -75941,9 +76031,9 @@
     },
     {
       "candidate": {
-        "count": 417,
+        "count": 416,
         "kind_counts": {
-          "function": 107,
+          "function": 106,
           "macro": 297,
           "typedef": 8,
           "variable": 5
@@ -75956,7 +76046,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 417,
+        "matched_count": 416,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -75980,6 +76070,11 @@
         },
         {
           "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell",
           "signature": "char *(void)|mangled=getusershell"
         },
@@ -75992,9 +76087,9 @@
     },
     {
       "candidate": {
-        "count": 428,
+        "count": 427,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -76007,7 +76102,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 428,
+        "matched_count": 427,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -76028,6 +76123,11 @@
           "kind": "function",
           "name": "endusershell",
           "signature": "void ()|mangled=endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass",
+          "signature": "char *(const char *)|mangled=getpass"
         },
         {
           "kind": "function",

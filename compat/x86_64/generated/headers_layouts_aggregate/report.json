@@ -654,7 +654,7 @@
           "1 pinned-musl header/profile rows are oracle-not-applicable",
           "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
         ],
-        "matched_identity_count": 288491,
+        "matched_identity_count": 288471,
         "mismatch_row_count": 0,
         "oracle_not_applicable_candidate_fact_count": 104,
         "oracle_not_applicable_row_count": 1,
@@ -669,7 +669,7 @@
         "reviewed_native_callable_extension_identity_count": 28,
         "reviewed_native_callable_extension_row_count": 28,
         "row_count": 1337,
-        "scope_cut_identity_count": 6764,
+        "scope_cut_identity_count": 6784,
         "source_form_comparison_counts": {
           "candidate-only-reviewed-native-callable-extension": 28,
           "candidate-only-reviewed-project-c-abi-extension": 56,
@@ -703,7 +703,7 @@
         "incomplete_reasons": [
           "1 pinned-musl header/profile rows are oracle-not-applicable"
         ],
-        "matched_callable_count": 34108,
+        "matched_callable_count": 34088,
         "mismatch_row_count": 0,
         "oracle_not_applicable_candidate_visible_callable_count": 21,
         "oracle_not_applicable_row_count": 1,
@@ -717,7 +717,7 @@
         "reviewed_native_callable_extension_callable_count": 28,
         "reviewed_native_callable_extension_row_count": 28,
         "row_count": 1337,
-        "scope_cut_callable_count": 584
+        "scope_cut_callable_count": 604
       },
       "table": "callable_feature_visibility_matrix"
     },
@@ -892,9 +892,9 @@
       "path": "compat/x86_64/header_callable_disposition.json",
       "schema": "crabc.x86_64-header-callable-disposition-report/v2",
       "summary": {
-        "candidate_external_callable_count": 1511,
+        "candidate_external_callable_count": 1510,
         "declared_unverified_feature_callable_count": 310,
-        "default_static_callable_count": 1149,
+        "default_static_callable_count": 1148,
         "deferred_resolution_counts": {
           "compiler-builtin": 1,
           "consumer-supplied": 1,
@@ -903,8 +903,8 @@
         "final_provider_archive_closure_complete": false,
         "header_declaration_parity_complete": false,
         "header_ownership_routing_complete": true,
-        "missing_reference_declaration_name_count": 15,
-        "missing_reference_declaration_record_count": 89,
+        "missing_reference_declaration_name_count": 16,
+        "missing_reference_declaration_record_count": 93,
         "missing_reference_declaration_routing_complete": true,
         "primary_disposition_exact_coverage": true,
         "reviewed_native_callable_extension_provider_route_count": 1,

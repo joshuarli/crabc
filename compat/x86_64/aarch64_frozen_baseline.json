@@ -76,6 +76,16 @@
       "scope_cuts": [
         "n3-cut-cuserid-v1"
       ]
+    },
+    {
+      "capability_count": 221,
+      "capability_ledger_sha256": "5245144bdfe21a49a366df54f7f14a0f69f904188f20e2040c7adaf04c02c024",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: remove getpass.",
+      "scope_cuts": [
+        "n3-cut-getpass-v1"
+      ]
     }
   ]
 }

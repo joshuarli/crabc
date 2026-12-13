@@ -53114,9 +53114,9 @@
     },
     {
       "candidate": {
-        "count": 852,
+        "count": 851,
         "kind_counts": {
-          "function": 131,
+          "function": 130,
           "macro": 612,
           "record": 12,
           "typedef": 91,
@@ -53127,7 +53127,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 852,
+      "matched_identity_count": 851,
       "profile": "c11-gnu",
       "reference": {
         "count": 855,
@@ -53148,6 +53148,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -53160,9 +53164,9 @@
     },
     {
       "candidate": {
-        "count": 851,
+        "count": 850,
         "kind_counts": {
-          "function": 131,
+          "function": 130,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -53173,7 +53177,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 851,
+      "matched_identity_count": 850,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 854,
@@ -53191,6 +53195,10 @@
         {
           "kind": "function",
           "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass"
         },
         {
           "kind": "function",
@@ -53305,9 +53313,9 @@
     },
     {
       "candidate": {
-        "count": 839,
+        "count": 838,
         "kind_counts": {
-          "function": 121,
+          "function": 120,
           "macro": 610,
           "record": 12,
           "typedef": 91,
@@ -53318,7 +53326,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 839,
+      "matched_identity_count": 838,
       "profile": "c11-bsd",
       "reference": {
         "count": 842,
@@ -53339,6 +53347,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -53351,9 +53363,9 @@
     },
     {
       "candidate": {
-        "count": 851,
+        "count": 850,
         "kind_counts": {
-          "function": 131,
+          "function": 130,
           "macro": 612,
           "record": 11,
           "typedef": 91,
@@ -53364,7 +53376,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/procfs.h",
-      "matched_identity_count": 851,
+      "matched_identity_count": 850,
       "profile": "cxx17-strict",
       "reference": {
         "count": 854,
@@ -53385,6 +53397,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -54223,9 +54239,9 @@
     },
     {
       "candidate": {
-        "count": 567,
+        "count": 566,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -54235,7 +54251,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 567,
+      "matched_identity_count": 566,
       "profile": "c11-gnu",
       "reference": {
         "count": 570,
@@ -54255,6 +54271,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -54267,9 +54287,9 @@
     },
     {
       "candidate": {
-        "count": 567,
+        "count": 566,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -54279,7 +54299,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 567,
+      "matched_identity_count": 566,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 570,
@@ -54296,6 +54316,10 @@
         {
           "kind": "function",
           "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass"
         },
         {
           "kind": "function",
@@ -54404,9 +54428,9 @@
     },
     {
       "candidate": {
-        "count": 556,
+        "count": 555,
         "kind_counts": {
-          "function": 107,
+          "function": 106,
           "macro": 436,
           "typedef": 8,
           "variable": 5
@@ -54416,7 +54440,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 556,
+      "matched_identity_count": 555,
       "profile": "c11-bsd",
       "reference": {
         "count": 559,
@@ -54436,6 +54460,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -54448,9 +54476,9 @@
     },
     {
       "candidate": {
-        "count": 567,
+        "count": 566,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 436,
           "typedef": 8,
           "variable": 6
@@ -54460,7 +54488,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/reg.h",
-      "matched_identity_count": 567,
+      "matched_identity_count": 566,
       "profile": "cxx17-strict",
       "reference": {
         "count": 570,
@@ -54477,6 +54505,10 @@
         {
           "kind": "function",
           "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass"
         },
         {
           "kind": "function",
@@ -55143,9 +55175,9 @@
     },
     {
       "candidate": {
-        "count": 430,
+        "count": 429,
         "kind_counts": {
-          "function": 118,
+          "function": 117,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -55155,7 +55187,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 430,
+      "matched_identity_count": 429,
       "profile": "c11-gnu",
       "reference": {
         "count": 433,
@@ -55175,6 +55207,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -55187,9 +55223,9 @@
     },
     {
       "candidate": {
-        "count": 430,
+        "count": 429,
         "kind_counts": {
-          "function": 118,
+          "function": 117,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -55199,7 +55235,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 430,
+      "matched_identity_count": 429,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 433,
@@ -55216,6 +55252,10 @@
         {
           "kind": "function",
           "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass"
         },
         {
           "kind": "function",
@@ -55324,9 +55364,9 @@
     },
     {
       "candidate": {
-        "count": 419,
+        "count": 418,
         "kind_counts": {
-          "function": 108,
+          "function": 107,
           "macro": 298,
           "typedef": 8,
           "variable": 5
@@ -55336,7 +55376,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 419,
+      "matched_identity_count": 418,
       "profile": "c11-bsd",
       "reference": {
         "count": 422,
@@ -55356,6 +55396,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -55368,9 +55412,9 @@
     },
     {
       "candidate": {
-        "count": 430,
+        "count": 429,
         "kind_counts": {
-          "function": 118,
+          "function": 117,
           "macro": 298,
           "typedef": 8,
           "variable": 6
@@ -55380,7 +55424,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/sendfile.h",
-      "matched_identity_count": 430,
+      "matched_identity_count": 429,
       "profile": "cxx17-strict",
       "reference": {
         "count": 433,
@@ -55397,6 +55441,10 @@
         {
           "kind": "function",
           "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass"
         },
         {
           "kind": "function",
@@ -60667,9 +60715,9 @@
     },
     {
       "candidate": {
-        "count": 663,
+        "count": 662,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -60680,7 +60728,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 663,
+      "matched_identity_count": 662,
       "profile": "c11-gnu",
       "reference": {
         "count": 666,
@@ -60701,6 +60749,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -60713,9 +60765,9 @@
     },
     {
       "candidate": {
-        "count": 663,
+        "count": 662,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -60726,7 +60778,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 663,
+      "matched_identity_count": 662,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 666,
@@ -60744,6 +60796,10 @@
         {
           "kind": "function",
           "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass"
         },
         {
           "kind": "function",
@@ -60858,9 +60914,9 @@
     },
     {
       "candidate": {
-        "count": 652,
+        "count": 651,
         "kind_counts": {
-          "function": 107,
+          "function": 106,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -60871,7 +60927,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 652,
+      "matched_identity_count": 651,
       "profile": "c11-bsd",
       "reference": {
         "count": 655,
@@ -60892,6 +60948,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -60904,9 +60964,9 @@
     },
     {
       "candidate": {
-        "count": 663,
+        "count": 662,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 499,
           "record": 3,
           "typedef": 38,
@@ -60917,7 +60977,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/user.h",
-      "matched_identity_count": 663,
+      "matched_identity_count": 662,
       "profile": "cxx17-strict",
       "reference": {
         "count": 666,
@@ -60935,6 +60995,10 @@
         {
           "kind": "function",
           "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass"
         },
         {
           "kind": "function",
@@ -64216,9 +64280,9 @@
     },
     {
       "candidate": {
-        "count": 428,
+        "count": 427,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -64228,7 +64292,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 428,
+      "matched_identity_count": 427,
       "profile": "c11-gnu",
       "reference": {
         "count": 431,
@@ -64248,6 +64312,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -64260,9 +64328,9 @@
     },
     {
       "candidate": {
-        "count": 428,
+        "count": 427,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -64272,7 +64340,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 428,
+      "matched_identity_count": 427,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 431,
@@ -64289,6 +64357,10 @@
         {
           "kind": "function",
           "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass"
         },
         {
           "kind": "function",
@@ -64397,9 +64469,9 @@
     },
     {
       "candidate": {
-        "count": 417,
+        "count": 416,
         "kind_counts": {
-          "function": 107,
+          "function": 106,
           "macro": 297,
           "typedef": 8,
           "variable": 5
@@ -64409,7 +64481,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 417,
+      "matched_identity_count": 416,
       "profile": "c11-bsd",
       "reference": {
         "count": 420,
@@ -64429,6 +64501,10 @@
         },
         {
           "kind": "function",
+          "name": "getpass"
+        },
+        {
+          "kind": "function",
           "name": "getusershell"
         },
         {
@@ -64441,9 +64517,9 @@
     },
     {
       "candidate": {
-        "count": 428,
+        "count": 427,
         "kind_counts": {
-          "function": 117,
+          "function": 116,
           "macro": 297,
           "typedef": 8,
           "variable": 6
@@ -64453,7 +64529,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "unistd.h",
-      "matched_identity_count": 428,
+      "matched_identity_count": 427,
       "profile": "cxx17-strict",
       "reference": {
         "count": 431,
@@ -64470,6 +64546,10 @@
         {
           "kind": "function",
           "name": "endusershell"
+        },
+        {
+          "kind": "function",
+          "name": "getpass"
         },
         {
           "kind": "function",
@@ -66231,7 +66311,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288491,
+    "matched_identity_count": 288471,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -66246,7 +66326,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_identity_count": 6764,
+    "scope_cut_identity_count": 6784,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 56,

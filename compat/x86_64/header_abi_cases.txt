@@ -40,7 +40,6 @@ getdtablesize	run_getdtablesize_header_abi.sh
 gethostid	run_gethostid_header_abi.sh
 getloadavg	run_getloadavg_header_abi.sh
 getpagesize	run_getpagesize_header_abi.sh
-getpass	run_getpass_header_abi.sh
 getsubopt	run_getsubopt_header_abi.sh
 gettext-catalog	run_gettext_catalog_header_abi.sh
 gettid	run_gettid_header_abi.sh

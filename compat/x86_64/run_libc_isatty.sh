@@ -147,7 +147,7 @@ if grep -Eq '\$0x5401|\$0x5402|\$0x5403|\$0x5404|\$0x5414' \
     "$isatty_disassembly"; then
     fail "isatty unexpectedly selects a termios-control request"
 fi
-if grep -Eq '[[:space:]](tcgetattr|tcsetattr|tcgetwinsize|tcsetwinsize|ttyname|ttyname_r|getpass|openpty|forkpty|login_tty|vhangup|posix_openpt|grantpt|unlockpt|ptsname|ptsname_r)$' \
+if grep -Eq '[[:space:]](tcgetattr|tcsetattr|tcgetwinsize|tcsetwinsize|ttyname|ttyname_r|openpty|forkpty|login_tty|vhangup|posix_openpt|grantpt|unlockpt|ptsname|ptsname_r)$' \
     "$work_dir/candidate-symbols"; then
     fail "isatty candidate selects an excluded terminal helper"
 fi

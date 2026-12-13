@@ -536,8 +536,6 @@ mod owned_pty;
 mod tcgetpgrp;
 #[path = "tcsetpgrp.rs"]
 mod tcsetpgrp;
-#[path = "getpass.rs"]
-mod getpass;
 #[path = "process_context.rs"]
 mod process_context;
 // The legacy dependency-free archive keeps its bounded fixed-storage owner so

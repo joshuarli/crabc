@@ -18,7 +18,6 @@ extern int mkstemps(char *, int);
 extern void *memalign(size_t, size_t);
 extern void *valloc(size_t);
 extern size_t malloc_usable_size(void *);
-extern char *getpass(const char *);
 
 #define CHECK(condition, message) \
     do { \

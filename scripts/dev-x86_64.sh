@@ -590,7 +590,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-ttyname-r  run the static x86 crabc-libc terminal-name slice
   libc-tcgetpgrp  run the static x86 crabc-libc foreground-group observation slice
   libc-tcsetpgrp  run the static x86 crabc-libc foreground-group assignment slice
-  libc-getpass  run the static x86 crabc-libc getpass terminal slice
   libc-mkfifo  run the static x86 crabc-libc mkfifo leaf
   libc-mkdirat  run the static x86 crabc-libc mkdirat leaf
   libc-mkfifoat  run the static x86 crabc-libc mkfifoat leaf
@@ -5977,10 +5976,6 @@ run_libc_tcsetpgrp_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_tcsetpgrp.sh
 }
 
-run_libc_getpass_probe() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_getpass.sh
-}
-
 run_libc_mktemp_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_mktemp.sh
 }
@@ -6413,7 +6408,7 @@ case "$command" in
     libc-timerfd|libc-signalfd|libc-sigpause|libc-sigisemptyset|libc-sigandset-sigorset|libc-sigpending|libc-sigrtmax|libc-sigrtmin|libc-sched-getscheduler|libc-sched-rr-interval|libc-alarm|libc-ualarm|libc-interval-timers|libc-usleep|libc-sigaddset-sigdelset-sigfillset|libc-sched-getparam|libc-sched-setparam|libc-sched-setscheduler|libc-sched-getaffinity|libc-sched-setaffinity|libc-setfsuid|libc-setfsgid|libc-personality|libc-io-permissions) ;;
     libc-sched-cpucount|libc-sched-getcpu|libc-sched-priority-bounds|libc-sched-yield|libc-sched-get-priority-max|libc-sched-get-priority-min) ;;
     sched-cpu-set-source-form) ;;
-    libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-getpass|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
+    libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
     libc-temporary-names|libc-temporary-objects) ;;
     libc-file-handles) ;;
     libc-posix-spawn-file-actions|libc-process-exec) ;;
@@ -8751,11 +8746,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-tcsetpgrp takes no arguments"
         ensure_image
         run_libc_tcsetpgrp_probe
-        ;;
-    libc-getpass)
-        [ "$#" -eq 0 ] || fail "libc-getpass takes no arguments"
-        ensure_image
-        run_libc_getpass_probe
         ;;
     libc-mkfifo)
         [ "$#" -eq 0 ] || fail "libc-mkfifo takes no arguments"

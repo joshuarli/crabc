@@ -9792,7 +9792,6 @@ def require_unistd_header_trace_ownership(family: Mapping[str, Any]) -> None:
         "static-c-ttyname-r",
         "static-c-tcgetpgrp",
         "static-c-tcsetpgrp",
-        "static-c-getpass",
         "static-c-confstr",
         "static-c-fpathconf",
         "static-c-pathconf",

@@ -148,7 +148,7 @@ if grep -Eq '\$0x5401|\$0x5402|\$0x5403|\$0x5404|\$0x540e|\$0x540f|\$0x5429' \
     "$tcsetpgrp_disassembly"; then
     fail "tcsetpgrp unexpectedly selects a terminal-control request"
 fi
-if grep -Eq '[[:space:]](ioctl|tcgetpgrp|tcgetsid|tcgetattr|tcsetattr|ttyname|ttyname_r|getpass|openpty|forkpty|login_tty|vhangup|posix_openpt|grantpt|unlockpt|ptsname|ptsname_r|setsid|setpgid|setpgrp|getpgid|getsid|getpgrp)$' \
+if grep -Eq '[[:space:]](ioctl|tcgetpgrp|tcgetsid|tcgetattr|tcsetattr|ttyname|ttyname_r|openpty|forkpty|login_tty|vhangup|posix_openpt|grantpt|unlockpt|ptsname|ptsname_r|setsid|setpgid|setpgrp|getpgid|getsid|getpgrp)$' \
     "$work_dir/candidate-symbols"; then
     fail "tcsetpgrp candidate selects an excluded session or terminal helper"
 fi

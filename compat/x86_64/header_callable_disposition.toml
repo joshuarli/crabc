@@ -131,3 +131,12 @@ source_oracle = "Pinned musl 1.2.6 stdio.h and src/legacy/cuserid.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point. The L_cuserid macro stays in stdio.h because the scope-cut record covers callables only."
 headers = []
 members = ["cuserid"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-getpass-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 unistd.h and src/legacy/getpass.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer prompts for a password through the legacy terminal helper."
+headers = []
+members = ["getpass"]

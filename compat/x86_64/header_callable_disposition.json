@@ -67,6 +67,17 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 stdio.h and src/legacy/cuserid.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-getpass-v1",
+      "members": [
+        "getpass"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer prompts for a password through the legacy terminal helper.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getpass.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -781,7 +792,6 @@
         "getopt_long",
         "getopt_long_only",
         "getpagesize",
-        "getpass",
         "getpeername",
         "getpgid",
         "getpgrp",
@@ -1742,9 +1752,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1511,
+    "candidate_external_callable_count": 1510,
     "declared_unverified_feature_callable_count": 310,
-    "default_static_callable_count": 1149,
+    "default_static_callable_count": 1148,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1753,8 +1763,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 15,
-    "missing_reference_declaration_record_count": 89,
+    "missing_reference_declaration_name_count": 16,
+    "missing_reference_declaration_record_count": 93,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,

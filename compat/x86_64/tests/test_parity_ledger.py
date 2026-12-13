@@ -3944,58 +3944,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "tcgetsid",
         ):
             self.assertIn(phrase, tcsetpgrp_scope)
-        getpass = artifacts_by_id["static-c-getpass"]
-        assert isinstance(getpass, dict)
-        self.assertNotIn("capabilities", getpass)
-        for owner in (
-            "libc/src/c_abi/x86_64/getpass.rs",
-            "libc/src/c_abi/x86_64/termios_control.rs",
-            "compat/x86_64/getpass_header_abi_probe.c",
-            "compat/x86_64/getpass_header_abi_probe.cpp",
-            "compat/x86_64/run_getpass_header_abi.sh",
-            "compat/x86_64/libc_getpass_probe.c",
-            "compat/x86_64/libc_getpass_start.S",
-            "compat/x86_64/run_libc_getpass.sh",
-            "compat/x86_64/validate_parity_ledger.py",
-            "scripts/check_structure.py",
-        ):
-            self.assertIn(owner, getpass["source_owners"])
-        self.assertEqual(
-            {evidence["command"] for evidence in getpass["native_evidence"]},
-            {"./scripts/dev-x86_64.sh libc-getpass"},
-        )
-        for phrase in (
-            "historical `getpass` terminal-input boundary",
-            "128-byte C static result buffer",
-            "`O_RDWR|O_NOCTTY|O_CLOEXEC`",
-            "`TCSAFLUSH`",
-            "private fixed `TCSBRK` drain request",
-            "no-controlling-terminal `ENXIO`",
-            "Rust secret type",
-            "account database",
-            "generic ioctl",
-            "C PTY allocator",
-            "secret-memory erasure",
-            "family completion",
-            "promotion",
-            "public x86 support",
-        ):
-            self.assertIn(phrase, getpass["description"])
-        getpass_scope = getpass["native_evidence"][0]["scope"]
-        for phrase in (
-            "no echo",
-            "127-byte truncation",
-            "36-byte terminal-record restoration",
-            "open=2/O_CLOEXEC",
-            "private TCSBRK drain composition",
-            "forkpty/openpty/login_tty/vhangup/TIOCGPTPEER",
-            "Rust secret APIs",
-        ):
-            self.assertIn(phrase, getpass_scope)
-        self.assertIn(
-            "libc/src/c_abi/x86_64/getpass.rs",
-            posix_runtime["source_owners"],
-        )
         mktemp = artifacts_by_id["static-c-mktemp"]
         assert isinstance(mktemp, dict)
         self.assertNotIn("capabilities", mktemp)
@@ -9224,7 +9172,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "static-c-ttyname-r",
             "static-c-tcgetpgrp",
             "static-c-tcsetpgrp",
-            "static-c-getpass",
             "static-c-confstr",
             "static-c-fpathconf",
             "static-c-pathconf",
