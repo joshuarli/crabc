@@ -42,7 +42,8 @@ covers the Linux static path, the guest and Forge:
   owned runtime, and matches on every selected row and both guest rows. Cache
   identity is untested. Forge
   [`release-f69f189…`](https://github.com/laputa-systems/forge/releases/tag/release-f69f189183dca49437143aad9144c8ffb0cbc62e)
-  ships a backend byte-identical to the one the rerun used.
+  ships a backend byte-identical to the one the rerun used, and XSH's tool lock
+  pins it ([xsh#172](https://github.com/laputa-systems/xsh/pull/172)).
 
 **Owner decision, 2026-12-12:** keep this static XSH path; hold allocator
 adaptation, runtime expansion and Forge distribution claims. LLVM remains the
