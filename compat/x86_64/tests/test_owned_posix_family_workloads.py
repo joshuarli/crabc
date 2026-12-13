@@ -42,9 +42,9 @@ class OwnedPosixFamilyWorkloadTests(unittest.TestCase):
 
         self.assertEqual(roster, workloads.WORKLOADS)
         self.assertEqual(len(catalog.capabilities), 9)
-        self.assertEqual(len(expected), 149)
+        self.assertEqual(len(expected), 147)
         self.assertEqual(set(owners), expected)
-        self.assertEqual(len(owners), 149)
+        self.assertEqual(len(owners), 147)
         self.assertEqual(owners, workloads.EXPECTED_PRIMARY_OWNERS)
         self.assertEqual(owners["fork"], "fork")
         self.assertEqual(owners["clone"], "process-trio")

@@ -41873,13 +41873,11 @@
     },
     {
       "candidate": {
-        "applicable_record_count": 3,
+        "applicable_record_count": 2,
         "not_applicable_categories": {},
-        "not_applicable_field_categories": {
-          "flexible-tail": 1
-        },
+        "not_applicable_field_categories": {},
         "not_applicable_record_count": 0,
-        "record_count": 3
+        "record_count": 2
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
       "candidate_records": [
@@ -41905,39 +41903,6 @@
           ],
           "key": "struct:f_owner_ex",
           "name": "f_owner_ex",
-          "size": 8,
-          "tag": "struct"
-        },
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "handle_bytes",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "unsigned int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "handle_type",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "int"
-            },
-            {
-              "applicability": "not-applicable",
-              "name": "f_handle",
-              "offset": null,
-              "offset_bits": 64,
-              "reason": "flexible-tail",
-              "type": "unsigned char[]"
-            }
-          ],
-          "key": "struct:file_handle",
-          "name": "file_handle",
           "size": 8,
           "tag": "struct"
         },
@@ -41995,7 +41960,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 3,
+        "matched_count": 2,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -42118,17 +42083,17 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:file_handle"
+      ]
     },
     {
       "candidate": {
-        "applicable_record_count": 3,
+        "applicable_record_count": 2,
         "not_applicable_categories": {},
-        "not_applicable_field_categories": {
-          "flexible-tail": 1
-        },
+        "not_applicable_field_categories": {},
         "not_applicable_record_count": 0,
-        "record_count": 3
+        "record_count": 2
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
       "candidate_records": [
@@ -42154,39 +42119,6 @@
           ],
           "key": "struct:f_owner_ex",
           "name": "f_owner_ex",
-          "size": 8,
-          "tag": "struct"
-        },
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "handle_bytes",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "unsigned int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "handle_type",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "int"
-            },
-            {
-              "applicability": "not-applicable",
-              "name": "f_handle",
-              "offset": null,
-              "offset_bits": 64,
-              "reason": "flexible-tail",
-              "type": "unsigned char[]"
-            }
-          ],
-          "key": "struct:file_handle",
-          "name": "file_handle",
           "size": 8,
           "tag": "struct"
         },
@@ -42244,7 +42176,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 3,
+        "matched_count": 2,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -42367,7 +42299,9 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:file_handle"
+      ]
     },
     {
       "candidate": {
@@ -42887,13 +42821,11 @@
     },
     {
       "candidate": {
-        "applicable_record_count": 3,
+        "applicable_record_count": 2,
         "not_applicable_categories": {},
-        "not_applicable_field_categories": {
-          "flexible-tail": 1
-        },
+        "not_applicable_field_categories": {},
         "not_applicable_record_count": 0,
-        "record_count": 3
+        "record_count": 2
       },
       "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
       "candidate_records": [
@@ -42919,39 +42851,6 @@
           ],
           "key": "struct:f_owner_ex",
           "name": "f_owner_ex",
-          "size": 8,
-          "tag": "struct"
-        },
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "handle_bytes",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "unsigned int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "handle_type",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "int"
-            },
-            {
-              "applicability": "not-applicable",
-              "name": "f_handle",
-              "offset": null,
-              "offset_bits": 64,
-              "reason": "flexible-tail",
-              "type": "unsigned char[]"
-            }
-          ],
-          "key": "struct:file_handle",
-          "name": "file_handle",
           "size": 8,
           "tag": "struct"
         },
@@ -43009,7 +42908,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 3,
+        "matched_count": 2,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -43132,7 +43031,9 @@
         }
       ],
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        "struct:file_handle"
+      ]
     },
     {
       "candidate": {
@@ -254216,7 +254117,7 @@
   "summary": {
     "candidate_field_categories": {
       "bit-field": 329,
-      "flexible-tail": 31,
+      "flexible-tail": 28,
       "non-addressable-field": 10
     },
     "candidate_public_header_count": 190,
@@ -254224,7 +254125,7 @@
       "anonymous-only": 452,
       "incomplete": 115
     },
-    "candidate_record_count": 2602,
+    "candidate_record_count": 2599,
     "comparison_counts": {
       "candidate-only-reviewed-project-c-abi-extension": 56,
       "matched": 1273,
@@ -254251,11 +254152,13 @@
     },
     "reference_record_count": 2562,
     "row_count": 1337,
-    "scope_cut_field_categories": {},
+    "scope_cut_field_categories": {
+      "flexible-tail": 3
+    },
     "scope_cut_record_categories": {
       "incomplete": 3
     },
-    "scope_cut_record_count": 13
+    "scope_cut_record_count": 16
   },
   "target": "x86_64-unknown-linux-musl"
 }

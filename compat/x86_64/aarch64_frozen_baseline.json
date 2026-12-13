@@ -106,6 +106,16 @@
       "scope_cuts": [
         "n3-cut-hsearch-v1"
       ]
+    },
+    {
+      "capability_count": 220,
+      "capability_ledger_sha256": "0f74008e0b5671834a8b7e8b7e90d52911806c41a1f5beaed24424ea71249454",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: remove the Linux file-handle pair and its struct file_handle record; filesystem.extensions keeps mktemp, tempnam and tmpnam.",
+      "scope_cuts": [
+        "n3-cut-file-handles-v1"
+      ]
     }
   ]
 }

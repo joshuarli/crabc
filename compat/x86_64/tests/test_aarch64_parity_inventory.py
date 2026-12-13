@@ -403,10 +403,6 @@ class AArch64ParityInventoryTests(unittest.TestCase):
             report["selected_private_artifacts"],
         )
         self.assertIn(
-            {"family": "libc.posix-runtime", "id": "static-c-file-handles"},
-            report["selected_private_artifacts"],
-        )
-        self.assertIn(
             {"family": "libc.posix-runtime", "id": "static-c-temporary-names"},
             report["selected_private_artifacts"],
         )

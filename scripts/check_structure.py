@@ -28,7 +28,6 @@ LIBC_C_ABI_MODULES = (
     "dn_expand",
     "fanotify_exports",
     "fenv",
-    "file_handle_exports",
     "init_fini_exports",
     "integer_numeric_exports",
     "ioctl_exports",

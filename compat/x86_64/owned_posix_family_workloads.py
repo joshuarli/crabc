@@ -87,7 +87,7 @@ _LEGACY_FILESYSTEM = (
     "lchmod",
     "__fxstat", "__fxstatat", "__lxstat", "__xstat",
     "alphasort", "ftw", "nftw", "readdir_r", "scandir", "telldir", "versionsort",
-    "mktemp", "name_to_handle_at", "open_by_handle_at", "tempnam", "tmpnam",
+    "mktemp", "tempnam", "tmpnam",
 )
 _CONTROL_RESIDUAL = (
     "execl", "execle", "execlp", "execv", "execve", "execvp", "execvpe", "fexecve",

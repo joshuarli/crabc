@@ -28,7 +28,6 @@ fchdir	run_fchdir_header_abi.sh
 fcntl	run_fcntl_header_abi.sh
 feature-profile-control-plane	run_feature_profile_control_plane_header_abi.sh
 ffs	run_ffs_header_abi.sh
-file-handles	run_file_handles_header_abi.sh
 filesystem-capacity	run_filesystem_capacity_header_abi.sh
 float-parse	run_float_parse_header_abi.sh
 flock	run_flock_header_abi.sh

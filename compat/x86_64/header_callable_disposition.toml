@@ -166,3 +166,16 @@ declarations = [
   { kind = "typedef", name = "ACTION" },
   { kind = "typedef", name = "ENTRY" },
 ]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-file-handles-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 fcntl.h and src/linux/name_to_handle_at.c, src/linux/open_by_handle_at.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer opens files by kernel file handle; the authority-bearing handle syscalls and their variable-sized record are not provided."
+headers = []
+members = ["name_to_handle_at", "open_by_handle_at"]
+declarations = [
+  { kind = "macro", name = "MAX_HANDLE_SZ" },
+  { kind = "record", name = "file_handle" },
+]

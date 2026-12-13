@@ -6,7 +6,7 @@
 # compiles it through the sealed installed driver in ET_EXEC and static-PIE
 # modes. It exercises the owned aggregate's inherited scandir/ftw/nftw
 # providers without widening the default archive, selecting legacy temporary
-# names/file handles, or claiming product completion or public x86 support.
+# names, or claiming product completion or public x86 support.
 set -euo pipefail
 export LC_ALL=C
 export PYTHONDONTWRITEBYTECODE=1

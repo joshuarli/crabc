@@ -129,7 +129,7 @@ libc-profile limit, not Linux `ENOSYS`), and the direct setters affect only
 the calling task. `crabc-rs` credential operations remain explicit
 calling-task operations.
 
-## Temporary files and file handles
+## Temporary files
 
 `fs::NamedTempFile` uses an explicit directory, a 96-bit OS-random basename,
 exclusive `openat` with `O_CLOEXEC`/`0600`, and descriptor-relative
@@ -140,9 +140,9 @@ facilities; they are not safe native object-creation APIs.
 
 `fs::TempFile` is distinct: anonymous Linux `O_TMPFILE | O_RDWR | O_CLOEXEC`
 relative to an explicit directory, no directory entry, and `EOPNOTSUPP` on
-unsupported filesystems without a named-file fallback. `name_to_handle_at`
-and `open_by_handle_at` remain authority-bearing C-only operations, not a
-native generic file-handle or filesystem-confinement framework.
+unsupported filesystems without a named-file fallback. Linux file handles
+(`name_to_handle_at`, `open_by_handle_at`, `struct file_handle`) are not
+provided.
 
 ## Evidence
 

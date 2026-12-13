@@ -1132,16 +1132,6 @@ pub(crate) const SYS_RECVMMSG: i64 = 243;
 pub(crate) const SYS_PRLIMIT64: i64 = 302;
 #[cfg(target_arch = "aarch64")]
 pub(crate) const SYS_PRLIMIT64: i64 = 261;
-/// Linux x86-64 file-handle syscalls use the five/three C words directly;
-/// their variable-sized record remains entirely caller-owned.
-#[cfg(target_arch = "x86_64")]
-pub(crate) const SYS_NAME_TO_HANDLE_AT: i64 = 303;
-#[cfg(target_arch = "aarch64")]
-pub(crate) const SYS_NAME_TO_HANDLE_AT: i64 = 264;
-#[cfg(target_arch = "x86_64")]
-pub(crate) const SYS_OPEN_BY_HANDLE_AT: i64 = 304;
-#[cfg(target_arch = "aarch64")]
-pub(crate) const SYS_OPEN_BY_HANDLE_AT: i64 = 265;
 #[cfg(target_arch = "x86_64")]
 pub(crate) const SYS_ADJTIMEX: i64 = 159;
 #[cfg(target_arch = "aarch64")]

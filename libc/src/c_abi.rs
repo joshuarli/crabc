@@ -60,8 +60,6 @@ mod legacy_des_exports;
 mod ioctl_exports;
 #[path = "ptrace_exports.rs"]
 mod ptrace_exports;
-#[path = "file_handle_exports.rs"]
-mod file_handle_exports;
 #[path = "scalar_exports.rs"]
 mod scalar_exports;
 #[path = "random_exports.rs"]

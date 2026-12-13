@@ -1415,7 +1415,7 @@
       "capability_count": 9,
       "contract_state": "implemented-foundation",
       "id": "libc.posix-runtime",
-      "verified_artifact_count": 171,
+      "verified_artifact_count": 170,
       "verified_slice_count": 9
     },
     {
@@ -1741,6 +1741,16 @@
         "reason": "N3 scope cut: remove the hsearch family and its search.hash-table capability.",
         "scope_cuts": [
           "n3-cut-hsearch-v1"
+        ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "0f74008e0b5671834a8b7e8b7e90d52911806c41a1f5beaed24424ea71249454",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove the Linux file-handle pair and its struct file_handle record; filesystem.extensions keeps mktemp, tempnam and tmpnam.",
+        "scope_cuts": [
+          "n3-cut-file-handles-v1"
         ]
       }
     ]
@@ -2103,10 +2113,6 @@
     {
       "family": "libc.posix-runtime",
       "id": "static-c-ffs"
-    },
-    {
-      "family": "libc.posix-runtime",
-      "id": "static-c-file-handles"
     },
     {
       "family": "libc.posix-runtime",
@@ -3211,10 +3217,10 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "7fbec6fe057ab09bc8a0fe9a307d60395dd4c769de27686b3049921ca7872191",
+    "aarch64_capability_ledger": "0f74008e0b5671834a8b7e8b7e90d52911806c41a1f5beaed24424ea71249454",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
-    "x86_static_c_exports": "f16787a1df9dfd3ff95f3095429dbb455a99cd8f0e08966ce3d107b373d40c2b"
+    "x86_static_c_exports": "b734d8c49383f12a1273768b8fa85e2c5bbf4eea81b1f5e463180eba17d02490"
   },
   "unsupported_contracts": [
     {
@@ -3226,7 +3232,7 @@
     "promotion_family_count": 26,
     "promotion_ready": false,
     "public_support": false,
-    "selected_static_export_count": 1304,
-    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1237
+    "selected_static_export_count": 1302,
+    "selected_static_exports_in_aarch64_dynamic_candidate_set": 1235
   }
 }

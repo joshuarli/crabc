@@ -6,7 +6,7 @@
  * to observe the selected legacy C function's generated-name, EINVAL,
  * ENOENT, and non-ENOENT clearing behavior. It does not make `mktemp` a
  * reservation, create/open a selected pathname, select tmpnam/tempnam or a
- * mkstemp-family API, or select file-handle authority APIs.
+ * mkstemp-family API.
  */
 
 #ifndef _GNU_SOURCE

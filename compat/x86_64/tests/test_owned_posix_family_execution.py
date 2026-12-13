@@ -306,8 +306,8 @@ class FamilyExecutionTests(unittest.TestCase):
         records = {label: {workload.id: {'receipt': f'{label}/{workload.id}/receipt.json'}
                           for workload in workloads.WORKLOADS} for label in execution.PAIRS}
         result = execution.spelling_evidence(workloads.WORKLOADS, records)
-        self.assertEqual(len(result['static']), 149)
-        self.assertEqual(len(result['dynamic']), 149)
+        self.assertEqual(len(result['static']), 147)
+        self.assertEqual(len(result['dynamic']), 147)
         self.assertEqual(result['static']['fork']['workload'], 'static-fork')
         self.assertEqual(result['dynamic']['fork']['workload'], 'fork')
         for record in result['static'].values():

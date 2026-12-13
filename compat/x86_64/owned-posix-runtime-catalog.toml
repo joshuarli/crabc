@@ -14,7 +14,7 @@ frozen_platform = "Linux/AArch64 little-endian"
 target = "x86_64-unknown-linux-musl"
 pinned_c_oracle = "musl 1.2.6"
 capability_count = 9
-symbol_count = 149
+symbol_count = 147
 
 [composition]
 private_static = "A selected x86 C-ABI leaf or opt-in archive may compile and have focused evidence, without demonstrating an installed libc.a, its CRT/startup, or any other runtime state owner."
@@ -62,11 +62,11 @@ closure_workloads = ["legacy-filesystem", "global-state-composition"]
 
 [[capability]]
 id = "filesystem.extensions"
-symbols = ["mktemp", "name_to_handle_at", "open_by_handle_at", "tempnam", "tmpnam"]
-source_bindings = ["libc/src/c_abi/x86_64/mktemp.rs", "libc/src/c_abi/x86_64/file_handles.rs", "libc/src/c_abi/x86_64/temporary_names.rs", "compat/x86_64/owned_posix_filesystem_probe.c", "compat/x86_64/run_owned_posix_filesystem.sh"]
-current_installed_evidence = ["compat/x86_64/run_owned_posix_filesystem.sh and dynamic qualification case posix-filesystem: one installed-driver object selects and exercises mktemp, name_to_handle_at, open_by_handle_at, tempnam, and tmpnam through installed static/static-PIE and dynamic PIE/non-PIE kernel/direct entries. The matched file-handle transcript retains exact raw return and errno values; its registered dynamic replay covers installed, second, and extracted products."]
-private_or_static_only_evidence = ["The frozen default-static archive keeps its prior provider boundary; x86-owned-static-runtime selects the existing file-handle and temporary-name leaves for this installed workload."]
-unproven = ["The focused workload does not supply the coordinator's primary/reproduction/extracted six-cell static receipt.", "Its registered dynamic replay is a named leaf, not the catalog's twelve-cell dynamic family receipt.", "The racy pathname and authority-bearing handle evidence does not create a Rust temporary-file or filesystem-authority policy."]
+symbols = ["mktemp", "tempnam", "tmpnam"]
+source_bindings = ["libc/src/c_abi/x86_64/mktemp.rs", "libc/src/c_abi/x86_64/temporary_names.rs", "compat/x86_64/owned_posix_filesystem_probe.c", "compat/x86_64/run_owned_posix_filesystem.sh"]
+current_installed_evidence = ["compat/x86_64/run_owned_posix_filesystem.sh and dynamic qualification case posix-filesystem: one installed-driver object selects and exercises mktemp, tempnam, and tmpnam through installed static/static-PIE and dynamic PIE/non-PIE kernel/direct entries. Its registered dynamic replay covers installed, second, and extracted products."]
+private_or_static_only_evidence = ["The frozen default-static archive keeps its prior provider boundary; x86-owned-static-runtime selects the existing temporary-name leaves for this installed workload."]
+unproven = ["The focused workload does not supply the coordinator's primary/reproduction/extracted six-cell static receipt.", "Its registered dynamic replay is a named leaf, not the catalog's twelve-cell dynamic family receipt.", "The racy pathname evidence does not create a Rust temporary-file or filesystem-authority policy."]
 closure_workloads = ["legacy-filesystem"]
 
 [[capability]]

@@ -412,8 +412,6 @@ mod signal_realtime_min;
 mod signal_alarm;
 #[path = "interval_timers.rs"]
 mod interval_timers;
-#[path = "file_handles.rs"]
-mod file_handles;
 #[path = "signal_ualarm.rs"]
 mod signal_ualarm;
 #[path = "signal_pending.rs"]

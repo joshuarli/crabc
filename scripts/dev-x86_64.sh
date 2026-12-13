@@ -601,7 +601,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-mktemp  run the static x86 crabc-libc historical mktemp slice
   libc-temporary-objects  compare x86 temporary-object creation with pinned musl
   libc-temporary-names  run the opt-in static x86 tmpnam/tempnam slice
-  libc-file-handles  run the opt-in static x86 file-handle syscall slice
   libc-posix-spawn-file-actions  run the opt-in mixed-runtime x86 spawn file-actions lifecycle
   libc-process-exec  run the opt-in x86 process-image replacement slice
   libc-process-context  run the static x86 crabc-libc selected process-context slice
@@ -5978,10 +5977,6 @@ run_libc_temporary_names_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_temporary_names.sh
 }
 
-run_libc_file_handles_probe() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_file_handles.sh
-}
-
 run_libc_mkfifo_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_mkfifo.sh
 }
@@ -6400,7 +6395,6 @@ case "$command" in
     sched-cpu-set-source-form) ;;
     libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
     libc-temporary-names|libc-temporary-objects) ;;
-    libc-file-handles) ;;
     libc-posix-spawn-file-actions|libc-process-exec) ;;
     libc-readlinkat|libc-linkat|libc-renameat2|libc-lchown|libc-hasmntopt|libc-unlinkat|libc-chown|libc-sync) ;;
     libc-math-complex-complete) ;;
@@ -8801,11 +8795,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-temporary-names takes no arguments"
         ensure_image
         run_libc_temporary_names_probe
-        ;;
-    libc-file-handles)
-        [ "$#" -eq 0 ] || fail "libc-file-handles takes no arguments"
-        ensure_image
-        run_libc_file_handles_probe
         ;;
     libc-posix-spawn-file-actions)
         [ "$#" -eq 0 ] || fail "libc-posix-spawn-file-actions takes no arguments"

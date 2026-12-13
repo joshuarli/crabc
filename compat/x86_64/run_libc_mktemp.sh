@@ -130,7 +130,7 @@ assert_static_closure "$candidate"
 
 mktemp_disassembly="$work_dir/mktemp-disassembly"
 objdump -d --disassemble=mktemp "$candidate" >"$mktemp_disassembly"
-if grep -Eq '[[:space:]](tmpnam|tempnam|mkstemp|mkstemps|mkostemp|mkostemps|mkdtemp|tmpfile|name_to_handle_at|open_by_handle_at)$' \
+if grep -Eq '[[:space:]](tmpnam|tempnam|mkstemp|mkstemps|mkostemp|mkostemps|mkdtemp|tmpfile)$' \
     "$work_dir/candidate-symbols"; then
     fail "mktemp candidate selects an excluded temporary or handle API"
 fi
@@ -140,7 +140,7 @@ for word in 0xe4 0xba 0x106; do
     grep -Eq "\\\$${word},%(e|r)(ax|di)" "$mktemp_disassembly" ||
         fail "mktemp lacks Linux x86-64 syscall word ${word}"
 done
-if grep -Eq 'getrandom|openat|open_by_handle_at|name_to_handle_at' \
+if grep -Eq 'getrandom|openat' \
     "$mktemp_disassembly"; then
     fail "mktemp disassembly selects an excluded entropy or authority API"
 fi

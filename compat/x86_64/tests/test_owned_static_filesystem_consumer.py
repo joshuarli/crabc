@@ -30,7 +30,6 @@ class OwnedStaticFilesystemConsumerTests(unittest.TestCase):
         self.assertIn('"x86-scandir",', aggregate)
         self.assertIn('"x86-temporary-names",', aggregate)
         self.assertNotIn("x86-filesystem-traversal", manifest)
-        self.assertNotIn("x86-file-handles", manifest)
         self.assertIn('x86-scandir = ["x86-allocator-runtime"]', manifest)
         self.assertIn('x86-temporary-names = ["x86-allocator-string-duplication"]', manifest)
 

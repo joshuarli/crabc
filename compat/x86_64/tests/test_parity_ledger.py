@@ -3973,7 +3973,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "no security or ownership guarantee",
             "`tmpnam`",
             "`tempnam`",
-            "`name_to_handle_at`/`open_by_handle_at`",
             "family completion",
             "promotion",
             "public x86 support",

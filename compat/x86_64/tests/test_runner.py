@@ -718,7 +718,6 @@ unsafe fn join_selected_worker_inner(
         self.assertIn("libc-mkfifoat", source)
         self.assertIn("libc-mktemp", source)
         self.assertIn("libc-temporary-names", source)
-        self.assertIn("libc-file-handles", source)
         self.assertIn("libc-posix-spawn-file-actions", source)
         self.assertIn("libc-process-exec", source)
         self.assertIn("libc-process-context", source)
@@ -2133,14 +2132,6 @@ unsafe fn join_selected_worker_inner(
         )
         self.assertIn(
             '    libc-temporary-names)\n        [ "$#" -eq 0 ] || fail "libc-temporary-names takes no arguments"',
-            source,
-        )
-        self.assertIn('run_libc_file_handles_probe()', source)
-        self.assertIn(
-            '/workspace/compat/x86_64/run_libc_file_handles.sh', source
-        )
-        self.assertIn(
-            '    libc-file-handles)\n        [ "$#" -eq 0 ] || fail "libc-file-handles takes no arguments"',
             source,
         )
         self.assertIn('run_libc_posix_spawn_file_actions()', source)
@@ -7953,7 +7944,6 @@ esac
 
         for component in (
             "run_libc_mktemp.sh",
-            "run_libc_file_handles.sh",
             "run_libc_temporary_names.sh",
         ):
             self.assertIn(component, aggregate_runner)

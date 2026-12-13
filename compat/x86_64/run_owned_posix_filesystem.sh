@@ -10,10 +10,9 @@ architecture_args=()
 if [ "$arch" != x86_64 ]; then architecture_args=(--architecture "$arch"); fi
 readonly PROBE="$ROOT/compat/x86_64/owned_posix_filesystem_probe.c"
 readonly AUDITOR="$ROOT/compat/x86_64/owned_posix_filesystem_audit.py"
-readonly cases=(aliases directory traversal temporary handles comparators directory-edges directory-threads traversal-flags traversal-descriptor traversal-permissions legacy-edges handle-edges alias-edges namespace-boundaries)
+readonly cases=(aliases directory traversal temporary comparators directory-edges directory-threads traversal-flags traversal-descriptor traversal-permissions legacy-edges alias-edges namespace-boundaries)
 # The traversal transcript proves deferred cancellation ends as PTHREAD_CANCELED
-# after the callback gate releases; file-handle stdout preserves each raw
-# return/errno so filesystem support cannot compress a product difference.
+# after the callback gate releases.
 
 usage() {
     printf 'usage: %s [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]\n' "$0" >&2
@@ -106,8 +105,8 @@ import sys
 
 names = {
     "__fxstat", "__fxstatat", "__lxstat", "__xstat",
-    "alphasort", "ftw", "lchmod", "mktemp", "name_to_handle_at",
-    "nftw", "open_by_handle_at", "readdir_r", "scandir", "telldir",
+    "alphasort", "ftw", "lchmod", "mktemp",
+    "nftw", "readdir_r", "scandir", "telldir",
     "tempnam", "tmpnam", "versionsort",
 }
 records = {}
@@ -293,4 +292,4 @@ for mode in pie non-pie; do
     printf 'owned POSIX filesystem dynamic %s: PASS\n' "$mode"
 done
 
-printf 'owned POSIX filesystem: PASS (same installed object, pinned musl, stat compatibility aliases, directory streams/comparators/allocation, ftw/nftw transcript/cancellation, racy legacy temporary names, exact raw file-handle outcomes, manifest-bound provider/receipt/link-trace ELF audit, static/static-PIE and dynamic PIE/non-PIE kernel/direct chroots); evidence: %s\n' "$work"
+printf 'owned POSIX filesystem: PASS (same installed object, pinned musl, stat compatibility aliases, directory streams/comparators/allocation, ftw/nftw transcript/cancellation, racy legacy temporary names, manifest-bound provider/receipt/link-trace ELF audit, static/static-PIE and dynamic PIE/non-PIE kernel/direct chroots); evidence: %s\n' "$work"

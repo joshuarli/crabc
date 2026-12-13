@@ -762,7 +762,6 @@ mtx_unlock
 munlock
 munlockall
 munmap
-name_to_handle_at
 nan
 nanf
 nanl
@@ -794,7 +793,6 @@ ns_skiprr
 ntohl
 ntohs
 open
-open_by_handle_at
 openat
 opendir
 optarg

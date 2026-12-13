@@ -530,7 +530,7 @@ class HeaderCallableDispositionTests(unittest.TestCase):
         self.assertTrue(quick_exit <= providers["x86-owned-static-runtime"])
         self.assertFalse(quick_exit & deferred)
 
-    def test_folded_file_handles_and_process_exec_are_default_static(self) -> None:
+    def test_folded_process_exec_is_default_static(self) -> None:
         report = json.loads(CHECKED_REPORT.read_text(encoding="utf-8"))
         default_static = set(report["primary_disposition"]["default_static"]["members"])
         verified = {
@@ -543,13 +543,12 @@ class HeaderCallableDispositionTests(unittest.TestCase):
             for member in row["members"]
         }
         self.assertTrue(
-            {"name_to_handle_at", "open_by_handle_at", "execl", "execv", "execve", "execvp", "execvpe", "fexecve"}
+            {"execl", "execv", "execve", "execvp", "execvpe", "fexecve"}
             <= default_static
         )
-        self.assertNotIn("x86-file-handles", verified)
         self.assertNotIn("x86-process-exec", verified)
         self.assertFalse(
-            {"name_to_handle_at", "open_by_handle_at", "execve", "fexecve"} & deferred_members
+            {"execve", "fexecve"} & deferred_members
         )
 
     def test_temporary_names_are_verified_opt_in_providers_not_deferred_defaults(

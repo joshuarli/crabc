@@ -21,7 +21,6 @@ STATIC_ROOT = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
 COMPAT = ROOT / "libc" / "src" / "compat_exports.rs"
 DIRECTORY = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "directory_streams.rs"
 TRAVERSAL = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "filesystem_traversal.rs"
-HANDLES = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "file_handles.rs"
 TEMPORARY_NAMES = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "temporary_names.rs"
 OWNED_FILESYSTEM = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "owned_filesystem_mechanisms.rs"
 QUALIFICATION = ROOT / "compat" / "x86_64" / "owned_dynamic_qualification.py"
@@ -363,14 +362,12 @@ class OwnedPosixFilesystemTests(unittest.TestCase):
             with self.assertRaisesRegex(auditor.AuditError, "link trace escaped"):
                 auditor.audit_dynamic_receipt(product, "pie", application, candidate, receipt)
 
-    def test_owned_runtime_selects_existing_file_handle_and_temporary_name_leaves(self) -> None:
+    def test_owned_runtime_selects_existing_temporary_name_leaves(self) -> None:
         manifest = CARGO.read_text(encoding="utf-8")
         aggregate = {f'"{name}",' for name in enabled_features(tomllib.loads(manifest)["features"], "x86-owned-static-runtime")}
-        self.assertNotIn("x86-file-handles", manifest)
         self.assertIn('"x86-temporary-names",', aggregate)
 
         root = STATIC_ROOT.read_text(encoding="utf-8")
-        self.assertIn('#[path = "file_handles.rs"]\nmod file_handles;', root)
         self.assertIn('#[cfg(crabc_x86_temporary_names)]\n#[path = "temporary_names.rs"]', root)
 
     def test_source_owners_retain_the_pinned_musl_boundaries(self) -> None:
@@ -387,11 +384,6 @@ class OwnedPosixFilesystemTests(unittest.TestCase):
         for source in ("src/legacy/ftw.c", "src/misc/nftw.c", "disable/walk/restore"):
             self.assertIn(source, traversal)
         self.assertIn("pthread_setcancelstate", traversal)
-
-        handles = HANDLES.read_text(encoding="utf-8")
-        for source in ("src/linux/name_to_handle_at.c", "src/linux/open_by_handle_at.c"):
-            self.assertIn(source, handles)
-        self.assertIn("caller-owned", handles)
 
         temporary = TEMPORARY_NAMES.read_text(encoding="utf-8")
         for source in ("src/stdio/tmpnam.c", "src/stdio/tempnam.c", "src/temp/__randname.c"):
@@ -462,8 +454,6 @@ class OwnedPosixFilesystemTests(unittest.TestCase):
             "validate-dynamic-product",
             "validate-static-product",
             "--link-receipt",
-            "name_to_handle_at",
-            "open_by_handle_at",
             "PTHREAD_CANCELED",
             "payload hash and the canonical loader alias",
         ):
@@ -490,19 +480,13 @@ class OwnedPosixFilesystemTests(unittest.TestCase):
             "pthread_testcancel",
             "mktemp",
             "tempnam",
-            "name_to_handle_at",
-            "open_by_handle_at",
             "AT_SYMLINK_NOFOLLOW",
             "directory_descriptor, \"relative\"",
             "validate_preorder_transcript",
             "raw `readdir` order",
-            "handles raw name=",
-            "valid non-null pathname and caller-owned storage",
         ):
             self.assertIn(required, probe)
         self.assertNotIn("acceptable_unsupported", probe)
-        self.assertNotIn("name_to_handle_at(AT_FDCWD, NULL", probe)
-        self.assertNotIn("open_by_handle_at(-1, NULL", probe)
 
     def test_runner_retains_and_compares_per_scenario_process_status(self) -> None:
         source = RUNNER.read_text(encoding="utf-8")

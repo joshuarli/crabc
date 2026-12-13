@@ -590,7 +590,6 @@ class HeaderCallableInventoryTests(unittest.TestCase):
             ("x86-h-errno", {"__h_errno_location"}),
             ("x86-ualarm", {"ualarm"}),
             ("x86-interval-timers", {"getitimer", "setitimer"}),
-            ("x86-file-handles", {"name_to_handle_at", "open_by_handle_at"}),
             ("x86-process-exec", {"execl", "execve", "fexecve"}),
             ("x86-stdio-permanent-format-scan", {"printf", "scanf"}),
         ):
@@ -631,7 +630,7 @@ class HeaderCallableInventoryTests(unittest.TestCase):
             },
         )
         self.assertEqual(verified["x86-crypt-allocator-composition"], set())
-        self.assertFalse({"brk", "ftw", "nftw", "scandir", "fmtmsg", "setkey", "encrypt", "getitimer", "setitimer", "mremap", "name_to_handle_at", "open_by_handle_at", "tempnam", "tmpnam", "posix_spawn_file_actions_addchdir_np", "posix_spawn_file_actions_addclose", "posix_spawn_file_actions_adddup2", "posix_spawn_file_actions_addfchdir_np", "posix_spawn_file_actions_addopen", "posix_spawn_file_actions_destroy", "pthread_spin_lock", "pthread_spin_trylock", "pthread_spin_unlock", "remap_file_pages", "sbrk", "execl", "execle", "execlp", "execv", "execve", "execvp", "execvpe", "fexecve"} & unprovided)
+        self.assertFalse({"brk", "ftw", "nftw", "scandir", "fmtmsg", "setkey", "encrypt", "getitimer", "setitimer", "mremap", "tempnam", "tmpnam", "posix_spawn_file_actions_addchdir_np", "posix_spawn_file_actions_addclose", "posix_spawn_file_actions_adddup2", "posix_spawn_file_actions_addfchdir_np", "posix_spawn_file_actions_addopen", "posix_spawn_file_actions_destroy", "pthread_spin_lock", "pthread_spin_trylock", "pthread_spin_unlock", "remap_file_pages", "sbrk", "execl", "execle", "execlp", "execv", "execve", "execvp", "execvpe", "fexecve"} & unprovided)
         self.assertNotIn(
             "open_wmemstream",
             unprovided,

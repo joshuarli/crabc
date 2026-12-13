@@ -2050,15 +2050,12 @@ FILESYSTEM_DIRECTORY_COMPONENT_RUNNERS = (
 
 FILESYSTEM_EXTENSIONS_SYMBOLS = (
     "mktemp",
-    "name_to_handle_at",
-    "open_by_handle_at",
     "tempnam",
     "tmpnam",
 )
 
 FILESYSTEM_EXTENSIONS_COMPONENT_RUNNERS = (
     "run_libc_mktemp.sh",
-    "run_libc_file_handles.sh",
     "run_libc_temporary_names.sh",
 )
 

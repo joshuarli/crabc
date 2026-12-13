@@ -483,11 +483,6 @@ path = "../tests/fenv.rs"
 
 
 [[test]]
-name = "file_handle_exports"
-path = "../tests/file_handle_exports.rs"
-
-
-[[test]]
 name = "filesystem_paths_exports"
 path = "../tests/filesystem_paths_exports.rs"
 

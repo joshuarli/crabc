@@ -5190,11 +5190,11 @@
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -5205,7 +5205,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 194,
+        "matched_count": 190,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -5221,15 +5221,36 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -5240,7 +5261,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 194,
+        "matched_count": 190,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -5256,7 +5277,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -5400,11 +5442,11 @@
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -5415,7 +5457,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 194,
+        "matched_count": 190,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -5431,7 +5473,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -52768,11 +52831,11 @@
     },
     {
       "candidate": {
-        "count": 213,
+        "count": 209,
         "kind_counts": {
-          "function": 25,
-          "macro": 176,
-          "record": 5,
+          "function": 23,
+          "macro": 175,
+          "record": 4,
           "typedef": 7
         }
       },
@@ -52783,7 +52846,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 213,
+        "matched_count": 209,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52799,15 +52862,36 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 213,
+        "count": 209,
         "kind_counts": {
-          "function": 25,
-          "macro": 176,
-          "record": 5,
+          "function": 23,
+          "macro": 175,
+          "record": 4,
           "typedef": 7
         }
       },
@@ -52818,7 +52902,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 213,
+        "matched_count": 209,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52834,7 +52918,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -52978,11 +53083,11 @@
     },
     {
       "candidate": {
-        "count": 213,
+        "count": 209,
         "kind_counts": {
-          "function": 25,
-          "macro": 176,
-          "record": 5,
+          "function": 23,
+          "macro": 175,
+          "record": 4,
           "typedef": 7
         }
       },
@@ -52993,7 +53098,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 213,
+        "matched_count": 209,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -53009,7 +53114,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -58277,12 +58403,12 @@
     },
     {
       "candidate": {
-        "count": 703,
+        "count": 699,
         "kind_counts": {
           "enum": 1,
-          "function": 26,
-          "macro": 581,
-          "record": 12,
+          "function": 24,
+          "macro": 580,
+          "record": 11,
           "typedef": 83
         }
       },
@@ -58293,7 +58419,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 703,
+        "matched_count": 699,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -58310,16 +58436,37 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 702,
+        "count": 698,
         "kind_counts": {
           "enum": 1,
-          "function": 26,
-          "macro": 581,
-          "record": 11,
+          "function": 24,
+          "macro": 580,
+          "record": 10,
           "typedef": 83
         }
       },
@@ -58330,7 +58477,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 702,
+        "matched_count": 698,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -58347,7 +58494,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -58499,12 +58667,12 @@
     },
     {
       "candidate": {
-        "count": 702,
+        "count": 698,
         "kind_counts": {
           "enum": 1,
-          "function": 26,
-          "macro": 581,
-          "record": 11,
+          "function": 24,
+          "macro": 580,
+          "record": 10,
           "typedef": 83
         }
       },
@@ -58515,7 +58683,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 702,
+        "matched_count": 698,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -58532,7 +58700,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -58759,11 +58948,11 @@
     },
     {
       "candidate": {
-        "count": 316,
+        "count": 312,
         "kind_counts": {
-          "function": 18,
-          "macro": 260,
-          "record": 4,
+          "function": 16,
+          "macro": 259,
+          "record": 3,
           "typedef": 34
         }
       },
@@ -58774,7 +58963,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 316,
+        "matched_count": 312,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -58790,15 +58979,36 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 316,
+        "count": 312,
         "kind_counts": {
-          "function": 18,
-          "macro": 260,
-          "record": 4,
+          "function": 16,
+          "macro": 259,
+          "record": 3,
           "typedef": 34
         }
       },
@@ -58809,7 +59019,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 316,
+        "matched_count": 312,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -58825,7 +59035,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -58969,11 +59200,11 @@
     },
     {
       "candidate": {
-        "count": 316,
+        "count": 312,
         "kind_counts": {
-          "function": 18,
-          "macro": 260,
-          "record": 4,
+          "function": 16,
+          "macro": 259,
+          "record": 3,
           "typedef": 34
         }
       },
@@ -58984,7 +59215,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 316,
+        "matched_count": 312,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59000,7 +59231,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -59249,11 +59501,11 @@
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -59264,7 +59516,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 194,
+        "matched_count": 190,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59280,15 +59532,36 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -59299,7 +59572,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 194,
+        "matched_count": 190,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59315,7 +59588,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -59459,11 +59753,11 @@
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -59474,7 +59768,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 194,
+        "matched_count": 190,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59490,7 +59784,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -59942,11 +60257,11 @@
     },
     {
       "candidate": {
-        "count": 341,
+        "count": 337,
         "kind_counts": {
-          "function": 19,
-          "macro": 284,
-          "record": 5,
+          "function": 17,
+          "macro": 283,
+          "record": 4,
           "typedef": 33
         }
       },
@@ -59957,7 +60272,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 341,
+        "matched_count": 337,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59973,15 +60288,36 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 341,
+        "count": 337,
         "kind_counts": {
-          "function": 19,
-          "macro": 284,
-          "record": 5,
+          "function": 17,
+          "macro": 283,
+          "record": 4,
           "typedef": 33
         }
       },
@@ -59992,7 +60328,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 341,
+        "matched_count": 337,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -60008,7 +60344,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -60152,11 +60509,11 @@
     },
     {
       "candidate": {
-        "count": 341,
+        "count": 337,
         "kind_counts": {
-          "function": 19,
-          "macro": 284,
-          "record": 5,
+          "function": 17,
+          "macro": 283,
+          "record": 4,
           "typedef": 33
         }
       },
@@ -60167,7 +60524,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 341,
+        "matched_count": 337,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -60183,7 +60540,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -66705,11 +67083,11 @@
     },
     {
       "candidate": {
-        "count": 317,
+        "count": 313,
         "kind_counts": {
-          "function": 16,
-          "macro": 261,
-          "record": 6,
+          "function": 14,
+          "macro": 260,
+          "record": 5,
           "typedef": 34
         }
       },
@@ -66720,7 +67098,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 317,
+        "matched_count": 313,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -66736,15 +67114,36 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 317,
+        "count": 313,
         "kind_counts": {
-          "function": 16,
-          "macro": 261,
-          "record": 6,
+          "function": 14,
+          "macro": 260,
+          "record": 5,
           "typedef": 34
         }
       },
@@ -66755,7 +67154,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 317,
+        "matched_count": 313,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -66771,7 +67170,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -66915,11 +67335,11 @@
     },
     {
       "candidate": {
-        "count": 317,
+        "count": 313,
         "kind_counts": {
-          "function": 16,
-          "macro": 261,
-          "record": 6,
+          "function": 14,
+          "macro": 260,
+          "record": 5,
           "typedef": 34
         }
       },
@@ -66930,7 +67350,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 317,
+        "matched_count": 313,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -66946,7 +67366,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -70206,11 +70647,11 @@
     },
     {
       "candidate": {
-        "count": 278,
+        "count": 274,
         "kind_counts": {
-          "function": 49,
-          "macro": 206,
-          "record": 9,
+          "function": 47,
+          "macro": 205,
+          "record": 8,
           "typedef": 10,
           "variable": 4
         }
@@ -70222,7 +70663,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 278,
+        "matched_count": 274,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -70239,15 +70680,36 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 278,
+        "count": 274,
         "kind_counts": {
-          "function": 49,
-          "macro": 206,
-          "record": 9,
+          "function": 47,
+          "macro": 205,
+          "record": 8,
           "typedef": 10,
           "variable": 4
         }
@@ -70259,7 +70721,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 278,
+        "matched_count": 274,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -70276,7 +70738,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {
@@ -70426,11 +70909,11 @@
     },
     {
       "candidate": {
-        "count": 278,
+        "count": 274,
         "kind_counts": {
-          "function": 49,
-          "macro": 206,
-          "record": 9,
+          "function": 47,
+          "macro": 205,
+          "record": 8,
           "typedef": 10,
           "variable": 4
         }
@@ -70442,7 +70925,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 278,
+        "matched_count": 274,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -70459,7 +70942,28 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at",
+          "signature": "int (int, const char *, struct file_handle *, int *, int)|mangled=name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at",
+          "signature": "int (int, struct file_handle *, int)|mangled=open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ",
+          "signature": "object-like: 128"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle",
+          "signature": "struct{handle_bytes:unsigned int,handle_type:int,f_handle:unsigned char[]}"
+        }
+      ]
     },
     {
       "candidate": {

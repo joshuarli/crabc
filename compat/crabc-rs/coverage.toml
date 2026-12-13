@@ -1164,13 +1164,13 @@ rationale = "RawDir is the complete low-level directory-record subset; C DIR str
 [[capability]]
 id = "filesystem.extensions"
 kind = "semantic"
-symbols = ["mktemp", "name_to_handle_at", "open_by_handle_at", "tempnam", "tmpnam"]
+symbols = ["mktemp", "tempnam", "tmpnam"]
 classification = "abi-only"
 status = "documented"
-why_no_native_operation = "`mktemp`, `tempnam`, and `tmpnam` expose racy or ambient pathname policies, while `name_to_handle_at` and `open_by_handle_at` carry authority-bearing Linux file handles. They remain C compatibility machinery or explicitly unsafe future work; crabc-rs does not create a generic filesystem-handle framework."
+why_no_native_operation = "`mktemp`, `tempnam`, and `tmpnam` expose racy or ambient pathname policies. They remain C compatibility machinery or explicitly unsafe future work."
 reviewed = "Scope realignment 2026-08-21"
 review_evidence = ["AGENTS.md", "crabc-rs/src/fs.rs", "include/fcntl.h"]
-rationale = "The safe named mkstemp family is separately verified below. Insecure pathname generators and file-handle authority are intentionally not folded into that contract; callers needing those C APIs retain their platform-specific compatibility semantics."
+rationale = "The safe named mkstemp family is separately verified below. Insecure pathname generators are intentionally not folded into that contract; callers needing those C APIs retain their platform-specific compatibility semantics."
 
 [[capability]]
 id = "filesystem.named-temporary-file"

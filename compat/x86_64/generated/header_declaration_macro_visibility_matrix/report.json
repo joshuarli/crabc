@@ -4652,11 +4652,11 @@
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -4664,7 +4664,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "fcntl.h",
-      "matched_identity_count": 194,
+      "matched_identity_count": 190,
       "profile": "c11-gnu",
       "reference": {
         "count": 194,
@@ -4677,17 +4677,34 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -4695,7 +4712,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "fcntl.h",
-      "matched_identity_count": 194,
+      "matched_identity_count": 190,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 194,
@@ -4708,7 +4725,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -4838,11 +4872,11 @@
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -4850,7 +4884,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "fcntl.h",
-      "matched_identity_count": 194,
+      "matched_identity_count": 190,
       "profile": "cxx17-strict",
       "reference": {
         "count": 194,
@@ -4863,7 +4897,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -43926,11 +43977,11 @@
     },
     {
       "candidate": {
-        "count": 213,
+        "count": 209,
         "kind_counts": {
-          "function": 25,
-          "macro": 176,
-          "record": 5,
+          "function": 23,
+          "macro": 175,
+          "record": 4,
           "typedef": 7
         }
       },
@@ -43938,7 +43989,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "semaphore.h",
-      "matched_identity_count": 213,
+      "matched_identity_count": 209,
       "profile": "c11-gnu",
       "reference": {
         "count": 213,
@@ -43951,17 +44002,34 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 213,
+        "count": 209,
         "kind_counts": {
-          "function": 25,
-          "macro": 176,
-          "record": 5,
+          "function": 23,
+          "macro": 175,
+          "record": 4,
           "typedef": 7
         }
       },
@@ -43969,7 +44037,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "semaphore.h",
-      "matched_identity_count": 213,
+      "matched_identity_count": 209,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 213,
@@ -43982,7 +44050,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -44112,11 +44197,11 @@
     },
     {
       "candidate": {
-        "count": 213,
+        "count": 209,
         "kind_counts": {
-          "function": 25,
-          "macro": 176,
-          "record": 5,
+          "function": 23,
+          "macro": 175,
+          "record": 4,
           "typedef": 7
         }
       },
@@ -44124,7 +44209,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "semaphore.h",
-      "matched_identity_count": 213,
+      "matched_identity_count": 209,
       "profile": "cxx17-strict",
       "reference": {
         "count": 213,
@@ -44137,7 +44222,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -48807,12 +48909,12 @@
     },
     {
       "candidate": {
-        "count": 703,
+        "count": 699,
         "kind_counts": {
           "enum": 1,
-          "function": 26,
-          "macro": 581,
-          "record": 12,
+          "function": 24,
+          "macro": 580,
+          "record": 11,
           "typedef": 83
         }
       },
@@ -48820,7 +48922,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/epoll.h",
-      "matched_identity_count": 703,
+      "matched_identity_count": 699,
       "profile": "c11-gnu",
       "reference": {
         "count": 703,
@@ -48834,18 +48936,35 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 702,
+        "count": 698,
         "kind_counts": {
           "enum": 1,
-          "function": 26,
-          "macro": 581,
-          "record": 11,
+          "function": 24,
+          "macro": 580,
+          "record": 10,
           "typedef": 83
         }
       },
@@ -48853,7 +48972,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/epoll.h",
-      "matched_identity_count": 702,
+      "matched_identity_count": 698,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 702,
@@ -48867,7 +48986,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -49005,12 +49141,12 @@
     },
     {
       "candidate": {
-        "count": 702,
+        "count": 698,
         "kind_counts": {
           "enum": 1,
-          "function": 26,
-          "macro": 581,
-          "record": 11,
+          "function": 24,
+          "macro": 580,
+          "record": 10,
           "typedef": 83
         }
       },
@@ -49018,7 +49154,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/epoll.h",
-      "matched_identity_count": 702,
+      "matched_identity_count": 698,
       "profile": "cxx17-strict",
       "reference": {
         "count": 702,
@@ -49032,7 +49168,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -49233,11 +49386,11 @@
     },
     {
       "candidate": {
-        "count": 316,
+        "count": 312,
         "kind_counts": {
-          "function": 18,
-          "macro": 260,
-          "record": 4,
+          "function": 16,
+          "macro": 259,
+          "record": 3,
           "typedef": 34
         }
       },
@@ -49245,7 +49398,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/eventfd.h",
-      "matched_identity_count": 316,
+      "matched_identity_count": 312,
       "profile": "c11-gnu",
       "reference": {
         "count": 316,
@@ -49258,17 +49411,34 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 316,
+        "count": 312,
         "kind_counts": {
-          "function": 18,
-          "macro": 260,
-          "record": 4,
+          "function": 16,
+          "macro": 259,
+          "record": 3,
           "typedef": 34
         }
       },
@@ -49276,7 +49446,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/eventfd.h",
-      "matched_identity_count": 316,
+      "matched_identity_count": 312,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 316,
@@ -49289,7 +49459,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -49419,11 +49606,11 @@
     },
     {
       "candidate": {
-        "count": 316,
+        "count": 312,
         "kind_counts": {
-          "function": 18,
-          "macro": 260,
-          "record": 4,
+          "function": 16,
+          "macro": 259,
+          "record": 3,
           "typedef": 34
         }
       },
@@ -49431,7 +49618,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/eventfd.h",
-      "matched_identity_count": 316,
+      "matched_identity_count": 312,
       "profile": "cxx17-strict",
       "reference": {
         "count": 316,
@@ -49444,7 +49631,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -49667,11 +49871,11 @@
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -49679,7 +49883,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/fcntl.h",
-      "matched_identity_count": 194,
+      "matched_identity_count": 190,
       "profile": "c11-gnu",
       "reference": {
         "count": 194,
@@ -49692,17 +49896,34 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -49710,7 +49931,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/fcntl.h",
-      "matched_identity_count": 194,
+      "matched_identity_count": 190,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 194,
@@ -49723,7 +49944,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -49853,11 +50091,11 @@
     },
     {
       "candidate": {
-        "count": 194,
+        "count": 190,
         "kind_counts": {
-          "function": 15,
-          "macro": 170,
-          "record": 4,
+          "function": 13,
+          "macro": 169,
+          "record": 3,
           "typedef": 5
         }
       },
@@ -49865,7 +50103,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/fcntl.h",
-      "matched_identity_count": 194,
+      "matched_identity_count": 190,
       "profile": "cxx17-strict",
       "reference": {
         "count": 194,
@@ -49878,7 +50116,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -50276,11 +50531,11 @@
     },
     {
       "candidate": {
-        "count": 341,
+        "count": 337,
         "kind_counts": {
-          "function": 19,
-          "macro": 284,
-          "record": 5,
+          "function": 17,
+          "macro": 283,
+          "record": 4,
           "typedef": 33
         }
       },
@@ -50288,7 +50543,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/inotify.h",
-      "matched_identity_count": 341,
+      "matched_identity_count": 337,
       "profile": "c11-gnu",
       "reference": {
         "count": 341,
@@ -50301,17 +50556,34 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 341,
+        "count": 337,
         "kind_counts": {
-          "function": 19,
-          "macro": 284,
-          "record": 5,
+          "function": 17,
+          "macro": 283,
+          "record": 4,
           "typedef": 33
         }
       },
@@ -50319,7 +50591,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/inotify.h",
-      "matched_identity_count": 341,
+      "matched_identity_count": 337,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 341,
@@ -50332,7 +50604,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -50462,11 +50751,11 @@
     },
     {
       "candidate": {
-        "count": 341,
+        "count": 337,
         "kind_counts": {
-          "function": 19,
-          "macro": 284,
-          "record": 5,
+          "function": 17,
+          "macro": 283,
+          "record": 4,
           "typedef": 33
         }
       },
@@ -50474,7 +50763,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/inotify.h",
-      "matched_identity_count": 341,
+      "matched_identity_count": 337,
       "profile": "cxx17-strict",
       "reference": {
         "count": 341,
@@ -50487,7 +50776,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -56228,11 +56534,11 @@
     },
     {
       "candidate": {
-        "count": 317,
+        "count": 313,
         "kind_counts": {
-          "function": 16,
-          "macro": 261,
-          "record": 6,
+          "function": 14,
+          "macro": 260,
+          "record": 5,
           "typedef": 34
         }
       },
@@ -56240,7 +56546,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/signalfd.h",
-      "matched_identity_count": 317,
+      "matched_identity_count": 313,
       "profile": "c11-gnu",
       "reference": {
         "count": 317,
@@ -56253,17 +56559,34 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 317,
+        "count": 313,
         "kind_counts": {
-          "function": 16,
-          "macro": 261,
-          "record": 6,
+          "function": 14,
+          "macro": 260,
+          "record": 5,
           "typedef": 34
         }
       },
@@ -56271,7 +56594,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/signalfd.h",
-      "matched_identity_count": 317,
+      "matched_identity_count": 313,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 317,
@@ -56284,7 +56607,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -56414,11 +56754,11 @@
     },
     {
       "candidate": {
-        "count": 317,
+        "count": 313,
         "kind_counts": {
-          "function": 16,
-          "macro": 261,
-          "record": 6,
+          "function": 14,
+          "macro": 260,
+          "record": 5,
           "typedef": 34
         }
       },
@@ -56426,7 +56766,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/signalfd.h",
-      "matched_identity_count": 317,
+      "matched_identity_count": 313,
       "profile": "cxx17-strict",
       "reference": {
         "count": 317,
@@ -56439,7 +56779,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -59309,11 +59666,11 @@
     },
     {
       "candidate": {
-        "count": 278,
+        "count": 274,
         "kind_counts": {
-          "function": 49,
-          "macro": 206,
-          "record": 9,
+          "function": 47,
+          "macro": 205,
+          "record": 8,
           "typedef": 10,
           "variable": 4
         }
@@ -59322,7 +59679,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 278,
+      "matched_identity_count": 274,
       "profile": "c11-gnu",
       "reference": {
         "count": 278,
@@ -59336,17 +59693,34 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
     {
       "candidate": {
-        "count": 278,
+        "count": 274,
         "kind_counts": {
-          "function": 49,
-          "macro": 206,
-          "record": 9,
+          "function": 47,
+          "macro": 205,
+          "record": 8,
           "typedef": 10,
           "variable": 4
         }
@@ -59355,7 +59729,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 278,
+      "matched_identity_count": 274,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 278,
@@ -59369,7 +59743,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -59505,11 +59896,11 @@
     },
     {
       "candidate": {
-        "count": 278,
+        "count": 274,
         "kind_counts": {
-          "function": 49,
-          "macro": 206,
-          "record": 9,
+          "function": 47,
+          "macro": 205,
+          "record": 8,
           "typedef": 10,
           "variable": 4
         }
@@ -59518,7 +59909,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "sys/timerfd.h",
-      "matched_identity_count": 278,
+      "matched_identity_count": 274,
       "profile": "cxx17-strict",
       "reference": {
         "count": 278,
@@ -59532,7 +59923,24 @@
       },
       "reference_only": [],
       "reference_status": "ok",
-      "scope_cut": [],
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "name_to_handle_at"
+        },
+        {
+          "kind": "function",
+          "name": "open_by_handle_at"
+        },
+        {
+          "kind": "macro",
+          "name": "MAX_HANDLE_SZ"
+        },
+        {
+          "kind": "record",
+          "name": "file_handle"
+        }
+      ],
       "separately_accounted_source_form_difference_count": 0,
       "source_form_comparison": "matched"
     },
@@ -66623,7 +67031,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288392,
+    "matched_identity_count": 288296,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -66638,7 +67046,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_identity_count": 6863,
+    "scope_cut_identity_count": 6959,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 56,
