@@ -87,6 +87,35 @@ fix and re-measure startup (done).
 Drop N1 and broad N4. Scope N2 to qualifying the existing sysroot for XSH and
 Asterinas, with no new ABI.
 
+**N3 cut, 2026-12-13: first family removed on a parked branch; blocked on
+the parity settlement.** The owner kept ordinary C and POSIX interfaces
+(string copy, ctype, pthread condition/rwlock/once, `exec*`, `select`,
+`mkstemp`, `uname`, `alarm`, `popen`, `syslog` and the like) even where no
+consumer references them, and limited cuts to niche families: `ether`, crypt
+and DES, utmp, SysV IPC, `getdate`, `wordexp`, `strfmon`/`fmtmsg`, nameser,
+clock administration, C11 threads, the `drand48`/BSD random generators and
+similar. Facade code whose only purpose is a cut mechanism goes with it; the
+`crabc-rs` facade imports no public libc symbol, so it blocks no C cut.
+Branch `n3/cut-niche` (`e2c446205`) removes the `ether` family: `libc.a`
+defines no `ether_*`, every `crabc-rs` feature set checks, and the product
+builds. It is parked, not merged, because the old parity apparatus rejects any
+removal:
+
+- `validate_parity_ledger.py` pins the musl callable visibility matrix
+  (183 pinned headers, zero reference-only callables, fixed matched counts).
+- `aarch64_parity_inventory.py` requires the x86 public headers to equal the
+  frozen AArch64 header oracle.
+- `compat/crabc-rs/coverage.toml` classifies every measured C capability and
+  is pinned by digest in the immutable `aarch64_frozen_baseline.json`, which
+  [may be rebaselined only on explicit owner direction](evidence/x86-aarch64-parity-inventory.md).
+
+Resume condition: the owner directs the N3 migration from musl-parity
+accounting to consumer-driven acceptance, which means a recorded transition
+of the frozen AArch64 settlement and replacing the fixed visibility-matrix
+counts with an explicit cut record (`missing_reference_declaration_group`
+in `header_callable_disposition.toml` already supports one). Then rebase the
+parked commit, drop its `netinet/ether.h` stub, and continue family by family.
+
 **Joint guest qualification, 2026-12-13: steps 1 and 3 pass; step 2 blocked.**
 The [run](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)
 pins reproducible Forge `--no-store` crabc-linked and musl-linked XSH builds.
