@@ -1460,16 +1460,6 @@ pub(crate) const SYS_UNSHARE: i64 = 272;
 pub(crate) const SYS_UNSHARE: i64 = 97;
 
 #[cfg(target_arch = "x86_64")]
-pub(crate) const SYS_FANOTIFY_INIT: i64 = 300;
-#[cfg(target_arch = "aarch64")]
-pub(crate) const SYS_FANOTIFY_INIT: i64 = 262;
-
-#[cfg(target_arch = "x86_64")]
-pub(crate) const SYS_FANOTIFY_MARK: i64 = 301;
-#[cfg(target_arch = "aarch64")]
-pub(crate) const SYS_FANOTIFY_MARK: i64 = 263;
-
-#[cfg(target_arch = "x86_64")]
 pub(crate) const SYS_SETNS: i64 = 308;
 #[cfg(target_arch = "aarch64")]
 pub(crate) const SYS_SETNS: i64 = 268;

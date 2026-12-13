@@ -1762,6 +1762,16 @@
         "scope_cuts": [
           "n3-cut-getdate-v1"
         ]
+      },
+      {
+        "capability_count": 220,
+        "capability_ledger_sha256": "c59f461117a32b2f1cb377a87b6e62ff8e48f1b0c8e606c592335244cdf7fb6d",
+        "date": "2026-12-13",
+        "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+        "reason": "N3 scope cut: remove fanotify_init and fanotify_mark from system.kernel-admin.",
+        "scope_cuts": [
+          "n3-cut-fanotify-v1"
+        ]
       }
     ]
   },
@@ -3227,7 +3237,7 @@
   ],
   "source_digests": {
     "aarch64_abi_manifest": "33dd504470f467caac7b149e747ee2b7ff8714c4fb23dfe5ad46e7f58bfe610c",
-    "aarch64_capability_ledger": "6023e6cc690e4730055efa48e7d24c5623c5423f2d9ff4ebaeab3941299c68ac",
+    "aarch64_capability_ledger": "c59f461117a32b2f1cb377a87b6e62ff8e48f1b0c8e606c592335244cdf7fb6d",
     "aarch64_headers": "a0d35f0950abb3c060b978dfb5257cf50f70bed46ce91d371f43d65db7626b68",
     "x86_public_headers": "2cdcd860a423d99afef8360b6376447cf17ae926f1cd47416be817d421fca80f",
     "x86_static_c_exports": "b734d8c49383f12a1273768b8fa85e2c5bbf4eea81b1f5e463180eba17d02490"

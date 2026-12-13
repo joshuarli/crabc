@@ -322,8 +322,8 @@ class HeaderCallableDispositionTests(unittest.TestCase):
             "syslog": {"closelog", "openlog", "setlogmask", "syslog", "vsyslog"},
             "assert": {"__assert_fail"},
             "Linux control": {
-                "acct", "capget", "capset", "delete_module", "fanotify_init",
-                "fanotify_mark", "init_module", "klogctl", "process_vm_readv",
+                "acct", "capget", "capset", "delete_module", "init_module",
+                "klogctl", "process_vm_readv",
                 "process_vm_writev", "ptrace", "quotactl", "reboot", "setns",
                 "swapoff", "swapon", "unshare",
             },

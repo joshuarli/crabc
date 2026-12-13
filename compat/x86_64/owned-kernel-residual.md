@@ -1,9 +1,8 @@
 # Owned x86 kernel-residual C APIs
 
-`system.kernel-admin` has 42 frozen C spellings. The installed runtime keeps
-that finite map explicit: `owned_linux_control.rs` owns 18 Linux-control
-entries (`acct`, `capget`, `capset`, `delete_module`, `fanotify_init`,
-`fanotify_mark`, `init_module`, `klogctl`, `pivot_root`,
+`system.kernel-admin` has 40 frozen C spellings. The installed runtime keeps
+that finite map explicit: `owned_linux_control.rs` owns 16 Linux-control
+entries (`acct`, `capget`, `capset`, `delete_module`, `init_module`, `klogctl`, `pivot_root`,
 `process_vm_readv`, `process_vm_writev`, `ptrace`, `quotactl`, `reboot`,
 `setns`, `swapoff`, `swapon`, and `unshare`); `owned_syslog.rs` owns
 `closelog`, `openlog`, `setlogmask`, `syslog`, and `vsyslog`; and
@@ -57,7 +56,7 @@ through both ordinary `PT_INTERP` entry and direct installed-interpreter
 entry; the registered `kernel-residual` dynamic case repeats that matrix for
 the installed, second, and extracted products. This is a residual
 18-spelling receipt. It does not combine the four separate workload objects
-into a 42-spelling `system.kernel-admin` family receipt.
+into a 40-spelling `system.kernel-admin` family receipt.
 
 The static links request `--link-receipt` and
 `owned_posix_product_evidence.validate_link` verifies their selected CRT,

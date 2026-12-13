@@ -458,11 +458,6 @@ path = "../tests/extended_attributes_exports.rs"
 
 
 [[test]]
-name = "fanotify_exports"
-path = "../tests/fanotify_exports.rs"
-
-
-[[test]]
 name = "fclose_lifecycle"
 path = "../tests/fclose_lifecycle.rs"
 

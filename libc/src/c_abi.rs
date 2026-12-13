@@ -70,8 +70,6 @@ mod select_exports;
 mod integer_numeric_exports;
 #[path = "time_extensions_exports.rs"]
 mod time_extensions_exports;
-#[path = "fanotify_exports.rs"]
-mod fanotify_exports;
 #[path = "quick_exit_exports.rs"]
 mod quick_exit_exports;
 #[path = "break_exports.rs"]

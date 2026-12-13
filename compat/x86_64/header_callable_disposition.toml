@@ -191,3 +191,12 @@ members = ["getdate"]
 declarations = [
   { kind = "variable", name = "getdate_err" },
 ]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-fanotify-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 sys/fanotify.h and src/linux/fanotify.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer creates fanotify groups; the descriptor-creating and mark-changing calls are not provided. The event record layout and FAN_EVENT_NEXT/FAN_EVENT_OK stay in the header."
+headers = []
+members = ["fanotify_init", "fanotify_mark"]

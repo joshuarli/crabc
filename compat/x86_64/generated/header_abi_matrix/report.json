@@ -59421,9 +59421,9 @@
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 6,
+          "function": 4,
           "macro": 91,
           "record": 7,
           "typedef": 3
@@ -59436,7 +59436,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59452,13 +59452,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "fanotify_init",
+          "signature": "int (unsigned int, unsigned int)|mangled=fanotify_init"
+        },
+        {
+          "kind": "function",
+          "name": "fanotify_mark",
+          "signature": "int (int, unsigned int, unsigned long long, int, const char *)|mangled=fanotify_mark"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 6,
+          "function": 4,
           "macro": 91,
           "record": 7,
           "typedef": 3
@@ -59471,7 +59482,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59487,13 +59498,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "fanotify_init",
+          "signature": "int (unsigned int, unsigned int)|mangled=fanotify_init"
+        },
+        {
+          "kind": "function",
+          "name": "fanotify_mark",
+          "signature": "int (int, unsigned int, unsigned long long, int, const char *)|mangled=fanotify_mark"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 6,
+          "function": 4,
           "macro": 91,
           "record": 7,
           "typedef": 3
@@ -59506,7 +59528,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59522,13 +59544,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "fanotify_init",
+          "signature": "int (unsigned int, unsigned int)|mangled=fanotify_init"
+        },
+        {
+          "kind": "function",
+          "name": "fanotify_mark",
+          "signature": "int (int, unsigned int, unsigned long long, int, const char *)|mangled=fanotify_mark"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 6,
+          "function": 4,
           "macro": 91,
           "record": 7,
           "typedef": 3
@@ -59541,7 +59574,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59557,13 +59590,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "fanotify_init",
+          "signature": "int (unsigned int, unsigned int)|mangled=fanotify_init"
+        },
+        {
+          "kind": "function",
+          "name": "fanotify_mark",
+          "signature": "int (int, unsigned int, unsigned long long, int, const char *)|mangled=fanotify_mark"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 6,
+          "function": 4,
           "macro": 91,
           "record": 7,
           "typedef": 3
@@ -59576,7 +59620,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59592,13 +59636,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "fanotify_init",
+          "signature": "int (unsigned int, unsigned int)|mangled=fanotify_init"
+        },
+        {
+          "kind": "function",
+          "name": "fanotify_mark",
+          "signature": "int (int, unsigned int, unsigned long long, int, const char *)|mangled=fanotify_mark"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 6,
+          "function": 4,
           "macro": 91,
           "record": 7,
           "typedef": 3
@@ -59611,7 +59666,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59627,13 +59682,24 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "fanotify_init",
+          "signature": "int (unsigned int, unsigned int)|mangled=fanotify_init"
+        },
+        {
+          "kind": "function",
+          "name": "fanotify_mark",
+          "signature": "int (int, unsigned int, unsigned long long, int, const char *)|mangled=fanotify_mark"
+        }
+      ]
     },
     {
       "candidate": {
-        "count": 107,
+        "count": 105,
         "kind_counts": {
-          "function": 6,
+          "function": 4,
           "macro": 91,
           "record": 7,
           "typedef": 3
@@ -59646,7 +59712,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 107,
+        "matched_count": 105,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -59662,7 +59728,18 @@
         }
       },
       "reference_status": "ok",
-      "scope_cut": []
+      "scope_cut": [
+        {
+          "kind": "function",
+          "name": "fanotify_init",
+          "signature": "int (unsigned int, unsigned int)|mangled=fanotify_init"
+        },
+        {
+          "kind": "function",
+          "name": "fanotify_mark",
+          "signature": "int (int, unsigned int, unsigned long long, int, const char *)|mangled=fanotify_mark"
+        }
+      ]
     },
     {
       "candidate": {

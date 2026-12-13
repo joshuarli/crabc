@@ -130,9 +130,9 @@ _SIGNAL_HELPERS = (
 )
 _IO_CANCELLATION = ("sigtimedwait", "sigwait", "sigwaitinfo")
 _LINUX_CONTROL = (
-    "acct", "capget", "capset", "delete_module", "fanotify_init", "fanotify_mark",
-    "init_module", "klogctl", "pivot_root", "quotactl", "reboot", "setns", "swapon",
-    "swapoff", "unshare", "process_vm_readv", "process_vm_writev", "ptrace",
+    "acct", "capget", "capset", "delete_module", "init_module", "klogctl", "pivot_root",
+    "quotactl", "reboot", "setns", "swapon", "swapoff", "unshare", "process_vm_readv",
+    "process_vm_writev", "ptrace",
 )
 _SYSLOG = ("closelog", "openlog", "setlogmask", "syslog", "vsyslog")
 

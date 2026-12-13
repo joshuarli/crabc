@@ -326,8 +326,6 @@
           "err",
           "errx",
           "fallocate",
-          "fanotify_init",
-          "fanotify_mark",
           "fchmodat",
           "fchown",
           "fchownat",
@@ -7134,36 +7132,6 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 78,
-      "name": "fanotify_init",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned int, unsigned int)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 79,
-      "name": "fanotify_mark",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, unsigned int, unsigned long long, int, const char *)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
       ]
     },
     {
@@ -37965,36 +37933,6 @@
         "sys/inotify.h",
         "sys/signalfd.h",
         "sys/timerfd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 78,
-      "name": "fanotify_init",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned int, unsigned int)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 79,
-      "name": "fanotify_mark",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, unsigned int, unsigned long long, int, const char *)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
       ]
     },
     {
@@ -69976,36 +69914,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 78,
-      "name": "fanotify_init",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned int, unsigned int)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 79,
-      "name": "fanotify_mark",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, unsigned int, unsigned long long, int, const char *)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 81,
       "name": "fchdir",
@@ -96999,36 +96907,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 78,
-      "name": "fanotify_init",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned int, unsigned int)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 79,
-      "name": "fanotify_mark",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, unsigned int, unsigned long long, int, const char *)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 81,
       "name": "fchdir",
@@ -122264,36 +122142,6 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 78,
-      "name": "fanotify_init",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned int, unsigned int)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 79,
-      "name": "fanotify_mark",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, unsigned int, unsigned long long, int, const char *)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
       ]
     },
     {
@@ -150883,36 +150731,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 78,
-      "name": "fanotify_init",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned int, unsigned int)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 79,
-      "name": "fanotify_mark",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, unsigned int, unsigned long long, int, const char *)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 81,
       "name": "fchdir",
@@ -182653,36 +182471,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 78,
-      "name": "fanotify_init",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (unsigned int, unsigned int)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "sys/fanotify.h",
-      "line": 79,
-      "name": "fanotify_mark",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (int, unsigned int, unsigned long long, int, const char *)",
-      "visible_from_headers": [
-        "sys/fanotify.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 81,
       "name": "fchdir",
@@ -209389,6 +209177,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 105,
+      "name": "fanotify_init",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 106,
+      "name": "fanotify_mark",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "time.h",
       "line": 126,
       "name": "getdate",
@@ -209692,6 +209506,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "netinet/ether.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 105,
+      "name": "fanotify_init",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 106,
+      "name": "fanotify_mark",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
       ]
     },
     {
@@ -210040,6 +209880,32 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 105,
+      "name": "fanotify_init",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 106,
+      "name": "fanotify_mark",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 21,
       "name": "hcreate",
@@ -210217,6 +210083,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "netinet/ether.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 105,
+      "name": "fanotify_init",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 106,
+      "name": "fanotify_mark",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
       ]
     },
     {
@@ -210412,6 +210304,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "netinet/ether.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 105,
+      "name": "fanotify_init",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 106,
+      "name": "fanotify_mark",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
       ]
     },
     {
@@ -210669,6 +210587,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "netinet/ether.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 105,
+      "name": "fanotify_init",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 106,
+      "name": "fanotify_mark",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
       ]
     },
     {
@@ -211056,6 +211000,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "netinet/ether.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 105,
+      "name": "fanotify_init",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "sys/fanotify.h",
+      "line": 106,
+      "name": "fanotify_mark",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "sys/fanotify.h"
       ]
     },
     {
@@ -435212,8 +435182,6 @@
       "err",
       "errx",
       "fallocate",
-      "fanotify_init",
-      "fanotify_mark",
       "fchmodat",
       "fchown",
       "fchownat",
@@ -435512,18 +435480,18 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19185,
+      "external": 19171,
       "inline": 518,
       "macro": 5202,
-      "missing": 148
+      "missing": 162
     },
     "callable_provider_counts": {
-      "declared_unverified_feature_archives": 309,
+      "declared_unverified_feature_archives": 307,
       "default_static": 1138,
       "unprovided": 11,
       "verified_feature_archives": 41
     },
-    "candidate_external_callable_count": 1499,
+    "candidate_external_callable_count": 1497,
     "candidate_public_header_count": 190,
     "complete": false,
     "incomplete_reasons": [
@@ -435535,7 +435503,7 @@
       "ok": 2610,
       "oracle-not-applicable": 1
     },
-    "static_export_complement_count": 361
+    "static_export_complement_count": 359
   },
   "target": "x86_64-unknown-linux-musl"
 }

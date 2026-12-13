@@ -2986,7 +2986,7 @@ rationale = "The native account-data slice owns immutable conventional passwd an
 [[capability]]
 id = "system.kernel-admin"
 kind = "semantic"
-symbols = ["__sched_cpucount", "acct", "capget", "capset", "closelog", "confstr", "delete_module", "fanotify_init", "fanotify_mark", "fpathconf", "getdtablesize", "gethostid", "init_module", "klogctl", "membarrier", "openlog", "pathconf", "personality", "pivot_root", "prctl", "process_vm_readv", "process_vm_writev", "ptrace", "quotactl", "reboot", "sched_getparam", "sched_getscheduler", "sched_setparam", "sched_setscheduler", "setdomainname", "sethostname", "setlogmask", "setns", "swapoff", "swapon", "syscall", "sysconf", "syslog", "system", "ulimit", "unshare", "vsyslog"]
+symbols = ["__sched_cpucount", "acct", "capget", "capset", "closelog", "confstr", "delete_module", "fpathconf", "getdtablesize", "gethostid", "init_module", "klogctl", "membarrier", "openlog", "pathconf", "personality", "pivot_root", "prctl", "process_vm_readv", "process_vm_writev", "ptrace", "quotactl", "reboot", "sched_getparam", "sched_getscheduler", "sched_setparam", "sched_setscheduler", "setdomainname", "sethostname", "setlogmask", "setns", "swapoff", "swapon", "syscall", "sysconf", "syslog", "system", "ulimit", "unshare", "vsyslog"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "The selected descriptor-scoped inotify observation contract is complete. Namespaces, capability mutation, ptrace, process_vm, reboot, module, hostname, and logger policy would create the forbidden kernel-administration/security-policy framework."
