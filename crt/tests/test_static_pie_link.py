@@ -22,6 +22,7 @@ FIXTURE = CRT_ROOT / "fixtures" / "static_pie_fixture.rs"
 TARGET = "aarch64-unknown-linux-musl"
 PINNED_TOOLCHAIN = pinned_toolchain(ROOT)
 
+PT_LOAD = 1
 PT_DYNAMIC = 2
 PT_INTERP = 3
 ET_DYN = 3
@@ -29,7 +30,9 @@ EM_AARCH64 = 183
 DT_NULL = 0
 DT_NEEDED = 1
 DT_RELA = 7
+DT_RELASZ = 8
 DT_RELR = 36
+R_AARCH64_RELATIVE = 1027
 
 
 def toolchain_rustc() -> list[str]:
@@ -82,6 +85,38 @@ def inspect_static_pie(path: Path, *, packed_relr: bool) -> None:
             raise AssertionError("packed static PIE lacks DT_RELR")
     elif DT_RELA not in tags:
         raise AssertionError("static PIE lacks DT_RELA")
+
+
+def program_headers(data: bytes) -> list[tuple[int, int, int, int, int, int, int, int]]:
+    header = struct.unpack_from("<16sHHIQQQIHHHHHH", data)
+    program_offset, program_size, program_count = header[5], header[9], header[10]
+    return [struct.unpack_from("<IIQQQQQQ", data, program_offset + index * program_size)
+            for index in range(program_count)]
+
+
+def retarget_last_relative_relocation(path: Path, target: int, suffix: str) -> Path:
+    data = path.read_bytes()
+    headers = program_headers(data)
+    dynamic = next(header for header in headers if header[0] == PT_DYNAMIC)
+    tags: dict[int, int] = {}
+    for offset in range(dynamic[2], dynamic[2] + dynamic[5], 16):
+        tag, value = struct.unpack_from("<qQ", data, offset)
+        if tag == DT_NULL:
+            break
+        tags[tag] = value
+    load = next(header for header in headers
+                if header[0] == PT_LOAD and header[3] <= tags[DT_RELA] < header[3] + header[5])
+    table = load[2] + tags[DT_RELA] - load[3]
+    relative = [offset for offset in range(table, table + tags[DT_RELASZ], 24)
+                if struct.unpack_from("<Q", data, offset + 8)[0] & 0xFFFFFFFF == R_AARCH64_RELATIVE]
+    if len(relative) < 2:
+        raise AssertionError("fixture needs an earlier relative relocation to precede the retargeted one")
+    mutable = bytearray(data)
+    struct.pack_into("<Q", mutable, relative[-1], target)
+    changed = path.with_name(path.name + suffix)
+    changed.write_bytes(mutable)
+    changed.chmod(0o755)
+    return changed
 
 
 def aarch64_rust_target_installed() -> bool:
@@ -187,6 +222,18 @@ class StaticPieLinkTests(unittest.TestCase):
                         0,
                         execute.stderr.decode(errors="replace"),
                     )
+                    if not packed_relr:
+                        headers = program_headers(executable.read_bytes())
+                        read_only = next(header for header in headers if header[0] == PT_LOAD and not header[1] & 2)
+                        writable = [header for header in headers if header[0] == PT_LOAD and header[1] & 2][-1]
+                        for target, suffix in (((read_only[3] + 7) & -8, ".read-only-target"),
+                                               ((writable[3] + writable[6] + 7) & -8, ".past-writable-target")):
+                            retargeted = subprocess.run(
+                                [str(retarget_last_relative_relocation(executable, target, suffix))],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+                            )
+                            self.assertEqual(retargeted.returncode, 127,
+                                             f"{suffix}: {retargeted.stderr.decode(errors='replace')}")
 
 
 if __name__ == "__main__":

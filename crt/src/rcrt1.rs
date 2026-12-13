@@ -26,6 +26,8 @@ _start:
     mov x29, xzr
     mov x30, xzr
     and sp, x15, #0xfffffffffffffff0
+    sub sp, sp, #16
+    stp xzr, xzr, [sp]
 
     // Parse the kernel stack through argv[] and envp[] to AT_PHDR, AT_PHENT,
     // and AT_PHNUM. These bounded scans use no relocated data or Rust code.
@@ -342,9 +344,19 @@ _start:
 .Lstatic_pie_require_writable_load_range:
     mov x7, #1
 .Lstatic_pie_require_load_range_common:
+    // [sp, sp + 16) holds the last writable PT_LOAD runtime range a writable
+    // request matched, so relocation targets avoid a header scan.
     cbz x1, .Lstatic_pie_fail
     adds x1, x0, x1
     b.cs .Lstatic_pie_fail
+    cbz x7, .Lstatic_pie_require_load_range_scan
+    ldp x2, x3, [sp]
+    cmp x0, x2
+    b.lo .Lstatic_pie_require_load_range_scan
+    cmp x1, x3
+    b.hi .Lstatic_pie_require_load_range_scan
+    br x17
+.Lstatic_pie_require_load_range_scan:
     mov x23, x20
     mov x24, xzr
 .Lstatic_pie_require_load_range_next:
@@ -368,6 +380,9 @@ _start:
     b.lo .Lstatic_pie_require_load_range_advance
     cmp x1, x4
     b.hi .Lstatic_pie_require_load_range_advance
+    cbz x7, .Lstatic_pie_require_load_range_found
+    stp x3, x4, [sp]
+.Lstatic_pie_require_load_range_found:
     br x17
 .Lstatic_pie_require_load_range_advance:
     add x23, x23, #56
