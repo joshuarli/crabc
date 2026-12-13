@@ -2183,8 +2183,6 @@ INET_NETWORK_SYMBOLS = ("inet_network",)
 GETSUBOPT_SYMBOLS = ("getsubopt",)
 BSEARCH_SYMBOLS = ("bsearch",)
 
-LINEAR_SEARCH_SYMBOLS = ("lfind", "lsearch")
-
 QSORT_SYMBOLS = ("qsort",)
 
 INET_ADDRESS_UNSELECTED_SYMBOLS = (

@@ -618,7 +618,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-posix-spawnattr-getschedparam  run the static x86 crabc-libc spawn-attribute scheduler-parameter compatibility slice
   libc-posix-spawnattr-getschedpolicy  run the static x86 crabc-libc spawn-attribute scheduler-policy compatibility slice
   libc-bsearch  run the static x86 crabc-libc standalone bsearch slice
-  libc-linear-search  run the static x86 crabc-libc standalone lfind/lsearch slice
   libc-wcswcs  run the static x86 crabc-libc standalone wcswcs slice
   libc-qsort  run the static x86 crabc-libc standalone qsort slice
   libc-callback-algorithms  run the static x86 crabc-libc callback-algorithms slice
@@ -4240,10 +4239,6 @@ run_libc_bsearch() {
     run_in_container bash /workspace/compat/x86_64/run_libc_bsearch.sh
 }
 
-run_libc_linear_search() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_linear_search.sh
-}
-
 run_libc_wcswcs() {
     run_in_container bash /workspace/compat/x86_64/run_libc_wcswcs.sh
 }
@@ -6536,7 +6531,7 @@ case "$command" in
     libc-timer-settime) ;;
     libc-tee|libc-splice) ;;
     libc-sync-file-range|libc-copy-file-range) ;;
-    libc-readiness-waits|libc-system-observation|libc-system-information|libc-fcntl-record-locks|libc-flock|libc-sendfile|libc-posix-fallocate|libc-descriptor-advice|libc-filesystem-capacity|libc-uts-identity|libc-ctype|libc-locale-profile|libc-locale-multibyte|libc-locale-wide-iconv|libc-wide-character|libc-wcswcs|libc-locale-object-wide|libc-locale-narrow|libc-locale-ctype-locators|libc-locale-error-strings|libc-regex|owned-regex-compiler|owned-regex-execution|libc-integer-arithmetic|libc-integer-parse|libc-float-parse|libc-getsubopt|libc-crypt|libc-crypt-allocator-composition|libc-intmax-arithmetic|libc-credential-observation|libc-secure-environment|libc-login-name|libc-child-reaping|libc-wait-extensions|libc-immediate-termination|libc-bsearch|libc-linear-search|libc-qsort|libc-callback-algorithms|libc-search-tree-intrusive|libc-search-hash-table|libc-gettext-catalog|libc-access|libc-clock-gettime|libc-time-observation|libc-difftime|libc-timegm|libc-gmtime-r|libc-system-configuration|libc-mapping-core|libc-header-layouts-baseline|libc-nanosleep|libc-clock-nanosleep|libc-descriptor-entry|libc-fcntl-status-control|libc-ioctl|libc-ffs|libc-byte-strings|libc-in6addr-any|libc-in6addr-loopback|libc-process-globals-getopt|libc-auxv-observation|libc-inet-address|libc-inet-ntoa|libc-inet-classful|libc-hstrerror|libc-endservent|libc-service-lifecycle|libc-numeric-netdb|libc-random-entropy|libc-memory-search|libc-string-copy|libc-error-strings|libc-strsignal|libc-descriptor-pipeline|libc-c32rtomb|libc-uchar-stateful|libc-memccpy|libc-aio-error|libc-inet-netof|libc-inet-network) ;;
+    libc-readiness-waits|libc-system-observation|libc-system-information|libc-fcntl-record-locks|libc-flock|libc-sendfile|libc-posix-fallocate|libc-descriptor-advice|libc-filesystem-capacity|libc-uts-identity|libc-ctype|libc-locale-profile|libc-locale-multibyte|libc-locale-wide-iconv|libc-wide-character|libc-wcswcs|libc-locale-object-wide|libc-locale-narrow|libc-locale-ctype-locators|libc-locale-error-strings|libc-regex|owned-regex-compiler|owned-regex-execution|libc-integer-arithmetic|libc-integer-parse|libc-float-parse|libc-getsubopt|libc-crypt|libc-crypt-allocator-composition|libc-intmax-arithmetic|libc-credential-observation|libc-secure-environment|libc-login-name|libc-child-reaping|libc-wait-extensions|libc-immediate-termination|libc-bsearch|libc-qsort|libc-callback-algorithms|libc-search-tree-intrusive|libc-search-hash-table|libc-gettext-catalog|libc-access|libc-clock-gettime|libc-time-observation|libc-difftime|libc-timegm|libc-gmtime-r|libc-system-configuration|libc-mapping-core|libc-header-layouts-baseline|libc-nanosleep|libc-clock-nanosleep|libc-descriptor-entry|libc-fcntl-status-control|libc-ioctl|libc-ffs|libc-byte-strings|libc-in6addr-any|libc-in6addr-loopback|libc-process-globals-getopt|libc-auxv-observation|libc-inet-address|libc-inet-ntoa|libc-inet-classful|libc-hstrerror|libc-endservent|libc-service-lifecycle|libc-numeric-netdb|libc-random-entropy|libc-memory-search|libc-string-copy|libc-error-strings|libc-strsignal|libc-descriptor-pipeline|libc-c32rtomb|libc-uchar-stateful|libc-memccpy|libc-aio-error|libc-inet-netof|libc-inet-network) ;;
     libc-vector-io|libc-uio-cxx-linkage) ;;
     libc-sysv-semaphore|libc-posix-semaphore) ;;
     libc-sysv-message-shared-memory) ;;
@@ -9305,11 +9300,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-bsearch takes no arguments"
         ensure_image
         run_libc_bsearch
-        ;;
-    libc-linear-search)
-        [ "$#" -eq 0 ] || fail "libc-linear-search takes no arguments"
-        ensure_image
-        run_libc_linear_search
         ;;
     libc-wcswcs)
         [ "$#" -eq 0 ] || fail "libc-wcswcs takes no arguments"

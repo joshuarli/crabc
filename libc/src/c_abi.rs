@@ -21119,51 +21119,6 @@ pub unsafe extern "C" fn hsearch_r(
 }
 
 // ============================================================
-// Search: lsearch / lfind
-// ============================================================
-
-#[no_mangle]
-pub unsafe extern "C" fn lsearch(
-    key: *const c_void,
-    base: *mut c_void,
-    nelp: *mut usize,
-    width: usize,
-    compar: Option<unsafe extern "C" fn(*const c_void, *const c_void) -> c_int>,
-) -> *mut c_void {
-    let n = *nelp;
-    let p = base as *mut u8;
-    for i in 0..n {
-        let elem = p.add(i * width);
-        if compar.unwrap()(key, elem as *const c_void) == 0 {
-            return elem as *mut c_void;
-        }
-    }
-    let dest = p.add(n * width);
-    memcpy(dest as *mut c_void, key as *const c_void, width);
-    *nelp = n + 1;
-    dest as *mut c_void
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn lfind(
-    key: *const c_void,
-    base: *const c_void,
-    nelp: *mut usize,
-    width: usize,
-    compar: Option<unsafe extern "C" fn(*const c_void, *const c_void) -> c_int>,
-) -> *mut c_void {
-    let n = *nelp;
-    let p = base as *const u8;
-    for i in 0..n {
-        let elem = p.add(i * width);
-        if compar.unwrap()(key, elem as *const c_void) == 0 {
-            return elem as *mut c_void;
-        }
-    }
-    core::ptr::null_mut()
-}
-
-// ============================================================
 // Search: tsearch / tfind / tdelete / twalk / tdestroy (BST, no balancing)
 // ============================================================
 

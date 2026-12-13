@@ -78,14 +78,14 @@ assert_static_closure() {
 assert_candidate_excludes_sorting() {
     local symbol
 
-    for symbol in __qsort_r qsort qsort_r lfind lsearch tdelete tfind tsearch \
+    for symbol in __qsort_r qsort qsort_r tdelete tfind tsearch \
         hcreate hsearch; do
         if awk -v symbol="$symbol" '$8 == symbol { found = 1 } END { exit !found }' \
             "$symbols"; then
             fail "candidate accidentally selects ${symbol}"
         fi
     done
-    if grep -Eq '(__qsort_r|qsort_r|qsort|lfind|lsearch)' "$bsearch_disassembly"; then
+    if grep -Eq '(__qsort_r|qsort_r|qsort)' "$bsearch_disassembly"; then
         fail "bsearch implementation retains a sorting/search helper"
     fi
 }

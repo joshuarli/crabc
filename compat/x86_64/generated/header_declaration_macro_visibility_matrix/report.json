@@ -43366,9 +43366,9 @@
     },
     {
       "candidate": {
-        "count": 33,
+        "count": 31,
         "kind_counts": {
-          "function": 13,
+          "function": 11,
           "macro": 12,
           "record": 4,
           "typedef": 4
@@ -43378,7 +43378,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_identity_count": 33,
+      "matched_identity_count": 31,
       "profile": "c11-gnu",
       "reference": {
         "count": 35,
@@ -43398,6 +43398,14 @@
         },
         {
           "kind": "function",
+          "name": "lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque"
         }
       ],
@@ -43406,9 +43414,9 @@
     },
     {
       "candidate": {
-        "count": 33,
+        "count": 31,
         "kind_counts": {
-          "function": 13,
+          "function": 11,
           "macro": 12,
           "record": 4,
           "typedef": 4
@@ -43418,7 +43426,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_identity_count": 33,
+      "matched_identity_count": 31,
       "profile": "cxx17-gnu",
       "reference": {
         "count": 35,
@@ -43438,6 +43446,14 @@
         },
         {
           "kind": "function",
+          "name": "lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque"
         }
       ],
@@ -43446,9 +43462,9 @@
     },
     {
       "candidate": {
-        "count": 26,
+        "count": 24,
         "kind_counts": {
-          "function": 9,
+          "function": 7,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -43458,7 +43474,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_identity_count": 26,
+      "matched_identity_count": 24,
       "profile": "c11-strict",
       "reference": {
         "count": 28,
@@ -43478,6 +43494,14 @@
         },
         {
           "kind": "function",
+          "name": "lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque"
         }
       ],
@@ -43486,9 +43510,9 @@
     },
     {
       "candidate": {
-        "count": 26,
+        "count": 24,
         "kind_counts": {
-          "function": 9,
+          "function": 7,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -43498,7 +43522,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_identity_count": 26,
+      "matched_identity_count": 24,
       "profile": "c11-posix-2008",
       "reference": {
         "count": 28,
@@ -43518,6 +43542,14 @@
         },
         {
           "kind": "function",
+          "name": "lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque"
         }
       ],
@@ -43526,9 +43558,9 @@
     },
     {
       "candidate": {
-        "count": 26,
+        "count": 24,
         "kind_counts": {
-          "function": 9,
+          "function": 7,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -43538,7 +43570,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_identity_count": 26,
+      "matched_identity_count": 24,
       "profile": "c11-xopen-700",
       "reference": {
         "count": 28,
@@ -43558,6 +43590,14 @@
         },
         {
           "kind": "function",
+          "name": "lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque"
         }
       ],
@@ -43566,9 +43606,9 @@
     },
     {
       "candidate": {
-        "count": 26,
+        "count": 24,
         "kind_counts": {
-          "function": 9,
+          "function": 7,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -43578,7 +43618,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_identity_count": 26,
+      "matched_identity_count": 24,
       "profile": "c11-bsd",
       "reference": {
         "count": 28,
@@ -43598,6 +43638,14 @@
         },
         {
           "kind": "function",
+          "name": "lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque"
         }
       ],
@@ -43606,9 +43654,9 @@
     },
     {
       "candidate": {
-        "count": 33,
+        "count": 31,
         "kind_counts": {
-          "function": 13,
+          "function": 11,
           "macro": 12,
           "record": 4,
           "typedef": 4
@@ -43618,7 +43666,7 @@
       "candidate_status": "ok",
       "comparison": "matched",
       "header": "search.h",
-      "matched_identity_count": 33,
+      "matched_identity_count": 31,
       "profile": "cxx17-strict",
       "reference": {
         "count": 35,
@@ -43635,6 +43683,14 @@
         {
           "kind": "function",
           "name": "insque"
+        },
+        {
+          "kind": "function",
+          "name": "lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch"
         },
         {
           "kind": "function",
@@ -66311,7 +66367,7 @@
       "1 pinned-musl header/profile rows are oracle-not-applicable",
       "declaration-form equality, record byte layouts, archive linkage, runtime behavior, family promotion, and public support remain outside this partial matrix"
     ],
-    "matched_identity_count": 288471,
+    "matched_identity_count": 288457,
     "mismatch_row_count": 0,
     "oracle_not_applicable_candidate_fact_count": 104,
     "oracle_not_applicable_row_count": 1,
@@ -66326,7 +66382,7 @@
     "reviewed_native_callable_extension_identity_count": 28,
     "reviewed_native_callable_extension_row_count": 28,
     "row_count": 1337,
-    "scope_cut_identity_count": 6784,
+    "scope_cut_identity_count": 6798,
     "source_form_comparison_counts": {
       "candidate-only-reviewed-native-callable-extension": 28,
       "candidate-only-reviewed-project-c-abi-extension": 56,

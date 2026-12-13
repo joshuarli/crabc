@@ -81,7 +81,7 @@ assert_static_closure() {
 assert_candidate_excludes_context_abi() {
     local symbol
 
-    for symbol in bsearch __qsort_r qsort_r lfind lsearch __tsearch_balance \
+    for symbol in bsearch __qsort_r qsort_r __tsearch_balance \
         tdelete tdestroy tfind tsearch twalk hcreate hcreate_r hdestroy \
         hdestroy_r hsearch hsearch_r; do
         if awk -v symbol="$symbol" '$8 == symbol { found = 1 } END { exit !found }' \
@@ -89,7 +89,7 @@ assert_candidate_excludes_context_abi() {
             fail "candidate accidentally selects ${symbol}"
         fi
     done
-    if grep -Eq '(__qsort_r|qsort_r|bsearch|lfind|lsearch)' "$disassembly"; then
+    if grep -Eq '(__qsort_r|qsort_r|bsearch)' "$disassembly"; then
         fail "qsort implementation retains an unrelated callback/search ABI"
     fi
 }

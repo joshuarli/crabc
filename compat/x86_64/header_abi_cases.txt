@@ -57,7 +57,6 @@ isatty	run_isatty_header_abi.sh
 issetugid	run_issetugid_header_abi.sh
 lchown	run_lchown_header_abi.sh
 legacy-misc	run_legacy_misc_header_abi.sh
-linear-search	run_linear_search_header_abi.sh
 linkat	run_linkat_header_abi.sh
 locale-multibyte	run_locale_multibyte_header_abi.sh
 locale-narrow	run_locale_narrow_header_abi.sh

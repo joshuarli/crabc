@@ -1,10 +1,9 @@
 //! Typed search and context-aware sorting operations.
 //!
-//! These operations are the native counterparts to the legacy `bsearch`,
-//! `lfind`, `lsearch`, and `qsort_r` exports.  They operate on Rust slices and
-//! values, so the comparator cannot observe untyped byte pointers and no C
-//! `errno` or allocator contract is involved.  The alloc-gated insertion
-//! operation exposes `Vec::try_reserve` failure as a typed error.
+//! These operations are the native counterparts to the legacy `bsearch` and
+//! `qsort_r` exports.  They operate on Rust slices and values, so the
+//! comparator cannot observe untyped byte pointers and no C `errno` or
+//! allocator contract is involved.
 
 use core::cmp::Ordering;
 
@@ -50,44 +49,6 @@ impl Search {
         Self::binary(slice, key, compare).map(|index| &slice[index])
     }
 
-    /// Returns the first linearly found index whose comparator reports equal.
-    #[must_use]
-    pub fn linear<T, F>(slice: &[T], key: &T, mut compare: F) -> Option<usize>
-    where
-        F: FnMut(&T, &T) -> Ordering,
-    {
-        slice
-            .iter()
-            .position(|element| compare(element, key) == Ordering::Equal)
-    }
-
-    /// Descriptive alias for [`Self::linear`].
-    #[must_use]
-    pub fn linear_search<T, F>(slice: &[T], key: &T, compare: F) -> Option<usize>
-    where
-        F: FnMut(&T, &T) -> Ordering,
-    {
-        Self::linear(slice, key, compare)
-    }
-
-    /// Returns a borrowed linear-search match.
-    #[must_use]
-    pub fn linear_find<'a, T, F>(slice: &'a [T], key: &T, compare: F) -> Option<&'a T>
-    where
-        F: FnMut(&T, &T) -> Ordering,
-    {
-        Self::linear(slice, key, compare).map(|index| &slice[index])
-    }
-
-    /// Names the linear operation after the C function it replaces.
-    #[must_use]
-    pub fn lfind<T, F>(slice: &[T], key: &T, compare: F) -> Option<usize>
-    where
-        F: FnMut(&T, &T) -> Ordering,
-    {
-        Self::linear(slice, key, compare)
-    }
-
     /// Names the binary operation after the C function it replaces.
     #[must_use]
     pub fn bsearch<T, F>(slice: &[T], key: &T, compare: F) -> Option<usize>
@@ -95,114 +56,6 @@ impl Search {
         F: FnMut(&T, &T) -> Ordering,
     {
         Self::binary(slice, key, compare)
-    }
-
-    /// Searches a vector and appends `value` if it is absent.
-    ///
-    /// This is the alloc-gated, ownership-preserving counterpart to
-    /// `lsearch`: reserve is attempted before the value is moved into the
-    /// vector, and allocation failure returns the original value in
-    /// [`InsertError`].
-    #[cfg(feature = "alloc")]
-    pub fn try_insert<T, F>(
-        values: &mut alloc::vec::Vec<T>,
-        value: T,
-        mut compare: F,
-    ) -> Result<InsertOutcome, InsertError<T>>
-    where
-        F: FnMut(&T, &T) -> Ordering,
-    {
-        if let Some(index) = Self::linear(values, &value, &mut compare) {
-            return Ok(InsertOutcome::Found { index });
-        }
-
-        if let Err(error) = values.try_reserve(1) {
-            return Err(InsertError { value, error });
-        }
-        let index = values.len();
-        values.push(value);
-        Ok(InsertOutcome::Inserted { index })
-    }
-
-    /// Explicitly names the operation after `lsearch`.
-    #[cfg(feature = "alloc")]
-    pub fn try_lsearch<T, F>(
-        values: &mut alloc::vec::Vec<T>,
-        value: T,
-        compare: F,
-    ) -> Result<InsertOutcome, InsertError<T>>
-    where
-        F: FnMut(&T, &T) -> Ordering,
-    {
-        Self::try_insert(values, value, compare)
-    }
-
-    /// Descriptive alias for [`Self::try_insert`].
-    #[cfg(feature = "alloc")]
-    pub fn linear_search_or_insert<T, F>(
-        values: &mut alloc::vec::Vec<T>,
-        value: T,
-        compare: F,
-    ) -> Result<InsertOutcome, InsertError<T>>
-    where
-        F: FnMut(&T, &T) -> Ordering,
-    {
-        Self::try_insert(values, value, compare)
-    }
-}
-
-/// The result of searching a collection which may append a missing value.
-#[cfg(feature = "alloc")]
-#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-pub enum InsertOutcome {
-    /// The value compared equal to an existing element.
-    Found { index: usize },
-    /// The value was appended at this index.
-    Inserted { index: usize },
-}
-
-#[cfg(feature = "alloc")]
-impl InsertOutcome {
-    /// Returns the matching or inserted index.
-    #[must_use]
-    pub const fn index(self) -> usize {
-        match self {
-            Self::Found { index } | Self::Inserted { index } => index,
-        }
-    }
-
-    /// Returns whether the operation appended a new element.
-    #[must_use]
-    pub const fn inserted(self) -> bool {
-        matches!(self, Self::Inserted { .. })
-    }
-
-    /// Returns whether an equal element was already present.
-    #[must_use]
-    pub const fn found(self) -> bool {
-        matches!(self, Self::Found { .. })
-    }
-}
-
-/// An allocation failure together with the value which was not inserted.
-#[cfg(feature = "alloc")]
-#[derive(Debug)]
-pub struct InsertError<T> {
-    value: T,
-    error: alloc::collections::TryReserveError,
-}
-
-#[cfg(feature = "alloc")]
-impl<T> InsertError<T> {
-    /// Returns the uninserted value, consuming the error.
-    pub fn into_value(self) -> T {
-        self.value
-    }
-
-    /// Returns the allocator's typed reserve failure.
-    #[must_use]
-    pub fn error(&self) -> &alloc::collections::TryReserveError {
-        &self.error
     }
 }
 
@@ -268,15 +121,11 @@ mod tests {
     use super::{CallbackSort, Search};
 
     #[test]
-    fn binary_and_linear_search_keep_comparator_order_explicit() {
+    fn binary_search_keeps_comparator_order_explicit() {
         let values = [1, 3, 5, 7, 9];
         assert_eq!(
             Search::binary(&values, &5, |left, right| left.cmp(right)),
             Some(2)
-        );
-        assert_eq!(
-            Search::linear(&values, &7, |left, right| left.cmp(right)),
-            Some(3)
         );
         assert_eq!(
             Search::bsearch(&values, &4, |left, right| left.cmp(right)),
@@ -305,19 +154,6 @@ mod tests {
             }
         });
         assert_eq!(values, [1, 2, 3, 4]);
-    }
-
-    #[cfg(feature = "alloc")]
-    #[test]
-    fn try_insert_reports_found_or_inserted_without_duplicate_values() {
-        let mut values = alloc::vec![2, 4];
-        let result = Search::try_insert(&mut values, 3, |left, right| left.cmp(right)).unwrap();
-        assert_eq!(result.index(), 2);
-        assert!(result.inserted());
-        let found = Search::try_lsearch(&mut values, 3, |left, right| left.cmp(right)).unwrap();
-        assert_eq!(found.index(), 2);
-        assert!(found.found());
-        assert_eq!(values, [2, 4, 3]);
     }
 
     #[test]

@@ -86,6 +86,16 @@
       "scope_cuts": [
         "n3-cut-getpass-v1"
       ]
+    },
+    {
+      "capability_count": 221,
+      "capability_ledger_sha256": "0f2d26da5d94a943111045eaa1aa5b5171ce4773e09698d6ba976fbdafd67c27",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: remove lfind/lsearch and the crabc-rs linear search and insert helpers.",
+      "scope_cuts": [
+        "n3-cut-lsearch-v1"
+      ]
     }
   ]
 }

@@ -38,24 +38,6 @@ static void test_hsearch(void) {
     hdestroy();
 }
 
-static int icmp(const void *a, const void *b) {
-    return *(const int*)a - *(const int*)b;
-}
-
-static void test_lsearch(void) {
-    int arr[16] = {1,2,3};
-    size_t n = 3;
-    int key = 2;
-    int *found = lfind(&key, arr, &n, sizeof(int), icmp);
-    if (!found || *found != 2) { puts("lfind fail"); exit(1); }
-    key = 5;
-    found = lsearch(&key, arr, &n, sizeof(int), icmp);
-    if (!found || *found != 5 || n != 4) { puts("lsearch fail"); exit(1); }
-    key = 5;
-    found = lfind(&key, arr, &n, sizeof(int), icmp);
-    if (!found || *found != 5) { puts("lfind after lsearch fail"); exit(1); }
-}
-
 static int tree_keys_visited = 0;
 static void tree_action(const void *node, VISIT which, int depth) {
     (void)node; (void)depth;
@@ -369,7 +351,6 @@ static void test_fwscanf(void) {
 
 int main(void) {
     test_hsearch();
-    test_lsearch();
     test_tsearch();
     test_fnmatch();
     test_mntent();

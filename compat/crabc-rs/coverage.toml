@@ -432,16 +432,16 @@ rationale = "These scalar operations have direct language or slice equivalents w
 [[capability]]
 id = "numeric.scalar-legacy-callback"
 kind = "semantic"
-symbols = ["bsearch", "lfind", "lsearch", "qsort_r"]
+symbols = ["bsearch", "qsort_r"]
 classification = "native-higher-level"
 status = "verified"
-rust_api = ["collections::{Search, InsertOutcome, CallbackSort}"]
-shared_impl = ["crabc_rs::collections typed slice/vector search and context-aware unstable sort"]
-native_boundary = "borrowed typed slices, alloc-gated Vec insertion, and an explicit mutable comparator context"
+rust_api = ["collections::{Search, CallbackSort}"]
+shared_impl = ["crabc_rs::collections typed slice binary search and context-aware unstable sort"]
+native_boundary = "borrowed typed slices and an explicit mutable comparator context"
 uses_public_c_abi = false
 uses_errno_tls = false
 evidence = ["crabc-rs/src/collections.rs"]
-rationale = "The native seam replaces raw comparator pointers and caller-maintained counts with typed slices, Vec ownership, and explicit callback state."
+rationale = "The native seam replaces raw comparator pointers and caller-maintained counts with typed slices and explicit callback state."
 
 [[capability]]
 id = "numeric.qsort-helper"

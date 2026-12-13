@@ -140,3 +140,12 @@ source_oracle = "Pinned musl 1.2.6 unistd.h and src/legacy/getpass.c"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer prompts for a password through the legacy terminal helper."
 headers = []
 members = ["getpass"]
+
+[[missing_reference_declaration_group]]
+id = "n3-cut-lsearch-v1"
+semantic_family = "libc.c-abi-compat"
+resolution = "scope-cut"
+source_oracle = "Pinned musl 1.2.6 search.h and src/search/lsearch.c"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the linear-search entry points."
+headers = []
+members = ["lfind", "lsearch"]

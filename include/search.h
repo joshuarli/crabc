@@ -33,11 +33,6 @@ void hdestroy_r(struct hsearch_data *);
 int hsearch_r(ENTRY, ACTION, ENTRY **, struct hsearch_data *);
 #endif
 
-void *lsearch(const void *, void *, size_t *, size_t,
-	int (*)(const void *, const void *));
-void *lfind(const void *, const void *, size_t *, size_t,
-	int (*)(const void *, const void *));
-
 void *tdelete(const void *__restrict, void **__restrict, int(*)(const void *, const void *));
 void *tfind(const void *, void *const *, int(*)(const void *, const void *));
 void *tsearch(const void *, void **, int (*)(const void *, const void *));

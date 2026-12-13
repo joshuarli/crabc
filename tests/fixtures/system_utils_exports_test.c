@@ -46,20 +46,12 @@ int main(void)
         return 12;
 
     {
-        /* lsearch may append one value, so reserve that caller-owned slot. */
-        int values[6] = {1, 3, 5, 7, 9};
+        int values[5] = {1, 3, 5, 7, 9};
         int key = 5;
         size_t count = 5;
         int *found = bsearch(&key, values, count, sizeof(values[0]), compare_ints);
         if (!found || *found != 5)
             return 13;
-        found = lfind(&key, values, &count, sizeof(values[0]), compare_ints);
-        if (!found || *found != 5)
-            return 14;
-        key = 6;
-        found = lsearch(&key, values, &count, sizeof(values[0]), compare_ints);
-        if (!found || *found != 6 || count != 6)
-            return 15;
 
         int sortable[] = {1, 4, 2, 3};
         int reverse = 1;

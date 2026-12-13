@@ -259,8 +259,6 @@ static int check_wide_records(void)
  * the array or tree being ordered, and no returned hash entry survives table
  * destruction. The normal allocation provider owns every scratch block. */
 struct callback_owner {
-    int linear[4];
-    size_t count;
     char hash_key[16];
     int hash_value;
     ENTRY *entry;
@@ -285,11 +283,8 @@ static void exercise_callback_owner(void)
     for (size_t index = 0; index < 48; ++index)
         if (grown[index] != 0x5a) owner->failed = 1;
     free(grown);
-    if (bsearch(&key, sorted, 4, sizeof key, compare_int) != sorted + 2 ||
-            lsearch(&key, owner->linear, &owner->count, sizeof key, compare_int)
-                != owner->linear + 1 || owner->count != 2 ||
-            lfind(&key, owner->linear, &owner->count, sizeof key, compare_int)
-                != owner->linear + 1) owner->failed = 1;
+    if (bsearch(&key, sorted, 4, sizeof key, compare_int) != sorted + 2)
+        owner->failed = 1;
     ENTRY lookup = { owner->hash_key, NULL };
     ENTRY *entry = hsearch(lookup, FIND);
     if (entry != owner->entry || !entry || entry->data != &owner->hash_value ||
@@ -343,8 +338,7 @@ static void destroy_allocating(void *key)
 
 static int check_reentrant_caller_ownership(void)
 {
-    struct callback_owner owner = { .linear = { 1 }, .count = 1,
-        .hash_key = "callback-owner", .hash_value = 41 };
+    struct callback_owner owner = { .hash_key = "callback-owner", .hash_value = 41 };
     ENTRY item = { owner.hash_key, &owner.hash_value };
     if (!hcreate(16) || !(owner.entry = hsearch(item, ENTER))) return 1;
     active_owner = &owner;
@@ -385,8 +379,7 @@ static int check_reentrant_caller_ownership(void)
     tdestroy(root, destroy_allocating);
     root = NULL;
     if (owner.destroyed != 4 || owner.destroyed_keys != 31 ||
-            !owner.calls || owner.count != 2 ||
-            owner.linear[1] != 3 || owner.hash_value != 41) owner.failed = 1;
+            !owner.calls || owner.hash_value != 41) owner.failed = 1;
     hdestroy();
     active_owner = NULL;
     return owner.failed ? 4 : 0;

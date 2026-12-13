@@ -1131,7 +1131,6 @@
         "ldexpf",
         "ldexpl",
         "ldiv",
-        "lfind",
         "lgamma",
         "lgamma_r",
         "lgammaf",
@@ -1175,7 +1174,6 @@
         "lround",
         "lroundf",
         "lroundl",
-        "lsearch",
         "lseek",
         "lsetxattr",
         "lstat",
@@ -12608,21 +12606,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 38,
-      "name": "lfind",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 341,
       "name": "lgamma",
@@ -13433,21 +13416,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "lsearch",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
       ]
     },
     {
@@ -22533,7 +22501,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 36,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -22595,7 +22563,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 42,
+      "line": 37,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23285,7 +23253,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 43,
+      "line": 38,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -23398,7 +23366,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 39,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -43855,21 +43823,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 38,
-      "name": "lfind",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 341,
       "name": "lgamma",
@@ -44696,21 +44649,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "lsearch",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
       ]
     },
     {
@@ -54778,7 +54716,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 36,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -54793,7 +54731,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 52,
+      "line": 47,
       "name": "tdestroy",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -54877,7 +54815,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 42,
+      "line": 37,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55567,7 +55505,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 43,
+      "line": 38,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -55680,7 +55618,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 39,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -74849,21 +74787,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 38,
-      "name": "lfind",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 341,
       "name": "lgamma",
@@ -75612,21 +75535,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "lsearch",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
       ]
     },
     {
@@ -83628,7 +83536,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 36,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -83658,7 +83566,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 42,
+      "line": 37,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -84305,7 +84213,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 43,
+      "line": 38,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -84418,7 +84326,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 39,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -101294,21 +101202,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 38,
-      "name": "lfind",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 341,
       "name": "lgamma",
@@ -102037,21 +101930,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "lsearch",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
       ]
     },
     {
@@ -109187,7 +109065,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 36,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -109217,7 +109095,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 42,
+      "line": 37,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -109674,7 +109552,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 43,
+      "line": 38,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -109787,7 +109665,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 39,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -127520,21 +127398,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 38,
-      "name": "lfind",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 341,
       "name": "lgamma",
@@ -128303,21 +128166,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "lsearch",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
       ]
     },
     {
@@ -136819,7 +136667,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 36,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -136881,7 +136729,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 42,
+      "line": 37,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -137530,7 +137378,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 43,
+      "line": 38,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -137643,7 +137491,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 39,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -157213,21 +157061,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 38,
-      "name": "lfind",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 341,
       "name": "lgamma",
@@ -158054,21 +157887,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "lsearch",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
       ]
     },
     {
@@ -168136,7 +167954,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 36,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -168151,7 +167969,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 52,
+      "line": 47,
       "name": "tdestroy",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -168235,7 +168053,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 42,
+      "line": 37,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -168925,7 +168743,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 43,
+      "line": 38,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -169038,7 +168856,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 39,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -189167,21 +188985,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 38,
-      "name": "lfind",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "math.h",
       "line": 341,
       "name": "lgamma",
@@ -190008,21 +189811,6 @@
       "visible_from_headers": [
         "math.h",
         "tgmath.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "search.h",
-      "line": 36,
-      "name": "lsearch",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))",
-      "visible_from_headers": [
-        "search.h"
       ]
     },
     {
@@ -200090,7 +199878,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 41,
+      "line": 36,
       "name": "tdelete",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -200105,7 +199893,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 52,
+      "line": 47,
       "name": "tdestroy",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -200189,7 +199977,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 42,
+      "line": 37,
       "name": "tfind",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -200879,7 +200667,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 43,
+      "line": 38,
       "name": "tsearch",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -200992,7 +200780,7 @@
       "classification": "external",
       "declaration_kind": "function",
       "declaring_header": "search.h",
-      "line": 44,
+      "line": 39,
       "name": "twalk",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -210353,6 +210141,32 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "search.h",
+      "line": 42,
+      "name": "lfind",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 40,
+      "name": "lsearch",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
       "profile": "c11-bsd",
@@ -210578,6 +210392,32 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "search.h",
+      "line": 42,
+      "name": "lfind",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 40,
+      "name": "lsearch",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
       "profile": "c11-gnu",
@@ -210712,6 +210552,32 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "search.h",
+      "line": 42,
+      "name": "lfind",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 40,
+      "name": "lsearch",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
       "profile": "c11-posix-2008",
@@ -210818,6 +210684,32 @@
       "declaring_header": "search.h",
       "line": 37,
       "name": "insque",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 42,
+      "name": "lfind",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 40,
+      "name": "lsearch",
       "profile": "c11-strict",
       "reference_classification": "external",
       "tree": "comparison",
@@ -210966,6 +210858,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 42,
+      "name": "lfind",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 40,
+      "name": "lsearch",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
       ]
     },
     {
@@ -211180,6 +211098,32 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "search.h",
+      "line": 42,
+      "name": "lfind",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 40,
+      "name": "lsearch",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
       "profile": "cxx17-gnu",
@@ -211399,6 +211343,32 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 42,
+      "name": "lfind",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "search.h",
+      "line": 40,
+      "name": "lsearch",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "search.h"
       ]
     },
     {
@@ -435634,18 +435604,18 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 19240,
+      "external": 19226,
       "inline": 518,
       "macro": 5202,
-      "missing": 93
+      "missing": 107
     },
     "callable_provider_counts": {
       "declared_unverified_feature_archives": 310,
-      "default_static": 1148,
+      "default_static": 1146,
       "unprovided": 11,
       "verified_feature_archives": 41
     },
-    "candidate_external_callable_count": 1510,
+    "candidate_external_callable_count": 1508,
     "candidate_public_header_count": 190,
     "complete": false,
     "incomplete_reasons": [

@@ -52095,9 +52095,9 @@
     },
     {
       "candidate": {
-        "count": 33,
+        "count": 31,
         "kind_counts": {
-          "function": 13,
+          "function": 11,
           "macro": 12,
           "record": 4,
           "typedef": 4
@@ -52110,7 +52110,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 33,
+        "matched_count": 31,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52134,6 +52134,16 @@
         },
         {
           "kind": "function",
+          "name": "lfind",
+          "signature": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch",
+          "signature": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
         }
@@ -52141,9 +52151,9 @@
     },
     {
       "candidate": {
-        "count": 33,
+        "count": 31,
         "kind_counts": {
-          "function": 13,
+          "function": 11,
           "macro": 12,
           "record": 4,
           "typedef": 4
@@ -52156,7 +52166,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 33,
+        "matched_count": 31,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52180,6 +52190,16 @@
         },
         {
           "kind": "function",
+          "name": "lfind",
+          "signature": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch",
+          "signature": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
         }
@@ -52187,9 +52207,9 @@
     },
     {
       "candidate": {
-        "count": 26,
+        "count": 24,
         "kind_counts": {
-          "function": 9,
+          "function": 7,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -52202,7 +52222,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 26,
+        "matched_count": 24,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52226,6 +52246,16 @@
         },
         {
           "kind": "function",
+          "name": "lfind",
+          "signature": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch",
+          "signature": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
         }
@@ -52233,9 +52263,9 @@
     },
     {
       "candidate": {
-        "count": 26,
+        "count": 24,
         "kind_counts": {
-          "function": 9,
+          "function": 7,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -52248,7 +52278,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 26,
+        "matched_count": 24,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52272,6 +52302,16 @@
         },
         {
           "kind": "function",
+          "name": "lfind",
+          "signature": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch",
+          "signature": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
         }
@@ -52279,9 +52319,9 @@
     },
     {
       "candidate": {
-        "count": 26,
+        "count": 24,
         "kind_counts": {
-          "function": 9,
+          "function": 7,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -52294,7 +52334,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 26,
+        "matched_count": 24,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52318,6 +52358,16 @@
         },
         {
           "kind": "function",
+          "name": "lfind",
+          "signature": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch",
+          "signature": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
         }
@@ -52325,9 +52375,9 @@
     },
     {
       "candidate": {
-        "count": 26,
+        "count": 24,
         "kind_counts": {
-          "function": 9,
+          "function": 7,
           "macro": 12,
           "record": 1,
           "typedef": 4
@@ -52340,7 +52390,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 26,
+        "matched_count": 24,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52364,6 +52414,16 @@
         },
         {
           "kind": "function",
+          "name": "lfind",
+          "signature": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch",
+          "signature": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lsearch"
+        },
+        {
+          "kind": "function",
           "name": "remque",
           "signature": "void (void *)|mangled=remque"
         }
@@ -52371,9 +52431,9 @@
     },
     {
       "candidate": {
-        "count": 33,
+        "count": 31,
         "kind_counts": {
-          "function": 13,
+          "function": 11,
           "macro": 12,
           "record": 4,
           "typedef": 4
@@ -52386,7 +52446,7 @@
         "candidate_only_count": 0,
         "incompatible": [],
         "incompatible_count": 0,
-        "matched_count": 33,
+        "matched_count": 31,
         "reference_only": [],
         "reference_only_count": 0
       },
@@ -52407,6 +52467,16 @@
           "kind": "function",
           "name": "insque",
           "signature": "void (void *, void *)|mangled=insque"
+        },
+        {
+          "kind": "function",
+          "name": "lfind",
+          "signature": "void *(const void *, const void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lfind"
+        },
+        {
+          "kind": "function",
+          "name": "lsearch",
+          "signature": "void *(const void *, void *, size_t *, size_t, int (*)(const void *, const void *))|mangled=lsearch"
         },
         {
           "kind": "function",

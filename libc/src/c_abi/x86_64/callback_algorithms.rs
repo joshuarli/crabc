@@ -4,7 +4,7 @@
 //! same-address GNU/BSD `qsort_r` alias. It delegates the stateless,
 //! allocation-free smoothsort worker to the separate qsort.rs leaf so qsort's
 //! standalone static candidate cannot extract this context-bearing ABI. It is
-//! not public `qsort`, `bsearch`, lfind/lsearch, `search.h` trees or hashes,
+//! not public `qsort`, `bsearch`, `search.h` trees or hashes,
 //! locale-aware ordering, callback registration, C++ exception or C longjmp
 //! transport across Rust, libc.so, a CRT, a loader, or a sysroot.
 //!

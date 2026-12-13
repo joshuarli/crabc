@@ -78,6 +78,18 @@
       "resolution": "scope-cut",
       "semantic_family": "libc.c-abi-compat",
       "source_oracle": "Pinned musl 1.2.6 unistd.h and src/legacy/getpass.c"
+    },
+    {
+      "headers": [],
+      "id": "n3-cut-lsearch-v1",
+      "members": [
+        "lfind",
+        "lsearch"
+      ],
+      "reason": "N3 scope cut: no XSH or Asterinas guest consumer calls the linear-search entry points.",
+      "resolution": "scope-cut",
+      "semantic_family": "libc.c-abi-compat",
+      "source_oracle": "Pinned musl 1.2.6 search.h and src/search/lsearch.c"
     }
   ],
   "oracle": "Pinned musl 1.2.6",
@@ -928,7 +940,6 @@
         "ldexpf",
         "ldexpl",
         "ldiv",
-        "lfind",
         "lgamma",
         "lgamma_r",
         "lgammaf",
@@ -972,7 +983,6 @@
         "lround",
         "lroundf",
         "lroundl",
-        "lsearch",
         "lseek",
         "lsetxattr",
         "lstat",
@@ -1752,9 +1762,9 @@
     "runtime_semantics": false
   },
   "summary": {
-    "candidate_external_callable_count": 1510,
+    "candidate_external_callable_count": 1508,
     "declared_unverified_feature_callable_count": 310,
-    "default_static_callable_count": 1148,
+    "default_static_callable_count": 1146,
     "deferred_resolution_counts": {
       "compiler-builtin": 1,
       "consumer-supplied": 1,
@@ -1763,8 +1773,8 @@
     "final_provider_archive_closure_complete": false,
     "header_declaration_parity_complete": false,
     "header_ownership_routing_complete": true,
-    "missing_reference_declaration_name_count": 16,
-    "missing_reference_declaration_record_count": 93,
+    "missing_reference_declaration_name_count": 18,
+    "missing_reference_declaration_record_count": 107,
     "missing_reference_declaration_routing_complete": true,
     "primary_disposition_exact_coverage": true,
     "reviewed_native_callable_extension_provider_route_count": 1,
