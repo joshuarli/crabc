@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 36
+Next: 37
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -44,6 +44,15 @@ Next: 36
 - **Where:** scripts/native_build_tools.py `environment()` (`RUSTC_WRAPPER=/usr/local/bin/kache`, `KACHE_CACHE_DIR=.work/<arch>/kache`); scripts/build_x86_64_owned_dynamic_sysroot.py; libc/build.rs:82 and libc/src/c_abi/x86_64/static_archive_member.rs:40
 - **Problem:** `dynamic-products` builds the installed product and then a second one to compare with it. In the `83e219ecb` run the second build's crabc-libc (`c`) was a kache `local_hit` in 18 s under the same key `2323d728…` as the first build's 289 s miss. Every dependency, build script, the builtins, the CRT objects and both attachment objects also hit; only `ldso` compiled, because its `--emit=dep-info` output is not cacheable. The comparison therefore shows that the cache returns what it stored, not that two compilations agree. The static reproduction does recompile libc, but by accident: it `include!`s `$OUT_DIR/musl_objects/<stem>.rs`, and `OUT_DIR` sits under a random stage tempdir, so its key changes on every build. Events are in Lisa's `.work/wt/f3-release-integrated/.work/x86_64/kache/events.jsonl`.
 - **Recommendation:** Give the second build its own empty `KACHE_CACHE_DIR` (or no wrapper) so it compiles, and decide whether that cost (about 5 minutes of libc compile at Lisa's usual load) belongs in the `correctness` profile. Acceptance: the second build's kache events record misses for crabc-libc and the products still compare equal.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### CRAB-36 · P3 · The perf engine fixture sometimes reports zero thread CPU time, so the m9 gate module flakes
+
+- **Area:** Harness tests, allocator perf engine
+- **Where:** compat/allocator/perf-x86_64/engine-fixture.c (per-thread `CLOCK_THREAD_CPUTIME_ID` brackets); compat/allocator/perf_engine_x86_64.py `parse_timed_output`; compat/allocator/tests/test_perf_engine_x86_64.py `FixturePeakHookTests.test_every_timed_driver_pauses_once_at_its_peak_state`, run by compat/allocator/tests/test_x86_64_m9_gate.py
+- **Problem:** At main `e8dbfba3f` in the pinned image on threadripper, the `realloc_grow` peak-hook case fails about one run in three with `fixture batch record must have positive time, CPU time, and operation count: 'batch ns=185143 cpu_ns=0 ops=36'`. The batch is too short for the participant's thread CPU clock to advance. The test checks peak-hook pausing, not timing, but it runs a real timed sample through the strict parser. So `scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all` is not deterministic. It passed twice and failed once in three consecutive runs of the module, once each with and without network.
+- **Recommendation:** Give the peak-hook test batches long enough to register CPU time, or have it parse with the peak-hook grammar alone. Keep the strict positive-CPU check for real measurements. Acceptance: the module passes twenty consecutive runs in the image.
 - **Fix with:** root-cause
 - **Effort:** S
 
