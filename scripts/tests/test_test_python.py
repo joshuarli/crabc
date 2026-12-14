@@ -1015,5 +1015,16 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(self.run_roots, [])
 
 
+class SharedScratchRootTests(unittest.TestCase):
+    def test_a_run_creates_the_shared_scratch_roots_modules_put_temporary_directories_in(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / ".work/tmp") as raw:
+            checkout = Path(raw).resolve()
+            with mock.patch.object(RUNNER_MODULE, "REPOSITORY_ROOT", checkout):
+                run_root = RUNNER_MODULE.new_run_root()
+            self.assertEqual(run_root.parent, checkout / ".work/python-test-runs")
+            self.assertTrue((checkout / ".work/tmp").is_dir())
+            self.assertTrue((checkout / ".work/x86_64/tmp").is_dir())
+
+
 if __name__ == "__main__":
     unittest.main()

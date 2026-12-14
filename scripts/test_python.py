@@ -43,6 +43,7 @@ from typing import Final
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[1]
 WORK_ROOT_NAME: Final = ".work"
 RUN_ROOT_NAME: Final = "python-test-runs"
+SHARED_SCRATCH_ROOTS: Final = (Path("tmp"), Path("x86_64/tmp"))
 DEFAULT_JOBS_CAP: Final = 4
 MAX_JOBS: Final = 8
 DEFAULT_TIMEOUT_SECONDS: Final = 300.0
@@ -1402,6 +1403,8 @@ def new_run_root() -> Path:
         "Python test run directory",
         create=True,
     )
+    for scratch in SHARED_SCRATCH_ROOTS:
+        require_directory_without_symlink(work_root / scratch, "shared test scratch directory", create=True)
     return Path(tempfile.mkdtemp(prefix="run-", dir=runs_root)).resolve(strict=True)
 
 
