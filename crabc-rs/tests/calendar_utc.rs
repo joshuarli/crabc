@@ -99,3 +99,15 @@ fn time_reads_a_current_second_from_the_direct_clock() {
     let after = time::wall_clock().expect("wall clock query").seconds();
     assert!((before..=after).contains(&current));
 }
+
+#[test]
+fn civil_time_round_trips_across_the_signed_32_bit_boundary() {
+    // These adjacent inputs catch a truncation or sign flip, not only the
+    // ability to represent some distant future date.
+    for (seconds, second) in [(2_147_483_647, 7), (2_147_483_648, 8), (2_147_483_649, 9)] {
+        let date = time::gmtime(seconds).expect("2038 boundary is representable");
+        assert_eq!((date.year(), date.month(), date.day()), (2038, 1, 19));
+        assert_eq!((date.hour(), date.minute(), date.second()), (3, 14, second));
+        assert_eq!(time::timegm(&date), Ok(seconds));
+    }
+}
