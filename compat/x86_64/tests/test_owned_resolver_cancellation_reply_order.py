@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PROBE = ROOT / 'compat/x86_64/owned_resolver_cancellation_probe.c'
 sys.path.insert(0, str(ROOT / 'compat/x86_64'))
 import owned_resolver_cancellation as cancellation  # noqa: E402
+from test_owned_resolver_cancellation_contract import BASE_OBSERVATION  # noqa: E402
 
 
 class ResolverCancellationReplyOrderTests(unittest.TestCase):
