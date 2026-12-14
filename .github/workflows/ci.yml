@@ -57,6 +57,30 @@ jobs:
         run: python3 -B compat/x86_64/source_image_toolchain_check.py
       - name: Fetch locked dependencies
         run: scripts/lanes/rust-check.sh cargo fetch --locked
+      - name: Temporary native Crabc review qualification (do not merge)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'review/crabc-native-qualification' }}
+        timeout-minutes: 35
+        run: |
+          result=0
+          if python3 -B -m unittest \
+            unwinder.tests.test_owned_rust_link.OwnedRustLinkContract.test_final_elf_requires_one_nonexecuting_stack_segment \
+            unwinder.tests.test_owned_rust_link.OwnedRustLinkContract.test_final_elf_check_rejects_executable_stack_from_readelf; then
+            echo 'PASS: owned ELF GNU_STACK unit checks'
+          else
+            echo '::error::FAIL: owned ELF GNU_STACK unit checks'
+            result=1
+          fi
+          for gate in libc-memory libc-clock-nanosleep owned-static-sysroot owned-environment-lifecycle; do
+            echo "::group::$gate"
+            if ./scripts/dev-x86_64.sh "$gate"; then
+              echo "PASS: $gate"
+            else
+              echo "::error::FAIL: $gate"
+              result=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$result"
       - name: Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)
         timeout-minutes: 30
         run: |

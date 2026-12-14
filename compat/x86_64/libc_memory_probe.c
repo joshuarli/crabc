@@ -280,6 +280,51 @@ static int test_guarded_copy_and_set(void)
 	return 0;
 }
 
+/* Read-only input and byte-level red zones catch accesses that do not
+   reach either guard page (including a copy that writes its source). */
+static int test_read_only_copy_source(void)
+{
+	struct guarded input, output;
+	static const size_t sizes[] = { 0, 1, 15, 16, 17, 63, 64, 65, 127, 128,
+		129, 255, 256, 257, 4095, 4096, 4097, 65543, 262144 };
+	enum { RED_ZONE = 64, SENTINEL = 0x6d };
+
+	if (guarded_map(&input) != 0 || guarded_map(&output) != 0)
+		return 80;
+	fill(input.start, GUARDED_SPAN, 23U);
+	if (mprotect(input.start, GUARDED_SPAN, PROT_READ) != 0)
+		return 81;
+
+	for (size_t i = 0; i < sizeof sizes / sizeof sizes[0]; i++) {
+		size_t length = sizes[i];
+
+		for (size_t alignment = 0; alignment < 16; alignment++) {
+			const unsigned char *source = i % 2 ? input.start + alignment
+				: input.end - length - alignment;
+			unsigned char *destination = output.start + RED_ZONE + alignment;
+
+			for (int operation = 0; operation < 3; operation++) {
+				for (size_t j = 0; j < length + 2 * RED_ZONE; j++)
+					(destination - RED_ZONE)[j] = SENTINEL;
+
+				void *result = operation == 0 ? memcpy(destination, source, length)
+					: operation == 1 ? memmove(destination, source, length)
+					: memset(destination, 0x1a5, length);
+				if (result != destination || !direction_flag_is_clear())
+					return 82;
+				for (size_t j = 0; j < length; j++)
+					if (destination[j] != (operation == 2 ? 0xa5 : source[j]))
+						return 83;
+				for (size_t j = 0; j < RED_ZONE; j++)
+					if ((destination - RED_ZONE)[j] != SENTINEL ||
+						destination[length + j] != SENTINEL)
+						return 84;
+			}
+		}
+	}
+	return guarded_unmap(&input) != 0 || guarded_unmap(&output) != 0 ? 85 : 0;
+}
+
 /* Overlapping moves in both directions, each flush against a guard. */
 static int test_guarded_memmove(void)
 {
@@ -427,6 +472,8 @@ int main(void)
 	if ((result = test_guarded_copy_and_set()) != 0)
 		return result;
 	if ((result = test_guarded_memmove()) != 0)
+		return result;
+	if ((result = test_read_only_copy_source()) != 0)
 		return result;
 	return test_guarded_compare();
 }

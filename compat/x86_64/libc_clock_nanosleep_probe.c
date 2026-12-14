@@ -8,7 +8,8 @@
  * remaining storage on errors and completed retries. Fixture-local raw
  * clock_gettime/setitimer calls and the already
  * selected simple sigaction/mask boundary merely make interruptions
- * deterministic; they do not select C clock queries, interval timers,
+ * deterministic. Only the shifted-clock case uses public clock_gettime.
+ * No fixture path selects interval timers,
  * generic signal policy, pthread cancellation, CRT, loader, sysroot, or
  * public x86 support.
  */
@@ -378,6 +379,56 @@ cleanup:
     return restore_interrupt_handler(&saved_action, &saved_mask) == 0 ? status : 5;
 }
 
+/* Synthetic clock view stays in the fixture, outside published libc.
+ * Translate whole seconds only, using distinct offsets to catch a wrong
+ * clock domain, and reject arithmetic overflow before a kernel call. */
+static int shift_time(const struct timespec *source, long offset,
+    struct timespec *view)
+{
+    long seconds;
+    if (__builtin_add_overflow(source->tv_sec, offset, &seconds))
+        return EOVERFLOW;
+    view->tv_sec = seconds;
+    view->tv_nsec = source->tv_nsec;
+    return 0;
+}
+
+static int check_shifted_deadline(int clock_id, long offset, const char *label)
+{
+    struct timespec real, view, kernel_deadline, observed;
+    struct timespec remaining = { 123, 456 };
+    const struct timespec overflow = { __LONG_MAX__, 0 };
+    const int preserved_errno = EBUSY;
+
+    errno = preserved_errno;
+    if (clock_gettime(clock_id, &real) != 0 || errno != preserved_errno ||
+        shift_time(&real, offset, &view) != 0 ||
+        (clock_id == CLOCK_REALTIME && view.tv_sec <= 2147483647L) ||
+        (clock_id == CLOCK_MONOTONIC && view.tv_sec >= 0) ||
+        view.tv_nsec != real.tv_nsec)
+        return 1;
+    view.tv_nsec += 20000000L;
+    if (view.tv_nsec >= 1000000000L) {
+        view.tv_nsec -= 1000000000L;
+        if (__builtin_add_overflow(view.tv_sec, 1L, &view.tv_sec))
+            return 2;
+    }
+    if (shift_time(&view, -offset, &kernel_deadline) != 0 ||
+        !less_than_request(&real, &kernel_deadline) ||
+        clock_nanosleep(clock_id, TIMER_ABSTIME, &kernel_deadline,
+            &remaining) != 0 || errno != preserved_errno ||
+        remaining.tv_sec != 123 || remaining.tv_nsec != 456 ||
+        raw_clock_gettime(clock_id, &observed) != 0 ||
+        less_than_request(&observed, &kernel_deadline) ||
+        shift_time(&observed, offset, &observed) != 0 ||
+        less_than_request(&observed, &view))
+        return 3;
+    if (shift_time(&overflow, 1, &remaining) != EOVERFLOW ||
+        remaining.tv_sec != 123 || remaining.tv_nsec != 456)
+        return 4;
+    return emit(label) == 0 ? 0 : 5;
+}
+
 static int check_nanosleep(void)
 {
     const struct timespec zero = { 0, 0 };
@@ -466,6 +517,14 @@ int crabc_x86_64_clock_nanosleep_probe(void)
         "realtime-absolute-retry=deadline\n");
     if (status != 0)
         return 35 + status;
+    status = check_shifted_deadline(CLOCK_REALTIME, 2147483648L,
+        "realtime-shifted-deadline=post-2038\n");
+    if (status != 0)
+        return 55 + status;
+    status = check_shifted_deadline(CLOCK_MONOTONIC, -4294967296L,
+        "monotonic-shifted-deadline=inverse\n");
+    if (status != 0)
+        return 60 + status;
     status = check_nanosleep();
     if (status != 0)
         return 40 + status;

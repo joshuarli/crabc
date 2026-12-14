@@ -309,6 +309,32 @@ static void run_spawn_environment(void)
     CHECK(clearenv() == 0);
 }
 
+/* PATH lookup in the retained spawn consumer must re-read caller-owned
+ * putenv storage between calls. The explicit child environment is unrelated
+ * to executable search and must not leak back into the parent. */
+static void run_spawn_borrowed_path(void)
+{
+    char search[] = "PATH=/crabc-missing-search-directory";
+    static char child_path[] = "PATH=/crabc-not-the-search-path";
+    char *const child_environment[] = { child_path, NULL };
+    char *const arguments[] = { "consumer", "spawn-path-child", NULL };
+    pid_t child = (pid_t)-1;
+
+    CHECK(putenv(search) == 0);
+    CHECK(getenv("PATH") == search + sizeof("PATH=") - 1);
+    CHECK(posix_spawnp(&child, arguments[0], NULL, NULL, arguments,
+        child_environment) == ENOENT);
+    CHECK(child == (pid_t)-1);
+
+    search[sizeof("PATH=/") - 1] = '\0';
+    CHECK(text_equal(getenv("PATH"), "/"));
+    CHECK(posix_spawnp(&child, arguments[0], NULL, NULL, arguments,
+        child_environment) == 0);
+    wait_for_exit(child, 0);
+    CHECK(getenv("PATH") == search + sizeof("PATH=") - 1);
+    CHECK(unsetenv("PATH") == 0 && getenv("PATH") == NULL);
+}
+
 static void run_putenv_inheritance(void)
 {
     static char aliased_entry[] = "ALIAS=first!";
@@ -473,6 +499,11 @@ int main(int argc, char **argv)
             run_spawn_child();
             return 0;
         }
+        if (text_equal(argv[1], "spawn-path-child")) {
+            CHECK(text_equal(getenv("PATH"), "/crabc-not-the-search-path"));
+            CHECK(environ != NULL && environ[0] != NULL && environ[1] == NULL);
+            return 0;
+        }
         if (text_equal(argv[1], "inherit-child")) {
             run_inherit_child();
             return 0;
@@ -507,6 +538,7 @@ int main(int argc, char **argv)
     run_fork_snapshot();
     run_exec_environment();
     run_spawn_environment();
+    run_spawn_borrowed_path();
     CHECK(write(1, "environment-lifecycle-ok\n",
         sizeof("environment-lifecycle-ok\n") - 1) ==
         (ssize_t)(sizeof("environment-lifecycle-ok\n") - 1));
