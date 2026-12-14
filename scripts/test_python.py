@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Run selected unittest modules in isolated, bounded worker processes.
+"""Run selected unittest and XSH test modules in isolated, bounded workers.
 
 The runner deliberately has a small surface: select every tracked
-``test_*.py`` module, a directory of them, or one or more files, then each
-ordinary file gets one Python process. Modules listed in CASE_SHARDED_MODULES
+``test_*.py`` and ``test-*.xsh`` module, a directory of them, or one or more
+files, then each ordinary file gets one worker process. An XSH module sits
+directly in a ``tests/`` directory, runs under the ``xsht`` of a crabc image,
+and is skipped with the reason elsewhere. Modules listed in CASE_SHARDED_MODULES
 are bounded into selected-case workers by default. This keeps module globals,
 patches, and ``tempfile`` state from leaking between tests without making the
 suite depend on a test framework.
@@ -11,8 +13,8 @@ suite depend on a test framework.
 A module that needs a particular environment names it in a top-level
 ``TEST_ENVIRONMENT = "<name>"`` assignment (see ``TestEnvironment``). The runner
 reads it without importing the module and skips the module, with the reason,
-wherever that environment is absent. A module without the assignment runs
-everywhere.
+wherever that environment is absent. A Python module without the assignment
+runs everywhere.
 """
 
 from __future__ import annotations
@@ -50,6 +52,9 @@ DEFAULT_TIMEOUT_SECONDS: Final = 300.0
 DEFAULT_CASE_SHARD_SIZE: Final = 40
 TERMINATION_GRACE_SECONDS: Final = 2.0
 LOG_TAIL_BYTES: Final = 64 * 1024
+PYTHON_TEST_PATTERN: Final = "test_*.py"
+XSH_TEST_PATTERN: Final = "test-*.xsh"
+XSH_TEST_DIRECTORY: Final = "tests"
 RESULT_PREFIX: Final = "CRABC_PYTHON_TEST_RESULT "
 PROGRESS_PREFIX: Final = "CRABC_PYTHON_TEST_PROGRESS "
 PARITY_LEDGER_TEST_MODULE: Final = "compat/x86_64/tests/test_parity_ledger.py"
@@ -82,6 +87,7 @@ class TestEnvironment(enum.Enum):
     LINUX_X86_64 = "linux-x86_64"
     IMAGE = "image"
     IMAGE_OFFLINE = "image-offline"
+    CRABC_IMAGE = "crabc-image"
     LINUX_HOST = "linux-host"
     AARCH64 = "aarch64"
     SUPPLIED_PRODUCT = "supplied-product"
@@ -96,6 +102,7 @@ class TestEnvironment(enum.Enum):
                 "the pinned x86-64 image without network "
                 "(CRABC_RUST_CHECK_NETWORK=none scripts/lanes/rust-check.sh)"
             ),
+            TestEnvironment.CRABC_IMAGE: "the pinned XSH of a crabc image, x86-64 or AArch64",
             TestEnvironment.LINUX_HOST: (
                 "a Linux/x86-64 host outside the pinned image, with Docker and the pinned image"
             ),
@@ -115,17 +122,19 @@ class HostEnvironment:
     in_pinned_image: bool
     offline: bool
     docker: bool
+    in_crabc_image: bool
 
     @classmethod
     def detect(cls) -> HostEnvironment:
         linux = sys.platform == "linux"
         machine = platform.machine()
-        in_pinned_image = linux and machine == "x86_64" and PINNED_IMAGE_MARKER.is_file()
+        in_crabc_image = linux and PINNED_IMAGE_MARKER.is_file()
+        in_pinned_image = in_crabc_image and machine == "x86_64"
         offline = linux and not any(
             entry.name != "lo" and entry.is_dir() for entry in NETWORK_INTERFACES.iterdir()
         )
         docker = shutil.which("docker") is not None
-        return cls(linux, machine, in_pinned_image, offline, docker)
+        return cls(linux, machine, in_pinned_image, offline, docker, in_crabc_image)
 
     def satisfies(self, required: TestEnvironment) -> bool:
         linux_x86_64 = self.linux and self.machine == "x86_64"
@@ -137,6 +146,7 @@ class HostEnvironment:
             TestEnvironment.LINUX_HOST: linux_x86_64 and not self.in_pinned_image and self.docker,
             TestEnvironment.AARCH64: self.linux and self.machine == "aarch64",
             TestEnvironment.SUPPLIED_PRODUCT: False,
+            TestEnvironment.CRABC_IMAGE: self.in_crabc_image,
         }[required]
 
 
@@ -355,6 +365,8 @@ def tracked_modules(pattern: str) -> list[Path]:
 def required_environment(module: Path) -> TestEnvironment | None:
     """Read a module's top-level TEST_ENVIRONMENT literal without importing it."""
 
+    if module.suffix == ".xsh":
+        return TestEnvironment.CRABC_IMAGE
     try:
         tree = ast.parse(module.read_bytes(), filename=relative_to_repository(module))
     except (OSError, SyntaxError) as error:
@@ -402,26 +414,39 @@ def partition_by_environment(
 def select_modules(args: argparse.Namespace) -> list[Path]:
     """Turn the focused command-line selection into a stable module list."""
 
+    patterns = (PYTHON_TEST_PATTERN, XSH_TEST_PATTERN) if args.pattern is None else (args.pattern,)
     if args.all:
-        modules = tracked_modules(args.pattern)
+        modules = sorted(
+            {module for pattern in patterns for module in tracked_modules(pattern)},
+            key=relative_to_repository,
+        )
     elif args.directory is not None:
         directory = resolve_selected_path(args.directory, "test directory")
         if not directory.is_dir():
             raise TestPythonError(f"test directory must be a directory: {args.directory}")
-        modules = module_paths_in_directory(directory, args.pattern)
+        modules = sorted(
+            {module for pattern in patterns for module in module_paths_in_directory(directory, pattern)},
+            key=relative_to_repository,
+        )
     else:
         modules = []
         seen: set[Path] = set()
         for raw in args.modules:
             module = resolve_selected_path(raw, "test module")
-            if module.suffix != ".py" or not module.is_file():
-                raise TestPythonError(f"test module must be a regular Python file: {raw}")
+            if module.suffix not in (".py", ".xsh") or not module.is_file():
+                raise TestPythonError(f"test module must be a regular Python or XSH file: {raw}")
             if module not in seen:
                 modules.append(module)
                 seen.add(module)
 
     if not modules:
         raise TestPythonError("discovery error: selection matched zero test modules")
+    for module in modules:
+        if module.suffix == ".xsh" and module.parent.name != XSH_TEST_DIRECTORY:
+            raise TestPythonError(
+                f"discovery error: XSH test module must sit directly in a "
+                f"{XSH_TEST_DIRECTORY}/ directory: {relative_to_repository(module)}"
+            )
     return modules
 
 
@@ -491,6 +516,8 @@ def jobs_for_modules(args: argparse.Namespace, modules: Sequence[Path]) -> list[
     if args.case_ids:
         if len(set(args.case_ids)) != len(args.case_ids):
             raise TestPythonError("selected cases must not contain duplicate test IDs")
+        if modules[0].suffix == ".xsh":
+            raise TestPythonError("--case selects unittest IDs; an XSH module runs whole")
         case_ids = tuple(args.case_ids)
         if args.case_shard_size is None:
             return [TestJob(modules[0], case_ids)]
@@ -1249,6 +1276,40 @@ class ImmediateDiagnosticResult(unittest.TextTestResult):
             self.stream.writeln()
 
 
+def run_xsh_module(module: Path) -> int:
+    """Run one XSH test file under xsht and report it as this worker's record."""
+
+    events = Path(os.environ["CRABC_PYTHON_TEST_REPORTS"]) / "xsht-events.jsonl"
+    # xsht discovers `tests/` below its working directory and matches the
+    # filter as a path prefix, so this selects exactly one file.
+    command = [
+        "xsht", "test", "--jobs", "1", "--events-jsonl", str(events),
+        f"{module.parent.name}/{module.name}",
+    ]
+    try:
+        exit_code = subprocess.run(command, cwd=module.parent.parent, check=False).returncode
+        records = [json.loads(line) for line in events.read_text(encoding="utf-8").splitlines()]
+        selected = next(r for r in records if r["event"] == "run_started")["selected"]
+        counts = next(r for r in records if r["event"] == "run_finished")["counts"]
+        passed, skipped = counts["passed"], counts["skipped"]
+        failures = sum(counts[name] for name in ("failed", "timed_out", "cancelled", "not_executed"))
+    except (OSError, ValueError, KeyError, StopIteration) as error:
+        raise TestPythonError(f"xsht produced no usable result: {error!r}") from error
+    payload = {
+        "tests_run": len(selected),
+        "tests_passed": passed,
+        "tests_skipped": skipped,
+        "skip_events": skipped,
+        "expected_failures": 0,
+        "failures": failures,
+        "errors": 0,
+        "discovery_errors": 0,
+        "completed_case_ids": [],
+    }
+    print(RESULT_PREFIX + json.dumps(payload, sort_keys=True), flush=True)
+    return exit_code
+
+
 def worker_main(raw_module: str, case_ids: Sequence[str]) -> int:
     """Private child entry point; its JSON line is the parent protocol."""
 
@@ -1259,6 +1320,8 @@ def worker_main(raw_module: str, case_ids: Sequence[str]) -> int:
         # its caller retain their own limits.
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         module = resolve_selected_path(raw_module, "worker test module")
+        if module.suffix == ".xsh" and module.is_file():
+            return run_xsh_module(module)
         if module.suffix != ".py" or not module.is_file():
             raise TestPythonError(f"worker test module must be a regular Python file: {raw_module}")
         suite = unittest.defaultTestLoader.discover(str(module.parent), pattern=module.name)
@@ -1321,7 +1384,7 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
     selection.add_argument(
         "--all",
         action="store_true",
-        help="every tracked module matching --pattern, except this runner",
+        help="every tracked Python and XSH test module, except this runner",
     )
     selection.add_argument("--directory", help="repository-relative directory of test files")
     selection.add_argument(
@@ -1338,7 +1401,13 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
         default=[],
         help="exact unittest ID; requires one --module and may be repeated",
     )
-    parser.add_argument("--pattern", default="test_*.py", help="filename pattern for --directory (default: %(default)s)")
+    parser.add_argument(
+        "--pattern",
+        help=(
+            "filename pattern for --all and --directory "
+            f"(default: {PYTHON_TEST_PATTERN} and {XSH_TEST_PATTERN})"
+        ),
+    )
     parser.add_argument("--jobs", type=int, help=f"workers, from 1 to {MAX_JOBS} (default: conservative CPU bound)")
     parser.add_argument(
         "--timeout",

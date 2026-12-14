@@ -280,14 +280,43 @@ reason. The values are:
 - `linux-host`: a Linux/x86-64 host outside the image, with Docker and the
   pinned image;
 - `aarch64`: native Linux/AArch64, in the arm64 Linux VM;
+- `crabc-image`: a pinned crabc image of either architecture, which holds the
+  pinned XSH;
 - `supplied-product`: run only by the runner that supplies its installed
   product.
 
-A module without the attribute runs everywhere. `--all` selects every
-tracked `test_*.py`. It exits 0 at the head on the macOS host, in the pinned
+A Python module without the attribute runs everywhere. `--all` selects every
+tracked `test_*.py` and `test-*.xsh`. It exits 0 at the head on the macOS host, in the pinned
 image on the x86-64 Linux host, and in that image without network. A module
 that fails in an environment it does not need declares its environment; a
 failure in its declared environment is a real failure.
+
+### XSH tests
+
+An XSH test module is a `test-*.xsh` file directly inside a directory named
+`tests/`, beside the Python `test_*.py` modules. It holds `xsht` `test NAME
+{ ... }` declarations; [`scripts/tests/test-pinned-xsh.xsh`](../scripts/tests/test-pinned-xsh.xsh)
+is the smallest example. The runner starts one worker per file, which runs
+`xsht test tests/test-NAME.xsh` from the parent of `tests/`, so keep any
+`xsht-config.ini` there to `module_path` and leave the default test root.
+
+XSH modules always need the `crabc-image` environment: the host's XSH, if it has
+one, is not the pinned one. Elsewhere the runner skips them and prints the
+reason. A file fails when a test fails, when it does not parse or check, when it
+declares no test (`ZERO-TESTS`), or when every test skips (`UNVERIFIED`).
+`--case` does not apply.
+
+```sh
+scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --module scripts/tests/test-pinned-xsh.xsh
+```
+
+Both images install the `[xsh_release]` pins of
+[`compat/upstreams.toml`](../compat/upstreams.toml), the static `xsh` and `xsht`
+binaries of one XSH release. Keep the revision equal to the fleet's pinned
+runtime. To bump it, edit all four pins, run
+`python3 -B docker/image/lock.py --xsh --cache DIR` for the x86-64 lock, rebuild
+both images and re-pin `compat/x86_64/core_image.py`.
+
 The placeholders above require the actual touched crate/test. Full legacy
 profile checks are regression tools, not permission to run allocator campaigns.
 The full correctness command is the integrated milestone, not a per-edit loop.

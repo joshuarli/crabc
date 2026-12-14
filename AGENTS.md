@@ -22,6 +22,7 @@ defensive correctness work ([local correctness work](docs/scope.md#local-correct
 ## Commands
 
 Run focused builds and native tests in the pinned x86 images. See [check environments](docs/lanes.md#check-environments).
+The test runner also runs [XSH tests](docs/lanes.md#xsh-tests) with the images' pinned XSH.
 
 ```sh
 scripts/lanes/rust-check.sh cargo check -q --locked -p <non-allocator-crate>
