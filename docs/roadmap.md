@@ -96,6 +96,18 @@ Preserve fd identity, errno, CLOEXEC and deadlines; no fd remapping by default.
 Replay exact candidate bytes on Asterinas before expanding. No shipping pin
 or general Rustix crate default changes here.
 
+Use [the XSH boundary witness](../compat/rustix/xsh-provider-witness.xsh) with
+each exact executable, for example
+`timeout 10s "$XSH" -- compat/rustix/xsh-provider-witness.xsh`. Rust std supplies
+`time.now` and `time.monotonic`; Rustix supplies boot time, clock resolution,
+and descriptor open/poll/read. The child reads the remaining binary bytes at
+the shared offset and exits 7; the parent then sees EOF. This is a behavior
+witness, not a provider receipt. Capture the selected `--cfg libc` or
+`--cfg linux_raw` and auxv features from each package's actual target rustc
+invocation (`cargo build -vv`, fresh target root); retain the existing owned
+link-provider receipt for the Crabc row. None of these clocks is shifted by
+the consumer fixture.
+
 First delivery: [#35](https://github.com/joshuarli/crabc/pull/35) landed the
 2038/facade clock witnesses. Independent review slices:
 [#36](https://github.com/joshuarli/crabc/pull/36) ELF stack gate,
