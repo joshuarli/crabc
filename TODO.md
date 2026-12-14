@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 38
+Next: 39
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -46,6 +46,15 @@ Next: 38
 - **Recommendation:** Give the second build its own empty `KACHE_CACHE_DIR` (or no wrapper) so it compiles, and decide whether that cost (about 5 minutes of libc compile at Lisa's usual load) belongs in the `correctness` profile. Acceptance: the second build's kache events record misses for crabc-libc and the products still compare equal.
 - **Fix with:** root-cause
 - **Effort:** S
+
+### CRAB-38 · P3 · Fixed subprocess and module timeouts fail the suite on a loaded host
+
+- **Area:** Harness tests
+- **Where:** compat/x86_64/tests/test_owned_static_consumer_matrix.py (5 s subprocess bounds in `test_timeout_kills_the_whole_owned_process_group` and `test_serial_comparison_is_an_explicit_four_worker_opt_in`); the 300 s per-module cap in scripts/test_python.py, hit by compat/x86_64/tests/test_owned_posix_native_observations.py (about 318 s alone with `--jobs=1`)
+- **Problem:** On 2026-12-14, threadripper ran at a load average of 32–38 on 32 cores with other lanes. Full host and image runs of `scripts/test_python.py --all --jobs=8` then failed on these timeouts: one 5.013 s run against the 5.0 s bound, and up to six modules at the 300 s cap. Every one passed when rerun alone. The suite's exit code therefore depends on host load. The lanes reran modules by hand to tell load from regressions, which is exactly the base-comparison practice CRAB-31 removed.
+- **Recommendation:** Give fixed wall-clock bounds headroom proportional to the work, or measure and report the host load and skip with a reason only when it is over budget (as CRAB-31 did for the kill tests). Split or speed up modules that sit near the module cap. Acceptance: both full suites exit 0 on threadripper while another `--jobs=8` suite runs beside them.
+- **Fix with:** test-audit
+- **Effort:** M
 
 ### CRAB-37 · P3 · A fresh threadripper worktree cannot be prepared: corpus inputs 404 and the mimalloc tarball is never fetched
 
