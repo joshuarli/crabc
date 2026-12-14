@@ -72,6 +72,25 @@ Cosmopolitan-style cross-platform product or a wholesale musl fork.
    Startup termination frames and narrow CFI exceptions need explicit
    justification; don't turn a flag into a blanket claim.
 
+#### Rustix boundary in the XSH consumer
+
+Keep [Laputa Rustix](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc) as the typed kernel interface and Crabc
+as the static userspace runtime for Rust std and C callers. Keep Rustix's raw
+Linux backend in the normal comparison. The raw fd operations and vDSO/syscall
+clock path do not exercise libc wrappers; a shift or descriptor policy in Crabc
+alone does not cover them. Keep `compat/rustix` as the source-level comparison
+for overlapping Rust APIs, not a reason to duplicate Rustix in `crabc-rs`.
+
+Use the [existing XSH consumer gate](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) on a fixed Linux kernel
+with an exact musl/Crabc pair. Record the effective backend and auxv feature
+for each linked Rustix package and the providers for live libc calls. Make the
+clock and descriptor witnesses exercise both the typed Rustix and libc/std
+paths, including passing a descriptor across the boundary. Test wrapper-local
+offsets and randomized fd fixtures separately; reserve claims about the whole
+guest for a fixture below both paths. Replay the exact candidate on Asterinas.
+Use an explicitly forced libc backend only to isolate a regression, not to
+make the normal candidate pass.
+
 First delivery: [#35](https://github.com/joshuarli/crabc/pull/35) landed the
 2038/facade clock witnesses. Independent review slices:
 [#36](https://github.com/joshuarli/crabc/pull/36) ELF stack gate,
