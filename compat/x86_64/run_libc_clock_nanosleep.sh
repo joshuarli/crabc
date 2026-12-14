@@ -111,7 +111,7 @@ assert_named_syscall() {
 }
 
 require_native_linux_x86_64
-for tool in ar cargo cmp diff nm objdump readelf rustup; do
+for tool in ar cargo cmp diff nm objdump readelf rustup timeout; do
     require_tool "$tool"
 done
 [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
@@ -153,7 +153,7 @@ done
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -fno-builtin -fno-stack-protector \
     -I"$ROOT_DIR/include" compat/x86_64/libc_clock_nanosleep_probe.c \
     -o "$reference"
-if "$reference" >"$oracle_output"; then
+if timeout 20 "$reference" >"$oracle_output"; then
     :
 else
     status=$?
@@ -169,7 +169,7 @@ build_source_runtime_libc "$cargo_target/x86_64-unknown-linux-musl/debug/libc.a"
 nm -A --defined-only "$archive" >"$archive_symbols"
 assert_selected_c_abi_surface "$archive" "$selected_c_abi_symbols" \
     "$expected_c_abi_symbols"
-for symbol in __errno_location __clock_nanosleep clock_nanosleep nanosleep; do
+for symbol in __errno_location __clock_gettime clock_gettime __clock_nanosleep clock_nanosleep nanosleep; do
     grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$archive_symbols" ||
         fail "archive does not define ${symbol}"
 done
@@ -198,7 +198,7 @@ readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d "$candidate" >"$candidate_disassembly"
-for symbol in __errno_location __clock_nanosleep clock_nanosleep nanosleep; do
+for symbol in __errno_location __clock_gettime clock_gettime __clock_nanosleep clock_nanosleep nanosleep; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" ||
         fail "candidate does not define ${symbol}"
 done
@@ -238,7 +238,7 @@ grep -Eq '\$0x23(,|[[:space:]]|$)' "$work_dir/nanosleep-disassembly" ||
     fail "nanosleep lacks fixed syscall 35"
 assert_direct_raw_syscall_path nanosleep "$work_dir/nanosleep-disassembly"
 
-if "$candidate" >"$candidate_output"; then
+if timeout 20 "$candidate" >"$candidate_output"; then
     :
 else
     status=$?
