@@ -72,6 +72,16 @@ Cosmopolitan-style cross-platform product or a wholesale musl fork.
    Startup termination frames and narrow CFI exceptions need explicit
    justification; don't turn a flag into a blanket claim.
 
+First delivery: [#35](https://github.com/joshuarli/crabc/pull/35) landed the
+2038/facade clock witnesses. Independent review slices:
+[#36](https://github.com/joshuarli/crabc/pull/36) ELF stack gate,
+[#37](https://github.com/joshuarli/crabc/pull/37) borrowed PATH semantics,
+[#38](https://github.com/joshuarli/crabc/pull/38) copy/fill boundaries,
+[#39](https://github.com/joshuarli/crabc/pull/39) resolver classification, and
+[#40](https://github.com/joshuarli/crabc/pull/40) descriptor reuse and
+inheritance. They do not qualify the complete static product or enable new
+runtime defaults.
+
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
 Crabc artifact bytes on Linux and Asterinas. Promotion requires the
