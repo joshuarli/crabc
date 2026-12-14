@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+import platform
+import sys
 import tempfile
 import shutil
 import unittest
@@ -17,6 +19,20 @@ SPEC = importlib.util.spec_from_file_location("core_dispatch_fixture", ROOT / "c
 assert SPEC is not None and SPEC.loader is not None
 fixture = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(fixture)
+
+
+# Answers `docker info` with DOCKER_INFO_ARCHITECTURE, as a Docker daemon does,
+# and hands every other subcommand to the shared core-image fake.
+INFO_AWARE_DOCKER = """#!{python}
+import json, os, sys
+args = sys.argv[1:]
+if args[:1] == ['info']:
+    with open(os.environ['IMAGE_DISPATCH_LOG'], 'a') as log:
+        log.write(json.dumps(args) + '\\n')
+    print(os.environ['DOCKER_INFO_ARCHITECTURE'])
+else:
+    os.execv({fixture_docker!r}, [{fixture_docker!r}, *args])
+"""
 
 
 class AllocatorQualificationProfileDispatchTests(unittest.TestCase):
@@ -40,6 +56,17 @@ class AllocatorQualificationProfileDispatchTests(unittest.TestCase):
         self.environment = {key: value for key, value in self.environment.items()
                             if not key.startswith("CRABC_ALLOCATOR_X86_64_")}
         self.environment["CRABC_ALLOCATOR_X86_64_WORK_DIR"] = temporary.name
+        self.install_info_aware_docker()
+
+    def install_info_aware_docker(self) -> None:
+        """Make the fixture's fake Docker report the host architecture for `docker info`."""
+        shared = self.work / "docker"
+        original = self.work / "docker-shared-fixture"
+        shared.rename(original)
+        shared.write_text(INFO_AWARE_DOCKER.format(python=sys.executable, fixture_docker=str(original)),
+                          encoding="utf-8")
+        shared.chmod(0o755)
+        self.environment["DOCKER_INFO_ARCHITECTURE"] = platform.machine()
 
     def runner_arguments(self, command: str, *arguments: str) -> tuple[str, list[str]]:
         result = self.invoke("compat/allocator/run-x86_64.sh", command, *arguments)
@@ -54,6 +81,17 @@ class AllocatorQualificationProfileDispatchTests(unittest.TestCase):
         result = self.invoke("compat/allocator/run-x86_64.sh", command, *arguments)
         self.assertNotEqual(result.returncode, 0, (command, arguments))
         self.assertFalse(self.log.exists(), "invalid profile arguments reached Docker")
+
+    def test_mismatched_docker_architecture_is_rejected_before_execution(self) -> None:
+        emulated = "aarch64" if platform.machine() in ("x86_64", "amd64") else "x86_64"
+        self.environment["DOCKER_INFO_ARCHITECTURE"] = emulated
+        for command in ("allocator-m5", "allocator-m6-adapter"):
+            with self.subTest(command=command):
+                result = self.invoke("compat/allocator/run-x86_64.sh", command)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("refuses emulation", result.stderr)
+                self.assertIn("Docker: " + emulated, result.stderr)
+                self.assertFalse(any(call[0] in ("run", "build") for call in self.calls()), self.calls())
 
     def test_default_correctness_profiles_are_explicit(self) -> None:
         for command, operation, flag in (
