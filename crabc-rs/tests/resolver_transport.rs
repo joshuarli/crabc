@@ -202,3 +202,38 @@ fn all_nameserver_failures_are_bounded_and_report_temporary_failure() {
         "resolver exceeded bounded failure budget: {elapsed:?}"
     );
 }
+
+#[test]
+fn empty_answers_distinguish_no_data_from_a_missing_name_for_a_and_aaaa() {
+    for (family, query_type) in [(AddressFamily::INET, 1u16), (AddressFamily::INET6, 28u16)] {
+        for (flags, expected) in [
+            (0x8180u16, ResolveError::NoData),
+            (0x8183, ResolveError::NameNotFound),
+        ] {
+            let server = UdpSocket::bind("127.0.0.1:0").unwrap();
+            server.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+            let port = server.local_addr().unwrap().port();
+            let worker = thread::spawn(move || {
+                let mut bytes = [0; 512];
+                let (length, peer) = server.recv_from(&mut bytes).unwrap();
+                let request = &bytes[..length];
+                assert_eq!(&request[length - 4..length - 2], &query_type.to_be_bytes());
+                let mut response = request.to_vec();
+                // Echo the question with zero answer, authority and additional records.
+                response[2..4].copy_from_slice(&flags.to_be_bytes());
+                response[6..12].fill(0);
+                server.send_to(&response, peer).unwrap();
+            });
+            let result = Resolver::new(query_config(port)).lookup(
+                Some("empty.example.test"),
+                None,
+                LookupOptions {
+                    family,
+                    ..LookupOptions::default()
+                },
+            );
+            worker.join().unwrap();
+            assert_eq!(result, Err(expected), "DNS flags: {flags:#06x}, type: {query_type}");
+        }
+    }
+}
