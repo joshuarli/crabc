@@ -14,7 +14,7 @@ Related: the allocator design is in
 difference register is [`known-differences.md`](known-differences.md), the
 source pins and licensing are in
 [`crabc-mimalloc/UPSTREAM.md`](../../crabc-mimalloc/UPSTREAM.md), and the
-repository plan is [`plan.md`](../../plan.md). Reports are measurements, never
+repository plan is [the roadmap](../../docs/roadmap.md). Reports are measurements, never
 qualification by themselves; the checked-in contracts below are the review
 inputs.
 

@@ -8,7 +8,7 @@
 > acceptance is consumer-driven; see the roadmap.
 
 The active milestone is full feature completeness of the selected native
-x86-64 runtime, using the accepted pinned C allocator. [plan.md](../plan.md)
+x86-64 runtime, using the accepted pinned C allocator. [The roadmap](roadmap.md)
 sequences the work and [scope.md](scope.md) bounds the product. This file
 defines the exit criteria; passing a narrow fixture or running out of ready
 tasks does not establish completion.
@@ -57,7 +57,7 @@ All of the following must hold on the integrated native x86-64 source:
 6. **Record the feature milestone separately from release.** The coordinator
    records the exact tested candidate commit, product source digest, correctness
    evidence, hold reconciliation and zero remaining selected feature blockers
-   in `plan.md`. Unresolved observations such as CRAB-6 remain visible and are
+   in the [roadmap](roadmap.md#f2-acceptance). Unresolved observations such as CRAB-6 remain visible and are
    not described as fixed by a green rerun. A subsequent status-only commit
    refers to the tested SHA; it does not claim fresh proof for its own SHA or
    trigger a new full run merely to report acceptance. `performance.release`
@@ -69,7 +69,7 @@ Once these conditions hold, report F2 acceptance and stop this feature campaign.
 Performance/memory optimization is a separate follow-up using the existing cost
 harness; do not start it automatically, or make collecting a baseline or meeting
 a cost budget an earlier hidden prerequisite. Until acceptance, follow the
-bounded [F2 closeout](../plan.md#f2-closeout) instead of opening new inventories
+bounded F2 closeout ([record](roadmap.md#f2-acceptance)) instead of opening new inventories
 or repeatedly rebuilding candidates to discover whether a local repair works.
 
 ## Runtime
@@ -119,7 +119,7 @@ Historical receipts cannot prove a newly selected contract.
 ## Native allocator obligations
 
 These obligations govern the reopened `crabc-mimalloc/` port and its
-`compat/allocator/` harness under [plan.md](../plan.md#allocator-work).
+`compat/allocator/` harness under the [roadmap](roadmap.md#allocator-xsh-first-asterinas-aware).
 Promotion still needs its own evidence. The selected C backend's crabc glue must
 still satisfy the runtime's allocation, lifecycle, fork and memory-safety
 contracts and may be fixed in the relevant runtime lane.

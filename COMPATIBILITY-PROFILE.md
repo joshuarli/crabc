@@ -8,7 +8,7 @@
 > acceptance is consumer-driven; see the roadmap.
 
 This file defines deliberate observable limits, not implementation progress.
-[AGENTS.md](AGENTS.md) owns engineering policy; [plan.md](plan.md) owns the
+[AGENTS.md](AGENTS.md) owns engineering policy; [the roadmap](docs/roadmap.md) owns the
 active completion contract. [COMPATIBILITY.md](COMPATIBILITY.md) contains
 generated measurements. A scope restriction does not require deleting correct
 existing functionality merely because it exceeds the minimum.
@@ -54,7 +54,7 @@ the selected musl comparison behavior, including existing static and dynamic
 non-PIE products and deferred `RTLD_LAZY` semantics. **Hardened** is an
 explicitly selected, separately built sysroot/interpreter/CRT profile with the
 restrictions below. These are requirements to implement and qualify;
-[plan.md](plan.md#runtime-hardening) records progress. They do not change the
+[the roadmap](docs/roadmap.md) records progress. They do not change the
 paused AArch64 profile or claim current hardened-product support.
 
 The hardened selection is fixed in product identity and build provenance.

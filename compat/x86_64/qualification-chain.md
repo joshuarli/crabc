@@ -2,7 +2,7 @@
 
 Full qualification has eight gates in one fixed order; the active feature
 campaign defaults to the first seven, with performance explicitly deferred
-until full feature completeness under [D23](../../plan.md#performance-and-memory-waiver).
+until full feature completeness under [D23](../../docs/roadmap.md#performance-waiver-d23).
 Each gate is also the
 `parity.toml` family of the same id; the family status records an earlier
 admission, while the chain re-proves the gate against the current checkout.

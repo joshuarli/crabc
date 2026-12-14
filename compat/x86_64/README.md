@@ -12,10 +12,10 @@ rebuilt images and cannot reuse release-oracle receipts as snapshot proof.
 
 This directory holds the probes, manifests, ledgers, validators and component
 contracts for the native Linux/x86-64 little-endian campaign defined by
-[plan.md](../../plan.md). Everything here is private foundation evidence until
-the completion predicate in plan.md passes; it is not a public-support claim.
+the [roadmap](../../docs/roadmap.md). Everything here is private foundation evidence
+until promotion; it is not a public-support claim.
 
-The [current campaign](../../plan.md) finishes the selected feature surface
+The [F0–F3 campaign](../../docs/roadmap.md#f0f3-record) finished the selected feature surface
 through parallel implementation and behavioral closure. Qualification defaults
 to `correctness`: seven gates, with `performance.release` explicitly deferred
 until feature completeness. Cost and memory-efficiency measurements are not
@@ -110,8 +110,8 @@ are ratchets or evidence, not completion predicates.
 feature provider rows, including the narrow non-header callable field that
 remains outside compiler-derived header accounting.
 
-For the exact completion contract, use plan.md, COMPATIBILITY-PROFILE.md, and
-the executable contracts.
+For the exact completion contract, use the roadmap, COMPATIBILITY-PROFILE.md,
+and the executable contracts.
 
 The focused [native scalar math corrections](math-scalar-corrections.md) retain
 independent exact numerical expectations and raw fixed-musl defects. Run
@@ -371,7 +371,7 @@ Musl 1.2.6 is the C/POSIX oracle; Rustix is a pinned test-only native-API
 oracle. Glibc and ambient target inputs are never fallbacks. The qualification
 gates are listed in [qualification-chain.md](qualification-chain.md). AArch64
 implementation and qualification remain paused, and native mimalloc work follows
-[plan.md](../../plan.md) without weakening runtime gates.
+the [roadmap](../../docs/roadmap.md#allocator-xsh-first-asterinas-aware) without weakening runtime gates.
 
 ## Evidence layout
 
@@ -386,7 +386,7 @@ implementation and qualification remain paused, and native mimalloc work follows
 - `COMPATIBILITY.md`: generated dashboard; never edit by hand.
 - `.work/`: mutable worktrees, scratch, source extracts, caches, sysroots,
   and generated report backing storage. Preserve the retained paths and unique
-  evidence named in `plan.md`; cleanup needs reconciled custody.
+  evidence named in the [roadmap](../../docs/roadmap.md#f2-acceptance); cleanup needs reconciled custody.
 
 Evidence must identify the source revision, target, pinned inputs, command,
 scope, and report path. Generated reports are measurements, not policy.

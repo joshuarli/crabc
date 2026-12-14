@@ -918,8 +918,8 @@
         "crabc-mimalloc/src/subproc.rs",
         "crabc-mimalloc/tests/native_dynamic_os_singleton_owner_exit.rs",
         "crabc-mimalloc/tests/native_runtime_startup_regular_arena.rs",
-        "libc/src/c_abi/x86_64/native_mimalloc_lifecycle.rs",
-        "plan.md"
+        "docs/roadmap.md",
+        "libc/src/c_abi/x86_64/native_mimalloc_lifecycle.rs"
       ]
     },
     {
@@ -1017,8 +1017,8 @@
         "crabc-mimalloc/src/os.rs",
         "crabc-mimalloc/src/os_page.rs",
         "crabc-mimalloc/tests/native_dynamic_os_singleton_owner_exit.rs",
-        "libc/src/c_abi/x86_64/native_mimalloc_lifecycle.rs",
-        "plan.md"
+        "docs/roadmap.md",
+        "libc/src/c_abi/x86_64/native_mimalloc_lifecycle.rs"
       ]
     },
     {
@@ -1685,6 +1685,6 @@
     "unfinished_unit_count": 28,
     "unit_count": 34,
     "unit_ids_sha256": "6420ad0229d57612329559910d3b1d1d5caaf89eb8bfdb96fc7ddebfa97aec25",
-    "units_sha256": "db447d7382ee916fd6476829e5c5e089d538844d9311594a8659555bdcbd3fa5"
+    "units_sha256": "51e0202c04a0a7ea9d37b3b375d047b7c211a68fe86934ddb19cbccde7de092d"
   }
 }

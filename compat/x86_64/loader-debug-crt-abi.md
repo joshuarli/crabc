@@ -62,7 +62,7 @@ Musl's public headers declare none of these spellings. Their presence in the
 combined musl libc/loader dynamic symbol table remains an ABI input; it is
 not an instruction to reproduce that source's internal stage graph.
 
-The native resolution under the final provider-closure rule in `plan.md` is explicit:
+The native resolution under the final provider-closure rule is explicit:
 
 | Identity | Resolved native structural boundary |
 | --- | --- |

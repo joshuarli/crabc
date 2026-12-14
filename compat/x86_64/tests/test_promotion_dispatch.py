@@ -75,7 +75,7 @@ class PromotionDispatchTests(unittest.TestCase):
 
     def test_invalid_or_unowned_receipts_never_reach_docker(self) -> None:
         for arguments in ([], ["--qualification-receipt"],
-                          ["--qualification-receipt", str(ROOT / "plan.md")],
+                          ["--qualification-receipt", str(ROOT / "AGENTS.md")],
                           ["--qualification-receipt", str(self.work / "missing.json")],
                           ["--profile", "correctness"],
                           ["--qualification-receipt", str(self.work), "extra"]):

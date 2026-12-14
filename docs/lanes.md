@@ -6,30 +6,28 @@
 > below are historical. Reuse file ownership, isolated worktrees and focused
 > checks where consistent with the roadmap; do not restart historical lanes.
 
-[plan.md](../plan.md) owns the active feature-completion campaign. The owner's
+The retired `plan.md` owned this feature-completion campaign. The owner's
 2026-11-12 direction replaces the serial simplification campaign: finish the
 selected native x86-64 runtime with sustained parallel implementation,
 behavioral review and integration. All performance and memory-efficiency gates
 are waived until full feature completeness. Correctness, memory safety, ABI,
 ownership and selected hardening remain mandatory.
 
-Read [Status](../plan.md#status-and-first-action) first. Its active candidate and
-phase override dispatch guidance here. In F2 closeout, reconcile that attempt
-and use only the demonstrated blocker, review and acceptance work in
-[F2 closeout](../plan.md#f2-closeout).
+Read [Status](roadmap.md#status) first; it overrides dispatch guidance here.
+F2 was accepted; its record is [F2 acceptance](roadmap.md#f2-acceptance).
 The implementation pool below is not a queue to restart at every resume.
 
 The Rust allocator port and its harness are open on Linux/AArch64, and the
 pinned C backend's crabc integration is open for functional fixes. AArch64 runs
 natively in its own Linux VM; never emulate it. The macOS `crabc-rs` backend
 runs natively on macOS. The exact boundaries are in [scope.md](scope.md) and
-[plan.md](../plan.md#owner-direction-2026-11-27).
+the [allocator section](roadmap.md#allocator-xsh-first-asterinas-aware).
 
 ## Roles and width
 
 The coordinator maintains a ready queue, assigns explicit file ownership,
 resolves dependency and interface questions, reviews integration, and alone
-updates `plan.md` and `AGENTS.md`. Workers implement complete behavior slices;
+updates `docs/roadmap.md` and `AGENTS.md`. Workers implement complete behavior slices;
 reviewers independently challenge semantics, liveness, safety and coverage.
 Use the available native multi-agent or existing `orchestrate` facilities and
 retain their bridge tiers/routing where available. The current owner direction
@@ -63,7 +61,7 @@ failed runs; it does not reinstate a runtime memory or performance target.
 
 ## Ready queue and dependency handling
 
-Use one compact table in `plan.md`: item/behavior, owner, allowed files,
+Use one compact table in `docs/roadmap.md`: item/behavior, owner, allowed files,
 prerequisites, next check, and state (`ready`, `running`, `review`, `integrating`,
 `done`, or `blocked` with the exact dependency). No second tracking framework.
 
@@ -153,13 +151,13 @@ integration. The coordinator services these checkpoints while other lanes keep
 working, so clean-source checks do not become a serial implementation barrier.
 
 Removal requires completed custody checks and permission within the current
-task. Respect [retained work](../plan.md#preserved-decisions-and-holds). Unique
+task. Respect [retained work](roadmap.md#preserved-decisions). Unique
 source, failed evidence and unresolved ignored files survive lane retirement;
 no bulk cleanup, branch deletion or unrelated process termination on stop.
 
 ## Continuous integration and completion
 
-Follow [plan.md](../plan.md#standard-procedures) and use the pinned native
+Follow the [roadmap](roadmap.md) and use the pinned native
 environment for the target architecture. Never run `scripts/dev.sh` or emulate AArch64. Examples for scoped work:
 
 ```sh
@@ -217,14 +215,13 @@ public-support claim.
 
 **Feature completeness first; all performance and memory budgets waived until
 then; independent work runs in parallel.** The owner's D23/D24 decisions in
-[plan.md](../plan.md) supersede the old simplification/serial-first campaign and
+the [F0–F3 record](roadmap.md#performance-waiver-d23) superseded the old simplification/serial-first campaign and
 mandatory cost measurements. S0–S5 are accepted; do not repeat them as a
 prerequisite to implementing the selected native x86-64 surface.
 
-Read [Status](../plan.md#status-and-first-action) before dispatch. Its active
-candidate and phase take precedence over general parallel-work instructions.
-Follow [F2 closeout](../plan.md#f2-closeout), starting with that candidate's actual
-result. While it runs, keep it fixed and open no other acceptance attempt or
+Read [Status](roadmap.md#status) before dispatch. It takes precedence over
+general parallel-work instructions. F2 closed with its
+[acceptance](roadmap.md#f2-acceptance). While it runs, keep it fixed and open no other acceptance attempt or
 unrelated lane. Do not restart F0/F1 or invent work to fill slots.
 During F0/F1, dispatch independent selected behavior work and integrate it
 continuously. F2 requires one fresh seven-gate correctness run and ends this
@@ -244,7 +241,7 @@ The pinned C mimalloc v3.5.0 backend remains selected. Its crabc glue is open
 for feature integration and correctness fixes backed by focused behavior tests;
 an R1–R4 failure is no longer required to start that work. Upstream C source
 stays unedited. The Rust allocator port and its harness are open under
-[Allocator work](../plan.md#allocator-work).
+the [allocator section](roadmap.md#allocator-xsh-first-asterinas-aware).
 
 During feature implementation, fill useful available slots within the actual
 harness limits. During closeout, assign only demonstrated remaining blockers,
@@ -257,7 +254,7 @@ routing and helpers; this owner direction overrides their serial-first and
 performance-readiness scheduling defaults. Keep status small; Git is history.
 
 Under D25 the milestone covers native Linux/x86-64 and Linux/AArch64 at one SHA
-([D25](../plan.md#d25-dual-native-milestone)). AArch64 follows
+([D25](roadmap.md#f2-acceptance)). AArch64 follows
 [CRAB-8](rfc/CRAB-8-linux-aarch64-feature-completion.md) host rules: it runs only
 natively in an arm64 Linux VM with its own ext4 disk, never emulated and never
 on a macOS bind mount. The macOS facade backend (CRAB-7) runs natively on

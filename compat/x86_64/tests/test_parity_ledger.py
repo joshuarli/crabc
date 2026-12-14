@@ -1940,7 +1940,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/run_libc_math_log2.sh",
             "compat/x86_64/tests/test_runner.py",
             "compat/x86_64/validate_parity_ledger.py",
-            "plan.md",
             "scripts/check_structure.py",
             "scripts/dev-x86_64.sh",
         ):
@@ -2615,7 +2614,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/static_c_abi_exports.txt",
             "compat/x86_64/libc_environment_probe.c",
             "compat/x86_64/run_libc_environment.sh",
-            "plan.md",
         ):
             self.assertIn(owner, environment["source_owners"])
         self.assertNotIn(

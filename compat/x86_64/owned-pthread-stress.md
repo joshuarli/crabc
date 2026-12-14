@@ -22,7 +22,7 @@ Pinned musl 1.2.6 follows `src/stdio/fgetc.c` through `getc.h`, `__uflow.c`, and
 cancellation-point syscall. Its internal getc lock has no cancellation cleanup;
 the explicit `flockfile` ownership list is a separate mechanism. Crabc's
 `owned_static_stdio.rs` preserves raw FILE reads in `refill_into` and the
-internal `StreamGuard` lock, consistent with `plan.md`'s ordinary FILE
+internal `StreamGuard` lock, consistent with the ordinary FILE
 non-cancellation contract. The source audit uses release archive SHA-256
 `d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a`.
 [Musl 1.2.6 source archive](https://musl.libc.org/releases/musl-1.2.6.tar.gz).

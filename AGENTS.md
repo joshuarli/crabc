@@ -29,6 +29,7 @@ python3 -B scripts/test_python.py --module <test.py>
 python3 -B scripts/test_python.py --all
 scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all
 python3 compat/x86_64/validate_parity_ledger.py
+python3 -B compat/x86_64/public_surface.py
 ./scripts/dev-x86_64.sh campaign-status
 ./scripts/dev-x86_64.sh qualification-candidate --work .work/x86_64/feature-complete --profile correctness
 ./scripts/dev-x86_64.sh --help
@@ -56,7 +57,7 @@ python3 compat/x86_64/validate_parity_ledger.py
 | --- | --- |
 | Build and installation | [docs/build-and-install.md](docs/build-and-install.md) |
 | Development workflow | [docs/development.md](docs/development.md) |
-| Roadmap and resume status | [docs/roadmap.md](docs/roadmap.md); historical qualification: [plan.md](plan.md) |
+| Roadmap, resume status and F0–F3 record | [docs/roadmap.md](docs/roadmap.md) |
 | Native consumer/build closure and N0 evidence | [docs/evidence/native-consumer-closure.md](docs/evidence/native-consumer-closure.md), [Forge integration](docs/roadmap.md#forge-integration) |
 | Scope, oracles, dependencies and safety | [docs/scope.md](docs/scope.md) |
 | Selected behavior and hardening | [COMPATIBILITY-PROFILE.md](COMPATIBILITY-PROFILE.md) |

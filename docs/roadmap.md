@@ -278,8 +278,8 @@ and allocator promotion work; checkpoint any in-flight run rather than discard
 its evidence. Do not wait for full F3 or finish the Rust mimalloc port/mallocng
 promotion before beginning this campaign. Existing correctness regressions that
 affect retained scope remain open. The [previous roadmap](https://github.com/joshuarli/crabc/blob/aeecc2cba227ca6f70bf7c4f8851d22b3c54ba2e/docs/roadmap.md)
-is the exact handoff for old runs, not a second active queue. The retained
-[plan](../plan.md) and historical validators describe F0–F3 only until migrated.
+is the exact handoff for old runs, not a second active queue. The
+[F0–F3 record](#f0f3-record) keeps what still binds from that campaign.
 
 ## Investment gate (N0, before substantial implementation)
 
@@ -620,3 +620,67 @@ link-admission gaps, prove static linkage and bound potential value. N1 may
 inspect/stage the donor and run the baseline within the N0 cap; no full
 allocator or ABI rewrite before the investment decision. No work on
 expanding musl parity, speculative portability or generic allocator coverage.
+
+## F0–F3 record
+
+The native campaign superseded the F0–F3 feature-completion campaign. Its plan
+and the F3 measurement log stay in Git (`git show 45b7bdcdd:plan.md`); the facts
+below are still cited or still bind.
+
+### F2 acceptance
+
+F2, the D25 dual-native correctness milestone, was accepted on 2026-12-01 at
+`61f6b56faaa6843c4baab9c5b8eb4b9915141042` on `candidate/arm-cand4` (main plus
+the provisional declaration). Both native candidates completed all 86 steps with
+`complete: true`, `fresh: true` and all seven correctness gates
+(`compat.abi-differential`, `compat.posix-process`, `compat.resolver-network`,
+`compat.loader-corpus`, `consumer.rust-std-lto`, `consumer.source-build`,
+`capability.accounting`). `performance.release` was deferred under D23.
+
+| Native | Product source sha256 | Candidate evidence |
+| --- | --- | --- |
+| x86-64 | `9a45af5c…7ab573a2` | threadripper `~/repos/crabc/.work/wt/x86-cand4`: `.work/x86_64/feature-complete/summary.json`, chain `.work/x86_64/qualification-receipts/chain-capability.accounting-1796092838498176602-cqfaoeee/receipt.json` |
+| AArch64 | `0cbf0956…b79f1ef9` | ctrs devbox `crabc:/work/crabc/.work/wt/arm-cand4`: `.work/aarch64/feature-complete/summary.json`, chain `.work/aarch64/qualification-receipts/chain-capability.accounting-1795996593825193046-hlmkeq6n/receipt.json` |
+
+Core images were x86-64 `sha256:b243d937…` and AArch64 `sha256:7b7cd03d…`
+(the 2026-11-22 build of `6161b069d`, rustc `nightly-2026-11-09`). Both hosts
+used 4 KiB pages; 16 and 64 KiB pages are untested. zlib 1.3.1's `example` and
+`minigzip` built through the installed static sysroot of the accepted x86
+product and passed. Unresolved and not claimed fixed: CRAB-6, CRAB-11's
+`getset` progress proof, CRAB-24 and the CRAB-9/CRAB-10 debt. F2 qualified no
+performance and claimed no public x86 support. The native campaign superseded
+F3, the performance rebaseline, before it completed.
+
+### Performance waiver (D23)
+
+D23 (owner decision, 2026-11-12) waived every runtime performance and
+resource-efficiency gate until F2: time, throughput, latency, instruction and
+syscall counts, musl ratios, RSS, PSS and peak memory, allocation counts and
+size budgets. A skipped cost gate stays deferred, never passed, and an observed
+regression stays observed. Memory safety, ownership, allocation-failure
+behavior, lifecycle leaks, bounded parsing, termination, race freedom and
+hardening remained correctness obligations. Native measurement now follows
+[Acceptance and measurement](#acceptance-and-measurement).
+
+### Preserved decisions
+
+- **D1/D9:** allocator-attributed observations stay labeled, never hidden.
+- **D2:** generated musl assembly and its generators stay untouched.
+- **D20:** one definition of each `mem*` symbol in `libc.so`; self-relocation
+  makes no `mem*` call.
+- **D21:** hardening outranks cost.
+- **D22:** qualification tests caller-visible behavior, not per-symbol ELF or
+  receipt proofs.
+- **Math reference (closed):** `7a8839caf`/`f3edf363c` admit exact corrected
+  binary64 power identities and `f4aa674bf` bounds arm64 musl departures by
+  named difference contracts with rejection tests. A new failing math case is
+  an ordinary blocker; never trim the libc-test aggregate.
+- **Runtime hardening:** PIE, non-executable stacks, page-level W^X, effective
+  RELRO, eager binding and explicit library search rules stay mandatory under
+  the selected [profile](../COMPATIBILITY-PROFILE.md#runtime-hardening-profiles).
+  Each change runs its area's protection and failure-path tests.
+- **Branches and worktrees:** existing `archive/*`, `cohort/*`,
+  `integration/*`, `lane/*`, `parked/*`, `proof/*`, `recovery/*` and
+  `review/*` branches are not adopted automatically, and parked allocator
+  branches are never merged. `git worktree list` is authoritative; never delete
+  unique source, failed evidence or unresolved ignored files.

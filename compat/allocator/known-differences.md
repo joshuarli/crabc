@@ -44,7 +44,7 @@ Heap teardown and abandoned OS Page migration.
 failure and compares it with a separately extracted C tree containing only
 `4192c77`'s identity invalidation. That corrected C comparison proves the cache
 transition alone. It does not qualify the combined Page handoff. The pinned C
-owner-exit failures remain recorded in `plan.md`; no corrected C build replaces
+owner-exit failures remain recorded in Git history; no corrected C build replaces
 the pristine oracle.
 
 The correction removes the retained-deleted-Heap registry and its extra Theap

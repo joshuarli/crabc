@@ -2,7 +2,7 @@
 
 ## Campaign policy
 
-The owner's 2026-11-12 [D23 decision](../../plan.md#performance-and-memory-waiver)
+The owner's 2026-11-12 [D23 decision](../../docs/roadmap.md#performance-waiver-d23)
 waives all performance and memory-efficiency gates until full selected feature
 completeness. No command in this document is required for F0–F2 feature acceptance,
 and no ratio, syscall increase or memory-usage result blocks those phases.

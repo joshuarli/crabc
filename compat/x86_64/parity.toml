@@ -63,7 +63,7 @@ required_families = [
 [[excluded_surface]]
 id = "allocator.mimalloc-private"
 reason = "Private fixed-allocator evidence is neither crabc-libc integration nor x86 runtime/platform support."
-evidence = ["compat/allocator/README.md", "plan.md"]
+evidence = ["compat/allocator/README.md"]
 
 # This is a native oracle-toolchain gate, not a crabc runtime artifact.  It
 # must remain first: every C/POSIX family below that uses musl as its oracle
@@ -1580,7 +1580,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "compat/x86_64/libc_header_layouts_baseline_probe.c",
   "compat/x86_64/libc_header_layouts_baseline_probe.cpp",
@@ -2609,7 +2608,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
   "compat/x86_64/owned_posix_filesystem_probe.c",
@@ -2833,7 +2831,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -2869,7 +2866,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -2912,7 +2908,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -2955,7 +2950,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -2999,7 +2993,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -3043,7 +3036,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -3086,7 +3078,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -3131,7 +3122,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -3153,7 +3143,7 @@ oracle = [
 [[family.verified_artifact]]
 id = "static-c-temporary-names"
 description = "Private native x86 opt-in mixed-runtime legacy C temporary-name artifact inside still-planned `libc.posix-runtime`. It ports pinned musl 1.2.6 `src/stdio/tmpnam.c::tmpnam`, `src/stdio/tempnam.c::tempnam`, and shared `src/temp/__randname.c::__randname`. The frozen default selected-static archive remains unchanged; `x86-temporary-names` adds exactly `tempnam` and `tmpnam` over the complete `x86-allocator-runtime,x86-allocator-string-duplication` closure. `tmpnam` retains caller-owned or unsynchronized process-global L_tmpnam=20 storage. `tempnam` defaults only null directory/prefix arguments to `/tmp`/`temp`, preserves empty and trailing-slash spelling, rejects a constructed length at least PATH_MAX=4096 with ENAMETOOLONG=36, and returns a selected strdup allocation that its caller frees. Both generate at most 100 CLOCK_REALTIME/TID six-byte `A`-`P`/`a`-`p` candidates and use raw Linux readlink=89 with one-byte output; only raw -ENOENT=2 selects a currently absent pathname. Neither creates, opens, reserves, unlinks, normalizes, or consults TMPDIR, so it makes no security, uniqueness, descriptor, or filesystem-policy guarantee. The shared helper uses raw clock/gettid rather than musl's VDSO-first clock and pthread TCB paths, so seccomp can select its target-local NULL/raw-errno fail-closed branch where musl may still generate a suffix. The stdio C/C++ gate proves unconditional tmpnam/L_tmpnam plus GNU/BSD/any-X/Open tempnam/P_tmpdir visibility, including X/Open 800, and unmangled C++ linkage. Its mixed candidate owns this client and selected duplication/allocator/errno/backend closure while rejecting pinned-musl temporary-name and allocation implementations. It does not select mkstemp-family/mkdtemp/tmpfile, a safe Rust pathname API, general temporary-file policy, generic filesystem runtime, libc.so, CRT, loader, sysroot, family completion, promotion, or public x86 support."
-source_owners = ["COMPATIBILITY-PROFILE.md", "compat/upstreams.toml", "compat/x86_64/temporary-names-provider.toml", "libc/Cargo.toml", "libc/src/lib.rs", "libc/src/c_abi/x86_64/static_c_abi.rs", "libc/src/c_abi/x86_64/temp_name_random.rs", "libc/src/c_abi/x86_64/temporary_names.rs", "libc/src/c_abi/x86_64/allocator_string_duplication.rs", "libc/src/c_abi/x86_64/errno.rs", "libc/src/c_abi/x86_64/static_tls.rs", "libc/src/c_abi/x86_64/syscall.rs", "include/errno.h", "include/features.h", "include/stddef.h", "include/stdint.h", "include/stdio.h", "include/stdlib.h", "include/bits/alltypes.h", "include/sys/prctl.h", "include/sys/syscall.h", "include/bits/syscall.h", "compat/x86_64/temporary_names_header_abi_probe.c", "compat/x86_64/temporary_names_header_abi_probe.cpp", "compat/x86_64/run_temporary_names_header_abi.sh", "compat/x86_64/libc_temporary_names_probe.c", "compat/x86_64/run_libc_temporary_names.sh", "compat/x86_64/tests/test_libc_temporary_names.py", "compat/x86_64/tests/test_feature_archive_roster.py", "compat/x86_64/tests/test_header_callable_inventory.py", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/tests/test_runner.py", "compat/x86_64/validate_parity_ledger.py", "compat/x86_64/README.md", "plan.md", "scripts/dev-x86_64.sh", "scripts/check_structure.py"]
+source_owners = ["COMPATIBILITY-PROFILE.md", "compat/upstreams.toml", "compat/x86_64/temporary-names-provider.toml", "libc/Cargo.toml", "libc/src/lib.rs", "libc/src/c_abi/x86_64/static_c_abi.rs", "libc/src/c_abi/x86_64/temp_name_random.rs", "libc/src/c_abi/x86_64/temporary_names.rs", "libc/src/c_abi/x86_64/allocator_string_duplication.rs", "libc/src/c_abi/x86_64/errno.rs", "libc/src/c_abi/x86_64/static_tls.rs", "libc/src/c_abi/x86_64/syscall.rs", "include/errno.h", "include/features.h", "include/stddef.h", "include/stdint.h", "include/stdio.h", "include/stdlib.h", "include/bits/alltypes.h", "include/sys/prctl.h", "include/sys/syscall.h", "include/bits/syscall.h", "compat/x86_64/temporary_names_header_abi_probe.c", "compat/x86_64/temporary_names_header_abi_probe.cpp", "compat/x86_64/run_temporary_names_header_abi.sh", "compat/x86_64/libc_temporary_names_probe.c", "compat/x86_64/run_libc_temporary_names.sh", "compat/x86_64/tests/test_libc_temporary_names.py", "compat/x86_64/tests/test_feature_archive_roster.py", "compat/x86_64/tests/test_header_callable_inventory.py", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/tests/test_runner.py", "compat/x86_64/validate_parity_ledger.py", "compat/x86_64/README.md", "scripts/dev-x86_64.sh", "scripts/check_structure.py"]
 x86_abi_prerequisites = ["System V AMD64 passes `char *tmpnam(char *)` in rdi/rax and `char *tempnam(const char *, const char *)` in rdi/rsi/rax. A non-null tmpnam buffer reserves L_tmpnam=20 writable bytes; its null result is one shared unsynchronized static buffer. tempnam's non-null arguments are readable NUL-terminated C strings and its non-null strdup result is released through the matching C free ABI.", "Pinned musl 1.2.6 tmpnam/tempnam uses src/temp/__randname.c for exactly 100 six-byte candidates. The x86 adaptation preserves realtime seconds + nanoseconds + gettid*65537, emits A-P/a-p while shifting by five, and fails closed only on impossible normal Linux clock/gettid failure without claiming that branch as a musl result.", "Musl may use a VDSO-first clock path and initialized pthread TCB tid before its syscall fallback. This static C ABI deliberately owns only raw clock_gettime=228/gettid=186, so seccomp denial can return target-local NULL/raw errno where musl may still generate a suffix; that exceptional route is not claimed as a musl result.", "Linux x86-64 readlink=89 receives pathname, one-byte output, and count one in rdi/rsi/rdx. The source compares raw output only to -ENOENT=2 and retries every other result without local errno translation. tempnam's checked dir + slash + prefix + underscore + suffix length at least PATH_MAX=4096 publishes ENAMETOOLONG=36 before its probe; selected strdup owns later allocation failure.", "The feature archive composes this client with existing selected duplication/allocator/errno/backend ownership. Its mixed pinned-musl link rejects musl tmpnam, tempnam, strdup, and allocator objects; it does not make a CRT or allocator-family claim."]
 x86_header_prerequisites = ["The dedicated pinned-musl/project-first `<stdio.h>` C11/C++17 matrix proves unconditional `char *tmpnam(char *)` and L_tmpnam=20, then proves `char *tempnam(const char *, const char *)` and P_tmpdir only for GNU, BSD, and every X/Open C profile including `_XOPEN_SOURCE=800`; strict/POSIX C rejects the latter pair. GNU and strict C++ retain extern-C linkage for both names. This is declaration/profile evidence only, not general stdio, archive, or public support completion."]
 native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-temporary-names", scope = "Pinned-musl/project stdio C/C++ header proof plus equivalent pinned-musl C execution and an x86 `--features x86-temporary-names` mixed static candidate. The gate preserves the frozen default archive, audits temporary-name, strdup, allocator, errno, and backend closure members, rejects pinned-musl temporary-name implementation and allocation objects, and proves caller/null tmpnam, its preserved twentieth caller-buffer byte, null tempnam defaults, double-slash preservation, accepted PATH_MAX-1 plus PATH_MAX ENAMETOOLONG, raw absent pathnames, musl suffix alphabet, caller free, and TMPDIR nonselection. A `/dev/null` ENOTDIR and fixture-only seccomp raw-readlink ELOOP result prove that only -ENOENT selects a name and non-ENOENT retries preserve errno; bound disassembly follows each entry through readlink=89, clock_gettime=228, and gettid=186. It neither creates, opens, reserves, nor unlinks a returned pathname; it does not select safe Rust APIs, generic temporary-file/filesystem/allocator policy, family completion, promotion, or public x86 support." }]
@@ -3226,7 +3216,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -3284,7 +3273,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/x86_64/owned_environment_lifecycle_probe.c",
@@ -3500,7 +3488,7 @@ capabilities = ["system.kernel-admin"]
 id = "static-c-filesystem-extensions-selection"
 description = "Private native x86 selected-private frozen `filesystem.extensions` capability inside still-planned `libc.posix-runtime`. Its retained three-spelling roster is `mktemp`, `tempnam`, and `tmpnam`. The aggregate composes default `static-c-mktemp` and opt-in `x86-temporary-names` over its allocator/string-duplication closure. The default selected-static archive and `static_c_abi_exports.txt` record mktemp; only the x86-temporary-names profile adds tempnam/tmpnam. `./scripts/dev-x86_64.sh libc-filesystem-extensions` reruns every component gate before proving that exact roster. This selects no safe Rust temporary-name API, general temporary-file/filesystem/allocator policy, family completion, promotion, or public x86 support."
 capabilities = ["filesystem.extensions"]
-source_owners = ["compat/upstreams.toml", "compat/crabc-rs/coverage.toml", "compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv", "compat/x86_64/temporary-names-provider.toml", "libc/Cargo.toml", "libc/src/lib.rs", "libc/src/c_abi/x86_64/static_c_abi.rs", "libc/src/c_abi/x86_64/mktemp.rs", "libc/src/c_abi/x86_64/temp_name_random.rs", "libc/src/c_abi/x86_64/temporary_names.rs", "include/stdio.h", "include/fcntl.h", "compat/x86_64/run_libc_mktemp.sh", "compat/x86_64/run_libc_temporary_names.sh", "compat/x86_64/run_libc_filesystem_extensions.sh", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/tests/test_runner.py", "compat/x86_64/validate_parity_ledger.py", "compat/x86_64/README.md", "plan.md", "scripts/dev-x86_64.sh", "compat/x86_64/owned_posix_filesystem_probe.c", "compat/x86_64/run_owned_posix_filesystem.sh", "compat/x86_64/owned_posix_filesystem_audit.py", "compat/x86_64/owned-posix-filesystem.md"]
+source_owners = ["compat/upstreams.toml", "compat/crabc-rs/coverage.toml", "compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv", "compat/x86_64/temporary-names-provider.toml", "libc/Cargo.toml", "libc/src/lib.rs", "libc/src/c_abi/x86_64/static_c_abi.rs", "libc/src/c_abi/x86_64/mktemp.rs", "libc/src/c_abi/x86_64/temp_name_random.rs", "libc/src/c_abi/x86_64/temporary_names.rs", "include/stdio.h", "include/fcntl.h", "compat/x86_64/run_libc_mktemp.sh", "compat/x86_64/run_libc_temporary_names.sh", "compat/x86_64/run_libc_filesystem_extensions.sh", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/tests/test_runner.py", "compat/x86_64/validate_parity_ledger.py", "compat/x86_64/README.md", "scripts/dev-x86_64.sh", "compat/x86_64/owned_posix_filesystem_probe.c", "compat/x86_64/run_owned_posix_filesystem.sh", "compat/x86_64/owned_posix_filesystem_audit.py", "compat/x86_64/owned-posix-filesystem.md"]
 x86_abi_prerequisites = ["The retained roster in compat/crabc-rs/coverage.toml is exactly mktemp, tempnam, and tmpnam; the AArch64 static TSV keeps the two scope-cut file-handle rows as frozen reference data. The aggregate changes neither frozen AArch64 inputs nor the default selected-static export list.", "mktemp remains the default historical caller-buffer pathname leaf. x86-temporary-names contributes exactly tempnam/tmpnam over x86-allocator-runtime,x86-allocator-string-duplication.", "Components retain their own header and pinned-musl runtime contracts: mktemp trailing-X lookup and raw-readlink legacy temporary names. The aggregate does not infer a safe pathname, temporary-file, allocator, or general filesystem policy."]
 x86_header_prerequisites = ["The aggregate composes the retained stdlib.h and stdio.h pinned-musl/project C/C++ gates. They establish only selected declarations, profile visibility, layouts, and unmangled linkage required by the components; no installed-header or general C ABI completion follows."]
 native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-filesystem-extensions", scope = "Private filesystem.extensions aggregate. It reruns libc-mktemp and libc-temporary-names, then requires the default selected-static exports to record mktemp and an x86-temporary-names archive owning exactly mktemp, tempnam, and tmpnam. It selects filesystem.extensions privately; racy pathname use, safe Rust APIs, general filesystem behavior, family completion, promotion, and public x86 support remain out of scope." }, { state = "verified", command = "./scripts/dev-x86_64.sh owned-posix-filesystem", scope = "Installed owned products: one installed-driver object runs mktemp, tmpnam, and tempnam against pinned musl and the owned static ET_EXEC, static-PIE, and dynamic PIE/non-PIE kernel/direct products with raw stdout/stderr/status equality. It covers malformed, seven-X, ENOTDIR, and missing-parent templates; tmpnam buffer ownership; tempnam allocation, exhaustion without errno, empty operands, and the exact PATH_MAX boundary. Returned names never mutate a host path. It does not complete the family, promote a product, or change public x86 support." }]
@@ -3551,7 +3539,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/x86_64/owned_posix_filesystem_probe.c",
@@ -3577,7 +3564,7 @@ oracle = [
 id = "static-c-secure-environment"
 description = "Private native x86 selected-static-archive GNU secure-environment observation block. One dependency-free crabc-libc archive resolves only GNU `secure_getenv` after equivalent pinned-musl execution; strong `__getauxval` and weak same-address `getauxval` remain the separately qualified static-c-auxv-observation sibling. The selected static startup first validates and publishes the immutable initial auxv through that raw-observation boundary, then caches musl's secure fact before init or application callbacks from the last matching AT_SECURE, AT_UID, AT_EUID, AT_GID, and AT_EGID values: nonzero final AT_SECURE or final UID/EUID or GID/EGID mismatch is secure. In secure mode secure_getenv returns null without inspecting its name or the environment; otherwise it returns the selected getenv borrowed value while preserving errno. This leaf observes startup security only: it does not alter direct raw auxv lookup, perform descriptor sanitation, credential mutation, or environment mutation, create processes or exec/spawn, install signal behavior, own a loader, allocate, complete a CRT, family promotion, or claim public x86 support."
 source_owners = [
-  "compat/upstreams.toml", "libc/Cargo.toml", "libc/src/lib.rs", "libc/src/c_abi/x86_64/static_c_abi.rs", "libc/src/c_abi/x86_64/static_tls.rs", "libc/src/c_abi/x86_64/static_startup.rs", "libc/src/c_abi/x86_64/auxv_observation.rs", "libc/src/c_abi/x86_64/startup_security.rs", "libc/src/c_abi/x86_64/secure_environment.rs", "libc/src/c_abi/x86_64/environment.rs", "libc/src/c_abi/x86_64/errno.rs", "include/errno.h", "include/features.h", "include/stdlib.h", "include/bits/alltypes.h", "compat/x86_64/stdlib_header_abi_probe.c", "compat/x86_64/stdlib_header_abi_probe.cpp", "compat/x86_64/run_stdlib_header_abi.sh", "compat/x86_64/static_c_abi_exports.txt", "compat/x86_64/libc_secure_environment_probe.c", "compat/x86_64/libc_secure_environment_start.S", "compat/x86_64/run_libc_secure_environment.sh", "compat/x86_64/validate_parity_ledger.py", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/tests/test_runner.py", "compat/x86_64/README.md", "plan.md", "scripts/dev-x86_64.sh", "scripts/check_structure.py",
+  "compat/upstreams.toml", "libc/Cargo.toml", "libc/src/lib.rs", "libc/src/c_abi/x86_64/static_c_abi.rs", "libc/src/c_abi/x86_64/static_tls.rs", "libc/src/c_abi/x86_64/static_startup.rs", "libc/src/c_abi/x86_64/auxv_observation.rs", "libc/src/c_abi/x86_64/startup_security.rs", "libc/src/c_abi/x86_64/secure_environment.rs", "libc/src/c_abi/x86_64/environment.rs", "libc/src/c_abi/x86_64/errno.rs", "include/errno.h", "include/features.h", "include/stdlib.h", "include/bits/alltypes.h", "compat/x86_64/stdlib_header_abi_probe.c", "compat/x86_64/stdlib_header_abi_probe.cpp", "compat/x86_64/run_stdlib_header_abi.sh", "compat/x86_64/static_c_abi_exports.txt", "compat/x86_64/libc_secure_environment_probe.c", "compat/x86_64/libc_secure_environment_start.S", "compat/x86_64/run_libc_secure_environment.sh", "compat/x86_64/validate_parity_ledger.py", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/tests/test_runner.py", "compat/x86_64/README.md", "scripts/dev-x86_64.sh", "scripts/check_structure.py",
 ]
 x86_abi_prerequisites = [
   "System V AMD64 passes the eight-byte char pointer secure_getenv argument in rdi and returns an eight-byte char pointer in rax. It publishes no raw auxiliary-vector pointer or public function alias.",
@@ -3837,7 +3824,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -3895,7 +3881,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -3952,7 +3937,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -3997,7 +3981,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4132,7 +4115,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4260,7 +4242,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4312,7 +4293,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4364,7 +4344,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4416,7 +4395,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4468,7 +4446,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4558,7 +4535,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4602,7 +4578,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4651,7 +4626,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4743,7 +4717,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4794,7 +4767,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4840,7 +4812,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4885,7 +4856,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4930,7 +4900,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -4975,7 +4944,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5079,7 +5047,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
-  "plan.md",
   "compat/x86_64/README.md",
 ]
 x86_abi_prerequisites = [
@@ -5128,7 +5095,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
-  "plan.md",
   "compat/x86_64/README.md",
 ]
 x86_abi_prerequisites = [
@@ -5178,7 +5144,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
-  "plan.md",
   "compat/x86_64/README.md",
 ]
 x86_abi_prerequisites = [
@@ -5223,7 +5188,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5275,7 +5239,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5328,7 +5291,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5380,7 +5342,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5438,7 +5399,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5487,7 +5447,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5531,7 +5490,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5574,7 +5532,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5621,7 +5578,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5666,7 +5622,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5709,7 +5664,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5754,7 +5708,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5802,7 +5755,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5851,7 +5803,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -5943,7 +5894,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -6139,7 +6089,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -6193,7 +6142,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -6529,7 +6477,6 @@ source_owners = [
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/x86_64/README.md",
-  "plan.md",
 ]
 x86_abi_prerequisites = [
   "Linux/x86-64 tee=276 receives signed int source/destination descriptors, LP64 size_t length, and unsigned flags in rdi/rsi/rdx/r10 through syscall4. The selected C wrapper returns the signed byte count or maps only Linux's raw -4095..=-1 range to C -1 plus the selected initial-TLS errno slot",
@@ -6579,7 +6526,6 @@ source_owners = [
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/x86_64/README.md",
-  "plan.md",
 ]
 x86_abi_prerequisites = [
   "Linux/x86-64 copy_file_range=326 receives signed int input/output descriptors, optional caller-owned signed LP64 off_t pointers, a size_t length, and unsigned flags in rdi/rsi/rdx/r10/r8/r9 through syscall6. The selected C wrapper returns the signed byte count or maps only Linux's raw -4095..=-1 range to C -1 plus the selected initial-TLS errno slot",
@@ -6628,7 +6574,6 @@ source_owners = [
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/x86_64/README.md",
-  "plan.md",
 ]
 x86_abi_prerequisites = [
   "Linux/x86-64 splice=275 receives signed int input/output descriptors, optional caller-owned signed LP64 off_t pointers, a size_t length, and unsigned flags in rdi/rsi/rdx/r10/r8/r9 through syscall6. The selected C wrapper returns the signed byte count or maps only Linux's raw -4095..=-1 range to C -1 plus the selected initial-TLS errno slot",
@@ -7172,7 +7117,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7226,7 +7170,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7282,7 +7225,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7336,7 +7278,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7382,7 +7323,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7432,7 +7372,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7483,7 +7422,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "scripts/check_structure.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -7528,7 +7466,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7570,7 +7507,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7620,7 +7556,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7672,7 +7607,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7721,7 +7655,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7896,7 +7829,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -7971,7 +7903,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8015,7 +7946,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8062,7 +7992,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8210,7 +8139,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8305,7 +8233,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8354,7 +8281,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8547,7 +8473,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8599,7 +8524,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8652,7 +8576,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8704,7 +8627,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8917,7 +8839,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8956,7 +8877,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -8997,7 +8917,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9070,7 +8989,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9110,7 +9028,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9194,7 +9111,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9232,7 +9148,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9534,7 +9449,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9631,7 +9545,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9678,7 +9591,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9801,7 +9713,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "scripts/dev-x86_64.sh",
   "compat/x86_64/README.md",
-  "plan.md",
 ]
 x86_abi_prerequisites = [
   "SysV AMD64 passes strdup's const char pointer in rdi and returns char * in rax; strndup adds its LP64 size_t bound in rsi. Both selected client entries are strong globals, while their sole allocation call resolves the separately evidenced weak malloc entry. The caller owns every returned non-null allocation and releases it through the selected free boundary.",
@@ -9844,7 +9755,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9889,7 +9799,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9936,7 +9845,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -9984,7 +9892,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10035,7 +9942,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10089,7 +9995,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10144,7 +10049,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10193,7 +10097,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10248,7 +10151,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10296,7 +10198,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10342,7 +10243,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10436,7 +10336,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10483,7 +10382,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10524,7 +10422,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10546,7 +10443,7 @@ depends_on = ["oracle.musl-toolchain", "libc.errno-tls", "libc.headers-layouts",
 category = "c-abi"
 description = "Pthread, thread-specific data, static/dynamic TLS, cancellation, and fork interactions in the selected C runtime. The isolated x86 i32 atomic and fixed musl-shaped raw process-clone leaves remain source-only prerequisites. Twenty-five separately verified static artifacts establish a private Static Initial TLS v1 final-executable template, real rcrt1 static-PIE and conventional crt1 ET_EXEC handoffs with archive-owned bounded ordinary-exit lifecycle, null-attribute create/join normal-return plus selected-worker explicit-exit routes that consume independent copies of it, a bounded opaque `%fs:0` pthread/C11 identity boundary, a typed C11 create/join/explicit-exit sibling, a prompt pthread/C11 detach state transition with lazy later create/join reaping after clear-child-tid, a bounded direct GNU pthread-affinity route for bootstrapped-main self handles and executing selected-worker handles, one pthread CPU-clock-ID route for bootstrapped-main and live selected-worker handles over direct Linux gettid and copied child-TID encoding, one selected main/worker GNU pthread task-name pair over direct Linux prctl, one source-closed opaque `pthread_spin_destroy` return-zero leaf with no spin-state observation, one standard musl-shaped pthread-attribute record-metadata block that intentionally leaves selected pthread_create null-attribute-only, one raw barrier-attribute pshared record pair separately proved as a record-only leaf, one complete static pthread-barrier block with lifecycle, pshared, reusable private stack-instance, and bounded shared-futex/vmlock evidence, one direct non-cancellation C11 `thrd_sleep` status adapter over `clock_nanosleep`, one void-returning direct C11 `thrd_yield` raw syscall leaf, a process-private normal pthread-mutex block over the selected worker seam, one complete private rwlock/rwlockattr block with private and process-shared futex waits, one process-private pthread-condition waiter/barrier/requeue handoff paired with that selected mutex, a distinct C11 `mtx_plain`/private-condition adapter over those exact engines, one private normal-return pthread/C11 once state machine over the same static worker seam, one bounded private pthread-key/C11-TSS lifecycle table with four-pass worker destructor ordering, one selected-worker deferred-cancellation route whose sole delivery point is explicit `pthread_testcancel`, one two-worker aggregate that composes those selected worker/TLS, mutex/condition, rwlock, once, and TSD paths, and one single-threaded fixed-capacity pthread_atfork/fork route with child-only bounded ordinary-exit callback dispatch. The direct pthread_spin_init zero-store record leaf follows those Twenty-five separately verified static artifacts; it is not pthread/TLS parity or a selected general C runtime. The installed `owned-pthread-family` component instead consumes one validated POSIX product matrix and requires its finite exact behavior-by-mode roster, including a supplied-product C11/TLS/synchronization composition. Its receipt remains non-promoting until dependency-ordered family admission."
 aarch64_gates = ["pthread-stress", "static-pthread-tls", "signal-process", "libc-test"]
-source_owners = ["libc/src/c_abi.rs", "libc/src/c_abi/x86_64/atomic.rs", "libc/src/c_abi/x86_64/clone.rs", "libc/src/c_abi/x86_64/static_tls.rs", "libc/src/c_abi/x86_64/static_startup.rs", "libc/src/c_abi/x86_64/pthread_identity.rs", "libc/src/c_abi/x86_64/pthread_name.rs", "libc/src/c_abi/x86_64/pthread_create_join.rs", "libc/src/c_abi/x86_64/pthread_cancel.rs", "libc/src/c_abi/x86_64/pthread_atfork.rs", "libc/src/c_abi/x86_64/pthread_tsd.rs", "libc/src/c_abi/x86_64/pthread_mutex.rs", "libc/src/c_abi/x86_64/pthread_rwlock.rs", "libc/src/c_abi/x86_64/pthread_cond.rs", "libc/src/c_abi/x86_64/pthread_once.rs", "libc/src/c_abi/x86_64/c11_thread_lifecycle.rs", "libc/src/c_abi/x86_64/c11_sync.rs", "libc/src/c_abi/x86_64/clock_nanosleep.rs", "ldso/src/loader.rs", "crt/build_x86_64.py", "crt/src/x86_64_crt1.rs", "crt/src/x86_64_rcrt1.rs", "crt/src/x86_64_startup.rs", "crt/src/x86_64_crti.rs", "crt/src/x86_64_crtn.rs", "compat/pthread-stress", "compat/static-pthread-tls", "compat/x86_64/libc_atomic_probe.rs", "compat/x86_64/run_libc_atomic.sh", "compat/x86_64/libc_clone_raw_probe.c", "compat/x86_64/libc_clone_raw_probe.rs", "compat/x86_64/run_libc_clone_raw.sh", "compat/x86_64/libc_static_tls_v1_probe.c", "compat/x86_64/libc_static_tls_v1_peer.c", "compat/x86_64/libc_static_tls_v1_start.S", "compat/x86_64/run_libc_static_tls_v1.sh", "compat/x86_64/libc_crt_static_tls_probe.c", "compat/x86_64/libc_crt_static_tls_peer.c", "compat/x86_64/run_libc_crt_static_tls.sh", "compat/x86_64/run_libc_crt1_static_tls.sh", "compat/x86_64/libc_pthread_create_join_tls_probe.c", "compat/x86_64/run_libc_pthread_create_join_tls.sh", "compat/x86_64/libc_pthread_identity_probe.c", "compat/x86_64/libc_pthread_identity_start.S", "compat/x86_64/run_libc_pthread_identity.sh", "compat/x86_64/libc_c11_lifecycle_probe.c", "compat/x86_64/libc_c11_lifecycle_start.S", "compat/x86_64/run_libc_c11_lifecycle.sh", "compat/x86_64/libc_c11_plain_sync_probe.c", "compat/x86_64/libc_c11_plain_sync_start.S", "compat/x86_64/run_libc_c11_plain_sync.sh", "compat/x86_64/libc_pthread_c11_once_probe.c", "compat/x86_64/libc_pthread_c11_once_start.S", "compat/x86_64/run_libc_pthread_c11_once.sh", "compat/x86_64/libc_pthread_c11_tsd_probe.c", "compat/x86_64/libc_pthread_c11_tsd_start.S", "compat/x86_64/run_libc_pthread_c11_tsd.sh", "compat/x86_64/libc_pthread_cancel_deferred_probe.c", "compat/x86_64/libc_pthread_cancel_deferred_start.S", "compat/x86_64/run_libc_pthread_cancel_deferred.sh", "compat/x86_64/pthread_cancellation_header_abi_probe.c", "compat/x86_64/pthread_cancellation_header_abi_probe.cpp", "compat/x86_64/run_pthread_cancellation_header_abi.sh", "compat/x86_64/libc_pthread_detach_probe.c", "compat/x86_64/libc_pthread_detach_start.S", "compat/x86_64/run_libc_pthread_detach.sh", "compat/x86_64/libc_thrd_sleep_probe.c", "compat/x86_64/libc_thrd_sleep_start.S", "compat/x86_64/run_libc_thrd_sleep.sh", "compat/x86_64/libc_pthread_mutex_normal_probe.c", "compat/x86_64/libc_pthread_mutex_normal_start.S", "compat/x86_64/run_libc_pthread_mutex_normal.sh", "compat/x86_64/libc_pthread_rwlock_probe.c", "compat/x86_64/libc_pthread_rwlock_start.S", "compat/x86_64/run_libc_pthread_rwlock.sh", "compat/x86_64/libc_pthread_cond_private_probe.c", "compat/x86_64/libc_pthread_cond_private_start.S", "compat/x86_64/run_libc_pthread_cond_private.sh", "compat/x86_64/libc_pthread_atfork_probe.c", "compat/x86_64/libc_pthread_atfork_start.S", "compat/x86_64/run_libc_pthread_atfork.sh", "compat/x86_64/libc_pthread_name_probe.c", "compat/x86_64/libc_pthread_name_start.S", "compat/x86_64/run_libc_pthread_name.sh", "compat/x86_64/pthread-family.toml", "compat/x86_64/owned_pthread_family.py", "compat/x86_64/owned_pthread_family_composition.c", "compat/x86_64/run_owned_pthread_family_composition.sh", "compat/x86_64/owned_posix_product_evidence.py", "compat/x86_64/owned_execution_payload_evidence.py", "compat/x86_64/owned-pthread-family.md", "compat/x86_64/tests/test_owned_pthread_family.py", "compat/x86_64/tests/test_owned_pthread_family_dispatch.py", "compat/x86_64/tests/test_owned_posix_product_evidence.py", "compat/x86_64/README.md", "plan.md"]
+source_owners = ["libc/src/c_abi.rs", "libc/src/c_abi/x86_64/atomic.rs", "libc/src/c_abi/x86_64/clone.rs", "libc/src/c_abi/x86_64/static_tls.rs", "libc/src/c_abi/x86_64/static_startup.rs", "libc/src/c_abi/x86_64/pthread_identity.rs", "libc/src/c_abi/x86_64/pthread_name.rs", "libc/src/c_abi/x86_64/pthread_create_join.rs", "libc/src/c_abi/x86_64/pthread_cancel.rs", "libc/src/c_abi/x86_64/pthread_atfork.rs", "libc/src/c_abi/x86_64/pthread_tsd.rs", "libc/src/c_abi/x86_64/pthread_mutex.rs", "libc/src/c_abi/x86_64/pthread_rwlock.rs", "libc/src/c_abi/x86_64/pthread_cond.rs", "libc/src/c_abi/x86_64/pthread_once.rs", "libc/src/c_abi/x86_64/c11_thread_lifecycle.rs", "libc/src/c_abi/x86_64/c11_sync.rs", "libc/src/c_abi/x86_64/clock_nanosleep.rs", "ldso/src/loader.rs", "crt/build_x86_64.py", "crt/src/x86_64_crt1.rs", "crt/src/x86_64_rcrt1.rs", "crt/src/x86_64_startup.rs", "crt/src/x86_64_crti.rs", "crt/src/x86_64_crtn.rs", "compat/pthread-stress", "compat/static-pthread-tls", "compat/x86_64/libc_atomic_probe.rs", "compat/x86_64/run_libc_atomic.sh", "compat/x86_64/libc_clone_raw_probe.c", "compat/x86_64/libc_clone_raw_probe.rs", "compat/x86_64/run_libc_clone_raw.sh", "compat/x86_64/libc_static_tls_v1_probe.c", "compat/x86_64/libc_static_tls_v1_peer.c", "compat/x86_64/libc_static_tls_v1_start.S", "compat/x86_64/run_libc_static_tls_v1.sh", "compat/x86_64/libc_crt_static_tls_probe.c", "compat/x86_64/libc_crt_static_tls_peer.c", "compat/x86_64/run_libc_crt_static_tls.sh", "compat/x86_64/run_libc_crt1_static_tls.sh", "compat/x86_64/libc_pthread_create_join_tls_probe.c", "compat/x86_64/run_libc_pthread_create_join_tls.sh", "compat/x86_64/libc_pthread_identity_probe.c", "compat/x86_64/libc_pthread_identity_start.S", "compat/x86_64/run_libc_pthread_identity.sh", "compat/x86_64/libc_c11_lifecycle_probe.c", "compat/x86_64/libc_c11_lifecycle_start.S", "compat/x86_64/run_libc_c11_lifecycle.sh", "compat/x86_64/libc_c11_plain_sync_probe.c", "compat/x86_64/libc_c11_plain_sync_start.S", "compat/x86_64/run_libc_c11_plain_sync.sh", "compat/x86_64/libc_pthread_c11_once_probe.c", "compat/x86_64/libc_pthread_c11_once_start.S", "compat/x86_64/run_libc_pthread_c11_once.sh", "compat/x86_64/libc_pthread_c11_tsd_probe.c", "compat/x86_64/libc_pthread_c11_tsd_start.S", "compat/x86_64/run_libc_pthread_c11_tsd.sh", "compat/x86_64/libc_pthread_cancel_deferred_probe.c", "compat/x86_64/libc_pthread_cancel_deferred_start.S", "compat/x86_64/run_libc_pthread_cancel_deferred.sh", "compat/x86_64/pthread_cancellation_header_abi_probe.c", "compat/x86_64/pthread_cancellation_header_abi_probe.cpp", "compat/x86_64/run_pthread_cancellation_header_abi.sh", "compat/x86_64/libc_pthread_detach_probe.c", "compat/x86_64/libc_pthread_detach_start.S", "compat/x86_64/run_libc_pthread_detach.sh", "compat/x86_64/libc_thrd_sleep_probe.c", "compat/x86_64/libc_thrd_sleep_start.S", "compat/x86_64/run_libc_thrd_sleep.sh", "compat/x86_64/libc_pthread_mutex_normal_probe.c", "compat/x86_64/libc_pthread_mutex_normal_start.S", "compat/x86_64/run_libc_pthread_mutex_normal.sh", "compat/x86_64/libc_pthread_rwlock_probe.c", "compat/x86_64/libc_pthread_rwlock_start.S", "compat/x86_64/run_libc_pthread_rwlock.sh", "compat/x86_64/libc_pthread_cond_private_probe.c", "compat/x86_64/libc_pthread_cond_private_start.S", "compat/x86_64/run_libc_pthread_cond_private.sh", "compat/x86_64/libc_pthread_atfork_probe.c", "compat/x86_64/libc_pthread_atfork_start.S", "compat/x86_64/run_libc_pthread_atfork.sh", "compat/x86_64/libc_pthread_name_probe.c", "compat/x86_64/libc_pthread_name_start.S", "compat/x86_64/run_libc_pthread_name.sh", "compat/x86_64/pthread-family.toml", "compat/x86_64/owned_pthread_family.py", "compat/x86_64/owned_pthread_family_composition.c", "compat/x86_64/run_owned_pthread_family_composition.sh", "compat/x86_64/owned_posix_product_evidence.py", "compat/x86_64/owned_execution_payload_evidence.py", "compat/x86_64/owned-pthread-family.md", "compat/x86_64/tests/test_owned_pthread_family.py", "compat/x86_64/tests/test_owned_pthread_family_dispatch.py", "compat/x86_64/tests/test_owned_posix_product_evidence.py", "compat/x86_64/README.md"]
 x86_abi_prerequisites = ["ELF x86-64 initial and dynamic TLS", "%fs thread-pointer convention", "pthread ABI object layouts", "x86 clone and signal/TLS interaction", "fixed musl x86 raw-process-clone entry's seven-argument SysV layout, clone=56 register shuffle, supplied child stack, callback, and exit=60 tail without CLONE_VM/THREAD/SETTLS", "source-only locked i32 cmpxchg/xchg/xadd helper contract", "Private Static Initial TLS v1 validates one final static executable's AT_PHDR/AT_PHENT/AT_PHNUM plus either unique PT_PHDR or a controlled no-PT_PHDR ET_EXEC ELF64-header form with e_phoff=64 and zero load bias, and its optional PT_TLS. It copies exactly p_filesz, zeroes exactly p_memsz-p_filesz below a Variant-II aligned TP, writes only the %fs:0 self word, installs ARCH_SET_FS, and retains the immutable template for selected CLONE_SETTLS workers. It excludes dynamic modules, DTV, loader handoff, dynamic TLS, and a general pthread state machine", "The separately selected bounded static worker uses a distinct private clone seam with CLONE_VM/THREAD/SETTLS, parent/child TID words, shared FUTEX_WAIT join, a full independent Static Initial TLS v1 final-image copy, and a 64-slot `%fs:0` plus gettid and still-live child-TID registry identity that serializes selected explicit exit with join withdrawal.", "Pinned musl x86 makes pthread_t the opaque Variant-II `%fs:0` thread pointer. pthread_self/thrd_current and pthread_equal/thrd_equal are weak same-address pairs; equality returns canonical one or zero. The selected pthread_create therefore publishes its child TP, while pthread_join resolves TP to the private control record under the fixed registry lock before dereferencing or reclaiming it. The separate detach artifact has one `Joinable -> Detached` state-only owner transition and reclaims only from a later selected create/join boundary after CLONE_CHILD_CLEARTID; it does not promote general detached-thread semantics.", "The selected private normal mutex maps pinned musl 1.2.6 src/thread/pthread_mutex_init.c, pthread_mutex_trylock.c, pthread_mutex_lock.c, pthread_mutex_timedlock.c, pthread_mutex_unlock.c, and pthread_mutex_destroy.c. Its public record is exactly 40 bytes with 8-byte alignment; type, lock, and waiter words are at offsets 0, 4, and 8. Only type word zero is accepted, and the lock state is exactly 0, EBUSY=16, or EBUSY|INT_MIN.", "The selected private condition path maps pinned musl 1.2.6 pthread_cond_init/destroy/wait/timedwait/signal/broadcast plus __wait. Its exact 48-byte align-8 condition record keeps a private stack waiter list at offsets 8/40 behind its 0/1/2 lock at offset 32, and atomically unlocks/relocks only the selected 40-byte normal mutex during a waiter/barrier/requeue handoff.", "The separate C11 plain-sync adapter maps distinct 40-byte `mtx_t` and 48-byte `cnd_t` storage through those exact private engines. It admits only mtx_plain, maps held EBUSY to thrd_busy, retains musl's direct valid mtx_unlock result, and maps zero/nonzero selected condition results to thrd_success/thrd_error without C errno publication.", "The selected normal-return once path maps pinned musl 1.2.6 src/thread/pthread_once.c::{__pthread_once,__pthread_once_full}, src/thread/call_once.c, src/thread/__wait.c::__wait, and src/internal/pthread_impl.h::__wake. Its four-byte aligned pthread_once_t/once_flag control's selected state machine is 0 initial, 1 initializer, 2 complete, and 3 initializer-with-waiters; compare-exchange 0->1, acquire completion observation, and release exchange to 2 publish relaxed payload/count observations only through the once release/acquire edge. C11 call_once invokes that private state machine directly rather than crossing an interposable pthread C ABI, and the artifact does not establish musl's weak pthread_once ELF binding or exact ELF parity.", "The bounded pthread-key/C11-TSS artifact maps pinned musl 1.2.6 src/thread/pthread_key_create.c::{__pthread_key_create,__pthread_key_delete,__pthread_tsd_run_dtors}, pthread_getspecific.c::__pthread_getspecific, pthread_setspecific.c::pthread_setspecific, tss_create.c, tss_delete.c, tss_set.c, and pthread_create.c::{start,start_c11,__pthread_exit}. It keeps PTHREAD_KEYS_MAX=128 and PTHREAD_DESTRUCTOR_ITERATIONS=TSS_DTOR_ITERATIONS=4 in a private key table plus process-main and selected-worker value tables. A null destructor reserves its key; deletion clears only those selected tables without a callback; a worker clears every value before its non-null callback, drops the private lock across that callback, admits rearming for at most four ascending-key passes, and completes before selected normal return, pthread_exit, or thrd_exit result publication and SYS_exit. It deliberately fails closed for invalid/deleted keys and non-selected callers rather than using musl's unchecked internal fast paths. It does not establish musl's full thread-list/fork protocol, weak/same-address TSD aliases, or exact ELF parity.", "Linux 5.10 x86-64 futex=202 receives FUTEX_WAIT_PRIVATE=128 or FUTEX_WAKE_PRIVATE=129 through the raw syscall boundary, with the wait fourth null pointer in r10. The condition requeue path additionally uses FUTEX_REQUEUE_PRIVATE=131 with val2=1 in r10 and its mutex lock-word handoff address in r8. The once path waits on exact state 3 and normalizes musl's wake-all sentinel to INT_MAX; atomic compare-exchange and exchange preserve the private state handoff, while EINTR and wake races retry without a C errno status write.", "The SysV AMD64 C entries consume the public pointer record with explicit atomic memory ordering. The selected worker seam provides only static TLS for bounded contention; the mutex/condition/once artifacts have no TCB/gettid, allocator, or dynamic-TLS dependency. The TSD table is not a general TCB or all-thread list: main-thread process-exit destructors, foreign threads, cancellation/cleanup handlers, concurrent key deletion/destructor interaction, fork/atfork, detached-thread lifecycle, dynamic/loader TLS/DTV, allocator ordering, and general pthread/C11 runtime behavior remain excluded."]
 x86_header_prerequisites = ["pthread.h, threads.h, time.h, errno.h, limits.h, and TLS-related installed ABI declarations. The isolated C/C++ pthread/C11 header matrix verifies the selected current/equality, pthread_detach/thrd_detach, thrd_sleep, five private condition, selected mutex, C11 mtx_plain/cnd function, pthread_once/call_once, pthread-key, and C11-TSS signatures and unmangled linkage without selecting the wider header or runtime surface.", "The normal-mutex, private-condition, C11 plain-sync, once, bounded TSD, and deferred-cancellation artifacts preprocess project pthread.h, threads.h, errno.h, limits.h, bits/alltypes.h, bits/syscall.h, and features.h. The separate 28-context C/C++ pthread/C11 header matrix supplies distinct selected 40-byte mtx/mutex and 48-byte cnd/condition declarations, four-byte pthread_once_t/once_flag zero-initializer facts, `pthread_key_t`/`tss_t` identity, PTHREAD_KEYS_MAX=128/TSS_DTOR_ITERATIONS=4 facts, and exact C linkage; the separate eight-profile cancellation matrix proves PTHREAD_CANCEL_ENABLE/DISABLE/MASKED, DEFERRED/ASYNCHRONOUS, `PTHREAD_CANCELED`, 24-byte `struct __ptcb` cleanup storage, `_pthread_cleanup_push`/`_pthread_cleanup_pop`, `pthread_cleanup_push`/`pthread_cleanup_pop`, and all six exact cancellation/cleanup declarations including `pthread_cancel`/`pthread_setcancelstate`/`pthread_setcanceltype`/`pthread_testcancel` with unmangled C++ linkage. Neither matrix is a broad header or pthread/C11 implementation claim."]
 native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-atomic", scope = "Source-only native x86 i32 atomic helper instruction/behavior proof; it does not select crabc-libc or complete pthread/TLS parity." }, { state = "verified", command = "./scripts/dev-x86_64.sh libc-clone-raw", scope = "Source-only pinned-musl x86 process-clone machine-boundary proof for SIGCHLD callback/stack/exit behavior; it has no public clone, pthread, or TLS claim." }, { state = "verified", command = "./scripts/dev-x86_64.sh owned-pthread-family --family-execution FILE --output NEW_DIR", scope = "The installed pthread/TLS component consumes a validated POSIX matrix and replays the exact finite six-static/twelve-dynamic roster. It retains one supplied-product C11/TLS/synchronization composition with pinned-musl comparison plus reused matrix and dynamic-qualification receipts. It is required component evidence only: it does not admit family completion, promotion, or public x86 support.", receipt = ".work/x86_64/feature-complete/out/pthread-family/receipt.json" }]
@@ -10627,7 +10524,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "crt/x86_64-static-pie.md",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10680,7 +10576,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "crt/x86_64-static-pie.md",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10801,7 +10696,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10847,7 +10741,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10895,7 +10788,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10944,7 +10836,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -10989,7 +10880,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -11039,7 +10929,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -11094,7 +10983,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -11148,7 +11036,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -11202,7 +11089,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -11259,7 +11145,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -11317,7 +11202,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -11370,7 +11254,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -11413,7 +11296,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -11632,7 +11514,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -11680,7 +11561,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -11735,7 +11615,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/build_x86_64_owned_sysroot.py",
   "scripts/build_x86_64_owned_dynamic_sysroot.py",
   "scripts/dev-x86_64.sh",
@@ -11786,7 +11665,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -11826,7 +11704,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -11867,7 +11744,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -11907,7 +11783,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -11953,7 +11828,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -11993,7 +11867,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12123,7 +11996,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12172,7 +12044,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12211,7 +12082,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12250,7 +12120,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12289,7 +12158,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12328,7 +12196,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12368,7 +12235,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12407,7 +12273,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12447,7 +12312,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12486,7 +12350,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12558,7 +12421,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -12631,7 +12493,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -12671,7 +12532,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -12714,7 +12574,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -12834,7 +12693,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -12875,7 +12733,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -12916,7 +12773,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -12957,7 +12813,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -13000,7 +12855,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -13045,7 +12899,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -13090,7 +12943,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -13135,7 +12987,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -13178,7 +13029,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -13221,7 +13071,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -13264,7 +13113,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -13307,7 +13155,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -13362,7 +13209,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -13404,7 +13250,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -13625,7 +13470,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -13665,7 +13509,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -13711,7 +13554,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -13791,7 +13633,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -13833,7 +13674,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -13877,7 +13717,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -13921,7 +13760,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -13965,7 +13803,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14009,7 +13846,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14053,7 +13889,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14097,7 +13932,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14141,7 +13975,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14185,7 +14018,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14229,7 +14061,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14272,7 +14103,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14314,7 +14144,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14358,7 +14187,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14401,7 +14229,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14444,7 +14271,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14492,7 +14318,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14539,7 +14364,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14586,7 +14410,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14629,7 +14452,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14672,7 +14494,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14716,7 +14537,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14758,7 +14578,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14802,7 +14621,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14849,7 +14667,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14888,7 +14705,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14928,7 +14744,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -14970,7 +14785,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -15013,7 +14827,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -15347,7 +15160,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -15391,7 +15203,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -15429,7 +15240,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -15475,7 +15285,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -15523,7 +15332,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
   "docs/evidence/x86-aarch64-parity-inventory.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -15564,7 +15372,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
   "docs/evidence/x86-aarch64-parity-inventory.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -15612,7 +15419,6 @@ source_owners = [
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
   "docs/evidence/x86-aarch64-parity-inventory.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -15666,7 +15472,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -15712,7 +15517,6 @@ source_owners = [
   "compat/x86_64/tests/test_parity_ledger.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -15796,7 +15600,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -15840,7 +15643,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -15884,7 +15686,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -15928,7 +15729,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -15972,7 +15772,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16016,7 +15815,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16062,7 +15860,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16108,7 +15905,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16153,7 +15949,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16198,7 +15993,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16243,7 +16037,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16288,7 +16081,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16333,7 +16125,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16378,7 +16169,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16423,7 +16213,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "AGENTS.md",
   "COMPATIBILITY-PROFILE.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -16569,7 +16358,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -16616,7 +16404,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -16663,7 +16450,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -16712,7 +16498,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -16747,7 +16532,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -16789,7 +16573,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -16897,7 +16680,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -16943,7 +16725,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -16989,7 +16770,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17035,7 +16815,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17081,7 +16860,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17128,7 +16906,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17179,7 +16956,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17232,7 +17008,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17387,7 +17162,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17428,7 +17202,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17482,7 +17255,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/x86_64/owned_c_abi_compat_probe.c",
@@ -17535,7 +17307,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17578,7 +17349,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17615,7 +17385,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17695,7 +17464,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17734,7 +17502,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17773,7 +17540,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17824,7 +17590,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17869,7 +17634,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17903,7 +17667,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 x86_abi_prerequisites = [
@@ -17941,7 +17704,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -17981,7 +17743,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/crabc-rs/coverage.toml",
@@ -18053,7 +17814,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/crabc-rs/coverage.toml",
@@ -18112,7 +17872,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/crabc-rs/coverage.toml",
@@ -18170,7 +17929,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
   "compat/crabc-rs/coverage.toml",
@@ -18202,7 +17960,7 @@ capabilities = ["numeric.qsort-helper"]
 [[family.verified_slice]]
 id = "allocator-observability"
 description = "Complete private native x86 `memory.allocator-observability` vertical over the exact one-symbol AArch64 public C surface: strong `malloc_usable_size`. A new target-neutral `allocator_observability_mimalloc.rs` leaf preserves the active AArch64 null-pointer-zero and direct `mi_usable_size` behavior, while a separate opt-in x86 feature keeps this strong observer out of the earlier weak basic-wrapper artifact. The native candidate uses real crabc `crt1.o`/`crti.o`/`crtn.o`, crabc static startup and Initial TLS v1, bounded environment/program-name/auxv startup publication, crabc errno, allocator entries, pthread create/join/TSD/mutex, mapping, clock, and child-reaping owners, then proves null/live/calloc/aligned/reallocated/remote-thread/inherited-child pointers and errno preservation against pinned musl and through the active AArch64 runtime. The fixture's raw single-threaded x86 fork is containment plumbing, not public fork/atfork ownership. Its last verified run, over the earlier libmimalloc-sys v3.3.2 backend, required an exact eleven-object pinned-musl support tail, which the runner's link-map ratchet now applies to the pinned mimalloc v3.5.0 backend (locking, abort support, the cloned `libc.lo`, `prctl`, `realpath`, `strchrnul`, `strdup`, and variadic `syscall` plus their named support objects); the final link map separately proves crabc ownership of `fputs`, `sleep`, and `__stack_chk_fail`. Current crabc startup owns `__environ`/`getenv`, and the candidate-local pinned `libc.lo` copy weakens only its duplicate `__progname`/`__progname_full` definitions while retaining required `__libc`/`__hwcap` support. This observer slice does not itself select `memory.allocator-basic`; the separately verified real-runtime allocator-basic slice owns those nine entries. The installed native-shadow products carry the same observer over the fixed Rust mimalloc v3.5.0 port: `owned-native-allocator-policy` reproduces pinned musl for this fixture and a size-class policy probe in static, static-PIE, and dynamic PIE/non-PIE kernel/direct entry, checking usable sizes only against the request because mallocng reports the request exactly. General fork/atfork, allocator promotion, complete libc/pthread/runtime closure, promotion, and public x86 support remain unselected."
-source_owners = ["compat/crabc-rs/coverage.toml", "compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv", "include/malloc.h", "libc/Cargo.toml", "libc/src/lib.rs", "libc/src/c_abi.rs", "libc/src/allocator_mimalloc.rs", "libc/src/allocator_observability_mimalloc.rs", "libc/src/c_abi/x86_64/allocator_native_mimalloc.rs", "compat/x86_64/owned_native_allocator_policy_probe.c", "compat/x86_64/run_owned_native_allocator_policy.sh", "compat/x86_64/libc_allocator_basic_runtime_v1_probe.c", "scripts/build_x86_64_owned_sysroot.py", "scripts/build_x86_64_owned_dynamic_sysroot.py", "compat/allocator/README.md", "libc/src/program_utils_exports.rs", "libc/src/getopt_exports.rs", "libc/src/c_abi/x86_64/static_c_abi.rs", "libc/src/c_abi/x86_64/errno.rs", "libc/src/c_abi/x86_64/environment.rs", "libc/src/c_abi/x86_64/auxv_observation.rs", "libc/src/c_abi/x86_64/process_globals.rs", "libc/src/c_abi/x86_64/static_tls.rs", "libc/src/c_abi/x86_64/static_startup.rs", "libc/src/c_abi/x86_64/pthread_create_join.rs", "libc/src/c_abi/x86_64/pthread_tsd.rs", "libc/src/c_abi/x86_64/pthread_mutex.rs", "libc/src/c_abi/x86_64/memory_mapping.rs", "libc/src/c_abi/x86_64/clock_gettime.rs", "libc/src/c_abi/x86_64/child_reaping.rs", "libc/src/c_abi/x86_64/syscall.rs", "crt/src/x86_64_crt1.rs", "crt/src/x86_64_startup.rs", "crt/src/x86_64_crti.rs", "crt/src/x86_64_crtn.rs", "tests/allocator_observability.rs", "tests/fixtures/allocator_observability_test.c", "compat/x86_64/run_libc_allocator_observability.sh", "compat/x86_64/tests/test_libc_allocator_observability.py", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/tests/test_runner.py", "compat/x86_64/validate_parity_ledger.py", "scripts/dev-x86_64.sh", "compat/x86_64/README.md", "plan.md"]
+source_owners = ["compat/crabc-rs/coverage.toml", "compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv", "include/malloc.h", "libc/Cargo.toml", "libc/src/lib.rs", "libc/src/c_abi.rs", "libc/src/allocator_mimalloc.rs", "libc/src/allocator_observability_mimalloc.rs", "libc/src/c_abi/x86_64/allocator_native_mimalloc.rs", "compat/x86_64/owned_native_allocator_policy_probe.c", "compat/x86_64/run_owned_native_allocator_policy.sh", "compat/x86_64/libc_allocator_basic_runtime_v1_probe.c", "scripts/build_x86_64_owned_sysroot.py", "scripts/build_x86_64_owned_dynamic_sysroot.py", "compat/allocator/README.md", "libc/src/program_utils_exports.rs", "libc/src/getopt_exports.rs", "libc/src/c_abi/x86_64/static_c_abi.rs", "libc/src/c_abi/x86_64/errno.rs", "libc/src/c_abi/x86_64/environment.rs", "libc/src/c_abi/x86_64/auxv_observation.rs", "libc/src/c_abi/x86_64/process_globals.rs", "libc/src/c_abi/x86_64/static_tls.rs", "libc/src/c_abi/x86_64/static_startup.rs", "libc/src/c_abi/x86_64/pthread_create_join.rs", "libc/src/c_abi/x86_64/pthread_tsd.rs", "libc/src/c_abi/x86_64/pthread_mutex.rs", "libc/src/c_abi/x86_64/memory_mapping.rs", "libc/src/c_abi/x86_64/clock_gettime.rs", "libc/src/c_abi/x86_64/child_reaping.rs", "libc/src/c_abi/x86_64/syscall.rs", "crt/src/x86_64_crt1.rs", "crt/src/x86_64_startup.rs", "crt/src/x86_64_crti.rs", "crt/src/x86_64_crtn.rs", "tests/allocator_observability.rs", "tests/fixtures/allocator_observability_test.c", "compat/x86_64/run_libc_allocator_observability.sh", "compat/x86_64/tests/test_libc_allocator_observability.py", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/tests/test_runner.py", "compat/x86_64/validate_parity_ledger.py", "scripts/dev-x86_64.sh", "compat/x86_64/README.md"]
 x86_abi_prerequisites = ["The AArch64 capability ledger contains exactly one symbol, malloc_usable_size. Its SysV AMD64 entry takes one pointer in rdi and returns size_t in rax; it is a strong global function in the C-backend archive and in libc.so, as in musl, while the basic allocation entries remain weak there. The native-shadow static archive binds it weak with the allocation entries, because they share one object where musl uses separate archive members, so an application's replacement preempts it. The opt-in observability build uses non-LTO multi-CGU code generation so one exact two-symbol crate object owns the public observer and its private version witness independently of the weak allocation object and C backend object.", "The final ET_EXEC candidate enters through real crabc crt1/crti/crtn, validates and installs one local-exec Initial TLS v1 image, and reaches crabc __libc_start_main before the shared observer. That current startup path also publishes the already-selected bounded environment, program-name, and auxiliary-vector leaves. Crabc owns errno, allocation calls, pthread workers/keys/destructors/mutexes, mmap/munmap/mprotect/madvise, clock_gettime, waitpid, and immediate child exit. The thread regression observes live allocations after two producing workers terminate; the contained raw fork=57 child observes an inherited live allocation and a new child allocation before crabc _exit/waitpid containment.", "The C backend is the pinned upstream mimalloc v3.5.0 object. A final link-map ratchet permits exactly eleven pinned-musl archive members for backend support only: __lock.lo, abort.lo, abort_lock.lo, block.lo, libc.lo, prctl.lo, realpath.lo, strchrnul.lo, strdup.lo, syscall.lo, and syscall_ret.lo. The same map separately proves crabc's feature-built archive supplies fputs, sleep, and __stack_chk_fail. Current crabc startup supplies __environ/getenv. The candidate-local copy of pinned libc.lo weakens only duplicate __progname/__progname_full while retaining its global __libc/__hwcap support; the final image therefore keeps crabc's strong program-name objects. The gate rejects every musl allocator/observer, startup/TLS, pthread, mapping, clock, and wait owner, all dynamic TLS/interpreter/dependency forms, unresolved symbols, and glibc."]
 x86_header_prerequisites = ["The shared fixture preprocesses project malloc.h, errno.h, pthread.h, stdint.h, stdlib.h, sys/wait.h, unistd.h, and bits/alltypes.h. malloc.h must declare malloc_usable_size exactly once and must not declare mallinfo, mallinfo2, malloc_info, malloc_stats, or mallopt, preserving the exact AArch64 public observability surface rather than inventing backend statistics/control APIs."]
 native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc-allocator-observability", scope = "Pinned-musl x86 execution plus an owned-CRT/static-startup/Initial-TLS crabc candidate over the same project-header C fixture, paired with the active AArch64 crabc test `cargo test -p crabc-libc --test allocator_observability`. The x86 gate proves one strong malloc_usable_size owner over mi_usable_size; separate weak allocator ownership; exact AArch64 source/header/ELF provenance; current bounded environment/program-name/auxv startup composition; null/live/zero/small/large/calloc/aligned/realloc observations; repeated-size and errno preservation; two crabc pthread producers with post-join remote observation; one contained single-threaded raw-fork inherited/new-allocation child; static ELF/TLS and no-glibc purity; and the exact eleven-member residual pinned-musl backend-support boundary, while the final link map proves crabc owns fputs, sleep, and __stack_chk_fail, including a candidate-local pinned libc.lo clone that weakens only its duplicate program-name globals while retaining __libc/__hwcap. It selects only memory.allocator-observability, not memory.allocator-basic, public fork/atfork, full pthread/libc runtime closure, the fixed Rust port, promotion, or public x86 support." }, { state = "verified", command = "./scripts/dev-x86_64.sh owned-native-allocator-policy", scope = "Without a supplied pair, builds current native-shadow static and dynamic products and runs this unmodified observability fixture, the allocator-basic runtime probe, and the size-class policy probe through pinned musl and then static ET_EXEC, static PIE, and dynamic PIE/non-PIE via kernel and direct-loader entry, requiring musl's exit status and transcript. malloc_usable_size(NULL) is zero, every live block of 0 B to 33 MiB, aligned, reallocated, calloc, worker and fork-inherited, reports at least its request with the slack writable, and observation preserves errno. It consumes the installed CRT, loader, and libc.so without selecting their capabilities." }]
@@ -18365,7 +18123,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -18413,7 +18170,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -18457,7 +18213,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -18496,7 +18251,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -18535,7 +18289,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -18574,7 +18327,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -18662,7 +18414,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -18701,7 +18452,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -18736,7 +18486,6 @@ source_owners = [
   "compat/x86_64/tests/test_runner.py",
   "compat/x86_64/validate_parity_ledger.py",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
   "scripts/check_structure.py",
 ]
@@ -18995,7 +18744,6 @@ source_owners = [
   "compat/x86_64/README.md",
   "compat/x86_64/validate_parity_ledger.py",
   "docs/evidence/x86-loader-libc-tls-runtime-v1.md",
-  "plan.md",
   "scripts/check_structure.py",
   "scripts/dev-x86_64.sh",
 ]
@@ -19469,7 +19217,7 @@ oracle = [{ kind = "consumer-build", source = "Rust toolchain selected by rust-t
 [[family.verified_artifact]]
 id = "no-std-native-facade-full-lto-consumer"
 description = "Second private native x86 consumer artifact inside still-planned `consumer.rust-std-lto`. It preserves the AArch64 `lto-native-facade` workload shape across the no-std `crabc-rs` filesystem, pipe, eventfd, descriptor-flag, process-identity, and process-I/O routes, then compiles the application and four Rust dependency crates as LLVM linker-plugin inputs for full LLD `--lto-O3`. The one ordered closed static-PIE link admits only deterministic Rust-produced `rcrt1.o`/`crti.o`/`crtn.o`, the application/dependency inputs, exact pinned target `libcore`, twice-reproduced selected x86 C bulk-memory leaf, and deterministic one-member Rust-only `libcrabc-builtins.a`; runtime-derived `__udivti3` calls require trace attribution to that owned archive. The x86-64 static ET_DYN image has no interpreter, DT_NEEDED, unresolved symbol, or foreign CRT/libc/loader/compiler-runtime input, internalizes the cross-crate helper, and executes the full descriptor workload twice with identical fixed output. This closes a real `lto-native-facade`-shaped private prerequisite, but it is not the same source, stock Rust `std`, an installed owned sysroot, dynamic libc/loader integration, the complete AArch64 gate, source build, family completion, promotion, or public x86 support."
-source_owners = ["Cargo.lock", "rust-toolchain.toml", "plan.md", "compat/lto/native-facade-lto-fixture/src/main.rs", "crabc-core/src/error.rs", "crabc-core/src/event.rs", "crabc-core/src/fs.rs", "crabc-core/src/io.rs", "crabc-core/src/pipe.rs", "crabc-core/src/process.rs", "crabc-core/src/syscall.rs", "crabc-rs/src/event.rs", "crabc-rs/src/fd.rs", "crabc-rs/src/fs.rs", "crabc-rs/src/io.rs", "crabc-rs/src/pipe.rs", "crabc-rs/src/process.rs", "libc/src/c_abi/x86_64/memory.rs", "builtins/build_x86_64.py", "builtins/src/lib.rs", "crt/build_x86_64.py", "crt/src/x86_64_rcrt1.rs", "crt/src/x86_64_crti.rs", "crt/src/x86_64_crtn.rs", "compat/x86_64/libc_memory_probe.rs", "compat/x86_64/consumer_static_pie_lto.py", "compat/x86_64/consumer_static_pie_lto_helper.rs", "compat/x86_64/consumer_native_facade_lto.py", "compat/x86_64/consumer_native_facade_lto_fixture.rs", "compat/x86_64/tests/test_consumer_native_facade_lto.py", "compat/x86_64/parity.toml", "compat/x86_64/validate_parity_ledger.py", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/README.md", "scripts/dev-x86_64.sh"]
+source_owners = ["Cargo.lock", "rust-toolchain.toml", "compat/lto/native-facade-lto-fixture/src/main.rs", "crabc-core/src/error.rs", "crabc-core/src/event.rs", "crabc-core/src/fs.rs", "crabc-core/src/io.rs", "crabc-core/src/pipe.rs", "crabc-core/src/process.rs", "crabc-core/src/syscall.rs", "crabc-rs/src/event.rs", "crabc-rs/src/fd.rs", "crabc-rs/src/fs.rs", "crabc-rs/src/io.rs", "crabc-rs/src/pipe.rs", "crabc-rs/src/process.rs", "libc/src/c_abi/x86_64/memory.rs", "builtins/build_x86_64.py", "builtins/src/lib.rs", "crt/build_x86_64.py", "crt/src/x86_64_rcrt1.rs", "crt/src/x86_64_crti.rs", "crt/src/x86_64_crtn.rs", "compat/x86_64/libc_memory_probe.rs", "compat/x86_64/consumer_static_pie_lto.py", "compat/x86_64/consumer_static_pie_lto_helper.rs", "compat/x86_64/consumer_native_facade_lto.py", "compat/x86_64/consumer_native_facade_lto_fixture.rs", "compat/x86_64/tests/test_consumer_native_facade_lto.py", "compat/x86_64/parity.toml", "compat/x86_64/validate_parity_ledger.py", "compat/x86_64/tests/test_parity_ledger.py", "compat/x86_64/README.md", "scripts/dev-x86_64.sh"]
 x86_abi_prerequisites = ["The x86_64-unknown-linux-musl compiler selected by `rust-toolchain.toml` supplies exactly one target `libcore` rlib with path, SHA-256, and byte length recorded. Every application and dependency crate is an explicit linker-plugin LLVM bitcode input; Rust LLD from the selected toolchain performs full `--lto-O3`, while the fixture-owned pinned Rust ABI panic-abort and inert personality symbols avoid admitting panic or unwind runtime archives.", "The tracked AArch64 fixture and private x86 fixture are both hashed and independently required to contain the same named getpid/openat/write/pipe/read/eventfd/fcntl routes; `same_source_claimed` remains false. Native success requires all filesystem/pipe/eventfd assertions, cross-crate compiler-helper equality, and final stdout, so source-shape accounting is paired with actual compiler/link/runtime evidence.", "The final x86-64 ET_DYN static PIE uses the same closed link-input order as the earlier control/full-LTO artifact. The selected bulk-memory object defines exactly __memcpy_fwd/bcmp/memcmp/memcpy/memmove/memset with no undefined symbol; runtime-derived `__udivti3` calls select the owned builtins archive, and the output has no interpreter, DT_NEEDED, unresolved symbol, or forbidden runtime marker."]
 x86_header_prerequisites = ["No installed x86 header, C compiler driver, libc archive, loader, or sysroot is selected. The already-locked no-std `bitflags` source is compiled directly with its Cargo.lock version/checksum and cached-source hashes recorded; no dependency is added."]
 native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh consumer-native-facade-lto", scope = "Native Linux/x86-64 compiler/link/runtime proof for the AArch64-shaped no-std native-facade workload. Two clean CRT builds and two clean selected bulk-memory builds must be byte-identical; the exact target libcore, locked Rust sources, both workload fixtures, all closed link inputs, and final artifact carry SHA-256 provenance. The full linker-plugin-LTO image must attribute `__udivti3` to `libcrabc-builtins.a`, internalize the helper boundary, retain its named facade inspection anchors, reject ambient CRT/libc/loader/compiler-runtime markers, and execute the `/dev/null`, pipe, eventfd, fcntl, getpid, read, write, and close routes twice with raw status/stdout/stderr equality. The family remains planned: this is not same-source AArch64 evidence, stock Rust std, an installed owned sysroot, dynamic libc/loader integration, source build, promotion, or public x86 support." }]
@@ -19501,7 +19249,7 @@ source_owners = ["compat/crabc-rs/coverage.toml", "compat/abi/musl-1.2.6/aarch64
 x86_abi_prerequisites = ["Every selected family has an x86 implementation, record/layout proof where applicable, and native evidence."]
 x86_header_prerequisites = ["Every selected C header and ABI capability is classified, evidenced, or explicitly outside the retained profile."]
 native_evidence = [{ state = "verified", command = "python3 compat/x86_64/validate_parity_ledger.py", scope = "The validator includes a checked derived AArch64-to-x86 contract inventory and rejects unreviewed source/header/export/ledger drift, including a verified slice that escapes its owning family, a duplicate selected capability or verified-record id, a capability-bearing artifact, or a selected record without nonempty entirely-verified native evidence bound to a registered canonical x86/CRT verifier command. A selected artifact cannot repeat a verifier command as counterfeit independent corroboration. No unaccounted selected surface; this accounting does not consume AArch64 measurements as x86 proof or promote x86." }]
-oracle = [{ kind = "project-contract", source = "AGENTS.md, COMPATIBILITY-PROFILE.md, and plan.md", role = "Selected-surface and promotion contract." }]
+oracle = [{ kind = "project-contract", source = "AGENTS.md, COMPATIBILITY-PROFILE.md, and docs/roadmap.md", role = "Selected-surface and promotion contract." }]
 capabilities = []
 status = "foundation-verified"
 

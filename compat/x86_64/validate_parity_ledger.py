@@ -3784,7 +3784,6 @@ def require_math_log2_artifact(family: Mapping[str, Any]) -> None:
         "compat/x86_64/tests/test_parity_ledger.py",
         "compat/x86_64/validate_parity_ledger.py",
         "compat/x86_64/README.md",
-        "plan.md",
         "scripts/check_structure.py",
         "scripts/dev-x86_64.sh",
     ):
