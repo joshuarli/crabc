@@ -414,7 +414,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-c-abi-compat-family --static-preparation FILE --dynamic-qualification FILE --output NEW_DIR  run every libc.c-abi-compat component against one current product cohort and retain its non-promoting family assessment
   owned-dynamic-io-cancellation [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify shared-runtime cancellation through kernel and direct entry
 
-  owned-crypt-runtime [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  prove bounded SHA-crypt through installed owned products
   owned-atomic-addressable-profile [DYNAMIC_SYSROOT]  qualify installed addressable C11 atomic ABI evidence
 
   owned-system-cancellation [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify isolated system/pclose cancellation and child wait ownership
@@ -422,7 +421,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-assert  test installed C assertion diagnostics and termination
   owned-exit-gate   qualify concurrent and recursive exit against musl
   owned-quick-exit  qualify installed C11 at_quick_exit/quick_exit semantics against musl
-  owned-legacy-time  qualify installed legacy interval-timer and safe clock-adjustment C behavior
+  owned-legacy-time  qualify installed legacy times and interval-timer C behavior
   owned-environment-lifecycle [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed POSIX environment lifecycle against musl
   owned-process-globals [--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT]  qualify the frozen process.globals roster and provider closure against musl
   owned-linux-control [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test owned Linux C mechanisms and kernel error translation
@@ -436,7 +435,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-glob-sequence  compare glob append sequences and result ownership with pinned musl
   owned-regex [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  replay the installed TRE regex component against musl
   owned-wcsftime [DYNAMIC_SYSROOT]  compare installed wide calendar formatting with musl
-  owned-fmtmsg [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed fmtmsg and cancellation semantics
   owned-c-abi-compat [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed search/gettext/diagnostic/allocation C ABI compatibility against musl
   owned-utmpx [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify the complete inert musl utmpx source boundary
   owned-process-trio [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed clone/vfork/daemon semantics against musl
@@ -477,14 +475,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   downstream-consumer --static-product DIR --archive FILE --work-dir NEW_DIR  build and run the pinned zlib consumer through the installed static sysroot
   downstream-consumer-fetch [--output FILE]  fetch and verify the pinned consumer source archive on the host
   owned-locale [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed fixed locale, multibyte and UTF iconv behavior
-  owned-wordexp [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed word expansion across controlled shell states
-  owned-wordexp-expected-inputs [--static-sysroot STATIC_SYSROOT] DYNAMIC_SYSROOT  capture the independent wordexp native tool/oracle input seal for supplied products
-  owned-bsd-random [--extracted] --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT  qualify installed legacy random state and synchronization
-  owned-bsd-random-receipt validate-report REPORT  replay an installed BSD random receipt in its native product mount
-  wordexp-process-adapter  run the private wordexp process-adapter boundary tests
-  wordexp-process-private  run the private actual-spawn wordexp process fixture
-  wordexp-paths-private  run the private wordexp pathname and passwd fixture
-  wordexp-result-private  test wordexp partial-result ownership with result allocation failures
   owned-stdio [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed byte/wide streams, positioning and format/scan
   owned-stdio-file-engine [--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT]  replay the installed FILE-engine rows; builds current products without a supplied pair
   owned-numeric-calendar [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed numeric conversions and clock/calendar behavior
@@ -502,7 +492,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-posix-composition [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test shared POSIX process state and cancellation
   owned-posix-static-products WORK [--allocator-backend accepted-c|native-shadow]  prepare two reproducible static trees and an extracted tree
   owned-posix-family --static-preparation FILE --dynamic-qualification FILE --output NEW_DIR  execute the prepared static and dynamic POSIX family matrix
-  owned-posix-native --family-execution FILE --crypt-profile FILE --atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR  execute the five native POSIX components on the matrix's installed product
+  owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --output NEW_DIR  execute the five native POSIX components on the matrix's installed product
   owned-pthread-family --family-execution FILE --output NEW_DIR [--jobs 1|2|3]  validate installed pthread/TLS behavior on the matrix products
   owned-pthread-family-composition --static-sysroot STATIC DYNAMIC  replay the bounded supplied-product C11/TLS composition
   owned-posix-filesystem [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed POSIX filesystem provider composition
@@ -519,7 +509,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   lua-static-source-build [--allocator-backend native-shadow]  build installed x86 static Lua source/bytecode ET_EXEC/static-PIE qualification
   lua-dynamic-source-build [--allocator-backend native-shadow]  qualify pinned Lua through installed/extracted x86 dynamic sysroots
   lua-source-build-admission [--output NEW_DIR] [--static-report FILE] [--dynamic-report FILE]  validate physical current-source Lua reports; explicit reports must be physical .work files
-  libc-owned-wordexp  run the installed x86 wordexp/wordfree ET_EXEC/static-PIE gate
   owned-loader-short-stack  compare owned dynamic startup with musl at libc-test's 100 KiB stack limit
   general-dynamic-dlopen [--entry-mode dynamic-pie|dynamic-non-pie] DYNAMIC_SYSROOT  run bounded runtime loader dlfcn evidence against one supplied product
   general-dynamic-failed-open DYNAMIC_SYSROOT  compare failed loader transactions and retry with pinned musl
@@ -579,7 +568,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-unlockpt  run the static x86 crabc-libc PTY lock-release slice
   libc-gethostid  run the static x86 crabc-libc gethostid compatibility slice
   libc-issetugid  run the static x86 crabc-libc issetugid compatibility slice
-  libc-legacy-des-compat  run the static x86 crabc-libc inert-DES compatibility leaf
   libc-legacy-misc  run the static x86 crabc-libc frozen legacy.misc aggregate
   libc-endhostent  run the static x86 crabc-libc legacy netdb terminator slice
   libc-sethostent  run the opt-in static x86 crabc-libc legacy netdb setter slice
@@ -623,7 +611,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-gettext-catalog  run the static x86 crabc-libc no-catalog gettext/catalog slice
   libc-access  run the static x86 crabc-libc access/faccessat slice
   libc-clock-gettime  run the static x86 crabc-libc clock_gettime slice
-  libc-clock-adjtime  run the static x86 crabc-libc clock_adjtime error-ABI slice
   libc-clock-settime  run the static x86 crabc-libc clock_settime error-ABI slice
   libc-timer-getoverrun  run the static x86 crabc-libc timer_getoverrun error-ABI slice
   libc-timer-delete  run the static x86 crabc-libc timer_delete raw-error ABI slice
@@ -669,7 +656,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-filesystem-capacity  run the static x86 crabc-libc filesystem-capacity slice
   libc-vector-io  run the static x86 crabc-libc vector-I/O slice
   libc-ioctl  run the static x86 crabc-libc generic ioctl slice
-  libc-sysv-semaphore  run the static x86 crabc-libc SysV semaphore slice
+  libc-sysv-semaphore  run the static x86 crabc-libc SysV semctl slice
   libc-posix-semaphore  run the static x86 crabc-libc unnamed POSIX semaphore slice
   libc-sysv-ftok  run the static x86 crabc-libc SysV ftok slice
   libc-descriptor-io  run the static x86 crabc-libc selected descriptor-I/O slice
@@ -701,8 +688,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-integer-parse  run the static x86 crabc-libc integer-parsing slice
   libc-float-parse  run the complete static x86 numeric.parse-float-locale slice
   libc-getsubopt  run the static x86 crabc-libc state-free getsubopt slice
-  libc-crypt  run the private static x86 bounded SHA-crypt compatibility slice
-  libc-crypt-allocator-composition  run the private x86 crypt/allocator provider composition
   libc-stdio-standard  run the static x86 crabc-libc permanent standard-stream slice
   libc-stdio-format-scan  run the static x86 crabc-libc byte-string format/scan slice
   libc-stdio-permanent-format-scan  run the opt-in permanent-stream formatted-I/O slice
@@ -742,7 +727,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-ns-flagdata  run the archive-free static x86 crabc-libc nameserver flag-accessor data slice
   libc-ns-get16  run the archive-free static x86 crabc-libc DNS 16-bit wire-read slice
   libc-ns-get32  run the archive-free static x86 crabc-libc DNS 32-bit wire-read slice
-  libc-ns-put16  run the archive-free static x86 crabc-libc DNS 16-bit wire-write slice
   libc-process-globals-getopt  run the static x86 crabc-libc program-name/getopt slice
   libc-auxv-observation  run the static x86 crabc-libc initial aux-vector lookup slice
   libc-inet-address  run the static x86 crabc-libc numeric Internet-address codec slice
@@ -2388,11 +2372,8 @@ general facade admission, or C ABI support claim.
   libc-math-tan  run the static x86 tan/tanf scalar trigonometric slice
   libc-inet-netof  run the archive-free static x86 crabc-libc classful IPv4 network-part slice
   libc-inet-network  run the static x86 crabc-libc inet_network parser-composition slice
-  libc-ns-put32  run the archive-free static x86 crabc-libc DNS 32-bit wire-write slice
   libc-ns-skiprr  run the static x86 crabc-libc DNS resource-record span slice
   libc-nameser-wire-aggregate  run the static x86 crabc-libc nameser wire/data composition slice
-  libc-nameser-message-parser  run the static x86 crabc-libc nameserver message-parser slice
-  libc-io-permissions  run the opt-in static x86 iopl/ioperm negative-path slice
   libc-personality  run the static x86 process-personality slice
   libc-sched-getaffinity  run the static x86 GNU scheduler-affinity observation slice
   libc-sched-setaffinity  run the static x86 GNU scheduler-affinity mutation slice
@@ -2412,7 +2393,6 @@ general facade admission, or C ABI support claim.
   libc-pthread-mutexattr-type-setter  run the static x86 crabc-libc mutex-attribute type-bit setter slice
   libc-pthread-setconcurrency  run the static x86 crabc-libc stateless pthread concurrency-status slice
   libc-rand-r  run the static x86 crabc-libc caller-state rand_r slice
-  libc-bsd-random [--expect-missing]  run the static x86 BSD random-state provider slice
   libc-confstr  run the static x86 crabc-libc confstr leaf
   libc-fpathconf  run the static x86 crabc-libc fpathconf leaf
   libc-getdtablesize  run the static x86 crabc-libc getdtablesize leaf
@@ -3030,8 +3010,8 @@ prepare_owned_c_abi_compat_family_arguments() {
 }
 
 prepare_owned_posix_native_arguments() {
-    local family_receipt='' crypt_receipt='' atomic_receipt='' wordexp_receipt='' wordexp_inputs='' output=''
-    local expected='usage: ./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --crypt-profile FILE --atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR'
+    local family_receipt='' atomic_receipt='' output=''
+    local expected='usage: ./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --output NEW_DIR'
     while [ "$#" -gt 0 ]; do
         [ "$#" -ge 2 ] && [ -n "$2" ] && [[ "$2" != -* ]] || fail "$expected"
         case "$1" in
@@ -3039,21 +3019,9 @@ prepare_owned_posix_native_arguments() {
                 [ -z "$family_receipt" ] || fail "$expected"
                 family_receipt="$2"
                 ;;
-            --crypt-profile)
-                [ -z "$crypt_receipt" ] || fail "$expected"
-                crypt_receipt="$2"
-                ;;
             --atomic-addressable-profile)
                 [ -z "$atomic_receipt" ] || fail "$expected"
                 atomic_receipt="$2"
-                ;;
-            --wordexp-profile)
-                [ -z "$wordexp_receipt" ] || fail "$expected"
-                wordexp_receipt="$2"
-                ;;
-            --wordexp-expected-native-inputs)
-                [ -z "$wordexp_inputs" ] || fail "$expected"
-                wordexp_inputs="$2"
                 ;;
             --output)
                 [ -z "$output" ] || fail "$expected"
@@ -3063,16 +3031,12 @@ prepare_owned_posix_native_arguments() {
         esac
         shift 2
     done
-    [ -n "$family_receipt" ] && [ -n "$crypt_receipt" ] && [ -n "$atomic_receipt" ] && \
-        [ -n "$wordexp_receipt" ] && [ -n "$wordexp_inputs" ] && [ -n "$output" ] || fail "$expected"
+    [ -n "$family_receipt" ] && [ -n "$atomic_receipt" ] && [ -n "$output" ] || fail "$expected"
     family_receipt="$(translate_owned_posix_product "$family_receipt" receipt-file)" || exit 2
-    crypt_receipt="$(translate_owned_posix_product "$crypt_receipt" receipt-file)" || exit 2
     atomic_receipt="$(translate_owned_posix_product "$atomic_receipt" receipt-file)" || exit 2
-    wordexp_receipt="$(translate_owned_posix_product "$wordexp_receipt" receipt-file)" || exit 2
-    wordexp_inputs="$(translate_owned_posix_product "$wordexp_inputs" receipt-file)" || exit 2
     output="$(translate_owned_posix_product "$output" fresh-output)" || exit 2
-    POSIX_NATIVE_ARGUMENTS=(--family-execution "$family_receipt" --crypt-profile "$crypt_receipt" --atomic-addressable-profile "$atomic_receipt" \
-        --wordexp-profile "$wordexp_receipt" --wordexp-expected-native-inputs "$wordexp_inputs" --output "$output")
+    POSIX_NATIVE_ARGUMENTS=(--family-execution "$family_receipt" --atomic-addressable-profile "$atomic_receipt" \
+        --output "$output")
 }
 
 prepare_owned_pthread_family_arguments() {
@@ -3145,7 +3109,7 @@ prepare_owned_posix_replay_arguments() {
     local static_product=''
     local dynamic_product=''
     local expected="usage: ./scripts/dev-x86_64.sh $selected_command [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]"
-    if [ "$selected_command" = owned-pthread-signal ] || [ "$selected_command" = owned-wordexp-expected-inputs ]; then
+    if [ "$selected_command" = owned-pthread-signal ]; then
         expected="usage: ./scripts/dev-x86_64.sh $selected_command [--static-sysroot STATIC_SYSROOT] DYNAMIC_SYSROOT"
     fi
     if [ "${1:-}" = --static-sysroot ]; then
@@ -3158,10 +3122,10 @@ prepare_owned_posix_replay_arguments() {
         [ -n "$1" ] && [[ "$1" != -* ]] || fail "$expected"
         dynamic_product="$1"
     fi
-    if { [ "$selected_command" = owned-pthread-signal ] || [ "$selected_command" = owned-wordexp-expected-inputs ]; } && [ -z "$dynamic_product" ]; then
+    if [ "$selected_command" = owned-pthread-signal ] && [ -z "$dynamic_product" ]; then
         fail "$expected"
     fi
-    if { [ "$selected_command" = owned-locale ] || [ "$selected_command" = owned-wordexp ] || [ "$selected_command" = owned-stdio ] || [ "$selected_command" = owned-numeric-calendar ] || [ "$selected_command" = owned-math-fenv-all-entry ] || [ "$selected_command" = owned-aio ]; } && [ -n "$static_product" ] && [ -z "$dynamic_product" ]; then
+    if { [ "$selected_command" = owned-locale ] || [ "$selected_command" = owned-stdio ] || [ "$selected_command" = owned-numeric-calendar ] || [ "$selected_command" = owned-math-fenv-all-entry ] || [ "$selected_command" = owned-aio ]; } && [ -n "$static_product" ] && [ -z "$dynamic_product" ]; then
         fail "$expected"
     fi
     if { [ "$selected_command" = owned-pthread-join-cancel ] || [ "$selected_command" = owned-pthread-cond-cancel ] || [ "$selected_command" = owned-pthread-cond-timed ] || [ "$selected_command" = owned-pthread-mutex ]; } && [ -n "$static_product" ] && [ -z "$dynamic_product" ]; then
@@ -3202,23 +3166,6 @@ prepare_owned_pthread_lifecycle_arguments() {
         PTHREAD_LIFECYCLE_ARGUMENTS+=(--static-sysroot "$static_product")
     fi
     [ "$retain" -eq 0 ] || PTHREAD_LIFECYCLE_ARGUMENTS+=(--retain)
-}
-
-prepare_owned_bsd_random_arguments() {
-    local expected='usage: ./scripts/dev-x86_64.sh owned-bsd-random [--extracted] --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT'
-    local extracted=0
-    if [ "${1:-}" = --extracted ]; then
-        extracted=1
-        shift
-    fi
-    [ "$#" -eq 3 ] && [ "$1" = --static-sysroot ] && [ -n "$2" ] && [ -n "$3" ] \
-        && [[ "$2" != -* ]] && [[ "$3" != -* ]] || fail "$expected"
-    prepare_owned_posix_replay_arguments owned-bsd-random "$@"
-    BSD_RANDOM_ARGUMENTS=()
-    if [ "$extracted" -eq 1 ]; then
-        BSD_RANDOM_ARGUMENTS+=(--extracted)
-    fi
-    BSD_RANDOM_ARGUMENTS+=("${POSIX_REPLAY_ARGUMENTS[@]}")
 }
 
 prepare_owned_dynamic_product_argument() {
@@ -4263,10 +4210,6 @@ run_libc_clock_gettime() {
     run_in_container bash /workspace/compat/x86_64/run_libc_clock_gettime.sh
 }
 
-run_libc_clock_adjtime() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_clock_adjtime.sh
-}
-
 run_libc_clock_settime() {
     run_in_container bash /workspace/compat/x86_64/run_libc_clock_settime.sh
 }
@@ -4357,10 +4300,6 @@ run_libc_stateful_byte_strings() {
 
 run_libc_rand_r() {
     run_in_container bash /workspace/compat/x86_64/run_libc_rand_r.sh
-}
-
-run_libc_bsd_random() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_bsd_random.sh "$@"
 }
 
 run_libc_allocator_runtime() {
@@ -4517,10 +4456,6 @@ run_libc_setfsgid_probe() {
 
 run_libc_personality_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_personality.sh
-}
-
-run_libc_io_permissions_probe() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_io_permissions.sh
 }
 
 run_libc_alarm_probe() {
@@ -5856,13 +5791,6 @@ run_lua_dynamic_source_build_probe() {
         --timeout "${CRABC_X86_64_LUA_TIMEOUT:-180}" "$@"
 }
 
-run_libc_owned_wordexp_probe() {
-    # The runner executes both static images under a private `/bin/sh` chroot
-    # so ordinary expansion and missing/invalid shell behavior cannot borrow
-    # the container's ambient shell namespace.
-    run_in_chroot_cap_container bash /workspace/compat/x86_64/run_libc_owned_wordexp.sh
-}
-
 run_owned_dynamic_sysroot_probe() {
     run_in_dynamic_loader_mount_container bash /workspace/compat/x86_64/run_owned_dynamic_sysroot.sh
 }
@@ -5917,10 +5845,6 @@ run_libc_gethostid_probe() {
 
 run_libc_issetugid_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_issetugid.sh
-}
-
-run_libc_legacy_des_compat_probe() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_legacy_des_compat.sh
 }
 
 run_libc_legacy_misc_probe() {
@@ -6383,8 +6307,8 @@ case "$command" in
     libc-signal-legacy-aliases|libc-signal-sysv-helpers) ;;
     libc-psignal|libc-process-signal) ;;
     libc-h-errno|libc-resolver-runtime) ;;
-    libc-legacy-des-compat|libc-legacy-misc) ;;
-    libc-timerfd|libc-signalfd|libc-sigpause|libc-sigisemptyset|libc-sigandset-sigorset|libc-sigpending|libc-sigrtmax|libc-sigrtmin|libc-sched-getscheduler|libc-sched-rr-interval|libc-alarm|libc-ualarm|libc-interval-timers|libc-usleep|libc-sigaddset-sigdelset-sigfillset|libc-sched-getparam|libc-sched-setparam|libc-sched-setscheduler|libc-sched-getaffinity|libc-sched-setaffinity|libc-setfsuid|libc-setfsgid|libc-personality|libc-io-permissions) ;;
+    libc-legacy-misc) ;;
+    libc-timerfd|libc-signalfd|libc-sigpause|libc-sigisemptyset|libc-sigandset-sigorset|libc-sigpending|libc-sigrtmax|libc-sigrtmin|libc-sched-getscheduler|libc-sched-rr-interval|libc-alarm|libc-ualarm|libc-interval-timers|libc-usleep|libc-sigaddset-sigdelset-sigfillset|libc-sched-getparam|libc-sched-setparam|libc-sched-setscheduler|libc-sched-getaffinity|libc-sched-setaffinity|libc-setfsuid|libc-setfsgid|libc-personality) ;;
     libc-sched-cpucount|libc-sched-getcpu|libc-sched-priority-bounds|libc-sched-yield|libc-sched-get-priority-max|libc-sched-get-priority-min) ;;
     sched-cpu-set-source-form) ;;
     libc-ctermid|libc-grantpt|libc-unlockpt|libc-gethostid|libc-issetugid|libc-endhostent|libc-sethostent|libc-protocol-database|libc-res-init|libc-posix-spawnattr-destroy|libc-posix-spawnattr-getflags|libc-posix-spawnattr-setpgroup|libc-posix-spawnattr-setschedparam|libc-posix-spawnattr-setschedpolicy|libc-posix-spawn-file-actions-init|libc-getpagesize|libc-gettid|libc-posix-close|libc-isatty|libc-ttyname-r|libc-tcgetpgrp|libc-tcsetpgrp|libc-fchdir|libc-ulimit|libc-mkfifo|libc-mkdirat|libc-mkfifoat|libc-mktemp) ;;
@@ -6402,7 +6326,7 @@ case "$command" in
     general-dynamic-failed-open) ;;
     libc-math-special) ;;
     libc-math-exp2|libc-math-expm1|libc-math-log10|libc-math-exp10|libc-math-log|libc-math-sin|libc-math-tan|libc-math-tanh|libc-math-atanh|libc-math-acosh|libc-math-sincos|libc-math-pow) ;;
-    libc-network-byte-order|libc-dn-skipname|libc-dn-expand|libc-ns-flagdata|libc-ns-get16|libc-ns-get32|libc-ns-put16|libc-ns-put32|libc-ns-skiprr|libc-nameser-wire-aggregate|libc-nameser-message-parser) ;;
+    libc-network-byte-order|libc-dn-skipname|libc-dn-expand|libc-ns-flagdata|libc-ns-get16|libc-ns-get32|libc-ns-skiprr|libc-nameser-wire-aggregate) ;;
     libc-fenv-rounding) ;;
     math-scalar-corrections) ;;
     libc-owned-scalar-math) ;;
@@ -6418,11 +6342,11 @@ case "$command" in
     libc-math-log2) ;;
     libc-fdim) ;;
     libc-crt1-static-tls) ;;
-    owned-crypt-runtime|owned-atomic-addressable-profile|owned-bsd-random|owned-bsd-random-receipt) ;;
+    owned-atomic-addressable-profile) ;;
     native-thread-signal-abi) ;;
     owned-system-cancellation) ;;
     owned-rand|downstream-consumer|downstream-consumer-fetch) ;;
-    owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-fmtmsg|owned-c-abi-compat|owned-utmpx|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-wordexp|owned-wordexp-expected-inputs|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
+    owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-c-abi-compat|owned-utmpx|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
     owned-assert|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-native-allocator-dso) ;;
     owned-process-globals) ;;
     owned-pthread-spin) ;;
@@ -6440,7 +6364,6 @@ case "$command" in
     lua-static-source-build) ;;
     lua-dynamic-source-build) ;;
     lua-source-build-admission) ;;
-    libc-owned-wordexp) ;;
     owned-loader-short-stack|owned-dynamic-sysroot|owned-combined-sysroot) ;;
     owned-dynamic-pthread-exit) ;;
     owned-dynamic-fork) ;;
@@ -6506,7 +6429,6 @@ case "$command" in
     libc-static-c-abi-same-object-differential|qualification-posix-abi-admission) ;;
     libc-interface-discovery) ;;
     libc-posix-exit|libc-posix-spawnattr-init|libc-posix-spawnattr-getpgroup|libc-posix-spawnattr-signal-fields|libc-posix-spawnattr-getschedparam|libc-posix-spawnattr-getschedpolicy) ;;
-    libc-clock-adjtime) ;;
     libc-clock-settime) ;;
     libc-timer-getoverrun) ;;
     libc-timer-delete) ;;
@@ -6514,7 +6436,7 @@ case "$command" in
     libc-timer-settime) ;;
     libc-tee|libc-splice) ;;
     libc-sync-file-range|libc-copy-file-range) ;;
-    libc-readiness-waits|libc-system-observation|libc-system-information|libc-fcntl-record-locks|libc-flock|libc-sendfile|libc-posix-fallocate|libc-descriptor-advice|libc-filesystem-capacity|libc-uts-identity|libc-ctype|libc-locale-profile|libc-locale-multibyte|libc-locale-wide-iconv|libc-wide-character|libc-wcswcs|libc-locale-object-wide|libc-locale-narrow|libc-locale-ctype-locators|libc-locale-error-strings|libc-regex|owned-regex-compiler|owned-regex-execution|libc-integer-arithmetic|libc-integer-parse|libc-float-parse|libc-getsubopt|libc-crypt|libc-crypt-allocator-composition|libc-intmax-arithmetic|libc-credential-observation|libc-secure-environment|libc-login-name|libc-child-reaping|libc-wait-extensions|libc-immediate-termination|libc-bsearch|libc-qsort|libc-callback-algorithms|libc-search-tree-intrusive|libc-gettext-catalog|libc-access|libc-clock-gettime|libc-time-observation|libc-difftime|libc-timegm|libc-gmtime-r|libc-system-configuration|libc-mapping-core|libc-header-layouts-baseline|libc-nanosleep|libc-clock-nanosleep|libc-descriptor-entry|libc-fcntl-status-control|libc-ioctl|libc-ffs|libc-byte-strings|libc-in6addr-any|libc-in6addr-loopback|libc-process-globals-getopt|libc-auxv-observation|libc-inet-address|libc-inet-ntoa|libc-inet-classful|libc-hstrerror|libc-endservent|libc-service-lifecycle|libc-numeric-netdb|libc-random-entropy|libc-memory-search|libc-string-copy|libc-error-strings|libc-strsignal|libc-descriptor-pipeline|libc-c32rtomb|libc-uchar-stateful|libc-memccpy|libc-aio-error|libc-inet-netof|libc-inet-network) ;;
+    libc-readiness-waits|libc-system-observation|libc-system-information|libc-fcntl-record-locks|libc-flock|libc-sendfile|libc-posix-fallocate|libc-descriptor-advice|libc-filesystem-capacity|libc-uts-identity|libc-ctype|libc-locale-profile|libc-locale-multibyte|libc-locale-wide-iconv|libc-wide-character|libc-wcswcs|libc-locale-object-wide|libc-locale-narrow|libc-locale-ctype-locators|libc-locale-error-strings|libc-regex|owned-regex-compiler|owned-regex-execution|libc-integer-arithmetic|libc-integer-parse|libc-float-parse|libc-getsubopt|libc-intmax-arithmetic|libc-credential-observation|libc-secure-environment|libc-login-name|libc-child-reaping|libc-wait-extensions|libc-immediate-termination|libc-bsearch|libc-qsort|libc-callback-algorithms|libc-search-tree-intrusive|libc-gettext-catalog|libc-access|libc-clock-gettime|libc-time-observation|libc-difftime|libc-timegm|libc-gmtime-r|libc-system-configuration|libc-mapping-core|libc-header-layouts-baseline|libc-nanosleep|libc-clock-nanosleep|libc-descriptor-entry|libc-fcntl-status-control|libc-ioctl|libc-ffs|libc-byte-strings|libc-in6addr-any|libc-in6addr-loopback|libc-process-globals-getopt|libc-auxv-observation|libc-inet-address|libc-inet-ntoa|libc-inet-classful|libc-hstrerror|libc-endservent|libc-service-lifecycle|libc-numeric-netdb|libc-random-entropy|libc-memory-search|libc-string-copy|libc-error-strings|libc-strsignal|libc-descriptor-pipeline|libc-c32rtomb|libc-uchar-stateful|libc-memccpy|libc-aio-error|libc-inet-netof|libc-inet-network) ;;
     libc-vector-io|libc-uio-cxx-linkage) ;;
     libc-sysv-semaphore|libc-posix-semaphore) ;;
     libc-sysv-ftok) ;;
@@ -6536,10 +6458,6 @@ case "$command" in
     libc-pthread-getconcurrency) ;;
     libc-pthread-setconcurrency) ;;
     libc-rand-r) ;;
-    libc-bsd-random)
-        [ "$#" -le 1 ] || fail "libc-bsd-random takes no more than --expect-missing"
-        [ "$#" -eq 0 ] || [ "$1" = --expect-missing ] || fail "libc-bsd-random only accepts --expect-missing"
-        ;;
     terminal-streams-header-topology) ;;
     link-header-source-form) ;;
     reboot-header-source-form) ;;
@@ -6552,7 +6470,6 @@ case "$command" in
     sysmacros-header-source-form) ;;
     ioctl-header-source-form) ;;
     fcntl-event-header-topology) ;;
-    wordexp-process-adapter|wordexp-process-private|wordexp-paths-private|wordexp-result-private) ;;
 
     *)
         usage >&2
@@ -6607,15 +6524,6 @@ case "$command" in
         prepare_owned_dynamic_product_argument "$command" "$@"
         set -- "${OWNED_DYNAMIC_PRODUCT_ARGUMENTS[@]}"
         ;;
-    owned-bsd-random)
-        prepare_owned_bsd_random_arguments "$@"
-        set -- "${BSD_RANDOM_ARGUMENTS[@]}"
-        ;;
-    owned-bsd-random-receipt)
-        [ "$#" -eq 2 ] && [ "$1" = validate-report ] || fail 'owned-bsd-random-receipt requires validate-report REPORT'
-        bsd_random_receipt="$(translate_owned_posix_product "$2" receipt-file)" || exit 2
-        set -- validate-report "$bsd_random_receipt"
-        ;;
     owned-pthread-family)
         prepare_owned_pthread_family_arguments "$@"
         set -- "${PTHREAD_FAMILY_ARGUMENTS[@]}"
@@ -6650,7 +6558,7 @@ case "$command" in
             set -- "${POSIX_REPLAY_ARGUMENTS[@]}"
         fi
         ;;
-    owned-rand|owned-aio|owned-posix-filesystem|owned-process-control|owned-posix-signals|owned-posix-composition|owned-credentials-profile|owned-environment-lifecycle|owned-kernel-residual|owned-linux-control|owned-dynamic-spawn|owned-fmtmsg|owned-c-abi-compat|owned-utmpx|owned-account-files|owned-locale|owned-wordexp|owned-wordexp-expected-inputs|owned-stdio|owned-numeric-calendar|owned-math-fenv-all-entry|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-syslog|owned-crypt-runtime|owned-system-cancellation|owned-signal-helpers|owned-pthread-signal|owned-posix-timers|owned-dynamic-io-cancellation|project-header-extension-policy|owned-regex)
+    owned-rand|owned-aio|owned-posix-filesystem|owned-process-control|owned-posix-signals|owned-posix-composition|owned-credentials-profile|owned-environment-lifecycle|owned-kernel-residual|owned-linux-control|owned-dynamic-spawn|owned-c-abi-compat|owned-utmpx|owned-account-files|owned-locale|owned-stdio|owned-numeric-calendar|owned-math-fenv-all-entry|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-syslog|owned-system-cancellation|owned-signal-helpers|owned-pthread-signal|owned-posix-timers|owned-dynamic-io-cancellation|project-header-extension-policy|owned-regex)
         prepare_owned_posix_replay_arguments "$command" "$@"
         set -- "${POSIX_REPLAY_ARGUMENTS[@]}"
         ;;
@@ -7522,26 +7430,6 @@ case "$command" in
             run_core_tests
         fi
         ;;
-    wordexp-process-adapter)
-        [ "$#" -eq 0 ] || fail "wordexp-process-adapter takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_owned_wordexp_process_adapter.sh
-        ;;
-    wordexp-process-private)
-        [ "$#" -eq 0 ] || fail "wordexp-process-private takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_owned_wordexp_process_private.sh
-        ;;
-    wordexp-paths-private)
-        [ "$#" -eq 0 ] || fail "wordexp-paths-private takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_owned_wordexp_paths_private.sh
-        ;;
-    wordexp-result-private)
-        [ "$#" -eq 0 ] || fail "wordexp-result-private takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_owned_wordexp_result_private.sh
-        ;;
     facade)
         [ "$#" -eq 0 ] || fail "facade takes no arguments"
         ensure_image
@@ -7865,10 +7753,6 @@ case "$command" in
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_dynamic_io_cancellation.sh "$@"
         ;;
-    owned-crypt-runtime)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_crypt_runtime.sh "$@"
-        ;;
     owned-atomic-addressable-profile)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_atomic_addressable_profile.sh "$@"
@@ -7885,10 +7769,6 @@ case "$command" in
     owned-utmpx)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_utmpx.sh "$@"
-        ;;
-    owned-fmtmsg)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_fmtmsg.sh "$@"
         ;;
     owned-c-abi-compat)
         ensure_image
@@ -7964,22 +7844,6 @@ case "$command" in
     owned-locale)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_locale.sh "$@"
-        ;;
-    owned-wordexp)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_wordexp.sh "$@"
-        ;;
-    owned-wordexp-expected-inputs)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_wordexp_expected_inputs.sh "$@"
-        ;;
-    owned-bsd-random)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_bsd_random.sh "$@"
-        ;;
-    owned-bsd-random-receipt)
-        ensure_image
-        run_in_chroot_cap_container python3 -B /workspace/compat/x86_64/owned_bsd_random_receipt.py "$@"
         ;;
     owned-stdio)
         ensure_image
@@ -8438,11 +8302,6 @@ PY
         ensure_image
         run_in_container python3 -B /workspace/compat/lua/source_build_admission.py "${lua_admission_arguments[@]}"
         ;;
-    libc-owned-wordexp)
-        [ "$#" -eq 0 ] || fail "libc-owned-wordexp takes no arguments"
-        ensure_image
-        run_libc_owned_wordexp_probe
-        ;;
     owned-loader-short-stack)
         [ "$#" -eq 0 ] || fail "owned-loader-short-stack takes no arguments"
         ensure_image
@@ -8670,11 +8529,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-issetugid takes no arguments"
         ensure_image
         run_libc_issetugid_probe
-        ;;
-    libc-legacy-des-compat)
-        [ "$#" -eq 0 ] || fail "libc-legacy-des-compat takes no arguments"
-        ensure_image
-        run_libc_legacy_des_compat_probe
         ;;
     libc-legacy-misc)
         [ "$#" -eq 0 ] || fail "libc-legacy-misc takes no arguments"
@@ -9036,16 +8890,6 @@ PY
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_getsubopt.sh
         ;;
-    libc-crypt)
-        [ "$#" -eq 0 ] || fail "libc-crypt takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_crypt.sh
-        ;;
-    libc-crypt-allocator-composition)
-        [ "$#" -eq 0 ] || fail "libc-crypt-allocator-composition takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_crypt_allocator_composition.sh
-        ;;
     libc-stdio-standard)
         [ "$#" -eq 0 ] || fail "libc-stdio-standard takes no arguments"
         ensure_image
@@ -9309,11 +9153,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-clock-gettime takes no arguments"
         ensure_image
         run_libc_clock_gettime
-        ;;
-    libc-clock-adjtime)
-        [ "$#" -eq 0 ] || fail "libc-clock-adjtime takes no arguments"
-        ensure_image
-        run_libc_clock_adjtime
         ;;
     libc-clock-settime)
         [ "$#" -eq 0 ] || fail "libc-clock-settime takes no arguments"
@@ -9695,10 +9534,6 @@ PY
         ensure_image
         run_libc_rand_r
         ;;
-    libc-bsd-random)
-        ensure_image
-        run_libc_bsd_random "$@"
-        ;;
     libc-network-byte-order)
         [ "$#" -eq 0 ] || fail "libc-network-byte-order takes no arguments"
         ensure_image
@@ -9738,11 +9573,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-ns-get32 takes no arguments"
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_ns_get32.sh
-        ;;
-    libc-ns-put16)
-        [ "$#" -eq 0 ] || fail "libc-ns-put16 takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_ns_put16.sh
         ;;
     libc-process-globals-getopt)
         [ "$#" -eq 0 ] || fail "libc-process-globals-getopt takes no arguments"
@@ -10211,11 +10041,6 @@ PY
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_inet_network.sh
         ;;
-    libc-ns-put32)
-        [ "$#" -eq 0 ] || fail "libc-ns-put32 takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_ns_put32.sh
-        ;;
     libc-ns-skiprr)
         [ "$#" -eq 0 ] || fail "libc-ns-skiprr takes no arguments"
         ensure_image
@@ -10225,16 +10050,6 @@ PY
         [ "$#" -eq 0 ] || fail "libc-nameser-wire-aggregate takes no arguments"
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_libc_nameser_wire_aggregate.sh
-        ;;
-    libc-nameser-message-parser)
-        [ "$#" -eq 0 ] || fail "libc-nameser-message-parser takes no arguments"
-        ensure_image
-        run_in_container bash /workspace/compat/x86_64/run_libc_nameser_message_parser.sh
-        ;;
-    libc-io-permissions)
-        [ "$#" -eq 0 ] || fail "libc-io-permissions takes no arguments"
-        ensure_image
-        run_libc_io_permissions_probe
         ;;
     libc-personality)
         [ "$#" -eq 0 ] || fail "libc-personality takes no arguments"

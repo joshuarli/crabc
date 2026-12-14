@@ -116,8 +116,7 @@ the selected libc graph.  The required immediate-abort mode is the supported
 `panic_immediate_abort` build-std feature is not an alternative.
 
 The allocator-basic fixture uses `x86-owned-static-runtime-core` instead. This
-profile keeps the C backend and the other owned-static leaves while omitting
-alloc-backed SHA-crypt. Its `crabc-libc` graph uses the same pinned
+profile keeps the C backend and the other owned-static leaves. Its `crabc-libc` graph uses the same pinned
 source-built three-crate runtime set and does not emit `crabc-mimalloc`.
 
 When the libc rustc command selects `x86-allocator-runtime`, the closure
@@ -140,8 +139,8 @@ in the native shadow profile. The staticlib must contain every source-built
 when some crate in the graph uses `alloc`, or wholly absent. Feature lists use
 Cargo's comma or space separators and are recorded comma-joined.
 
-The selected-static C profiles use either no feature or `x86-legacy-misc`.
-Their Cargo graph has no optional production dependency, and the emitted
+The selected-static C profile uses no feature.
+Its Cargo graph has no optional production dependency, and the emitted
 archive contains source-built `core` and `compiler_builtins` members, with no
 `alloc` members. The C fixture's final link map and personality trace are
 audited against the same source-runtime receipt.

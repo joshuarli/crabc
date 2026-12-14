@@ -283,7 +283,6 @@ cimagl
 clearenv
 clearerr
 clock
-clock_adjtime
 clock_getcpuclockid
 clock_getres
 clock_gettime
@@ -364,7 +363,6 @@ dup2
 dup3
 duplocale
 eaccess
-encrypt
 endhostent
 endnetent
 endprotoent
@@ -588,8 +586,6 @@ inotify_init
 inotify_init1
 inotify_rm_watch
 ioctl
-ioperm
-iopl
 isalnum
 isalnum_l
 isalpha
@@ -774,11 +770,6 @@ nl_langinfo
 nl_langinfo_l
 ns_get16
 ns_get32
-ns_initparse
-ns_name_uncompress
-ns_parserr
-ns_put16
-ns_put32
 ns_skiprr
 ntohl
 ntohs
@@ -996,9 +987,6 @@ sem_post
 sem_trywait
 sem_wait
 semctl
-semget
-semop
-semtimedop
 send
 sendfile
 sendmmsg
@@ -1016,7 +1004,6 @@ sethostent
 sethostname
 setitimer
 setjmp
-setkey
 setlocale
 setnetent
 setpgid

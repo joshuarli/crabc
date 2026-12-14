@@ -17,10 +17,6 @@
 #include <sys/sem.h>
 
 typedef int (*crabc_semctl_signature)(int, int, int, ...);
-typedef int (*crabc_semget_signature)(key_t, int, int);
-typedef int (*crabc_semop_signature)(int, struct sembuf *, size_t);
-typedef int (*crabc_semtimedop_signature)(
-    int, struct sembuf *, size_t, const struct timespec *);
 
 _Static_assert(sizeof(key_t) == 4 && _Alignof(key_t) == 4,
     "x86 SysV key_t ABI");
@@ -96,22 +92,6 @@ _Static_assert(_SEM_SEMUN_UNDEFINED == 1 && SEM_STAT == 18 && SEM_INFO == 19 &&
 
 _Static_assert(__builtin_types_compatible_p(__typeof__(&semctl),
     crabc_semctl_signature), "semctl variadic declaration");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&semget),
-    crabc_semget_signature), "semget declaration");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&semop),
-    crabc_semop_signature), "semop declaration");
-
-#if defined(CRABC_SYSV_SEMAPHORE_REQUIRE_GNU) || \
-    defined(CRABC_SYSV_SEMAPHORE_REQUIRE_GNU_HIDDEN)
-_Static_assert(__builtin_types_compatible_p(__typeof__(&semtimedop),
-    crabc_semtimedop_signature), "semtimedop GNU declaration");
-#endif
-
-/* This opt-in reference must fail outside GNU feature selection. */
-#if defined(CRABC_SYSV_SEMAPHORE_REQUIRE_GNU_HIDDEN)
-__attribute__((used)) static crabc_semtimedop_signature
-    crabc_sysv_semaphore_semtimedop_must_be_hidden = semtimedop;
-#endif
 
 int crabc_x86_64_sysv_semaphore_header_abi_probe(void)
 {

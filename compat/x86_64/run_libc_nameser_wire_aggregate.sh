@@ -4,10 +4,9 @@
 # The project-header fixture first runs against pinned musl 1.2.6, then as a
 # true `-nostdlib -static` executable. The final link begins with exactly one
 # extracted ns_skiprr object and admits ordinary demand-driven libc.a closure
-# for the eight selected nameser leaves plus initial-TLS errno support. It is
+# for the six selected nameser leaves plus initial-TLS errno support. It is
 # a private caller-owned DNS wire/data transaction. This candidate does not
-# extract the separately owned parser trio, resolver state, DNS I/O, or a
-# netdb/runtime claim.
+# extract resolver state, DNS I/O, or a netdb/runtime claim.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/source_runtime_libc.sh"
 export LC_ALL=C
@@ -87,7 +86,7 @@ extract_selected_member() {
         for member in "${members[@]}"; do
             definitions="$(nm -g --defined-only "$member")"
             if grep -Eq '[[:space:]][T][[:space:]]ns_skiprr$' <<<"$definitions"; then
-                if grep -Eq '[[:space:]][TW][[:space:]](dn_expand|dn_skipname|ns_get16|ns_get32|ns_put16|ns_put32|ns_initparse|ns_parserr|ns_name_uncompress)$' <<<"$definitions"; then
+                if grep -Eq '[[:space:]][TW][[:space:]](dn_expand|dn_skipname|ns_get16|ns_get32)$' <<<"$definitions"; then
                     fail "ns_skiprr archive member also defines a nameserver sibling"
                 fi
                 printf '%s\n' "$member"
@@ -183,7 +182,7 @@ nm -A --defined-only "$archive" >"$archive_symbols"
 assert_selected_c_abi_surface "$archive" "$selected_c_abi_symbols" \
     "$expected_c_abi_symbols"
 for symbol in __dn_expand dn_expand dn_skipname _ns_flagdata ns_get16 ns_get32 \
-    ns_put16 ns_put32 ns_skiprr; do
+    ns_skiprr; do
     grep -Eq "[[:space:]][TWDVBR][[:space:]]${symbol}$" "$archive_symbols" ||
         fail "archive does not define ${symbol}"
 done
@@ -205,7 +204,7 @@ readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d --disassemble=ns_skiprr "$candidate" >"$ns_skiprr_disassembly"
 for symbol in __dn_expand dn_expand dn_skipname _ns_flagdata ns_get16 ns_get32 \
-    ns_put16 ns_put32 ns_skiprr __errno_location __crabc_x86_static_tls_bootstrap; do
+    ns_skiprr __errno_location __crabc_x86_static_tls_bootstrap; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" ||
         fail "candidate does not define ${symbol}"
 done

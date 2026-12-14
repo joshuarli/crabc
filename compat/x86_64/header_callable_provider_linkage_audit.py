@@ -9,11 +9,7 @@ It records the genuinely unprovided names as the finite remaining closure
 blocker.
 
 Each buildable feature profile compares its exact Cargo feature request with
-the roster's dependency-only baseline in isolated archives.  The one
-``x86-crypt-allocator-composition`` profile is topology-only: its direct
-baseline pair is intentionally rejected, so its dedicated provider runner
-remains the semantic evidence and this audit verifies only that it has no
-callable delta contract.
+the roster's dependency-only baseline in isolated archives.
 
 The compiler-derived header inventory remains limited to installed-header
 declarations. ``abi_only_callables`` are separately declared archive functions
@@ -64,12 +60,6 @@ from header_callable_linkage_audit import (
 
 
 SCHEMA = "crabc.x86_64-header-callable-provider-linkage-audit/v2"
-
-# This profile deliberately names a valid topology that cannot be expressed as
-# a direct baseline Cargo request: static_c_abi.rs rejects x86-crypt together
-# with x86-allocator-runtime unless this feature names their provider contract.
-TOPOLOGY_ONLY_PROFILE = "x86-crypt-allocator-composition"
-TOPOLOGY_ONLY_BASELINE = ("x86-allocator-runtime", "x86-crypt")
 
 
 class ProviderLinkageAuditError(ValueError):
@@ -353,33 +343,6 @@ def profile_report(
         provider_require(replacement_row is None, f"feature {feature.identifier} unexpectedly has replacement members")
 
     enabled = safe_archive(archives["enabled"], f"feature {feature.identifier} enabled archive")
-    if feature.identifier == TOPOLOGY_ONLY_PROFILE:
-        provider_require(
-            feature.baseline_features == TOPOLOGY_ONLY_BASELINE
-            and not feature.additive_callables
-            and not feature.replacement_callables
-            and not feature.aliases
-            and not feature.abi_only_callables,
-            "the topology-only composition profile drifted from its no-callable contract",
-        )
-        provider_require(set(archives) == {"enabled"}, "topology-only feature profile must not build its rejected baseline pair")
-        return (
-            {
-                "aliases": [],
-                "abi_only_callables": [],
-                "abi_only_extraction": [],
-                "archive_callable_delta": [],
-                "baseline_abi_only_callables": [],
-                "candidate_external_delta": [],
-                "detail": "named composition profile has no callable delta; its dedicated provider runner owns the rejected-pair and allocation-provider proof",
-                "enabled_abi_only_callables": [],
-                "id": feature.identifier,
-                "mode": "topology-only-dedicated-evidence",
-                "status": "delegated",
-            },
-            [],
-        )
-
     provider_require(set(archives) == {"baseline", "enabled"}, f"feature {feature.identifier} needs isolated baseline and enabled archives")
     baseline = safe_archive(archives["baseline"], f"feature {feature.identifier} baseline archive")
     baseline_surface = profile_surface(baseline, archive_visible_symbols, nm, readelf)
@@ -819,12 +782,10 @@ def audit_provider_closure(
         ]
         profiles: list[dict[str, Any]] = []
         for feature in verified_roster:
-            expected_baseline_abi_only = set()
-            if feature.identifier != TOPOLOGY_ONLY_PROFILE:
-                expected_baseline_abi_only = (
-                    selected_baseline_callables(feature, roster, static_exports)
-                    & abi_only_symbols
-                )
+            expected_baseline_abi_only = (
+                selected_baseline_callables(feature, roster, static_exports)
+                & abi_only_symbols
+            )
             row, profile_failures = profile_report(
                 feature,
                 verified_rows[feature.identifier],
@@ -886,9 +847,6 @@ def audit_provider_closure(
             "incomplete_reasons": incomplete_reasons,
             "selected_provider_closure_complete": selected_provider_closure_complete,
             "selected_abi_only_callable_count": len(selected_abi_only_callables),
-            "topology_only_profile_count": sum(
-                row["mode"] == "topology-only-dedicated-evidence" for row in profiles
-            ),
             "unprovided_callable_count": len(unprovided),
             "verified_feature_profile_count": len(verified_roster),
         },

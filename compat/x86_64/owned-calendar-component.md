@@ -19,7 +19,6 @@ entry.
 | `calendar-posix-tz-format` | The ordinary `owned_calendar_probe.c` object plus `owned_calendar_real_zone_probe.c`: POSIX strings, named New York/Berlin/Lord Howe zones, explicit `/etc/localtime`, local conversion, fold/gap/normalization, extended-format/locale behavior, overflow, concurrent `_r` calls, and fixed named-zone transitions. |
 | `calendar-tzif-specification` | `owned_timezone_tzif_probe.c check`, which requires the RFC 9636/POSIX result. Its separate pinned-musl `observe` transcript is retained as the documented six-case oracle defect and never treated as parity. |
 | `calendar-strptime` | The ordinary parsing matrix and the guard-page and timezone delimiter cases in `owned_strptime_probe.c`. The pinned native musl and candidate must agree on bounded unknown-name parsing and the selected delimiter results. |
-| `calendar-clock-adjustment-safe` | Query-only adjustment, local invalid-input validation, null `settimeofday`, the in-process seccomp-contained nonnull attempts in `owned_legacy_time_probe.c`, and the independent rejected-ID/zero-`timex` `libc_clock_adjtime_probe.c`. |
 
 `calendar-malformed-tzif` is a separate object built from the same calendar
 source with `-DCRABC_OWNED_CALENDAR`. It is candidate-only: its successful
@@ -27,7 +26,7 @@ private malformed-file branch is required without presenting it as a sixth
 capability row. Its ordinary binary record stream must remain byte-identical
 to the ordinary calendar object for the same entry cell.
 
-## Sealed real-zone input and clock safety
+## Sealed real-zone input
 
 The core image deliberately has no `tzdata`; it is never changed for this
 receipt. The runner does not substitute POSIX strings for real-zone cases.
@@ -71,20 +70,6 @@ cleanup. The ordinary calendar stream is a bounded
 differential; it does not qualify named-zone fixture availability or
 transitions.
 
-`adjustment-query` only supplies a null adjustment or zero `timex`. The two
-invalid-input guards are input-validation evidence only. Their Docker launch
-adds only `SYS_CHROOT`, never `SYS_TIME`; the retained `/proc/self/status`
-control record requires `CapInh`, `CapPrm`, `CapEff`, `CapBnd`, and `CapAmb`
-all to omit `CAP_SYS_TIME` before a direct shell `exec` launches `chroot` and
-the consumer. The control command and its multi-call shell/chroot payloads
-are identity-sealed. This is a container-boundary absence proof, not an
-unsupported in-process capability-drop claim.
-`adjustment-seccomp` is the only nonnull adjustment attempt: its own source
-installs `EPERM` seccomp rules for `adjtimex`, `clock_adjtime`, `settimeofday`,
-and `clock_settime` before it issues any such attempt. The direct
-clock-adjtime object uses only clock ID `-1` and `CLOCK_MONOTONIC` with a
-writable zero `timex`. The component neither changes nor claims a host clock.
-
 ## Collection and replay
 
 The dispatcher owns collection:
@@ -108,7 +93,7 @@ evidence.
 
 The producer itself never builds a product. The report retains source/product
 and tool seals before and after (including the launcher), every installed-header
-ELF object, exact compile, link, validation, chroot, and capability-boundary
+ELF object, exact compile, link, validation, and chroot
 argv, public product-link reconstruction, raw stdout/stderr/status, and root
 fixture audits. Reconstruct it after the producer exits with:
 

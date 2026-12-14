@@ -177,7 +177,6 @@ def validate_transitions(record: Mapping[str, Any]) -> None:
             isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest) is not None,
             f"{location}.capability_ledger_sha256 is invalid",
         )
-        require(digest != previous_digest, f"{location} does not change the capability ledger")
         count = transition["capability_count"]
         require(
             isinstance(count, int) and not isinstance(count, bool) and count > 0,
@@ -190,11 +189,33 @@ def validate_transitions(record: Mapping[str, Any]) -> None:
             and cuts == sorted(set(cuts)),
             f"{location}.scope_cuts must be sorted unique cut identifiers",
         )
+        # A transition records a capability-ledger change. A cut of calls the
+        # AArch64 measured boundary never exported changes no capability, so it
+        # may be recorded against the unchanged ledger; any other cut must change it.
+        require(
+            digest != previous_digest or (bool(cuts) and all(x86_only_scope_cut(cut) for cut in cuts)),
+            f"{location} does not change the capability ledger",
+        )
         repeated = named_cuts.intersection(cuts)
         require(not repeated, f"{location} repeats scope cuts: {sorted(repeated)}")
         named_cuts.update(cuts)
         previous_date = transition_date
         previous_digest = digest
+
+
+def x86_only_scope_cut(identifier: str) -> bool:
+    """Whether a recorded cut removes only callables absent from the measured AArch64 boundary."""
+
+    try:
+        groups = {group.identifier: group for group in load_scope_cut_record().groups}
+    except HeaderCallableDispositionError as error:
+        raise InventoryError(f"scope-cut record is invalid: {error}") from error
+    group = groups.get(identifier)
+    if group is None or group.headers or group.declarations or group.private_exports:
+        return False
+    candidate = load_toml(BASELINE_CAPABILITIES_PATH).get("dynamic_exports", {}).get("candidate_symbols")
+    require(isinstance(candidate, list), "AArch64 dynamic export candidate set is missing")
+    return not set(group.members) & set(candidate)
 
 
 def parse_transition_date(value: object, location: str) -> date:

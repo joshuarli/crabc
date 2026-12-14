@@ -46,8 +46,7 @@ PRODUCT_SCOPES = {
     "static-and-dynamic": ("static", "static-pie", "pie", "non-pie"),
     "dynamic": ("pie", "non-pie"),
 }
-READER_KINDS = ("runner", "crypt-profile", "differential", "libc-test")
-DISPOSITIONS = {"crypt-profile": "crypt-profile"}
+READER_KINDS = ("runner", "differential", "libc-test")
 STATIC_LINKAGES = frozenset(("static", "static-pie"))
 # Enough raw context to name a failed component's condition in the assessment;
 # the complete streams stay retained beside it.
@@ -77,8 +76,6 @@ class Component:
 class LibcTestUnit:
     identifier: str
     capabilities: tuple[str, ...]
-    disposition: str | None
-    companion: str | None
 
 
 @dataclass(frozen=True)
@@ -161,16 +158,12 @@ def load_roster(root: Path) -> Roster:
     require(isinstance(unit_rows, list) and unit_rows, "c-abi-compat libc-test unit roster is absent")
     units: list[LibcTestUnit] = []
     for row in unit_rows:
-        require(isinstance(row, dict) and set(row) <= {"id", "capabilities", "disposition", "companion"},
+        require(isinstance(row, dict) and set(row) <= {"id", "capabilities"},
                 "c-abi-compat libc-test unit is malformed")
         identifier = row.get("id")
         require(isinstance(identifier, str) and identifier.count("/") == 1,
                 "c-abi-compat libc-test unit identifier differs")
-        disposition, companion = row.get("disposition"), row.get("companion")
-        require((disposition is None) == (companion is None) and disposition in (None, *DISPOSITIONS),
-                f"c-abi-compat libc-test unit {identifier} disposition differs")
-        units.append(LibcTestUnit(identifier, _strings(row.get("capabilities"), f"libc-test unit {identifier}"),
-                                  disposition, companion))
+        units.append(LibcTestUnit(identifier, _strings(row.get("capabilities"), f"libc-test unit {identifier}")))
     require(len({unit.identifier for unit in units}) == len(units), "c-abi-compat libc-test unit is duplicated")
     unit_capabilities = tuple(sorted({capability for unit in units for capability in unit.capabilities}))
 
@@ -200,12 +193,6 @@ def load_roster(root: Path) -> Roster:
     require(len(identifiers) == len(set(identifiers)), "c-abi-compat component is duplicated")
     require(sum(component.reader == "libc-test" for component in components) == 1,
             "c-abi-compat family needs exactly one libc-test accounting component")
-    for unit in units:
-        if unit.companion is not None:
-            require(unit.companion in identifiers and next(
-                component for component in components if component.identifier == unit.companion
-            ).reader == DISPOSITIONS[unit.disposition],
-                    f"c-abi-compat libc-test unit {unit.identifier} companion differs")
 
     for component in components:
         unknown = set(component.capabilities) - set(capabilities)
@@ -336,7 +323,6 @@ def execute(root: Path, work: Path, static_preparation: Path, dynamic_qualificat
     family.static_products.write_new(work / "request.json", request)
     family.static_products.write_new(work / "source-before.json", source_seal.seal(root))
     family.static_products.write_new(work / "product-before.json", _product_seal(root, products))
-    companions: dict[str, Mapping[str, object]] = {}
     try:
         for component in roster.components:
             _guard(root, work, products)
@@ -351,10 +337,8 @@ def execute(root: Path, work: Path, static_preparation: Path, dynamic_qualificat
             finally:
                 if step.exists():
                     family.static_products.make_retained_evidence_readable(step)
-            result = component_result(root, work, component, products, str(root), roster, companions)
+            result = component_result(root, work, component, products, str(root), roster)
             family.static_products.write_new(step / "receipt.json", result)
-            if result["admitted"] and component.reader == "crypt-profile":
-                companions[component.identifier] = result["result"]
             print(f"c-abi-compat family {component.identifier}: "
                   + ("PASS" if result["admitted"] else f"GAP ({result['gap']['reason']})"), flush=True)
     finally:
@@ -416,7 +400,7 @@ def _declared_products(root: Path, mount: str, component: Component, command: li
     declared["dynamic"].append(_checkout_relative(command[-1], mount, f"{component.identifier} dynamic argument"))
     linkages = set()
     # Component readers validate link contents; the family must also join
-    # every retained product spelling, including crypt's link evidence.
+    # every retained product spelling.
     paths = [*leaf.glob("*.link-identity.json"), *leaf.glob("*-link-evidence.json")]
     for path in sorted(paths):
         identity = family.read(path)
@@ -434,15 +418,6 @@ def _declared_products(root: Path, mount: str, component: Component, command: li
     return declared
 
 
-def _crypt_reader(root: Path, leaf: Path, mount: str, dynamic: Path, **_: object) -> dict[str, object]:
-    import owned_crypt_profile as crypt
-
-    path = leaf / "crypt-profile.json"
-    record = crypt.validate_receipt(root, path, product=dynamic)
-    return {"reader_schema": crypt.SCHEMA, "receipt": family.file_identity(root, path),
-            "status": record["status"], "vectors": record["vectors"]}
-
-
 def _differential_reader(root: Path, leaf: Path, mount: str, dynamic: Path, **_: object) -> dict[str, object]:
     import owned_posix_native_observations as native
 
@@ -457,18 +432,16 @@ def _differential_reader(root: Path, leaf: Path, mount: str, dynamic: Path, **_:
 
 
 def _libc_test_reader(root: Path, leaf: Path, mount: str, dynamic: Path, *, status: int, roster: Roster,
-                      companions: Mapping[str, Mapping[str, object]], **_: object) -> dict[str, object]:
+                      **_: object) -> dict[str, object]:
     """Account the family's libc-test units in one retained campaign report.
 
     Units outside the roster belong to other families; this reader neither
     credits nor waives them. Every accounted unit must pass through the same
     retained translation and raw runtime records the complete native reader
-    checks, except `functional/crypt`, which qualifies only through the fixed
-    crypt disposition against this run's admitted crypt profile companion.
+    checks.
     """
 
     import owned_libc_test as contract
-    import owned_posix_native_dispositions as profile
     import owned_posix_native_observations as native
 
     try:
@@ -549,7 +522,6 @@ def _libc_test_reader(root: Path, leaf: Path, mount: str, dynamic: Path, *, stat
             obj = leaf / "objects/candidate" / (unit.identifier + ".o")
             reader.bind(translation["object"], obj, f"libc-test {unit.identifier} object")
             if kind == "api":
-                native.require(unit.disposition is None, f"libc-test {unit.identifier} api unit has a disposition")
                 native.same(record["status"], "passed", f"libc-test {unit.identifier} status")
                 accounted[unit.identifier] = {"kind": kind, "status": "passed", "object": reader.identity(obj)}
                 continue
@@ -560,8 +532,7 @@ def _libc_test_reader(root: Path, leaf: Path, mount: str, dynamic: Path, *, stat
             runtime, results, raw = record["runtime"], {}, {}
             for side in ("oracle", "candidate"):
                 run = runtime[side]
-                failed = unit.disposition is not None and side == "candidate"
-                native.same([run["status"], run["root_reclaimed"]], ["failed" if failed else "passed", True],
+                native.same([run["status"], run["root_reclaimed"]], ["passed", True],
                             f"libc-test {unit.identifier} {side} result")
                 status_path = leaf / "execution" / unit.identifier / (side + ".status.json")
                 reader.bind(run["status_record"], status_path, f"libc-test {unit.identifier} {side} status")
@@ -574,7 +545,7 @@ def _libc_test_reader(root: Path, leaf: Path, mount: str, dynamic: Path, *, stat
                             f"libc-test {unit.identifier} runtime environment")
                 identity = native._libc_execution_identity(reader, run["execution_identity"], name=unit.identifier, side=side,
                     source=leaf / "source-prepared" / definition["source"], command=run["record"]["command"])
-                results[side] = {**native._command_streams(reader, run["record"], expected_status=1 if failed else 0),
+                results[side] = {**native._command_streams(reader, run["record"], expected_status=0),
                                  "execution_identity": identity}
                 roles = contract.unit_dso_roles(unit.identifier)
                 native.require(not roles["initial"] and not roles["runtime"] and unit.identifier not in contract.SHELL_RUNTIME_UNITS,
@@ -585,29 +556,11 @@ def _libc_test_reader(root: Path, leaf: Path, mount: str, dynamic: Path, *, stat
                                         product_identity=product_identity, oracle=oracle, product=copied_product)
                 raw[side] = [native.read_bytes(reader.local(run["record"][stream]["path"]))
                              for stream in ("stdout", "stderr")]
-            if unit.disposition is None:
-                native.same(record["status"], "passed", f"libc-test {unit.identifier} status")
-                native.same(runtime["comparison"], {"status": "passed", "detail": "passed"},
-                            f"libc-test {unit.identifier} comparison")
-                native.require(raw["oracle"] == raw["candidate"], f"libc-test {unit.identifier} raw streams differ")
-                accounted[unit.identifier] = {"kind": kind, "status": "passed", **results}
-                continue
-            companion = companions.get(unit.companion)
-            native.require(companion is not None,
-                           f"libc-test {unit.identifier} needs the admitted {unit.companion} companion")
-            native.same(record["status"], "runtime-failed", f"libc-test {unit.identifier} status")
-            native.same(runtime["comparison"],
-                        {"status": "blocked", "reason": "candidate runtime did not pass this prepared root"},
+            native.same(record["status"], "passed", f"libc-test {unit.identifier} status")
+            native.same(runtime["comparison"], {"status": "passed", "detail": "passed"},
                         f"libc-test {unit.identifier} comparison")
-            disposition = profile.crypt_disposition(
-                reader, leaf / "source-prepared" / definition["source"],
-                candidate_status=runtime["candidate"]["record"]["exit_status"],
-                candidate_stdout=raw["candidate"][0], candidate_stderr=raw["candidate"][1],
-                oracle_status=runtime["oracle"]["record"]["exit_status"],
-                oracle_stdout=raw["oracle"][0], oracle_stderr=raw["oracle"][1],
-                companion={"receipt": companion["receipt"], "vectors": companion["vectors"]})
-            accounted[unit.identifier] = {"kind": kind, "status": "profile-qualified", **results,
-                                          "disposition": disposition}
+            native.require(raw["oracle"] == raw["candidate"], f"libc-test {unit.identifier} raw streams differ")
+            accounted[unit.identifier] = {"kind": kind, "status": "passed", **results}
     except (native.NativeObservationError, KeyError, TypeError, IndexError) as error:
         raise CAbiCompatFamilyError(f"libc-test accounting rejected: {error}") from error
     return {"report": reader.identity(leaf / "libc-test.json"), "campaign_status": report["status"],
@@ -620,7 +573,6 @@ def _runner_reader(**_: object) -> dict[str, object]:
 
 READERS = {
     "runner": _runner_reader,
-    "crypt-profile": _crypt_reader,
     "differential": _differential_reader,
     "libc-test": _libc_test_reader,
 }
@@ -633,7 +585,7 @@ def _snapshot_identity(leaf: Path) -> dict[str, object]:
 
 
 def component_result(root: Path, work: Path, component: Component, products: Mapping[str, Mapping[str, Any]],
-                     mount: str, roster: Roster, companions: Mapping[str, Mapping[str, object]]) -> dict[str, object]:
+                     mount: str, roster: Roster) -> dict[str, object]:
     """Reconstruct one component's admission, or the named condition it failed."""
 
     base = {"runner": component.runner, "products": component.products, "reader": component.reader,
@@ -662,7 +614,7 @@ def component_result(root: Path, work: Path, component: Component, products: Map
         leaf = _leaf(root, step, mount, component)
         dynamic = root / products[cohort.PAIR]["dynamic"]["path"]
         observed = READERS[component.reader](root=root, leaf=leaf, mount=mount, dynamic=dynamic, status=status,
-                                             roster=roster, companions=companions)
+                                             roster=roster)
         declared = _declared_products(root, mount, component, command, leaf)
         binding = cohort.bind_component(root, component.identifier, declared, products)
         artifacts = _snapshot_identity(leaf)
@@ -704,17 +656,14 @@ def collect(root: Path, work: Path) -> dict[str, object]:
             "c-abi-compat family run roster has an undeclared component")
 
     components: dict[str, dict[str, object]] = {}
-    companions: dict[str, Mapping[str, object]] = {}
     for component in roster.components:
-        result = component_result(root, work, component, products, mount, roster, companions)
+        result = component_result(root, work, component, products, mount, roster)
         receipt = runs / component.identifier / "receipt.json"
         if (runs / component.identifier).is_dir():
             require(source_seal.same_evidence(family.read(receipt), result),
                     f"c-abi-compat component receipt changed: {component.identifier}")
             result = {**result, "receipt": family.file_identity(root, receipt)}
         components[component.identifier] = result
-        if result["admitted"] and component.reader == "crypt-profile":
-            companions[component.identifier] = result["result"]
     gaps = [result["gap"] for result in components.values() if not result["admitted"]]
     capabilities = {
         capability: {

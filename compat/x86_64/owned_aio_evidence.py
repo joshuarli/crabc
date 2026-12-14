@@ -24,7 +24,7 @@ ROOT = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import owned_crypt_runtime_evidence as copies
+import owned_execution_payload_evidence as copies
 import installed_compiler_translation as translation_contract
 import owned_posix_product_evidence as products
 import owned_dynamic_qualification as qualification
@@ -117,7 +117,7 @@ SOURCES = tuple(PROBES.values()) + (
     "compat/x86_64/run_owned_aio.sh", "compat/x86_64/owned_aio_evidence.py",
     "compat/x86_64/owned_os_test_aio_suspend_source.py",
     "compat/x86_64/owned_dynamic_receipt.py",
-    "compat/x86_64/owned_posix_product_evidence.py", "compat/x86_64/owned_crypt_runtime_evidence.py",
+    "compat/x86_64/owned_posix_product_evidence.py", "compat/x86_64/owned_execution_payload_evidence.py",
     "compat/x86_64/owned_dynamic_qualification.py", "compat/x86_64/run_qualification_manifest.py",
     "compat/x86_64/run_musl_oracle.sh", "compat/x86_64/musl_oracle.py",
     "compat/upstreams.toml", f"docker/{ARCH['arch']}-musl-oracle-gcc", "docs/evidence/x86-owned-aio.md",

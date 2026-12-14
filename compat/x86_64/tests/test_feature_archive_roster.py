@@ -81,10 +81,7 @@ class FeatureArchiveRosterTests(unittest.TestCase):
                 "x86-allocator-observability",
                 "x86-allocator-runtime",
                 "x86-allocator-string-duplication",
-                "x86-crypt",
-                "x86-crypt-allocator-composition",
                 "x86-environment-runtime",
-                "x86-legacy-misc",
                 "x86-resolver-runtime",
                 "x86-scandir",
                 "x86-temporary-names",
@@ -94,7 +91,7 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         # rather than restating the whole generated tuple.
         callables = owned_static.additive_callables
         self.assertEqual(callables, tuple(sorted(set(callables))))
-        for name in ("abort", "initstate", "random", "wordexp"):
+        for name in ("abort", "rand", "srand", "glob"):
             self.assertIn(name, callables)
         self.assertEqual(
             owned_static.replacement_callables,
@@ -120,7 +117,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
                 "fgets",
                 "fileno",
                 "fileno_unlocked",
-                "fmtmsg",
                 "fopen",
                 "fpathconf",
                 "fputc",
@@ -289,8 +285,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
             ("x86-memory-special", {"explicit_bzero", "swab"}),
             ("x86-netdb-setent", {"sethostent", "setnetent"}),
             ("x86-sched-rr-interval", {"sched_rr_get_interval"}),
-            ("x86-io-permissions", {"ioperm", "iopl"}),
-            ("x86-legacy-des-compat", {"encrypt", "setkey"}),
             ("x86-math-long-double-completion", {"exp10l", "fdiml", "pow10l"}),
             ("x86-filesystem-traversal", {"ftw", "nftw"}),
             (
@@ -358,19 +352,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
             spin_operations.additive_callables,
             ("pthread_spin_lock", "pthread_spin_trylock", "pthread_spin_unlock"),
         )
-        composition = next(
-            item
-            for item in rows
-            if item.identifier == "x86-crypt-allocator-composition"
-        )
-        self.assertEqual(composition.evidence_record, "static-c-crypt-allocator-composition")
-        self.assertEqual(composition.dispatch_command, "libc-crypt-allocator-composition")
-        self.assertEqual(
-            composition.baseline_features,
-            ("x86-allocator-runtime", "x86-crypt"),
-        )
-        self.assertEqual(composition.additive_callables, ())
-        self.assertEqual(composition.replacement_callables, ())
 
     def test_c_compatibility_entry_provider_ownership_is_explicit(self) -> None:
         """Keep C-compatibility entries in their real default and feature rows."""
@@ -416,11 +397,8 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         )
         archives = ROSTER.load_feature_archive_roster()
         identifiers = {archive.identifier for archive in archives}
-        for retired in ("x86-kernel-admin", "x86-io-permissions"):
-            with self.subTest(retired=retired):
-                self.assertNotIn(retired, identifiers)
-        for symbol in ("arch_prctl", "ioperm", "iopl"):
-            self.assertIn(symbol, static_exports)
+        self.assertNotIn("x86-kernel-admin", identifiers)
+        self.assertIn("arch_prctl", static_exports)
         self.assertEqual(
             tuple(
                 name
@@ -505,8 +483,6 @@ class FeatureArchiveRosterTests(unittest.TestCase):
             "_fini",
             "_init",
             "arch_prctl",
-            "ioperm",
-            "iopl",
         )
         self.assertEqual(
             tuple(name for name in expected_inherited if name in inherited),
@@ -565,9 +541,9 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         self.assertEqual(
             report,
             {
-                "feature_archive_count": 20,
+                "feature_archive_count": 17,
                 "planned_feature_archive_count": 5,
-                "verified_feature_archive_count": 15,
+                "verified_feature_archive_count": 12,
             },
         )
 
@@ -611,7 +587,7 @@ class FeatureArchiveRosterTests(unittest.TestCase):
                 with self.assertRaises(ROSTER.FeatureArchiveRosterError):
                     ROSTER.parse_feature_archive_roster(changed, features)
         changed = dict(features)
-        changed[native_id] = tuple(feature for feature in changed[native_id] if feature != 'x86-legacy-misc')
+        changed[native_id] = tuple(feature for feature in changed[native_id] if feature != 'x86-resolver-runtime')
         with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, 'source capabilities'):
             ROSTER.parse_feature_archive_roster(raw, changed)
 
@@ -632,22 +608,22 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         cargo_features = {"x86-owned": ("x86-leaf",), "x86-leaf": (), "x86-other": ()}
         rows = ROSTER.parse_feature_archive_roster([
             row("x86-owned", state="planned", baseline_features=["x86-leaf"],
-                replacement_callables=["fmtmsg"]),
-            row("x86-leaf", additive_callables=["fmtmsg"]),
+                replacement_callables=["abort"]),
+            row("x86-leaf", additive_callables=["abort"]),
             row("x86-other", additive_callables=["unrelated"]),
         ], cargo_features)
         partition = ROSTER.partition_candidate_callables(
-            rows, candidate_callables={"fmtmsg", "unrelated"}, static_exports=set(),
+            rows, candidate_callables={"abort", "unrelated"}, static_exports=set(),
         )
-        self.assertEqual(partition.verified_feature_archives[0][1], ("fmtmsg",))
-        self.assertEqual(partition.replacement_variants, ((rows[0], ("fmtmsg",)),))
+        self.assertEqual(partition.verified_feature_archives[0][1], ("abort",))
+        self.assertEqual(partition.replacement_variants, ((rows[0], ("abort",)),))
         self.assertEqual(partition.unprovided, ())
         self.assertEqual(partition.declared_unverified_feature_archives[0][1], ())
         from dataclasses import replace
         invalid = (replace(rows[0], replacement_callables=("unrelated",)), *rows[1:])
         with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, "selected baseline"):
             ROSTER.partition_candidate_callables(
-                invalid, candidate_callables={"fmtmsg", "unrelated"}, static_exports=set(),
+                invalid, candidate_callables={"abort", "unrelated"}, static_exports=set(),
             )
 
     def test_abi_only_callables_stay_out_of_header_provider_accounting(self) -> None:

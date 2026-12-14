@@ -62,11 +62,11 @@ class HeaderCallableDispositionTests(unittest.TestCase):
                 default_static=("kill",),
             )
 
-    def test_rand_and_bsd_state_apis_are_owned_by_the_installed_runtime(self) -> None:
+    def test_rand_state_apis_are_owned_by_the_installed_runtime(self) -> None:
         primary = json.loads(CHECKED_REPORT.read_text(encoding="utf-8"))["primary_disposition"]
         owned = next(row for row in primary["declared_unverified_feature_archives"]
                      if row["id"] == "x86-owned-static-runtime")
-        names = {"rand", "srand", "random", "srandom", "initstate", "setstate"}
+        names = {"rand", "srand"}
         self.assertTrue(names <= set(owned["members"]))
         self.assertFalse(names & set(primary["default_static"]["members"]))
         deferred = {name for row in primary["deferred_owner_groups"] for name in row["members"]}
@@ -313,7 +313,6 @@ class HeaderCallableDispositionTests(unittest.TestCase):
             for member in row["members"]
         }
         components = {
-            "word expansion": {"wordexp", "wordfree"},
             "pthread scheduling": {
                 "pthread_getattr_default_np", "pthread_getschedparam",
                 "pthread_setattr_default_np", "pthread_setschedparam", "pthread_setschedprio",
@@ -726,6 +725,51 @@ class HeaderCallableDispositionTests(unittest.TestCase):
             [{"kind": "record", "name": "example_data"}, {"kind": "typedef", "name": "EXAMPLE"}],
         )
 
+    def test_private_exports_are_recorded_sorted_and_reported(self) -> None:
+        parse = DISPOSITION.missing_reference_groups
+        group = parse([self.declaration_group(private_exports=["__example_a", "__example_b"])], None)[0]
+        self.assertEqual(DISPOSITION.ScopeCutRecord((group,)).private_exports, frozenset({"__example_a", "__example_b"}))
+        self.assertEqual(group.as_report()["private_exports"], ["__example_a", "__example_b"])
+        self.assertEqual(parse([self.declaration_group()], None)[0].private_exports, ())
+        with self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, "sorted"):
+            parse([self.declaration_group(private_exports=["__example_b", "__example_a"])], None)
+
+    def test_macro_members_are_cut_callables_but_not_external_functions(self) -> None:
+        parse = DISPOSITION.missing_reference_groups
+        group = parse([self.declaration_group(members=["EXAMPLE_PUT", "example_call"], macro_members=["EXAMPLE_PUT"])], None)[0]
+        record = DISPOSITION.ScopeCutRecord((group,))
+        self.assertEqual(record.callables, frozenset({"EXAMPLE_PUT", "example_call"}))
+        self.assertEqual(record.external_callables, frozenset({"example_call"}))
+        self.assertEqual(group.as_report()["macro_members"], ["EXAMPLE_PUT"])
+        self.assertEqual(parse([self.declaration_group()], None)[0].macro_members, ())
+        with self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, "must be members"):
+            parse([self.declaration_group(macro_members=["EXAMPLE_OTHER"])], None)
+
+    def test_missing_reference_names_include_cut_function_like_macros(self) -> None:
+        def row(name: str, reference: str, kind: str, **overrides: str) -> dict[str, str]:
+            return {
+                "name": name,
+                "tree": "comparison",
+                "classification": "missing",
+                "reference_classification": reference,
+                "declaration_kind": kind,
+                **overrides,
+            }
+
+        inventory = {
+            "callables": [
+                row("example_put", "external", "function"),
+                row("EXAMPLE_PUT", "macro", "macro"),
+                row("example_kept", "external", "function", classification="matched"),
+            ]
+        }
+        records, names = DISPOSITION.missing_reference_records(inventory)
+        self.assertEqual(names, ["EXAMPLE_PUT", "example_put"])
+        self.assertEqual(len(records), 2)
+        inventory["callables"][1]["declaration_kind"] = "function"
+        with self.assertRaisesRegex(DISPOSITION.HeaderCallableDispositionError, "kind drifted"):
+            DISPOSITION.missing_reference_records(inventory)
+
     def test_declaration_cuts_reject_an_unreviewable_record(self) -> None:
         parse = DISPOSITION.missing_reference_groups
         declarations = self.declaration_group()["declarations"]
@@ -759,7 +803,7 @@ class HeaderCallableDispositionTests(unittest.TestCase):
             if not (
                 isinstance(row, dict)
                 and row.get("classification") == "missing"
-                and row.get("reference_classification") == "external"
+                and row.get("reference_classification") in {"external", "macro"}
             )
         ]
 

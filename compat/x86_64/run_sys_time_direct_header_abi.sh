@@ -230,7 +230,7 @@ check_cxx_symbols() {
     local -a expected=(gettimeofday getitimer setitimer utimes)
 
     if profile_requires_gnu_bsd "$profile"; then
-        expected+=(futimes futimesat lutimes settimeofday adjtime)
+        expected+=(futimes futimesat lutimes)
     fi
 
     undefined="$(nm --undefined-only "$object")"
@@ -239,7 +239,7 @@ check_cxx_symbols() {
             fail "$tree $profile C++ probe does not retain C linkage for ${symbol}"
     done
     if grep -Eq \
-        '_Z(12gettimeofday|10getitimer|10setitimer|6utimes|7futimes|9futimesat|7lutimes|12settimeofday|7adjtime)' <<<"$undefined"; then
+        '_Z(12gettimeofday|10getitimer|10setitimer|6utimes|7futimes|9futimesat|7lutimes)' <<<"$undefined"; then
         fail "$tree $profile C++ probe retained a mangled sys/time reference"
     fi
 }

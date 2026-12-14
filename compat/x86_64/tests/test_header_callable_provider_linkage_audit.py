@@ -706,70 +706,6 @@ class HeaderCallableProviderLinkageAuditTests(unittest.TestCase):
         all(shutil.which(tool) for tool in ("cc", "ar", "ld", "nm")),
         "requires native binutils and C compiler",
     )
-    def test_topology_only_profile_retains_its_rejected_direct_baseline(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            archive = self.archive(
-                root,
-                "default",
-                "int default_owner(void) { return 1; }\n",
-            )
-            feature = ROSTER.FeatureArchive(
-                identifier=AUDIT.TOPOLOGY_ONLY_PROFILE,
-                state="verified",
-                evidence_record="crypt-allocator-composition",
-                runner="compat/x86_64/run_libc_crypt_allocator_composition.sh",
-                dispatch_command="libc-crypt-allocator-composition",
-                baseline_features=AUDIT.TOPOLOGY_ONLY_BASELINE,
-                enabled_features=(AUDIT.TOPOLOGY_ONLY_PROFILE,),
-                additive_callables=(),
-                replacement_callables=(),
-                aliases=(),
-            )
-            inventory = {
-                "schema": AUDIT.INVENTORY_SCHEMA,
-                "callables": [self.callable("default_owner"), self.callable("unprovided")],
-                "callable_provider_partition": {
-                    "kind": "candidate-external-callable-feature-archive-provider-partition",
-                    "default_static": {"members": ["default_owner"]},
-                    "verified_feature_archives": [
-                        {
-                            "aliases": [],
-                            "evidence_record": "crypt-allocator-composition",
-                            "id": AUDIT.TOPOLOGY_ONLY_PROFILE,
-                            "members": [],
-                            "runner": "compat/x86_64/run_libc_crypt_allocator_composition.sh",
-                            "state": "verified",
-                        },
-                    ],
-                    "declared_unverified_feature_archives": [],
-                    "unprovided": {"members": ["unprovided"]},
-                    "replacement_variants": [],
-                },
-            }
-
-            report = AUDIT.audit_provider_closure(
-                inventory=inventory,
-                static_exports=("default_owner",),
-                default_archive=archive,
-                roster=(feature,),
-                profile_archives={
-                    AUDIT.TOPOLOGY_ONLY_PROFILE: {"enabled": archive},
-                },
-            )
-
-        self.assertTrue(report["summary"]["selected_provider_closure_complete"])
-        self.assertFalse(report["summary"]["complete"])
-        self.assertEqual(report["summary"]["topology_only_profile_count"], 1)
-        self.assertEqual(
-            report["feature_profiles"][0]["mode"],
-            "topology-only-dedicated-evidence",
-        )
-
-    @unittest.skipUnless(
-        all(shutil.which(tool) for tool in ("cc", "ar", "ld", "nm")),
-        "requires native binutils and C compiler",
-    )
     def test_failed_default_extraction_blocks_selected_provider_closure(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -908,18 +844,10 @@ class HeaderCallableProviderLinkageAuditTests(unittest.TestCase):
                     "printf '%s\\t%s\\n' x86-beta ''\n"
                     "printf '%s\\t%s\\n' x86-gamma x86-shared\n"
                     "printf '%s\\t%s\\n' x86-delta x86-shared\n"
-                    "printf '%s\\t%s\\n' x86-epsilon x86-distinct\n"
-                    "printf '%s\\t%s\\n' x86-crypt-allocator-composition x86-allocator-runtime,x86-crypt\n",
-                    encoding="utf-8",
-                )
-                mock_bash = mock_bin / "bash"
-                mock_bash.write_text(
-                    "#!/bin/bash\n"
-                    "printf 'topology\\n' >>\"$CAPTURE\"\n",
+                    "printf '%s\\t%s\\n' x86-epsilon x86-distinct\n",
                     encoding="utf-8",
                 )
                 mock_python.chmod(0o755)
-                mock_bash.chmod(0o755)
                 shutil.copyfile(ROOT / "compat/x86_64/native_build_environment.sh", root / "native_build_environment.sh")
                 harness = root / f"{label}.sh"
                 harness.write_text(
@@ -977,13 +905,11 @@ printf 'enabled-args\t%s\n' "${enabled_args[*]}" >>"$capture"
                 "build\tx86-delta-enabled\tx86-delta",
                 "build\tx86-epsilon-enabled\tx86-epsilon",
                 "build\tx86-epsilon-baseline\tx86-distinct",
-                "build\tx86-crypt-allocator-composition-enabled\tx86-crypt-allocator-composition",
             ],
         )
-        self.assertEqual(len(current_builds), 9)
+        self.assertEqual(len(current_builds), 8)
         self.assertEqual(sum(record.endswith("\t") for record in current_builds), 1)
         self.assertEqual(current_records.count("roster"), 1)
-        self.assertEqual(current_records.count("topology"), 1)
 
         def archive(directory: str) -> str:
             return str(
@@ -1012,10 +938,6 @@ printf 'enabled-args\t%s\n' "${enabled_args[*]}" >>"$capture"
                 ("x86-gamma", "x86-gamma-enabled"),
                 ("x86-delta", "x86-delta-enabled"),
                 ("x86-epsilon", "x86-epsilon-enabled"),
-                (
-                    "x86-crypt-allocator-composition",
-                    "x86-crypt-allocator-composition-enabled",
-                ),
             )
         )
         self.assertEqual(current_records[-2:], [expected_baseline_args, expected_enabled_args])

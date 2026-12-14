@@ -63,7 +63,6 @@ TEXT_PRODUCERS = (
     ("numeric", "owned-numeric-calendar", "owned-numeric-calendar-products.json"),
     ("text-locale-numeric", "owned-text-locale-numeric-component", "owned-text-locale-numeric.json"),
     ("math", "owned-math-fenv-all-entry", "owned-math-fenv-all-entry.json"),
-    ("wordexp", "owned-wordexp", "owned-wordexp-products.json"),
     ("stdio", "owned-stdio", "owned-stdio-products.json"),
     ("stdio-engine", "owned-stdio-file-engine", "owned-stdio-file-engine.json"),
     ("regex", "owned-regex", "owned-regex-products.json"),
@@ -190,19 +189,11 @@ def _pair_steps() -> list[Step]:
     steps = []
     for pair in PAIRS:
         for key, command, report in TEXT_PRODUCERS:
-            if pair == "primary" and key == "wordexp":
-                continue  # the POSIX wordexp companion is this report
             steps.append(Step(
                 f"text-{pair}-{key}", "libc.text-math-locale-stdio",
                 lambda c, command=command, pair=pair: _d(command, "--static-sysroot", c.static_pair(pair),
                                                          c.dynamic_pair(pair)),
                 (Output("report", printed=report),), retain_evidence=True))
-        if pair != "primary":
-            steps.append(Step(
-                f"text-{pair}-wordexp-inputs", "libc.text-math-locale-stdio",
-                lambda c, pair=pair: _d("owned-wordexp-expected-inputs", "--static-sysroot", c.static_pair(pair),
-                                        c.dynamic_pair(pair)),
-                (Output("seal", printed="expected-native-inputs.json"),), retain_evidence=True))
     return steps
 
 
@@ -212,11 +203,7 @@ def _text_assemble(c: Context) -> list[str]:
               "--pthread-family", c.out("pthread-family", "receipt"))
     for pair in PAIRS:
         for key, _command, _report in TEXT_PRODUCERS:
-            source = ("wordexp-profile", "report") if pair == "primary" and key == "wordexp" else (
-                f"text-{pair}-{key}", "report")
-            argv += ["--report", f"{key}:{pair}={c.out(*source)}"]
-        seal = ("wordexp-inputs", "seal") if pair == "primary" else (f"text-{pair}-wordexp-inputs", "seal")
-        argv += ["--wordexp-expected-input", f"{pair}={c.out(*seal)}"]
+            argv += ["--report", f"{key}:{pair}={c.out(f'text-{pair}-{key}', 'report')}"]
     return argv + ["--output", c.template("{work}/out/text-family")]
 
 
@@ -240,8 +227,8 @@ def _loader_request(c: Context) -> None:
 
 
 POSIX_NATIVE_COMMAND = (
-    "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --crypt-profile FILE "
-    "--atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR"
+    "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE "
+    "--atomic-addressable-profile FILE --output NEW_DIR"
 )
 
 
@@ -286,21 +273,12 @@ def _plan(profile: str = "correctness") -> tuple[Step, ...]:
         Step("posix-family", "libc.posix-runtime",
              lambda c: _d("owned-posix-family", *c.cohort(), "--output", c.template("{work}/out/posix-family")),
              (Output("execution", fixed="{work}/out/posix-family/execution.json"),)),
-        Step("crypt-profile", "libc.posix-runtime", lambda c: _d("owned-crypt-runtime", *primary(c)),
-             (Output("profile", printed="crypt-profile.json"),), retain_evidence=True),
         Step("atomic-profile", "libc.posix-runtime",
              lambda c: _d("owned-atomic-addressable-profile", c.dynamic_pair("primary")),
              (Output("profile", printed="atomic-addressable-profile.json"),), retain_evidence=True),
-        Step("wordexp-profile", "libc.posix-runtime", lambda c: _d("owned-wordexp", *primary(c)),
-             (Output("report", printed="owned-wordexp-products.json"),), retain_evidence=True),
-        Step("wordexp-inputs", "libc.posix-runtime", lambda c: _d("owned-wordexp-expected-inputs", *primary(c)),
-             (Output("seal", printed="expected-native-inputs.json"),), retain_evidence=True),
         Step("posix-native", "libc.posix-runtime",
              lambda c: _d("owned-posix-native", "--family-execution", c.out("posix-family", "execution"),
-                          "--crypt-profile", c.out("crypt-profile", "profile"),
                           "--atomic-addressable-profile", c.out("atomic-profile", "profile"),
-                          "--wordexp-profile", c.out("wordexp-profile", "report"),
-                          "--wordexp-expected-native-inputs", c.out("wordexp-inputs", "seal"),
                           "--output", c.template("{work}/out/posix-native")),
              (Output("receipt", fixed="{work}/out/posix-native/native-execution.json"),),
              publishes=("compat.posix-process", "posix-native")),
@@ -404,9 +382,6 @@ def _plan(profile: str = "correctness") -> tuple[Step, ...]:
              fresh=("{work}/out/abi-behavior/compiler-helper",)),
         Step("abi-errno-storage", "compat.abi-differential",
              lambda c: _d("abi-behavior", "errno-storage", *primary(c))),
-        Step("abi-bsd-random", "compat.abi-differential",
-             lambda c: _d("owned-bsd-random", "--static-sysroot", c.static_pair("primary"),
-                          c.dynamic_pair("primary"))),
         Step("abi-pthread-timed-feature", "compat.abi-differential",
              lambda c: _d("abi-behavior", "pthread-timed", c.static_pair("primary"), c.dynamic_pair("primary"))),
         Step("abi-public-data-runtime", "compat.abi-differential",

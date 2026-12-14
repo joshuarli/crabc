@@ -68,7 +68,7 @@ build_source_runtime_libc() {
 source_runtime_expected_static_surface() {
     local contract="$1" output="$2" arch="$3"
     {
-        grep -Ev '^(#|$)' "$contract" | awk -v arch="$arch" 'arch != "aarch64" || ($0 != "arch_prctl" && $0 != "ioperm" && $0 != "iopl")'
+        grep -Ev '^(#|$)' "$contract" | awk -v arch="$arch" 'arch != "aarch64" || $0 != "arch_prctl"'
         if [ "$arch" = aarch64 ]; then
             printf '%s\n' __sigsetjmp_tail crabc_x86_float_parse_shlim
         fi

@@ -140,11 +140,10 @@ appearance. Design: [allocator](design/allocator.md); intentional differences:
 when translating compatibility source. Use reviewed focused Rust dependencies
 for hashes, ciphers, password primitives, and PRNG/DRBG cores, or explicitly
 limit the feature. Direct OS entropy and surrounding domain-specific state
-machines are allowed. The sole legacy PRNG exception is a source-faithful port
-of musl 1.2.6 `random`, `srandom`, `initstate`, and `setstate`, including
-seeding, state layout, recurrence, and switching, with attribution. Never use
-it for entropy, secrets, allocator hardening, or other security-sensitive
-purposes.
+machines are allowed. The BSD `random`, `srandom`, `initstate` and
+`setstate` generators are not provided (N3 scope cut); `rand` and `srand`
+stay on a reviewed focused dependency. Never use any C PRNG for entropy,
+secrets, allocator hardening, or other security-sensitive purposes.
 
 **Text and locale.** Support `C`, `POSIX`, and `C.UTF-8`; preserve
 byte-oriented C/POSIX versus UTF-8 semantics. Cheap UTF-8 aliases may normalize

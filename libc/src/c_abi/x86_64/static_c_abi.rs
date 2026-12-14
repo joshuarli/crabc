@@ -224,9 +224,6 @@ mod personality;
 #[cfg(target_arch = "x86_64")]
 #[path = "arch_prctl.rs"]
 mod arch_prctl;
-#[cfg(target_arch = "x86_64")]
-#[path = "io_permissions.rs"]
-mod io_permissions;
 #[path = "sched_rr_get_interval.rs"]
 mod sched_rr_get_interval;
 #[path = "setfsgid.rs"]
@@ -325,11 +322,6 @@ mod rand_r;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_rand.rs"]
 mod owned_rand;
-// The selected owned product carries musl's separately locked BSD random
-// state. Keep the frozen default archive at the caller-owned rand_r leaf.
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "bsd_random.rs"]
-mod bsd_random;
 #[path = "fenv.rs"]
 mod fenv;
 #[path = "math_complex.rs"]
@@ -575,11 +567,6 @@ mod auxv_observation;
 mod startup_security;
 #[path = "issetugid.rs"]
 mod issetugid;
-#[path = "legacy_des_compat.rs"]
-mod legacy_des_compat;
-#[cfg(all(feature = "x86-legacy-misc", not(crabc_x86_owned_runtime)))]
-#[path = "legacy_misc.rs"]
-mod legacy_misc;
 #[path = "secure_environment.rs"]
 mod secure_environment;
 #[path = "allocator_environment.rs"]
@@ -677,8 +664,6 @@ mod clock_nanosleep;
 mod clock_gettime;
 #[path = "clock_settime.rs"]
 mod clock_settime;
-#[path = "clock_adjtime.rs"]
-mod clock_adjtime;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_legacy_time.rs"]
 mod owned_legacy_time;
@@ -735,9 +720,6 @@ mod owned_mount_table;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_syslog.rs"]
 mod owned_syslog;
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_fmtmsg.rs"]
-mod owned_fmtmsg;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_utmpx.rs"]
 mod owned_utmpx;
@@ -918,8 +900,6 @@ mod ns_flagdata;
 mod ns_get16;
 #[path = "ns_get32.rs"]
 mod ns_get32;
-#[path = "ns_put16.rs"]
-mod ns_put16;
 #[path = "inet_address.rs"]
 mod inet_address;
 #[path = "inet_ntoa.rs"]
@@ -1234,35 +1214,6 @@ mod owned_filesystem_mechanisms;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_vm_mechanisms.rs"]
 mod owned_vm_mechanisms;
-// Word expansion owns parsing/evaluation and uses the selected environment,
-// pathname, spawn, and C result-allocation owners. Keep
-// it inside the aggregate so the frozen default archive remains export-free.
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_wordexp.rs"]
-mod owned_wordexp;
-// The C adapter and deterministic core share one result-record owner. The
-// private Rust boundaries are not additional exported C records or APIs.
-#[cfg(crabc_x86_owned_runtime)]
-#[allow(dead_code)] // Includes deterministic core-test views.
-#[path = "owned_wordexp_engine.rs"]
-mod owned_wordexp_engine;
-// Only selected command substitutions reach this process/environment owner.
-#[cfg(crabc_x86_owned_runtime)]
-#[allow(dead_code)]
-#[path = "owned_wordexp_process.rs"]
-mod owned_wordexp_process;
-#[cfg(crabc_x86_owned_runtime)]
-#[allow(dead_code)]
-#[path = "owned_wordexp_paths.rs"]
-mod owned_wordexp_paths;
-#[cfg(crabc_x86_owned_runtime)]
-#[allow(dead_code)] // Includes standalone record-ownership test constructors.
-#[path = "owned_wordexp_results.rs"]
-mod owned_wordexp_results;
-// Allocation budgets exist only in a disposable private witness archive.
-#[cfg(all(crabc_x86_owned_runtime, crabc_owned_wordexp_result_private_test))]
-#[path = "owned_wordexp_result_failure.rs"]
-mod owned_wordexp_result_failure;
 // The installed owned-static composition additionally needs Lua's complete
 // binary32/binary64 inverse-trigonometry set. Keep it at this aggregate
 // boundary: the frozen default archive must not acquire any of these entries.
@@ -1276,13 +1227,6 @@ mod owned_inverse_trig;
 #[path = "math_scalar_completion.rs"]
 mod math_scalar_completion;
 
-// This is a separate dependency-backed password-hash compatibility leaf. Its
-// temporary MCF allocation bridges only to the final link's C allocation
-// symbols; it does not enable the x86 allocator backend, allocator lifecycle,
-// or runtime composition.
-#[cfg(feature = "x86-crypt")]
-#[path = "crypt.rs"]
-mod crypt;
 #[path = "math_exp.rs"]
 mod math_exp;
 #[path = "math_cos.rs"]
@@ -1313,12 +1257,8 @@ mod math_acosh;
 mod math_sincos;
 #[path = "math_pow.rs"]
 mod math_pow;
-#[path = "ns_put32.rs"]
-mod ns_put32;
 #[path = "ns_skiprr.rs"]
 mod ns_skiprr;
-#[path = "nameser_message_parser.rs"]
-mod nameser_message_parser;
 #[path = "inet_netof.rs"]
 mod inet_netof;
 #[path = "inet_network.rs"]
@@ -1390,20 +1330,6 @@ mod allocator_observability {
     }
 
 }
-
-// The crypt leaf deliberately resolves its temporary RustCrypto allocation
-// through the terminal C link. A manual crypt/allocator feature pair has no
-// named provider contract, so it remains rejected. The one explicit
-// composition feature resolves malloc,
-// aligned_alloc, and free through the selected crabc wrapper/backend.
-#[cfg(all(
-    feature = "x86-crypt",
-    crabc_x86_allocator_runtime,
-    not(crabc_x86_crypt_allocator_composition),
-))]
-compile_error!(
-    "x86-crypt and x86-allocator-runtime must be enabled through x86-crypt-allocator-composition"
-);
 
 use core::ffi::{c_int, c_void};
 

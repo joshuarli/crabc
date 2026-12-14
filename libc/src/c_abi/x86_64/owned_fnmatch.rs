@@ -857,7 +857,7 @@ pub(super) fn shell_has_active_pattern(pattern: ShellPattern<'_>) -> bool {
     false
 }
 
-/// Match an exact bounded wordexp value without allocating or reading a text
+/// Match an exact bounded shell value without allocating or reading a text
 /// terminator beyond the supplied slice. Word values cannot carry interior
 /// NUL, so reject one rather than accepting a prefix.
 pub(super) fn shell_matches(pattern: ShellPattern<'_>, string: &[u8]) -> bool {

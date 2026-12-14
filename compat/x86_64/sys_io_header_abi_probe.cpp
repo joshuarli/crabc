@@ -8,8 +8,6 @@
 
 #include <sys/io.h>
 
-using iopl_signature = int (*)(int);
-using ioperm_signature = int (*)(unsigned long, unsigned long, int);
 using outb_signature = void (*)(unsigned char, unsigned short);
 using outw_signature = void (*)(unsigned short, unsigned short);
 using outl_signature = void (*)(unsigned int, unsigned short);
@@ -19,8 +17,6 @@ using inl_signature = unsigned int (*)(unsigned short);
 using outs_signature = void (*)(unsigned short, const void *, unsigned long);
 using ins_signature = void (*)(unsigned short, void *, unsigned long);
 
-static_assert(__is_same(decltype(&iopl), iopl_signature), "iopl C++ declaration");
-static_assert(__is_same(decltype(&ioperm), ioperm_signature), "ioperm C++ declaration");
 static_assert(__is_same(decltype(&outb), outb_signature), "outb C++ declaration");
 static_assert(__is_same(decltype(&outw), outw_signature), "outw C++ declaration");
 static_assert(__is_same(decltype(&outl), outl_signature), "outl C++ declaration");
@@ -34,8 +30,6 @@ static_assert(__is_same(decltype(&insb), ins_signature), "insb C++ declaration")
 static_assert(__is_same(decltype(&insw), ins_signature), "insw C++ declaration");
 static_assert(__is_same(decltype(&insl), ins_signature), "insl C++ declaration");
 
-__attribute__((used)) static iopl_signature crabc_x86_iopl_reference = iopl;
-__attribute__((used)) static ioperm_signature crabc_x86_ioperm_reference = ioperm;
 static volatile unsigned char crabc_x86_inb_result;
 static volatile unsigned short crabc_x86_inw_result;
 static volatile unsigned int crabc_x86_inl_result;

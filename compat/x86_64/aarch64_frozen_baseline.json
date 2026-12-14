@@ -176,6 +176,86 @@
       "scope_cuts": [
         "n3-cut-sysv-message-shared-memory-v1"
       ]
+    },
+    {
+      "capability_count": 218,
+      "capability_ledger_sha256": "6437c0aba3cdb184b2103539c60c8574467c1aae97e6f89c415f64cb407646a5",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "Cut crypt, crypt_r, encrypt and setkey: remove the crypto.crypt and crypto.crypt-helpers capabilities and the DES pair from legacy.misc, and remove crypt.h.",
+      "scope_cuts": [
+        "n3-cut-crypt-v1"
+      ]
+    },
+    {
+      "capability_count": 218,
+      "capability_ledger_sha256": "3f620e5ed97451d7b23f849a2391965545f9225b37b341035586b46407827f6f",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "Cut fmtmsg: remove it from the legacy.misc capability (five symbols remain), delete the x86-legacy-misc feature archive and the owned-fmtmsg component, and remove fmtmsg.h.",
+      "scope_cuts": [
+        "n3-cut-fmtmsg-v1"
+      ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "40c6416c95ea783f4aedc5cb29730c91c2460f1eaa131894b7851d06b2dc5e8b",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 wordexp cut: pattern.wordexp capability removed",
+      "scope_cuts": [
+        "n3-cut-wordexp-v1"
+      ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "3a5f74c57f8493f76f7570807b665bfae59b786684df3eae28c530163634cdf0",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 clock administration cut: five calls leave time.clock-calendar",
+      "scope_cuts": [
+        "n3-cut-clock-administration-v1"
+      ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "6e67bea97f4f25affd5b80e98b8530620ec60d38f91724d0b8fbc83310fbb34c",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: SysV semaphore creation and operation calls (semget, semop, semtimedop) removed; semctl retained",
+      "scope_cuts": [
+        "n3-cut-sysv-semaphore-calls-v1"
+      ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "6721383169fc2d5f43c35fe1386b342e355638885788e93bd4aeeff2f7cf87fa",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: BSD random generator state (initstate, random, setstate, srandom) removed; rand, srand and rand_r retained",
+      "scope_cuts": [
+        "n3-cut-bsd-random-v1"
+      ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "6721383169fc2d5f43c35fe1386b342e355638885788e93bd4aeeff2f7cf87fa",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: x86 I/O permission calls (ioperm, iopl) removed; sys/io.h inline port I/O and arch_prctl retained",
+      "scope_cuts": [
+        "n3-cut-io-permissions-v1"
+      ]
+    },
+    {
+      "capability_count": 217,
+      "capability_ledger_sha256": "f2ee31362174a53c32e8fea742953e50d14ca0a4f3aa4f32446594146b80bfac",
+      "date": "2026-12-13",
+      "direction": "Owner direction of 2026-12-13 (/yea): cut the niche families of the N3 scope; ordinary C and POSIX interfaces stay.",
+      "reason": "N3 scope cut: ns_initparse, ns_name_uncompress, ns_parserr, ns_put16 and ns_put32 leave the network.resolver capability",
+      "scope_cuts": [
+        "n3-cut-nameser-v1"
+      ]
     }
   ]
 }

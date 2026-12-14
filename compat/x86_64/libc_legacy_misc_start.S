@@ -1,9 +1,8 @@
 /* Test-only static x86-64 entry for the frozen legacy.misc fixture.
  *
- * fmtmsg reads the inherited process environment for MSGVERB, while the
- * retained issetugid leaf observes static-startup security state.  This uses
- * the already-selected static Initial TLS and bounded __libc_start_main handoff
- * solely to publish those two prerequisites before main.  It is not a CRT,
+ * The retained issetugid leaf observes static-startup security state.  This
+ * uses the already-selected static Initial TLS and bounded __libc_start_main
+ * handoff solely to publish that prerequisite before main.  It is not a CRT,
  * dynamic libc, loader, sysroot, or general legacy-runtime claim.
  */
 

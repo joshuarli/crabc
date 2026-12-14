@@ -151,23 +151,6 @@ static void test_memmem(void) {
     if (r) { puts("memmem short haystack fail"); exit(1); }
 }
 
-static void test_random_funcs(void) {
-    srandom(42);
-    long a = random();
-    long b = random();
-    if (a == b) { puts("random same consec fail"); exit(1); }
-    srandom(42);
-    long c = random();
-    if (a != c) { puts("random deterministic fail"); exit(1); }
-    char state[256];
-    char *old = initstate(123, state, sizeof(state));
-    if (!old) { puts("initstate fail"); exit(1); }
-    long d = random();
-    (void)d;
-    char *old2 = setstate(old);
-    if (!old2) { puts("setstate fail"); exit(1); }
-}
-
 static void test_stat_funcs(void) {
     struct stat st;
     if (stat(".", &st) != 0) { puts("stat . fail"); exit(1); }
@@ -340,7 +323,6 @@ int main(void) {
     test_mntent();
     test_strlcpy_strlcat();
     test_memmem();
-    test_random_funcs();
     test_stat_funcs();
     test_utimensat_futimens();
     test_rlimit();

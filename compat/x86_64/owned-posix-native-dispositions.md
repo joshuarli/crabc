@@ -8,7 +8,7 @@ A qualified profile difference is never an upstream pass or an excluded unit.
 `owned_posix_native_observations.py` still validates every source, object,
 link, execution root, raw outcome and oracle observation.
 
-Only these five source boundaries may have a profile disposition. Owned
+Only these three source boundaries may have a profile disposition. Owned
 products apply musl's process-wide credential setters, so OS-test `basic`
 setter outcomes remain exact raw matches.
 
@@ -36,14 +36,6 @@ setter outcomes remain exact raw matches.
   A candidate failure, another oracle diagnostic, source drift, or a second
   `basic` mismatch fails admission. The result is
   `candidate-passed-oracle-defect`, not a candidate compatibility limitation.
-* libc-test `functional/crypt`: all 32 active calls in the fixed pinned source
-  remain present. Twelve legacy-format calls and sixteen unsupported SHA
-  setting calls require an actual nonnull `*` result. Two invalid-bcrypt
-  markers and the two supported SHA low-round vectors remain exact upstream
-  matches. The original unit therefore retains its 28 exact diagnostics and
-  raw failure. No additional failure, missing diagnostic, changed result,
-  matched oracle failure, timeout, missing source entry or failed setup can
-  acquire this disposition.
 * libc-test `functional/strptime`: the untouched fixed source's `/* Glibc */`
   block retains exactly two diagnostics for both candidate and pinned musl,
   both with raw exit status 1 and empty stderr. The `%s` call leaves a zeroed
@@ -70,65 +62,9 @@ setter outcomes remain exact raw matches.
   cases remain checked by the untouched unit and installed numeric/calendar
   component; this disposition establishes no general locale, time, or glibc
   extension closure. It admits no other unit or failure.
-* libc-test `functional/wordexp`: both the selected candidate and pinned musl
-  retain raw exit status 1, empty process stderr, and their complete original
-  source-prefixed diagnostic streams. The checked
-  `owned_wordexp_upstream_policy_diagnostics.json` reference fixes the
-  untouched `functional/wordexp.c` SHA-256
-  `e3e310de1a73bc30273ac5f4711492817a2f26a5750795c9a3f0be42645871c9`,
-  all 20 candidate and all 67 musl diagnostics, their order, and the terminal
-  `FAIL /functional/wordexp [status 1]` marker. `owned_wordexp_upstream_policy.py`
-  rejects any changed source, status, stderr, missing, extra, altered, or
-  reordered diagnostic.
 
-  The oracle stream uses the approved native musl snapshot
-  `7813e9119eb5fe681b6750b8a033a0490bca0941`. Its `wordexp` clears shell
-  positional parameters and redirects stderr through file descriptors. The
-  released 1.2.6 implementation exposed its input and redirection string as
-  positional parameters and recorded 104 diagnostics. Replacing only that
-  source file in released musl reproduces the snapshot's complete 67-diagnostic
-  stream with the unchanged upstream workload, launcher and BusyBox shell.
-
-  The nested disposition is `posix-policy-qualified` and still records
-  `raw_passed: false`; the enclosing libc-test result is only
-  `profile-qualified`. It is never a candidate pass or a pinned-musl oracle
-  defect. Its public-C companion is described in
-  [`owned-wordexp-upstream-policy.md`](owned-wordexp-upstream-policy.md): all
-  four dynamic entry modes must retain the exact twenty candidate observations
-  and the separately pinned musl observations, including every status, word
-  byte, captured diagnostic, command-effect, and `env=0` field.
-
-  Qualification requires both the complete same-product wordexp report and a
-  separately captured expected-native-inputs file. The native reader gives the
-  latter to the full `owned_wordexp_evidence.validate_report` reconstruction;
-  it never derives the expected input from the report being checked. That
-  reconstruction binds the current installed-product source/object/header/link
-  closure. The accounting reader then requires that report's dynamic root and
-  manifest to name this aggregate's installed product and requires all four
-  `source-policy` cells. A partial companion, another product, a changed
-  expected-input seal, or a successful marker without those raw observations
-  fails closed. This boundary does not qualify `functional/random` or any
-  unlisted libc-test failure.
-
-The bounded adapter parses decimal rounds and normalizes values below 1000 to
-1000 before validating RustCrypto parameters. It rejects excessive or
-unparseable round values. Empty salts, extra fields, noncanonical salt text
-and overlong salts are distinct restrictions; low rounds are not classified
-as unsupported. The fixed reference includes the upstream license and exact
-source provenance. Qualification requires the fresh prepared `crypt.c` to
-match those reference bytes. The observer is separately generated and never
-substitutes for the original test.
-
-`run_owned_crypt_runtime.sh` retains its existing canonical ABI fixture and
-adds one independent same-object 32-vector observer. The observer records
-actual pointer nullness and output bytes for every vector. Its pinned-musl
-process and four owned dynamic entries have separate exact expected outputs,
-and each must exit zero with no unexpected diagnostics. The existing ABI
-fixture additionally proves canonical SHA-256/SHA-512 default and explicit
-rounds, public/private symbol ownership, rejection boundaries, buffer guards,
-null behavior and overlapping inputs. `owned_crypt_profile.py` reconstructs
-`crypt-profile.json` from physical source/header/object/link/product-copy and
-raw execution evidence; a success marker alone is insufficient.
+The strptime disposition admits no other unit or failure; `functional/random`
+and any unlisted libc-test failure remain unqualified.
 
 ## Corrected scalar math pinned-musl oracle defects
 
@@ -170,13 +106,10 @@ missing, added, or reordered diagnostic, a nonzero exit, source or header drift,
 or an invalid identity proof rejects the disposition. No workload case or raw
 observation changes.
 
-The native coordinator requires the complete family `execution.json`,
-`--crypt-profile RECEIPT`, `--atomic-addressable-profile RECEIPT`,
-`--wordexp-profile RECEIPT`, and
-`--wordexp-expected-native-inputs EXPECTED` before creating output. All three
-installed-product companions consume the identical product. Their raw source,
-product, report/expected-input trees, and receipt identities join the
-before/after input seals.
+The native coordinator requires the complete family `execution.json` and
+`--atomic-addressable-profile RECEIPT` before creating output. The
+installed-product companion consumes the identical product. Its raw source,
+product, report tree, and receipt identity join the before/after input seals.
 
 The state transition is explicit:
 

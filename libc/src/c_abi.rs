@@ -52,8 +52,6 @@ mod daemon;
 mod pthread_atfork;
 #[path = "statvfs.rs"]
 mod statvfs;
-#[path = "legacy_des_exports.rs"]
-mod legacy_des_exports;
 #[path = "ioctl_exports.rs"]
 mod ioctl_exports;
 #[path = "ptrace_exports.rs"]
@@ -72,8 +70,6 @@ mod time_extensions_exports;
 mod quick_exit_exports;
 #[path = "break_exports.rs"]
 mod break_exports;
-#[path = "semtimedop_exports.rs"]
-mod semtimedop_exports;
 #[path = "init_fini_exports.rs"]
 mod init_fini_exports;
 
@@ -172,7 +168,7 @@ const MAP_ANONYMOUS: i32 = 0x20;
 
 mod aarch64;
 
-use aarch64::syscall::{SYS_CLOSE, SYS_LSEEK, SYS_NANOSLEEP, SYS_SETITIMER, SYS_SOCKET, SYS_CONNECT, SYS_ACCEPT, SYS_SHUTDOWN, SYS_BIND, SYS_LISTEN, SYS_GETSOCKNAME, SYS_SETSOCKOPT, SYS_EXECVE, SYS_KILL, SYS_UNAME, SYS_SEMGET, SYS_SEMOP, SYS_SEMCTL, SYS_SEMTIMEDOP, SYS_FCNTL, SYS_TRUNCATE, SYS_GETCWD, SYS_CHDIR, SYS_UMASK, SYS_GETRLIMIT, SYS_SETUID, SYS_SETGID, SYS_SETPGID, SYS_GETGROUPS, SYS_SETGROUPS, SYS_GETPGID, SYS_GETSID, SYS_SETRLIMIT, SYS_SETHOSTNAME, SYS_FUTEX, SYS_CLOCK_NANOSLEEP, SYS_EXIT_GROUP, SYS_NEWFSTATAT, SYS_SET_ROBUST_LIST, SYS_FACCESSAT, SYS_STATFS, SYS_FSTATFS, SYS_GETPID, SYS_EXIT, SYS_SETSID, SYS_SYNC, SYS_GETGID, SYS_GETEUID, SYS_GETEGID, SYS_GETTID, SYS_CLOCK_SETTIME, SYS_PPOLL, SYS_PREAD64, SYS_PWRITE64};
+use aarch64::syscall::{SYS_CLOSE, SYS_LSEEK, SYS_NANOSLEEP, SYS_SETITIMER, SYS_SOCKET, SYS_CONNECT, SYS_ACCEPT, SYS_SHUTDOWN, SYS_BIND, SYS_LISTEN, SYS_GETSOCKNAME, SYS_SETSOCKOPT, SYS_EXECVE, SYS_KILL, SYS_UNAME, SYS_SEMCTL, SYS_FCNTL, SYS_TRUNCATE, SYS_GETCWD, SYS_CHDIR, SYS_UMASK, SYS_GETRLIMIT, SYS_SETUID, SYS_SETGID, SYS_SETPGID, SYS_GETGROUPS, SYS_SETGROUPS, SYS_GETPGID, SYS_GETSID, SYS_SETRLIMIT, SYS_SETHOSTNAME, SYS_FUTEX, SYS_CLOCK_NANOSLEEP, SYS_EXIT_GROUP, SYS_NEWFSTATAT, SYS_SET_ROBUST_LIST, SYS_FACCESSAT, SYS_STATFS, SYS_FSTATFS, SYS_GETPID, SYS_EXIT, SYS_SETSID, SYS_SYNC, SYS_GETGID, SYS_GETEUID, SYS_GETEGID, SYS_GETTID, SYS_CLOCK_SETTIME, SYS_PPOLL, SYS_PREAD64, SYS_PWRITE64};
 
 // ============================================================
 // Syscall wrappers (raw, no_std)
@@ -14476,121 +14472,6 @@ pub unsafe extern "C" fn clearenv() -> c_int {
 }
 
 // ============================================================
-// random / srandom / initstate / setstate (BSD lagged fibonacci)
-// ponytail: single-threaded, no locking; add lock if concurrency matters
-// ============================================================
-
-static mut RANDOM_INIT: [u32; 32] = [
-    0x00000000, 0x5851f42d, 0xc0b18ccf, 0xcbb5f646, 0xc7033129, 0x30705b04, 0x20fd5db4, 0x9a8b7f78,
-    0x502959d8, 0xab894868, 0x6c0356a7, 0x88cdb7ff, 0xb477d43f, 0x70a3a52b, 0xa8e4baf1, 0xfd8341fc,
-    0x8ae16fd9, 0x742d2f7a, 0x0d1f0796, 0x76035e09, 0x40f7702c, 0x6fa72ca5, 0xaaa84157, 0x58a0df74,
-    0xc74a0364, 0xae533cc4, 0x04185faf, 0x6de3b115, 0x0cab8628, 0xf043bfa4, 0x398150e9, 0x37521657,
-];
-
-static mut RANDOM_N: i32 = 31;
-static mut RANDOM_I: i32 = 3;
-static mut RANDOM_J: i32 = 0;
-static mut RANDOM_X: *mut u32 =
-    unsafe { core::ptr::addr_of_mut!(RANDOM_INIT).cast::<u32>().add(1) };
-
-unsafe fn random_lcg31(x: u32) -> u32 {
-    (1103515245u32.wrapping_mul(x).wrapping_add(12345)) & 0x7fffffff
-}
-
-unsafe fn random_lcg64(x: u64) -> u64 {
-    6364136223846793005u64.wrapping_mul(x).wrapping_add(1)
-}
-
-unsafe fn random_savestate() -> *mut u8 {
-    (*RANDOM_X.offset(-1)) =
-        ((RANDOM_N as u32) << 16) | ((RANDOM_I as u32) << 8) | (RANDOM_J as u32);
-    RANDOM_X.offset(-1) as *mut u8
-}
-
-unsafe fn random_loadstate(state: *mut u32) {
-    RANDOM_X = state.add(1);
-    RANDOM_N = ((*RANDOM_X.offset(-1)) >> 16) as i32;
-    RANDOM_I = (((*RANDOM_X.offset(-1)) >> 8) & 0xff) as i32;
-    RANDOM_J = ((*RANDOM_X.offset(-1)) & 0xff) as i32;
-}
-
-unsafe fn random_srandom_inner(seed: u32) {
-    let mut s = seed as u64;
-    if RANDOM_N == 0 {
-        *RANDOM_X = s as u32;
-        return;
-    }
-    RANDOM_I = if RANDOM_N == 31 || RANDOM_N == 7 {
-        3
-    } else {
-        1
-    };
-    RANDOM_J = 0;
-    for k in 0..RANDOM_N as usize {
-        s = random_lcg64(s);
-        *RANDOM_X.add(k) = (s >> 32) as u32;
-    }
-    *RANDOM_X |= 1;
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn srandom(seed: c_uint) {
-    random_srandom_inner(seed);
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn initstate(seed: c_uint, state: *mut c_char, size: usize) -> *mut c_char {
-    if size < 8 {
-        return core::ptr::null_mut();
-    }
-    let old = random_savestate();
-    RANDOM_N = if size < 32 {
-        0
-    } else if size < 64 {
-        7
-    } else if size < 128 {
-        15
-    } else if size < 256 {
-        31
-    } else {
-        63
-    };
-    RANDOM_X = (state as *mut u32).add(1);
-    random_srandom_inner(seed);
-    random_savestate();
-    old as *mut c_char
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn setstate(state: *mut c_char) -> *mut c_char {
-    let old = random_savestate();
-    random_loadstate(state as *mut u32);
-    old as *mut c_char
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn random() -> c_long {
-    let k: c_long;
-    if RANDOM_N == 0 {
-        *RANDOM_X = random_lcg31(*RANDOM_X);
-        k = *RANDOM_X as c_long;
-    } else {
-        *RANDOM_X.add(RANDOM_I as usize) =
-            (*RANDOM_X.add(RANDOM_I as usize)).wrapping_add(*RANDOM_X.add(RANDOM_J as usize));
-        k = (*RANDOM_X.add(RANDOM_I as usize) >> 1) as c_long;
-        RANDOM_I += 1;
-        if RANDOM_I == RANDOM_N {
-            RANDOM_I = 0;
-        }
-        RANDOM_J += 1;
-        if RANDOM_J == RANDOM_N {
-            RANDOM_J = 0;
-        }
-    }
-    k
-}
-
-// ============================================================
 // multibyte (UTF-8, musl state machine)
 // ============================================================
 
@@ -21413,16 +21294,6 @@ const ENAMETOOLONG: c_int = 36;
 const EMFILE: c_int = 24;
 
 #[inline]
-unsafe fn sys_semget(key: c_int, nsems: c_int, semflg: c_int) -> i64 {
-    aarch64::syscall::syscall3(SYS_SEMGET, key as i64, nsems as i64, semflg as i64)
-}
-
-#[inline]
-unsafe fn sys_semop(semid: c_int, sops: *const c_void, nsops: usize) -> i64 {
-    aarch64::syscall::syscall3(SYS_SEMOP, semid as i64, sops as i64, nsops as i64)
-}
-
-#[inline]
 unsafe fn sys_semctl(semid: c_int, semnum: c_int, cmd: c_int, arg: *mut c_void) -> i64 {
     aarch64::syscall::syscall4(
         SYS_SEMCTL,
@@ -21443,34 +21314,6 @@ pub unsafe extern "C" fn ftok(path: *const c_char, id: c_int) -> c_int {
         return -1;
     }
     ((st.st_ino & 0xffff) | ((st.st_dev & 0xff) << 16) | ((id as u32 & 0xff) << 24) as u64) as c_int
-}
-
-// semget
-#[no_mangle]
-pub unsafe extern "C" fn semget(key: c_int, nsems: c_int, semflg: c_int) -> c_int {
-    if nsems > 65535 {
-        ERRNO = 22;
-        return -1;
-    }
-    let r = sys_semget(key, nsems, semflg);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
-}
-
-// semop
-#[no_mangle]
-pub unsafe extern "C" fn semop(semid: c_int, sops: *const c_void, nsops: usize) -> c_int {
-    let r = sys_semop(semid, sops, nsops);
-    if r < 0 {
-        ERRNO = (-r) as c_int;
-        -1
-    } else {
-        r as c_int
-    }
 }
 
 // semctl - C variadic
@@ -22537,10 +22380,8 @@ pub unsafe extern "C" fn dlerror() -> *const c_char {
     }
 }
 
-include!("crypt_impl.rs");
 include!("locale_ctype.rs");
 include!("regression_stubs.rs");
-include!("wordexp.rs");
 include!("locale_exports.rs");
 include!("syscall_exports.rs");
 include!("stdio_exports.rs");
@@ -22558,8 +22399,6 @@ include!("system_utils_exports.rs");
 include!("unicode_encoders_exports.rs");
 include!("timer_signal_fds_exports.rs");
 include!("posix_timers_exports.rs");
-include!("legacy_formatting_exports.rs");
-include!("clock_administration_exports.rs");
 include!("sched_affinity_exports.rs");
 include!("extended_attributes_exports.rs");
 include!("directory_streams_exports.rs");

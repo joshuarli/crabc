@@ -46,8 +46,7 @@ only the archive provider and selection closure.
 ## Current integration assignments
 
 The canonical ledger assigns each non-header feature provider to its direct
-feature. `arch_prctl` is a default-static ABI-only provider and the
-unconditional `ioperm`/`iopl` pair is public; no feature row carries them.
+feature. `arch_prctl` is a default-static ABI-only provider; no feature row carries it.
 
 ```toml
 # x86-owned-static-runtime
@@ -57,8 +56,8 @@ abi_only_callables = ["__xmknod", "__xmknodat", "_fini", "_init"]
 abi_only_callables = ["_dl_debug_state"]
 ```
 
-`arch_prctl`, `ioperm`, and `iopl` are unconditional x86-64 owners. The
-default-static ratchet records all three, and `arch_prctl` has no installed
+`arch_prctl` is an unconditional x86-64 owner. The
+default-static ratchet records it, and it has no installed
 header declaration or alias row. The named component runners prove the exact
 `GLOBAL` binding.
 

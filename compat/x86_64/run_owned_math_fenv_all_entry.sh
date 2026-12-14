@@ -9,7 +9,7 @@ set -euo pipefail
 ulimit -c 0
 
 readonly ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-readonly COPIES="$ROOT/compat/x86_64/owned_crypt_runtime_evidence.py"
+readonly COPIES="$ROOT/compat/x86_64/owned_execution_payload_evidence.py"
 VALIDATOR="$ROOT/compat/x86_64/validate_owned_math_fenv_all_entry.py"
 readonly CONTRACT="$ROOT/compat/x86_64/owned_math_fenv_all_entry_contract.py"
 readonly PROVIDER_EVIDENCE="$ROOT/compat/x86_64/owned_math_fenv_all_entry_evidence.py"

@@ -51,10 +51,6 @@ _Static_assert(offsetof(struct timezone, tz_minuteswest) == 0 &&
 typedef int (*futimes_signature)(int, const struct timeval *);
 typedef int (*futimesat_signature)(int, const char *, const struct timeval *);
 typedef int (*lutimes_signature)(const char *, const struct timeval *);
-typedef int (*settimeofday_signature)(const struct timeval *,
-                                      const struct timezone *);
-typedef int (*adjtime_signature)(const struct timeval *__restrict,
-                                 struct timeval *__restrict);
 
 _Static_assert(__builtin_types_compatible_p(__typeof__(&futimes), futimes_signature),
                "futimes declaration");
@@ -63,11 +59,6 @@ _Static_assert(__builtin_types_compatible_p(__typeof__(&futimesat),
                "futimesat declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&lutimes), lutimes_signature),
                "lutimes declaration");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&settimeofday),
-                                             settimeofday_signature),
-               "settimeofday declaration");
-_Static_assert(__builtin_types_compatible_p(__typeof__(&adjtime), adjtime_signature),
-               "adjtime declaration");
 
 static int exercise_gnu_bsd_timer_macros(void)
 {

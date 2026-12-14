@@ -482,7 +482,7 @@ rationale = "The C ABI behavior remains a separately evidenced libc track. The n
 [[capability]]
 id = "random.state"
 kind = "semantic"
-symbols = ["getrandom", "rand", "rand_r", "random", "srand", "srandom", "initstate", "setstate"]
+symbols = ["getrandom", "rand", "rand_r", "srand"]
 classification = "native-safe"
 status = "verified"
 rust_api = ["rand::{RandomState, random_u32, getrandom, GetRandomFlags}"]
@@ -675,17 +675,6 @@ uses_public_c_abi = false
 uses_errno_tls = false
 evidence = ["crabc-rs/src/pattern.rs", "crabc-rs/tests/glob.rs", "crabc-rs/examples/glob_direct_probe.rs"]
 rationale = "The native expansion owns each result, preserves non-UTF-8 pathname bytes, excludes dot entries from wildcard traversal, rejects absolute/empty/parent-escaping patterns, returns an empty vector for no matches, and propagates root/directory-read errors. It uses an explicit path or descriptor root and never wraps C glob_t, C glob, C globfree, or hidden CWD policy."
-
-[[capability]]
-id = "pattern.wordexp"
-kind = "semantic"
-symbols = ["wordexp", "wordfree"]
-classification = "abi-only"
-status = "documented"
-why_no_native_operation = "wordexp deliberately has no native crabc-rs API: implicit shell expansion and command-substitution policy are outside the capability profile."
-reviewed = "Scope reset 2026-08-21"
-review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md"]
-rationale = "The C ABI behavior remains a separately evidenced libc track. crabc-rs does not wrap shell expansion, and callers needing command construction must choose an explicit process API and policy."
 
 [[capability]]
 id = "stdio.memory-stream"
@@ -1745,13 +1734,13 @@ rationale = "Anonymous and file-backed mapping, protection, and unmapping are na
 [[capability]]
 id = "time.clock-calendar"
 kind = "semantic"
-symbols = ["adjtime", "adjtimex", "asctime", "asctime_r", "clock_adjtime", "ctime", "ctime_r", "localtime", "localtime_r", "mktime", "settimeofday", "stime", "strftime", "strftime_l", "strptime", "tzset"]
+symbols = ["asctime", "asctime_r", "ctime", "ctime_r", "localtime", "localtime_r", "mktime", "strftime", "strftime_l", "strptime", "tzset"]
 classification = "abi-only"
 status = "documented"
-why_no_native_operation = "The remaining C calendar surface mixes TZ-global discovery, locale formatting/parsing, and privileged clock discipline. The useful native pieces are already explicit UTC calendar values and caller-supplied immutable timezone rules; a global-time facade would violate the scope boundary."
+why_no_native_operation = "The remaining C calendar surface mixes TZ-global discovery and locale formatting/parsing. The useful native pieces are already explicit UTC calendar values and caller-supplied immutable timezone rules; a global-time facade would violate the scope boundary."
 reviewed = "Scope realignment 2026-08-21"
 review_evidence = ["AGENTS.md", "crabc-rs/src/time.rs", "crabc-rs/src/timezone.rs"]
-rationale = "C time formatting, TZ setup, and clock-control retain their ABI-specific contracts. crabc-rs deliberately provides explicit UnixTime, CalendarTime, TimeZone, and LocalCalendar values instead of bundled tzdata, process-global TZ, locale data, or a clock-policy API."
+rationale = "C time formatting and TZ setup retain their ABI-specific contracts. crabc-rs deliberately provides explicit UnixTime, CalendarTime, TimeZone, and LocalCalendar values instead of bundled tzdata, process-global TZ, or locale data."
 
 [[capability]]
 id = "time.timezone-rules"
@@ -2409,7 +2398,7 @@ rationale = "This closes the bounded configured transport: malformed or wrong-ID
 [[capability]]
 id = "network.resolver"
 kind = "semantic"
-symbols = ["__res_state", "_ns_flagdata", "dn_comp", "dn_expand", "dn_skipname", "freeaddrinfo", "gai_strerror", "getaddrinfo", "getnameinfo", "ns_get16", "ns_get32", "ns_initparse", "ns_name_uncompress", "ns_parserr", "ns_put16", "ns_put32", "ns_skiprr", "res_init", "res_mkquery", "res_query", "res_querydomain", "res_search", "res_send"]
+symbols = ["__res_state", "_ns_flagdata", "dn_comp", "dn_expand", "dn_skipname", "freeaddrinfo", "gai_strerror", "getaddrinfo", "getnameinfo", "ns_get16", "ns_get32", "ns_skiprr", "res_init", "res_mkquery", "res_query", "res_querydomain", "res_search", "res_send"]
 classification = "native-higher-level"
 status = "verified"
 rust_api = ["resolver::{Resolver, ResolverConfig, AddressInfo, AddressResults, LookupOptions}"]
@@ -2834,7 +2823,7 @@ rationale = "The C pthread/C11 ABI remains compatibility work, while crabc-rs ke
 [[capability]]
 id = "ipc"
 kind = "semantic"
-symbols = ["aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "ftok", "lio_listio", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_setattr", "mq_timedreceive", "mq_timedsend", "mq_unlink", "sem_close", "sem_destroy", "sem_getvalue", "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink", "sem_wait", "semctl", "semget", "semop", "semtimedop"]
+symbols = ["aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "ftok", "lio_listio", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_setattr", "mq_timedreceive", "mq_timedsend", "mq_unlink", "sem_close", "sem_destroy", "sem_getvalue", "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink", "sem_wait", "semctl"]
 classification = "native-safe"
 status = "verified"
 rust_api = ["ipc::{MessageQueue, QueueAttributes, MessagePriority, OpenFlags, CreateFlags}::{open, create, unlink, attributes, set_nonblocking, send, receive, send_until, receive_until}"]
@@ -3135,29 +3124,6 @@ evidence = ["crabc-core/src/runtime.rs", "ldso/src/loader.rs", "libc/src/dynamic
 rationale = "The Rust API owns a bounded image-record snapshot and copied per-handle information. Opaque addresses carry no lifetime or dereference promise, while the old RuntimeV1 prefix remains usable through V1_LEGACY_SIZE. The AArch64 fixture proves program-header/name/base copying and loader-handle information without callback reentrancy or link_map exposure."
 
 [[capability]]
-id = "crypto.crypt"
-kind = "semantic"
-symbols = ["crypt", "crypt_r"]
-classification = "abi-only"
-status = "documented"
-why_no_native_operation = "crypt and crypt_r remain C compatibility machinery; crabc-rs exposes no password-hash API and must not contain hand-rolled cryptography."
-reviewed = "Scope reset 2026-08-21"
-review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md", "compat/crabc-rs/crypt-profile.md"]
-evidence = ["libc/src/crypt_impl.rs", "tests/crypt.rs", "compat/crabc-rs/crypt-profile.md"]
-rationale = "The C ABI behavior remains a separately evidenced dependency-backed libc track. RustCrypto-family crates may provide supported primitives; legacy DES, BSDI, MD5-crypt, and bcrypt behavior is explicitly profile-limited until a focused proven dependency exists. No native crabc-rs cryptography is implied."
-
-[[capability]]
-id = "crypto.crypt-helpers"
-kind = "semantic"
-symbols = ["__crypt_blowfish", "__crypt_md5", "__crypt_r", "__crypt_sha256", "__crypt_sha512"]
-classification = "abi-only"
-status = "documented"
-why_no_native_operation = "These are private algorithm/helper entry points behind crypt and crypt_r and have no installed public header declaration."
-reviewed = "native-capability"
-review_evidence = ["libc/src/crypt_impl.rs", "include/crypt.h", "compat/crabc-rs/crypt-profile.md"]
-rationale = "Their presence is ABI accounting only: SHA helpers delegate to RustCrypto, while legacy helper entry points are retained as unsupported markers and do not conceal the deliberately bounded public crypt profile."
-
-[[capability]]
 id = "catalog.gettext"
 kind = "semantic"
 symbols = ["bind_textdomain_codeset", "bindtextdomain", "catclose", "catgets", "catopen", "dcgettext", "dcngettext", "dgettext", "dngettext", "gettext", "ngettext", "textdomain"]
@@ -3182,13 +3148,13 @@ rationale = "The C ABI behavior remains a separately evidenced libc track. These
 [[capability]]
 id = "legacy.misc"
 kind = "semantic"
-symbols = ["encrypt", "fmtmsg", "get_avphys_pages", "get_nprocs", "get_nprocs_conf", "get_phys_pages", "issetugid", "setkey"]
+symbols = ["get_avphys_pages", "get_nprocs", "get_nprocs_conf", "get_phys_pages", "issetugid"]
 classification = "abi-only"
 status = "documented"
-why_no_native_operation = "These unrelated legacy exports do not define one useful native capability; system observations use existing APIs, while historical DES/crypto operations remain explicitly unsupported."
+why_no_native_operation = "These unrelated legacy exports do not define one useful native capability; system observations use existing APIs."
 reviewed = "Scope reset 2026-08-21"
-review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md", "libc/src/legacy_des_exports.rs", "tests/legacy_des.rs", "compat/crabc-rs/crypt-profile.md"]
-rationale = "They are grouped only as small, semantically documented legacy facilities. System observations use existing APIs; the `encrypt`/`setkey` DES ABI is intentionally inert because crabc does not carry a local cipher implementation. This is an explicit compatibility limit, never hidden as native DES support."
+review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md"]
+rationale = "They are grouped only as small, semantically documented legacy facilities. System observations use existing APIs."
 
 [[candidate_only]]
 name = "__auxv"
@@ -3206,38 +3172,28 @@ rationale = "Versioned private singleton table for loader, thread/TLS, and CFile
 
 [[candidate_only]]
 name = "__crypt_blowfish"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__crypt_md5"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__crypt_r"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__crypt_sha256"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__crypt_sha512"
-capability = "crypto.crypt-helpers"
-classification = "abi-only"
-status = "documented"
-rationale = "Private crypt implementation helper, not a public native operation."
+classification = "scope-cut"
+rationale = "Private crypt helper removed with the N3 crypt scope cut (n3-cut-crypt-v1); the frozen measured export list still names it."
 
 [[candidate_only]]
 name = "__fork_handler"

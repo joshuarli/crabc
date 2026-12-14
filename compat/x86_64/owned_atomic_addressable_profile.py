@@ -15,10 +15,10 @@ import re
 import shutil
 import sys
 
-import owned_crypt_profile as sealed
+import owned_profile_support as sealed
 import owned_dynamic_receipt as receipt_contract
 import installed_compiler_translation as translation_contract
-import owned_crypt_runtime_evidence as copies
+import owned_execution_payload_evidence as copies
 import owned_posix_family_execution as family
 import owned_posix_native_observations as native
 import owned_posix_product_evidence as products
@@ -44,8 +44,8 @@ SOURCES = (C_SOURCE, CXX_SOURCE, MAIN_SOURCE, 'include/stdatomic.h',
     'compat/x86_64/owned-posix-native-execution.md',
     'compat/x86_64/owned_dynamic_receipt.py',
     'compat/x86_64/owned_posix_product_evidence.py',
-    'compat/x86_64/owned_crypt_profile.py',
-    'compat/x86_64/owned_crypt_runtime_evidence.py',
+    'compat/x86_64/owned_profile_support.py',
+    'compat/x86_64/owned_execution_payload_evidence.py',
     'compat/x86_64/owned_posix_family_execution.py',
     'compat/x86_64/crabc_cc_owned_dynamic.py',
     'compat/x86_64/crabc_cc_static.py', 'compat/x86_64/static_c_abi_exports.txt')
@@ -163,7 +163,7 @@ def _reader(root, work, product=None):
 def _command(root, work, label, command):
     try:
         sealed.run_command(root, work, label, command, ENVIRONMENT)
-    except sealed.CryptProfileError as error:
+    except sealed.ProfileSupportError as error:
         raise AtomicAddressableProfileError(str(error)) from error
 
 

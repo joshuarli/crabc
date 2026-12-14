@@ -2203,7 +2203,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "unprovided_callable_count",
         ):
             self.assertNotIn(field, provider_audit)
-        self.assertEqual(provider_audit["topology_only_profile_count"], 1)
         self.assertTrue(provider_audit["ordinary_archive_extraction"])
         self.assertFalse(provider_audit["uses_whole_archive"])
         self.assertFalse(provider_audit["full_callable_closure"])
@@ -3244,12 +3243,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/native-strptime-reference/strptime.c",
             "compat/x86_64/native-strptime-reference/COPYRIGHT",
             "compat/x86_64/native-strptime-reference/README.md",
-            "compat/x86_64/owned_wordexp_upstream_policy.py",
-            "compat/x86_64/owned_wordexp_upstream_policy_diagnostics.json",
-            "compat/x86_64/owned_wordexp_source_policy_probe.c",
-            "compat/x86_64/owned-wordexp-upstream-policy.md",
-            "compat/x86_64/owned_wordexp_evidence.py",
-            "compat/x86_64/tests/test_owned_wordexp_upstream_policy.py",
             "compat/x86_64/atomic_addressable_abi_dynamic_main.c",
             "compat/x86_64/run_owned_atomic_addressable_profile.sh",
             "compat/x86_64/owned_atomic_addressable_profile.py",
@@ -3263,14 +3256,14 @@ class X86ParityLedgerTests(unittest.TestCase):
             self.assertIn(owner, family["source_owners"])
         self.assertEqual(
             family["native_evidence"][0]["command"],
-            "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --crypt-profile FILE "
-            "--atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR",
+            "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE "
+            "--atomic-addressable-profile FILE --output NEW_DIR",
         )
 
         changed = self.data()
         changed_family = self.family(changed, "libc.posix-runtime")
         changed_family["native_evidence"][0]["command"] = (
-            "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --crypt-profile FILE --output NEW_DIR"
+            "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --output NEW_DIR"
         )
         with self.assertRaisesRegex(ledger.LedgerError, "finite native profile command"):
             ledger.validate_ledger(changed)
@@ -3282,15 +3275,15 @@ class X86ParityLedgerTests(unittest.TestCase):
         with self.assertRaisesRegex(ledger.LedgerError, "must own .*strptime.c"):
             ledger.validate_ledger(changed)
 
-        for argument in ("--wordexp-profile FILE ", "--wordexp-expected-native-inputs FILE "):
+        for argument in ("--atomic-addressable-profile FILE ",):
             changed = self.data()
             changed_family = self.family(changed, "libc.posix-runtime")
             changed_family["native_evidence"][0]["command"] = family["native_evidence"][0]["command"].replace(argument, "")
             with self.subTest(argument=argument), self.assertRaisesRegex(ledger.LedgerError, "finite native profile command"):
                 ledger.require_posix_native_profile_companions(changed_family)
 
-        for owner in ("compat/x86_64/owned_wordexp_upstream_policy_diagnostics.json",
-                      "compat/x86_64/owned_wordexp_source_policy_probe.c"):
+        for owner in ("compat/x86_64/owned_atomic_addressable_profile.py",
+                      "compat/x86_64/atomic_addressable_abi_dynamic_main.c"):
             changed = self.data()
             changed_family = self.family(changed, "libc.posix-runtime")
             changed_family["source_owners"].remove(owner)
@@ -5164,55 +5157,6 @@ class X86ParityLedgerTests(unittest.TestCase):
         )
         self.assertIn(
             "libc/src/c_abi/x86_64/clock_gettime.rs",
-            posix_runtime["source_owners"],
-        )
-        clock_adjtime = artifacts_by_id["static-c-clock-adjtime-error-abi"]
-        assert isinstance(clock_adjtime, dict)
-        self.assertNotIn("capabilities", clock_adjtime)
-        for owner in (
-            "compat/upstreams.toml",
-            "libc/src/c_abi/x86_64/static_c_abi.rs",
-            "libc/src/c_abi/x86_64/clock_adjtime.rs",
-            "libc/src/c_abi/x86_64/errno.rs",
-            "libc/src/c_abi/x86_64/syscall.rs",
-            "include/sys/timex.h",
-            "include/bits/alltypes.h",
-            "compat/x86_64/clock_adjtime_header_abi_probe.c",
-            "compat/x86_64/clock_adjtime_header_abi_probe.cpp",
-            "compat/x86_64/run_clock_adjtime_header_abi.sh",
-            "compat/x86_64/static_c_abi_exports.txt",
-            "compat/x86_64/libc_clock_adjtime_probe.c",
-            "compat/x86_64/libc_clock_adjtime_start.S",
-            "compat/x86_64/run_libc_clock_adjtime.sh",
-        ):
-            self.assertIn(owner, clock_adjtime["source_owners"])
-        self.assertNotIn("include/sys/types.h", clock_adjtime["source_owners"])
-        self.assertIn("sys/timex.h", clock_adjtime["x86_header_prerequisites"][1])
-        self.assertIn(
-            "bits/alltypes.h", clock_adjtime["x86_header_prerequisites"][1]
-        )
-        self.assertNotIn(
-            "sys/types.h", clock_adjtime["x86_header_prerequisites"][1]
-        )
-        self.assertEqual(
-            {evidence["command"] for evidence in clock_adjtime["native_evidence"]},
-            {"./scripts/dev-x86_64.sh libc-clock-adjtime"},
-        )
-        for phrase in (
-            "rejected-ID error-ABI artifact",
-            "src/linux/clock_adjtime.c",
-            "CLOCK_MONOTONIC",
-            "never calls valid `CLOCK_REALTIME`",
-            "`EINVAL`, capability-first `EPERM`, or direct `EOPNOTSUPP`",
-            "does not install an authority guard",
-            "family completion, promotion, or public x86 support",
-        ):
-            self.assertIn(phrase, clock_adjtime["description"])
-        self.assertIn(
-            "src/linux/clock_adjtime.c", clock_adjtime["oracle"][0]["role"]
-        )
-        self.assertIn(
-            "libc/src/c_abi/x86_64/clock_adjtime.rs",
             posix_runtime["source_owners"],
         )
         clock_settime = artifacts_by_id["static-c-clock-settime-error-abi"]
@@ -9030,11 +8974,8 @@ class X86ParityLedgerTests(unittest.TestCase):
             "static-c-ns-flagdata": ("include/sys/types.h",),
             "static-c-ns-get16": ("include/sys/types.h",),
             "static-c-ns-get32": ("include/sys/types.h",),
-            "static-c-ns-put16": ("include/sys/types.h",),
-            "static-c-ns-put32": ("include/sys/types.h",),
             "static-c-ns-skiprr": ("include/sys/types.h",),
             "static-c-nameser-wire-aggregate": ("include/sys/types.h",),
-            "static-c-nameser-message-parser": ("include/sys/types.h",),
             "static-c-res-init": ("include/sys/types.h",),
             "static-c-protocol-database": ("include/sys/types.h",),
         }
@@ -9043,13 +8984,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             assert isinstance(source_owners, list)
             for owner in owners:
                 self.assertNotIn(owner, source_owners, artifact_id)
-
-        provider = ledger.load_toml(
-            ROOT / "compat" / "x86_64" / "nameser-message-parser-provider.toml"
-        )
-        work_package = provider["work_package"]
-        assert isinstance(work_package, dict)
-        self.assertNotIn("include/sys/types.h", work_package["source_owners"])
 
 
     def test_stdio_installed_file_engine_slice_is_bound_to_the_engine_receipt(self) -> None:

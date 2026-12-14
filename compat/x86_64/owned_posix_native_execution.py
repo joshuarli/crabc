@@ -25,10 +25,8 @@ import owned_posix_family_execution as family
 import source_seal
 import owned_posix_family_observations as family_observations
 import owned_posix_native_observations as native
-import owned_crypt_profile as crypt
 import owned_atomic_addressable_profile as atomic
 import owned_math_oracle_defects as math_oracle
-import owned_wordexp_upstream_policy as wordexp_policy
 from native_arch import native_arch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -69,7 +67,7 @@ COMPONENTS = (
     Component('libc-test', 'compat/x86_64/run_owned_libc_test.sh',
         ('compat/x86_64/owned_libc_test.py',), (), '', 'owned-libc-test.'),
 )
-SHARED_SOURCES = (*crypt.SOURCES, *atomic.SOURCES, *wordexp_policy.wordexp.SOURCES, *wordexp_policy.SOURCES,
+SHARED_SOURCES = (*atomic.SOURCES,
     'compat/x86_64/owned_math_oracle_defects.py', *math_oracle.PROOF_SOURCES,
     'compat/x86_64/owned_posix_native_dispositions.py',
     'compat/x86_64/owned-posix-native-dispositions.md',
@@ -240,8 +238,8 @@ def io_replacement(root, matrix):
 
 
 def _input_matrix(root, request):
-    require(isinstance(request, dict) and set(request) == {'schema', 'source_mount', 'family_execution', 'crypt_profile',
-            'atomic_addressable_profile', 'wordexp_profile', 'wordexp_expected_native_inputs'}
+    require(isinstance(request, dict) and set(request) == {'schema', 'source_mount', 'family_execution',
+            'atomic_addressable_profile'}
             and request['schema'] == SCHEMA, 'native execution request fields differ')
     mount = request['source_mount']
     require(isinstance(mount, str) and Path(mount).is_absolute() and '..' not in Path(mount).parts
@@ -268,34 +266,14 @@ def _input_matrix(root, request):
         require(family.digest(selected / 'share/crabc/manifest.json') == products[label]['manifest_sha256'],
                 'matrix product manifest differs')
     product = dynamic_work / 'installed'
-    crypt_value = request['crypt_profile']
-    require(isinstance(crypt_value, str) and not Path(crypt_value).is_absolute(), 'crypt input must be checkout-relative')
-    crypt_path = family.physical(root, root / crypt_value)
-    crypt_record = crypt.validate_receipt(root, crypt_path, product=product)
     atomic_value = request['atomic_addressable_profile']
     require(isinstance(atomic_value, str) and not Path(atomic_value).is_absolute(),
             'atomic input must be checkout-relative')
     atomic_path = family.physical(root, root / atomic_value)
     atomic_record = atomic.validate_receipt(root, atomic_path, product=product)
-    wordexp_value = request['wordexp_profile']
-    require(isinstance(wordexp_value, str) and not Path(wordexp_value).is_absolute(),
-            'wordexp profile input must be checkout-relative')
-    wordexp_path = family.physical(root, root / wordexp_value)
-    wordexp_expected_value = request['wordexp_expected_native_inputs']
-    require(isinstance(wordexp_expected_value, str) and not Path(wordexp_expected_value).is_absolute(),
-            'wordexp expected native input must be checkout-relative')
-    wordexp_expected_path = family.physical(root, root / wordexp_expected_value)
-    wordexp_record = wordexp_policy.validate_companion(root, wordexp_path, wordexp_expected_path, product)
-    inputs = {'crypt_profile': family.file_identity(root, crypt_path),
-              'crypt_tree': tree_binding(root, crypt_path.parent),
-              'atomic_addressable_profile': family.file_identity(root, atomic_path),
+    inputs = {'atomic_addressable_profile': family.file_identity(root, atomic_path),
               'atomic_addressable_tree': tree_binding(root, atomic_path.parent),
-              'wordexp_profile': family.file_identity(root, wordexp_path),
-              'wordexp_profile_tree': tree_binding(root, wordexp_path.parent),
-              'wordexp_expected_native_inputs': family.file_identity(root, wordexp_expected_path),
-              'wordexp_expected_native_inputs_tree': tree_binding(root, wordexp_expected_path.parent),
-              'profile_companions': {'crypt': crypt_record, 'atomic': atomic_record,
-                                     'wordexp': wordexp_record},
+              'profile_companions': {'atomic': atomic_record},
               'family_execution': family.file_identity(root, path), 'source': source,
               'source_files': source_files(root), 'product': product_binding(root, product),
               'matrix_inputs': matrix['inputs'], 'matrix_products': matrix_products,
@@ -682,21 +660,10 @@ def guard(root, inputs, product):
                       inputs['matrix_products']), 'matrix product changed during native execution')
     require(same_json(family.file_identity(root, root / inputs['family_execution']['path']), inputs['family_execution']),
             'matrix input changed during native execution')
-    require(same_json(family.file_identity(root, root / inputs['crypt_profile']['path']), inputs['crypt_profile'])
-            and same_json(tree_binding(root, (root / inputs['crypt_profile']['path']).parent), inputs['crypt_tree']),
-            'crypt input changed during native execution')
     require(same_json(family.file_identity(root, root / inputs['atomic_addressable_profile']['path']),
                       inputs['atomic_addressable_profile']) and
             same_json(tree_binding(root, (root / inputs['atomic_addressable_profile']['path']).parent),
                       inputs['atomic_addressable_tree']), 'atomic addressable input changed during native execution')
-    require(same_json(family.file_identity(root, root / inputs['wordexp_profile']['path']), inputs['wordexp_profile']) and
-            same_json(tree_binding(root, (root / inputs['wordexp_profile']['path']).parent),
-                      inputs['wordexp_profile_tree']), 'wordexp profile input changed during native execution')
-    require(same_json(family.file_identity(root, root / inputs['wordexp_expected_native_inputs']['path']),
-                      inputs['wordexp_expected_native_inputs']) and
-            same_json(tree_binding(root, (root / inputs['wordexp_expected_native_inputs']['path']).parent),
-                      inputs['wordexp_expected_native_inputs_tree']),
-            'wordexp expected native input changed during native execution')
 
 
 def _collect(root, work):
@@ -738,25 +705,18 @@ def collect(root, work):
     return result
 
 
-def execute(root, work, matrixpath, cryptpath, atomicpath, wordexppath, wordexp_expected_path):
+def execute(root, work, matrixpath, atomicpath):
     root = root.resolve(strict=True)
     work = family.physical(root, root / work)
     matrixpath = family.physical(root, root / matrixpath)
-    cryptpath = family.physical(root, root / cryptpath)
     atomicpath = family.physical(root, root / atomicpath)
-    wordexppath = family.physical(root, root / wordexppath)
-    wordexp_expected_path = family.physical(root, root / wordexp_expected_path)
     require(not work.exists(), 'native execution requires fresh output')
     request = {'schema': SCHEMA, 'source_mount': str(root),
                'family_execution': family.physical(root, matrixpath).relative_to(root).as_posix(),
-               'crypt_profile': family.physical(root, cryptpath).relative_to(root).as_posix(),
-               'atomic_addressable_profile': family.physical(root, atomicpath).relative_to(root).as_posix(),
-               'wordexp_profile': family.physical(root, wordexppath).relative_to(root).as_posix(),
-               'wordexp_expected_native_inputs': family.physical(root, wordexp_expected_path).relative_to(root).as_posix()}
+               'atomic_addressable_profile': family.physical(root, atomicpath).relative_to(root).as_posix()}
     inputs, product = input_matrix(root, request)
     matrix_inputs = inputs['matrix_inputs']
-    input_roots = [family.physical(root, cryptpath).parent, family.physical(root, atomicpath).parent,
-                   family.physical(root, wordexppath).parent, family.physical(root, wordexp_expected_path).parent,
+    input_roots = [family.physical(root, atomicpath).parent,
                    matrixpath.parent, root / matrix_inputs['dynamic_work']]
     input_roots.extend((root / matrix_inputs[name]['path']).parent
                        for name in ('static_preparation', 'dynamic_qualification'))
@@ -848,10 +808,7 @@ def main():
     run = sub.add_parser('run')
     run.add_argument('--output', type=Path, required=True)
     run.add_argument('--family-execution', type=Path, required=True)
-    run.add_argument('--crypt-profile', type=Path, required=True)
     run.add_argument('--atomic-addressable-profile', type=Path, required=True)
-    run.add_argument('--wordexp-profile', type=Path, required=True)
-    run.add_argument('--wordexp-expected-native-inputs', type=Path, required=True)
     admission = sub.add_parser('admit')
     admission.add_argument('--native-execution', type=Path, required=True)
     admission.add_argument('--output', type=Path, required=True)
@@ -862,9 +819,8 @@ def main():
     args = parser.parse_args()
     try:
         if args.action == 'run':
-            print(execute(ROOT, args.output, args.family_execution, args.crypt_profile,
-                          args.atomic_addressable_profile, args.wordexp_profile,
-                          args.wordexp_expected_native_inputs))
+            print(execute(ROOT, args.output, args.family_execution,
+                          args.atomic_addressable_profile))
         elif args.action == 'admit':
             print(admit(ROOT, args.output, args.native_execution))
         elif args.action == 'validate':

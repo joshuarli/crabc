@@ -438,9 +438,9 @@ def require_scope_exception_contract(
 def recorded_scope_cut_symbols() -> frozenset[str]:
     """Read the owner-directed scope cuts that the coverage ledger defers to.
 
-    A cut removes exported callables and exported data objects: the record's
-    members plus its recorded variable declarations are the symbols no
-    capability may own.
+    A cut removes exported callables, exported data objects and the private
+    helper exports behind them: the record's members, its recorded variable
+    declarations and its private exports are the symbols no capability may own.
     """
 
     module_dir = str(SCOPE_CUT_RECORD_PATH.parent)
@@ -452,7 +452,7 @@ def recorded_scope_cut_symbols() -> frozenset[str]:
         record = load_scope_cut_record(SCOPE_CUT_RECORD_PATH)
     except HeaderCallableDispositionError as error:
         raise HarnessError(f"scope-cut record is invalid: {error}") from error
-    return record.callables | {name for kind, name in record.declarations if kind == "variable"}
+    return record.callables | record.private_exports | {name for kind, name in record.declarations if kind == "variable"}
 
 
 def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -589,6 +589,17 @@ def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
     for index, record in enumerate(candidate_only_records):
         require(isinstance(record, Mapping), f"candidate_only[{index}] is not a table")
         location = f"candidate_only[{index}]"
+        if record.get("name") in scope_cut:
+            # The frozen measured list still names a cut private export; its
+            # record documents the removal and has no capability owner.
+            require(
+                set(record) == {"name", "classification", "rationale"} and record["classification"] == "scope-cut",
+                f"{location} records a scope-cut export with a name, a scope-cut classification and a rationale only",
+            )
+            require(record["rationale"], f"{location} is missing rationale")
+            record_names.append(record["name"])
+            candidate_only_by_classification["scope-cut"] += 1
+            continue
         for key in ("name", "capability", "classification", "status", "rationale"):
             require(record.get(key), f"{location} is missing {key}")
         name = record["name"]

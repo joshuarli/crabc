@@ -627,7 +627,7 @@ unsafe fn join_selected_worker_inner(
         self.assertIn("    pthread-header-source-form) ;;", source)
         self.assertIn("    ioctl-header-source-form) ;;", source)
         self.assertIn(
-            "    libc-network-byte-order|libc-dn-skipname|libc-dn-expand|libc-ns-flagdata|libc-ns-get16|libc-ns-get32|libc-ns-put16|libc-ns-put32|libc-ns-skiprr|libc-nameser-wire-aggregate|libc-nameser-message-parser) ;;",
+            "    libc-network-byte-order|libc-dn-skipname|libc-dn-expand|libc-ns-flagdata|libc-ns-get16|libc-ns-get32|libc-ns-skiprr|libc-nameser-wire-aggregate) ;;",
             source,
         )
         self.assertIn("    libc-in6addr-any)", source)
@@ -638,7 +638,6 @@ unsafe fn join_selected_worker_inner(
         self.assertIn("    libc-dn-skipname)", source)
         self.assertIn("    libc-ns-get16)", source)
         self.assertIn("    libc-ns-get32)", source)
-        self.assertIn("    libc-ns-put16)", source)
         self.assertIn("    libc-math-complex)", source)
         self.assertIn("    libc-math-complex-complete)", source)
         self.assertIn("    libc-elementary-sqrt-fenv)", source)
@@ -4946,138 +4945,6 @@ unsafe fn join_selected_worker_inner(
         self.assertHeaderAbiCase("nameser", "run_nameser_header_abi.sh")
         self.assertIn("libc-ns-get32)", dispatcher)
 
-    def test_libc_static_c_abi_ns_put16_artifact_stays_private(self) -> None:
-        static_root = (
-            ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
-        ).read_text(encoding="utf-8")
-        leaf = (
-            ROOT / "libc" / "src" / "c_abi" / "x86_64" / "ns_put16.rs"
-        ).read_text(encoding="utf-8")
-        header_c = (
-            ROOT / "compat" / "x86_64" / "nameser_header_abi_probe.c"
-        ).read_text(encoding="utf-8")
-        header_cpp = (
-            ROOT / "compat" / "x86_64" / "nameser_header_abi_probe.cpp"
-        ).read_text(encoding="utf-8")
-        header_runner = (
-            ROOT / "compat" / "x86_64" / "run_nameser_header_abi.sh"
-        ).read_text(encoding="utf-8")
-        probe = (
-            ROOT / "compat" / "x86_64" / "libc_ns_put16_probe.c"
-        ).read_text(encoding="utf-8")
-        start = (
-            ROOT / "compat" / "x86_64" / "libc_ns_put16_start.S"
-        ).read_text(encoding="utf-8")
-        artifact_runner = (
-            ROOT / "compat" / "x86_64" / "run_libc_ns_put16.sh"
-        ).read_text(encoding="utf-8")
-        static_exports = (
-            ROOT / "compat" / "x86_64" / "static_c_abi_exports.txt"
-        ).read_text(encoding="utf-8")
-        parity_ledger = (ROOT / "compat" / "x86_64" / "parity.toml").read_text(
-            encoding="utf-8"
-        )
-        dispatcher = RUNNER.read_text(encoding="utf-8")
-
-        self.assertIn('#[path = "ns_put16.rs"]', static_root)
-        for required in (
-            "9fa28ece75d8a2191de7c5bb53bed224c5947417",
-            "src/network/ns_parse.c",
-            "core::ptr::write",
-            "value >> 8",
-            "bytes.add(1)",
-            'pub unsafe extern "C" fn ns_put16',
-            "at least two writable bytes",
-            "truncates `value` to its low 16",
-        ):
-            self.assertIn(required, leaf)
-        self.assertEqual(
-            re.findall(
-                r'(?m)^\s*pub\s+unsafe\s+extern\s+"C"\s+fn\s+(\w+)\s*\(',
-                leaf,
-            ),
-            ["ns_put16"],
-        )
-        for forbidden in (
-            "static mut",
-            "raw_syscall",
-            "__errno_location",
-            "__h_errno_location",
-            "getaddrinfo",
-            "gethostby",
-            "socket(",
-            "std::",
-            "alloc::",
-            "crabc_core",
-            "crabc_mimalloc",
-            "fn ns_get16",
-            "fn ns_get32",
-            "fn ns_put32",
-        ):
-            self.assertNotIn(forbidden, leaf)
-
-        for required in (
-            "#include <resolv.h>",
-            "ns_put16_signature",
-            "NS_CMPRSFLGS == 0xc0",
-            "NS_MAXLABEL == 63",
-            "NS_MAXCDNAME == 255",
-            "NS_MAXDNAME == 1025",
-        ):
-            self.assertIn(required, header_c)
-            self.assertIn(required, header_cpp)
-        for required in (
-            "check_cxx_c_linkage",
-            "nm --undefined-only",
-            "_Z.*ns_put16",
-            "STRICT_C_PROJECT_HEADERS",
-            "DNS packet I/O",
-            "netdb",
-        ):
-            self.assertIn(required, header_runner)
-
-        for required in (
-            "#include <resolv.h>",
-            "ns_put16_signature",
-            "NS_INT16SZ == 2",
-            "unsigned char direct",
-            "0xbeefcafeU",
-            "NS_PUT16(0xdeadU, cursor)",
-            "CRABC_NS_PUT16_FREESTANDING",
-        ):
-            self.assertIn(required, probe)
-        self.assertIn("crabc_x86_64_ns_put16_probe", start)
-        self.assertIn("mov $60, %eax", start)
-        self.assertNotIn("ARCH_SET_FS", start)
-        for required in (
-            "ns_parse.lo",
-            "ns_parse.c",
-            "10",
-            "assert_selected_c_abi_surface",
-            "extract_selected_member",
-            "ns_put16 archive member also defines a nameserver sibling",
-            "-nostdlib -static",
-            '"$selected_member" -o "$candidate"',
-            "candidate unexpectedly selects TLS",
-            "__h_errno_location",
-            "dn_expand dn_skipname ns_get16 ns_get32 ns_put32",
-            "res_query res_querydomain res_search",
-            "htonl htons ntohl ntohs",
-            "getaddrinfo freeaddrinfo",
-            "socket bind connect send recv",
-            "call|syscall",
-        ):
-            self.assertIn(required, artifact_runner)
-        self.assertNotIn('"$archive" -o "$candidate"', artifact_runner)
-        self.assertIn("ns_put16", static_exports.splitlines())
-        self.assertIn('id = "static-c-ns-put16"', parity_ledger)
-        self.assertIn(
-            'command = "./scripts/dev-x86_64.sh libc-ns-put16"',
-            parity_ledger,
-        )
-        self.assertHeaderAbiCase("nameser", "run_nameser_header_abi.sh")
-        self.assertIn("libc-ns-put16)", dispatcher)
-
     def test_system_information_syscall_judge_accepts_the_owned_raw_wrapper(
         self,
     ) -> None:
@@ -5385,135 +5252,6 @@ esac
             parity_ledger,
         )
         self.assertIn("libc-random-entropy", runner)
-
-    def test_libc_owned_bsd_random_stays_feature_selected_and_provenanced(self) -> None:
-        """The legacy BSD generator is the narrowly selected musl semantic port."""
-
-        static_root = (
-            ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
-        ).read_text(encoding="utf-8")
-        implementation = (
-            ROOT / "libc" / "src" / "c_abi" / "x86_64" / "bsd_random.rs"
-        ).read_text(encoding="utf-8")
-        probe = (
-            ROOT / "compat" / "x86_64" / "libc_bsd_random_probe.c"
-        ).read_text(encoding="utf-8")
-        start = (
-            ROOT / "compat" / "x86_64" / "libc_bsd_random_start.S"
-        ).read_text(encoding="utf-8")
-        artifact_runner = (
-            ROOT / "compat" / "x86_64" / "run_libc_bsd_random.sh"
-        ).read_text(encoding="utf-8")
-        static_exports = (
-            ROOT / "compat" / "x86_64" / "static_c_abi_exports.txt"
-        ).read_text(encoding="utf-8")
-        entropy_runner = (
-            ROOT / "compat" / "x86_64" / "run_libc_random_entropy.sh"
-        ).read_text(encoding="utf-8")
-        dispatcher = RUNNER.read_text(encoding="utf-8")
-
-        self.assertIn('#[path = "bsd_random.rs"]', static_root)
-        self.assertIn('#[cfg(crabc_x86_owned_runtime)]', static_root)
-        for required in (
-            "9fa28ece75d8a2191de7c5bb53bed224c5947417",
-            "src/prng/random.c",
-            "3a47a757115e2a2ea7b1242a0000100ad802c27c2a398b4d8b8360d768780209",
-            "Copyright © 2005-2020 Rich Felker, et al.",
-            "src/thread/__lock.c",
-            "AtomicI32",
-            "read_unaligned",
-            "write_unaligned",
-            "pub extern \"C\" fn random",
-            "pub extern \"C\" fn srandom",
-            "pub unsafe extern \"C\" fn initstate",
-            "pub unsafe extern \"C\" fn setstate",
-            "pthread_fork_prepare",
-            "pthread_fork_parent",
-            "pthread_fork_child",
-            "never an entropy, secret, allocator",
-        ):
-            self.assertIn(required, implementation)
-        for forbidden in ("getrandom", "getentropy", "crabc_mimalloc"):
-            self.assertNotIn(forbidden, implementation)
-
-        for required in (
-            "random_signature",
-            "srandom_signature",
-            "initstate_signature",
-            "setstate_signature",
-            "0x80000000U",
-            "0xffffffffU",
-            "index < 8",
-            "8, 31, 32, 63, 64, 127, 128, 255, 256, 272",
-            "record_stream(130)",
-            "Saving before loading makes setstate(active_state) return itself.",
-            "restore the original static state",
-        ):
-            self.assertIn(required, probe)
-        for required in (
-            "crabc_x86_64_bsd_random_probe",
-            "mov $60, %eax",
-        ):
-            self.assertIn(required, start)
-        for required in (
-            "--expect-missing",
-            "red link did not expose missing",
-            "raw_syscall.*syscall3",
-            "-nostdlib -static",
-            "-Wl,--no-undefined",
-            "-Wl,--gc-sections",
-            "readelf -lW",
-            "cmp \"$work_dir/reference.trace\" \"$work_dir/candidate.trace\"",
-            "chmod -R a+rX \"$work_dir\"",
-        ):
-            self.assertIn(required, artifact_runner)
-        self.assertNotIn("trap", artifact_runner)
-
-        static_export_names = {
-            line
-            for line in static_exports.splitlines()
-            if line and not line.startswith("#")
-        }
-        for symbol in ("random", "srandom", "initstate", "setstate"):
-            self.assertNotIn(symbol, static_export_names)
-
-        archive_prng_exclusion = re.search(
-            r"for unselected in(?P<symbols>.*?); do\n"
-            r'    if grep -Eq [^\n]*"\$archive_symbols"; then',
-            entropy_runner,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(archive_prng_exclusion)
-        assert archive_prng_exclusion is not None
-        entropy_excluded_symbols = set(
-            archive_prng_exclusion.group("symbols").replace("\\", " ").split()
-        )
-        for symbol in ("random", "srandom", "initstate", "setstate"):
-            self.assertIn(symbol, entropy_excluded_symbols)
-
-        candidate_prng_exclusion = re.search(
-            r"for unselected in(?P<symbols>.*?); do\n"
-            r'    if grep -Eq [^\n]*"\$candidate_symbols"; then',
-            entropy_runner,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(candidate_prng_exclusion)
-        assert candidate_prng_exclusion is not None
-        entropy_candidate_excluded_symbols = set(
-            candidate_prng_exclusion.group("symbols").replace("\\", " ").split()
-        )
-        for symbol in ("random", "srandom", "initstate", "setstate"):
-            self.assertIn(symbol, entropy_candidate_excluded_symbols)
-
-        for required in (
-            "libc-bsd-random [--expect-missing]",
-            "run_libc_bsd_random()",
-            "/workspace/compat/x86_64/run_libc_bsd_random.sh",
-            "libc-bsd-random takes no more than --expect-missing",
-            "libc-bsd-random only accepts --expect-missing",
-            "    libc-bsd-random)\n        ensure_image\n        run_libc_bsd_random \"$@\"",
-        ):
-            self.assertIn(required, dispatcher)
 
     def test_libc_static_c_abi_stdio_standard_streams_artifact_stays_narrow(
         self,
@@ -7748,11 +7486,8 @@ esac
 
         self.assertIn('#[path = "sysv_semaphore.rs"]', static_root)
         for required in (
-            "Selected static Linux/x86-64 SysV semaphore C boundary",
+            "Selected static Linux/x86-64 SysV semaphore control C boundary",
             "musl 1.2.6 release commit",
-            "src/ipc/semget.c",
-            "src/ipc/semop.c",
-            "src/ipc/semtimedop.c",
             "src/ipc/semctl.c",
             "global_asm!",
             "Semun",
@@ -7777,9 +7512,6 @@ esac
             "SEM_INFO",
             "SEM_STAT_ANY",
             "other command, including the five standard",
-            "raw_syscall::SYS_SEMGET",
-            "raw_syscall::SYS_SEMOP",
-            "raw_syscall::SYS_SEMTIMEDOP",
             "raw_syscall::SYS_SEMCTL",
             "rcx",
             "r10",
@@ -7797,9 +7529,6 @@ esac
             for required in (
                 "sys/sem.h",
                 "semctl",
-                "semget",
-                "semop",
-                "semtimedop",
                 "struct ipc_perm",
                 "struct semid_ds",
                 "struct sembuf",
@@ -7808,11 +7537,8 @@ esac
                 self.assertIn(required, header_probe)
         for required in (
             "EXPECTED_PROFILE_COUNT=8",
-            "EXPECTED_GNU_PROFILE_COUNT=2",
-            "EXPECTED_GNU_HIDDEN_PROFILE_COUNT=6",
             "sys/sem.h",
             "sys/ipc.h",
-            "GNU semtimedop",
             "C++ probe",
             "mangled SysV semaphore reference",
         ):
@@ -7820,10 +7546,9 @@ esac
         for required in (
             "#include <sys/sem.h>",
             "union semun",
-            "semget(IPC_PRIVATE, 65536, 0600)",
+            "crabc_x86_64_raw_syscall3(SYS_semget",
             "semctl(semaphore_id, 0, SETVAL, argument)",
             "semctl(semaphore_id, 0, GETVAL)",
-            "semtimedop(semaphore_id",
             "IPC_RMID",
             "#include <sys/prctl.h>",
             "CRABC_UNKNOWN_SEMCTL_COMMAND",
@@ -7852,25 +7577,24 @@ esac
             "-nostdlib -static",
             "-Wl,-e,_start",
             "R_X86_64_TPOFF",
-            "assert_named_syscall semget 40",
-            "assert_named_syscall semop 41",
-            "assert_named_syscall semtimedop dc",
             "assert_semctl_dispatch_paths",
             "semctl_no_argument",
             "semctl_word",
             "0x10 0xd 0x11 0x1 0x3 0x13 0x2 0x12 0x14",
             "runtime seccomp regression",
-            "unselected in sem_close",
+            "unselected in semget semop semtimedop",
             "SEM_UNDO",
             "unowned runtime dependency",
         ):
             self.assertIn(required, artifact_runner)
         self.assertNotIn("--whole-archive", artifact_runner)
-        expected_symbols = {"semget", "semop", "semtimedop", "semctl"}
-        self.assertTrue(expected_symbols <= static_export_names)
+        self.assertIn("semctl", static_export_names)
         self.assertFalse(
             static_export_names
             & {
+                "semget",
+                "semop",
+                "semtimedop",
                 "sem_close",
                 "sem_open",
                 "sem_timedwait",
@@ -9573,142 +9297,6 @@ esac
         ):
             self.assertIn(required, leaf)
 
-    def test_libc_static_c_abi_ns_put32_artifact_stays_private(self) -> None:
-        static_root = (
-            ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
-        ).read_text(encoding="utf-8")
-        leaf = (
-            ROOT / "libc" / "src" / "c_abi" / "x86_64" / "ns_put32.rs"
-        ).read_text(encoding="utf-8")
-        header_c = (
-            ROOT / "compat" / "x86_64" / "nameser_header_abi_probe.c"
-        ).read_text(encoding="utf-8")
-        header_cpp = (
-            ROOT / "compat" / "x86_64" / "nameser_header_abi_probe.cpp"
-        ).read_text(encoding="utf-8")
-        header_runner = (
-            ROOT / "compat" / "x86_64" / "run_nameser_header_abi.sh"
-        ).read_text(encoding="utf-8")
-        probe = (
-            ROOT / "compat" / "x86_64" / "libc_ns_put32_probe.c"
-        ).read_text(encoding="utf-8")
-        start = (
-            ROOT / "compat" / "x86_64" / "libc_ns_put32_start.S"
-        ).read_text(encoding="utf-8")
-        artifact_runner = (
-            ROOT / "compat" / "x86_64" / "run_libc_ns_put32.sh"
-        ).read_text(encoding="utf-8")
-        static_exports = (
-            ROOT / "compat" / "x86_64" / "static_c_abi_exports.txt"
-        ).read_text(encoding="utf-8")
-        parity_ledger = (ROOT / "compat" / "x86_64" / "parity.toml").read_text(
-            encoding="utf-8"
-        )
-        dispatcher = RUNNER.read_text(encoding="utf-8")
-
-        self.assertIn('#[path = "ns_put32.rs"]', static_root)
-        for required in (
-            "9fa28ece75d8a2191de7c5bb53bed224c5947417",
-            "src/network/ns_parse.c",
-            "core::ptr::write",
-            "value >> 24",
-            "bytes.add(3)",
-            'pub unsafe extern "C" fn ns_put32',
-            "at least four writable bytes",
-            "truncates `value` to its low 32",
-        ):
-            self.assertIn(required, leaf)
-        self.assertEqual(
-            re.findall(
-                r'(?m)^\s*pub\s+unsafe\s+extern\s+"C"\s+fn\s+(\w+)\s*\(',
-                leaf,
-            ),
-            ["ns_put32"],
-        )
-        for forbidden in (
-            "static mut",
-            "raw_syscall",
-            "__errno_location",
-            "__h_errno_location",
-            "getaddrinfo",
-            "gethostby",
-            "socket(",
-            "std::",
-            "alloc::",
-            "crabc_core",
-            "crabc_mimalloc",
-            "fn ns_get16",
-            "fn ns_get32",
-            "fn ns_put16",
-        ):
-            self.assertNotIn(forbidden, leaf)
-
-        for required in (
-            "#include <resolv.h>",
-            "ns_put32_signature",
-            "NS_CMPRSFLGS == 0xc0",
-            "NS_MAXLABEL == 63",
-            "NS_MAXCDNAME == 255",
-            "NS_MAXDNAME == 1025",
-        ):
-            self.assertIn(required, header_c)
-            self.assertIn(required, header_cpp)
-        for required in (
-            "check_cxx_c_linkage",
-            "nm --undefined-only",
-            "_Z.*ns_put32",
-            "STRICT_C_PROJECT_HEADERS",
-            "DNS packet I/O",
-            "netdb",
-        ):
-            self.assertIn(required, header_runner)
-
-        for required in (
-            "#include <resolv.h>",
-            "ns_put32_signature",
-            "NS_INT32SZ == 4",
-            "unsigned char direct",
-            "0x1122334455667788UL",
-            "NS_PUT32(0xabcdffeeUL, cursor)",
-            "CRABC_NS_PUT32_FREESTANDING",
-        ):
-            self.assertIn(required, probe)
-        self.assertIn("crabc_x86_64_ns_put32_probe", start)
-        self.assertIn("mov $60, %eax", start)
-        self.assertNotIn("ARCH_SET_FS", start)
-        for required in (
-            "ns_parse.lo",
-            "ns_parse.c",
-            "5",
-            "assert_selected_c_abi_surface",
-            "extract_selected_member",
-            "ns_put32 archive member also defines a nameserver sibling",
-            "-nostdlib -static",
-            '"$selected_member" -o "$candidate"',
-            "candidate unexpectedly selects TLS",
-            "__h_errno_location",
-            "dn_expand dn_skipname ns_get16 ns_get32 ns_put16",
-            "res_query res_querydomain res_search",
-            "htonl htons ntohl ntohs",
-            "getaddrinfo freeaddrinfo",
-            "socket bind connect send recv",
-            "call|syscall",
-        ):
-            self.assertIn(required, artifact_runner)
-        self.assertNotIn('"$archive" -o "$candidate"', artifact_runner)
-        self.assertIn("ns_put32", static_exports.splitlines())
-        self.assertFalse(
-            set(static_exports.splitlines())
-            & {"res_query", "res_querydomain", "res_search"}
-        )
-        self.assertIn('id = "static-c-ns-put32"', parity_ledger)
-        self.assertIn(
-            'command = "./scripts/dev-x86_64.sh libc-ns-put32"',
-            parity_ledger,
-        )
-        self.assertHeaderAbiCase("nameser", "run_nameser_header_abi.sh")
-        self.assertIn("libc-ns-put32)", dispatcher)
-
     def test_libc_static_c_abi_ns_skiprr_artifact_stays_private(self) -> None:
         static_root = (
             ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
@@ -9867,8 +9455,6 @@ esac
 
         for required in (
             "owner_name",
-            "ns_put16_function",
-            "ns_put32_function",
             "ns_get16_function",
             "ns_get32_function",
             "dn_skipname_function",

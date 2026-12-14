@@ -32,13 +32,8 @@ x86-allocator-string-duplication = ["x86-allocator-runtime"]
 # needed by one foreign-free static final link. The support modules themselves
 # remain gated here so default and older private fixture archives keep their
 # exact contracts.
-x86-owned-static-runtime = [
-    "x86-owned-static-runtime-core",
-    "x86-crypt-allocator-composition",
-]
-# Owned C runtime source closure used by non-crypt private composition gates.
-# The installed aggregate above adds the alloc-backed
-# crypt boundary to these shared leaves.
+x86-owned-static-runtime = ["x86-owned-static-runtime-core"]
+# Owned C runtime source closure shared by the private composition gates.
 x86-owned-static-runtime-core = [
     "x86-allocator-runtime",
     "x86-allocator-observability",
@@ -47,7 +42,6 @@ x86-owned-static-runtime-core = [
     "x86-temporary-names",
     "x86-scandir",
     "x86-resolver-runtime",
-    "x86-legacy-misc",
     "dep:rand_pcg",
 ]
 # Share the owned leaf roster; process linkage is selected independently in
@@ -58,9 +52,7 @@ x86-owned-dynamic-runtime = ["x86-owned-static-runtime"]
 # allocator client capabilities are shared through target-local build.rs cfgs.
 x86-owned-static-native-shadow = [
     "native-mimalloc-shadow",
-    "x86-crypt",
     "x86-resolver-runtime",
-    "x86-legacy-misc",
     "dep:rand_pcg",
 ]
 x86-owned-dynamic-native-shadow = ["x86-owned-static-native-shadow"]
@@ -94,21 +86,6 @@ x86-allocator-observability = ["x86-allocator-runtime"]
 # the stateless no_std DNS transport. It remains opt-in so
 # the frozen default archive does not silently acquire resolver state or I/O.
 x86-resolver-runtime = ["dep:crabc-core"]
-# Private Linux/x86-64 build of the existing bounded SHA-crypt C ABI.
-# `sha-crypt` owns the MCF result temporarily. The target-local adapter bridges
-# only to the final link's C malloc/aligned_alloc/free symbols; this does not
-# enable x86-allocator-runtime or select an allocator backend, lifecycle, or
-# wider x86 C runtime. Directly selecting it with x86-allocator-runtime stays
-# rejected so provider ownership cannot depend on an incidental feature set.
-x86-crypt = ["dep:base64ct", "dep:sha-crypt"]
-# The only audited route that composes the private SHA-crypt adapter with the
-# x86 allocator wrapper/backend. This adds no callable or capability: it names
-# the allocation-provider contract and keeps a manual pair selection rejected.
-x86-crypt-allocator-composition = ["x86-crypt", "x86-allocator-runtime"]
-# The frozen legacy.misc aggregate retains only its bounded formatting
-# addition; the unconditional inert-DES pair must not gain a second fmtmsg
-# owner here.
-x86-legacy-misc = []
 # Pinned musl's `signal.c` exports two historical weak spellings at the exact
 # `signal` address. Keep this ABI-only compatibility leaf opt-in so the frozen
 # selected-static archive does not silently gain legacy signal names.
@@ -150,10 +127,6 @@ native-mimalloc-shadow-process-done-exit-test-audit = [
 [target.'cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64"), target_endian = "little"))'.dependencies]
 crabc-core = { path = "../crabc-core", optional = true }
 crabc-mimalloc = { path = "../crabc-mimalloc", optional = true }
-# Keeping the RustCrypto packages optional confines their alloc-enabled MCF
-# path to the `x86-crypt` feature.
-base64ct = { version = "1.8", default-features = false, optional = true }
-sha-crypt = { version = "0.6", default-features = false, features = ["alloc", "password-hash"], optional = true }
 rand_pcg = { version = "=0.10.2", default-features = false, optional = true }
 
 # The repository-level C and loader fixtures live in ../tests. Explicit
@@ -333,11 +306,6 @@ path = "../tests/cfile_runtime.rs"
 
 
 [[test]]
-name = "clock_administration"
-path = "../tests/clock_administration.rs"
-
-
-[[test]]
 name = "clone_exports"
 path = "../tests/clone_exports.rs"
 
@@ -370,11 +338,6 @@ path = "../tests/cookie_stream_exports.rs"
 [[test]]
 name = "credentials_profile"
 path = "../tests/credentials_profile.rs"
-
-
-[[test]]
-name = "crypt"
-path = "../tests/crypt.rs"
 
 
 [[test]]
@@ -678,17 +641,6 @@ path = "../tests/ldso_tls_alignment.rs"
 
 
 [[test]]
-name = "legacy_des"
-path = "../tests/legacy_des.rs"
-
-
-
-[[test]]
-name = "legacy_formatting"
-path = "../tests/legacy_formatting.rs"
-
-
-[[test]]
 name = "legacy_resolver"
 path = "../tests/legacy_resolver.rs"
 
@@ -911,11 +863,6 @@ path = "../tests/sched_affinity_exports.rs"
 [[test]]
 name = "select"
 path = "../tests/select.rs"
-
-
-[[test]]
-name = "semtimedop"
-path = "../tests/semtimedop.rs"
 
 
 [[test]]
@@ -1158,10 +1105,6 @@ path = "../tests/wchar_stream_exports.rs"
 name = "wmemstream_exports"
 path = "../tests/wmemstream_exports.rs"
 
-
-[[test]]
-name = "wordexp"
-path = "../tests/wordexp.rs"
 
 [[test]]
 name = "signal_restore_errno_order"

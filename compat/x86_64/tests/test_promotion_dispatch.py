@@ -63,7 +63,7 @@ class PromotionDispatchTests(unittest.TestCase):
         retained = self.work / "candidate" / "evidence"
         retained.mkdir(parents=True)
         self.environment["CRABC_QUALIFICATION_EVIDENCE_PARENT"] = str(retained)
-        for command in ("owned-crypt-runtime", "owned-stdio-file-engine"):
+        for command in ("owned-atomic-addressable-profile", "owned-stdio-file-engine"):
             with self.subTest(command=command):
                 result = self.invoke("scripts/dev-x86_64.sh", command)
                 self.assertEqual(result.returncode, 0, result.stderr)

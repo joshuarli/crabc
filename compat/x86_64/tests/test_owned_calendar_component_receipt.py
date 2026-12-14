@@ -62,7 +62,6 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
                                  "tree": self.module.family.snapshot(self.dynamic)}}
         self.tools = {name: {"path": f"/tool/{name}", "sha256": "0" * 64, "size": 1}
                       for name in ("oracle", "static_driver", "dynamic_driver", "compiler", "linker")}
-        self.tools["shell"] = {"path": "/bin/sh", "resolved_path": "/bin/busybox", "sha256": "0" * 64, "size": 1}
         self.tools["chroot"] = {"path": "/usr/sbin/chroot", "resolved_path": "/bin/coreutils", "sha256": "0" * 64, "size": 1}
         self.report = self.make_report()
 
@@ -217,8 +216,7 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
             (root / leaf).unlink(missing_ok=True)
         after = self.write_json(audit / "after.json", self.module.family.snapshot(root))
         record: dict[str, object] = {"before": self.identity(before), "after": self.identity(after),
-                                     "product-copy": self.identity(copied_product) if copied_product else None,
-                                     "capability": None}
+                                     "product-copy": self.identity(copied_product) if copied_product else None}
         return record
 
     def write_at(self, path: Path, value: bytes) -> Path:
@@ -308,13 +306,6 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
             role, kind = actions[action]
             mode = "static" if cell == "static-et-exec" else "static-pie" if cell == "static-pie" else "dynamic-pie" if cell.startswith("dynamic-pie") else "dynamic-non-pie"
             record = self.copy_root(root, self.work / "executables" / mode / role, role, action, cell.startswith("dynamic"))
-            if kind == "differential-capability-absent":
-                proof = self.write_at(
-                    self.work / "capability" / f"{cell}-{action}.status",
-                    b"CapInh:\t0000000000000000\nCapPrm:\t00000000a80425fb\nCapEff:\t00000000a80425fb\n"
-                    b"CapBnd:\t00000000a80425fb\nCapAmb:\t0000000000000000\n",
-                )
-                record["capability"] = self.identity(proof)
             roots[label] = record
         for name, value in (("source-product-before", self.seal), ("source-product-after", self.seal),
                             ("tools-before", self.tools), ("tools-after", self.tools)):
@@ -406,7 +397,6 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
             ("calendar-posix-tz-format", "calendar-differential"),
             ("calendar-tzif-specification", "tzif-specification"),
             ("calendar-strptime", "strptime"),
-            ("calendar-clock-adjustment-safe", "legacy-clock-control"),
         ))
         roles = self.module.role_map()
         self.assertEqual(roles["calendar-malformed-tzif"]["defines"], ("-DCRABC_OWNED_CALENDAR",))
@@ -503,19 +493,6 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
         ):
             self.module.classify_tzif_streams(self.module.TZIF_SPECIFICATION_STDOUT, observation[:-1])
 
-    def test_guard_plan_proves_all_capability_sets_without_busybox_setpriv(self) -> None:
-        plan = self.module.command_plan(self.root, self.work, self.static, self.dynamic, self.tools)
-        command = plan["candidate-static-et-exec-adjustment-guards"]
-        proof = self.module.mounted(self.root, self.work / "capability/static-et-exec-adjustment-guards.status")
-        self.assertEqual(
-            command[:4],
-            ["/bin/sh", "-c",
-             f"grep -E '^Cap(Eff|Prm|Inh|Amb|Bnd):' /proc/self/status > {proof}; exec \"$@\"",
-             "calendar-capability-absent"],
-        )
-        self.assertEqual(command[4], "/usr/sbin/chroot")
-        self.assertNotIn("setpriv", command)
-
     def test_rehashed_tzif_defect_stream_does_not_admit_musl_result_as_candidate(self) -> None:
         record = self.report_value()
         value = record["commands"]["candidate-static-et-exec-tzif-check"]["stdout"]
@@ -597,20 +574,6 @@ class OwnedCalendarComponentReceiptTests(unittest.TestCase):
                     (self.root / identity["path"]).write_bytes(original)
                     self.rewrite_identity(identity)
                 self.rewrite_report(record)
-
-    def test_rehashed_capability_proof_cannot_admit_sys_time(self) -> None:
-        record = self.report_value()
-        value = record["execution_roots"]["static-et-exec/adjustment-guards"]["capability"]
-        assert isinstance(value, dict)
-        path = self.root / str(value["path"])
-        path.write_bytes(
-            b"CapInh:\t0000000000000000\nCapPrm:\t00000000a80425fb\nCapEff:\t00000000a80425fb\n"
-            b"CapBnd:\t0000000002000000\nCapAmb:\t0000000000000000\n"
-        )
-        self.rewrite_identity(value)
-        self.rewrite_report(record)
-        with self.assertRaisesRegex(self.module.CalendarReceiptError, "retains CAP_SYS_TIME in CapBnd"):
-            self.validate()
 
     def test_rehashed_argv_cannot_change_execution_root_or_entry(self) -> None:
         record = self.report_value()

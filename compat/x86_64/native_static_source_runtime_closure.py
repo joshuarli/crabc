@@ -110,13 +110,11 @@ EXTERN_MODIFIER_MATRIX: dict[str, dict[str, tuple[str, ...]]] = {
     },
     "crabc-libc": {
         "alloc": ("noprelude", "nounused"),
-        "base64ct": (),
         "compiler_builtins": ("noprelude", "nounused"),
         "core": ("noprelude", "nounused"),
         "crabc_core": (),
         "crabc_mimalloc": (),
         "rand_pcg": (),
-        "sha_crypt": (),
     },
 }
 SELECTED_STATIC_LIBC_EXTERNS = {
@@ -127,12 +125,6 @@ SELECTED_STATIC_LIBC_EXTERNS = {
 SOURCE_RUNTIME_PROFILES: dict[str, dict[str, object]] = {
     "": {
         "name": "selected-static-c-abi",
-        "builds_crabc_mimalloc": False,
-        "staticlib_runtime_names": ("core", "compiler_builtins"),
-        "libc_externs": SELECTED_STATIC_LIBC_EXTERNS,
-    },
-    "x86-legacy-misc": {
-        "name": "selected-static-legacy-misc",
         "builds_crabc_mimalloc": False,
         "staticlib_runtime_names": ("core", "compiler_builtins"),
         "libc_externs": SELECTED_STATIC_LIBC_EXTERNS,

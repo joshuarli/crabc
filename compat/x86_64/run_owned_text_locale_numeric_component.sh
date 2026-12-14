@@ -19,7 +19,7 @@ readonly -a EXECUTION_ENVIRONMENT=(env -i LC_ALL=C LANG=C TZ=UTC)
 readonly RECEIPT="$ROOT/compat/x86_64/owned_text_locale_numeric_component_receipt.py"
 readonly PROVIDER="$ROOT/compat/x86_64/owned_text_locale_numeric_component_evidence.py"
 readonly CONTRACT="$ROOT/compat/x86_64/owned_text_locale_numeric_component_contract.py"
-readonly COPIES="$ROOT/compat/x86_64/owned_crypt_runtime_evidence.py"
+readonly COPIES="$ROOT/compat/x86_64/owned_execution_payload_evidence.py"
 readonly ALIAS_CONTRACT="$ROOT/compat/x86_64/locale_alias_contract.json"
 readonly ALIAS_SYMBOLS="$ROOT/compat/x86_64/locale_alias_contract_symbols.py"
 readonly NM=/usr/bin/nm

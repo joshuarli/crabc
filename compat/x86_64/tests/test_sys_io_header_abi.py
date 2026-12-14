@@ -40,8 +40,6 @@ class SysIoHeaderAbiTests(unittest.TestCase):
         self.assertIn('#ifdef __cplusplus\nextern "C" {\n#endif', public_header)
         self.assertIn("#include <features.h>", public_header)
         self.assertIn("#if defined(__x86_64__) || defined(__aarch64__)\n#include <bits/io.h>\n#endif", public_header)
-        self.assertIn("int iopl(int);", public_header)
-        self.assertIn("int ioperm(unsigned long, unsigned long, int);", public_header)
 
         inline_header = INLINE_HEADER.read_text(encoding="utf-8")
         self.assertIn("arch/x86_64/bits/io.h", inline_header)
@@ -67,8 +65,6 @@ class SysIoHeaderAbiTests(unittest.TestCase):
     def test_probes_and_runner_keep_execution_outside_the_header_gate(self) -> None:
         for probe in (C_PROBE.read_text(encoding="utf-8"), CXX_PROBE.read_text(encoding="utf-8")):
             self.assertIn("#include <sys/io.h>", probe)
-            self.assertIn("iopl_signature", probe)
-            self.assertIn("ioperm_signature", probe)
             for signature in (
                 "outb_signature",
                 "outw_signature",

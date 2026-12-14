@@ -191,9 +191,8 @@ describe retained evidence; runtime permission semantics come from the executed
 fixture assertions and musl observations, before normalization.
 Leaves with independently sealed permission records must finish this same
 retention step before publishing their reports and validate exact retained
-permissions. The wordexp version-5 receipt does so while preserving its
-separate private-directory assertions during execution; repeating the outer
-retention step leaves its sealed evidence unchanged.
+permissions. Repeating the outer retention step leaves such sealed evidence
+unchanged.
 
 ## Combined four-mode sysroot
 

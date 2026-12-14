@@ -140,7 +140,7 @@ class ComponentTests(unittest.TestCase):
         return step
 
     def _result(self, component: family.Component) -> dict[str, object]:
-        return family.component_result(ROOT, self.work, component, self.products, MOUNT, self.roster, {})
+        return family.component_result(ROOT, self.work, component, self.products, MOUNT, self.roster)
 
     def _all_linkages(self) -> dict[str, Path]:
         return {"static": self._host("primary", "static"), "static-pie": self._host("primary", "static"),
@@ -169,7 +169,7 @@ class ComponentTests(unittest.TestCase):
         self.assertIn("not native-shadow", result["gap"]["stderr_tail"][-1])
 
     def test_evidence_naming_another_cohort_pair_is_rejected(self) -> None:
-        component = self.roster.component("fmtmsg")
+        component = self.roster.component("process-globals")
         links = self._all_linkages()
         links["non-pie"] = self._host("reproduction", "dynamic")
         self._step(component, links=links)
@@ -191,8 +191,8 @@ class ComponentTests(unittest.TestCase):
         self.assertFalse(result["admitted"])
         self.assertIn("do not cover its product modes", result["gap"]["detail"])
 
-    def test_crypt_retained_static_product_must_join_the_primary_pair(self) -> None:
-        component = self.roster.component("crypt-runtime")
+    def test_retained_link_evidence_static_product_must_join_the_primary_pair(self) -> None:
+        component = self.roster.component("process-globals")
         step = self._step(component)
         leaf = next((step / "tmp").iterdir())
         names = {"static": "static", "static-pie": "static-pie",
@@ -202,15 +202,14 @@ class ComponentTests(unittest.TestCase):
                 "linkage": linkage, "product": self._mounted(product),
                 "product_manifest_sha256": execution.digest(product / "share/crabc/manifest.json"),
             }), encoding="utf-8")
-        with mock.patch.dict(family.READERS, {"crypt-profile": lambda **kwargs: {"physically_verified": True}}):
-            self.assertTrue(self._result(component)["admitted"])
-            foreign = self._host("reproduction", "static")
-            for linkage in ("static", "static-pie"):
-                (leaf / (names[linkage]+"-link-evidence.json")).write_text(json.dumps({
-                    "linkage": linkage, "product": self._mounted(foreign),
-                    "product_manifest_sha256": execution.digest(foreign / "share/crabc/manifest.json"),
-                }), encoding="utf-8")
-            result = self._result(component)
+        self.assertTrue(self._result(component)["admitted"])
+        foreign = self._host("reproduction", "static")
+        for linkage in ("static", "static-pie"):
+            (leaf / (names[linkage]+"-link-evidence.json")).write_text(json.dumps({
+                "linkage": linkage, "product": self._mounted(foreign),
+                "product_manifest_sha256": execution.digest(foreign / "share/crabc/manifest.json"),
+            }), encoding="utf-8")
+        result = self._result(component)
         self.assertFalse(result["admitted"])
         self.assertIn("not the cohort's primary static product", result["gap"]["detail"])
 
@@ -277,11 +276,11 @@ class ComponentTests(unittest.TestCase):
             self.assertFalse(assessment["public_support"])
             self.assertTrue(all(record["admitted"] for record in assessment["capabilities"].values()))
 
-            receipt = work / "runs/fmtmsg/receipt.json"
+            receipt = work / "runs/process-globals/receipt.json"
             value = json.loads(receipt.read_text(encoding="utf-8"))
             value["admitted"] = False
             receipt.write_text(json.dumps(value), encoding="utf-8")
-            with self.assertRaisesRegex(family.CAbiCompatFamilyError, "receipt changed: fmtmsg"):
+            with self.assertRaisesRegex(family.CAbiCompatFamilyError, "receipt changed: process-globals"):
                 family.collect(ROOT, work)
 
     def test_one_gap_leaves_its_capabilities_and_the_family_unadmitted(self) -> None:
@@ -322,7 +321,7 @@ class ComponentTests(unittest.TestCase):
 
             mutations = {
                 "completion boundary": lambda value: value.update(family_complete=False),
-                "component admission": lambda value: value["components"]["fmtmsg"].update(admitted=False),
+                "component admission": lambda value: value["components"]["process-globals"].update(admitted=False),
                 "capability admission": lambda value: value["capabilities"].pop("process.globals"),
                 "contract changed": lambda value: value["contract"].update(sha256="0" * 64),
             }
@@ -369,11 +368,11 @@ class ComponentTests(unittest.TestCase):
                 family.admission_facts(ROOT, path.relative_to(ROOT))
 
             foreign_receipt = self.base / "foreign-component.json"
-            shutil.copyfile(work / "runs/fmtmsg/receipt.json", foreign_receipt)
+            shutil.copyfile(work / "runs/process-globals/receipt.json", foreign_receipt)
             changed = json.loads(json.dumps(assessment))
-            changed["components"]["fmtmsg"]["receipt"] = execution.file_identity(ROOT, foreign_receipt)
+            changed["components"]["process-globals"]["receipt"] = execution.file_identity(ROOT, foreign_receipt)
             path.write_text(json.dumps(changed), encoding="utf-8")
-            with self.assertRaisesRegex(family.CAbiCompatFamilyError, "fmtmsg.*receipt.*run"):
+            with self.assertRaisesRegex(family.CAbiCompatFamilyError, "process-globals.*receipt.*run"):
                 family.admission_facts(ROOT, path.relative_to(ROOT))
 
             changed = json.loads(json.dumps(assessment))
@@ -383,19 +382,19 @@ class ComponentTests(unittest.TestCase):
                 family.admission_facts(ROOT, path.relative_to(ROOT))
 
             changed = json.loads(json.dumps(assessment))
-            changed["components"]["fmtmsg"]["cohort_binding"]["products"]["dynamic"] = (
+            changed["components"]["process-globals"]["cohort_binding"]["products"]["dynamic"] = (
                 self.products["reproduction"]["dynamic"])
-            receipt = work / "runs/fmtmsg/receipt.json"
-            receipt.write_text(json.dumps({key: value for key, value in changed["components"]["fmtmsg"].items()
+            receipt = work / "runs/process-globals/receipt.json"
+            receipt.write_text(json.dumps({key: value for key, value in changed["components"]["process-globals"].items()
                                            if key != "receipt"}), encoding="utf-8")
-            changed["components"]["fmtmsg"]["receipt"] = execution.file_identity(ROOT, receipt)
+            changed["components"]["process-globals"]["receipt"] = execution.file_identity(ROOT, receipt)
             path.write_text(json.dumps(changed), encoding="utf-8")
-            with self.assertRaisesRegex(family.CAbiCompatFamilyError, "fmtmsg.*cohort binding differs"):
+            with self.assertRaisesRegex(family.CAbiCompatFamilyError, "process-globals.*cohort binding differs"):
                 family.admission_facts(ROOT, path.relative_to(ROOT))
 
             path.write_text(json.dumps(assessment), encoding="utf-8")
-            (work / "runs/fmtmsg/receipt.json").write_text("{}\n", encoding="utf-8")
-            with self.assertRaisesRegex(family.CAbiCompatFamilyError, "fmtmsg.*receipt changed"):
+            (work / "runs/process-globals/receipt.json").write_text("{}\n", encoding="utf-8")
+            with self.assertRaisesRegex(family.CAbiCompatFamilyError, "process-globals.*receipt changed"):
                 family.admission_facts(ROOT, path.relative_to(ROOT))
 
 
@@ -412,13 +411,13 @@ class ComponentTests(unittest.TestCase):
         }
         path = work / "assessment.json"
         path.write_text(json.dumps(assessment), encoding="utf-8")
-        step = work / "runs/fmtmsg"
+        step = work / "runs/process-globals"
         leaf = next((step / "tmp").iterdir())
         with mock.patch.object(cohort, "canonical_products",
                                return_value=(assessment["cohort"]["source"], self.products)), patches[1]:
             family.admission_facts(ROOT, path.relative_to(ROOT))
-            for payload, message in ((leaf / "raw.stdout", "fmtmsg.*artifacts changed"),
-                                     (step / "stdout", "fmtmsg.*execution changed")):
+            for payload, message in ((leaf / "raw.stdout", "process-globals.*artifacts changed"),
+                                     (step / "stdout", "process-globals.*execution changed")):
                 with self.subTest(payload=payload.name):
                     original = payload.read_bytes()
                     payload.write_bytes(b"changed retained result\n")
@@ -439,14 +438,14 @@ class LibcTestReaderTests(unittest.TestCase):
         self.report = self.fixture.libc_test_fixture()
         self.unit = next(unit for unit in self.report["units"] if unit["id"] == "functional/case_000")
         self.roster = family.Roster(("memory.allocator-basic",), (), (
-            family.LibcTestUnit("functional/case_000", ("memory.allocator-basic",), None, None),
-            family.LibcTestUnit("api/unistd", ("memory.allocator-basic",), None, None),
+            family.LibcTestUnit("functional/case_000", ("memory.allocator-basic",)),
+            family.LibcTestUnit("api/unistd", ("memory.allocator-basic",)),
         ))
 
     def read(self) -> dict[str, object]:
         fixture = self.fixture
         return family._libc_test_reader(fixture.root, fixture.leaf, fixture.mount, fixture.product,
-                                        status=0, roster=self.roster, companions={})
+                                        status=0, roster=self.roster)
 
     def test_selected_units_replay_without_launching_tools(self) -> None:
         with mock.patch("subprocess.run", side_effect=AssertionError("reader executed a tool")), \

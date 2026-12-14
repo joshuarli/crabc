@@ -103,13 +103,21 @@ class MissingReferenceDeclarationGroup:
     headers: tuple[str, ...]
     members: tuple[str, ...]
     declarations: tuple[tuple[str, str], ...] = ()
+    # Exported symbols no pinned header declares (private helpers behind the
+    # cut callables) that leave the libc archive with the group.
+    private_exports: tuple[str, ...] = ()
+    # The members that are function-like macros of a header the project keeps:
+    # callables the pinned header declares with no exported function behind them.
+    macro_members: tuple[str, ...] = ()
 
     def as_report(self) -> dict[str, Any]:
         return {
             "declarations": [{"kind": kind, "name": name} for kind, name in self.declarations],
             "headers": list(self.headers),
             "id": self.identifier,
+            "macro_members": list(self.macro_members),
             "members": list(self.members),
+            "private_exports": list(self.private_exports),
             "reason": self.reason,
             "resolution": self.resolution,
             "semantic_family": self.semantic_family,
@@ -128,8 +136,18 @@ class ScopeCutRecord:
         return frozenset(member for group in self.groups for member in group.members)
 
     @property
+    def external_callables(self) -> frozenset[str]:
+        """The cut callables that are exported functions, not function-like macros."""
+
+        return self.callables - frozenset(name for group in self.groups for name in group.macro_members)
+
+    @property
     def headers(self) -> frozenset[str]:
         return frozenset(header for group in self.groups for header in group.headers)
+
+    @property
+    def private_exports(self) -> frozenset[str]:
+        return frozenset(name for group in self.groups for name in group.private_exports)
 
     @property
     def declarations(self) -> frozenset[tuple[str, str]]:
@@ -382,7 +400,14 @@ def missing_reference_groups(
     for index, raw in enumerate(value):
         location = f"missing_reference_declaration_group[{index}]"
         require(isinstance(raw, Mapping), f"{location} must be a table")
-        require(required <= set(raw) <= required | {"declarations"}, f"{location} keys drifted")
+        require(
+            required <= set(raw) <= required | {"declarations", "macro_members", "private_exports"},
+            f"{location} keys drifted",
+        )
+        macro_members = string_list(raw["macro_members"], f"{location}.macro_members") if "macro_members" in raw else ()
+        private_exports = (
+            string_list(raw["private_exports"], f"{location}.private_exports") if "private_exports" in raw else ()
+        )
         declarations = declaration_list(raw.get("declarations", []), f"{location}.declarations")
         identifier = nonempty_string(raw.get("id"), f"{location}.id")
         require(identifier not in identifiers, f"missing reference group {identifier} is duplicated")
@@ -394,6 +419,8 @@ def missing_reference_groups(
         )
         resolution = raw.get("resolution")
         require(resolution == MISSING_REFERENCE_RESOLUTION, f"{location}.resolution drifted")
+        members = string_list(raw.get("members"), f"{location}.members", allow_empty=bool(declarations))
+        require(set(macro_members) <= set(members), f"{location}.macro_members must be members")
         rows.append(
             MissingReferenceDeclarationGroup(
                 identifier=identifier,
@@ -402,8 +429,10 @@ def missing_reference_groups(
                 source_oracle=nonempty_string(raw.get("source_oracle"), f"{location}.source_oracle"),
                 reason=nonempty_string(raw.get("reason"), f"{location}.reason"),
                 headers=header_list(raw.get("headers"), f"{location}.headers"),
-                members=string_list(raw.get("members"), f"{location}.members", allow_empty=bool(declarations)),
+                members=members,
                 declarations=declarations,
+                private_exports=tuple(private_exports),
+                macro_members=tuple(macro_members),
             )
         )
     headers = [header for row in rows for header in row.headers]
@@ -558,10 +587,13 @@ def missing_reference_records(inventory: Mapping[str, Any]) -> tuple[list[dict[s
     names: set[str] = set()
     for index, row in enumerate(records):
         require(isinstance(row, Mapping), f"inventory callable[{index}] is invalid")
-        if row.get("classification") != "missing" or row.get("reference_classification") != "external":
+        # A cut function-like macro is a callable the pinned header provides
+        # with no export behind it; the cut record names it beside functions.
+        kind = {"external": "function", "macro": "macro"}.get(row.get("reference_classification"))
+        if row.get("classification") != "missing" or kind is None:
             continue
         require(row.get("tree") == "comparison", f"missing reference callable[{index}] tree drifted")
-        require(row.get("declaration_kind") == "function", f"missing reference callable[{index}] kind drifted")
+        require(row.get("declaration_kind") == kind, f"missing reference callable[{index}] kind drifted")
         name = row.get("name")
         require(isinstance(name, str) and SYMBOL_RE.fullmatch(name) is not None, f"missing reference callable[{index}] name is invalid")
         names.add(name)

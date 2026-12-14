@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class X86LibcAllocatorBasicRuntimeV1Tests(unittest.TestCase):
-    def test_allocator_basic_runtime_uses_noncrypt_owned_static_profile(self) -> None:
+    def test_allocator_basic_runtime_uses_the_owned_static_core_profile(self) -> None:
         manifest = tomllib.loads(
             (ROOT / "libc" / "Cargo.toml").read_text(encoding="utf-8")
         )
@@ -24,15 +24,8 @@ class X86LibcAllocatorBasicRuntimeV1Tests(unittest.TestCase):
 
         full_profile = features["x86-owned-static-runtime"]
         basic_profile = features.get("x86-owned-static-runtime-core")
-        self.assertIsNotNone(
-            basic_profile,
-            "the allocator-basic candidate needs an owned C runtime profile without crypt",
-        )
-        self.assertEqual(full_profile, [
-            "x86-owned-static-runtime-core", "x86-crypt-allocator-composition",
-        ])
-        self.assertNotIn("x86-crypt", basic_profile)
-        self.assertIn("x86-crypt-allocator-composition", full_profile)
+        self.assertIsNotNone(basic_profile, "the allocator-basic candidate needs the owned C runtime core profile")
+        self.assertEqual(full_profile, ["x86-owned-static-runtime-core"])
         self.assertIn("--features x86-owned-static-runtime-core", runner)
         self.assertIn("native_static_source_runtime_closure.py", runner)
         self.assertIn("audit-final-link", runner)

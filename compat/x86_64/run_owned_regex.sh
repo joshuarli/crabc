@@ -9,7 +9,7 @@ readonly ORACLE_CC="$oracle"
 readonly PROBE="$ROOT/compat/x86_64/owned_regex_probe.c"
 readonly RUNNER="$ROOT/compat/x86_64/run_owned_regex.sh"
 readonly RECEIPT_READER="$ROOT/compat/x86_64/owned_regex_component_receipt.py"
-readonly COPIES="$ROOT/compat/x86_64/owned_crypt_runtime_evidence.py"
+readonly COPIES="$ROOT/compat/x86_64/owned_execution_payload_evidence.py"
 readonly INTERPRETER="/lib/ld-crabc-$arch.so.1"
 # `--bounded-backreference` outcomes: pinned musl reads past a guarded subject;
 # the owned port rejects the out-of-subject backreference range instead.

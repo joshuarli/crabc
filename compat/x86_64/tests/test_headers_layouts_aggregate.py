@@ -373,7 +373,7 @@ class HeadersLayoutsAggregateTests(unittest.TestCase):
                 summary: dict[str, object]
                 if identifier == "callable-disposition":
                     summary = {
-                        "candidate_external_callable_count": 1526 - len(AGGREGATE.recorded_scope_cut_callables()),
+                        "candidate_external_callable_count": 1526 - len(AGGREGATE.recorded_scope_cut_callables(external_only=True)),
                         "reviewed_native_callable_extension_provider_route_count": 1,
                     }
                 else:

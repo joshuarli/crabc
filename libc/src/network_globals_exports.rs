@@ -227,20 +227,6 @@ pub unsafe extern "C" fn ns_get32(cp: *const u8) -> c_ulong {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn ns_put16(value: c_uint, cp: *mut u8) {
-    *cp = (value >> 8) as u8;
-    *cp.add(1) = value as u8;
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn ns_put32(value: c_ulong, cp: *mut u8) {
-    *cp = (value >> 24) as u8;
-    *cp.add(1) = (value >> 16) as u8;
-    *cp.add(2) = (value >> 8) as u8;
-    *cp.add(3) = value as u8;
-}
-
-#[no_mangle]
 pub unsafe extern "C" fn ns_skiprr(
     ptr: *const u8,
     eom: *const u8,
@@ -297,8 +283,9 @@ pub unsafe extern "C" fn ns_skiprr(
     consumed as c_int
 }
 
-#[no_mangle]
-pub unsafe extern "C" fn ns_initparse(
+// Resolver-internal DNS response parsing for the address and PTR answer
+// readers in `legacy_resolver_exports`; not exported as C ABI.
+unsafe fn ns_initparse(
     msg: *const u8,
     msglen: c_int,
     handle: *mut CabiNsMsg,
@@ -356,8 +343,7 @@ pub unsafe extern "C" fn ns_initparse(
     0
 }
 
-#[no_mangle]
-pub unsafe extern "C" fn ns_parserr(
+unsafe fn ns_parserr(
     handle: *mut CabiNsMsg,
     section: c_int,
     mut rrnum: c_int,
@@ -452,8 +438,7 @@ pub unsafe extern "C" fn ns_parserr(
     0
 }
 
-#[no_mangle]
-pub unsafe extern "C" fn ns_name_uncompress(
+unsafe fn ns_name_uncompress(
     msg: *const u8,
     eom: *const u8,
     src: *const u8,

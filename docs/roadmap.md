@@ -156,38 +156,86 @@ The startup script (`ready`) and the SQLite example (`1 rows updated`,
 Steps 1 and 3 were qualified on `cea5da89…`. The new binary is the same code
 in a different order; no guest rerun was made on `a3e50e7f…`.
 
+**Third slice landed, 2026-12-13 (`801a381f8`).** Eight family commits cut these,
+each with its group and settlement transition:
+
+- crypt and legacy DES (`crypt`, `crypt_r`, `encrypt`, `setkey`, `<crypt.h>`,
+  `struct crypt_data`) and `fmtmsg` with `<fmtmsg.h>`, together with their
+  runners, receipts and candidate steps;
+- `wordexp` and `wordfree` with `<wordexp.h>`; the shell-pattern bridge in
+  `owned_pattern.rs` stays, since `fnmatch` and `glob` use it;
+- legacy clock administration: `adjtime`, `adjtimex`, `clock_adjtime`,
+  `settimeofday` and `stime`; `clock_settime` and the `<sys/timex.h>` types stay;
+- the SysV semaphore calls `semget`, `semop` and `semtimedop`. `semctl` and
+  `<sys/sem.h>` stay, with a `semctl`-only probe that creates its set through
+  the raw `SYS_semget` syscall; the POSIX `sem_*` calls are not part of the cut;
+- BSD random: `initstate`, `random`, `setstate` and `srandom`, with their
+  fork-lock handling and the `abi-bsd-random` and `owned-bsd-random` steps;
+  `rand`, `srand` and `rand_r` stay;
+- `ioperm` and `iopl`; the `<sys/io.h>` inline port I/O and `arch_prctl` stay.
+  Neither name is in the measured AArch64 boundary, so this cut changes no
+  capability. The settlement chain now lets a transition repeat the previous
+  ledger digest only when every cut it names is x86-only (no header,
+  declaration or private export, and no measured AArch64 symbol);
+- nameser: `ns_initparse`, `ns_name_uncompress`, `ns_parserr`, `ns_put16` and
+  `ns_put32`, with the `NS_PUT16`, `NS_PUT32`, `PUTSHORT` and `PUTLONG` macros.
+  `ns_get16`, `ns_get32` and `ns_skiprr` stay. The dynamic library no longer
+  exports the three parsers; the resolver's address and PTR answer readers
+  keep them as private functions. The cut record gained `macro_members` for
+  the two function-like macros, and the disposition now counts a missing
+  function-like macro beside a missing function.
+
+The libc-test chain units that called a cut symbol fail honestly. Each commit
+passed the pinned-image acceptance: every generator `--check`, the cargo
+checks over the `crabc-libc`, `crabc-core` and `crabc-rs` feature sets, the
+Python modules with the same failure set as the base, and an
+`owned-posix-static-products` build whose `nm` diff showed only the cut
+symbols leaving.
+
+Rebuilt against the cut product (`libc.a` `dce05c23…`), crabc-linked XSH builds
+identically in two fresh target directories at `df64629c…` (same recipe as
+the second slice; 32,169,200 bytes against 32,169,328 for `a3e50e7f…`). The
+startup script (`ready`) and the SQLite example (`1 rows updated`,
+`feature = enabled`) print the same output natively. The binary and the `libc.a`
+it linked are kept for a guest rerun; no guest rerun was made on
+`df64629c…`.
+
 Not touched, by the precedent of the first slice: `compat/ratchet/aarch64-dynamic.json`,
 the frozen measured list at the top of `coverage.toml`, `owned_dynamic.list`,
 the static replacement roster, `bits/syscall.h` and the syscall table in
 `source_seal.py`, and the negative-scope lists in runners.
 
-Not yet cut. Each family below is tied to a retained check or a shared chain,
-and none was started:
+Not cut, with the reason:
 
-- crypt and DES (`qualification_candidate.py` `--crypt-profile`,
-  `owned_crypt_profile.py`; the widest chain) and `fmtmsg`, which shares
-  `legacy_misc.rs` with DES.
-- utmp shares the `owned_account_files` runner with the retained passwd and
-  group cases; `wordexp` has its own engine, process, path and result
-  receipts plus posix-native dispatch and a text/math family row; legacy clock
-  administration sits in the calendar receipt contract and the
-  `owned-legacy-time` runner.
-- SysV `semget`, `semop` and `semtimedop`: the current probe and runner prove
-  all four calls with `semctl`, so `semctl` needs its own retained probe first.
-- C11 threads: the retained pthread probes (mutex, scheduling, composition,
-  detach, identity) call `mtx_*`, `thrd_*` and `call_once`, so the cut
-  rewrites retained checks.
-- BSD random (`initstate`, `random`, `setstate`, `srandom`) also sits in the
-  fork-lock handling and the `abi-bsd-random` and `owned-bsd-random` steps.
-- `ioperm`/`iopl` share the kernel-administration runner, provider reader and
-  assembly checks with the retained `arch_prctl`; `<sys/io.h>` keeps its
-  inline port I/O.
-- In nameser, only `ns_initparse`, `ns_name_uncompress`, `ns_parserr`,
-  `ns_put16` and `ns_put32` go; they share probes, header matrices and
-  source-literal tests with the retained `ns_get16`, `ns_get32` and `ns_skiprr`.
-
-Take these one by one in the same way: record the group and transition, retire
-the family's runner and receipt steps, and keep every retained case.
+- utmp. Only `updwtmp`, `updwtmpx`, `utmpname` and `utmpxname` are in the cut
+  set; `getutent`, `getutxent` and the rest stay. `utmpname` and `utmpxname` are
+  the only way to point the retained cursor and database functions at a
+  non-default file, so the retained real-file checks (`tests/utmp_databases.rs`
+  and its fixture) could no longer run. The owned runtime's `owned_utmpx`
+  stubs have their own runner.
+- C11 threads (`threads.h`, `mtx_*`, `cnd_*`, `thrd_*`, `tss_*`, `call_once`).
+  The retained pthread probes use the C11 spelling to assert C11 behavior, not
+  as scaffolding, so replacing it with pthread calls changes what they prove.
+  The assertions that would change: `libc_pthread_identity_probe.c` (the
+  `thrd_t`/`pthread_t` type identity, `thrd_current`/`thrd_equal` results and
+  the address equality of `pthread_self`/`thrd_current` and
+  `pthread_equal`/`thrd_equal`); `libc_pthread_detach_probe.c` (`thrd_detach`,
+  the `thrd_exit(-17)` worker and `thrd_join` after detach returning
+  `thrd_error`); `owned_pthread_scheduling_probe.c` (the `thrd_exit(33)`
+  status, the `tss_*` key in a detached worker, `thrd_sleep` with a zero and an
+  invalid request); `owned_pthread_cond_timed_probe.c` (`cnd_timedwait` and
+  `mtx_trylock` status codes with errno preserved);
+  `owned_pthread_mutex_probe.c` (`mtx_timedlock` owner and `tss` destructor
+  cases); `owned_pthread_family_composition.c`, `owned_pthread_spin_probe.c`
+  and `owned_pthread_join_cancel_probe.c` (`call_once` contention and `tss`
+  destructor re-arming); `owned_pthread_alias_contract_probe.c` (address
+  equality of `pthread_detach` with `thrd_detach` and `pthread_getspecific`
+  with `tss_get`); and a C11 worker beside the pthread worker in
+  `owned_pthread_lifecycle_consumer.c`, `owned_native_worker_lifecycle_probe.c`,
+  `owned_pthread_signal_probe.c`, `owned_native_allocator_fork_probe.c` and
+  `owned_signal_handler_fork_probe.c`, a `thrd_sleep` cancellation case in
+  `owned_sleep_wait_cancellation_probe.c` and the `mtx_lock` and `mtx_unlock`
+  rows of `owned_static_replacement_probe.c`.
 
 **Joint guest qualification, 2026-12-13: steps 1, 2 and 3 pass; step 2 on fresh kernels under KVM.**
 Step 2 now passes on a fresh LLVM and Forge kernel pair under KVM and

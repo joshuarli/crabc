@@ -2,9 +2,9 @@
  *
  * One project-header C transaction runs against pinned musl 1.2.6 and a true
  * `-nostdlib -static` crabc candidate. It builds one unaligned caller-owned
- * DNS response with ns_put16/ns_put32, then consumes it through the selected
- * dn_skipname, dn_expand, _ns_flagdata, ns_get16, ns_get32, and ns_skiprr
- * boundaries. This is a private wire/data composition proof: it selects no
+ * DNS response with local big-endian stores, then consumes it through the
+ * selected dn_skipname, dn_expand, _ns_flagdata, ns_get16, ns_get32, and
+ * ns_skiprr boundaries. This is a private wire/data composition proof: it selects no
  * resolver configuration, DNS I/O, sockets, netdb, or general DNS parser.
  */
 
@@ -27,8 +27,6 @@ typedef int (*dn_expand_signature)(const unsigned char *, const unsigned char *,
     const unsigned char *, char *, int);
 typedef unsigned (*ns_get16_signature)(const unsigned char *);
 typedef unsigned long (*ns_get32_signature)(const unsigned char *);
-typedef void (*ns_put16_signature)(unsigned, unsigned char *);
-typedef void (*ns_put32_signature)(unsigned long, unsigned char *);
 typedef int (*ns_skiprr_signature)(const unsigned char *, const unsigned char *,
     ns_sect, int);
 
@@ -46,10 +44,6 @@ _Static_assert(CRABC_TYPE_IS(__typeof__(&ns_get16), ns_get16_signature),
     "ns_get16 declaration");
 _Static_assert(CRABC_TYPE_IS(__typeof__(&ns_get32), ns_get32_signature),
     "ns_get32 declaration");
-_Static_assert(CRABC_TYPE_IS(__typeof__(&ns_put16), ns_put16_signature),
-    "ns_put16 declaration");
-_Static_assert(CRABC_TYPE_IS(__typeof__(&ns_put32), ns_put32_signature),
-    "ns_put32 declaration");
 _Static_assert(CRABC_TYPE_IS(__typeof__(&ns_skiprr), ns_skiprr_signature),
     "ns_skiprr declaration");
 
@@ -57,13 +51,25 @@ static const dn_skipname_signature dn_skipname_function = dn_skipname;
 static const dn_expand_signature dn_expand_function = dn_expand;
 static const ns_get16_signature ns_get16_function = ns_get16;
 static const ns_get32_signature ns_get32_function = ns_get32;
-static const ns_put16_signature ns_put16_function = ns_put16;
-static const ns_put32_signature ns_put32_function = ns_put32;
 static const ns_skiprr_signature ns_skiprr_function = ns_skiprr;
 
 static const unsigned char owner_name[] = {
     3, 'w', 'w', 'w', 7, 'e', 'x', 'a', 'm', 'p', 'l', 'e', 3, 'c', 'o', 'm', 0,
 };
+
+static void store16(unsigned value, unsigned char *bytes)
+{
+    bytes[0] = (unsigned char)(value >> 8);
+    bytes[1] = (unsigned char)value;
+}
+
+static void store32(unsigned long value, unsigned char *bytes)
+{
+    bytes[0] = (unsigned char)(value >> 24);
+    bytes[1] = (unsigned char)(value >> 16);
+    bytes[2] = (unsigned char)(value >> 8);
+    bytes[3] = (unsigned char)value;
+}
 
 static int text_equals(const char *actual, const char *expected)
 {
@@ -116,37 +122,37 @@ int crabc_x86_64_nameser_wire_aggregate_probe(void)
     for (size_t index = 0; index < sizeof(storage); index++)
         storage[index] = 0;
 
-    ns_put16_function(0x1234U, cursor);
+    store16(0x1234U, cursor);
     cursor += NS_INT16SZ;
-    ns_put16_function(0x8580U, cursor);
+    store16(0x8580U, cursor);
     cursor += NS_INT16SZ;
-    ns_put16_function(1U, cursor);
+    store16(1U, cursor);
     cursor += NS_INT16SZ;
-    ns_put16_function(1U, cursor);
+    store16(1U, cursor);
     cursor += NS_INT16SZ;
-    ns_put16_function(0U, cursor);
+    store16(0U, cursor);
     cursor += NS_INT16SZ;
-    ns_put16_function(0U, cursor);
+    store16(0U, cursor);
     cursor += NS_INT16SZ;
 
     question = cursor;
     for (size_t index = 0; index < sizeof(owner_name); index++)
         *cursor++ = owner_name[index];
-    ns_put16_function(1U, cursor);
+    store16(1U, cursor);
     cursor += NS_INT16SZ;
-    ns_put16_function(1U, cursor);
+    store16(1U, cursor);
     cursor += NS_INT16SZ;
 
     answer = cursor;
     *cursor++ = 0xc0;
     *cursor++ = 0x0c;
-    ns_put16_function(1U, cursor);
+    store16(1U, cursor);
     cursor += NS_INT16SZ;
-    ns_put16_function(1U, cursor);
+    store16(1U, cursor);
     cursor += NS_INT16SZ;
-    ns_put32_function(60UL, cursor);
+    store32(60UL, cursor);
     cursor += NS_INT32SZ;
-    ns_put16_function(4U, cursor);
+    store16(4U, cursor);
     cursor += NS_INT16SZ;
     *cursor++ = 127;
     *cursor++ = 0;

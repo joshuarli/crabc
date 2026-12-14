@@ -11578,52 +11578,10 @@
       "scope_cut": []
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "initialized",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__buf",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "char[256]"
-            }
-          ],
-          "key": "struct:crypt_data",
-          "name": "crypt_data",
-          "size": 260,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
       "profile": "c11-gnu",
       "reference": {
@@ -11661,56 +11619,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "initialized",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__buf",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "char[256]"
-            }
-          ],
-          "key": "struct:crypt_data",
-          "name": "crypt_data",
-          "size": 260,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -11748,56 +11663,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "initialized",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__buf",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "char[256]"
-            }
-          ],
-          "key": "struct:crypt_data",
-          "name": "crypt_data",
-          "size": 260,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
       "profile": "c11-strict",
       "reference": {
@@ -11835,56 +11707,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "initialized",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__buf",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "char[256]"
-            }
-          ],
-          "key": "struct:crypt_data",
-          "name": "crypt_data",
-          "size": 260,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -11922,56 +11751,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "initialized",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__buf",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "char[256]"
-            }
-          ],
-          "key": "struct:crypt_data",
-          "name": "crypt_data",
-          "size": 260,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -12009,56 +11795,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "initialized",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__buf",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "char[256]"
-            }
-          ],
-          "key": "struct:crypt_data",
-          "name": "crypt_data",
-          "size": 260,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
       "profile": "c11-bsd",
       "reference": {
@@ -12096,56 +11839,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": null,
-          "alignment": 4,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "initialized",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "int"
-            },
-            {
-              "applicability": "applicable",
-              "name": "__buf",
-              "offset": 4,
-              "offset_bits": 32,
-              "type": "char[256]"
-            }
-          ],
-          "key": "struct:crypt_data",
-          "name": "crypt_data",
-          "size": 260,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "crypt.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -12183,8 +11883,7 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
       "candidate": {
@@ -43771,26 +43470,10 @@
       "scope_cut": []
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
       "profile": "c11-gnu",
       "reference": {
@@ -43802,30 +43485,13 @@
       },
       "reference_detail": "compiler AST plus -fdump-record-layouts-simple",
       "reference_records": [],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -43837,30 +43503,13 @@
       },
       "reference_detail": "compiler AST plus -fdump-record-layouts-simple",
       "reference_records": [],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
       "profile": "c11-strict",
       "reference": {
@@ -43872,30 +43521,13 @@
       },
       "reference_detail": "compiler AST plus -fdump-record-layouts-simple",
       "reference_records": [],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -43907,30 +43539,13 @@
       },
       "reference_detail": "compiler AST plus -fdump-record-layouts-simple",
       "reference_records": [],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -43942,30 +43557,13 @@
       },
       "reference_detail": "compiler AST plus -fdump-record-layouts-simple",
       "reference_records": [],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
       "profile": "c11-bsd",
       "reference": {
@@ -43977,30 +43575,13 @@
       },
       "reference_detail": "compiler AST plus -fdump-record-layouts-simple",
       "reference_records": [],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 0,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 0
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 0,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "fmtmsg.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -44012,8 +43593,7 @@
       },
       "reference_detail": "compiler AST plus -fdump-record-layouts-simple",
       "reference_records": [],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
       "candidate": {
@@ -251193,59 +250773,10 @@
       "scope_cut": []
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": "wordexp_t",
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "we_wordc",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "size_t"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_wordv",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "char **"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_offs",
-              "offset": 16,
-              "offset_bits": 128,
-              "type": "size_t"
-            }
-          ],
-          "key": "struct-typedef:wordexp_t",
-          "name": null,
-          "size": 24,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-gnu",
       "reference": {
@@ -251290,63 +250821,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": "wordexp_t",
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "we_wordc",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "size_t"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_wordv",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "char **"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_offs",
-              "offset": 16,
-              "offset_bits": 128,
-              "type": "size_t"
-            }
-          ],
-          "key": "struct-typedef:wordexp_t",
-          "name": null,
-          "size": 24,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -251391,63 +250872,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": "wordexp_t",
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "we_wordc",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "size_t"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_wordv",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "char **"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_offs",
-              "offset": 16,
-              "offset_bits": 128,
-              "type": "size_t"
-            }
-          ],
-          "key": "struct-typedef:wordexp_t",
-          "name": null,
-          "size": 24,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-strict",
       "reference": {
@@ -251492,63 +250923,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": "wordexp_t",
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "we_wordc",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "size_t"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_wordv",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "char **"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_offs",
-              "offset": 16,
-              "offset_bits": 128,
-              "type": "size_t"
-            }
-          ],
-          "key": "struct-typedef:wordexp_t",
-          "name": null,
-          "size": 24,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -251593,63 +250974,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": "wordexp_t",
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "we_wordc",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "size_t"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_wordv",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "char **"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_offs",
-              "offset": 16,
-              "offset_bits": 128,
-              "type": "size_t"
-            }
-          ],
-          "key": "struct-typedef:wordexp_t",
-          "name": null,
-          "size": 24,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -251694,63 +251025,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": "wordexp_t",
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "we_wordc",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "size_t"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_wordv",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "char **"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_offs",
-              "offset": 16,
-              "offset_bits": 128,
-              "type": "size_t"
-            }
-          ],
-          "key": "struct-typedef:wordexp_t",
-          "name": null,
-          "size": 24,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "c11-bsd",
       "reference": {
@@ -251795,63 +251076,13 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     },
     {
-      "candidate": {
-        "applicable_record_count": 1,
-        "not_applicable_categories": {},
-        "not_applicable_field_categories": {},
-        "not_applicable_record_count": 0,
-        "record_count": 1
-      },
-      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
-      "candidate_records": [
-        {
-          "alias": "wordexp_t",
-          "alignment": 8,
-          "applicability": "applicable",
-          "fields": [
-            {
-              "applicability": "applicable",
-              "name": "we_wordc",
-              "offset": 0,
-              "offset_bits": 0,
-              "type": "size_t"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_wordv",
-              "offset": 8,
-              "offset_bits": 64,
-              "type": "char **"
-            },
-            {
-              "applicability": "applicable",
-              "name": "we_offs",
-              "offset": 16,
-              "offset_bits": 128,
-              "type": "size_t"
-            }
-          ],
-          "key": "struct-typedef:wordexp_t",
-          "name": null,
-          "size": 24,
-          "tag": "struct"
-        }
-      ],
-      "candidate_status": "ok",
-      "comparison": "matched",
-      "difference": {
-        "candidate_only": [],
-        "candidate_only_count": 0,
-        "incompatible": [],
-        "incompatible_count": 0,
-        "matched_count": 1,
-        "reference_only": [],
-        "reference_only_count": 0
-      },
+      "candidate": null,
+      "candidate_records": null,
+      "candidate_status": "scope-cut",
+      "comparison": "scope-cut",
       "header": "wordexp.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -251896,8 +251127,7 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok",
-      "scope_cut": []
+      "reference_status": "ok"
     }
   ],
   "schema": "crabc.x86_64-header-record-layout-matrix-report/v1",
@@ -251913,17 +251143,17 @@
       "flexible-tail": 28,
       "non-addressable-field": 10
     },
-    "candidate_public_header_count": 186,
+    "candidate_public_header_count": 183,
     "candidate_record_categories": {
       "anonymous-only": 452,
       "incomplete": 115
     },
-    "candidate_record_count": 2574,
+    "candidate_record_count": 2560,
     "comparison_counts": {
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1252,
+      "matched": 1231,
       "oracle-not-applicable": 1,
-      "scope-cut": 28
+      "scope-cut": 49
     },
     "complete": false,
     "incomplete_reasons": [
@@ -251951,7 +251181,7 @@
     "scope_cut_record_categories": {
       "incomplete": 3
     },
-    "scope_cut_record_count": 41
+    "scope_cut_record_count": 55
   },
   "target": "x86_64-unknown-linux-musl"
 }

@@ -621,7 +621,7 @@ class PublicDataOrdinaryLinkEvidenceTests(unittest.TestCase):
         source = self.root / ".work/tool-source"
         source.write_bytes(b"tool bytes")
         source.chmod(0o755)
-        source_identity = evidence.wordexp._tool_identity(source, "fixture tool")
+        source_identity = evidence.resolved_tool_identity(source, "fixture tool")
         snapshot = evidence.retain_tool_snapshot(work, "fixture", source_identity)
         self.assertEqual(
             {key: snapshot["original"][key] for key in source_identity},
@@ -640,7 +640,7 @@ class PublicDataOrdinaryLinkEvidenceTests(unittest.TestCase):
             mock.patch.object(evidence, "CHROOT_INVOCATION", invocation),
             mock.patch.object(evidence, "CHROOT_PHYSICAL", physical),
         ):
-            source = evidence.wordexp._tool_identity(invocation, "fixture chroot")
+            source = evidence.resolved_tool_identity(invocation, "fixture chroot")
             snapshot = evidence.retain_tool_snapshot(work, "chroot", source)
             snapshot["invocation"] = evidence.capture_chroot_invocation(source)
             tools = {
@@ -657,7 +657,7 @@ class PublicDataOrdinaryLinkEvidenceTests(unittest.TestCase):
         source = self.root / ".work/finalized-tool"
         source.write_bytes(b"tool bytes")
         source.chmod(0o755)
-        snapshot = evidence.retain_tool_snapshot(work, "fixture", evidence.wordexp._tool_identity(source, "fixture"))
+        snapshot = evidence.retain_tool_snapshot(work, "fixture", evidence.resolved_tool_identity(source, "fixture"))
         evidence.static_products.make_retained_evidence_readable(work)
         evidence.inventory._validate_snapshot(
             work, snapshot, "finalized fixture", expected_retained_path="inputs/tools/fixture"

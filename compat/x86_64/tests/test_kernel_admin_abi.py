@@ -20,7 +20,6 @@ MANIFEST = ROOT / "libc" / "Cargo.toml"
 STATIC_ROOT = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
 RAW_SYSCALL = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "syscall.rs"
 ARCH_SOURCE = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "arch_prctl.rs"
-IO_SOURCE = ROOT / "libc" / "src" / "c_abi" / "x86_64" / "io_permissions.rs"
 PROBE = ROOT / "compat" / "x86_64" / "libc_kernel_admin_probe.c"
 RUNNER = ROOT / "compat" / "x86_64" / "run_libc_kernel_admin.sh"
 STATIC_PROVIDER_READER = (
@@ -45,7 +44,6 @@ class KernelAdminAbiTests(unittest.TestCase):
     def test_owned_component_has_a_closed_provider_and_evidence_contract(self) -> None:
         for path in (
             ARCH_SOURCE,
-            IO_SOURCE,
             PROBE,
             RUNNER,
             STATIC_PROVIDER_READER,
@@ -67,20 +65,13 @@ class KernelAdminAbiTests(unittest.TestCase):
         static_root = STATIC_ROOT.read_text(encoding="utf-8")
         raw_syscall = RAW_SYSCALL.read_text(encoding="utf-8")
         arch_source = ARCH_SOURCE.read_text(encoding="utf-8")
-        io_source = IO_SOURCE.read_text(encoding="utf-8")
         probe = PROBE.read_text(encoding="utf-8")
         runner = RUNNER.read_text(encoding="utf-8")
 
         self.assertNotIn("x86-kernel-admin", manifest)
-        self.assertNotIn("x86-io-permissions", manifest)
         self.assertIn(
             '#[path = "arch_prctl.rs"]\n'
             "mod arch_prctl;",
-            static_root,
-        )
-        self.assertIn(
-            '#[path = "io_permissions.rs"]\n'
-            "mod io_permissions;",
             static_root,
         )
         self.assertIn("pub(crate) const SYS_ARCH_PRCTL: i64 = 158;", raw_syscall)
@@ -108,12 +99,8 @@ class KernelAdminAbiTests(unittest.TestCase):
             "ARCH_INVALID_OPERATION",
             "arch_prctl(ARCH_GET_FS, 0UL)",
             "arch_prctl(ARCH_GET_GS, 0UL)",
-            "iopl_negative = observe_iopl_invalid(-1)",
-            "ioperm_start = observe_ioperm_invalid(65536UL, 1UL, 0)",
         ):
             self.assertIn(marker, probe)
-        self.assertNotIn("iopl(0)", probe)
-        self.assertNotIn("ioperm(0UL, 1UL, 1)", probe)
 
         for marker in (
             "build_x86_64_owned_sysroot.py",
@@ -130,9 +117,7 @@ class KernelAdminAbiTests(unittest.TestCase):
             "ARCH_GET_FS/GS",
             "TMPDIR must name checkout-local .work scratch",
             "-nostdinc -isystem",
-            "arch_prctl)\n                immediate='\\$0x9e",
-            "iopl)\n                immediate='\\$0xac",
-            "ioperm)\n                immediate='\\$0xad",
+            "immediate='\\$0x9e",
             "raw $raw_helper_suffix helper",
         ):
             self.assertIn(marker, runner)
@@ -176,24 +161,24 @@ class KernelAdminAbiTests(unittest.TestCase):
                     self.assertFalse(calls.exists(), 'supplied or invalid products invoked a sysroot builder')
 
     @unittest.skipUnless(Path('/usr/local/bin/crabc-x86_64-musl-gcc').is_file(), 'requires pinned musl compiler')
-    def test_success_marker_distinguishes_failed_read_from_same_io_fingerprint(self) -> None:
+    def test_success_marker_distinguishes_failed_read_from_complete_run(self) -> None:
         scratch = ROOT / '.work/x86_64/tmp/kernel-admin-probe-tests'
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as temporary:
             work = Path(temporary)
             model = work / 'providers.c'
-            model.write_text('#include <errno.h>\nint model_arch_prctl(int operation, unsigned long address)\n{\n    if ((operation == 0x1003 || operation == 0x1004) && address != 0) {\n#ifdef FAILED_GS_READ\n        if (operation == 0x1004) { errno = EFAULT; return -1; }\n#endif\n        *(unsigned long *)address = 0;\n        return 0;\n    }\n    errno = operation == 0x7fff ? EINVAL : EFAULT;\n    return -1;\n}\nint model_iopl(int level) { errno = level == -1 ? EINVAL : EPERM; return -1; }\nint model_ioperm(unsigned long from, unsigned long count, int enabled)\n{\n    (void)count; (void)enabled;\n    errno = from == 65536UL ? EPERM : EINVAL;\n    return -1;\n}\n')
+            model.write_text('#include <errno.h>\nint model_arch_prctl(int operation, unsigned long address)\n{\n    if ((operation == 0x1003 || operation == 0x1004) && address != 0) {\n#ifdef FAILED_GS_READ\n        if (operation == 0x1004) { errno = EFAULT; return -1; }\n#endif\n        *(unsigned long *)address = 0;\n        return 0;\n    }\n    errno = operation == 0x7fff ? EINVAL : EFAULT;\n    return -1;\n}\n')
             outputs = []
-            for name, flags in (('complete', []), ('failed-gs-read', ['-DFAILED_GS_READ'])):
+            for name, flags, status in (('complete', [], 0), ('failed-gs-read', ['-DFAILED_GS_READ'], 20)):
                 executable = work / name
                 command = ['/usr/local/bin/crabc-x86_64-musl-gcc', '-std=c11', '-static', '-fno-pie', '-no-pie',
                            '-nostdinc', '-isystem', '/opt/musl-1.2.6/include',
-                           '-Darch_prctl=model_arch_prctl', '-Diopl=model_iopl', '-Dioperm=model_ioperm',
+                           '-Darch_prctl=model_arch_prctl',
                            *flags, str(PROBE), str(model), '-o', str(executable)]
                 compiled = subprocess.run(command, capture_output=True, text=True)
                 self.assertEqual(compiled.returncode, 0, compiled.stdout + compiled.stderr)
                 result = subprocess.run([str(executable)], capture_output=True, timeout=5)
-                self.assertEqual(result.returncode, 20)
+                self.assertEqual(result.returncode, status)
                 self.assertEqual(result.stderr, b'')
                 outputs.append(result.stdout)
             self.assertEqual(outputs[0], b'kernel-admin-observations-ok\n')
@@ -232,11 +217,11 @@ class KernelAdminAbiTests(unittest.TestCase):
                 copied.write_bytes(paths[name].read_bytes())
             for label in ('oracle', 'static', 'static-pie', 'dynamic-pie-kernel', 'dynamic-pie-direct',
                           'dynamic-non-pie-kernel', 'dynamic-non-pie-direct'):
-                (work / (label + '.status')).write_text('20\n')
+                (work / (label + '.status')).write_text('0\n')
                 (work / (label + '.stdout')).write_bytes(b'kernel-admin-observations-ok\n')
                 (work / (label + '.stderr')).write_bytes(b'')
             table = '\n'.join(f'1: 0000000000000000 16 FUNC GLOBAL DEFAULT 1 {name}'
-                              for name in ('arch_prctl', 'iopl', 'ioperm'))
+                              for name in ('arch_prctl',))
             (work / 'static-symbols').write_text(table)
             (work / 'dynamic-symbols').write_text(table)
             (work / 'input.sha256').write_text(''.join(
@@ -245,9 +230,9 @@ class KernelAdminAbiTests(unittest.TestCase):
             (work / 'input-verified.txt').write_text(''.join(f'{paths[name]}: OK\n' for name in ('probe', 'workload')))
             (work / 'header-trace').write_text(''.join(
                 f'. {dynamic}/usr/include/{name}\n'
-                for name in ('errno.h', 'stdint.h', 'stdio.h', 'sys/io.h', 'sys/syscall.h', 'bits/syscall.h')))
+                for name in ('errno.h', 'stdint.h', 'stdio.h', 'sys/syscall.h', 'bits/syscall.h')))
             for label in ('static-archive', 'shared-libc'):
-                for provider, number in (('arch_prctl', '9e'), ('iopl', 'ac'), ('ioperm', 'ad')):
+                for provider, number in (('arch_prctl', '9e'),):
                     (work / f'{label}-{provider}.disassembly').write_text(f' mov $0x{number},%eax\n syscall\n')
             provider_logs = [path for path in work.iterdir() if path.is_file()]
             executions = ('static', 'static-pie', 'dynamic-pie-kernel', 'dynamic-pie-direct',
@@ -297,8 +282,8 @@ class KernelAdminAbiTests(unittest.TestCase):
         reader.validate_table(valid)
 
         for provider, binding, visibility in (
-            ("iopl", "WEAK", "DEFAULT"),
-            ("ioperm", "GLOBAL", "HIDDEN"),
+            ("arch_prctl", "WEAK", "DEFAULT"),
+            ("arch_prctl", "GLOBAL", "HIDDEN"),
         ):
             rejected = valid.replace(
                 f"FUNC    GLOBAL DEFAULT    1 {provider}",

@@ -5,7 +5,7 @@
 # runner builds a disposable static archive with one private Rust cfg, links a
 # C consumer that declares no installed API, and discards the product. It uses
 # the same x86-owned-static-runtime owner, C allocator, locale, directory
-# traversal, and glob result lifecycle that a later wordexp adapter consumes.
+# traversal, and glob result lifecycle that the shell-pattern bridge consumes.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/native_build_environment.sh"
 

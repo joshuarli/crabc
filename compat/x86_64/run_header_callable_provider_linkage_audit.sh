@@ -4,9 +4,7 @@
 # This is a deliberately non-promoting companion to the default-archive
 # linkage audit. It proves ordinary archive extraction for the default static
 # provider and every verified opt-in provider profile. It reports the explicit
-# unprovided complement without treating it as a false passing closure. The
-# named crypt/allocator composition is topology-only: its dedicated runner
-# proves the intentionally rejected manual pair and selected allocator route.
+# unprovided complement without treating it as a false passing closure.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/native_build_environment.sh"
 export LC_ALL=C
@@ -22,7 +20,6 @@ readonly LINUX_UAPI_INCLUDE=/opt/linux-5.10-uapi/include
 readonly REPORT_DIR="$ROOT_DIR/compat/reports/x86_64/header-callable-provider-linkage-audit"
 readonly REPORT_PATH="$REPORT_DIR/latest.json"
 readonly TARGET=x86_64-unknown-linux-musl
-readonly TOPOLOGY_ONLY_PROFILE=x86-crypt-allocator-composition
 
 fail() {
     printf 'ERROR: x86 header callable provider linkage audit: %s\n' "$*" >&2
@@ -78,10 +75,6 @@ for row in load_feature_archive_roster():
 PY
 }
 
-run_topology_only_profile_evidence() {
-    bash "$ROOT_DIR/compat/x86_64/run_libc_crypt_allocator_composition.sh" >/dev/null
-}
-
 # Reuse only exact canonical roster baseline feature sets during this one audit
 # invocation. Every profile still receives an explicit baseline argument, every
 # enabled profile is built in its own target directory, and the fresh work tree
@@ -105,13 +98,6 @@ build_profile_archives() {
         enabled_archive="$enabled_target/$TARGET/debug/libc.a"
         build_archive "$enabled_target" "$identifier"
         enabled_args+=(--profile-enabled "$identifier=$enabled_archive")
-
-        if [ "$identifier" = "$TOPOLOGY_ONLY_PROFILE" ]; then
-            [ "$baseline_features" = "x86-allocator-runtime,x86-crypt" ] ||
-                fail "topology-only composition baseline drifted"
-            run_topology_only_profile_evidence
-            continue
-        fi
 
         if [ -z "$baseline_features" ]; then
             baseline_archive="$default_archive"

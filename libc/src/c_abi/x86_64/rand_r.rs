@@ -9,8 +9,7 @@
 //! This leaf owns only that caller-state transform. It has no process-global
 //! PRNG state, errno, TLS, syscall, allocator, entropy, locale, mutable
 //! runtime, or other random entry point. It is a private selected static
-//! artifact, not `rand`/`srand` or BSD random-family support, libc.so, a CRT,
-//! loader, or sysroot.
+//! artifact, not `rand`/`srand` support, libc.so, a CRT, loader, or sysroot.
 
 use core::ffi::{c_int, c_uint};
 

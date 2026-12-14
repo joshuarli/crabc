@@ -87,7 +87,6 @@ class FamilyFixture:
         self.aggregate_pair_roots: dict[str, Path] = {}
         self.aggregate_pair_reports: dict[str, Path] = {}
         self.aggregate_pair_payloads: dict[str, Path] = {}
-        self.expected_inputs: dict[str, Path] = {}
         for component, specification in coordinator.COMPONENTS.items():
             if specification.request_kind == "aggregate":
                 for pair in coordinator.PAIRS:
@@ -126,10 +125,6 @@ class FamilyFixture:
                 entries[pair] = self.write(
                     f".work/evidence/{component}/{pair}/report.json", component + ":" + pair + "\n",
                 )
-                if specification.request_kind == "wordexp-pairs":
-                    self.expected_inputs[pair] = self.write(
-                        f".work/evidence/{component}/{pair}/expected-inputs.json", pair + "\n",
-                    )
             self.reports[component] = entries
         self.request_path = self.write(".work/request.json", json.dumps(self.request(), sort_keys=True) + "\n")
         self.mutate_during_read = False
@@ -152,14 +147,6 @@ class FamilyFixture:
         for name, specification in coordinator.COMPONENTS.items():
             if specification.request_kind == "aggregate":
                 components[name] = {"receipt": self.relative(self.aggregate_receipts[name])}
-            elif specification.request_kind == "wordexp-pairs":
-                components[name] = {
-                    pair: {
-                        "report": self.relative(self.reports[name][pair]),
-                        "expected_inputs": self.relative(self.expected_inputs[pair]),
-                    }
-                    for pair in coordinator.PAIRS
-                }
             else:
                 components[name] = {
                     pair: self.relative(self.reports[name][pair]) for pair in coordinator.PAIRS
@@ -515,7 +502,6 @@ class TextMathLocaleStdioFamilyTests(unittest.TestCase):
 
         fixture = self.fixture
         reports = fixture.assembly_reports()
-        expected_inputs = {pair: fixture.relative(path) for pair, path in fixture.expected_inputs.items()}
         output = Path(".work/assembly")
         patches = fixture.patches(fixture.adapter_results())
         with patches[0], patches[1], patches[2], patches[3], \
@@ -529,7 +515,6 @@ class TextMathLocaleStdioFamilyTests(unittest.TestCase):
                 fixture.relative(fixture.matrix_path),
                 fixture.relative(fixture.pthread_path),
                 reports,
-                expected_inputs,
                 output,
             )
 
@@ -587,7 +572,6 @@ class TextMathLocaleStdioFamilyTests(unittest.TestCase):
                             fixture.aggregate_receipts["text-locale-numeric"].read_text())):
                     args = (fixture.root, fixture.relative(fixture.matrix_path),
                             fixture.relative(fixture.pthread_path), fixture.assembly_reports(),
-                            {pair: fixture.relative(path) for pair, path in fixture.expected_inputs.items()},
                             Path(".work/assembly"))
                     if mutation:
                         with self.assertRaises(coordinator.FamilyError):
@@ -596,39 +580,16 @@ class TextMathLocaleStdioFamilyTests(unittest.TestCase):
                         coordinator.assemble(*args)
                         self.assertEqual(full.call_count, 2)
 
-    def test_assembly_rejects_a_missing_wordexp_expected_input_before_writing(self) -> None:
-        reports = self.fixture.assembly_reports()
-        expected = {pair: self.fixture.relative(path) for pair, path in self.fixture.expected_inputs.items()}
-        del expected["extracted"]
-        output = Path(".work/missing-expected-input")
-
-        with self.assertRaisesRegex(coordinator.FamilyError, "wordexp expected input pair roster differs"):
-            coordinator.assemble(
-                self.fixture.root,
-                self.fixture.relative(self.fixture.matrix_path),
-                self.fixture.relative(self.fixture.pthread_path),
-                reports,
-                expected,
-                output,
-            )
-        self.assertFalse((self.fixture.root / output).exists())
-
     def test_assembly_rejects_duplicate_report_arguments_before_writing(self) -> None:
         reports = [("locale", "primary", Path(".work/evidence/locale/primary/report.json"))] * 2
         with self.assertRaisesRegex(coordinator.FamilyError, "assembly report is duplicated: locale primary"):
             coordinator._assembly_reports(self.fixture.root, reports)
-
-    def test_assembly_rejects_duplicate_wordexp_expected_input_arguments(self) -> None:
-        expected = [("primary", Path(".work/evidence/wordexp/primary/expected-inputs.json"))] * 2
-        with self.assertRaisesRegex(coordinator.FamilyError, "wordexp expected input is duplicated: primary"):
-            coordinator._assembly_expected_input_entries(expected)
 
     def test_assembly_rejects_reused_matrix_product_pairs_before_writing(self) -> None:
         fixture = self.fixture
         reused = dict(fixture.products)
         reused["primary"] = fixture.products["reproduction"]
         reports = fixture.assembly_reports()
-        expected_inputs = {pair: fixture.relative(path) for pair, path in fixture.expected_inputs.items()}
         patches = fixture.patches(fixture.adapter_results())
         with patches[0], patches[1], patches[3], \
                 mock.patch.object(coordinator.family, "input_products", return_value=(fixture.matrix()["inputs"], reused)):
@@ -638,16 +599,15 @@ class TextMathLocaleStdioFamilyTests(unittest.TestCase):
                     fixture.relative(fixture.matrix_path),
                     fixture.relative(fixture.pthread_path),
                     reports,
-                    expected_inputs,
                     Path(".work/reused-products"),
                 )
         self.assertFalse((fixture.root / ".work/reused-products").exists())
 
-    def test_roster_keeps_the_exact_sixteen_capabilities_and_eighteen_cells(self) -> None:
+    def test_roster_keeps_the_exact_fifteen_capabilities_and_eighteen_cells(self) -> None:
         roster = coordinator.load_roster(ROOT / "compat/x86_64/text-math-locale-stdio-family.toml")
         self.assertEqual(tuple(roster["capabilities"]), coordinator.CAPABILITIES)
         self.assertEqual(tuple(roster["mode_sets"]["all"]), coordinator.ALL_MODES)
-        self.assertEqual(len(coordinator.CAPABILITIES), 16)
+        self.assertEqual(len(coordinator.CAPABILITIES), 15)
         self.assertEqual(len(coordinator.PAIR_MODES), 6)
         self.assertEqual(len(coordinator.ALL_MODES), 18)
         self.assertEqual(coordinator.COMPONENTS["locale"].credits, ())

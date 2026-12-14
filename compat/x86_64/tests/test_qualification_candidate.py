@@ -250,7 +250,7 @@ class PlanTests(unittest.TestCase):
 
         plain = {
             "abi-bootstrap-primitives", "abi-binary80-math", "abi-compiler-helper-aggregate",
-            "abi-errno-storage", "abi-bsd-random", "abi-pthread-timed-feature",
+            "abi-errno-storage", "abi-pthread-timed-feature",
             "abi-public-data-runtime", "abi-feature-alias-passwd", "abi-feature-alias-exec",
             "abi-feature-alias-temporary", "abi-feature-alias-signal", "abi-feature-alias-netdb",
             "abi-runtime-private-facades", "abi-utmpx", "abi-pthread-alias", "abi-stdio-alias",
@@ -431,12 +431,12 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
     def test_resume_refuses_legacy_tmp_companion_without_changing_evidence(self) -> None:
-        summary = self._execute(through="crypt-profile")
+        summary = self._execute(through="atomic-profile")
         self.assertNotIn("error", summary)
-        record_path = next((self.work / "steps").glob("*-crypt-profile/record.json"))
+        record_path = next((self.work / "steps").glob("*-atomic-profile/record.json"))
         record = json.loads(record_path.read_text())
         current = self.root / record["outputs"]["profile"]["path"]
-        old = self.root / ".work/x86_64/tmp/old/crypt-profile.json"
+        old = self.root / ".work/x86_64/tmp/old/atomic-addressable-profile.json"
         old.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(current, old)
         record["outputs"]["profile"]["path"] = old.relative_to(self.root).as_posix()
@@ -446,7 +446,7 @@ class ExecutionTests(unittest.TestCase):
             if not present:
                 old.unlink()
             self.calls.clear()
-            resumed = self._execute(through="crypt-profile")
+            resumed = self._execute(through="atomic-profile")
             self.assertIn("generate a fresh candidate", resumed["error"])
             self.assertEqual(self.calls, [])
             self.assertEqual(record_path.read_bytes(), before_record)

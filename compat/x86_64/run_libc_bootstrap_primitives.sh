@@ -269,12 +269,12 @@ PY
     for mode in dynamic-pie dynamic-non-pie; do
         root="$work_dir/$mode-root"
         step="$mode-payload-record"
-        python3 -B "$ROOT_DIR/compat/x86_64/owned_crypt_runtime_evidence.py" record \
+        python3 -B "$ROOT_DIR/compat/x86_64/owned_execution_payload_evidence.py" record \
             --product "$dynamic_product" --execution-root "$root" \
             --source-consumer "$work_dir/$mode" --execution-consumer "$root/consumer" \
             --record "$work_dir/$mode-payload.json"
         step="$mode-payload-before-audit"
-        python3 -B "$ROOT_DIR/compat/x86_64/owned_crypt_runtime_evidence.py" audit \
+        python3 -B "$ROOT_DIR/compat/x86_64/owned_execution_payload_evidence.py" audit \
             --product "$dynamic_product" --execution-root "$root" \
             --source-consumer "$work_dir/$mode" --execution-consumer "$root/consumer" \
             --record "$work_dir/$mode-payload.json" >/dev/null
@@ -300,7 +300,7 @@ PY
     for mode in dynamic-pie dynamic-non-pie; do
         root="$work_dir/$mode-root"
         step="$mode-payload-after-audit"
-        python3 -B "$ROOT_DIR/compat/x86_64/owned_crypt_runtime_evidence.py" audit \
+        python3 -B "$ROOT_DIR/compat/x86_64/owned_execution_payload_evidence.py" audit \
             --product "$dynamic_product" --execution-root "$root" \
             --source-consumer "$work_dir/$mode" --execution-consumer "$root/consumer" \
             --record "$work_dir/$mode-payload.json" >/dev/null

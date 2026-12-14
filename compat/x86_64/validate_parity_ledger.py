@@ -1826,8 +1826,6 @@ CALLBACK_ALGORITHM_SYMBOLS = ("bsearch", "__qsort_r", "qsort", "qsort_r")
 
 CLOCK_SETTIME_ERROR_ABI_SYMBOLS = ("clock_settime",)
 
-CLOCK_ADJTIME_ERROR_ABI_SYMBOLS = ("clock_adjtime",)
-
 TIMER_GETOVERRUN_ERROR_ABI_SYMBOLS = ("timer_getoverrun",)
 
 TIMER_DELETE_RAW_ERROR_ABI_SYMBOLS = ("timer_delete",)
@@ -1859,35 +1857,6 @@ MEMFD_CREATE_SYMBOLS = ("memfd_create",)
 FILESYSTEM_ACCESS_SYMBOLS = ("access", "faccessat", "euidaccess", "eaccess")
 
 FFS_SYMBOLS = ("ffs", "ffsl", "ffsll")
-
-SYSV_SEMAPHORE_SYMBOLS = ("semget", "semop", "semtimedop", "semctl")
-
-SYSV_SEMAPHORE_UNION_COMMANDS = (
-    "SETVAL",
-    "GETALL",
-    "SETALL",
-    "IPC_SET",
-    "IPC_INFO",
-    "SEM_INFO",
-    "IPC_STAT",
-    "SEM_STAT",
-    "SEM_STAT_ANY",
-)
-
-SYSV_SEMAPHORE_NO_ARGUMENT_COMMANDS = (
-    "IPC_RMID=0",
-    "GETPID=11",
-    "GETVAL=12",
-    "GETNCNT=14",
-    "GETZCNT=15",
-)
-
-SYSV_SEMAPHORE_UNSELECTED_SYMBOLS = (
-    "sem_close",
-    "sem_open",
-    "sem_timedwait",
-    "sem_unlink",
-)
 
 POSIX_SEMAPHORE_SYMBOLS = (
     "sem_destroy",
@@ -2104,34 +2073,19 @@ NS_GET16_SYMBOLS = ("ns_get16",)
 
 NS_GET32_SYMBOLS = ("ns_get32",)
 
-NS_PUT16_SYMBOLS = ("ns_put16",)
-
-NS_PUT32_SYMBOLS = ("ns_put32",)
-
 NS_SKIPRR_SYMBOLS = ("ns_skiprr",)
-
-NAMESER_MESSAGE_PARSER_SYMBOLS = (
-    "ns_initparse",
-    "ns_parserr",
-    "ns_name_uncompress",
-)
 
 INET_NTOA_SYMBOLS = ("inet_ntoa",)
 
 GETHOSTID_SYMBOLS = ("gethostid",)
 ISSETUGID_SYMBOLS = ("issetugid",)
 LEGACY_MISC_SYMBOLS = (
-    "encrypt",
-    "fmtmsg",
     "get_avphys_pages",
     "get_nprocs",
     "get_nprocs_conf",
     "get_phys_pages",
     "issetugid",
-    "setkey",
 )
-LEGACY_DES_COMPAT_SYMBOLS = ("encrypt", "setkey")
-LEGACY_MISC_OPT_IN_SYMBOLS = ("encrypt", "fmtmsg", "setkey")
 GETTID_SYMBOLS = ("gettid",)
 GETLOADAVG_SYMBOLS = ("getloadavg",)
 SLEEP_SYMBOLS = ("sleep",)
@@ -3703,7 +3657,6 @@ def validate_header_layout_foundation_manifest(
             "default_static_callable_count",
             "verified_feature_callable_count",
             "verified_feature_profile_count",
-            "topology_only_profile_count",
             "ordinary_archive_extraction",
             "uses_whole_archive",
             "full_callable_closure",
@@ -3724,7 +3677,6 @@ def validate_header_layout_foundation_manifest(
             "default_static_callable_count": 1123,
             "verified_feature_callable_count": 78,
             "verified_feature_profile_count": 28,
-            "topology_only_profile_count": 1,
             "ordinary_archive_extraction": True,
             "uses_whole_archive": False,
             "full_callable_closure": False,
@@ -5610,7 +5562,6 @@ def validate_header_layout_foundation_manifest(
         and all(
             phrase in sys_io_scope
             for phrase in (
-                "iopl/ioperm declarations",
                 "twelve header-local",
                 "musl operand",
                 "direction-flag",
@@ -5618,7 +5569,6 @@ def validate_header_layout_foundation_manifest(
                 "no external inline-helper reference",
                 "object-code instructions",
                 "does not execute port I/O",
-                "iopl/ioperm artifact linkage",
                 "system.kernel-admin capability",
                 "all-header closure",
                 "runtime completion",
@@ -5685,13 +5635,11 @@ def validate_header_layout_foundation_manifest(
         and all(
             phrase in sys_io_matrix_evidence[0]["scope"]
             for phrase in (
-                "iopl/ioperm declarations",
                 "twelve header-local",
                 "operand/DF",
                 "C++ C linkage",
                 "object code only",
                 "never executes port I/O",
-                "iopl/ioperm artifact linkage",
                 "kernel-admin capability",
                 "all-header closure",
                 "runtime completion",
@@ -6835,12 +6783,6 @@ def require_posix_native_profile_companions(family: Mapping[str, Any]) -> None:
         "compat/x86_64/native-strptime-reference/strptime.c",
         "compat/x86_64/native-strptime-reference/COPYRIGHT",
         "compat/x86_64/native-strptime-reference/README.md",
-        "compat/x86_64/owned_wordexp_upstream_policy.py",
-        "compat/x86_64/owned_wordexp_upstream_policy_diagnostics.json",
-        "compat/x86_64/owned_wordexp_source_policy_probe.c",
-        "compat/x86_64/owned-wordexp-upstream-policy.md",
-        "compat/x86_64/owned_wordexp_evidence.py",
-        "compat/x86_64/tests/test_owned_wordexp_upstream_policy.py",
         "compat/x86_64/atomic_addressable_abi_dynamic_main.c",
         "compat/x86_64/run_owned_atomic_addressable_profile.sh",
         "compat/x86_64/owned_atomic_addressable_profile.py",
@@ -6857,7 +6799,7 @@ def require_posix_native_profile_companions(family: Mapping[str, Any]) -> None:
         isinstance(evidence, list) and len(evidence) == 1 and isinstance(evidence[0], Mapping)
         and evidence[0].get("state")
             == ("required" if family.get("status") == "planned" else "verified")
-        and evidence[0].get("command") == "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --crypt-profile FILE --atomic-addressable-profile FILE --wordexp-profile FILE --wordexp-expected-native-inputs FILE --output NEW_DIR",
+        and evidence[0].get("command") == "./scripts/dev-x86_64.sh owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --output NEW_DIR",
         "libc.posix-runtime must use the finite native profile command",
     )
     require(
@@ -6869,11 +6811,6 @@ def require_posix_native_profile_companions(family: Mapping[str, Any]) -> None:
         "--atomic-addressable-profile" in execution
         and "atomic_addressable_profile" in execution,
         "libc.posix-runtime finite atomic profile collector is incomplete",
-    )
-    require(
-        "--wordexp-profile" in execution and "wordexp_profile" in execution
-        and "--wordexp-expected-native-inputs" in execution and "wordexp_expected_native_inputs" in execution,
-        "libc.posix-runtime finite wordexp profile collector is incomplete",
     )
 
 
@@ -7192,7 +7129,7 @@ C_ABI_COMPAT_FAMILY_COMMAND = (
 TEXT_MATH_LOCALE_STDIO_FAMILY_COMMAND = (
     "./scripts/dev-x86_64.sh owned-text-math-locale-stdio-family assemble "
     "--family-execution FILE --pthread-family FILE --report COMPONENT:PAIR=FILE ... "
-    "--wordexp-expected-input PAIR=FILE ... --output NEW_DIR"
+    "--output NEW_DIR"
 )
 
 
@@ -7702,7 +7639,6 @@ def require_nameser_header_evidence(family: Mapping[str, Any]) -> None:
                 "`dn_skipname(const unsigned char *, const unsigned char *)`",
                 "`ns_get16(const unsigned char *)`",
                 "`ns_get32(const unsigned char *)`",
-                "`ns_put16(unsigned, unsigned char *)`",
                 "NS_CMPRSFLGS/NS_MAXLABEL/NS_MAXCDNAME/NS_MAXDNAME",
                 "exact unconditional `ns_t_qt_p`/`ns_t_mrr_p`/`ns_t_rr_p`/`ns_t_udp_p`/`ns_t_xfr_p`",
                 "`NS_NXT_BIT_SET`/`NS_NXT_BIT_CLEAR`/`NS_NXT_BIT_ISSET`",
@@ -7714,7 +7650,6 @@ def require_nameser_header_evidence(family: Mapping[str, Any]) -> None:
                 "caller-owned DNS wire-name span",
                 "caller-owned 16-bit wire-read",
                 "caller-owned 32-bit wire-read",
-                "caller-owned 16-bit wire-write",
                 "resolver state",
                 "/etc/resolv.conf",
                 "DNS packet I/O",

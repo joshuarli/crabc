@@ -104,7 +104,7 @@ SOURCE_PATHS = {
     "dynamic_elf_structure": "compat/x86_64/owned_dynamic_elf.py",
     "qualification": "compat/x86_64/owned_dynamic_qualification.py",
     "product_evidence": "compat/x86_64/owned_posix_product_evidence.py",
-    "payload_evidence": "compat/x86_64/owned_crypt_runtime_evidence.py",
+    "payload_evidence": "compat/x86_64/owned_execution_payload_evidence.py",
     "reader": "compat/x86_64/owned_classic_netdb_component_receipt.py",
     "image_manifest": IMAGE_MANIFEST,
     "core_image": "compat/x86_64/core_image.py",

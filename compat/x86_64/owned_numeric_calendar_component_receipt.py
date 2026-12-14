@@ -27,7 +27,7 @@ ROOT = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-import owned_crypt_runtime_evidence as copies
+import owned_execution_payload_evidence as copies
 import installed_compiler_translation as translation_contract
 import owned_posix_family_execution as family
 import owned_posix_product_evidence as products
@@ -283,7 +283,7 @@ def command_plan(paths: Mapping[str, object], tools: Mapping[str, object], mode:
                                       m(executable), m(receipt), linkage]
         payload = ["--product", m(dynamic), "--execution-root", m(root_copy), "--source-consumer", m(executable),
                    "--execution-consumer", m(root_copy / "consumer"), "--record", m(work / f"{name}-execution-payload.json")]
-        copy_tool = m(root / "compat/x86_64/owned_crypt_runtime_evidence.py")
+        copy_tool = m(root / "compat/x86_64/owned_execution_payload_evidence.py")
         plan[f"{name}-copy-before"] = ["python3", "-B", copy_tool, "record", *payload]
         plan[f"{name}-copy-audit-before"] = ["python3", "-B", copy_tool, "audit", *payload]
         for point in ("before", "between", "after"):
@@ -498,7 +498,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         validate_report(args.root, args.report, require_static=args.require_static)
-    except (NumericCalendarReceiptError, OSError, ValueError, products.ProductEvidenceError, copies.CryptRuntimeEvidenceError) as error:
+    except (NumericCalendarReceiptError, OSError, ValueError, products.ProductEvidenceError, copies.PayloadEvidenceError) as error:
         parser.exit(1, f"owned numeric calendar component receipt failed: {error}\n")
     print("owned numeric calendar component receipt: valid; bounded component evidence remains non-promoting")
     return 0

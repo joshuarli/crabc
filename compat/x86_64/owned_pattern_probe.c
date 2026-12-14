@@ -7,9 +7,7 @@
  * product.  In particular, tilde expansion reaches the standard passwd ABI;
  * it does not admit a test-local parser or host account database.
  *
- * Word-expansion preflight belongs to owned_wordexp_probe.c's nocmd-source
- * selector, whose reader checks the candidate and fixed-musl classifications
- * separately. This filename-pattern witness compares fnmatch/glob behavior.
+ * This filename-pattern witness compares fnmatch/glob behavior.
  */
 #include <dirent.h>
 #include <errno.h>

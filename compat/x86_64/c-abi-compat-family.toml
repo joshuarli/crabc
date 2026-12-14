@@ -25,15 +25,6 @@ capabilities = [
   "search.tree-intrusive",
 ]
 
-# The retained crypt profile companion is replayed by its own reader.
-[[component]]
-id = "crypt-runtime"
-command = "owned-crypt-runtime"
-runner = "compat/x86_64/run_owned_crypt_runtime.sh"
-products = "static-and-dynamic"
-reader = "crypt-profile"
-capabilities = ["crypto.crypt", "crypto.crypt-helpers"]
-
 # With a supplied product this runner exercises only the dynamic modes; the
 # static replacement arm builds its own private product and so cannot bind to
 # the cohort. Static reporting/termination is exercised by `c-abi-compat`.
@@ -44,14 +35,6 @@ runner = "compat/x86_64/run_owned_error_reporting.sh"
 products = "dynamic"
 reader = "runner"
 capabilities = ["error.reporting-termination"]
-
-[[component]]
-id = "fmtmsg"
-command = "owned-fmtmsg"
-runner = "compat/x86_64/run_owned_fmtmsg.sh"
-products = "static-and-dynamic"
-reader = "runner"
-capabilities = ["legacy.misc"]
 
 [[component]]
 id = "process-globals"
@@ -123,10 +106,6 @@ id = "api/nl_types"
 capabilities = ["catalog.gettext"]
 
 [[libc_test_unit]]
-id = "api/fmtmsg"
-capabilities = ["legacy.misc"]
-
-[[libc_test_unit]]
 id = "api/errno"
 capabilities = ["error.reporting-termination"]
 
@@ -153,12 +132,3 @@ capabilities = ["memory.allocator-basic"]
 [[libc_test_unit]]
 id = "regression/malloc-brk-fail"
 capabilities = ["memory.allocator-basic"]
-
-# The upstream unit combines the supported SHA-crypt profile with
-# deliberately unsupported MD5-crypt and bcrypt. It is qualified only by the
-# fixed crypt disposition against the same run's crypt profile companion.
-[[libc_test_unit]]
-id = "functional/crypt"
-capabilities = ["crypto.crypt", "crypto.crypt-helpers"]
-disposition = "crypt-profile"
-companion = "crypt-runtime"

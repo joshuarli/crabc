@@ -18,11 +18,7 @@ readonly PROJECT_INCLUDE="$ROOT_DIR/include"
 readonly C_PROBE="$ROOT_DIR/compat/x86_64/sysv_semaphore_header_abi_probe.c"
 readonly CXX_PROBE="$ROOT_DIR/compat/x86_64/sysv_semaphore_header_abi_probe.cpp"
 readonly EXPECTED_PROFILE_COUNT=8
-readonly EXPECTED_GNU_PROFILE_COUNT=2
-readonly EXPECTED_GNU_HIDDEN_PROFILE_COUNT=6
 readonly -a PROFILES=(c-default c11-gnu cxx17-gnu c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict)
-readonly -a GNU_PROFILES=(c11-gnu cxx17-gnu)
-readonly -a GNU_HIDDEN_PROFILES=(c-default c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict)
 
 fail() {
     printf 'ERROR: x86 SysV semaphore headers: %s\n' "$*" >&2
@@ -115,36 +111,15 @@ profile_arguments() {
     esac
 }
 
-mode_arguments() {
-    local profile="$1"
-    local mode="$2"
-
-    case "$mode" in
-        normal)
-            case "$profile" in
-                c11-gnu|cxx17-gnu)
-                    printf '%s\n' '-DCRABC_SYSV_SEMAPHORE_REQUIRE_GNU'
-                    ;;
-            esac
-            ;;
-        gnu-hidden)
-            printf '%s\n' '-DCRABC_SYSV_SEMAPHORE_REQUIRE_GNU_HIDDEN'
-            ;;
-        *) fail "unknown compile mode: $mode" ;;
-    esac
-}
-
 compile_profile() {
     local tree="$1"
     local profile="$2"
-    local mode="$3"
-    local diagnostic="$4"
-    local object="$5"
+    local diagnostic="$3"
+    local object="$4"
     local compiler
     local include_root
     local source
     local -a profile_args
-    local -a mode_args
     local -a arguments
 
     case "$tree" in
@@ -160,7 +135,6 @@ compile_profile() {
     esac
 
     mapfile -t profile_args < <(profile_arguments "$profile")
-    mapfile -t mode_args < <(mode_arguments "$profile" "$mode")
     arguments=(
         -nostdinc
         -I "$include_root"
@@ -168,7 +142,6 @@ compile_profile() {
         -H
         -fno-builtin
         "${profile_args[@]}"
-        "${mode_args[@]}"
     )
     case "$profile" in
         c-default)
@@ -216,46 +189,22 @@ check_trace() {
         fail "$profile $tree trace omitted ${root}/sys/ipc.h"
 }
 
-profile_requires_gnu() {
-    case "$1" in
-        c11-gnu|cxx17-gnu) return 0 ;;
-        *) return 1 ;;
-    esac
-}
-
 check_cxx_symbols() {
     local tree="$1"
     local profile="$2"
     local object="$3"
     local undefined
     local symbol
-    local -a expected=(semctl semget semop)
-
-    if profile_requires_gnu "$profile"; then
-        expected+=(semtimedop)
-    fi
+    local -a expected=(semctl)
 
     undefined="$(nm --undefined-only "$object")"
     for symbol in "${expected[@]}"; do
         grep -Eq "[[:space:]]${symbol}$" <<<"$undefined" ||
             fail "$tree $profile C++ probe does not retain C linkage for ${symbol}"
     done
-    if grep -Eq '_Z(6semctl|6semget|5semop|10semtimedop)' <<<"$undefined"; then
+    if grep -Eq '_Z6semctl' <<<"$undefined"; then
         fail "$tree $profile C++ probe retained a mangled SysV semaphore reference"
     fi
-}
-
-expect_hidden_failure() {
-    local tree="$1"
-    local profile="$2"
-    local diagnostic="$3"
-    local object="$4"
-
-    if compile_profile "$tree" "$profile" gnu-hidden "$diagnostic" "$object"; then
-        fail "$tree $profile unexpectedly exposes GNU semtimedop"
-    fi
-    grep -Fq 'semtimedop' "$diagnostic" ||
-        fail "$tree $profile hidden GNU diagnostic does not name semtimedop"
 }
 
 [ "$#" -eq 0 ] || fail "usage: $0"
@@ -270,10 +219,6 @@ done
 [ -f "$C_PROBE" ] || fail "missing C SysV semaphore header ABI probe"
 [ -f "$CXX_PROBE" ] || fail "missing C++ SysV semaphore header ABI probe"
 [ "${#PROFILES[@]}" = "$EXPECTED_PROFILE_COUNT" ] || fail "profile roster drifted"
-[ "${#GNU_PROFILES[@]}" = "$EXPECTED_GNU_PROFILE_COUNT" ] ||
-    fail "GNU profile roster drifted"
-[ "${#GNU_HIDDEN_PROFILES[@]}" = "$EXPECTED_GNU_HIDDEN_PROFILE_COUNT" ] ||
-    fail "GNU hidden profile roster drifted"
 
 bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
 
@@ -296,11 +241,11 @@ for profile in "${PROFILES[@]}"; do
     candidate_trace="$work_dir/$profile.candidate.trace"
     reference_object="$work_dir/$profile.reference.o"
     candidate_object="$work_dir/$profile.candidate.o"
-    if ! compile_profile reference "$profile" normal "$reference_trace" "$reference_object"; then
+    if ! compile_profile reference "$profile" "$reference_trace" "$reference_object"; then
         fail "$profile pinned-musl reference failed: $(first_diagnostic "$reference_trace")"
     fi
     check_trace reference "$profile" "$reference_trace"
-    if ! compile_profile candidate "$profile" normal "$candidate_trace" "$candidate_object"; then
+    if ! compile_profile candidate "$profile" "$candidate_trace" "$candidate_object"; then
         fail "$profile project-header candidate failed: $(first_diagnostic "$candidate_trace")"
     fi
     check_trace candidate "$profile" "$candidate_trace"
@@ -310,15 +255,6 @@ for profile in "${PROFILES[@]}"; do
             check_cxx_symbols candidate "$profile" "$candidate_object"
             ;;
     esac
-done
-
-for profile in "${GNU_HIDDEN_PROFILES[@]}"; do
-    expect_hidden_failure reference "$profile" \
-        "$work_dir/$profile.reference.gnu-hidden.trace" \
-        "$work_dir/$profile.reference.gnu-hidden.o"
-    expect_hidden_failure candidate "$profile" \
-        "$work_dir/$profile.candidate.gnu-hidden.trace" \
-        "$work_dir/$profile.candidate.gnu-hidden.o"
 done
 
 printf 'x86 pinned-musl/project C/C++ SysV semaphore header ABI matrix: PASS (%s profiles; compile-only)\n' \

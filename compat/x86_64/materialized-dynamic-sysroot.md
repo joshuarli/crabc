@@ -471,7 +471,7 @@ owns a read-only proc mount beneath a disposable `.work/x86_64` child root,
 unmounts it on completion or failure, and retires temporary setuid permissions.
 Other chroot consumers use the existing narrower container helper.
 `tests/test_dynamic_loader_dispatch.py` observes actual Docker arguments for
-the dynamic product, wordexp, and CRT dispatches to guard that boundary.
+the dynamic product and CRT dispatches to guard that boundary.
 
 `run_general_dynamic_pthread_signal.sh` remains the one-argument
 qualification launcher for `run_owned_pthread_signal.sh`. The canonical runner

@@ -125,7 +125,7 @@ existing family corpora; the document separates installed-product evidence.
 The native libc-test observer records only `math/fmal` and `math/powf` as
 source-bound candidate-pass/native-musl-oracle-defect dispositions. The active
 snapshot passes the original `math/fmaf` and `math/nextafterl` units, which
-remain raw observations; `wordexp` and `random` are not math dispositions.
+remain raw observations; `random` is not a math disposition.
 
 [owned-static-dl-iterate-phdr.md](owned-static-dl-iterate-phdr.md) records the
 installed static main-executable program-header and calling-thread TLS
@@ -249,8 +249,8 @@ and strong-wrapper ELF shapes explicit; it does not widen headers or resolve
 the ABI-differential family.
 
 [kernel-admin-abi.md](kernel-admin-abi.md) records the owned native
-`arch_prctl`/`iopl`/`ioperm` provider component, its pinned-musl source mapping,
-same-object product matrix, and the invalid-only privilege boundary. It remains
+`arch_prctl` provider component, its pinned-musl source mapping,
+and same-object product matrix. It remains
 private component evidence and does not complete kernel administration or a
 runtime family.
 
@@ -320,7 +320,7 @@ public malloc family and requires musl's exact allocation trace: `tsearch`
 nodes use public `malloc`/`free`, `textdomain`
 uses public `malloc`, and `bindtextdomain` records use the private
 `__libc_calloc` seam. The candidate-only `profile` scenario checks the
-documented inert `setkey`/`encrypt` and no-catalog `catgets`/`catclose` limits.
+documented no-catalog `catgets`/`catclose` limits.
 The allocator-free selected-static archive keeps its private mapping and
 fixed four-binding mechanisms; only owned products select musl's ownership.
 
@@ -361,12 +361,6 @@ DSO init/fini, dl*, locking, retained close/reopen, and admitted reentrancy
 covered by its contracts. Fixed graphs and isolated artifacts are not
 equivalent. Machine-readable requirements live in `static-product.toml` and
 `dynamic-product.toml`.
-
-The [owned word-expansion record](owned-wordexp.md) defines its x86 evaluator,
-typed errors, result ownership, and fixed musl/POSIX comparisons. Ordinary
-expansion uses owned runtime code; only selected command bodies reach the
-bounded external shell fixture. The same installed-header object proves its
-C boundary across the selected static and dynamic modes.
 
 [owned-libc-test.md](owned-libc-test.md) defines the finite 434-source
 upstream libc-test aggregate. It keeps the pinned source graph, installed
@@ -618,7 +612,6 @@ boundaries, and disposable credential-transition evidence.
 workload with pinned musl and the installed static, static-PIE, dynamic PIE,
 and dynamic non-PIE products, including kernel and direct interpreter entry.
 The [component contract](owned-legacy-time.md) records raw `times` result
-handling, reused interval-timer leaves, source-shaped `settimeofday`/`stime`,
-and seccomp-contained clock-mutation errors. The same runner checks
+handling and the reused interval-timer leaves. The same runner checks
 static/shared provider binding and is a required dynamic product qualification
 case.
