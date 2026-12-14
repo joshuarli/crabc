@@ -69,6 +69,19 @@ dynamic-linker work. In order:
    local-label references without fallback
    ([FRG-4](https://github.com/laputa-systems/forge/blob/main/TODO.md)).
 
+**Owner decision, 2026-12-14: put a pinned XSH in both crabc images so crabc's
+Python automation can move to XSH.** This plan step authorizes:
+
+- adding the fleet's pinned static `xsh` and `xsht` release binaries to the
+  x86-64 image lock and to the AArch64 Dockerfiles, downloaded by URL and
+  verified by SHA-256, never built in the image;
+- one x86-64 `./scripts/dev-x86_64.sh image` rebuild and a re-pin of the
+  x86-64 entry in `core_image.py`;
+- one native AArch64 rebuild and a re-pin of the AArch64 entry, labeled fresh;
+- running XSH tests from `scripts/test_python.py`.
+
+Porting individual scripts is later work, one slice at a time.
+
 Dead runtime source went with the simplification. Nothing compiled the
 22,470-line `libc/src/c_abi.rs` or the 101 files only it reached, including
 the old `c_abi/aarch64/` tree and the top-level `*_exports.rs` and `math_*.rs`.
@@ -79,11 +92,8 @@ Python suite now passes from a fresh checkout (`ecb891775`) and on a Linux
 host outside the image (`f8ffd98a5`–`d43248107`). Its remaining
 determinism gaps are CRAB-36, CRAB-37 and CRAB-38.
 
-Open decisions: whether to merge Asterinas PRs #16 and #17; whether to switch
-Laputa's `mdevd-rs` recipe to a static build; and whether to add a pinned
-XSH to both crabc images. Porting crabc's Python harness to XSH is parked
-on that last decision, because every harness script runs inside the
-images.
+Open decisions: whether to merge Asterinas PRs #16 and #17, and whether to
+switch Laputa's `mdevd-rs` recipe to a static build.
 
 FRG-2 and FRG-3 are tracked in Forge, not duplicated here. Allocator
 adaptation (N1), dynamic-linker work and broad performance work stay parked.
