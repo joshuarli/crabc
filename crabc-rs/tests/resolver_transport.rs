@@ -237,3 +237,58 @@ fn empty_answers_distinguish_no_data_from_a_missing_name_for_a_and_aaaa() {
         }
     }
 }
+
+#[test]
+fn truncated_udp_with_silent_tcp_falls_back_to_the_next_nameserver() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let first_port = listener.local_addr().unwrap().port();
+    let first = UdpSocket::bind(("127.0.0.1", first_port)).unwrap();
+    let second = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let second_port = second.local_addr().unwrap().port();
+    first.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+    second.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+
+    let truncated = thread::spawn(move || {
+        let mut bytes = [0; 512];
+        let (n, peer) = first.recv_from(&mut bytes).unwrap();
+        let identifier = u16::from_be_bytes([bytes[0], bytes[1]]);
+        first
+            .send_to(&dns_truncated(&bytes[..n], identifier), peer)
+            .unwrap();
+        bytes[..n].to_vec()
+    });
+    let answering = thread::spawn(move || {
+        let mut bytes = [0; 512];
+        let (n, peer) = second.recv_from(&mut bytes).unwrap();
+        let identifier = u16::from_be_bytes([bytes[0], bytes[1]]);
+        second
+            .send_to(
+                &dns_answer(&bytes[..n], identifier, 0x8180, [198, 51, 100, 45]),
+                peer,
+            )
+            .unwrap();
+    });
+
+    let mut config = query_config(first_port);
+    config
+        .add_nameserver_on_port(IpAddress::parse(b"127.0.0.1").unwrap(), second_port)
+        .unwrap();
+    let result = lookup_a(config, "silent-tcp.example.test");
+    assert_eq!(
+        result.as_slice()[0].address().ip(),
+        IpAddress::parse(b"198.51.100.45").unwrap()
+    );
+    let query = truncated.join().unwrap();
+    answering.join().unwrap();
+
+    // The kernel completed the TCP handshake but no application was reading
+    // for frames during lookup: the first server could not send a TCP reply.
+    listener.set_nonblocking(true).unwrap();
+    let (mut stream, _) = listener.accept().expect("resolver retried over TCP");
+    stream.set_nonblocking(false).unwrap();
+    stream.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
+    let mut frame = vec![0; query.len() + 2];
+    stream.read_exact(&mut frame).unwrap();
+    assert_eq!(&frame[..2], &(query.len() as u16).to_be_bytes());
+    assert_eq!(&frame[2..], query);
+}
