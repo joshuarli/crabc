@@ -11,41 +11,72 @@ the design target. The useful precedent is ClickHouse's
 [workload-owned libc](https://news.ycombinator.com/item?id=50861276), not a
 Cosmopolitan-style cross-platform product or a wholesale musl fork.
 
-1. **Keep one executable contract.** Use the existing public-surface manifest,
-   owned-link check and guest harness. Inventory actual XSH/PID 1, Rust std and
-   transitive native link/trace needs. Require a clean static ELF with exact
-   CRT, allocator and runtime providers; add negatives for a foreign provider
-   and a missing required symbol. Cut only demonstrably unused legacy,
-   locale, and non-reentrant APIs; unsupported features are explicit, not
-   successful stubs. Keep required text/UTF-8 behavior.
-2. **Test assumptions that a default libc hides.** First add deterministic
-   test-only clock offsets crossing 2038 (separate wall/monotonic clocks;
-   monotonic deltas, absolute timeouts and overflow), inspired by
+1. **Close the consumer surface and audit environment reads.** Use the
+   existing public-surface manifest, owned-link check and guest harness.
+   Classify actual XSH/PID 1, Rust std, selected mdevd and native dependency
+   imports. Remove unused non-reentrant/ambient-storage functions and
+   replace or drop dependencies that need them; test absent declarations
+   and archive definitions plus neighboring reentrant APIs. Start with
+   `tmpnam` only after exact zero-use evidence; keep `mkstemp`/`mkdtemp`.
+   Audit each live `getenv` use by source, lifetime, trust and concurrent
+   mutation: PATH (exec/spawn), PWD, HOME, TZ, LOGNAME, locale selection,
+   allocator configuration and secure lookup. Parse immutable startup
+   settings once or copy borrowed values while holding the selected
+   runtime's environment lock where necessary. Keep secure execution and
+   documented foreign `environ`/`putenv` ownership boundaries explicit.
+   No fake POSIX successes. Require exact provider closure and static ELF.
+2. **Remove locale machinery without removing text support.** Keep fixed
+   Unicode/UTF-8 and deterministic numeric behavior; no ambient locale
+   catalogs or language-dependent libc policy. XSH's embedded locale
+   metadata is its own feature. Its long-double bridge currently calls
+   fixed-C `newlocale`, `uselocale`, and `freelocale`; mdevd's
+   `setlocale` is a separate downstream edge. Replace or prove away each
+   import before deleting the relevant entry points. Keep decimal parsing
+   and formatting invariant under hostile or unsupported locale settings.
+   Use [ClickHouse's removal](https://github.com/ClickHouse/musl/pull/31)
+   as a precedent, not as a silently incompatible ABI template.
+3. **Exercise clock and descriptor assumptions in CI.** Start with
+   deterministic test-only shifts crossing 2038 as in
    [ClickHouse's clock fixture](https://github.com/ClickHouse/musl/pull/29).
-   Add inherited, sparse, high and recycled descriptor fixtures for XSH
-   spawn/redirection/poll, leaving standard descriptors and production
-   numbering intact. Use the existing harness or fixture setup rather than
-   production interposition. Cover resolver behavior only where named
-   consumers exercise it: use a controlled local fixture for timeout,
-   truncated replies, cancellation and IPv4/IPv6 selection. No daemon or
-   new guest device is a prerequisite.
-3. **Optimize named hotspots, not a synthetic libc score.** Attribute
-   startup, script execution and PID 1 traces before changing copy/fill or
-   string primitives; cover actual size/alignment distributions, page
-   boundaries and documented overlap semantics. Compare a same-source,
-   same-codegen musl build on the same kernel; then replay the exact Crabc
-   artifact against the existing Linux/Asterinas witnesses. Fast paths need
-   correct differential results and a measured gain on the named workload.
-   This is a narrow exception for proposed hot-path changes, not a new
-   general timing gate. Keep allocator adoption separate until XSH's
-   mimalloc successor is qualified; no new general-purpose allocator.
-4. **Harden only what ships.** Check the ELF and representative fault/stress
-   cases for the retained CRT, assembly, TLS and unwind contracts; evaluate
-   AArch64 BTI or other control-flow hardening only when the exact compiler
-   and kernel enforce it (see [ClickHouse's AArch64 BTI change](https://github.com/ClickHouse/musl/pull/24)).
-   A note or flag alone is not proof. Default runtime changes require
-   native x86-64 and arm64 receipts and the joint guest gate. No dynamic
-   linker, macOS libc, broad ABI parity, KVM requirement or fleet repin.
+   Cover wall/monotonic domains, realtime aliases, relative intervals,
+   absolute deadline inverse mapping, nsec and overflow; prove that the
+   ordinary artifact has no test controls. Define the source of randomness
+   and log a replayable seed for inherited, sparse, high and reused
+   descriptors in the actual XSH spawn/redirection/poll workload. Then
+   prototype opt-in randomized allocation at the owned boundary, preserving
+   0/1/2, explicit dup targets, CLOEXEC/inheritance, limits, select/fd-set
+   rules and descriptors returned over IPC. Refuse hidden translation or a
+   default change without an intended consumer and paired semantics proof.
+4. **Own the measured primitives and resolver.** Attribute real XSH/PID 1
+   traces before replacing `memcpy`, `memmove`, fill and string hot
+   paths. Check size/alignment distributions, overlap where defined,
+   page-edge correctness, and exact lowering on selected x86-64/AArch64.
+   Keep bounded local DNS fixtures for timeout/retry, truncation, IPv4/IPv6,
+   cancellation and failure classification; only fix named consumers'
+   resolver issues, with no daemon or new guest device prerequisite.
+   Adapt the proven XSH allocator after its mimalloc replacement gate,
+   keeping a recursion-free ownership boundary and measuring XSH and guest
+   behavior before any default changes. No generic allocator rewrite.
+5. **Qualify hardening on the code that ships.** Extend the existing
+   artifact check to inventory reachable indirect assembly entries and
+   DWARF call-frame coverage; prove cross-frame backtrace and cleanup where
+   unwinding is expected. Then qualify AArch64
+   [BTI landing pads](https://github.com/ClickHouse/musl/pull/24),
+   [PAC-protected saved jump state](https://github.com/ClickHouse/musl/pull/7)
+   for retained setjmp/sigsetjmp paths, and scoped
+   [compiler CFI](https://github.com/ClickHouse/musl/pull/19) at real
+   typed-call boundaries. Require native Linux ARM enforcement and benign
+   positive/negative test controls under pinned LLVM before separately
+   claiming Forge or Asterinas coverage. Verify final ELF markings and
+   actual enforcement, never force ELF properties over unqualified code.
+   Startup termination frames and narrow CFI exceptions need explicit
+   justification; don't turn a flag into a blanket claim.
+
+Sequence independent x86/Linux tests and inventories first. Keep the same
+source/settings/codegen musl control on a fixed kernel, then replay exact
+Crabc artifact bytes on Linux and Asterinas. Promotion requires the
+existing joint guest gate and native x86-64/AArch64 receipts. No new dynamic
+linker, macOS libc, KVM requirement, broad ABI parity or fleet repin.
 
 **Owner direction, 2026-12-12: crabc is the native userspace runtime for XSH and
 Asterinas, not a general-purpose musl replacement.** Optimize for those two
