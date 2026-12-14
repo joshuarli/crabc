@@ -156,3 +156,54 @@ fn lockf_uses_current_offset_and_reports_conflicts() {
         Err(Errno::RANGE),
     );
 }
+
+#[test]
+fn sparse_descriptors_preserve_target_identity_and_exec_inheritance() {
+    let source = fs::memfd_create(b"crabc-sparse-source", fs::MemfdFlags::CLOEXEC)
+        .expect("create source");
+    let decoy = fs::memfd_create(b"crabc-sparse-decoy", fs::MemfdFlags::CLOEXEC)
+        .expect("create distinct target");
+    let mut inherited = io::fcntl_dupfd_cloexec(&decoy, 64).expect("reserve sparse target");
+    let mut private = io::fcntl_dupfd(&decoy, inherited.as_raw_fd() + 16)
+        .expect("reserve separate sparse target");
+    let inherited_number = inherited.as_raw_fd();
+    let private_number = private.as_raw_fd();
+    assert!(inherited_number >= 64 && private_number >= inherited_number + 16);
+
+    io::dup2(&source, &mut inherited).expect("replace explicit target and clear CLOEXEC");
+    io::dup3(&source, &mut private, io::DupFlags::CLOEXEC)
+        .expect("replace explicit target and set CLOEXEC");
+    assert_eq!(inherited.as_raw_fd(), inherited_number);
+    assert_eq!(private.as_raw_fd(), private_number);
+    assert!(!io::fcntl_getfd(&inherited).unwrap().contains(io::FdFlags::CLOEXEC));
+    assert!(io::fcntl_getfd(&private).unwrap().contains(io::FdFlags::CLOEXEC));
+
+    io::write(&source, b"ab").expect("write source");
+    fs::seek(&source, fs::SeekFrom::Start(0)).expect("rewind source");
+    let mut byte = [0];
+    assert_eq!(io::read(&private, &mut byte).unwrap(), 1);
+    assert_eq!(&byte, b"a");
+    assert_eq!(io::read(&inherited, &mut byte).unwrap(), 1);
+    assert_eq!(&byte, b"b");
+    assert_eq!(fs::tell(&decoy).unwrap(), 0);
+
+    let output = std::process::Command::new("/bin/sh")
+        .args([
+            "-c",
+            r#"[ "$(readlink "/proc/$$/fd/$1")" = '/memfd:crabc-sparse-source (deleted)' ] &&
+               [ ! -e "/proc/$$/fd/$2" ]"#,
+            "crabc-descriptor-observer",
+        ])
+        .arg(inherited_number.to_string())
+        .arg(private_number.to_string())
+        .output()
+        .expect("exec descriptor observer");
+    assert!(output.status.success(), "exec observer: {output:?}");
+
+    private.close().expect("release owned target");
+    let recycled = io::fcntl_dupfd_cloexec(&decoy, private_number)
+        .expect("reuse released slot for a different file");
+    assert_eq!(recycled.as_raw_fd(), private_number);
+    assert_eq!(io::read(&recycled, &mut byte).unwrap(), 0);
+    assert_eq!(fs::tell(&source).unwrap(), 2);
+}
