@@ -216,8 +216,7 @@ only in a final isolated promotion change.
 - `x86-allocator-runtime` selects the C backend wrapper; the x86 product
   builders and the source-runtime closure link the pinned v3.5.0 object.
 - `native-mimalloc-shadow` (`dep:crabc-mimalloc`) selects the Rust-engine
-  wrapper instead of the C one: `libc/src/c_abi/x86_64/allocator_native_mimalloc.rs`
-  on x86-64 (the AArch64 route includes `libc/src/allocator_native_mimalloc.rs`).
+  wrapper instead of the C one: `libc/src/c_abi/x86_64/allocator_native_mimalloc.rs`.
   On Linux/x86-64 it requires an owned native runtime, and
   `libc/src/c_abi/x86_64/static_c_abi.rs` rejects it otherwise; `libc/build.rs`
   rejects it together with `x86-allocator-runtime`.

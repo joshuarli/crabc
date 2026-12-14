@@ -9,7 +9,7 @@ The directory/traversal providers are unconditional;
 
 | Pinned musl 1.2.6 source | Installed owner and C entries |
 | --- | --- |
-| `src/stat/__xstat.c` | `compat_exports.rs`: historical `__xstat`, `__lxstat`, `__fxstat`, and `__fxstatat` aliases; their version word is ignored as in musl. |
+| `src/stat/__xstat.c` | `stat_compat.rs`: historical `__xstat`, `__lxstat`, `__fxstat`, and `__fxstatat` aliases; their version word is ignored as in musl. |
 | `src/dirent/alphasort.c`, `readdir_r.c`, `telldir.c`, `versionsort.c`, and `scandir.c` | `directory_streams.rs`: directory cursor, comparator, and allocated result-list entries. |
 | `src/legacy/ftw.c` and `src/misc/nftw.c` | `filesystem_traversal.rs`: callback walk and its installed disable/walk/restore cancellation-state interval. |
 | `src/temp/mktemp.c` and `src/temp/__randname.c` | `mktemp.rs` and `temp_name_random.rs`: mutable trailing-`X` absent-name observation. |

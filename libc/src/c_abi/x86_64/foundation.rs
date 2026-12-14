@@ -8,7 +8,7 @@
 //! gate, or export a complete C runtime artifact.
 //!
 //! The private fixed-six-word bridge below is the target-specific extraction
-//! of `libc/src/syscall.rs`'s raw-result-to-errno translation. It deliberately
+//! of the former AArch64 raw-result-to-errno translation. It deliberately
 //! does not export C's `syscall(long, ...)`: a variadic C call carries no
 //! reliable argument count, so this source-only primitive object must not
 //! pretend it can safely read absent trailing words. A selected full libc must

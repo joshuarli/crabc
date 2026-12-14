@@ -56,7 +56,7 @@ NATIVE_DEBUG_GUARD_EXPORTS: tuple[dict[str, object], ...] = (
         "symbol": "free",
         "binding": "GLOBAL",
         "visibility": "DEFAULT",
-        "entry_source_path": "libc/src/allocator_native_mimalloc.rs",
+        "entry_source_path": "libc/src/c_abi/x86_64/allocator_native_mimalloc.rs",
         "native_dwarf_name": "native_free",
         "native_dwarf_source_path": "crabc-mimalloc/src/runtime_lifecycle.rs",
         "pointer_first_dwarf_provenance": [
@@ -68,7 +68,7 @@ NATIVE_DEBUG_GUARD_EXPORTS: tuple[dict[str, object], ...] = (
         "symbol": "realloc",
         "binding": "GLOBAL",
         "visibility": "DEFAULT",
-        "entry_source_path": "libc/src/allocator_native_mimalloc.rs",
+        "entry_source_path": "libc/src/c_abi/x86_64/allocator_native_mimalloc.rs",
         "native_dwarf_name": "native_reallocate",
         "native_dwarf_source_path": "crabc-mimalloc/src/runtime_lifecycle.rs",
         "pointer_first_dwarf_provenance": [
@@ -80,7 +80,7 @@ NATIVE_DEBUG_GUARD_EXPORTS: tuple[dict[str, object], ...] = (
         "symbol": "malloc_usable_size",
         "binding": "GLOBAL",
         "visibility": "DEFAULT",
-        "entry_source_path": "libc/src/program_utils_exports.rs",
+        "entry_source_path": "libc/src/c_abi/x86_64/static_c_abi.rs",
         "native_dwarf_name": "native_usable_size",
         "native_dwarf_source_path": "crabc-mimalloc/src/runtime_lifecycle.rs",
         "pointer_first_dwarf_provenance": ["lookup_live_allocation"],

@@ -13,8 +13,8 @@
 //!   wrappers which preserve an already-raised `FE_INEXACT` and otherwise
 //!   clear only the inexact raised by the paired `rint*` operation.
 //!
-//! AArch64 owns the same six public C entry points in `math_lrint.rs` and
-//! `math_compat.rs`, but its binary128 long-double ABI and `frinti` instruction
+//! The former AArch64 `math_lrint.rs` and `math_compat.rs` owned these six C
+//! entry points; their binary128 long-double ABI and `frinti` instruction
 //! cannot cross this boundary. Rust also has no stable C binary80 type, so the
 //! x87 scalar argument/return ABI remains in assembly. The native fixture
 //! proves all four rounding modes, exact signed-zero results, inexact flag
