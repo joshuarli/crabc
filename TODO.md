@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 37
+Next: 38
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -46,6 +46,15 @@ Next: 37
 - **Recommendation:** Give the second build its own empty `KACHE_CACHE_DIR` (or no wrapper) so it compiles, and decide whether that cost (about 5 minutes of libc compile at Lisa's usual load) belongs in the `correctness` profile. Acceptance: the second build's kache events record misses for crabc-libc and the products still compare equal.
 - **Fix with:** root-cause
 - **Effort:** S
+
+### CRAB-37 · P3 · A fresh threadripper worktree cannot be prepared: corpus inputs 404 and the mimalloc tarball is never fetched
+
+- **Area:** Worktree preparation, harness inputs
+- **Where:** scripts/lanes/prepare-worktree.sh; the owned package corpus `.apk` inputs; compat/allocator/.cache/mimalloc-3.5.0.tar.gz (pinned in compat/upstreams.toml)
+- **Problem:** On 2026-12-14, `prepare-worktree.sh` aborted in a new threadripper worktree because upstream returns HTTP 404 for the pinned corpus `.apk` inputs. `test_x86_64_source_map.py` then reported UNVERIFIED, because no worktree had `compat/allocator/.cache/mimalloc-3.5.0.tar.gz`. Fetching it from the pinned URL gave the pinned sha256. Both problems surface only in a fresh checkout. They hide behind caches in the old ones, so a lane on a new host silently gets less verification.
+- **Recommendation:** Serve pinned inputs from a project-owned mirror or cache rather than upstream mirrors that drop old packages, and make preparation fetch every pinned harness input it needs, the mimalloc tarball included. Acceptance: `prepare-worktree.sh` exits 0 in a new worktree on a host with an empty cache, and the image suite then reports no UNVERIFIED module.
+- **Fix with:** root-cause
+- **Effort:** M
 
 ### CRAB-36 · P3 · The perf engine fixture sometimes reports zero thread CPU time, so the m9 gate module flakes
 
