@@ -44,6 +44,10 @@ dynamic-linker work. In order:
    program built dynamic only by Laputa's recipe; a static musl build works
    today, and a crabc static link needs no new scope.
 5. Replay the current static product natively on AArch64 in its arm64 VM.
+   The pinned arm image `7b7cd03d…` was lost when the devbox was recreated
+   on 2026-12-13, with no saved copy. This step authorizes one native rebuild
+   from `docker/Dockerfile.aarch64` and a re-pin of the AArch64 entry in
+   `core_image.py`, labeled fresh, since arm images are not reproducible.
 
 FRG-2 and FRG-3 are tracked in Forge, not duplicated here. Allocator
 adaptation (N1), dynamic-linker work and broad performance work stay parked.
