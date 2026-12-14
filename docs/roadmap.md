@@ -25,11 +25,25 @@ dynamic-linker work. In order:
    active qualification contract around retained behavior, explicit
    exclusions, owned artifacts and real consumers. Retire the frozen AArch64
    settlement, the historical parity pins and the `plan.md` dependencies
-   (CRAB-23) as gates; their history stays in Git. Resolve CRAB-31: one
-   command per environment that passes at the head.
+   as gates; their history stays in Git. Done: the frozen AArch64
+   settlement is no longer a gate (`6827adf8b`); one contract,
+   `compat/x86_64/public-surface.toml`, checked by
+   `python3 -B compat/x86_64/public_surface.py` and by every owned static
+   product build, replaces the scope-cut matrices and settlement
+   (`f0eeff538`, `45b7bdcdd`); `plan.md` is folded into the
+   [F0–F3 record](#f0f3-record) (`d1c98f5c7`); and one test command passes
+   at the head on macOS, in the pinned image and offline (`d8387c2bb`,
+   `df49133ab`).
 3. Cut utmp whole: no consumer needs it, and tests do not set the product
    contract. Keep C11 threads, which are ordinary standard C over the retained
-   pthreads.
+   pthreads. Done (`110b55cff`, `81e087c00`): `<utmp.h>`, `<utmpx.h>`,
+   `<lastlog.h>`, their 16 calls, the three `_PATH_` accounting macros and
+   their probes and runners are gone, recorded as the `utmp-cut-v1`
+   exclusion. `login_tty` stays and is declared in `<pty.h>`. Rebuilt against
+   the cut product (`libc.a` `263cf8df…`), crabc-linked XSH is still
+   byte-identical at `df64629c…` in two fresh target directories (same
+   recipe as the second slice), and its startup and SQLite rows print the
+   same output natively.
 4. Investigate the `mdevd` and `mdevd-coldplug` boundary. Prefer static
    builds or existing XSH/Laputa mechanisms; report the smallest path, with no
    new libc or loader scope.
@@ -135,8 +149,8 @@ naming its callables, removed public headers and reason, and the owned static
 product build checks the product against it; an unrecorded removal fails
 ([public-surface contract](evidence/x86-aarch64-parity-inventory.md#public-surface-contract)).
 **Cuts landed, 2026-12-13 (`d38f7e672`).** The native header-closure
-runners now derive their rosters from the cut record (CRAB-35 closed). Seven
-families are cut, each with its group and settlement transition: `ether`
+runners derive their rosters from the recorded exclusions (CRAB-35 closed).
+Seven families are cut: `ether`
 (with `netinet/ether.h`), `insque`/`remque`, `a64l`/`l64a` (with
 `crabc_rs::numeric`), `getusershell` and its pair, `cuserid`, `getpass`,
 and `lfind`/`lsearch` (with the facade's linear-search helpers). Rebuilt
@@ -145,11 +159,10 @@ byte-identical at `cea5da89…`, so the step 1 and step 3 results carry over
 unchanged. One of four fresh builds, made right after a failed attempt in
 the same tree, gave `507d7222…` instead; the cause is not established.
 
-**Second slice landed, 2026-12-13 (`a82e9f3aa`).** The cut record now removes
-non-callable declarations too: a group lists `declarations` (enum, macro, record,
-typedef or variable names) beside its callables and headers, and the rustix
-harness counts a cut variable as recorded. Nine more groups landed, each with
-its settlement transition:
+**Second slice landed, 2026-12-13 (`a82e9f3aa`).** Exclusions cover
+non-callable declarations too: an exclusion lists `declarations` (enum, macro,
+record, typedef or variable names) beside its callables and headers, and the
+rustix harness counts a cut variable as recorded. Nine more groups landed:
 
 - `getdate` with `getdate_err`, file handles (`name_to_handle_at`,
   `open_by_handle_at`, `struct file_handle`, `MAX_HANDLE_SZ`), `hsearch`
@@ -179,8 +192,7 @@ The startup script (`ready`) and the SQLite example (`1 rows updated`,
 Steps 1 and 3 were qualified on `cea5da89…`. The new binary is the same code
 in a different order; no guest rerun was made on `a3e50e7f…`.
 
-**Third slice landed, 2026-12-13 (`801a381f8`).** Eight family commits cut these,
-each with its group and settlement transition:
+**Third slice landed, 2026-12-13 (`801a381f8`).** Eight family commits cut these:
 
 - crypt and legacy DES (`crypt`, `crypt_r`, `encrypt`, `setkey`, `<crypt.h>`,
   `struct crypt_data`) and `fmtmsg` with `<fmtmsg.h>`, together with their
@@ -197,16 +209,13 @@ each with its group and settlement transition:
   `rand`, `srand` and `rand_r` stay;
 - `ioperm` and `iopl`; the `<sys/io.h>` inline port I/O and `arch_prctl` stay.
   Neither name is in the measured AArch64 boundary, so this cut changes no
-  capability. The settlement chain now lets a transition repeat the previous
-  ledger digest only when every cut it names is x86-only (no header,
-  declaration or private export, and no measured AArch64 symbol);
+  capability;
 - nameser: `ns_initparse`, `ns_name_uncompress`, `ns_parserr`, `ns_put16` and
   `ns_put32`, with the `NS_PUT16`, `NS_PUT32`, `PUTSHORT` and `PUTLONG` macros.
   `ns_get16`, `ns_get32` and `ns_skiprr` stay. The dynamic library no longer
   exports the three parsers; the resolver's address and PTR answer readers
-  keep them as private functions. The cut record gained `macro_members` for
-  the two function-like macros, and the disposition now counts a missing
-  function-like macro beside a missing function.
+  keep them as private functions. The exclusion lists the two function-like
+  macros under `macro_callables`.
 
 The libc-test chain units that called a cut symbol fail honestly. Each commit
 passed the pinned-image acceptance: every generator `--check`, the cargo
