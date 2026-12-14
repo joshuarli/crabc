@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import stat
-import tempfile
 import subprocess
 import tomllib
 import unittest
@@ -142,48 +141,6 @@ class CandidateHeaderClosureTests(unittest.TestCase):
             "candidate-header-closure takes no arguments",
         ):
             self.assertIn(phrase, dispatcher)
-
-    def test_utmpx_uses_shared_alltypes_route(self) -> None:
-        builtin_include = subprocess.check_output(
-            ["gcc", "-print-file-name=include"], text=True
-        ).strip()
-        self.assertTrue(builtin_include.startswith("/"), builtin_include)
-        with tempfile.TemporaryDirectory(prefix="crabc-utmpx-arch-boundary.") as work:
-            source = Path(work) / "probe.c"
-            source.write_text("#include <utmpx.h>\n", encoding="utf-8")
-            result = subprocess.run(
-                [
-                    "gcc",
-                    "-x",
-                    "c",
-                    "-std=c11",
-                    "-nostdinc",
-                    "-I",
-                    str(ROOT / "include"),
-                    "-isystem",
-                    builtin_include,
-                    "-U__x86_64__",
-                    "-U__amd64__",
-                    "-D__aarch64__",
-                    "-H",
-                    "-fsyntax-only",
-                    str(source),
-                ],
-                cwd=ROOT,
-                check=False,
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-            )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(str(ROOT / "include" / "bits/alltypes.h"), result.stderr)
-        self.assertNotIn(str(ROOT / "include" / "sys/types.h"), result.stderr)
-        self.assertNotIn(str(ROOT / "include" / "sys/time.h"), result.stderr)
-        header = (ROOT / "include/utmpx.h").read_text(encoding="utf-8")
-        for request in ("pid_t", "time_t", "suseconds_t", "struct_timeval"):
-            self.assertIn(f"#define __NEED_{request}", header)
-        self.assertNotIn("__x86_64__", header)
-        self.assertNotIn("__aarch64__", header)
 
 
 if __name__ == "__main__":

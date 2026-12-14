@@ -18,7 +18,9 @@
 #include <sys/wait.h>
 #include <termios.h>
 #include <unistd.h>
-#include <utmp.h>
+
+/* Pinned musl declares login_tty in <utmp.h>; crabc declares it in <pty.h>. */
+int login_tty(int);
 
 #define CHECK(c) do { if (!(c)) { dprintf(2, "owned pty line %d errno %d\n", __LINE__, errno); _exit(77); } } while (0)
 

@@ -16,6 +16,8 @@ import unittest
 from product_fixture import write_compatibility_provenance
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER = ROOT / "compat/x86_64/run_general_dynamic_fork.sh"

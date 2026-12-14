@@ -7,13 +7,15 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "linux-host"
+
 ROOT = Path(__file__).resolve().parents[3]
 DISPATCHER = ROOT / "scripts/dev-x86_64.sh"
 COMMANDS = (
     "owned-posix-filesystem", "owned-process-control", "owned-posix-signals",
     "owned-posix-composition", "owned-credentials-profile", "owned-environment-lifecycle",
     "owned-kernel-residual", "owned-linux-control", "owned-dynamic-spawn",
-    "owned-process-trio", "owned-underscore-fork", "owned-native-allocator-fork", "owned-native-worker-lifecycle", "owned-native-allocator-stress", "owned-allocator-override", "owned-native-allocator-policy", "owned-utmpx", "owned-account-files", "owned-syslog", "owned-system-cancellation",
+    "owned-process-trio", "owned-underscore-fork", "owned-native-allocator-fork", "owned-native-worker-lifecycle", "owned-native-allocator-stress", "owned-allocator-override", "owned-native-allocator-policy", "owned-account-files", "owned-syslog", "owned-system-cancellation",
     "owned-signal-helpers", "owned-pthread-signal", "owned-posix-timers", "owned-regex",
     "owned-dynamic-io-cancellation", "project-header-extension-policy", "owned-locale", "owned-math-fenv-all-entry", "owned-stdio", "owned-aio", "owned-numeric-calendar", "owned-rand",
 )

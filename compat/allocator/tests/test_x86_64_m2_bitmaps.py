@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from test_runner import RUNNER
-from test_x86_64_m2_vm import NativeVmAssemblyTests
+import test_x86_64_m2_vm
 
 
 class NativeBitmapAssemblyTests(unittest.TestCase):
@@ -256,7 +256,7 @@ class NativeBitmapAssemblyTests(unittest.TestCase):
     def report_arguments(self):
         summary = self.summary()
         evidence = self.bitmap_evidence()
-        vm_evidence = NativeVmAssemblyTests.vm_evidence(summary)
+        vm_evidence = test_x86_64_m2_vm.NativeVmAssemblyTests.vm_evidence(summary)
         checks = RUNNER._m2_x86_64_vm_check_records(summary, vm_evidence)
         custom_vm_check_ids = {check['id'] for check in checks}
         for check in summary['components'][0]['checks']:

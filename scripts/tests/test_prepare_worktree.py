@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[2]
 LUA_ARCHIVE = b"pinned Lua source archive fixture\n"

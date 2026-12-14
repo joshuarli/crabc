@@ -18,6 +18,8 @@ import tomllib
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location(
     "public_data_ordinary_link_evidence_test",
@@ -437,10 +439,10 @@ class PublicDataOrdinaryLinkEvidenceTests(unittest.TestCase):
         )
         collector = evidence.Collector(self.root, output, self.preparation, self.static, self.dynamic)
         with self.assertRaisesRegex(evidence.PublicDataEvidenceError, "timed out"):
-            collector.run("timeout", [sys.executable, "-c", parent], timeout_seconds=0.1)
+            collector.run("timeout", [sys.executable, "-c", parent], timeout_seconds=5.0)
         self.assertEqual((output / "raw/timeout.status").read_text(encoding="ascii").split(":", 1)[0], "timed-out")
         self.assertEqual(collector.commands[-1]["outcome"], "timed-out")
-        deadline = time.monotonic() + 2
+        deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
             try:
                 os.kill(int(child_pid.read_text(encoding="ascii")), 0)

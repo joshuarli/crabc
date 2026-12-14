@@ -12,9 +12,21 @@ import tempfile
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "image"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER = ROOT / "compat" / "x86_64" / "run_installed_header_tree_closure.sh"
+
+
+def surface_fixture(excluded_headers: tuple[str, ...]) -> str:
+    """A public-surface contract that excludes only the given headers."""
+
+    contract = 'schema = "crabc.public-surface/v1"\nheaders = []\ncallables = []\n'
+    if not excluded_headers:
+        return contract + "exclusion = []\n"
+    headers = ", ".join(f'"{header}"' for header in excluded_headers)
+    return contract + f'\n[[exclusion]]\nid = "fixture"\nreason = "fixture"\nheaders = [{headers}]\n'
 
 
 class InstalledHeaderTreeClosureTests(unittest.TestCase):
@@ -43,30 +55,12 @@ class InstalledHeaderTreeClosureTests(unittest.TestCase):
                 "musl_oracle.py",
                 "native_arch.py",
                 "core_image.py",
-                "header_callable_disposition.py",
+                "public_surface.py",
                 "header_callable_extension_contract.py",
-                "header_callable_linkage_audit.py",
             ):
                 shutil.copy2(ROOT / "compat/x86_64" / name, harness / name)
             shutil.copy2(ROOT / "compat/upstreams.toml", project / "compat/upstreams.toml")
-            # The fixture records only its own cuts, whatever the checked record holds.
-            contract = (ROOT / "compat/x86_64/header_callable_disposition.toml").read_text()
-            contract = contract.partition("[[missing_reference_declaration_group]]")[0]
-            if not cut_headers:
-                contract = contract.replace("\n[policy]", "\nmissing_reference_declaration_group = []\n\n[policy]", 1)
-            else:
-                group = (
-                    "[[missing_reference_declaration_group]]\n"
-                    'id = "scope-cut-fixture"\n'
-                    'semantic_family = "libc.c-abi-compat"\n'
-                    'resolution = "scope-cut"\n'
-                    'source_oracle = "fixture"\n'
-                    'reason = "fixture"\n'
-                    f"headers = {list(cut_headers)!r}\n".replace("'", '"')
-                    + 'members = ["fixture_symbol"]\n'
-                )
-                contract += "\n" + group
-            (harness / "header_callable_disposition.toml").write_text(contract)
+            (harness / "public-surface.toml").write_text(surface_fixture(cut_headers))
             for name in ("musl_oracle_probe.c", "public_headers.txt", "header_cxx_closure.cpp"):
                 (harness / name).write_text("")
             oracle = (ROOT / "compat/x86_64/run_musl_oracle.sh").read_text()
@@ -156,7 +150,7 @@ exec {real_mktemp} "$@"
             "readonly CANDIDATE_CLOSURE_RUNNER=",
             "readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183",
             "readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=190",
-            "--scope-cut-headers",
+            "--excluded-headers",
             "readonly EXPECTED_PROFILE_COUNT=7",
             "readonly BASELINE_RECORD_COUNT=1330",
             "readonly -a ORACLE_NOT_APPLICABLE_ROWS=(aio.h:c11-strict aio.h:cxx17-strict)",

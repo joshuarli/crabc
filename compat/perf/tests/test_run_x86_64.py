@@ -19,6 +19,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 WORK_ROOT = ROOT / ".work/x86_64"
@@ -619,7 +621,9 @@ class RosterBoundaryTests(unittest.TestCase):
                 warmup=None,
                 implementation_smoke=False,
             )
-            with patch.object(runner, "validate_environment", side_effect=AssertionError("environment reached")) as environment:
+            manifest = runner.evidence._x86_module(ROOT, "generate_qualification_manifest")
+            with patch.object(runner, "validate_environment", side_effect=AssertionError("environment reached")) as environment, \
+                    patch.object(manifest, "host_receipt_directory", return_value=Path(temporary).resolve() / "no-receipts"):
                 _report_path, report = runner.run_attempt(args)
         self.assertFalse(environment.called)
         self.assertEqual(report["status"], "failed")

@@ -10,7 +10,7 @@ oracle = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947
 
 [work_package]
 target_family = "libc.posix-runtime"
-target_obligations = ["header-callable-disposition", "x86-temporary-names"]
+target_obligations = ["public-surface", "x86-temporary-names"]
 target_verified_slice = "static-c-filesystem-extensions-selection"
 blocker = "Resolved by this private aggregate: the retained three-spelling filesystem.extensions roster had a separately evidenced mktemp leaf but no provider contract or aggregate for tmpnam/tempnam and the complete selected capability."
 musl_source_mapping = [
@@ -57,10 +57,7 @@ source_owners = [
   "compat/x86_64/tests/test_libc_temporary_names.py",
   "compat/x86_64/parity.toml",
   "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/aarch64_parity_inventory.py",
-  "compat/x86_64/aarch64_parity_inventory.json",
   "compat/x86_64/README.md",
-  "plan.md",
   "scripts/dev-x86_64.sh",
 ]
 focused_evidence_command = "./scripts/dev-x86_64.sh libc-temporary-names"

@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 WORK = ROOT / ".work/x86_64/native-abi-inventory-dispatcher-tests"

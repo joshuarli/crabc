@@ -6,30 +6,28 @@
 > below are historical. Reuse file ownership, isolated worktrees and focused
 > checks where consistent with the roadmap; do not restart historical lanes.
 
-[plan.md](../plan.md) owns the active feature-completion campaign. The owner's
+The retired `plan.md` owned this feature-completion campaign. The owner's
 2026-11-12 direction replaces the serial simplification campaign: finish the
 selected native x86-64 runtime with sustained parallel implementation,
 behavioral review and integration. All performance and memory-efficiency gates
 are waived until full feature completeness. Correctness, memory safety, ABI,
 ownership and selected hardening remain mandatory.
 
-Read [Status](../plan.md#status-and-first-action) first. Its active candidate and
-phase override dispatch guidance here. In F2 closeout, reconcile that attempt
-and use only the demonstrated blocker, review and acceptance work in
-[F2 closeout](../plan.md#f2-closeout).
+Read [Status](roadmap.md#status) first; it overrides dispatch guidance here.
+F2 was accepted; its record is [F2 acceptance](roadmap.md#f2-acceptance).
 The implementation pool below is not a queue to restart at every resume.
 
 The Rust allocator port and its harness are open on Linux/AArch64, and the
 pinned C backend's crabc integration is open for functional fixes. AArch64 runs
 natively in its own Linux VM; never emulate it. The macOS `crabc-rs` backend
 runs natively on macOS. The exact boundaries are in [scope.md](scope.md) and
-[plan.md](../plan.md#owner-direction-2026-11-27).
+the [allocator section](roadmap.md#allocator-xsh-first-asterinas-aware).
 
 ## Roles and width
 
 The coordinator maintains a ready queue, assigns explicit file ownership,
 resolves dependency and interface questions, reviews integration, and alone
-updates `plan.md` and `AGENTS.md`. Workers implement complete behavior slices;
+updates `docs/roadmap.md` and `AGENTS.md`. Workers implement complete behavior slices;
 reviewers independently challenge semantics, liveness, safety and coverage.
 Use the available native multi-agent or existing `orchestrate` facilities and
 retain their bridge tiers/routing where available. The current owner direction
@@ -63,7 +61,7 @@ failed runs; it does not reinstate a runtime memory or performance target.
 
 ## Ready queue and dependency handling
 
-Use one compact table in `plan.md`: item/behavior, owner, allowed files,
+Use one compact table in `docs/roadmap.md`: item/behavior, owner, allowed files,
 prerequisites, next check, and state (`ready`, `running`, `review`, `integrating`,
 `done`, or `blocked` with the exact dependency). No second tracking framework.
 
@@ -107,7 +105,7 @@ not claims that an area is missing or already complete.
 | Math and floating-point state | x86 `math_*`, fenv and long-double fixtures | Resolve current numerical/ABI blockers, including the retained `pow` failure, against the pinned oracle; preserve generated assembly and the evidence behind admission holds. | `libc-math-pow`, `owned-math-fenv-all-entry` |
 | Resolver and system databases | `owned_resolver_*`, `owned_netdb_*`, resolver modules; `compat/resolver-network/` | Complete controlled-network and conventional-file behavior, cancellation and result lifetime; no live third-party test targets. | `owned-resolver-family`, `owned-resolver-network` |
 | Dynamic loader | `ldso/src/x86_64_*`, owned-loader fixtures; `ldso.dynamic-runtime` | Close graph, relocation, TLS, rollback, concurrent `dl*` or hardening behavior; coordinate shared RuntimeV1 changes with threading. | `owned-loader-family`, `hardened-runtime` |
-| Headers, CRT, builtins and sysroot | `include/`, `crt/`, `builtins/`, owned sysroot builders | Finish installed declarations, startup modes and target-input closure; split independent headers/builtins work from the single product-builder writer. | `headers-layouts-aggregate`, `owned-crt-dynamic-startup`, `owned-static-sysroot` |
+| Headers, CRT, builtins and sysroot | `include/`, `crt/`, `builtins/`, owned sysroot builders | Finish installed declarations, startup modes and target-input closure; split independent headers/builtins work from the single product-builder writer. | `candidate-header-closure`, `header-abi-matrix`, `owned-crt-dynamic-startup`, `owned-static-sysroot` |
 | Rust facade | `crabc-rs/`, corresponding `crabc-core/` mechanisms; `facade.direct`, `facade.record-owning` | Complete selected direct/owning APIs and their semantic mapping; test native paths independently of C ABI success. | `facade`, `facade-record-owning` |
 | Rust consumers and unwinding | `compat/rust-std/`, `compat/lto/`, `unwinder/` | Make the real std/build-std/LTO/unwind consumers pass on owned products; report minimal runtime failures to their implementation owners. | `consumer-rust-std-lto` |
 | Source consumers and integration coverage | `compat/lua/`, `compat/corpus/`, existing ABI/differential matrices | Make selected source/package workloads pass without rewriting them; run independent consumer preparation and review while runtime fixes land. | `lua-static-source-build`, `lua-dynamic-source-build`, `owned-package-corpus` |
@@ -153,19 +151,20 @@ integration. The coordinator services these checkpoints while other lanes keep
 working, so clean-source checks do not become a serial implementation barrier.
 
 Removal requires completed custody checks and permission within the current
-task. Respect [retained work](../plan.md#preserved-decisions-and-holds). Unique
+task. Respect [retained work](roadmap.md#preserved-decisions). Unique
 source, failed evidence and unresolved ignored files survive lane retirement;
 no bulk cleanup, branch deletion or unrelated process termination on stop.
 
 ## Continuous integration and completion
 
-Follow [plan.md](../plan.md#standard-procedures) and use the pinned native
+Follow the [roadmap](roadmap.md) and use the pinned native
 environment for the target architecture. Never run `scripts/dev.sh` or emulate AArch64. Examples for scoped work:
 
 ```sh
 scripts/lanes/rust-check.sh cargo check -q --locked -p <non-allocator-crate>
-python3 -B scripts/test_python.py --module <dispatcher_test.py>
-scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --module <toolchain_test.py>
+python3 -B scripts/test_python.py --module <test.py>
+python3 -B scripts/test_python.py --all
+scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all
 python3 compat/x86_64/validate_parity_ledger.py
 ./scripts/dev-x86_64.sh campaign-status
 ./scripts/dev-x86_64.sh qualification-candidate --work DIR --profile correctness
@@ -180,8 +179,8 @@ Reproduce a bug with a failing behavior test, implement it, run focused behavior
 and applicable hardening checks, and send the coherent patch for review.
 The coordinator inspects the diff, resolves shared-file changes, commits and
 integrates onto the current tip and reruns affected checks there. Regenerate
-derived inventories from resolved inputs; never rewrite frozen AArch64 inputs
-or inherit a worker's receipt as proof of a different merged product.
+derived inventories from resolved inputs; never inherit a worker's receipt as
+proof of a different merged product.
 
 Run correctness checkpoints after coherent integration batches, and one complete
 fresh correctness run after the feature queue is closed. During F0/F1, keep other
@@ -216,14 +215,13 @@ public-support claim.
 
 **Feature completeness first; all performance and memory budgets waived until
 then; independent work runs in parallel.** The owner's D23/D24 decisions in
-[plan.md](../plan.md) supersede the old simplification/serial-first campaign and
+the [F0–F3 record](roadmap.md#performance-waiver-d23) superseded the old simplification/serial-first campaign and
 mandatory cost measurements. S0–S5 are accepted; do not repeat them as a
 prerequisite to implementing the selected native x86-64 surface.
 
-Read [Status](../plan.md#status-and-first-action) before dispatch. Its active
-candidate and phase take precedence over general parallel-work instructions.
-Follow [F2 closeout](../plan.md#f2-closeout), starting with that candidate's actual
-result. While it runs, keep it fixed and open no other acceptance attempt or
+Read [Status](roadmap.md#status) before dispatch. It takes precedence over
+general parallel-work instructions. F2 closed with its
+[acceptance](roadmap.md#f2-acceptance). While it runs, keep it fixed and open no other acceptance attempt or
 unrelated lane. Do not restart F0/F1 or invent work to fill slots.
 During F0/F1, dispatch independent selected behavior work and integrate it
 continuously. F2 requires one fresh seven-gate correctness run and ends this
@@ -243,7 +241,7 @@ The pinned C mimalloc v3.5.0 backend remains selected. Its crabc glue is open
 for feature integration and correctness fixes backed by focused behavior tests;
 an R1–R4 failure is no longer required to start that work. Upstream C source
 stays unedited. The Rust allocator port and its harness are open under
-[Allocator work](../plan.md#allocator-work).
+the [allocator section](roadmap.md#allocator-xsh-first-asterinas-aware).
 
 During feature implementation, fill useful available slots within the actual
 harness limits. During closeout, assign only demonstrated remaining blockers,
@@ -256,7 +254,7 @@ routing and helpers; this owner direction overrides their serial-first and
 performance-readiness scheduling defaults. Keep status small; Git is history.
 
 Under D25 the milestone covers native Linux/x86-64 and Linux/AArch64 at one SHA
-([D25](../plan.md#d25-dual-native-milestone)). AArch64 follows
+([D25](roadmap.md#f2-acceptance)). AArch64 follows
 [CRAB-8](rfc/CRAB-8-linux-aarch64-feature-completion.md) host rules: it runs only
 natively in an arm64 Linux VM with its own ext4 disk, never emulated and never
 on a macOS bind mount. The macOS facade backend (CRAB-7) runs natively on
@@ -268,13 +266,28 @@ leaves the x86 side for a later native x86-64 phase.
 
 The commands are listed in [AGENTS.md](../AGENTS.md#commands).
 
-Python harness modules have two homes. Modules that drive the dispatcher or
-container launcher (`*_dispatch*`, promotion phases, the resolver network
-gate) run on the host. Modules that compile or inspect objects need the
-image's `gcc`, binutils and pinned Rust toolchain; run them through
-`rust-check.sh` from a worktree prepared by `scripts/lanes/prepare-worktree.sh`.
-A missing-tool failure on the host or a path/Docker failure in the image is
-the wrong environment, not a pass; rerun the module where it belongs.
+A Python harness module that cannot run everywhere names its environment in a
+module-level `TEST_ENVIRONMENT` string. `scripts/test_python.py` reads it
+without importing the module and skips the module elsewhere, printing the
+reason. The values are:
+
+- `host`: outside the pinned image (the macOS host or a Linux host);
+- `linux-x86_64`: native Linux/x86-64, on the host or in the pinned image;
+- `image`: the pinned image, through `rust-check.sh` from a worktree
+  prepared by `scripts/lanes/prepare-worktree.sh`;
+- `image-offline`: the pinned image started without network,
+  `CRABC_RUST_CHECK_NETWORK=none scripts/lanes/rust-check.sh ...`;
+- `linux-host`: a Linux/x86-64 host outside the image, with Docker and the
+  pinned image;
+- `aarch64`: native Linux/AArch64, in the arm64 Linux VM;
+- `supplied-product`: run only by the runner that supplies its installed
+  product.
+
+A module without the attribute runs everywhere. `--all` selects every
+tracked `test_*.py`. It exits 0 at the head on the macOS host, in the pinned
+image on the x86-64 Linux host, and in that image without network. A module
+that fails in an environment it does not need declares its environment; a
+failure in its declared environment is a real failure.
 The placeholders above require the actual touched crate/test. Full legacy
 profile checks are regression tools, not permission to run allocator campaigns.
 The full correctness command is the integrated milestone, not a per-edit loop.

@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = ROOT / "compat/allocator/architecture-gate-v3.5.0.json"
@@ -84,7 +86,7 @@ class ArchitectureRatchetTests(unittest.TestCase):
         manifest_metadata = report["selected_production"]["libc_manifest"]
         self.assertTrue(manifest_metadata["feature_declared"])
         self.assertTrue(manifest_metadata["native_engine_dependency_declared"])
-        self.assertTrue(manifest_metadata["c_oracle_dependency_declared"])
+        self.assertFalse(manifest_metadata["c_oracle_dependency_declared"])
         self.assertFalse(report["summary"]["final_architecture_passed"])
         self.assertEqual(report["summary"]["gate_status"], "unmet")
         self.assertTrue(report["summary"]["static_analysis_only"])

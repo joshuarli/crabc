@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "linux-host"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 WORK = ROOT / '.work/x86_64/public-data-dispatcher-tests'

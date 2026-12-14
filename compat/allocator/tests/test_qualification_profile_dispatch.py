@@ -10,6 +10,8 @@ import shutil
 import unittest
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-host"
+
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location("core_dispatch_fixture", ROOT / "compat/x86_64/tests/test_core_image_dispatch.py")
 assert SPEC is not None and SPEC.loader is not None
@@ -27,7 +29,7 @@ class AllocatorQualificationProfileDispatchTests(unittest.TestCase):
     def setUp(self) -> None:
         fixture.CoreImageDispatchTests.setUp(self)
         self.checkout = self.work / 'checkout'
-        for name in ('compat/allocator/run-x86_64.sh', 'compat/x86_64/core_image.py', 'rust-toolchain.toml'):
+        for name in ('compat/allocator/run-x86_64.sh', 'compat/x86_64/core_image.py', 'compat/x86_64/native_arch.py', 'rust-toolchain.toml'):
             target = self.checkout / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target)

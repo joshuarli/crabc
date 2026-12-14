@@ -14,6 +14,8 @@ from unittest import mock
 
 import sys
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 READER_PATH = ROOT / "compat/x86_64/owned_stdio_component_receipt.py"

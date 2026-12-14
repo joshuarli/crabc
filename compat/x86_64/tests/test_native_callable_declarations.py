@@ -14,6 +14,8 @@ import sys
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 COMPAT_X86 = ROOT / "compat" / "x86_64"

@@ -10,7 +10,7 @@
 This document owns measurement policy and optimization doctrine. Harness
 commands and report layout live in
 [`compat/perf/README.md`](../../compat/perf/README.md); active sequencing and
-work authorization live in [`plan.md`](../../plan.md). Results are local
+work authorization live in [the roadmap](../roadmap.md). Results are local
 evidence, never a universal performance claim for crabc or musl.
 
 Native Linux/x86-64 is active. Use the exact `[musl_native]` snapshot in
@@ -32,7 +32,7 @@ block feature work or occupy the correctness queue.
 
 Default qualification uses the seven-gate `correctness` profile and explicitly
 defers `performance.release`. Full benchmarking, optimization and the eight-gate
-`full` profile belong to F3, after the F2 feature-complete milestone in `plan.md`.
+`full` profile belong to F3, after the [F2 milestone](../roadmap.md#f2-acceptance).
 Optional bounded diagnostics may use existing tooling, but cannot gate a slice,
 stop other workers for a quiet host or become a benchmark-infrastructure project.
 Observed failures remain failures in their own reports; waived is not passed.
@@ -175,7 +175,7 @@ about 20 instructions, more than the 0.01 % allowance. That cost is harness
 behaviour, not runtime behaviour; removing it is not a tolerance change.
 
 Measure the selected operation with three iteration counts `N1`, `2·N1` and
-`3·N1` (the step procedure is P2 in [`plan.md`](../../plan.md#p2--measure-a-row)):
+`3·N1`:
 
 ```text
 I(N) = I_fixed + N * I_operation

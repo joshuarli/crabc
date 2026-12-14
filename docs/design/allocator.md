@@ -20,7 +20,7 @@ mapping, and update procedure are in
 [`crabc-mimalloc/UPSTREAM.md`](../../crabc-mimalloc/UPSTREAM.md). Deliberate
 differences from the pinned source are registered in
 [`compat/allocator/known-differences.md`](../../compat/allocator/known-differences.md).
-The execution plan, milestones, and progress are in [`plan.md`](../../plan.md);
+The execution plan, milestones, and progress are in [the roadmap](../roadmap.md);
 the evidence harness is described in
 [`compat/allocator/README.md`](../../compat/allocator/README.md) and the
 performance contract in [`performance.md`](performance.md).
@@ -180,7 +180,7 @@ own correctness and promotion requirements.
   applicable public `mi_*` interface and compile-time mode, (3) qualified
   integration and default promotion in the owned x86 runtime. A standalone
   allocator parity result is not libc readiness. Basic allocation tests imply
-  none of them; promotion needs the gates in `plan.md`.
+  none of them; promotion needs the gates in [the roadmap](../roadmap.md#allocator-xsh-first-asterinas-aware).
 
 ## Integration and dependency direction
 

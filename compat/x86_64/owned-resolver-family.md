@@ -6,9 +6,8 @@ shared ledger, or turn a successful component into x86 support.
 
 The coordinator is [`owned_resolver_family.py`](owned_resolver_family.py) and
 its machine-readable roster is [`resolver-family.toml`](resolver-family.toml).
-They derive the exact frozen source set from
-`compat/crabc-rs/coverage.toml` only after its digest matches
-`aarch64_frozen_baseline.json`. The selected resolver set is exactly:
+They derive the exact source set from
+`compat/crabc-rs/coverage.toml`. The selected resolver set is exactly:
 
 | Frozen capability | Required behavior proofs |
 | --- | --- |

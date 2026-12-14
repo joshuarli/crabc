@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_x86_64_owned_combined_sysroot as combined

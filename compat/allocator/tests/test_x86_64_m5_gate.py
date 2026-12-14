@@ -20,6 +20,8 @@ from contextlib import redirect_stdout
 from unittest import mock
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/allocator"))

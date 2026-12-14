@@ -12,10 +12,10 @@ rebuilt images and cannot reuse release-oracle receipts as snapshot proof.
 
 This directory holds the probes, manifests, ledgers, validators and component
 contracts for the native Linux/x86-64 little-endian campaign defined by
-[plan.md](../../plan.md). Everything here is private foundation evidence until
-the completion predicate in plan.md passes; it is not a public-support claim.
+the [roadmap](../../docs/roadmap.md). Everything here is private foundation evidence
+until promotion; it is not a public-support claim.
 
-The [current campaign](../../plan.md) finishes the selected feature surface
+The [F0–F3 campaign](../../docs/roadmap.md#f0f3-record) finished the selected feature surface
 through parallel implementation and behavioral closure. Qualification defaults
 to `correctness`: seven gates, with `performance.release` explicitly deferred
 until feature completeness. Cost and memory-efficiency measurements are not
@@ -29,7 +29,7 @@ dispatcher owns container setup; `./scripts/dev-x86_64.sh --help` lists every
 command.
 
 ```sh
-./scripts/dev-x86_64.sh campaign-status             # frozen baseline, ledger and family status
+./scripts/dev-x86_64.sh campaign-status             # ledger and family status
 ./scripts/dev-x86_64.sh campaign-family FAMILY      # one family's blockers and evidence commands
 python3 -B scripts/test_python.py --directory compat/x86_64/tests --jobs 4
 scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --directory compat/x86_64/tests --jobs 4
@@ -39,12 +39,10 @@ scripts/lanes/rust-check.sh cargo check -q --locked -p <non-allocator-crate>
 
 Replace the crate placeholder with the touched crate; the helper's no-argument
 legacy sweep includes frozen allocator profiles. `scripts/test_python.py` runs isolated modules with immediate failure
-diagnostics and private logs under `.work/python-test-runs/`. Dispatcher and
-container-launcher modules belong on the host; modules that compile or inspect
-objects belong in the image (`rust-check.sh` from a prepared worktree). Neither
-run alone is complete: at `234ff6cc3` about twenty modules fail only on the host
-for missing tools and eighteen only in the image for host paths or Docker, and
-none fails in both. Judge each module where it belongs. Modules listed in its `CASE_SHARDED_MODULES` (the
+diagnostics and private logs under `.work/python-test-runs/`. Each module
+that cannot run everywhere declares its environment in `TEST_ENVIRONMENT`, and
+the runner skips it elsewhere with the reason; see
+[check environments](../../docs/lanes.md#check-environments). Modules listed in its `CASE_SHARDED_MODULES` (the
 parity ledger and the two slow POSIX evidence modules) are split into exact
 test-ID shards with fail-closed completion accounting, so each worker stays
 within the 300-second timeout. Select the nearest module while developing and reserve the full
@@ -96,14 +94,11 @@ an oracle, compiler, linker, or workload. The shared link validator may run
 
 ## Authority
 
-The frozen comparison target is the AArch64 snapshot recorded in
-[aarch64_frozen_baseline.json](aarch64_frozen_baseline.json): its source commit,
-capability and required-family counts, and digests, followed by an
-append-only chain of owner-directed transitions of the capability ledger.
-The validator rejects drift and has no refresh mode. Change the ledger only
-with an owner-directed scope cut. Record the cut in
-`header_callable_disposition.toml` and add the matching transition. See
-[Scope cuts and settlement transitions](../../docs/evidence/x86-aarch64-parity-inventory.md#scope-cuts-and-settlement-transitions).
+`parity.toml` owns the family accounting and maps every capability of
+[`compat/crabc-rs/coverage.toml`](../crabc-rs/coverage.toml) to one family.
+The frozen AArch64 settlement and its derived parity inventory are historical
+records in Git, not gates. Remove a capability's symbols only with an
+owner-directed exclusion in [public-surface.toml](public-surface.toml).
 
 [parity.toml](parity.toml) is the authoritative finite capability/family
 mapping and promotion ledger. Every capability is mapped exactly once; every
@@ -115,8 +110,8 @@ are ratchets or evidence, not completion predicates.
 feature provider rows, including the narrow non-header callable field that
 remains outside compiler-derived header accounting.
 
-For the exact completion contract, use plan.md, COMPATIBILITY-PROFILE.md, and
-the executable contracts.
+For the exact completion contract, use the roadmap, COMPATIBILITY-PROFILE.md,
+and the executable contracts.
 
 The focused [native scalar math corrections](math-scalar-corrections.md) retain
 independent exact numerical expectations and raw fixed-musl defects. Run
@@ -145,8 +140,8 @@ Run from the repository root in the pinned native environment:
 ./scripts/dev-x86_64.sh campaign-all
 ```
 
-The campaign status/family commands validate the frozen baseline, ledger, and
-generated C-ABI evidence matrix. Product and promotion commands report blockers
+The campaign status/family commands validate the ledger and the generated
+C-ABI evidence matrix. Product and promotion commands report blockers
 until their real gates pass; a private fixture or focused leaf never promotes.
 
 The ordered qualification chain runs only through the pinned
@@ -376,22 +371,22 @@ Musl 1.2.6 is the C/POSIX oracle; Rustix is a pinned test-only native-API
 oracle. Glibc and ambient target inputs are never fallbacks. The qualification
 gates are listed in [qualification-chain.md](qualification-chain.md). AArch64
 implementation and qualification remain paused, and native mimalloc work follows
-[plan.md](../../plan.md) without weakening runtime gates.
+the [roadmap](../../docs/roadmap.md#allocator-xsh-first-asterinas-aware) without weakening runtime gates.
 
 ## Evidence layout
 
 - `compat/x86_64/`: probes, manifests, ledgers, validators, fixtures, and
   product state. Keep durable evidence beside its owning contract.
-- `parity.toml` and `aarch64_frozen_baseline.json`: finite accounting and
-  the immutable baseline with its recorded transitions.
-- `header_callable_disposition.toml` `missing_reference_declaration_group`:
-  the single record of owner-directed scope cuts.
+- `parity.toml`: finite family accounting.
+- `public-surface.toml`: the retained public headers and callables of the
+  owned product and the owner-directed exclusions; see
+  [the contract](../../docs/evidence/x86-aarch64-parity-inventory.md#public-surface-contract).
 - `compat/*/README.md`, `docs/design/`, and `docs/evidence/`: harness
   mechanics, architecture, and durable rationale.
 - `COMPATIBILITY.md`: generated dashboard; never edit by hand.
 - `.work/`: mutable worktrees, scratch, source extracts, caches, sysroots,
   and generated report backing storage. Preserve the retained paths and unique
-  evidence named in `plan.md`; cleanup needs reconciled custody.
+  evidence named in the [roadmap](../../docs/roadmap.md#f2-acceptance); cleanup needs reconciled custody.
 
 Evidence must identify the source revision, target, pinned inputs, command,
 scope, and report path. Generated reports are measurements, not policy.

@@ -10,6 +10,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "image"
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'compat/x86_64'))
 spec = importlib.util.spec_from_file_location('entropy_elf', ROOT / 'compat/x86_64/owned_static_replacement_entropy_elf.py')

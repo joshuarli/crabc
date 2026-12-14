@@ -17,6 +17,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 HERE = Path(__file__).resolve().parent
 
@@ -712,22 +714,31 @@ class NativeResolverNetworkPreparationTests(unittest.TestCase):
             self.assertTrue(report["packages"]["static"]["byte_identical"])
             self.assertTrue(report["packages"]["dynamic"]["byte_identical"])
 
-    def test_arm64_prepares_native_products_and_reports_package_gap(self) -> None:
+    def test_arm64_builds_native_products_and_extracts_the_arm64_root(self) -> None:
         with tempfile.TemporaryDirectory(dir=prepare.WORK_BOUNDARY) as directory:
             output = Path(directory) / "prepared"
 
             def produce(arguments, *, timeout):
-                Path(arguments[-1]).mkdir()
+                destination = Path(arguments[-1])
+                if destination.suffix:
+                    destination.write_bytes(b"package")
+                else:
+                    destination.mkdir()
+                    if destination.name == "static-extraction":
+                        (destination / "crabc-aarch64-owned-static-sysroot").mkdir()
                 return {"argv": list(arguments), "status": 0, "stdout": {}, "stderr": {}}
 
             with mock.patch.object(prepare, "ARCH", "aarch64"), mock.patch.object(prepare, "command_record", side_effect=produce) as command:
                 report, _ = prepare.run(prepare.parse_args(["--output", str(output)]))
-            self.assertEqual(report["result"], "fail")
-            self.assertIn("aarch64 resolver-network package", report["error"])
-            self.assertEqual(len(command.call_args_list), 2)
-            for call in command.call_args_list:
+            self.assertEqual(report["result"], "pass", report.get("error"))
+            self.assertTrue(report["prepared_products"]["extracted_static"].endswith("crabc-aarch64-owned-static-sysroot"))
+            builds = command.call_args_list[:2]
+            self.assertEqual(len(command.call_args_list), 8)
+            for call in builds:
                 self.assertIn("--architecture", call.args[0])
                 self.assertIn("aarch64", call.args[0])
+            for call in command.call_args_list[2:]:
+                self.assertNotIn("--architecture", call.args[0])
 
 
 if __name__ == "__main__":

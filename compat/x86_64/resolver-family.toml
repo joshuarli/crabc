@@ -4,7 +4,6 @@
 schema = "crabc.x86_64-owned-resolver-family-roster/v1"
 family = "libc.resolver"
 baseline_capability_ledger = "compat/crabc-rs/coverage.toml"
-frozen_baseline = "compat/x86_64/aarch64_frozen_baseline.json"
 
 frozen_capabilities = [
   "network.resolver-transport",

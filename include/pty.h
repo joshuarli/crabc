@@ -10,6 +10,7 @@ extern "C" {
 
 int openpty(int *, int *, char *, const struct termios *, const struct winsize *);
 int forkpty(int *, char *, const struct termios *, const struct winsize *);
+int login_tty(int);
 
 #ifdef __cplusplus
 }

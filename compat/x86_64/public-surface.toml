@@ -1,0 +1,447 @@
+# The retained public surface of the owned x86-64 static product.
+#
+# `headers` are the public headers the product installs from include/ and
+# `callables` the external functions those headers declare that its libc.a
+# defines. Each [[exclusion]] records interfaces the owner removed, with the
+# reason. compat/x86_64/public_surface.py checks this file against include/
+# and against every built product: a retained name that disappears, or an
+# excluded name that is still declared or defined, fails.
+schema = "crabc.public-surface/v1"
+headers = [
+  "aio.h", "alloca.h", "ar.h", "arpa/ftp.h", "arpa/inet.h", "arpa/nameser.h",
+  "arpa/nameser_compat.h", "arpa/telnet.h", "arpa/tftp.h", "assert.h",
+  "bits/alltypes.h", "bits/dirent.h", "bits/errno.h", "bits/fcntl.h", "bits/fenv.h",
+  "bits/hwcap.h", "bits/io.h", "bits/ioctl.h", "bits/ioctl_fix.h", "bits/ipc.h",
+  "bits/ipcstat.h", "bits/limits.h", "bits/link.h", "bits/mman.h", "bits/poll.h",
+  "bits/ptrace.h", "bits/reg.h", "bits/sem.h", "bits/setjmp.h", "bits/signal.h",
+  "bits/socket.h", "bits/stat.h", "bits/statfs.h", "bits/stdint.h", "bits/syscall.h",
+  "bits/termios.h", "bits/user.h", "byteswap.h", "complex.h", "cpio.h", "ctype.h",
+  "daemon.h", "dirent.h", "dlfcn.h", "dn_expand.h", "elf.h", "endian.h", "err.h",
+  "errno.h", "fcntl.h", "features.h", "fenv.h", "float.h", "fnmatch.h", "ftw.h",
+  "getopt.h", "glob.h", "grp.h", "iconv.h", "ifaddrs.h", "inttypes.h", "iso646.h",
+  "langinfo.h", "libgen.h", "libintl.h", "limits.h", "link.h",
+  "linux/capability.h", "locale.h", "malloc.h", "math.h", "memory.h", "mntent.h",
+  "mqueue.h", "net/ethernet.h", "net/if.h", "net/if_arp.h", "net/route.h", "netdb.h",
+  "netinet/icmp6.h", "netinet/if_ether.h", "netinet/igmp.h", "netinet/in.h",
+  "netinet/in_systm.h", "netinet/ip.h", "netinet/ip6.h", "netinet/ip_icmp.h",
+  "netinet/tcp.h", "netinet/udp.h", "netpacket/packet.h", "nl_types.h", "paths.h",
+  "poll.h", "pthread.h", "pthread_atfork.h", "pty.h", "pwd.h", "regex.h", "resolv.h",
+  "sched.h", "scsi/scsi.h", "scsi/scsi_ioctl.h", "scsi/sg.h", "search.h", "semaphore.h",
+  "setjmp.h", "shadow.h", "signal.h", "spawn.h", "stdalign.h", "stdarg.h",
+  "stdatomic.h", "stdbool.h", "stdc-predef.h", "stddef.h", "stdint.h", "stdio.h",
+  "stdio_ext.h", "stdlib.h", "stdnoreturn.h", "string.h", "strings.h", "stropts.h",
+  "strverscmp.h", "sys/acct.h", "sys/auxv.h", "sys/cachectl.h", "sys/dir.h",
+  "sys/epoll.h", "sys/errno.h", "sys/eventfd.h", "sys/fanotify.h", "sys/fcntl.h",
+  "sys/file.h", "sys/fsuid.h", "sys/inotify.h", "sys/io.h", "sys/ioctl.h", "sys/ipc.h",
+  "sys/kd.h", "sys/klog.h", "sys/membarrier.h", "sys/mman.h", "sys/module.h",
+  "sys/mount.h", "sys/mtio.h", "sys/param.h", "sys/personality.h", "sys/poll.h",
+  "sys/prctl.h", "sys/procfs.h", "sys/ptrace.h", "sys/quota.h", "sys/random.h",
+  "sys/reboot.h", "sys/reg.h", "sys/resource.h", "sys/select.h", "sys/sem.h",
+  "sys/sendfile.h", "sys/signal.h", "sys/signalfd.h", "sys/socket.h", "sys/soundcard.h",
+  "sys/stat.h", "sys/statfs.h", "sys/statvfs.h", "sys/stropts.h", "sys/swap.h",
+  "sys/syscall.h", "sys/sysinfo.h", "sys/syslog.h", "sys/sysmacros.h", "sys/termios.h",
+  "sys/time.h", "sys/timeb.h", "sys/timerfd.h", "sys/times.h", "sys/timex.h",
+  "sys/ttydefaults.h", "sys/types.h", "sys/ucontext.h", "sys/uio.h", "sys/un.h",
+  "sys/user.h", "sys/utsname.h", "sys/vfs.h", "sys/vt.h", "sys/wait.h", "sys/xattr.h",
+  "syscall.h", "sysexits.h", "syslog.h", "tar.h", "termios.h", "tgmath.h", "threads.h",
+  "time.h", "uchar.h", "ucontext.h", "ulimit.h", "unistd.h", "utime.h",
+  "values.h", "wait.h", "wchar.h", "wctype.h",
+]
+callables = [
+  "_Exit", "_Fork", "__assert_fail", "__ctype_get_mb_cur_max", "__errno_location",
+  "__fbufsize", "__flbf", "__flt_rounds", "__fpclassify", "__fpclassifyf",
+  "__fpclassifyl", "__fpending", "__fpurge", "__freadable", "__freadahead",
+  "__freading", "__freadptr", "__freadptrinc", "__fseterr", "__fsetlocking",
+  "__fwritable", "__fwriting", "__h_errno_location", "__libc_current_sigrtmax",
+  "__libc_current_sigrtmin", "__res_state", "__sched_cpucount", "__signbit",
+  "__signbitf", "__signbitl", "_exit", "_flushlbf", "_longjmp", "_pthread_cleanup_pop",
+  "_pthread_cleanup_push", "_setjmp", "abort", "abs", "accept", "accept4", "access",
+  "acct", "acos", "acosf", "acosh", "acoshf", "acoshl", "acosl", "addmntent",
+  "aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend",
+  "aio_write", "alarm", "aligned_alloc", "alphasort", "asctime", "asctime_r", "asin",
+  "asinf", "asinh", "asinhf", "asinhl", "asinl", "asprintf", "at_quick_exit", "atan",
+  "atan2", "atan2f", "atan2l", "atanf", "atanh", "atanhf", "atanhl", "atanl", "atexit",
+  "atof", "atoi", "atol", "atoll", "atomic_flag_clear", "atomic_flag_clear_explicit",
+  "atomic_flag_test_and_set", "atomic_flag_test_and_set_explicit",
+  "atomic_signal_fence", "atomic_thread_fence", "basename", "bcmp", "bcopy", "bind",
+  "bind_textdomain_codeset", "bindtextdomain", "brk", "bsd_signal", "bsearch", "btowc",
+  "bzero", "c16rtomb", "c32rtomb", "cabs", "cabsf", "cabsl", "cacos", "cacosf",
+  "cacosh", "cacoshf", "cacoshl", "cacosl", "call_once", "calloc", "capget", "capset",
+  "carg", "cargf", "cargl", "casin", "casinf", "casinh", "casinhf", "casinhl", "casinl",
+  "catan", "catanf", "catanh", "catanhf", "catanhl", "catanl", "catclose", "catgets",
+  "catopen", "cbrt", "cbrtf", "cbrtl", "ccos", "ccosf", "ccosh", "ccoshf", "ccoshl",
+  "ccosl", "ceil", "ceilf", "ceill", "cexp", "cexpf", "cexpl", "cfgetispeed",
+  "cfgetospeed", "cfmakeraw", "cfsetispeed", "cfsetospeed", "cfsetspeed", "chdir",
+  "chmod", "chown", "chroot", "cimag", "cimagf", "cimagl", "clearenv", "clearerr",
+  "clearerr_unlocked", "clock", "clock_getcpuclockid", "clock_getres", "clock_gettime",
+  "clock_nanosleep", "clock_settime", "clog", "clogf", "clogl", "clone", "close",
+  "closedir", "closelog", "cnd_broadcast", "cnd_destroy", "cnd_init", "cnd_signal",
+  "cnd_timedwait", "cnd_wait", "confstr", "conj", "conjf", "conjl", "connect",
+  "copy_file_range", "copysign", "copysignf", "copysignl", "cos", "cosf", "cosh",
+  "coshf", "coshl", "cosl", "cpow", "cpowf", "cpowl", "cproj", "cprojf", "cprojl",
+  "creal", "crealf", "creall", "creat", "csin", "csinf", "csinh", "csinhf", "csinhl",
+  "csinl", "csqrt", "csqrtf", "csqrtl", "ctan", "ctanf", "ctanh", "ctanhf", "ctanhl",
+  "ctanl", "ctermid", "ctime", "ctime_r", "daemon", "dcgettext", "dcngettext",
+  "delete_module", "dgettext", "difftime", "dirfd", "dirname", "div", "dl_iterate_phdr",
+  "dladdr", "dlclose", "dlerror", "dlinfo", "dlopen", "dlsym", "dn_comp", "dn_expand",
+  "dn_skipname", "dngettext", "dprintf", "drem", "dremf", "dup", "dup2", "dup3",
+  "duplocale", "eaccess", "endgrent", "endhostent", "endmntent", "endnetent",
+  "endprotoent", "endpwent", "endservent", "endspent",
+  "epoll_create", "epoll_create1", "epoll_ctl", "epoll_pwait", "epoll_wait", "erf",
+  "erfc", "erfcf", "erfcl", "erff", "erfl", "err", "errx", "euidaccess", "eventfd",
+  "eventfd_read", "eventfd_write", "execl", "execle", "execlp", "execv", "execve",
+  "execvp", "execvpe", "exit", "exp", "exp10", "exp10f", "exp10l", "exp2", "exp2f",
+  "exp2l", "expf", "expl", "explicit_bzero", "expm1", "expm1f", "expm1l", "fabs",
+  "fabsf", "fabsl", "faccessat", "fallocate", "fchdir", "fchmod", "fchmodat", "fchown",
+  "fchownat", "fclose", "fcntl", "fdatasync", "fdim", "fdimf", "fdiml", "fdopen",
+  "fdopendir", "feclearexcept", "fegetenv", "fegetexceptflag", "fegetround",
+  "feholdexcept", "feof", "feof_unlocked", "feraiseexcept", "ferror", "ferror_unlocked",
+  "fesetenv", "fesetexceptflag", "fesetround", "fetestexcept", "feupdateenv", "fexecve",
+  "fflush", "fflush_unlocked", "ffs", "ffsl", "ffsll", "fgetc", "fgetc_unlocked",
+  "fgetgrent", "fgetln", "fgetpos", "fgetpwent", "fgets", "fgets_unlocked", "fgetspent",
+  "fgetwc", "fgetwc_unlocked", "fgetws", "fgetws_unlocked", "fgetxattr", "fileno",
+  "fileno_unlocked", "finite", "finitef", "flistxattr", "flock", "flockfile", "floor",
+  "floorf", "floorl", "fma", "fmaf", "fmal", "fmax", "fmaxf", "fmaxl", "fmemopen",
+  "fmin", "fminf", "fminl", "fmod", "fmodf", "fmodl", "fnmatch", "fopen", "fopencookie",
+  "fork", "forkpty", "fpathconf", "fprintf", "fputc", "fputc_unlocked", "fputs",
+  "fputs_unlocked", "fputwc", "fputwc_unlocked", "fputws", "fputws_unlocked", "fread",
+  "fread_unlocked", "free", "freeaddrinfo", "freeifaddrs", "freelocale", "fremovexattr",
+  "freopen", "frexp", "frexpf", "frexpl", "fscanf", "fseek", "fseeko", "fsetpos",
+  "fsetxattr", "fstat", "fstatat", "fstatfs", "fstatvfs", "fsync", "ftell", "ftello",
+  "ftime", "ftok", "ftruncate", "ftrylockfile", "ftw", "funlockfile", "futimens",
+  "futimes", "futimesat", "fwide", "fwprintf", "fwrite", "fwrite_unlocked", "fwscanf",
+  "gai_strerror", "get_avphys_pages", "get_current_dir_name", "get_nprocs",
+  "get_nprocs_conf", "get_phys_pages", "getaddrinfo", "getauxval", "getc",
+  "getc_unlocked", "getchar", "getchar_unlocked", "getcwd", "getdelim", "getdents",
+  "getdomainname", "getdtablesize", "getegid", "getentropy", "getenv", "geteuid",
+  "getgid", "getgrent", "getgrgid", "getgrgid_r", "getgrnam", "getgrnam_r",
+  "getgrouplist", "getgroups", "gethostbyaddr", "gethostbyaddr_r", "gethostbyname",
+  "gethostbyname2", "gethostbyname2_r", "gethostbyname_r", "gethostent", "gethostid",
+  "gethostname", "getifaddrs", "getitimer", "getline", "getloadavg", "getlogin",
+  "getlogin_r", "getmntent", "getmntent_r", "getnameinfo", "getnetbyaddr",
+  "getnetbyname", "getnetent", "getopt", "getopt_long", "getopt_long_only",
+  "getpagesize", "getpeername", "getpgid", "getpgrp", "getpid", "getppid",
+  "getpriority", "getprotobyname", "getprotobynumber", "getprotoent", "getpwent",
+  "getpwnam", "getpwnam_r", "getpwuid", "getpwuid_r", "getrandom", "getresgid",
+  "getresuid", "getrlimit", "getrusage", "gets", "getservbyname", "getservbyname_r",
+  "getservbyport", "getservbyport_r", "getservent", "getsid", "getsockname",
+  "getsockopt", "getspent", "getspnam", "getspnam_r", "getsubopt", "gettext", "gettid",
+  "gettimeofday", "getuid",
+  "getw", "getwc", "getwc_unlocked", "getwchar", "getwchar_unlocked",
+  "getxattr", "glob", "globfree", "gmtime", "gmtime_r", "grantpt", "hasmntopt",
+  "herror", "hstrerror", "htonl", "htons", "hypot", "hypotf", "hypotl", "iconv",
+  "iconv_close", "iconv_open", "if_freenameindex", "if_indextoname", "if_nameindex",
+  "if_nametoindex", "ilogb", "ilogbf", "ilogbl", "imaxabs", "imaxdiv", "index",
+  "inet_addr", "inet_aton", "inet_lnaof", "inet_makeaddr", "inet_netof", "inet_network",
+  "inet_ntoa", "inet_ntop", "inet_pton", "init_module", "initgroups",
+  "inotify_add_watch", "inotify_init", "inotify_init1", "inotify_rm_watch", "ioctl",
+  "isalnum", "isalnum_l", "isalpha", "isalpha_l", "isascii", "isastream", "isatty",
+  "isblank", "isblank_l", "iscntrl", "iscntrl_l", "isdigit", "isdigit_l", "isgraph",
+  "isgraph_l", "islower", "islower_l", "isprint", "isprint_l", "ispunct", "ispunct_l",
+  "issetugid", "isspace", "isspace_l", "isupper", "isupper_l", "iswalnum", "iswalnum_l",
+  "iswalpha", "iswalpha_l", "iswblank", "iswblank_l", "iswcntrl", "iswcntrl_l",
+  "iswctype", "iswctype_l", "iswdigit", "iswdigit_l", "iswgraph", "iswgraph_l",
+  "iswlower", "iswlower_l", "iswprint", "iswprint_l", "iswpunct", "iswpunct_l",
+  "iswspace", "iswspace_l", "iswupper", "iswupper_l", "iswxdigit", "iswxdigit_l",
+  "isxdigit", "isxdigit_l", "j0", "j0f", "j1", "j1f", "jn", "jnf", "kill", "killpg",
+  "klogctl", "labs", "lchmod", "lchown", "lckpwdf", "ldexp", "ldexpf", "ldexpl", "ldiv",
+  "lgamma", "lgamma_r", "lgammaf", "lgammaf_r", "lgammal", "lgammal_r", "lgetxattr",
+  "link", "linkat", "lio_listio", "listen", "listxattr", "llabs", "lldiv", "llistxattr",
+  "llrint", "llrintf", "llrintl", "llround", "llroundf", "llroundl", "localeconv",
+  "localtime", "localtime_r", "lockf", "log", "log10", "log10f", "log10l", "log1p",
+  "log1pf", "log1pl", "log2", "log2f", "log2l", "logb", "logbf", "logbl", "logf",
+  "login_tty", "logl", "longjmp", "lremovexattr", "lrint", "lrintf", "lrintl", "lround",
+  "lroundf", "lroundl", "lseek", "lsetxattr", "lstat", "lutimes", "madvise", "malloc",
+  "malloc_usable_size", "mblen", "mbrlen", "mbrtoc16", "mbrtoc32", "mbrtowc", "mbsinit",
+  "mbsnrtowcs", "mbsrtowcs", "mbstowcs", "mbtowc", "memalign", "membarrier", "memccpy",
+  "memchr", "memcmp", "memcpy", "memfd_create", "memmem", "memmove", "mempcpy",
+  "memrchr", "memset", "mincore", "mkdir", "mkdirat", "mkdtemp", "mkfifo", "mkfifoat",
+  "mknod", "mknodat", "mkostemp", "mkostemps", "mkstemp", "mkstemps", "mktemp",
+  "mktime", "mlock", "mlock2", "mlockall", "mmap", "modf", "modff", "modfl", "mount",
+  "mprotect", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send",
+  "mq_setattr", "mq_timedreceive", "mq_timedsend", "mq_unlink", "mremap", "msync",
+  "mtx_destroy", "mtx_init", "mtx_lock", "mtx_timedlock", "mtx_trylock", "mtx_unlock",
+  "munlock", "munlockall", "munmap", "nan", "nanf", "nanl", "nanosleep", "nearbyint",
+  "nearbyintf", "nearbyintl", "newlocale", "nextafter", "nextafterf", "nextafterl",
+  "nexttoward", "nexttowardf", "nexttowardl", "nftw", "ngettext", "nice", "nl_langinfo",
+  "nl_langinfo_l", "ns_get16", "ns_get32", "ns_skiprr", "ntohl", "ntohs", "open",
+  "open_memstream", "open_wmemstream", "openat", "opendir", "openlog", "openpty",
+  "pathconf", "pause", "pclose", "perror", "personality", "pipe", "pipe2", "poll",
+  "popen", "posix_close", "posix_fadvise", "posix_fallocate", "posix_getdents",
+  "posix_madvise", "posix_memalign", "posix_openpt", "posix_spawn",
+  "posix_spawn_file_actions_addchdir_np", "posix_spawn_file_actions_addclose",
+  "posix_spawn_file_actions_adddup2", "posix_spawn_file_actions_addfchdir_np",
+  "posix_spawn_file_actions_addopen", "posix_spawn_file_actions_destroy",
+  "posix_spawn_file_actions_init", "posix_spawnattr_destroy",
+  "posix_spawnattr_getflags", "posix_spawnattr_getpgroup",
+  "posix_spawnattr_getschedparam", "posix_spawnattr_getschedpolicy",
+  "posix_spawnattr_getsigdefault", "posix_spawnattr_getsigmask", "posix_spawnattr_init",
+  "posix_spawnattr_setflags", "posix_spawnattr_setpgroup",
+  "posix_spawnattr_setschedparam", "posix_spawnattr_setschedpolicy",
+  "posix_spawnattr_setsigdefault", "posix_spawnattr_setsigmask", "posix_spawnp", "pow",
+  "pow10", "pow10f", "pow10l", "powf", "powl", "ppoll", "prctl", "pread", "preadv",
+  "preadv2", "printf", "prlimit", "process_vm_readv", "process_vm_writev", "pselect",
+  "psiginfo", "psignal", "pthread_atfork", "pthread_attr_destroy",
+  "pthread_attr_getdetachstate", "pthread_attr_getguardsize",
+  "pthread_attr_getinheritsched", "pthread_attr_getschedparam",
+  "pthread_attr_getschedpolicy", "pthread_attr_getscope", "pthread_attr_getstack",
+  "pthread_attr_getstacksize", "pthread_attr_init", "pthread_attr_setdetachstate",
+  "pthread_attr_setguardsize", "pthread_attr_setinheritsched",
+  "pthread_attr_setschedparam", "pthread_attr_setschedpolicy", "pthread_attr_setscope",
+  "pthread_attr_setstack", "pthread_attr_setstacksize", "pthread_barrier_destroy",
+  "pthread_barrier_init", "pthread_barrier_wait", "pthread_barrierattr_destroy",
+  "pthread_barrierattr_getpshared", "pthread_barrierattr_init",
+  "pthread_barrierattr_setpshared", "pthread_cancel", "pthread_cond_broadcast",
+  "pthread_cond_destroy", "pthread_cond_init", "pthread_cond_signal",
+  "pthread_cond_timedwait", "pthread_cond_wait", "pthread_condattr_destroy",
+  "pthread_condattr_getclock", "pthread_condattr_getpshared", "pthread_condattr_init",
+  "pthread_condattr_setclock", "pthread_condattr_setpshared", "pthread_create",
+  "pthread_detach", "pthread_equal", "pthread_exit", "pthread_getaffinity_np",
+  "pthread_getattr_default_np", "pthread_getattr_np", "pthread_getconcurrency",
+  "pthread_getcpuclockid", "pthread_getname_np", "pthread_getschedparam",
+  "pthread_getspecific", "pthread_join", "pthread_key_create", "pthread_key_delete",
+  "pthread_kill", "pthread_mutex_consistent", "pthread_mutex_destroy",
+  "pthread_mutex_getprioceiling", "pthread_mutex_init", "pthread_mutex_lock",
+  "pthread_mutex_setprioceiling", "pthread_mutex_timedlock", "pthread_mutex_trylock",
+  "pthread_mutex_unlock", "pthread_mutexattr_destroy", "pthread_mutexattr_getprotocol",
+  "pthread_mutexattr_getpshared", "pthread_mutexattr_getrobust",
+  "pthread_mutexattr_gettype", "pthread_mutexattr_init",
+  "pthread_mutexattr_setprotocol", "pthread_mutexattr_setpshared",
+  "pthread_mutexattr_setrobust", "pthread_mutexattr_settype", "pthread_once",
+  "pthread_rwlock_destroy", "pthread_rwlock_init", "pthread_rwlock_rdlock",
+  "pthread_rwlock_timedrdlock", "pthread_rwlock_timedwrlock",
+  "pthread_rwlock_tryrdlock", "pthread_rwlock_trywrlock", "pthread_rwlock_unlock",
+  "pthread_rwlock_wrlock", "pthread_rwlockattr_destroy",
+  "pthread_rwlockattr_getpshared", "pthread_rwlockattr_init",
+  "pthread_rwlockattr_setpshared", "pthread_self", "pthread_setaffinity_np",
+  "pthread_setattr_default_np", "pthread_setcancelstate", "pthread_setcanceltype",
+  "pthread_setconcurrency", "pthread_setname_np", "pthread_setschedparam",
+  "pthread_setschedprio", "pthread_setspecific", "pthread_sigmask",
+  "pthread_spin_destroy", "pthread_spin_init", "pthread_spin_lock",
+  "pthread_spin_trylock", "pthread_spin_unlock", "pthread_testcancel",
+  "pthread_timedjoin_np", "pthread_tryjoin_np", "ptrace", "ptsname", "ptsname_r",
+  "putc", "putc_unlocked", "putchar", "putchar_unlocked", "putenv", "putgrent",
+  "putpwent", "puts", "putspent", "putw", "putwc",
+  "putwc_unlocked", "putwchar", "putwchar_unlocked", "pwrite", "pwritev", "pwritev2",
+  "qsort", "qsort_r", "quick_exit", "quotactl", "raise", "rand", "rand_r", "read",
+  "readahead", "readdir", "readdir_r", "readlink", "readlinkat", "readv", "realloc",
+  "reallocarray", "realpath", "reboot", "recv", "recvfrom", "recvmmsg", "recvmsg",
+  "regcomp", "regerror", "regexec", "regfree", "remainder", "remainderf", "remainderl",
+  "remap_file_pages", "remove", "removexattr", "remquo", "remquof", "remquol", "rename",
+  "renameat", "renameat2", "res_init", "res_mkquery", "res_query", "res_querydomain",
+  "res_search", "res_send", "rewind", "rewinddir", "rindex", "rint", "rintf", "rintl",
+  "rmdir", "round", "roundf", "roundl", "sbrk", "scalb", "scalbf", "scalbln",
+  "scalblnf", "scalblnl", "scalbn", "scalbnf", "scalbnl", "scandir", "scanf",
+  "sched_get_priority_max", "sched_get_priority_min", "sched_getaffinity",
+  "sched_getcpu", "sched_getparam", "sched_getscheduler", "sched_rr_get_interval",
+  "sched_setaffinity", "sched_setparam", "sched_setscheduler", "sched_yield",
+  "secure_getenv", "seekdir", "select", "sem_close", "sem_destroy", "sem_getvalue",
+  "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink",
+  "sem_wait", "semctl", "send", "sendfile", "sendmmsg", "sendmsg", "sendto", "setbuf",
+  "setbuffer", "setdomainname", "setegid", "setenv", "seteuid", "setfsgid", "setfsuid",
+  "setgid", "setgrent", "setgroups", "sethostent", "sethostname", "setitimer", "setjmp",
+  "setlinebuf", "setlocale", "setlogmask", "setmntent", "setnetent", "setns", "setpgid",
+  "setpgrp", "setpriority", "setprotoent", "setpwent", "setregid", "setresgid",
+  "setresuid", "setreuid", "setrlimit", "setservent", "setsid", "setsockopt",
+  "setspent", "setuid", "setvbuf", "setxattr", "shm_open",
+  "shm_unlink", "shutdown", "sigaction", "sigaddset", "sigaltstack", "sigandset",
+  "sigdelset", "sigemptyset", "sigfillset", "sighold", "sigignore", "siginterrupt",
+  "sigisemptyset", "sigismember", "siglongjmp", "signal", "signalfd", "significand",
+  "significandf", "sigorset", "sigpause", "sigpending", "sigprocmask", "sigqueue",
+  "sigrelse", "sigset", "sigsetjmp", "sigsuspend", "sigtimedwait", "sigwait",
+  "sigwaitinfo", "sin", "sincos", "sincosf", "sincosl", "sinf", "sinh", "sinhf",
+  "sinhl", "sinl", "sleep", "snprintf", "sockatmark", "socket", "socketpair", "splice",
+  "sprintf", "sqrt", "sqrtf", "sqrtl", "srand", "sscanf", "stat", "statfs", "statvfs",
+  "statx", "stpcpy", "stpncpy", "strcasecmp", "strcasecmp_l", "strcasestr", "strcat",
+  "strchr", "strchrnul", "strcmp", "strcoll", "strcoll_l", "strcpy", "strcspn",
+  "strdup", "strerror", "strerror_l", "strerror_r", "strftime", "strftime_l", "strlcat",
+  "strlcpy", "strlen", "strncasecmp", "strncasecmp_l", "strncat", "strncmp", "strncpy",
+  "strndup", "strnlen", "strpbrk", "strptime", "strrchr", "strsep", "strsignal",
+  "strspn", "strstr", "strtod", "strtod_l", "strtof", "strtof_l", "strtoimax", "strtok",
+  "strtok_r", "strtol", "strtold", "strtold_l", "strtoll", "strtoul", "strtoull",
+  "strtoumax", "strverscmp", "strxfrm", "strxfrm_l", "swab", "swapoff", "swapon",
+  "swprintf", "swscanf", "symlink", "symlinkat", "sync", "sync_file_range", "syncfs",
+  "syscall", "sysconf", "sysinfo", "syslog", "system", "tan", "tanf", "tanh", "tanhf",
+  "tanhl", "tanl", "tcdrain", "tcflow", "tcflush", "tcgetattr", "tcgetpgrp", "tcgetsid",
+  "tcgetwinsize", "tcsendbreak", "tcsetattr", "tcsetpgrp", "tcsetwinsize", "tdelete",
+  "tdestroy", "tee", "telldir", "tempnam", "textdomain", "tfind", "tgamma", "tgammaf",
+  "tgammal", "tgkill", "thrd_create", "thrd_current", "thrd_detach", "thrd_equal",
+  "thrd_exit", "thrd_join", "thrd_sleep", "thrd_yield", "time", "timegm",
+  "timer_create", "timer_delete", "timer_getoverrun", "timer_gettime", "timer_settime",
+  "timerfd_create", "timerfd_gettime", "timerfd_settime", "times", "timespec_get",
+  "tmpfile", "tmpnam", "toascii", "tolower", "tolower_l", "toupper", "toupper_l",
+  "towctrans", "towctrans_l", "towlower", "towlower_l", "towupper", "towupper_l",
+  "trunc", "truncate", "truncf", "truncl", "tsearch", "tss_create", "tss_delete",
+  "tss_get", "tss_set", "ttyname", "ttyname_r", "twalk", "tzset", "ualarm", "ulckpwdf",
+  "ulimit", "umask", "umount", "umount2", "uname", "ungetc", "ungetwc", "unlink",
+  "unlinkat", "unlockpt", "unsetenv", "unshare", "uselocale",
+  "usleep", "utime", "utimensat", "utimes", "valloc",
+  "vasprintf", "vdprintf", "verr", "verrx", "versionsort", "vfork", "vfprintf",
+  "vfscanf", "vfwprintf", "vfwscanf", "vhangup", "vmsplice", "vprintf", "vscanf",
+  "vsnprintf", "vsprintf", "vsscanf", "vswprintf", "vswscanf", "vsyslog", "vwarn",
+  "vwarnx", "vwprintf", "vwscanf", "wait", "wait3", "wait4", "waitid", "waitpid",
+  "warn", "warnx", "wcpcpy", "wcpncpy", "wcrtomb", "wcscasecmp", "wcscasecmp_l",
+  "wcscat", "wcschr", "wcscmp", "wcscoll", "wcscoll_l", "wcscpy", "wcscspn", "wcsdup",
+  "wcsftime", "wcsftime_l", "wcslen", "wcsncasecmp", "wcsncasecmp_l", "wcsncat",
+  "wcsncmp", "wcsncpy", "wcsnlen", "wcsnrtombs", "wcspbrk", "wcsrchr", "wcsrtombs",
+  "wcsspn", "wcsstr", "wcstod", "wcstof", "wcstoimax", "wcstok", "wcstol", "wcstold",
+  "wcstoll", "wcstombs", "wcstoul", "wcstoull", "wcstoumax", "wcswcs", "wcswidth",
+  "wcsxfrm", "wcsxfrm_l", "wctob", "wctomb", "wctrans", "wctrans_l", "wctype",
+  "wctype_l", "wcwidth", "wmemchr", "wmemcmp", "wmemcpy", "wmemmove", "wmemset",
+  "wprintf", "write", "writev", "wscanf", "y0", "y0f", "y1", "y1f", "yn", "ynf",
+]
+
+[[exclusion]]
+id = "n3-cut-ether-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer references the Ethernet address or /etc/ethers entry points."
+headers = ["netinet/ether.h"]
+callables = [
+  "ether_aton", "ether_aton_r", "ether_hostton", "ether_line", "ether_ntoa",
+  "ether_ntoa_r", "ether_ntohost",
+]
+
+[[exclusion]]
+id = "n3-cut-insque-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer references the intrusive queue entry points."
+callables = ["insque", "remque"]
+
+[[exclusion]]
+id = "n3-cut-a64l-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer references the radix-64 entry points."
+callables = ["a64l", "l64a"]
+
+[[exclusion]]
+id = "n3-cut-usershell-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer reads the /etc/shells cursor."
+callables = ["endusershell", "getusershell", "setusershell"]
+
+[[exclusion]]
+id = "n3-cut-cuserid-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the legacy effective-user-name entry point or sizes a buffer with its L_cuserid macro."
+callables = ["cuserid"]
+declarations = [{ kind = "macro", name = "L_cuserid" }]
+
+[[exclusion]]
+id = "n3-cut-getpass-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer prompts for a password through the legacy terminal helper."
+callables = ["getpass"]
+
+[[exclusion]]
+id = "n3-cut-lsearch-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the linear-search entry points."
+callables = ["lfind", "lsearch"]
+
+[[exclusion]]
+id = "n3-cut-hsearch-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer keeps a process-global or caller-owned hash table through the legacy search entry points; the tsearch tree family stays."
+callables = ["hcreate", "hcreate_r", "hdestroy", "hdestroy_r", "hsearch", "hsearch_r"]
+declarations = [{ kind = "record", name = "__tab" }, { kind = "record", name = "entry" }, { kind = "record", name = "hsearch_data" }, { kind = "typedef", name = "ACTION" }, { kind = "typedef", name = "ENTRY" }]
+
+[[exclusion]]
+id = "n3-cut-file-handles-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer opens files by kernel file handle; the authority-bearing handle syscalls and their variable-sized record are not provided."
+callables = ["name_to_handle_at", "open_by_handle_at"]
+declarations = [{ kind = "macro", name = "MAX_HANDLE_SZ" }, { kind = "record", name = "file_handle" }]
+
+[[exclusion]]
+id = "n3-cut-getdate-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer parses a DATEMSK template file through getdate; strptime stays."
+callables = ["getdate"]
+declarations = [{ kind = "variable", name = "getdate_err" }]
+
+[[exclusion]]
+id = "n3-cut-fanotify-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer creates fanotify groups; the descriptor-creating and mark-changing calls are not provided. The event record layout and FAN_EVENT_NEXT/FAN_EVENT_OK stay in the header."
+callables = ["fanotify_init", "fanotify_mark"]
+
+[[exclusion]]
+id = "n3-cut-decimal-conversions-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer uses the legacy ecvt/fcvt/gcvt digit-string conversions; printf and strtod stay. Their private exact decimal engine had no other caller and is removed with them."
+callables = ["ecvt", "fcvt", "gcvt"]
+
+[[exclusion]]
+id = "n3-cut-rand48-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer uses the rand48 linear-congruential family; rand and rand_r stay. The project-only lrand48.h alias header goes with it."
+callables = [
+  "drand48", "erand48", "jrand48", "lcong48", "lrand48", "mrand48", "nrand48", "seed48",
+  "srand48",
+]
+
+[[exclusion]]
+id = "n3-cut-strfmon-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer formats monetary values; the C, POSIX and C.UTF-8 profile carries no currency data to format."
+headers = ["monetary.h"]
+callables = ["strfmon", "strfmon_l"]
+
+[[exclusion]]
+id = "n3-cut-sysv-message-shared-memory-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer uses SysV message queues or shared memory; ftok and the SysV semaphore calls stay."
+headers = ["sys/msg.h", "sys/shm.h"]
+callables = [
+  "msgctl", "msgget", "msgrcv", "msgsnd", "shmat", "shmctl", "shmdt", "shmget",
+]
+
+[[exclusion]]
+id = "n3-cut-crypt-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer hashes passwords through crypt or runs the DES setkey/encrypt pair, and the project implements no cipher locally."
+headers = ["crypt.h"]
+callables = ["crypt", "crypt_r", "encrypt", "setkey"]
+declarations = [{ kind = "record", name = "crypt_data" }]
+private_exports = [
+  "__crypt_blowfish", "__crypt_md5", "__crypt_r", "__crypt_sha256", "__crypt_sha512",
+]
+
+[[exclusion]]
+id = "n3-cut-fmtmsg-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer formats XSI messages through fmtmsg; the five legacy.misc system-observation and issetugid spellings stay."
+headers = ["fmtmsg.h"]
+callables = ["fmtmsg"]
+
+[[exclusion]]
+id = "n3-cut-wordexp-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer expands shell words through wordexp; the shell-pattern matching under fnmatch and glob stays."
+headers = ["wordexp.h"]
+callables = ["wordexp", "wordfree"]
+declarations = [{ kind = "typedef", name = "wordexp_t" }]
+
+[[exclusion]]
+id = "n3-cut-clock-administration-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer steps or disciplines the system clock; clock_settime stays as the sole clock-setting call and the sys/timex.h types stay."
+callables = ["adjtime", "adjtimex", "clock_adjtime", "settimeofday", "stime"]
+
+[[exclusion]]
+id = "n3-cut-sysv-semaphore-calls-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer creates or operates on SysV semaphore sets; semctl, sys/sem.h and the unnamed POSIX sem_* calls stay."
+callables = ["semget", "semop", "semtimedop"]
+
+[[exclusion]]
+id = "n3-cut-bsd-random-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer seeds or switches BSD lagged-Fibonacci generator state; rand, srand and rand_r stay as the C PRNG surface."
+callables = ["initstate", "random", "setstate", "srandom"]
+
+[[exclusion]]
+id = "n3-cut-io-permissions-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer changes x86 I/O privilege or port permissions; the sys/io.h inline port-I/O functions and arch_prctl stay."
+callables = ["ioperm", "iopl"]
+
+[[exclusion]]
+id = "n3-cut-nameser-v1"
+reason = "N3 scope cut: no XSH or Asterinas guest consumer writes DNS wire integers or walks a DNS response through the exported nameser parser; ns_get16, ns_get32 and ns_skiprr stay, and resolver address lookups parse answers internally."
+callables = ["ns_initparse", "ns_name_uncompress", "ns_parserr", "ns_put16", "ns_put32"]
+macro_callables = ["NS_PUT16", "NS_PUT32"]
+declarations = [{ kind = "macro", name = "PUTLONG" }, { kind = "macro", name = "PUTSHORT" }]
+
+[[exclusion]]
+id = "utmp-cut-v1"
+reason = "Owner direction 2026-12-13: no XSH, mdevd or Asterinas guest consumer reads or writes login accounting records. login_tty, the terminal helper <utmp.h> also declared, stays and moves to <pty.h> beside openpty and forkpty."
+headers = ["lastlog.h", "utmp.h", "utmpx.h"]
+callables = [
+  "endutent", "endutxent", "getutent", "getutid", "getutline", "getutxent", "getutxid",
+  "getutxline", "pututline", "pututxline", "setutent", "setutxent", "updwtmp", "updwtmpx",
+  "utmpname", "utmpxname",
+]
+declarations = [
+  { kind = "macro", name = "_PATH_LASTLOG" }, { kind = "macro", name = "_PATH_UTMP" },
+  { kind = "macro", name = "_PATH_WTMP" }, { kind = "record", name = "lastlog" },
+  { kind = "record", name = "utmpx" },
+]

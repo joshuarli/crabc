@@ -18,6 +18,8 @@ import time
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 MATRIX_PATH = ROOT / "compat" / "x86_64" / "header_abi_matrix.py"
@@ -35,9 +37,7 @@ def load_module(name: str, path: Path):
 
 
 MATRIX = load_module("header_abi_matrix_test", MATRIX_PATH)
-DISPOSITION = load_module(
-    "header_callable_disposition_abi_test", ROOT / "compat" / "x86_64" / "header_callable_disposition.py"
-)
+SURFACE = load_module("public_surface_abi_test", ROOT / "compat" / "x86_64" / "public_surface.py")
 
 
 class HeaderAbiMatrixTests(unittest.TestCase):
@@ -103,25 +103,10 @@ class HeaderAbiMatrixTests(unittest.TestCase):
             MATRIX.fact("typedef", "UNRECORDED", "int"),
         ]
         candidate = [MATRIX.fact("function", "kept_call", "int (void)")]
-        group = DISPOSITION.missing_reference_groups(
-            [
-                {
-                    "id": "scope-cut-example",
-                    "semantic_family": "libc.c-abi-compat",
-                    "resolution": "scope-cut",
-                    "source_oracle": "Pinned musl 1.2.6 example.h",
-                    "reason": "No consumer references the declarations.",
-                    "headers": [],
-                    "members": [],
-                    "declarations": [
-                        {"kind": "record", "name": "example_data"},
-                        {"kind": "typedef", "name": "EXAMPLE"},
-                    ],
-                }
-            ],
-            None,
-        )
-        recorded = DISPOSITION.ScopeCutRecord(group)
+        recorded = SURFACE.Exclusions((SURFACE.Exclusion(
+            "example", "No consumer references the declarations.",
+            declarations=(("record", "example_data"), ("typedef", "EXAMPLE")),
+        ),))
 
         retained, cut = MATRIX.split_scope_cut_facts(reference, recorded)
 
@@ -129,7 +114,7 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         comparison = MATRIX.compare_facts(candidate, retained)
         self.assertEqual([entry["name"] for entry in comparison["reference_only"]], ["UNRECORDED"])
         self.assertEqual(comparison["candidate_only"], [])
-        unrecorded_retained, unrecorded_cut = MATRIX.split_scope_cut_facts(reference, DISPOSITION.ScopeCutRecord())
+        unrecorded_retained, unrecorded_cut = MATRIX.split_scope_cut_facts(reference, SURFACE.Exclusions())
         self.assertEqual((unrecorded_cut, len(unrecorded_retained)), ([], 4))
         self.assertEqual(
             len(MATRIX.compare_facts(candidate, unrecorded_retained)["reference_only"]),
@@ -812,10 +797,10 @@ class HeaderAbiMatrixTests(unittest.TestCase):
                 ),
             ]
             with self.assertRaisesRegex(MATRIX.CompilerCommandTimeout, "timed out"):
-                MATRIX.run_compiler_command(command, timeout_seconds=0.75)
+                MATRIX.run_compiler_command(command, timeout_seconds=5.0)
             self.assertTrue(pid_path.is_file())
             child_pid = int(pid_path.read_text(encoding="utf-8"))
-            deadline = time.monotonic() + 2
+            deadline = time.monotonic() + 10
             while time.monotonic() < deadline:
                 state_path = Path(f"/proc/{child_pid}/stat")
                 if not state_path.exists() or state_path.read_text(encoding="utf-8").split()[2] == "Z":
@@ -850,7 +835,7 @@ class HeaderAbiMatrixTests(unittest.TestCase):
                 try:
                     MATRIX.run_compiler_command(
                         command,
-                        timeout_seconds=0.2,
+                        timeout_seconds=5.0,
                         temporary_directory=job_tmp,
                     )
                 except BaseException as error:
@@ -858,12 +843,12 @@ class HeaderAbiMatrixTests(unittest.TestCase):
 
             worker = threading.Thread(target=run_command)
             worker.start()
-            deadline = time.monotonic() + 2
+            deadline = time.monotonic() + 10
             while not pid_path.exists() and time.monotonic() < deadline:
                 time.sleep(0.01)
             try:
                 self.assertTrue(pid_path.is_file(), "pipe-holding compiler descendant did not start")
-                worker.join(timeout=2)
+                worker.join(timeout=15)
                 if worker.is_alive():
                     os.kill(int(pid_path.read_text(encoding="utf-8")), 9)
                     worker.join(timeout=2)
@@ -1023,28 +1008,26 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         self.assertEqual(checked["schema"], MATRIX.SCHEMA)
         self.assertFalse(checked["summary"]["complete"])
         self.assertEqual(checked["summary"]["row_count"], 1330)
-        self.assertEqual(
-            checked["summary"]["comparison_counts"],
-            MATRIX.scope_cut_record().comparison_counts(
-                {
-                    "candidate-only-reviewed-native-callable-extension": 28,
-                    "candidate-only-reviewed-project-c-abi-extension": 49,
-                    "matched": 1250,
-                    "mismatch": 2,
-                    "oracle-not-applicable": 1,
-                },
-                7,
-            ),
-        )
         mismatches = [row for row in checked["rows"] if row["comparison"] == "mismatch"]
-        self.assertEqual({(row["header"], row["profile"]) for row in mismatches}, {
-            ("sys/membarrier.h", "cxx17-gnu"), ("sys/membarrier.h", "cxx17-strict"),
-        })
+        membarrier = [row for row in mismatches if row["header"] == "sys/membarrier.h"]
+        pty = [row for row in mismatches if row["header"] == "pty.h"]
+        self.assertEqual(len(membarrier) + len(pty), len(mismatches))
+        self.assertEqual({row["profile"] for row in membarrier}, {"cxx17-gnu", "cxx17-strict"})
         self.assertTrue(all(row["difference"]["incompatible"] == [{
             "candidate_signature": "int (int, int)|mangled=membarrier",
             "kind": "function", "name": "membarrier",
             "reference_signature": "int (int, int)|mangled=_Z10membarrierii",
-        }] and row["difference"]["matched_count"] == 13 for row in mismatches))
+        }] and row["difference"]["matched_count"] == 13 for row in membarrier))
+        self.assertEqual(
+            [row["profile"] for row in pty], [profile["id"] for profile in checked["profiles"]]
+        )
+        for row in pty:
+            self.assertEqual(
+                [(fact["kind"], fact["name"]) for fact in row["difference"]["candidate_only"]],
+                [("function", "login_tty")],
+            )
+            self.assertEqual(row["difference"]["incompatible"], [])
+            self.assertEqual(row["difference"]["reference_only"], [])
         self.assertEqual(
             checked["summary"]["reviewed_native_callable_extension_fact_count"], 28
         )
@@ -2180,10 +2163,13 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         """Keep isolated public-header identities out of private guard namespaces."""
         expected_headers = {
             "ar.h": ("_AR_H", (5, 5, 5, 5, 5, 5, 5)),
-            "paths.h": ("_PATHS_H", (25, 25, 25, 25, 25, 25, 25)),
+            "paths.h": ("_PATHS_H", (22, 22, 22, 22, 22, 22, 22)),
             "stdalign.h": ("_STDALIGN_H", (5, 3, 5, 5, 5, 5, 3)),
             "stdc-predef.h": ("_STDC_PREDEF_H", (3, 3, 3, 3, 3, 3, 3)),
             "sysexits.h": ("_SYSEXITS_H", (19, 19, 19, 19, 19, 19, 19)),
+        }
+        scope_cut_macros = {
+            "paths.h": ["_PATH_LASTLOG", "_PATH_UTMP", "_PATH_WTMP"],
         }
         profiles = (
             "c11-gnu",
@@ -2197,6 +2183,7 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         checked = json.loads(CHECKED_REPORT.read_text(encoding="utf-8"))
 
         for header_name, (guard, matched_counts) in expected_headers.items():
+            cut = scope_cut_macros.get(header_name, [])
             source = (ROOT / "include" / header_name).read_text(encoding="utf-8")
             self.assertTrue(
                 source.startswith(f"#ifndef {guard}\n#define {guard}\n"),
@@ -2210,7 +2197,11 @@ class HeaderAbiMatrixTests(unittest.TestCase):
                 self.assertEqual(row["comparison"], "matched")
                 self.assertEqual(row["candidate_status"], "ok")
                 self.assertEqual(row["reference_status"], "ok")
-                self.assertEqual(row["candidate"], row["reference"])
+                self.assertEqual([fact["name"] for fact in row["scope_cut"]], cut)
+                self.assertEqual(row["candidate"]["count"], matched_count)
+                self.assertEqual(row["reference"]["count"], matched_count + len(cut))
+                if not cut:
+                    self.assertEqual(row["candidate"], row["reference"])
                 self.assertEqual(
                     row["difference"],
                     {

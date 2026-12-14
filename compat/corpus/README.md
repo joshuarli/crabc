@@ -207,8 +207,8 @@ The case refuses before any work unless the checkout is clean committed
 source and every transitive family prerequisite of `compat.loader-corpus` is
 `foundation-verified`, naming the open ones. It also refuses without a current
 cohort publication, a synthetic roster other than the frozen AArch64 `ldso`
-choices, or a `manifest.toml` whose Git blob differs from the frozen baseline
-commit's. It rechecks the clean source before printing its non-promoting
+choices, or a `manifest.toml` whose Git blob differs from the one at
+`ROSTER_COMMIT` in `compat/x86_64/qualify_loader_corpus.py`. It rechecks the clean source before printing its non-promoting
 marker. Retained case state is under `.work/x86_64/loader-corpus-qualification/`.
 
 This is one consumer component for the frozen manifest workloads. It does not close

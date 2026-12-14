@@ -45,7 +45,7 @@ class CampaignRunnerTests(unittest.TestCase):
         self.assertEqual(completed.stderr, "")
 
         inputs = list(copy.deepcopy(campaign_report.load_validated_campaign_inputs()))
-        for family in inputs[1]["family"]:
+        for family in inputs[0]["family"]:
             if family["id"] == "sysroot.static-tls":
                 family["status"] = "planned"
         with mock.patch.object(campaign_report, "load_validated_campaign_inputs", return_value=inputs):
@@ -59,14 +59,21 @@ class CampaignRunnerTests(unittest.TestCase):
         self.assertEqual(payload["incomplete_families"], ["sysroot.static-tls"])
 
     def test_qualification_gate_reports_family_blockers_without_running_native_cases(self) -> None:
-        completed = self.invoke("qualification")
-        self.assertEqual(completed.returncode, 1, completed.stderr)
-        payload = json.loads(completed.stdout)
+        inputs = list(copy.deepcopy(campaign_report.load_validated_campaign_inputs()))
+        for family in inputs[0]["family"]:
+            if family["id"] == "compat.abi-differential":
+                family["status"] = "planned"
+        with mock.patch.object(campaign_report, "load_validated_campaign_inputs", return_value=inputs):
+            report = campaign_report.build_report()
+        output = io.StringIO()
+        with mock.patch.object(campaign_runner.subprocess, "run") as run, redirect_stdout(output):
+            self.assertEqual(campaign_runner.execute_gate(report, "qualification"), 1)
+        run.assert_not_called()
+        payload = json.loads(output.getvalue())
         self.assertEqual(payload["gate"], "qualification")
         self.assertEqual(payload["state"], "blocked")
-        self.assertIn("compat.abi-differential", payload["incomplete_families"])
+        self.assertEqual(payload["incomplete_families"], ["compat.abi-differential"])
         self.assertTrue(payload["machine_gate_defined"])
-        self.assertEqual(completed.stderr, "")
         # Every active gate names its own unmet conditions.
         self.assertEqual(
             [row["gate"] for row in payload["chain_conditions"]],

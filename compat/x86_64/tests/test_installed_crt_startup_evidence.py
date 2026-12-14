@@ -13,6 +13,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from scripts.rust_toolchain import pinned_toolchain
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))

@@ -13,6 +13,8 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-host"
+
 
 SOURCE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE_DIR))

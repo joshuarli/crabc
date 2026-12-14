@@ -32,11 +32,25 @@ dynamic-linker work. In order:
    active qualification contract around retained behavior, explicit
    exclusions, owned artifacts and real consumers. Retire the frozen AArch64
    settlement, the historical parity pins and the `plan.md` dependencies
-   (CRAB-23) as gates; their history stays in Git. Resolve CRAB-31: one
-   command per environment that passes at the head.
+   as gates; their history stays in Git. Done: the frozen AArch64
+   settlement is no longer a gate (`6827adf8b`); one contract,
+   `compat/x86_64/public-surface.toml`, checked by
+   `python3 -B compat/x86_64/public_surface.py` and by every owned static
+   product build, replaces the scope-cut matrices and settlement
+   (`f0eeff538`, `45b7bdcdd`); `plan.md` is folded into the
+   [F0–F3 record](#f0f3-record) (`d1c98f5c7`); and one test command passes
+   at the head on macOS, in the pinned image and offline (`d8387c2bb`,
+   `df49133ab`).
 3. Cut utmp whole: no consumer needs it, and tests do not set the product
    contract. Keep C11 threads, which are ordinary standard C over the retained
-   pthreads.
+   pthreads. Done (`110b55cff`, `81e087c00`): `<utmp.h>`, `<utmpx.h>`,
+   `<lastlog.h>`, their 16 calls, the three `_PATH_` accounting macros and
+   their probes and runners are gone, recorded as the `utmp-cut-v1`
+   exclusion. `login_tty` stays and is declared in `<pty.h>`. Rebuilt against
+   the cut product (`libc.a` `263cf8df…`), crabc-linked XSH is still
+   byte-identical at `df64629c…` in two fresh target directories (same
+   recipe as the second slice), and its startup and SQLite rows print the
+   same output natively.
 4. Investigate the `mdevd` and `mdevd-coldplug` boundary. Prefer static
    builds or existing XSH/Laputa mechanisms; report the smallest path, with no
    new libc or loader scope. Done: the
@@ -149,17 +163,14 @@ inventory required the public headers to equal the frozen oracle, and
 `compat/crabc-rs/coverage.toml` was pinned by digest in the immutable
 settlement.
 
-The owner directed the migration on 2026-12-13, and it has landed. Scope cuts
-are recorded as groups in `missing_reference_declaration_group` in
-`header_callable_disposition.toml`, each naming its callables, removed
-public headers and reason. The header matrices and the validator subtract
-recorded cuts from the pinned-musl baseline, and an unrecorded removal still
-fails. The frozen AArch64 settlement now records each capability-ledger
-change as a transition
-([scope cuts and settlement transitions](evidence/x86-aarch64-parity-inventory.md#scope-cuts-and-settlement-transitions)).
+The owner directed the migration on 2026-12-13, and it has landed. Removals
+are recorded as exclusions in `compat/x86_64/public-surface.toml`, each
+naming its callables, removed public headers and reason, and the owned static
+product build checks the product against it; an unrecorded removal fails
+([public-surface contract](evidence/x86-aarch64-parity-inventory.md#public-surface-contract)).
 **Cuts landed, 2026-12-13 (`d38f7e672`).** The native header-closure
-runners now derive their rosters from the cut record (CRAB-35 closed). Seven
-families are cut, each with its group and settlement transition: `ether`
+runners derive their rosters from the recorded exclusions (CRAB-35 closed).
+Seven families are cut: `ether`
 (with `netinet/ether.h`), `insque`/`remque`, `a64l`/`l64a` (with
 `crabc_rs::numeric`), `getusershell` and its pair, `cuserid`, `getpass`,
 and `lfind`/`lsearch` (with the facade's linear-search helpers). Rebuilt
@@ -168,11 +179,10 @@ byte-identical at `cea5da89…`, so the step 1 and step 3 results carry over
 unchanged. One of four fresh builds, made right after a failed attempt in
 the same tree, gave `507d7222…` instead; the cause is not established.
 
-**Second slice landed, 2026-12-13 (`a82e9f3aa`).** The cut record now removes
-non-callable declarations too: a group lists `declarations` (enum, macro, record,
-typedef or variable names) beside its callables and headers, and the rustix
-harness counts a cut variable as recorded. Nine more groups landed, each with
-its settlement transition:
+**Second slice landed, 2026-12-13 (`a82e9f3aa`).** Exclusions cover
+non-callable declarations too: an exclusion lists `declarations` (enum, macro,
+record, typedef or variable names) beside its callables and headers, and the
+rustix harness counts a cut variable as recorded. Nine more groups landed:
 
 - `getdate` with `getdate_err`, file handles (`name_to_handle_at`,
   `open_by_handle_at`, `struct file_handle`, `MAX_HANDLE_SZ`), `hsearch`
@@ -202,8 +212,7 @@ The startup script (`ready`) and the SQLite example (`1 rows updated`,
 Steps 1 and 3 were qualified on `cea5da89…`. The new binary is the same code
 in a different order; no guest rerun was made on `a3e50e7f…`.
 
-**Third slice landed, 2026-12-13 (`801a381f8`).** Eight family commits cut these,
-each with its group and settlement transition:
+**Third slice landed, 2026-12-13 (`801a381f8`).** Eight family commits cut these:
 
 - crypt and legacy DES (`crypt`, `crypt_r`, `encrypt`, `setkey`, `<crypt.h>`,
   `struct crypt_data`) and `fmtmsg` with `<fmtmsg.h>`, together with their
@@ -220,16 +229,13 @@ each with its group and settlement transition:
   `rand`, `srand` and `rand_r` stay;
 - `ioperm` and `iopl`; the `<sys/io.h>` inline port I/O and `arch_prctl` stay.
   Neither name is in the measured AArch64 boundary, so this cut changes no
-  capability. The settlement chain now lets a transition repeat the previous
-  ledger digest only when every cut it names is x86-only (no header,
-  declaration or private export, and no measured AArch64 symbol);
+  capability;
 - nameser: `ns_initparse`, `ns_name_uncompress`, `ns_parserr`, `ns_put16` and
   `ns_put32`, with the `NS_PUT16`, `NS_PUT32`, `PUTSHORT` and `PUTLONG` macros.
   `ns_get16`, `ns_get32` and `ns_skiprr` stay. The dynamic library no longer
   exports the three parsers; the resolver's address and PTR answer readers
-  keep them as private functions. The cut record gained `macro_members` for
-  the two function-like macros, and the disposition now counts a missing
-  function-like macro beside a missing function.
+  keep them as private functions. The exclusion lists the two function-like
+  macros under `macro_callables`.
 
 The libc-test chain units that called a cut symbol fail honestly. Each commit
 passed the pinned-image acceptance: every generator `--check`, the cargo
@@ -253,12 +259,6 @@ the static replacement roster, `bits/syscall.h` and the syscall table in
 
 Not cut, with the reason:
 
-- utmp. Only `updwtmp`, `updwtmpx`, `utmpname` and `utmpxname` are in the cut
-  set; `getutent`, `getutxent` and the rest stay. `utmpname` and `utmpxname` are
-  the only way to point the retained cursor and database functions at a
-  non-default file, so the retained real-file checks (`tests/utmp_databases.rs`
-  and its fixture) could no longer run. The owned runtime's `owned_utmpx`
-  stubs have their own runner.
 - C11 threads (`threads.h`, `mtx_*`, `cnd_*`, `thrd_*`, `tss_*`, `call_once`).
   The retained pthread probes use the C11 spelling to assert C11 behavior, not
   as scaffolding, so replacing it with pthread calls changes what they prove.
@@ -301,8 +301,8 @@ and allocator promotion work; checkpoint any in-flight run rather than discard
 its evidence. Do not wait for full F3 or finish the Rust mimalloc port/mallocng
 promotion before beginning this campaign. Existing correctness regressions that
 affect retained scope remain open. The [previous roadmap](https://github.com/joshuarli/crabc/blob/aeecc2cba227ca6f70bf7c4f8851d22b3c54ba2e/docs/roadmap.md)
-is the exact handoff for old runs, not a second active queue. The retained
-[plan](../plan.md) and historical validators describe F0–F3 only until migrated.
+is the exact handoff for old runs, not a second active queue. The
+[F0–F3 record](#f0f3-record) keeps what still binds from that campaign.
 
 ## Investment gate (N0, before substantial implementation)
 
@@ -643,3 +643,67 @@ link-admission gaps, prove static linkage and bound potential value. N1 may
 inspect/stage the donor and run the baseline within the N0 cap; no full
 allocator or ABI rewrite before the investment decision. No work on
 expanding musl parity, speculative portability or generic allocator coverage.
+
+## F0–F3 record
+
+The native campaign superseded the F0–F3 feature-completion campaign. Its plan
+and the F3 measurement log stay in Git (`git show 45b7bdcdd:plan.md`); the facts
+below are still cited or still bind.
+
+### F2 acceptance
+
+F2, the D25 dual-native correctness milestone, was accepted on 2026-12-01 at
+`61f6b56faaa6843c4baab9c5b8eb4b9915141042` on `candidate/arm-cand4` (main plus
+the provisional declaration). Both native candidates completed all 86 steps with
+`complete: true`, `fresh: true` and all seven correctness gates
+(`compat.abi-differential`, `compat.posix-process`, `compat.resolver-network`,
+`compat.loader-corpus`, `consumer.rust-std-lto`, `consumer.source-build`,
+`capability.accounting`). `performance.release` was deferred under D23.
+
+| Native | Product source sha256 | Candidate evidence |
+| --- | --- | --- |
+| x86-64 | `9a45af5c…7ab573a2` | threadripper `~/repos/crabc/.work/wt/x86-cand4`: `.work/x86_64/feature-complete/summary.json`, chain `.work/x86_64/qualification-receipts/chain-capability.accounting-1796092838498176602-cqfaoeee/receipt.json` |
+| AArch64 | `0cbf0956…b79f1ef9` | ctrs devbox `crabc:/work/crabc/.work/wt/arm-cand4`: `.work/aarch64/feature-complete/summary.json`, chain `.work/aarch64/qualification-receipts/chain-capability.accounting-1795996593825193046-hlmkeq6n/receipt.json` |
+
+Core images were x86-64 `sha256:b243d937…` and AArch64 `sha256:7b7cd03d…`
+(the 2026-11-22 build of `6161b069d`, rustc `nightly-2026-11-09`). Both hosts
+used 4 KiB pages; 16 and 64 KiB pages are untested. zlib 1.3.1's `example` and
+`minigzip` built through the installed static sysroot of the accepted x86
+product and passed. Unresolved and not claimed fixed: CRAB-6, CRAB-11's
+`getset` progress proof, CRAB-24 and the CRAB-9/CRAB-10 debt. F2 qualified no
+performance and claimed no public x86 support. The native campaign superseded
+F3, the performance rebaseline, before it completed.
+
+### Performance waiver (D23)
+
+D23 (owner decision, 2026-11-12) waived every runtime performance and
+resource-efficiency gate until F2: time, throughput, latency, instruction and
+syscall counts, musl ratios, RSS, PSS and peak memory, allocation counts and
+size budgets. A skipped cost gate stays deferred, never passed, and an observed
+regression stays observed. Memory safety, ownership, allocation-failure
+behavior, lifecycle leaks, bounded parsing, termination, race freedom and
+hardening remained correctness obligations. Native measurement now follows
+[Acceptance and measurement](#acceptance-and-measurement).
+
+### Preserved decisions
+
+- **D1/D9:** allocator-attributed observations stay labeled, never hidden.
+- **D2:** generated musl assembly and its generators stay untouched.
+- **D20:** one definition of each `mem*` symbol in `libc.so`; self-relocation
+  makes no `mem*` call.
+- **D21:** hardening outranks cost.
+- **D22:** qualification tests caller-visible behavior, not per-symbol ELF or
+  receipt proofs.
+- **Math reference (closed):** `7a8839caf`/`f3edf363c` admit exact corrected
+  binary64 power identities and `f4aa674bf` bounds arm64 musl departures by
+  named difference contracts with rejection tests. A new failing math case is
+  an ordinary blocker; never trim the libc-test aggregate.
+- **Runtime hardening:** PIE, non-executable stacks, page-level W^X, effective
+  RELRO, eager binding and explicit library search rules stay mandatory under
+  the selected [profile](../COMPATIBILITY-PROFILE.md#runtime-hardening-profiles).
+  Each change runs its area's protection and failure-path tests.
+- **Branches and worktrees:** existing `archive/*`, `cohort/*`,
+  `integration/*`, `lane/*`, `parked/*`, `proof/*`, `recovery/*` and
+  `review/*` branches are not adopted automatically, and parked allocator
+  branches are never merged. `git worktree list` is authoritative; never delete
+  unique source, failed evidence or unresolved ignored files.

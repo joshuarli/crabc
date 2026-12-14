@@ -21,7 +21,7 @@ on branches under [CRAB-8](../rfc/CRAB-8-linux-aarch64-feature-completion.md).
    libc. The owner reopened its development on Linux/AArch64 on 2026-11-27; promotion still needs its own evidence. Paused
    AArch64 retains its private Rust-only no-page lifecycle dependency beside
    the C backend; that boundary does not route allocations. See
-   [`allocator.md`](allocator.md) and [allocator work](../../plan.md#allocator-work).
+   [`allocator.md`](allocator.md) and [allocator work](../roadmap.md#allocator-xsh-first-asterinas-aware).
 6. `crabc-rs` is the idiomatic Rust facade. It consumes `crabc-core` directly
    for typed native operations and never treats the C ABI as its syscall API.
 7. `compat`, `tests`, and `libc-test-harness` are executable evidence. They
@@ -80,7 +80,7 @@ harness-local READMEs describe each evidence runner.
 ## Native x86-64 runtime hardening
 
 The [selected profiles](../../COMPATIBILITY-PROFILE.md#runtime-hardening-profiles)
-define observable policy; [plan.md](../../plan.md#runtime-hardening) is the
+define observable policy; [the roadmap](../roadmap.md#preserved-decisions) is the
 only implementation sequence. The following ownership and protection
 requirements apply to active native x86-64. They do not change the existing
 AArch64 CRT specification.

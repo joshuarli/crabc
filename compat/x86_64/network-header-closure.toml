@@ -20,8 +20,6 @@ source_owners = [
   "compat/x86_64/byte_strings_header_abi_probe.cpp",
   "compat/x86_64/run_byte_strings_header_abi.sh",
   "compat/x86_64/header_abi_matrix.py",
-  "compat/x86_64/header_declaration_macro_visibility_matrix.py",
-  "compat/x86_64/header_callable_visibility_matrix.py",
   "compat/x86_64/tcp_header_abi_probe.c",
   "compat/x86_64/tcp_header_abi_probe.cpp",
   "compat/x86_64/run_tcp_header_abi.sh",

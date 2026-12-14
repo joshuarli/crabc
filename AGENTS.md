@@ -25,9 +25,11 @@ Run focused builds and native tests in the pinned x86 images. See [check environ
 
 ```sh
 scripts/lanes/rust-check.sh cargo check -q --locked -p <non-allocator-crate>
-python3 -B scripts/test_python.py --module <dispatcher_test.py>
-scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --module <toolchain_test.py>
+python3 -B scripts/test_python.py --module <test.py>
+python3 -B scripts/test_python.py --all
+scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all
 python3 compat/x86_64/validate_parity_ledger.py
+python3 -B compat/x86_64/public_surface.py
 ./scripts/dev-x86_64.sh campaign-status
 ./scripts/dev-x86_64.sh qualification-candidate --work .work/x86_64/feature-complete --profile correctness
 ./scripts/dev-x86_64.sh --help
@@ -47,7 +49,7 @@ python3 compat/x86_64/validate_parity_ledger.py
 - Tests exercise behavior; validators check shared structure and actual evidence. No per-artifact validators, source-literal/prose-count tests, duplicate status files or report/receipt frameworks.
 - AArch64 Linux runs only natively in its arm64 Linux VM, never emulated or on a macOS bind mount. The macOS `crabc-rs` backend runs natively on macOS.
 - Do not run `./scripts/dev-x86_64.sh image` unless a plan step says so; a rebuild must be followed by a re-pin of `compat/x86_64/core_image.py`.
-- Never hand-edit generated `COMPATIBILITY.md`; old AArch64 manifests and their digested inputs are superseded by CRAB-8 evidence and never refreshed to absorb drift.
+- Never hand-edit generated `COMPATIBILITY.md`; old AArch64 manifests and the frozen AArch64 settlement are historical records, not gates; CRAB-8 evidence supersedes them.
 
 ## Where things are
 
@@ -55,7 +57,7 @@ python3 compat/x86_64/validate_parity_ledger.py
 | --- | --- |
 | Build and installation | [docs/build-and-install.md](docs/build-and-install.md) |
 | Development workflow | [docs/development.md](docs/development.md) |
-| Roadmap and resume status | [docs/roadmap.md](docs/roadmap.md); historical qualification: [plan.md](plan.md) |
+| Roadmap, resume status and F0–F3 record | [docs/roadmap.md](docs/roadmap.md) |
 | Native consumer/build closure and N0 evidence | [docs/evidence/native-consumer-closure.md](docs/evidence/native-consumer-closure.md), [Forge integration](docs/roadmap.md#forge-integration) |
 | Scope, oracles, dependencies and safety | [docs/scope.md](docs/scope.md) |
 | Selected behavior and hardening | [COMPATIBILITY-PROFILE.md](COMPATIBILITY-PROFILE.md) |

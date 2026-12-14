@@ -12,6 +12,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "host"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 WORK = ROOT / ".work/calendar-component-dispatch-tests"

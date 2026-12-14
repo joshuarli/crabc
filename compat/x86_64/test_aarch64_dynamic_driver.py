@@ -9,6 +9,8 @@ import unittest
 
 import owned_dynamic_elf as elf
 
+TEST_ENVIRONMENT = "aarch64"
+
 
 class Aarch64DynamicOptions(unittest.TestCase):
     def test_search_and_hash_choices(self):

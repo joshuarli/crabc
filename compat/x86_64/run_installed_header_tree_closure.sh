@@ -17,14 +17,14 @@ readonly MUSL_ORACLE_RUNNER="$ROOT_DIR/compat/x86_64/run_musl_oracle.sh"
 readonly MUSL_ORACLE_PROBE="$ROOT_DIR/compat/x86_64/musl_oracle_probe.c"
 readonly LINUX_UAPI_RUNNER="$ROOT_DIR/compat/x86_64/run_linux_5_10_uapi.sh"
 readonly INVENTORY="$ROOT_DIR/compat/x86_64/public_headers.txt"
-readonly SCOPE_CUT_RECORD="$ROOT_DIR/compat/x86_64/header_callable_disposition.py"
-readonly SCOPE_CUT_CONTRACT="$ROOT_DIR/compat/x86_64/header_callable_disposition.toml"
+readonly PUBLIC_SURFACE_CHECK="$ROOT_DIR/compat/x86_64/public_surface.py"
+readonly PUBLIC_SURFACE_CONTRACT="$ROOT_DIR/compat/x86_64/public-surface.toml"
 readonly CXX_CLOSURE_PROBE="$ROOT_DIR/compat/x86_64/header_cxx_closure.cpp"
 readonly REPORT_DIR="$ROOT_DIR/compat/reports/x86_64/installed-header-tree-closure"
 readonly REPORT_PATH="$REPORT_DIR/latest.tsv"
-# The counts are the pinned-musl baseline. Whole headers that the scope-cut
-# record removes leave the installed tree, so the candidate and record counts
-# are derived from it below.
+# The counts are the pinned-musl baseline. Headers excluded in
+# public-surface.toml leave the installed tree, so the candidate and record
+# counts are derived from the exclusions below.
 readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183
 readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=190
 readonly EXPECTED_PROFILE_COUNT=7
@@ -165,10 +165,10 @@ prepare_materialized_runner() {
     copy_runner_input "$LINUX_UAPI_RUNNER" "$project_root/compat/x86_64/run_linux_5_10_uapi.sh"
     copy_runner_input "$INVENTORY" "$project_root/compat/x86_64/public_headers.txt"
     copy_runner_input "$CXX_CLOSURE_PROBE" "$project_root/compat/x86_64/header_cxx_closure.cpp"
-    # The copied runner reads the scope-cut record to reconcile its tree.
-    copy_runner_input "$SCOPE_CUT_RECORD" "$project_root/compat/x86_64/header_callable_disposition.py"
-    copy_runner_input "$SCOPE_CUT_CONTRACT" "$project_root/compat/x86_64/header_callable_disposition.toml"
-    for module in header_callable_extension_contract header_callable_linkage_audit; do
+    # The copied runner reads the exclusions to reconcile its tree.
+    copy_runner_input "$PUBLIC_SURFACE_CHECK" "$project_root/compat/x86_64/public_surface.py"
+    copy_runner_input "$PUBLIC_SURFACE_CONTRACT" "$project_root/compat/x86_64/public-surface.toml"
+    for module in header_callable_extension_contract; do
         copy_runner_input "$ROOT_DIR/compat/x86_64/$module.py" "$project_root/compat/x86_64/$module.py"
     done
 
@@ -200,9 +200,9 @@ done
 [ -f "$MUSL_ORACLE_PROBE" ] || fail "missing pinned musl oracle probe"
 [ -f "$INVENTORY" ] || fail "missing checked-in public-header inventory"
 [ -f "$CXX_CLOSURE_PROBE" ] || fail "missing focused C++ header-closure probe"
-[ -f "$SCOPE_CUT_RECORD" ] && [ -f "$SCOPE_CUT_CONTRACT" ] || fail "missing scope-cut record"
-scope_cut_headers="$(python3 -B "$SCOPE_CUT_RECORD" --scope-cut-headers)" ||
-    fail "cannot read the scope-cut record"
+[ -f "$PUBLIC_SURFACE_CHECK" ] && [ -f "$PUBLIC_SURFACE_CONTRACT" ] || fail "missing public-surface contract"
+scope_cut_headers="$(python3 -B "$PUBLIC_SURFACE_CHECK" --excluded-headers)" ||
+    fail "cannot read the public-surface exclusions"
 scope_cut_count=0
 if [ -n "$scope_cut_headers" ]; then
     scope_cut_count="$(printf '%s\n' "$scope_cut_headers" | wc -l | tr -d '[:space:]')"

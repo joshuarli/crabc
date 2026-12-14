@@ -19,6 +19,8 @@ import owned_posix_product_evidence as product_evidence
 import io
 import tarfile
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import build_x86_64_owned_dynamic_sysroot as producer
 import build_x86_64_owned_combined_sysroot as combined

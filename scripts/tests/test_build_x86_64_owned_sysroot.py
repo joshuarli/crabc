@@ -15,6 +15,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "build_x86_64_owned_sysroot.py"

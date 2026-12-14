@@ -16,6 +16,8 @@ import time
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 MODULE = ROOT / "compat/perf/x86_64_peers.py"

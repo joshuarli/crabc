@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[3]
 LEDGER = ROOT / "compat/x86_64/parity.toml"
 STATIC_EXPORTS = ROOT / "compat/x86_64/static_c_abi_exports.txt"
-DISPOSITION = ROOT / "compat/x86_64/header_callable_disposition.toml"
+SURFACE = ROOT / "compat/x86_64/public-surface.toml"
 QUALIFICATION = ROOT / "compat/x86_64/owned_dynamic_qualification.py"
 PRODUCT = ROOT / "compat/x86_64/dynamic-product.toml"
 DISPATCHER = ROOT / "scripts/dev-x86_64.sh"
@@ -30,19 +30,14 @@ class OwnedLegacyTimeTests(unittest.TestCase):
             for row in ledger["feature_archive"]
             if row["state"] == "verified"
         }
-        disposition = tomllib.loads(DISPOSITION.read_text(encoding="utf-8"))
-        deferred = {
-            member
-            for group in disposition["deferred_owner_group"]
-            for member in group["members"]
-        }
+        surface = tomllib.loads(SURFACE.read_text(encoding="utf-8"))
 
         self.assertTrue({"times"} <= set(owned_static["additive_callables"]))
         exports = set(STATIC_EXPORTS.read_text(encoding="utf-8").splitlines())
         self.assertTrue({"getitimer", "setitimer", "ualarm"} <= exports)
         self.assertNotIn("x86-interval-timers", verified)
         self.assertNotIn("x86-ualarm", verified)
-        self.assertFalse({"times"} & deferred)
+        self.assertIn("times", surface["callables"])
 
         for path in (QUALIFICATION, PRODUCT, DISPATCHER):
             self.assertIn("legacy-time", path.read_text(encoding="utf-8"))

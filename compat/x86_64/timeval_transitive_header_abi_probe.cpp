@@ -8,20 +8,12 @@
 
 #include <stddef.h>
 
-#if (defined(CRABC_TIMEVAL_TARGET_SYS_TIME) + defined(CRABC_TIMEVAL_TARGET_UTMPX) + \
-     defined(CRABC_TIMEVAL_TARGET_UTMP) + defined(CRABC_TIMEVAL_TARGET_LASTLOG) + \
-     defined(CRABC_TIMEVAL_TARGET_SYS_TIMEX)) != 1
+#if (defined(CRABC_TIMEVAL_TARGET_SYS_TIME) + defined(CRABC_TIMEVAL_TARGET_SYS_TIMEX)) != 1
 #error "exactly one CRABC_TIMEVAL_TARGET_* selector is required"
 #endif
 
 #if defined(CRABC_TIMEVAL_TARGET_SYS_TIME)
 #include <sys/time.h>
-#elif defined(CRABC_TIMEVAL_TARGET_UTMPX)
-#include <utmpx.h>
-#elif defined(CRABC_TIMEVAL_TARGET_UTMP)
-#include <utmp.h>
-#elif defined(CRABC_TIMEVAL_TARGET_LASTLOG)
-#include <lastlog.h>
 #elif defined(CRABC_TIMEVAL_TARGET_SYS_TIMEX)
 #include <sys/timex.h>
 #else
@@ -33,24 +25,6 @@ static_assert(sizeof(struct timeval) == 16 && alignof(struct timeval) == 8,
 static_assert(__builtin_offsetof(struct timeval, tv_sec) == 0 &&
                   __builtin_offsetof(struct timeval, tv_usec) == 8,
               "x86 timeval offsets");
-
-#if defined(CRABC_TIMEVAL_TARGET_UTMPX) || defined(CRABC_TIMEVAL_TARGET_UTMP)
-static_assert(sizeof(struct utmpx) == 400 && alignof(struct utmpx) == 8,
-              "x86 utmpx ABI");
-static_assert(__builtin_offsetof(struct utmpx, ut_tv) == 344 &&
-                  __builtin_offsetof(struct utmpx, ut_addr_v6) == 360 &&
-                  __builtin_offsetof(struct utmpx, __unused) == 376,
-              "x86 utmpx timeval offsets");
-#endif
-
-#if defined(CRABC_TIMEVAL_TARGET_UTMP) || defined(CRABC_TIMEVAL_TARGET_LASTLOG)
-static_assert(sizeof(struct lastlog) == 296 && alignof(struct lastlog) == 8,
-              "x86 lastlog ABI");
-static_assert(__builtin_offsetof(struct lastlog, ll_time) == 0 &&
-                  __builtin_offsetof(struct lastlog, ll_line) == 8 &&
-                  __builtin_offsetof(struct lastlog, ll_host) == 40,
-              "x86 lastlog offsets");
-#endif
 
 #if defined(CRABC_TIMEVAL_TARGET_SYS_TIMEX)
 static_assert(sizeof(struct ntptimeval) == 32 && alignof(struct ntptimeval) == 8,

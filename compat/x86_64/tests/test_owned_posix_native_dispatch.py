@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "linux-host"
+
 ROOT = Path(__file__).resolve().parents[3]
 
 

@@ -8,7 +8,7 @@
 > acceptance is consumer-driven; see the roadmap.
 
 This file defines deliberate observable limits, not implementation progress.
-[AGENTS.md](AGENTS.md) owns engineering policy; [plan.md](plan.md) owns the
+[AGENTS.md](AGENTS.md) owns engineering policy; [the roadmap](docs/roadmap.md) owns the
 active completion contract. [COMPATIBILITY.md](COMPATIBILITY.md) contains
 generated measurements. A scope restriction does not require deleting correct
 existing functionality merely because it exceeds the minimum.
@@ -54,7 +54,7 @@ the selected musl comparison behavior, including existing static and dynamic
 non-PIE products and deferred `RTLD_LAZY` semantics. **Hardened** is an
 explicitly selected, separately built sysroot/interpreter/CRT profile with the
 restrictions below. These are requirements to implement and qualify;
-[plan.md](plan.md#runtime-hardening) records progress. They do not change the
+[the roadmap](docs/roadmap.md) records progress. They do not change the
 paused AArch64 profile or claim current hardened-product support.
 
 The hardened selection is fixed in product identity and build provenance.
@@ -96,7 +96,7 @@ flow protections are separate future enhancements, not implicit core gates.
 | --- | --- |
 | Locale | `C`, `POSIX`, `C.UTF-8`; cheap unambiguous UTF-8 aliases may normalize. C/POSIX stay byte-oriented. Unsupported names fail; no general locale database or language/collation packs. |
 | Encoding | Rust-facing UTF-8; C compatibility ASCII, UTF-8, UTF-16LE/BE and UTF-32LE/BE where required. No historical code-page catalog. |
-| Identity and system data | Conventional passwd/group, hosts, services and protocols files; no NSS/PAM/provider plugins. |
+| Identity and system data | Conventional passwd/group, hosts, services and protocols files; no NSS/PAM/provider plugins. Login accounting is not provided: no `<utmp.h>`, `<utmpx.h>` or `<lastlog.h>`, no `getut*`/`setut*`/`endut*`/`pututline`/`pututxline`/`utmpname`/`utmpxname`/`updwtmp`/`updwtmpx`, and no `_PATH_UTMP`, `_PATH_WTMP` or `_PATH_LASTLOG`. `login_tty` is declared in `<pty.h>`. |
 | DNS | Hosts/resolv.conf, A/AAAA/CNAME, search, ordinary getaddrinfo/getnameinfo, UDP with required TCP fallback, retry/failover. No DNSSEC, DoH/DoT, mDNS/service discovery or IDNA policy. |
 | Time zones | `TZ`, POSIX TZ syntax, tzfile and system zoneinfo. No bundled tzdata. |
 | Localization | At most small gettext-compatible ABI entries; no catalog/resource framework. |

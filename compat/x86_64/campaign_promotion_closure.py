@@ -17,7 +17,6 @@ import re
 import sys
 import tempfile
 
-import aarch64_parity_inventory as inventory
 import generate_qualification_manifest as manifest
 import owned_dynamic_qualification as dynamic
 import source_seal
@@ -179,9 +178,8 @@ def validate_promotion_closure(receipt_path: Path | None) -> dict:
     families = {row['id']: row for row in data['family']}
     require(all(families[name]['status'] == 'foundation-verified' for name in required),
             "functional prerequisite families remain incomplete")
-    capabilities = inventory.validate_inventory()
     require(all(row['contract_state'] == 'implemented-foundation'
-                for row in capabilities['capabilities']), "capability implementation remains incomplete")
+                for row in ledger.capability_states(data)), "capability implementation remains incomplete")
 
     sys.path.insert(0, str(ROOT))
     from scripts import build_x86_64_owned_sysroot as static_builder

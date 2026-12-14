@@ -12,8 +12,8 @@ unconfined AppArmor and seccomp profiles, and no network. The runner spends
 mount authority only for its disposable private devpts instance.
 
 The runner reports every source outcome independently. The product no longer
-provides `setkey` or `encrypt` (see the crypt scope cut in
-`header_callable_disposition.toml`), so the upstream cases that call them
+provides `setkey` or `encrypt` (see the crypt exclusion in
+`public-surface.toml`), so the upstream cases that call them
 fail to compile or link and are reported as such.
 
 Each fresh source copy first runs through pinned musl 1.2.6, then the supplied

@@ -11,6 +11,8 @@ import sys
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-host"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 CONTRACT_PATH = ROOT / "compat/allocator/x86_64-source-map-v3.5.0.json"

@@ -215,7 +215,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   campaign-all [--qualification-receipt PATH]  run the complete native x86 campaign gate sequence
   qualification-candidate --work DIR [--profile correctness|full] [--inputs FILE] [--through STEP] [--dry-run]  build one cohort, run family aggregates and selected gate producers; defaults to correctness with performance deferred until feature completion; restartable on revisions with the same product source
   routine-c-abi-matrix <family-id>  run checked routine C ABI evidence for one family
-  headers-layouts-aggregate  run finite non-promoting header accounting evidence
   image  build the pinned Linux/amd64 core-evidence image from the sources lock
   image-repro  build that image twice into fresh roots and require one image ID
   ci-image  load the cached or freshly built image archive and require exactly the pinned image ID
@@ -241,14 +240,9 @@ Native Linux/x86-64 staged-foundation evidence commands:
   candidate-header-closure  require isolated C11/C++17 public-header include closure
   installed-header-tree-closure  verify the materialized target-owned x86 public-header closure
   selected-header-install-projection  verify the private pinned-path x86 installed-header projection
-  header-callable-visibility-matrix  check all-header callable feature-visibility evidence
-  header-callable-disposition  check all-header callable ownership routing evidence
   project-header-extension-policy [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  prove reviewed direct project-header C/C++ types and owned-product linkage
   header-abi-matrix  check all-header callable and named noncallable ABI evidence
   header-record-layout-matrix  check all-header record byte-layout evidence
-  header-declaration-macro-visibility-matrix  check all-header declaration/macro feature-visibility evidence
-  header-callable-linkage-audit  audit declared x86 header callables against the static archive
-  header-callable-provider-linkage-audit  audit selected default/feature callable archive providers
   uapi-wrapper-matrix  verify the selected Linux 5.10 UAPI wrapper C/C++ ABI profile matrix
   stat-ftw-header-source-form  verify x86 sys/stat.h through ftw.h pinned-musl source forms
   param-header-source-form  verify x86 sys/param.h and sys/resource.h pinned-musl source forms
@@ -436,7 +430,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-regex [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  replay the installed TRE regex component against musl
   owned-wcsftime [DYNAMIC_SYSROOT]  compare installed wide calendar formatting with musl
   owned-c-abi-compat [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed search/gettext/diagnostic/allocation C ABI compatibility against musl
-  owned-utmpx [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify the complete inert musl utmpx source boundary
   owned-process-trio [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed clone/vfork/daemon semantics against musl
   owned-underscore-fork [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed _Fork against musl
   owned-native-allocator-fork [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed native-shadow fork/atfork allocation against musl
@@ -4014,9 +4007,6 @@ run_candidate_header_closure() {
     run_in_container bash /workspace/compat/x86_64/run_candidate_header_closure.sh
 }
 
-run_headers_layouts_aggregate() {
-    run_in_container bash /workspace/compat/x86_64/run_headers_layouts_aggregate.sh "$@"
-}
 
 run_installed_header_tree_closure() {
     run_in_container bash /workspace/compat/x86_64/run_installed_header_tree_closure.sh
@@ -4026,13 +4016,7 @@ run_selected_header_install_projection() {
     run_in_container bash /workspace/compat/x86_64/run_selected_header_install_projection.sh
 }
 
-run_header_callable_visibility_matrix() {
-    run_in_container bash /workspace/compat/x86_64/run_header_callable_visibility_matrix.sh
-}
 
-run_header_callable_disposition() {
-    run_in_container bash /workspace/compat/x86_64/run_header_callable_disposition.sh
-}
 
 run_project_header_extension_policy() {
     run_in_container bash /workspace/compat/x86_64/run_project_header_extension_policy.sh "$@"
@@ -4046,17 +4030,8 @@ run_header_record_layout_matrix() {
     run_in_container bash /workspace/compat/x86_64/run_header_record_layout_matrix.sh
 }
 
-run_header_declaration_macro_visibility_matrix() {
-    run_in_container bash /workspace/compat/x86_64/run_header_declaration_macro_visibility_matrix.sh
-}
 
-run_header_callable_linkage_audit() {
-    run_in_container bash /workspace/compat/x86_64/run_header_callable_linkage_audit.sh
-}
 
-run_header_callable_provider_linkage_audit() {
-    run_in_container bash /workspace/compat/x86_64/run_header_callable_provider_linkage_audit.sh
-}
 
 run_uapi_wrapper_matrix() {
     run_in_container bash /workspace/compat/x86_64/run_uapi_wrapper_matrix.sh
@@ -6346,7 +6321,7 @@ case "$command" in
     native-thread-signal-abi) ;;
     owned-system-cancellation) ;;
     owned-rand|downstream-consumer|downstream-consumer-fetch) ;;
-    owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-c-abi-compat|owned-utmpx|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
+    owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-c-abi-compat|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
     owned-assert|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-native-allocator-dso) ;;
     owned-process-globals) ;;
     owned-pthread-spin) ;;
@@ -6376,16 +6351,10 @@ case "$command" in
     consumer-rust-std-lto|consumer-rust-std-lto-vendor) ;;
     linux-5-10-uapi) ;;
     candidate-header-closure) ;;
-    headers-layouts-aggregate) ;;
     installed-header-tree-closure) ;;
     selected-header-install-projection) ;;
-    header-callable-visibility-matrix) ;;
-    header-callable-disposition) ;;
     header-abi-matrix) ;;
     header-record-layout-matrix) ;;
-    header-declaration-macro-visibility-matrix) ;;
-    header-callable-linkage-audit) ;;
-    header-callable-provider-linkage-audit) ;;
     uapi-wrapper-matrix) ;;
     stat-ftw-header-source-form) ;;
     param-header-source-form) ;;
@@ -6558,7 +6527,7 @@ case "$command" in
             set -- "${POSIX_REPLAY_ARGUMENTS[@]}"
         fi
         ;;
-    owned-rand|owned-aio|owned-posix-filesystem|owned-process-control|owned-posix-signals|owned-posix-composition|owned-credentials-profile|owned-environment-lifecycle|owned-kernel-residual|owned-linux-control|owned-dynamic-spawn|owned-c-abi-compat|owned-utmpx|owned-account-files|owned-locale|owned-stdio|owned-numeric-calendar|owned-math-fenv-all-entry|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-syslog|owned-system-cancellation|owned-signal-helpers|owned-pthread-signal|owned-posix-timers|owned-dynamic-io-cancellation|project-header-extension-policy|owned-regex)
+    owned-rand|owned-aio|owned-posix-filesystem|owned-process-control|owned-posix-signals|owned-posix-composition|owned-credentials-profile|owned-environment-lifecycle|owned-kernel-residual|owned-linux-control|owned-dynamic-spawn|owned-c-abi-compat|owned-account-files|owned-locale|owned-stdio|owned-numeric-calendar|owned-math-fenv-all-entry|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-syslog|owned-system-cancellation|owned-signal-helpers|owned-pthread-signal|owned-posix-timers|owned-dynamic-io-cancellation|project-header-extension-policy|owned-regex)
         prepare_owned_posix_replay_arguments "$command" "$@"
         set -- "${POSIX_REPLAY_ARGUMENTS[@]}"
         ;;
@@ -6828,10 +6797,6 @@ case "$command" in
         ensure_image
         run_candidate_header_closure
         ;;
-    headers-layouts-aggregate)
-        ensure_image
-        run_headers_layouts_aggregate "$@"
-        ;;
     installed-header-tree-closure)
         [ "$#" -eq 0 ] || fail "installed-header-tree-closure takes no arguments"
         ensure_image
@@ -6841,16 +6806,6 @@ case "$command" in
         [ "$#" -eq 0 ] || fail "selected-header-install-projection takes no arguments"
         ensure_image
         run_selected_header_install_projection
-        ;;
-    header-callable-visibility-matrix)
-        [ "$#" -eq 0 ] || fail "header-callable-visibility-matrix takes no arguments"
-        ensure_image
-        run_header_callable_visibility_matrix
-        ;;
-    header-callable-disposition)
-        [ "$#" -eq 0 ] || fail "header-callable-disposition takes no arguments"
-        ensure_image
-        run_header_callable_disposition
         ;;
     project-header-extension-policy)
         ensure_image
@@ -6865,21 +6820,6 @@ case "$command" in
         [ "$#" -eq 0 ] || fail "header-record-layout-matrix takes no arguments"
         ensure_image
         run_header_record_layout_matrix
-        ;;
-    header-declaration-macro-visibility-matrix)
-        [ "$#" -eq 0 ] || fail "header-declaration-macro-visibility-matrix takes no arguments"
-        ensure_image
-        run_header_declaration_macro_visibility_matrix
-        ;;
-    header-callable-linkage-audit)
-        [ "$#" -eq 0 ] || fail "header-callable-linkage-audit takes no arguments"
-        ensure_image
-        run_header_callable_linkage_audit
-        ;;
-    header-callable-provider-linkage-audit)
-        [ "$#" -eq 0 ] || fail "header-callable-provider-linkage-audit takes no arguments"
-        ensure_image
-        run_header_callable_provider_linkage_audit
         ;;
     uapi-wrapper-matrix)
         [ "$#" -eq 0 ] || fail "uapi-wrapper-matrix takes no arguments"
@@ -7765,10 +7705,6 @@ case "$command" in
         [ "$#" -eq 0 ] || fail "owned-atfork-registry takes no arguments"
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_atfork_registry.sh
-        ;;
-    owned-utmpx)
-        ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_utmpx.sh "$@"
         ;;
     owned-c-abi-compat)
         ensure_image

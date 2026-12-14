@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
 """Emit the current x86-64 parity campaign state as canonical JSON.
 
-The report is a view over the validated frozen AArch64 baseline and current
-``parity.toml``.  It is intentionally not a checked-in status snapshot: a
+The report is a view over the validated ``parity.toml`` and the capability
+rows of ``compat/crabc-rs/coverage.toml`` it maps.  It is intentionally not a checked-in status snapshot: a
 family, capability, or gate changes only when its source contract changes.
 
 The dispatcher-facing interface is deliberately small:
 
 * ``python3 compat/x86_64/campaign_report.py`` writes the whole report to
   stdout.
-* ``--family ID`` writes one required-family view while retaining the frozen
+* ``--family ID`` writes one required-family view while retaining the campaign
   identity and report schema needed to interpret it.
 * ``--output PATH`` writes the same canonical JSON to a file instead.
 
-This script performs no evidence execution.  It validates the frozen baseline
-and ledger accounting before it reports their current declared state; the
+This script performs no evidence execution.  It validates the ledger accounting before it reports their current declared state; the
 commands in the result name the native evidence which must prove a transition.
 """
 
@@ -29,7 +28,6 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-import aarch64_parity_inventory as inventory
 import core_image
 import dynamic_product_contract as dynamic_product
 import generate_c_abi_evidence_matrix as c_abi_matrix
@@ -92,8 +90,7 @@ def require(condition: bool, message: str) -> None:
 
 def load_validated_campaign_inputs() -> tuple[
     dict[str, Any],
-    dict[str, Any],
-    dict[str, Any],
+    list[dict[str, str]],
     dict[str, Any],
     dict[str, Any],
     dict[str, Any],
@@ -102,17 +99,15 @@ def load_validated_campaign_inputs() -> tuple[
 ]:
     """Normalize independent validator failures at the campaign boundary."""
     try:
-        frozen_baseline = inventory.validate_frozen_baseline()
         data = load_ledger()
         ledger.validate_ledger(data)
-        inventory_report = inventory.build_inventory()
+        capabilities = ledger.capability_states(data)
         static_product_contract = load_static_product_contract()
         dynamic_product_report = validate_dynamic_product_contract()
         matrix_report = validate_routine_c_abi_matrix()
         qualification_manifest_report = validate_qualification_manifest()
         tls_runtime_v1_report = validate_tls_runtime_v1_contract()
     except (
-        inventory.InventoryError,
         ledger.LedgerError,
         static_product.StaticProductError,
         dynamic_product.ProductContractError,
@@ -122,9 +117,8 @@ def load_validated_campaign_inputs() -> tuple[
     ) as error:
         raise CampaignReportError(f"campaign input validation failed: {error}") from error
     return (
-        frozen_baseline,
         data,
-        inventory_report,
+        capabilities,
         static_product_contract,
         dynamic_product_report,
         matrix_report,
@@ -455,9 +449,8 @@ def build_report(qualification_receipt: Path | None = None) -> dict[str, Any]:
     # emitted from stale AArch64 identity, malformed capability accounting, or
     # an invalid family dependency graph.
     (
-        frozen_baseline,
         data,
-        inventory_report,
+        capability_rows,
         static_product_contract,
         dynamic_product_report,
         matrix_report,
@@ -491,12 +484,6 @@ def build_report(qualification_receipt: Path | None = None) -> dict[str, Any]:
             and qualification_manifest_report.get("deferred_gate_ids") == list(qualification_manifest.deferred_gate_ids(profile)),
             "qualification manifest profile scope drifted")
 
-    capability_rows = inventory_report.get("capabilities")
-    require(isinstance(capability_rows, list), "derived parity inventory has no capabilities")
-    require(
-        all(isinstance(row, Mapping) for row in capability_rows),
-        "derived parity inventory capability row is invalid",
-    )
     capabilities = [dict(row) for row in capability_rows]
 
     family_rows: list[dict[str, Any]] = []
@@ -729,7 +716,6 @@ def build_report(qualification_receipt: Path | None = None) -> dict[str, Any]:
     )
     return {
         "schema": SCHEMA,
-        "frozen_baseline": frozen_baseline,
         "campaign": {
             "core_images": {
                 "x86_64": core_image.CORE_IMAGE_ID,
@@ -819,7 +805,6 @@ def select_family(report: Mapping[str, Any], family_id: str) -> dict[str, Any]:
     require(family is not None, f"unknown required family: {family_id}")
     return {
         "schema": SCHEMA,
-        "frozen_baseline": report.get("frozen_baseline"),
         "campaign": report.get("campaign"),
         "family": family,
         "capabilities": [
@@ -859,7 +844,6 @@ if __name__ == "__main__":
         CampaignReportError,
         dynamic_product.ProductContractError,
         c_abi_matrix.MatrixError,
-        inventory.InventoryError,
         ledger.LedgerError,
         qualification_manifest.QualificationManifestError,
         tls_runtime_v1.TlsRuntimeContractError,

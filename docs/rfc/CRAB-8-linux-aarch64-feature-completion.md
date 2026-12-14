@@ -3,7 +3,7 @@
 Status: accepted 2026-11-18 — the owner took every recommendation in D1–D6.
 The host is an arm64 devbox on the owner's ctrs engine on the Apple Silicon Mac
 (OrbStack until 2026-11-28; see [Host setup](#host-setup-ctrs-devbox)).
-[`plan.md`](../../plan.md) records it as the campaign after F2.
+The retired `plan.md` recorded it as the campaign after F2.
 
 ## Summary
 

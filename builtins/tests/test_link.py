@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,9 @@ TARGET = "aarch64-unknown-linux-musl"
 def run(command: list[str]) -> str:
     completed = subprocess.run(command, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return completed.stdout
+
+
+LLVM_TOOLS = ("clang", "ld.lld", "llvm-ar", "llvm-nm")
 
 
 def aarch64_rust_target_installed() -> bool:
@@ -39,6 +43,9 @@ class ArchiveLinkTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         if not aarch64_rust_target_installed():
             raise unittest.SkipTest(f"Rust target {TARGET} is not installed")
+        missing = [tool for tool in LLVM_TOOLS if shutil.which(tool) is None]
+        if missing:
+            raise unittest.SkipTest(f"LLVM tools are not installed: {', '.join(missing)}")
 
     def test_archive_resolves_compiler_emitted_integer_division_helpers(self) -> None:
         with tempfile.TemporaryDirectory(prefix="crabc-builtins-link-") as temporary:
@@ -180,7 +187,9 @@ class HostedArchiveLinkContractTests(unittest.TestCase):
             if command[0] == sys.executable:
                 inputs = builder.audit_source()
                 self.assertEqual([row["path"] for row in inputs],
-                                 ["Cargo.toml", "Cargo.lock", "build.py", "provenance.toml", "src/lib.rs"])
+                                 ["Cargo.toml", "Cargo.lock", "build.py", "provenance.toml",
+                                  "aarch64-helper-exports.txt", "aarch64-helper-symbols.txt",
+                                  "src/lib.rs", "src/aarch64_complex.rs", "src/aarch64_binary128.rs"])
                 compile_command = builder.compiler_command(("mock-rustc",), pathlib.Path(command[-1]).with_suffix('.o'))
                 self.assertIn(builder.TARGET, compile_command)
                 self.assertIn(str(builder.SOURCE), compile_command)

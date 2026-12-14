@@ -4,7 +4,8 @@
 # target directory under .work/<arch>. x86-64 keeps crabc-x86_64-mold-gcc and
 # the x86 feature-profile list; aarch64 builds for aarch64-unknown-linux-musl.
 # Run `scripts/lanes/rust-check.sh cargo fetch --locked` once in a fresh
-# checkout.
+# checkout. CRABC_RUST_CHECK_NETWORK selects the container's Docker network
+# (for example `none` for the offline Python modules).
 set -u
 root=$(git rev-parse --show-toplevel)
 script_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd) || exit
@@ -42,6 +43,9 @@ in_image() {
     set -- "$image" "$@"
     if [ -n "$common_directory" ]; then
         set -- --volume "$common_directory:$common_directory:ro" "$@"
+    fi
+    if [ -n "${CRABC_RUST_CHECK_NETWORK:-}" ]; then
+        set -- --network "$CRABC_RUST_CHECK_NETWORK" "$@"
     fi
     # Arena tests lock their complete 32-MiB caller-owned reservation.
     # Expected aborts retain status and stderr; core dumps can copy large mappings.

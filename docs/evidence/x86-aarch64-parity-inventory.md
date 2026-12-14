@@ -1,96 +1,65 @@
-# x86-64/AArch64 parity inventory
+# x86-64 capability accounting
 
-`compat/x86_64/aarch64_parity_inventory.json` is a checked snapshot generated
-from the AArch64 semantic-capability ledger, its pinned musl ABI/header oracle,
-and x86's promotion ledger plus header/export ratchets. It is deliberately not
-a feature checklist and does not count symbols as parity.
-
-The inventory classifies each AArch64 capability according to its owning x86
-promotion family:
+`validate_parity_ledger.capability_states` derives each capability of
+`compat/crabc-rs/coverage.toml` from the x86 family that owns it in
+`compat/x86_64/parity.toml`. The campaign report and the capability-completion
+gate read these states. They are not a feature checklist and do not count
+symbols as parity.
 
 - `implemented-foundation` means only that its family is an x86 native
   foundation, not that the whole public contract is complete.
-- `selected-private` means an explicitly recorded private x86 vertical owns
-  that capability inside a family that has not reached its own foundation state.
-- `missing` means the family still owes the capability to the promotion
-  program. It is not an unsupported-platform claim.
-- `unsupported_contracts` lists only x86 ledger surfaces explicitly excluded
-  from the promotion program; it is not inferred from absent symbols.
+- `selected-private` means a `verified_slice` of that family cites the
+  capability while the family has not reached its own foundation state.
+- `missing` means the family still owes the capability. It is not an
+  unsupported-platform claim.
 
-The derivation validates its own selected-record boundary before it reports a
-state: every `verified_slice` must name non-duplicate capabilities owned by
-that same family, no capability may be selected by two slices, verified record
-IDs are unique across slices and artifacts, and an artifact cannot carry a
-capability claim. Every selected slice or artifact must also carry nonempty
-native evidence whose records are all `verified` and have a command and scope.
-Its command must be the canonical two-word invocation of a checked-in x86 or
-CRT dispatcher, and its final dispatch arm must invoke a `run_*` verifier.
-That excludes build-only commands such as `image`, stale subcommands, and
-arbitrary shell text. A selected artifact cannot repeat the same canonical
-command: repetition is not independent native corroboration. These checks keep
-a malformed ledger from turning an unrelated or unproven capability into
-`selected-private` when the inventory runs on its own; they do not make that
-state a completion or promotion decision.
+The ledger validates the selected-record boundary: every `verified_slice`
+names non-duplicate capabilities owned by that same family, verified record
+IDs are unique, and every capability has exactly one owning family.
 
-The report also checks the pinned public header paths against the AArch64
-musl header oracle and records the selected x86 static-export ratchet only as
-boundary evidence. Neither measure establishes C ABI or runtime parity. The
-project's public header tree must equal that oracle minus the headers named by
-recorded scope cuts (see below), plus the project-only headers.
+The frozen AArch64 settlement (`aarch64_frozen_baseline.json`, its transition
+chain and the derived `aarch64_parity_inventory.json`) was retired as a gate on
+2026-12-14; its history stays in Git.
 
-`compat/x86_64/aarch64_frozen_baseline.json` is the immutable settlement
-record. It binds the full frozen source commit, capability and family counts,
-and SHA-256 digests of the AArch64 capability ledger, ABI manifest, and public
-header oracle. Run `python3 compat/x86_64/aarch64_parity_inventory.py`; normal
-validation first rejects drift from that record, then rejects drift from the
-checked x86-derived inventory. It intentionally has no `--write` or snapshot
-refresh path: rebaselining requires explicit user direction and a separately
-recorded old-to-new baseline transition.
+## Public-surface contract
 
-## Scope cuts and settlement transitions
+`compat/x86_64/public-surface.toml` is the one active contract for the
+public surface of the owned product. It lists:
 
-The owner directed on 2026-12-13 that N3 move from musl-parity accounting to
-consumer-driven acceptance. Two records carry that change.
+- `headers`: every public header the product installs. The Linux UAPI tree
+  under `crabc-linux-uapi/` is installed separately and is not listed.
+- `callables`: every external callable those headers declare that the
+  product's `libc.a` defines.
+- `[[exclusion]]`: each interface the owner removed, with an `id`, a
+  `reason`, and the `headers`, `callables`, `macro_callables`,
+  `declarations` (a `kind` and `name`) and `private_exports` it removes.
 
-The scope-cut record is the `missing_reference_declaration_group` array in
-`compat/x86_64/header_callable_disposition.toml`. Each group names the
-pinned-musl callables (`members`) and whole public headers (`headers`) the
-owner removed, the reason, and the owning parity family. The pinned-musl
-public-header inventory (`public_headers.txt`, 183 paths) and the finite
-baselines in `validate_parity_ledger.py` stay unchanged as the musl
-reference. The callable visibility, declaration ABI, record-layout and
-declaration/macro matrices keep one row per pinned or project-only header
-and profile. A recorded cut header's rows become `scope-cut` rows that
-carry only the reference evidence. A recorded cut callable leaves its
-retained rows in a separate `scope_cut` list. The validator derives each
-expected summary from the baseline: the cut rows and callables move out of
-`matched` into the scope-cut counts, and every other count stays fixed. A
-callable or header that leaves the tree without a group still shows up as a
-reference-only difference or a missing pinned header and fails. A group whose
-callables are still declared fails too. A group may also list `declarations`:
-the `enum`, `macro`, `record`, `typedef` and `variable` declarations it
-removes from a header the project keeps, each as a `kind` and `name`. The ABI
-matrix lists a cut declaration under the row's `scope_cut` and the record-layout
-matrix lists a cut record layout the same way; neither counts it as a
-difference, and both fail when the candidate still declares it or when no pinned
-header declares it. A declaration removed without a record is a reference-only
-difference and fails. A callable-only group needs no `declarations`, and a
-group that removes only declarations needs no `members`.
+`compat/x86_64/public_surface.py` checks the contract. Without arguments it
+reads `include/`. The owned static product build
+(`scripts/build_x86_64_owned_sysroot.py`) runs it on the staged product
+before publishing it, reading `usr/include` and the `llvm-nm` symbols of
+`usr/lib/libc.a`. The check fails when:
 
-The frozen settlement keeps its original commit, counts and digests. Each
-change to `compat/crabc-rs/coverage.toml` adds an entry to its
-`transitions` array. An entry gives the date, the owner direction, the
-reason, the scope-cut groups it applies, and the new capability-ledger digest
-and capability count. Validation requires the transitions to form a chain
-with non-decreasing dates in which each entry changes the digest. The live
-ledger must match the last entry, and the transitions together must name
-every recorded scope cut exactly once. There is still no refresh mode: a cut
-edits the record, the ledger and the transition chain together. In the
-coverage ledger, a symbol named by a recorded cut may have no capability
-owner. Every other measured symbol keeps exactly one. The first transition
-(2026-12-13, no cuts) only points the ledger at the scope-cut record.
+- a retained header is missing, or an installed header is in neither list;
+- a retained callable is no longer declared, or `libc.a` does not define it
+  as a function (`T`, `W` or `i`);
+- an excluded header is still installed, an excluded name is still declared,
+  or an excluded callable or private export is still defined.
 
-`promotion_ready` and
-`public_support` are derived from current x86 contracts, not hard-coded false;
-promotion remains governed by every gate in `plan.md` and
-`compat/x86_64/parity.toml`.
+A removal therefore lands with its exclusion, and an exclusion cannot outlive
+the interface it removes. A new header or callable is added to the lists in
+the change that adds it.
+
+The checks that compare against pinned musl 1.2.6 read the same exclusions.
+The candidate and installed-header-tree closures and the public-header surface
+runner subtract the excluded headers from the 183-path musl inventory. The
+declaration ABI and record-layout matrices list an excluded declaration under
+the row's `scope_cut` rather than counting it as a difference, and fail when
+the candidate still declares it. The rustix coverage harness rejects a
+capability of `compat/crabc-rs/coverage.toml` that owns an excluded symbol.
+
+On 2026-12-14 this contract replaced `header_callable_disposition.toml` and
+its scope-cut groups, the callable and declaration/macro visibility matrices,
+the header-layout foundation manifest and its aggregate, the provider-linkage
+audits, and the musl-baseline count pins of `validate_parity_ledger.py` and
+the coverage harness. Their history stays in Git.

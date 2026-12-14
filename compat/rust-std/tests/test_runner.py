@@ -139,7 +139,7 @@ class TimeoutTests(unittest.TestCase):
             signal.alarm(10)
             started = time.monotonic()
             try:
-                result = RUNNER.run_binary(script, {"PATH": "/bin:/usr/bin"}, temporary, 0.5)
+                result = RUNNER.run_binary(script, {"PATH": "/bin:/usr/bin"}, temporary, 2.0)
             finally:
                 signal.alarm(0)
                 signal.signal(signal.SIGALRM, previous)

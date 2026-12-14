@@ -41,6 +41,7 @@ sys.path.insert(0, str(harness.ROOT / "compat/x86_64"))
 import consumer_rust_std_lto as consumer
 import core_image
 import owned_dynamic_qualification as qualification
+import source_seal
 import native_shadow_receipt
 import owned_mimalloc_startup_errno_receipt as startup_errno
 import owned_native_allocator_policy_receipt as policy_reader
@@ -69,6 +70,11 @@ EVIDENCE_TIMEOUT_SECONDS = 7200
 # The dispatcher's container sees the checkout at this path.
 CONTAINER_ROOT = Path("/workspace")
 ARTIFACTS = harness.ROOT / ".work/allocator-x86_64/reports/allocator/x86_64/m8-gate"
+
+
+def git_common_directory() -> Path:
+    command = ["git", "-c", f"safe.directory={harness.ROOT}", "rev-parse", "--path-format=absolute", "--git-common-dir"]
+    return Path(subprocess.check_output(command, cwd=harness.ROOT).decode().strip())
 
 
 def pinned_core_image() -> str:
@@ -283,7 +289,7 @@ def read_native_allocator_policy_receipt(command: Sequence[str], output: str) ->
         state = json.loads(originals["dynamic-product-state"].read_text(encoding="utf-8"))
         static_manifest = json.loads(originals["static-manifest"].read_text(encoding="utf-8"))
         dynamic_provenance = json.loads(originals["dynamic-libc-provenance"].read_text(encoding="utf-8"))
-        source_sha256 = qualification.source_digest()
+        source_sha256 = source_seal.product_source_digest(harness.ROOT)
         if (static_manifest.get("allocator_backend") != "native-shadow"
                 or dynamic_provenance.get("allocator_backend") != "native-shadow"
                 or state.get("allocator_backend") != "native-shadow"
@@ -552,7 +558,7 @@ def run_lua_receipt_reader(lane: str, output: str) -> dict[str, Any]:
     state = Path(summary["state_root"])
     if state.parent != parent or not state.name.startswith("run-") or summary["report"] != str(state / "report.json"):
         raise harness.HarnessError("Lua source-build summary names a foreign report")
-    git_directory = Path(qualification.git("rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip())
+    git_directory = git_common_directory()
     command = [
         "docker", "run", "--rm", "--init", "--network", "none", "--platform", "linux/amd64",
         "--volume", f"{harness.ROOT}:{CONTAINER_ROOT}",
@@ -569,8 +575,8 @@ def run_lua_receipt_reader(lane: str, output: str) -> dict[str, Any]:
         identity = json.loads(str(result["stdout"]))
     except ValueError as error:
         raise harness.HarnessError(f"Lua physical receipt reader returned invalid JSON: {error}") from error
-    source = {"revision": qualification.git("rev-parse", "HEAD").decode().strip(),
-              "source_sha256": qualification.source_digest()}
+    source = {"revision": source_seal.revision(harness.ROOT),
+              "source_sha256": source_seal.product_source_digest(harness.ROOT)}
     if (not isinstance(identity, dict) or identity.get("path") != summary["report"]
             or identity.get("source_identity") != source
             or not isinstance(identity.get("sha256"), str)
@@ -598,7 +604,7 @@ def read_corpus_evidence(report_path: Path, dynamic_sysroot: Path) -> dict[str, 
         product = corpus.validate_product(dynamic_sysroot)
         state = json.loads((dynamic_sysroot / "share/crabc/dynamic-product-state.json").read_text())
         provenance = json.loads((dynamic_sysroot / "share/crabc/libc-shared.provenance.json").read_text())
-        source_sha256 = qualification.source_digest()
+        source_sha256 = source_seal.product_source_digest(harness.ROOT)
         if (state.get("allocator_backend") != "native-shadow"
                 or state.get("source_sha256") != source_sha256
                 or provenance.get("allocator_backend") != "native-shadow"):
@@ -709,7 +715,7 @@ def run_corpus_receipt_reader(command: Sequence[str], output: str) -> dict[str, 
     if (root.parent != CONTAINER_ROOT / ".work/x86_64/tmp/owned-package-corpus"
             or not root.name.startswith("owned-package-corpus-") or report_path != root / "report.json"):
         raise harness.HarnessError("corpus command named a foreign private report")
-    git_directory = Path(qualification.git("rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip())
+    git_directory = git_common_directory()
     reader = [
         "docker", "run", "--rm", "--init", "--network", "none", "--platform", "linux/amd64",
         "--volume", f"{harness.ROOT}:{CONTAINER_ROOT}",
@@ -727,7 +733,7 @@ def run_corpus_receipt_reader(command: Sequence[str], output: str) -> dict[str, 
     except ValueError as error:
         raise harness.HarnessError(f"corpus physical receipt reader returned invalid JSON: {error}") from error
     if (not isinstance(identity, dict) or identity.get("path") != str(report_path)
-            or identity.get("source_sha256") != qualification.source_digest()
+            or identity.get("source_sha256") != source_seal.product_source_digest(harness.ROOT)
             or not isinstance(identity.get("sha256"), str)
             or not isinstance(identity.get("product_manifest_sha256"), str)
             or not isinstance(identity.get("input_index_sha256"), str)):
@@ -802,7 +808,7 @@ def read_threads_fork_receipt(evidence_id: str, command: Sequence[str], output: 
         if (static_manifest.get("allocator_backend") != "native-shadow"
                 or dynamic_provenance.get("allocator_backend") != "native-shadow"
                 or dynamic_state.get("allocator_backend") != "native-shadow"
-                or dynamic_state.get("source_sha256") != qualification.source_digest()):
+                or dynamic_state.get("source_sha256") != source_seal.product_source_digest(harness.ROOT)):
             raise harness.HarnessError(f"{runner} product is not current native-shadow source")
         if runner != "owned-native-allocator-fork" and (
                 static_provenance.get("allocator_lifecycle_test_audit") is not True
@@ -826,7 +832,7 @@ def read_threads_fork_receipt(evidence_id: str, command: Sequence[str], output: 
               or "soak-growth" not in receipt.case_ids()):
             raise harness.HarnessError("stress receipt omits canonical stress or soak cases")
         return {"path": str(receipt.path), "sha256": consumer.sha256_file(receipt.path),
-                "source": dict(receipt.source), "source_sha256": qualification.source_digest(),
+                "source": dict(receipt.source), "source_sha256": source_seal.product_source_digest(harness.ROOT),
                 "products": {mode: consumer.sha256_file(root / "share/crabc/manifest.json")
                              for mode, root in (("static", static), ("dynamic", dynamic))},
                 "case_count": len(receipt.cases)}
@@ -909,7 +915,7 @@ def read_allocator_override_receipt(command: Sequence[str], output: str) -> dict
         if (static_manifest.get("allocator_backend") != "native-shadow"
                 or dynamic_provenance.get("allocator_backend") != "native-shadow"
                 or dynamic_state.get("allocator_backend") != "native-shadow"
-                or dynamic_state.get("source_sha256") != qualification.source_digest()):
+                or dynamic_state.get("source_sha256") != source_seal.product_source_digest(harness.ROOT)):
             raise harness.HarnessError("allocator override product is not current native-shadow source")
 
         def symbols(name: str) -> dict[str, set[str]]:
@@ -959,7 +965,7 @@ def read_allocator_override_receipt(command: Sequence[str], output: str) -> dict
                 if not transcript or any((logs / f"{case}.stdout").read_bytes() != transcript for case in cases):
                     raise harness.HarnessError(f"allocator override transcript differs from pinned musl: {scenario}")
         return {"path": str(receipt.path), "sha256": consumer.sha256_file(receipt.path),
-                "source": dict(receipt.source), "source_sha256": qualification.source_digest(),
+                "source": dict(receipt.source), "source_sha256": source_seal.product_source_digest(harness.ROOT),
                 "products": {mode: consumer.sha256_file(root / "share/crabc/manifest.json")
                              for mode, root in (("static", static), ("dynamic", dynamic))},
                 "case_count": len(receipt.cases)}
@@ -1014,10 +1020,10 @@ def read_startup_constructor_receipt(command: Sequence[str], output: str) -> dic
                 raise harness.HarnessError(f"startup errno receipt used another input product: {name}")
         state = json.loads((dynamic / "share/crabc/dynamic-product-state.json").read_text())
         if (state.get("allocator_backend") != "native-shadow"
-                or state.get("source_sha256") != qualification.source_digest()):
+                or state.get("source_sha256") != source_seal.product_source_digest(harness.ROOT)):
             raise harness.HarnessError("startup errno product is not current native-shadow source")
         return {"path": str(receipt.path), "sha256": consumer.sha256_file(receipt.path),
-                "source": dict(receipt.source), "source_sha256": qualification.source_digest(),
+                "source": dict(receipt.source), "source_sha256": source_seal.product_source_digest(harness.ROOT),
                 "products": {mode: consumer.sha256_file(root / "share/crabc/manifest.json")
                              for mode, root in (("static", static), ("dynamic", dynamic))},
                 "case_count": len(receipt.cases)}
@@ -1076,7 +1082,7 @@ def read_dso_loader_receipt(evidence_id: str, command: Sequence[str], output: st
                     "size": original.stat().st_size} != receipt.products[name]:
                 raise harness.HarnessError(f"{runner} used another supplied product: {name}")
         state = json.loads((dynamic / "share/crabc/dynamic-product-state.json").read_text(encoding="utf-8"))
-        source_sha256 = qualification.source_digest()
+        source_sha256 = source_seal.product_source_digest(harness.ROOT)
         if state.get("allocator_backend") != "native-shadow" or state.get("source_sha256") != source_sha256:
             raise harness.HarnessError(f"{runner} product is not current native-shadow source")
         return {"path": str(receipt.path), "sha256": consumer.sha256_file(receipt.path),
@@ -1132,7 +1138,7 @@ def run_evidence(
                 directory = None
         if evidence_id == "consumer:rust-std-lto" and passed:
             try:
-                receipt = read_native_shadow_receipt(command, qualification.source_digest())
+                receipt = read_native_shadow_receipt(command, source_seal.product_source_digest(harness.ROOT))
             except harness.HarnessError as error:
                 with log.open("a", encoding="utf-8") as stream:
                     stream.write(f"M8 receipt reader: {error}\n")

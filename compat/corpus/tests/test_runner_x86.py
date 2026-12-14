@@ -18,6 +18,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 RUNNER_PATH = Path(__file__).resolve().parents[1] / "run_x86.py"
 SPEC = importlib.util.spec_from_file_location("crabc_corpus_runner_x86", RUNNER_PATH)

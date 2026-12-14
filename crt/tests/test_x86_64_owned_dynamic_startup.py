@@ -17,6 +17,8 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 SPEC = importlib.util.spec_from_file_location(
     "crabc_x86_64_owned_dynamic_startup",

@@ -146,6 +146,6 @@ only, never a performance result.
 ## Future source-build work
 
 CPython is not implemented. Its activation conditions and acceptance contract
-are in [`plan.md`](../../plan.md). It starts from this owned-sysroot boundary;
+belong in [the roadmap](../roadmap.md) when the work is authorized. It starts from this owned-sysroot boundary;
 it must not introduce a portability layer, a package-management framework, or
 unproved optional dependencies.

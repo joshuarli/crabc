@@ -2,7 +2,7 @@
 
 Full qualification has eight gates in one fixed order; the active feature
 campaign defaults to the first seven, with performance explicitly deferred
-until full feature completeness under [D23](../../plan.md#performance-and-memory-waiver).
+until full feature completeness under [D23](../../docs/roadmap.md#performance-waiver-d23).
 Each gate is also the
 `parity.toml` family of the same id; the family status records an earlier
 admission, while the chain re-proves the gate against the current checkout.
@@ -16,7 +16,7 @@ Nothing here is a pass until a receipt revalidates (see Receipts).
 | 4 | `compat.loader-corpus` | the loader family receipt (`loader-family`) and a current-source hardened runtime execution | `owned-loader-family --work DIR`; `hardened-runtime DYNAMIC_SYSROOT` |
 | 5 | `consumer.rust-std-lto` | the Rust std/LTO consumer receipt (`rust-std-lto`) | `consumer-rust-std-lto run` |
 | 6 | `consumer.source-build` | the Lua source-build admission (`lua-source-build`) | `lua-source-build-admission --output DIR` after `lua-static-source-build` and `lua-dynamic-source-build` |
-| 7 | `capability.accounting` | `parity.toml` and the frozen baseline; no publication | `python3 compat/x86_64/validate_parity_ledger.py` |
+| 7 | `capability.accounting` | `parity.toml`; no publication | `python3 compat/x86_64/validate_parity_ledger.py` |
 | 8 | `performance.release` | retained performance receipts; never measures (`performance-release`) | `python3 compat/x86_64/performance_release_gate.py evaluate` |
 
 All commands are `./scripts/dev-x86_64.sh <command>` except the two Python
@@ -57,7 +57,7 @@ result (`complete_profile` is true only when the profile's last gate passed).
   earlier chain gate that is not `foundation-verified`. Integrated source keeps
   the chain families `planned`, so an acceptance candidate branch carries one
   provisional commit declaring them `foundation-verified` (with verified
-  evidence and a regenerated `aarch64_parity_inventory.json`); it integrates
+  evidence); it integrates
   only after that fresh candidate is accepted.
 - `evidence[N]` covers each `native_evidence` command of the gate family. A
   command needs a registered reader; a prose placeholder or unregistered
@@ -292,7 +292,7 @@ requirements; it does not inherit a performance pass from the feature waiver.
    `abi-pthread-timed-feature`, `abi-public-data-runtime`,
    `abi-feature-alias-passwd`, `abi-feature-alias-exec`,
    `abi-feature-alias-temporary`, `abi-feature-alias-signal`,
-   `abi-feature-alias-netdb`, `abi-runtime-private-facades`, `abi-utmpx`,
+   `abi-feature-alias-netdb`, `abi-runtime-private-facades`,
    `abi-pthread-alias`, `abi-stdio-alias`, `abi-syscall-alias` and
    `abi-locale-alias`. Each is judged only on exit status; none writes a
    published receipt.

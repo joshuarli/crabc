@@ -2061,8 +2061,11 @@ class HostLoadTests(unittest.TestCase):
 
 class CorrectnessAdmissionTests(unittest.TestCase):
     def test_missing_current_source_receipt_names_every_correctness_gate(self) -> None:
-        admission = evidence.correctness_admission(ROOT)
-        chain = evidence._x86_module(ROOT, "generate_qualification_manifest").CHAIN
+        manifest = evidence._x86_module(ROOT, "generate_qualification_manifest")
+        with tempfile.TemporaryDirectory(dir=WORK_ROOT) as temporary, \
+                patch.object(manifest, "host_receipt_directory", return_value=Path(temporary).resolve() / "no-receipts"):
+            admission = evidence.correctness_admission(ROOT)
+        chain = manifest.CHAIN
         predecessors = chain[:-1]
         self.assertEqual(admission["status"], "unavailable")
         self.assertEqual(admission["owner"], evidence.CORRECTNESS_OWNER)

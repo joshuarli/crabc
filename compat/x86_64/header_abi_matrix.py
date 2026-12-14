@@ -38,6 +38,7 @@ if str(MODULE_DIRECTORY) not in sys.path:
     sys.path.insert(0, str(MODULE_DIRECTORY))
 
 import header_callable_inventory as callable_inventory
+from public_surface import Exclusions
 import header_callable_extension_contract as callable_extension_contract
 
 
@@ -323,7 +324,6 @@ def load_contract(path: Path = CONTRACT_PATH) -> MatrixContract:
         "compat/x86_64/header_callable_extension_contract.py",
         "compat/x86_64/tests/test_header_callable_extension_contract.py",
         "compat/x86_64/public_headers.txt",
-        "compat/x86_64/headers-layouts-foundation.toml",
         "compat/x86_64/parity.toml",
         "compat/x86_64/validate_parity_ledger.py",
         "scripts/dev-x86_64.sh",
@@ -1183,7 +1183,7 @@ def compare_facts(
     }
 
 
-def scope_cut_record() -> callable_inventory.ScopeCutRecord:
+def scope_cut_record() -> Exclusions:
     try:
         return callable_inventory.scope_cut_record()
     except callable_inventory.InventoryError as error:
@@ -1191,7 +1191,7 @@ def scope_cut_record() -> callable_inventory.ScopeCutRecord:
 
 
 def split_scope_cut_facts(
-    facts: Iterable[Mapping[str, str]], scope_cut: callable_inventory.ScopeCutRecord
+    facts: Iterable[Mapping[str, str]], scope_cut: Exclusions
 ) -> tuple[list[Mapping[str, str]], list[dict[str, str]]]:
     """Separate reference declarations a recorded scope cut removes from retained ones."""
 
@@ -1546,7 +1546,7 @@ def build_report(
     linux_uapi_include: Path,
     contract: MatrixContract | None = None,
     workers: int = DEFAULT_COLLECTION_WORKERS,
-    scope_cut: callable_inventory.ScopeCutRecord | None = None,
+    scope_cut: Exclusions | None = None,
 ) -> dict[str, Any]:
     """Compile the finite profile cross-product and return its canonical report."""
     contract = load_contract() if contract is None else contract
@@ -1757,7 +1757,7 @@ def reviewed_declaration_difference(
         raise HeaderAbiMatrixError(f"header ABI extension policy rejected row: {error}") from error
 
 
-def require_recorded_declarations_observed(rows: Iterable[Mapping[str, Any]], scope_cut: callable_inventory.ScopeCutRecord) -> None:
+def require_recorded_declarations_observed(rows: Iterable[Mapping[str, Any]], scope_cut: Exclusions) -> None:
     """Every recorded declaration cut must be a pinned-reference declaration some row removes."""
 
     observed = {
@@ -1786,7 +1786,7 @@ def validate_scope_cut_facts(value: object, location: str) -> list[Mapping[str, 
 def validate_checked_report(
     report: Mapping[str, Any],
     contract: MatrixContract,
-    scope_cut: callable_inventory.ScopeCutRecord | None = None,
+    scope_cut: Exclusions | None = None,
 ) -> None:
     """Reject stale or accidentally promoting checked output without compiling."""
     scope_cut = scope_cut_record() if scope_cut is None else scope_cut

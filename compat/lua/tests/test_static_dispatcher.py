@@ -17,6 +17,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER_PATH = ROOT / "compat/lua/run.py"

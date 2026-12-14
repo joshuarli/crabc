@@ -15,8 +15,6 @@ source_owners = [
   "compat/x86_64/unistd-sendfile-header-closure.toml",
   "compat/x86_64/tests/test_header_abi_matrix.py",
   "compat/x86_64/header_abi_matrix.py",
-  "compat/x86_64/header_declaration_macro_visibility_matrix.py",
-  "compat/x86_64/header_callable_visibility_matrix.py",
   "compat/x86_64/run_unistd_header_abi.sh",
   "compat/x86_64/run_sendfile_header_abi.sh",
   "compat/x86_64/run_libc_sendfile.sh",

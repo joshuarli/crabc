@@ -15,6 +15,8 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 MODULE = ROOT / "compat/x86_64/owned_os_test.py"
 sys.path.insert(0, str(MODULE.parent))

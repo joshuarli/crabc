@@ -10,6 +10,8 @@ import types
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'compat/x86_64'))
 SPEC = importlib.util.spec_from_file_location('loader_debug_abi_evidence', ROOT / 'compat/x86_64/loader_debug_abi_evidence.py')

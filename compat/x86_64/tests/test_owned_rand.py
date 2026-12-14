@@ -11,6 +11,8 @@ import tempfile
 import tomllib
 import unittest
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 MODULE = ROOT / "libc/src/c_abi/x86_64/owned_rand.rs"

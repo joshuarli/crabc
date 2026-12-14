@@ -7,6 +7,8 @@ import unittest
 import unittest.mock
 import tempfile
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 spec = importlib.util.spec_from_file_location('unwinder_build', Path(__file__).parents[1] / 'build.py')
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)

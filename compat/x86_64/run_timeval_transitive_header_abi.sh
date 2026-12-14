@@ -16,12 +16,12 @@ readonly CANDIDATE_CC=/usr/bin/gcc
 readonly PROJECT_INCLUDE="$ROOT_DIR/include"
 readonly C_PROBE="$ROOT_DIR/compat/x86_64/timeval_transitive_header_abi_probe.c"
 readonly CXX_PROBE="$ROOT_DIR/compat/x86_64/timeval_transitive_header_abi_probe.cpp"
-readonly EXPECTED_HEADER_COUNT=5
+readonly EXPECTED_HEADER_COUNT=2
 readonly EXPECTED_PROFILE_COUNT=7
-readonly EXPECTED_ROW_COUNT=35
-readonly -a TARGET_IDS=(sys-time utmpx utmp lastlog sys-timex)
-readonly -a TARGET_HEADERS=(sys/time.h utmpx.h utmp.h lastlog.h sys/timex.h)
-readonly -a TARGET_SELECTORS=(CRABC_TIMEVAL_TARGET_SYS_TIME CRABC_TIMEVAL_TARGET_UTMPX CRABC_TIMEVAL_TARGET_UTMP CRABC_TIMEVAL_TARGET_LASTLOG CRABC_TIMEVAL_TARGET_SYS_TIMEX)
+readonly EXPECTED_ROW_COUNT=14
+readonly -a TARGET_IDS=(sys-time sys-timex)
+readonly -a TARGET_HEADERS=(sys/time.h sys/timex.h)
+readonly -a TARGET_SELECTORS=(CRABC_TIMEVAL_TARGET_SYS_TIME CRABC_TIMEVAL_TARGET_SYS_TIMEX)
 readonly -a PROFILES=(c11-gnu cxx17-gnu c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict)
 
 fail() {
@@ -85,25 +85,6 @@ trace_has_unapproved_path() {
         esac
     done < <(trace_paths "$trace")
     return 1
-}
-
-assert_no_time_record_overincludes() {
-    local tree="$1"
-    local target_id="$2"
-    local profile="$3"
-    local trace="$4"
-    local root
-
-    case "$tree" in
-        candidate) root="$PROJECT_INCLUDE" ;;
-        reference) root="$MUSL_ROOT/include" ;;
-        *) fail "unknown trace tree: $tree" ;;
-    esac
-    for forbidden_header in sys/types.h sys/time.h time.h; do
-        if trace_has_header "$trace" "$root" "$forbidden_header"; then
-            fail "$target_id $profile $tree trace over-included $forbidden_header"
-        fi
-    done
 }
 
 first_diagnostic() {
@@ -207,35 +188,12 @@ check_trace() {
     fi
     trace_has_header "$trace" "$root" "$target_header" ||
         fail "$target_id $profile $tree trace omitted ${root}/$target_header"
-    # Musl's utmpx route provides struct timeval directly through alltypes.
-    # Keep the candidate include graph equally narrow: these accounting
-    # records must not import the unrelated sys/types, sys/time, or time
-    # declaration surfaces merely to obtain their fixed-width record types.
     case "$target_id" in
         sys-time|sys-timex)
             for required_header in sys/time.h sys/select.h; do
                 trace_has_header "$trace" "$root" "$required_header" ||
                     fail "$target_id $profile $tree trace omitted required timeval dependency ${root}/$required_header"
             done
-            ;;
-        utmpx)
-            trace_has_header "$trace" "$root" utmpx.h ||
-                fail "$target_id $profile $tree trace omitted required public chain ${root}/utmpx.h"
-            assert_no_time_record_overincludes "$tree" "$target_id" "$profile" "$trace"
-            ;;
-        utmp)
-            for required_header in utmp.h utmpx.h; do
-                trace_has_header "$trace" "$root" "$required_header" ||
-                    fail "$target_id $profile $tree trace omitted required public chain ${root}/$required_header"
-            done
-            assert_no_time_record_overincludes "$tree" "$target_id" "$profile" "$trace"
-            ;;
-        lastlog)
-            for required_header in lastlog.h utmp.h utmpx.h; do
-                trace_has_header "$trace" "$root" "$required_header" ||
-                    fail "$target_id $profile $tree trace omitted required public chain ${root}/$required_header"
-            done
-            assert_no_time_record_overincludes "$tree" "$target_id" "$profile" "$trace"
             ;;
         *) fail "unknown timeval transitive-header target: $target_id" ;;
     esac

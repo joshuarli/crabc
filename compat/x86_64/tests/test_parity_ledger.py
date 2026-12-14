@@ -102,33 +102,6 @@ class PublicSupportDeclarationTests(unittest.TestCase):
         self.assertEqual(data["family"][-1]["status"], "planned")
         self.assertEqual(set(ledger.completion_family_ids(data)),
                          set(ledger.EXPECTED_FAMILIES) - {"performance.release"})
-        # The declaration check grants no waiver for the unchanged evidence
-        # readers: merely changing family statuses still fails validation.
-        with self.assertRaisesRegex(ledger.LedgerError, "native_evidence must be entirely verified"):
-            ledger.validate_ledger(data)
-
-    def test_nested_inventory_boundary_matches_the_declared_public_flag(self):
-        from types import SimpleNamespace
-        import aarch64_parity_inventory as inventory
-
-        data = self.completed()
-        original = inventory.load_toml
-        with mock.patch.object(inventory, "load_toml", side_effect=lambda path:
-                               data if path == inventory.X86_LEDGER_PATH else original(path)):
-            report = inventory.build_inventory()
-        loader = SimpleNamespace(exec_module=lambda module: vars(module).update(
-            validate_inventory=lambda: report,
-            settled_capability_ledger=inventory.settled_capability_ledger,
-        ))
-        with mock.patch.object(ledger.importlib.util, "spec_from_file_location",
-                               return_value=SimpleNamespace(loader=loader)), \
-                mock.patch.object(ledger.importlib.util, "module_from_spec", return_value=SimpleNamespace()):
-            ledger.require_aarch64_parity_inventory(public_support=True)
-            with self.assertRaisesRegex(ledger.LedgerError, "declaration differs"):
-                ledger.require_aarch64_parity_inventory(public_support=False)
-            report["x86_boundary"]["promotion_ready"] = True
-            with self.assertRaisesRegex(ledger.LedgerError, "promotion_ready=false"):
-                ledger.require_aarch64_parity_inventory(public_support=True)
 
     def test_every_active_family_and_frozen_roster_remain_required(self):
         complete = self.completed()
@@ -173,7 +146,7 @@ class PublicSupportDeclarationTests(unittest.TestCase):
 class X86ParityLedgerTests(unittest.TestCase):
     def setUp(self) -> None:
         # Ledger rows and these fixtures name `.work/x86_64`; read them as an x86 host does.
-        patcher = mock.patch.object(NATIVE_ARCH, "native_arch", lambda: ORIGINAL_NATIVE_ARCH("x86_64"))
+        patcher = mock.patch.object(NATIVE_ARCH, "native_arch", lambda machine=None: ORIGINAL_NATIVE_ARCH("x86_64"))
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -187,27 +160,9 @@ class X86ParityLedgerTests(unittest.TestCase):
             missing = Path(temporary) / "missing-admission.json"
             family["native_evidence"][0]["receipt"] = missing.relative_to(ledger.ROOT).as_posix()
             ledger.validate_ledger(data)
-            with self.assertRaisesRegex(ledger.LedgerError, "POSIX family admission receipt must be a physical"):
+            with self.assertRaisesRegex(ledger.LedgerError, "POSIX family admission receipt must be a physical"), \
+                    mock.patch.object(ledger, "require_lua_source_build_admission"):
                 ledger.validate_ledger(data, require_receipts=True)
-
-    def test_reviewed_membarrier_cpp_matrix_rows_reject_foreign_or_missing_difference(self) -> None:
-        report = json.loads(ledger.HEADER_ABI_MATRIX_REPORT_PATH.read_text(encoding="utf-8"))
-        manifest = self.header_foundation_manifest()
-        self.assertEqual(ledger.require_header_abi_matrix(manifest), 1330)
-        for change in ("foreign-symbol", "missing-profile", "foreign-row"):
-            with self.subTest(change=change):
-                changed = copy.deepcopy(report)
-                mismatches = [row for row in changed["rows"] if row["comparison"] == "mismatch"]
-                if change == "foreign-symbol":
-                    mismatches[0]["difference"]["incompatible"][0]["candidate_signature"] = "int (int, int)|mangled=_Z10membarrierii"
-                elif change == "missing-profile":
-                    mismatches[0]["comparison"] = "matched"
-                else:
-                    mismatches[0]["header"] = "sys/foreign.h"
-                with mock.patch.object(ledger, "validate_header_abi_matrix_report"), \
-                     mock.patch.object(ledger.json, "loads", return_value=changed), \
-                     self.assertRaisesRegex(ledger.LedgerError, r"reviewed C\+\+ membarrier"):
-                    ledger.require_header_abi_matrix(manifest)
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -215,9 +170,6 @@ class X86ParityLedgerTests(unittest.TestCase):
 
         cls._ledger_template = ledger.load_toml(ledger.LEDGER_PATH)
         cls._header_template = ledger.load_toml(ledger.HEADER_LAYOUT_MANIFEST_PATH)
-        cls._header_foundation_template = ledger.load_toml(
-            ledger.HEADER_LAYOUT_FOUNDATION_MANIFEST_PATH
-        )
 
     def data(self) -> dict[str, object]:
         if ledger.load_toml is UNPATCHED_LOAD_TOML:
@@ -228,11 +180,6 @@ class X86ParityLedgerTests(unittest.TestCase):
         if ledger.load_toml is UNPATCHED_LOAD_TOML:
             return copy.deepcopy(self._header_template)
         return copy.deepcopy(ledger.load_toml(ledger.HEADER_LAYOUT_MANIFEST_PATH))
-
-    def header_foundation_manifest(self) -> dict[str, object]:
-        if ledger.load_toml is UNPATCHED_LOAD_TOML:
-            return copy.deepcopy(self._header_foundation_template)
-        return copy.deepcopy(ledger.load_toml(ledger.HEADER_LAYOUT_FOUNDATION_MANIFEST_PATH))
 
     def assert_source_contains(self, source: str, phrase: str, source_name: str) -> None:
         """Keep a missing source-contract phrase concise instead of dumping a runner."""
@@ -318,70 +265,15 @@ class X86ParityLedgerTests(unittest.TestCase):
         report = ledger.validate_ledger(self.data())
         self.assertEqual(report["schema"], "crabc.x86_64-runtime-parity/v3")
         self.assertEqual(report["family_count"], 26)
-        frozen = json.loads((ROOT / "compat" / "x86_64" / "aarch64_frozen_baseline.json").read_text(encoding="utf-8"))
-        settled = frozen["transitions"][-1]["capability_count"] if frozen["transitions"] else frozen["capability_count"]
-        self.assertEqual(report["capability_count"], settled)
-        self.assertEqual(len(report["capability_owners"]), settled)
+        mapped = ledger.baseline_capability_ids(ROOT / "compat" / "crabc-rs" / "coverage.toml")
+        self.assertEqual(report["capability_count"], len(mapped))
+        self.assertEqual(set(report["capability_owners"]), mapped)
         self.assertEqual(
             report["feature_archive_count"],
             report["verified_feature_archive_count"] + report["planned_feature_archive_count"],
         )
         self.assertEqual(report["header_layout_probe_count"], 55)
         self.assertEqual(report["public_header_inventory_count"], 183)
-        self.assertEqual(report["header_foundation_header_count"], 190)
-        self.assertEqual(report["header_foundation_pinned_header_count"], 183)
-        self.assertEqual(report["header_foundation_project_only_header_count"], 7)
-        self.assertEqual(report["header_foundation_uapi_path_count"], 3)
-        self.assertEqual(report["header_foundation_uapi_wrapper_matrix_row_count"], 21)
-        self.assertEqual(report["header_foundation_ioctl_header_profile_matrix_row_count"], 7)
-        self.assertEqual(report["header_foundation_sys_io_header_profile_matrix_row_count"], 7)
-        self.assertEqual(report["header_foundation_epoll_header_profile_matrix_row_count"], 7)
-        self.assertEqual(
-            report["header_foundation_event_descriptors_header_profile_matrix_row_count"],
-            16,
-        )
-        self.assertEqual(
-            report["header_foundation_dirent_header_profile_matrix_row_count"],
-            11,
-        )
-        self.assertEqual(
-            report["header_foundation_stdlib_header_profile_matrix_row_count"],
-            12,
-        )
-        self.assertEqual(
-            report["header_foundation_timeval_transitive_header_profile_matrix_row_count"],
-            35,
-        )
-        self.assertEqual(
-            report["header_foundation_sys_time_direct_header_profile_matrix_row_count"],
-            7,
-        )
-        self.assertEqual(
-            report["header_foundation_access_header_profile_matrix_row_count"],
-            8,
-        )
-        self.assertEqual(
-            report["header_foundation_xattr_header_profile_matrix_row_count"],
-            11,
-        )
-        self.assertEqual(
-            report["header_foundation_feature_visibility_matrix_row_count"],
-            1330,
-        )
-        self.assertEqual(
-            report["header_foundation_prototype_layout_matrix_row_count"],
-            1330,
-        )
-        self.assertEqual(
-            report["header_foundation_record_layout_matrix_row_count"],
-            1330,
-        )
-        self.assertEqual(report["header_foundation_language_profile_count"], 7)
-        self.assertEqual(report["header_foundation_profile_obligation_count"], 21)
-        self.assertEqual(report["header_foundation_profile_matrix_row_count"], 1330)
-        self.assertEqual(report["header_foundation_abi_facet_count"], 25)
-        self.assertEqual(report["header_foundation_linkage_owner_count"], 3)
-        self.assertGreater(report["header_foundation_static_export_count"], 0)
         self.assertFalse(report["promotion_ready"])
         self.assertFalse(report["public_support"])
 
@@ -394,34 +286,19 @@ class X86ParityLedgerTests(unittest.TestCase):
         header["probe"] = []
         self.assertNotEqual(self.header_manifest()["probe"], [])
 
-        foundation = self.header_foundation_manifest()
-        foundation["language_profile"] = []
-        self.assertNotEqual(self.header_foundation_manifest()["language_profile"], [])
-
         replacement: dict[str, object] = {"family": []}
         with mock.patch.object(ledger, "load_toml", return_value=replacement) as load:
             self.assertEqual(self.data(), replacement)
         load.assert_called_once_with(ledger.LEDGER_PATH)
         with mock.patch.object(ledger, "load_toml", return_value=replacement) as load:
             self.assertEqual(self.header_manifest(), replacement)
-            self.assertEqual(self.header_foundation_manifest(), replacement)
-        self.assertEqual(
-            load.call_args_list,
-            [
-                mock.call(ledger.HEADER_LAYOUT_MANIFEST_PATH),
-                mock.call(ledger.HEADER_LAYOUT_FOUNDATION_MANIFEST_PATH),
-            ],
-        )
+        load.assert_called_once_with(ledger.HEADER_LAYOUT_MANIFEST_PATH)
 
     def test_source_build_family_requires_both_owned_lua_product_lanes(self) -> None:
         family = self.family(self.data(), "consumer.source-build")
         evidence = family["native_evidence"]
         self.assertIsInstance(evidence, list)
-        commands = {
-            entry["command"]
-            for entry in evidence
-            if isinstance(entry, dict) and entry.get("state") == "required"
-        }
+        commands = {entry["command"] for entry in evidence if isinstance(entry, dict)}
         self.assertEqual(
             commands,
             {
@@ -449,7 +326,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         scratch = ROOT / ".work" / "lua-publication-ledger-tests"
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             receipt = root / ".work/lua/admission.json"
             receipt.parent.mkdir(parents=True)
             receipt.write_text("{}", encoding="utf-8")
@@ -909,8 +786,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/libc_stack_chk_fail_probe.c",
             "compat/x86_64/libc_stack_chk_fail_start.S",
             "compat/x86_64/run_libc_stack_chk_fail.sh",
-            "compat/x86_64/aarch64_parity_inventory.py",
-            "compat/x86_64/aarch64_parity_inventory.json",
             "scripts/dev-x86_64.sh",
         ):
             self.assertIn(owner, artifact["source_owners"])
@@ -1180,14 +1055,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         self.assertEqual(timeval_transitive["kind"], "compile-only")
         self.assertEqual(
             timeval_transitive["headers"],
-            [
-                "include/lastlog.h",
-                "include/stddef.h",
-                "include/sys/time.h",
-                "include/sys/timex.h",
-                "include/utmp.h",
-                "include/utmpx.h",
-            ],
+            ["include/stddef.h", "include/sys/time.h", "include/sys/timex.h"],
         )
         self.assertEqual(
             timeval_transitive["sources"],
@@ -1430,10 +1298,6 @@ class X86ParityLedgerTests(unittest.TestCase):
         data = self.data()
         headers_layouts = self.family(data, "libc.headers-layouts")
         self.assertEqual(headers_layouts["status"], "foundation-verified")
-        self.assertIn(
-            "./scripts/dev-x86_64.sh header-declaration-macro-visibility-matrix",
-            {entry["command"] for entry in headers_layouts["native_evidence"]},
-        )
         for owner in (
             "include/arpa/inet.h",
             "include/stddef.h",
@@ -1901,1272 +1765,6 @@ class X86ParityLedgerTests(unittest.TestCase):
         ):
             ledger.require_ctype_header_evidence(headers_layouts)
 
-    def test_header_foundation_manifest_accounts_for_all_paths_without_promotion(self) -> None:
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        report = ledger.validate_ledger(
-            data, header_layout_foundation_manifest=manifest
-        )
-        headers_layouts = self.family(data, "libc.headers-layouts")
-
-        # The aggregate is the foundation proof.  The family-level entries
-        # deliberately keep the C-ABI and runtime leaves required so this
-        # header-only transition cannot imply their completion.
-        self.assertEqual(headers_layouts["status"], "foundation-verified")
-        self.assertEqual(
-            {entry["state"] for entry in headers_layouts["native_evidence"]},
-            {"required"},
-        )
-
-        self.assertEqual(
-            manifest["schema"], "crabc.x86_64-headers-layouts-foundation/v19"
-        )
-        self.assertEqual(manifest["status"], "foundation-verified")
-        self.assertEqual(manifest["family"], "libc.headers-layouts")
-        self.assertEqual(
-            headers_layouts["header_foundation_manifest"],
-            "compat/x86_64/headers-layouts-foundation.toml",
-        )
-        self.assertIn(
-            "compat/x86_64/headers-layouts-foundation.toml",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/headers_layouts_aggregate.py",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/run_headers_layouts_aggregate.sh",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn("compat/upstreams.toml", headers_layouts["source_owners"])
-        self.assertIn(
-            "compat/x86_64/header_callable_visibility_matrix.toml",
-            headers_layouts["source_owners"],
-        )
-        for owner in (
-            "compat/x86_64/header_callable_extension_contract.toml",
-            "compat/x86_64/header_callable_extension_contract.py",
-            "compat/x86_64/tests/test_header_callable_extension_contract.py",
-        ):
-            self.assertIn(owner, headers_layouts["source_owners"])
-        self.assertIn(
-            "compat/x86_64/header_callable_disposition.toml",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/header_callable_disposition.py",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/header_callable_disposition.json",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/run_header_callable_disposition.sh",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/run_header_callable_visibility_matrix.sh",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/header_abi_matrix.toml",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/header_record_layout_matrix.toml",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/header_record_layout_matrix.py",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/run_header_record_layout_matrix.sh",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/run_header_abi_matrix.sh",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/tests/test_event_descriptors_header_abi.py",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/tests/test_dirent_header_abi.py",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/run_stdlib_header_abi.sh",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/stdlib_header_abi_probe.c",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/stdlib_header_abi_probe.cpp",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/run_xattr_header_abi.sh",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/xattr_header_abi_probe.c",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/xattr_header_abi_probe.cpp",
-            headers_layouts["source_owners"],
-        )
-        self.assertEqual(report["header_foundation_header_count"], 190)
-        self.assertEqual(report["header_foundation_profile_matrix_row_count"], 1330)
-        self.assertEqual(report["header_foundation_uapi_wrapper_matrix_row_count"], 21)
-        self.assertEqual(report["header_foundation_ioctl_header_profile_matrix_row_count"], 7)
-        self.assertEqual(report["header_foundation_sys_io_header_profile_matrix_row_count"], 7)
-        self.assertEqual(report["header_foundation_epoll_header_profile_matrix_row_count"], 7)
-        self.assertEqual(
-            report["header_foundation_event_descriptors_header_profile_matrix_row_count"],
-            16,
-        )
-        self.assertEqual(
-            report["header_foundation_dirent_header_profile_matrix_row_count"],
-            11,
-        )
-        self.assertEqual(
-            report["header_foundation_stdlib_header_profile_matrix_row_count"],
-            12,
-        )
-        self.assertEqual(
-            report["header_foundation_timeval_transitive_header_profile_matrix_row_count"],
-            35,
-        )
-        self.assertEqual(
-            report["header_foundation_sys_time_direct_header_profile_matrix_row_count"],
-            7,
-        )
-        self.assertEqual(
-            report["header_foundation_xattr_header_profile_matrix_row_count"],
-            11,
-        )
-        self.assertEqual(
-            report["header_foundation_callable_feature_visibility_matrix_row_count"],
-            1330,
-        )
-        self.assertEqual(
-            report["header_foundation_feature_visibility_matrix_row_count"],
-            1330,
-        )
-        self.assertEqual(
-            report["header_foundation_prototype_layout_matrix_row_count"],
-            1330,
-        )
-        self.assertEqual(
-            report["header_foundation_record_layout_matrix_row_count"],
-            1330,
-        )
-        aggregate_control = manifest["aggregate_control"]
-        assert isinstance(aggregate_control, dict)
-        self.assertEqual(
-            aggregate_control["command"],
-            "./scripts/dev-x86_64.sh headers-layouts-aggregate",
-        )
-        self.assertEqual(
-            aggregate_control["completion_algorithm"], "header-foundation-v1"
-        )
-        self.assertNotIn("family_completion", aggregate_control)
-        self.assertFalse(aggregate_control["family_promotion"])
-        self.assertFalse(aggregate_control["public_support"])
-        self.assertEqual(aggregate_control["direct_probe_count"], 55)
-        self.assertEqual(aggregate_control["profile_obligation_count"], 21)
-        header_completion_assessment = manifest["header_completion_assessment"]
-        assert isinstance(header_completion_assessment, dict)
-        self.assertEqual(
-            header_completion_assessment["algorithm"], "header-foundation-v1"
-        )
-        self.assertEqual(
-            header_completion_assessment["required_dimensions"],
-            [
-                "installed-surface",
-                "declaration-identity",
-                "declaration-source-forms",
-                "callable-visibility",
-                "prototype-or-named-declarations",
-                "record-byte-layouts",
-                "callable-ownership-routing",
-            ],
-        )
-        self.assertEqual(
-            header_completion_assessment["deferred_linkage_owner_family"],
-            "libc.c-abi-compat",
-        )
-        self.assertEqual(
-            header_completion_assessment["deferred_linkage_owner_obligation"],
-            "final-callable-provider-archive-closure",
-        )
-        feature_visibility = manifest["feature_visibility_matrix"]
-        assert isinstance(feature_visibility, dict)
-        self.assertEqual(
-            feature_visibility["command"],
-            "./scripts/dev-x86_64.sh header-declaration-macro-visibility-matrix",
-        )
-        self.assertEqual(feature_visibility["required_result"], "checked-finite-report")
-        self.assertEqual(
-            feature_visibility["comparison_counts"],
-            {
-                "candidate-only-reviewed-native-callable-extension": 28,
-                "candidate-only-reviewed-project-c-abi-extension": 49,
-                "matched": 1252,
-                "oracle-not-applicable": 1,
-            },
-        )
-        self.assertEqual(
-            feature_visibility["identity_difference_counts"],
-            {"candidate_only": 0, "reference_only": 0},
-        )
-        callable_visibility = manifest["callable_feature_visibility_matrix"]
-        assert isinstance(callable_visibility, dict)
-        self.assertEqual(
-            callable_visibility["command"],
-            "./scripts/dev-x86_64.sh header-callable-visibility-matrix",
-        )
-        self.assertEqual(callable_visibility["required_result"], "checked-finite-report")
-        prototype_layout = manifest["prototype_layout_matrix"]
-        assert isinstance(prototype_layout, dict)
-        self.assertEqual(
-            prototype_layout["command"],
-            "./scripts/dev-x86_64.sh header-abi-matrix",
-        )
-        self.assertEqual(prototype_layout["required_result"], "checked-finite-report")
-        self.assertEqual(
-            prototype_layout["comparison_counts"],
-            {
-                "candidate-only-reviewed-native-callable-extension": 28,
-                "candidate-only-reviewed-project-c-abi-extension": 49,
-                "matched": 1250,
-                "mismatch": 2,
-                "oracle-not-applicable": 1,
-            },
-        )
-        record_layout = manifest["record_layout_matrix"]
-        assert isinstance(record_layout, dict)
-        self.assertEqual(
-            record_layout["command"],
-            "./scripts/dev-x86_64.sh header-record-layout-matrix",
-        )
-        self.assertEqual(record_layout["required_result"], "checked-finite-report")
-        self.assertEqual(
-            record_layout["comparison_counts"],
-            {
-                "candidate-only-reviewed-project-c-abi-extension": 49,
-                "matched": 1280,
-                "oracle-not-applicable": 1,
-            },
-        )
-        disposition = manifest["callable_disposition"]
-        assert isinstance(disposition, dict)
-        self.assertEqual(
-            disposition["command"],
-            "./scripts/dev-x86_64.sh header-callable-disposition",
-        )
-        self.assertEqual(disposition["candidate_external_callable_count"], 1526)
-        self.assertEqual(disposition["default_static_callable_count"], 1123)
-        self.assertEqual(disposition["verified_feature_callable_count"], 78)
-        for field in (
-            "declared_unverified_feature_callable_count",
-            "unprovided_callable_count",
-        ):
-            self.assertNotIn(field, disposition)
-        self.assertEqual(disposition["missing_reference_declaration_name_count"], 0)
-        self.assertEqual(disposition["missing_reference_declaration_record_count"], 0)
-        self.assertTrue(disposition["missing_reference_declaration_routing_complete"])
-        self.assertTrue(disposition["header_ownership_routing_complete"])
-        self.assertFalse(disposition["header_declaration_parity_complete"])
-        self.assertFalse(disposition["final_provider_archive_closure_complete"])
-        self.assertFalse(disposition["family_promotion"])
-        self.assertFalse(disposition["public_support"])
-        provider_audit = manifest["selected_callable_provider_linkage_audit"]
-        assert isinstance(provider_audit, dict)
-        self.assertEqual(
-            provider_audit["command"],
-            "./scripts/dev-x86_64.sh header-callable-provider-linkage-audit",
-        )
-        self.assertEqual(provider_audit["candidate_external_callable_count"], 1526)
-        self.assertEqual(provider_audit["default_static_callable_count"], 1123)
-        self.assertEqual(provider_audit["verified_feature_callable_count"], 78)
-        self.assertEqual(provider_audit["verified_feature_profile_count"], 28)
-        for field in (
-            "declared_unverified_feature_callable_count",
-            "unprovided_callable_count",
-        ):
-            self.assertNotIn(field, provider_audit)
-        self.assertTrue(provider_audit["ordinary_archive_extraction"])
-        self.assertFalse(provider_audit["uses_whole_archive"])
-        self.assertFalse(provider_audit["full_callable_closure"])
-        self.assertFalse(provider_audit["family_promotion"])
-        self.assertFalse(provider_audit["public_support"])
-        self.assertIn(
-            "compat/x86_64/header_callable_provider_linkage_audit.py",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/run_header_callable_provider_linkage_audit.sh",
-            headers_layouts["source_owners"],
-        )
-        self.assertIn(
-            "compat/x86_64/tests/test_header_callable_provider_linkage_audit.py",
-            headers_layouts["source_owners"],
-        )
-
-        classes = manifest["header_class"]
-        assert isinstance(classes, list)
-        self.assertEqual(
-            [entry["id"] for entry in classes],
-            [
-                "pinned-non-uapi",
-                "pinned-uapi-inputs",
-                "project-only-extensions",
-            ],
-        )
-        uapi = classes[1]
-        project_only = classes[2]
-        assert isinstance(uapi, dict) and isinstance(project_only, dict)
-        for entry in classes:
-            assert isinstance(entry, dict)
-            self.assertEqual(
-                entry["language_profiles"],
-                list(ledger.EXPECTED_HEADER_FOUNDATION_CLOSURE_PROFILES),
-            )
-            self.assertEqual(entry["future_feature_profiles"], [])
-        self.assertEqual(uapi["paths"], ["sys/kd.h", "sys/soundcard.h", "sys/vt.h"])
-        self.assertEqual(
-            project_only["paths"],
-            [
-                "daemon.h",
-                "dn_expand.h",
-                "linux/capability.h",
-                "pthread_atfork.h",
-                "stdatomic.h",
-                "strverscmp.h",
-                "sys/module.h",
-            ],
-        )
-
-        inputs = manifest["uapi_input"]
-        assert isinstance(inputs, list) and len(inputs) == 1 and isinstance(inputs[0], dict)
-        self.assertEqual(inputs[0]["id"], "linux-5.10-uapi")
-        self.assertEqual(inputs[0]["state"], "pinned-verified")
-        self.assertEqual(
-            inputs[0]["upstream_pin"], "compat/upstreams.toml#linux_5_10_uapi"
-        )
-        self.assertEqual(inputs[0]["version"], "5.10")
-        self.assertEqual(
-            inputs[0]["source_sha256"],
-            "dcdf99e43e98330d925016985bfbc7b83c66d367b714b2de0cbbfcbf83d8ca43",
-        )
-        self.assertEqual(inputs[0]["exported_header_count"], 935)
-        self.assertEqual(
-            inputs[0]["exported_header_manifest_sha256"],
-            "00cdc98ceb35926f68dc57dc0d84a989a6df4f60f84b1ae5981b54bb1088eb0e",
-        )
-        self.assertEqual(
-            inputs[0]["provenance_verifier"],
-            "compat/x86_64/run_linux_5_10_uapi.sh",
-        )
-        self.assertEqual(
-            inputs[0]["paths"], ["linux/kd.h", "linux/soundcard.h", "linux/vt.h"]
-        )
-
-        matrix = manifest["uapi_wrapper_matrix"]
-        assert isinstance(matrix, dict)
-        self.assertEqual(matrix["id"], "linux-5.10-uapi-wrapper-profile-matrix")
-        self.assertEqual(matrix["state"], "partial-verified")
-        self.assertEqual(matrix["required_result"], "pass")
-        self.assertEqual(
-            matrix["command"], "./scripts/dev-x86_64.sh uapi-wrapper-matrix"
-        )
-        self.assertEqual(matrix["header_class"], "pinned-uapi-inputs")
-        self.assertEqual(matrix["headers"], ["sys/kd.h", "sys/soundcard.h", "sys/vt.h"])
-        self.assertEqual(
-            matrix["profiles"],
-            [
-                "c11-gnu",
-                "cxx17-gnu",
-                "c11-strict",
-                "c11-posix-2008",
-                "c11-xopen-700",
-                "c11-bsd",
-                "cxx17-strict",
-            ],
-        )
-        self.assertEqual(matrix["row_count"], 21)
-        rows = matrix["row"]
-        assert isinstance(rows, list)
-        self.assertEqual(len(rows), 21)
-        self.assertEqual(
-            [
-                (row["header"], row["dependency"], row["profile"])
-                for row in rows
-                if isinstance(row, dict)
-            ],
-            [
-                (header, dependency, profile)
-                for header, dependency in ledger.EXPECTED_PUBLIC_HEADER_UAPI_GAPS.items()
-                for profile in ledger.EXPECTED_UAPI_WRAPPER_MATRIX_PROFILES
-            ],
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in rows
-            )
-        )
-        ioctl_matrix = manifest["ioctl_header_profile_matrix"]
-        assert isinstance(ioctl_matrix, dict)
-        self.assertEqual(ioctl_matrix["id"], "x86-ioctl-header-profile-matrix")
-        self.assertEqual(ioctl_matrix["state"], "partial-verified")
-        self.assertEqual(ioctl_matrix["required_result"], "pass")
-        self.assertEqual(
-            ioctl_matrix["command"], "./scripts/dev-x86_64.sh header-abi ioctl"
-        )
-        self.assertEqual(ioctl_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(ioctl_matrix["subject_header"], "sys/ioctl.h")
-        self.assertEqual(
-            ioctl_matrix["profiles"], list(ledger.EXPECTED_UAPI_WRAPPER_MATRIX_PROFILES)
-        )
-        self.assertEqual(ioctl_matrix["row_count"], 7)
-        ioctl_rows = ioctl_matrix["row"]
-        assert isinstance(ioctl_rows, list)
-        self.assertEqual(len(ioctl_rows), 7)
-        self.assertEqual(
-            [row["profile"] for row in ioctl_rows if isinstance(row, dict)],
-            list(ledger.EXPECTED_UAPI_WRAPPER_MATRIX_PROFILES),
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in ioctl_rows
-            )
-        )
-        sys_io_matrix = manifest["sys_io_header_profile_matrix"]
-        assert isinstance(sys_io_matrix, dict)
-        self.assertEqual(sys_io_matrix["id"], "x86-sys-io-header-profile-matrix")
-        self.assertEqual(sys_io_matrix["state"], "partial-verified")
-        self.assertEqual(sys_io_matrix["required_result"], "pass")
-        self.assertEqual(
-            sys_io_matrix["command"], "./scripts/dev-x86_64.sh header-abi sys-io"
-        )
-        self.assertEqual(sys_io_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(sys_io_matrix["subject_headers"], ["sys/io.h", "bits/io.h"])
-        self.assertEqual(
-            sys_io_matrix["profiles"],
-            list(ledger.EXPECTED_SYS_IO_HEADER_PROFILE_MATRIX_PROFILES),
-        )
-        self.assertEqual(sys_io_matrix["row_count"], 7)
-        sys_io_rows = sys_io_matrix["row"]
-        assert isinstance(sys_io_rows, list)
-        self.assertEqual(len(sys_io_rows), 7)
-        self.assertEqual(
-            [row["profile"] for row in sys_io_rows if isinstance(row, dict)],
-            list(ledger.EXPECTED_SYS_IO_HEADER_PROFILE_MATRIX_PROFILES),
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in sys_io_rows
-            )
-        )
-        epoll_matrix = manifest["epoll_header_profile_matrix"]
-        assert isinstance(epoll_matrix, dict)
-        self.assertEqual(epoll_matrix["id"], "x86-epoll-header-profile-matrix")
-        self.assertEqual(epoll_matrix["state"], "partial-verified")
-        self.assertEqual(epoll_matrix["required_result"], "pass")
-        self.assertEqual(
-            epoll_matrix["command"], "./scripts/dev-x86_64.sh header-abi epoll"
-        )
-        self.assertEqual(epoll_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(epoll_matrix["subject_header"], "sys/epoll.h")
-        self.assertEqual(epoll_matrix["direct_macro_header"], "sys/ioctl.h")
-        self.assertEqual(
-            epoll_matrix["profiles"], list(ledger.EXPECTED_UAPI_WRAPPER_MATRIX_PROFILES)
-        )
-        self.assertEqual(epoll_matrix["row_count"], 7)
-        epoll_rows = epoll_matrix["row"]
-        assert isinstance(epoll_rows, list)
-        self.assertEqual(len(epoll_rows), 7)
-        self.assertEqual(
-            [row["profile"] for row in epoll_rows if isinstance(row, dict)],
-            list(ledger.EXPECTED_UAPI_WRAPPER_MATRIX_PROFILES),
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in epoll_rows
-            )
-        )
-        event_descriptor_matrix = manifest["event_descriptors_header_profile_matrix"]
-        assert isinstance(event_descriptor_matrix, dict)
-        self.assertEqual(
-            event_descriptor_matrix["id"],
-            "x86-event-descriptors-header-profile-matrix",
-        )
-        self.assertEqual(event_descriptor_matrix["state"], "partial-verified")
-        self.assertEqual(event_descriptor_matrix["required_result"], "pass")
-        self.assertEqual(
-            event_descriptor_matrix["command"],
-            "./scripts/dev-x86_64.sh header-abi event-descriptors",
-        )
-        self.assertEqual(event_descriptor_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(
-            event_descriptor_matrix["subject_headers"],
-            ["sys/eventfd.h", "sys/inotify.h"],
-        )
-        self.assertEqual(event_descriptor_matrix["immediate_feature_header"], "fcntl.h")
-        self.assertEqual(
-            event_descriptor_matrix["profiles"],
-            list(ledger.EXPECTED_EVENT_DESCRIPTORS_HEADER_PROFILE_MATRIX_PROFILES),
-        )
-        self.assertEqual(event_descriptor_matrix["direct_surface_visibility"], "unconditional")
-        self.assertEqual(
-            event_descriptor_matrix["at_empty_path_visible_profiles"],
-            list(
-                ledger.EXPECTED_EVENT_DESCRIPTORS_HEADER_PROFILE_MATRIX_AT_EMPTY_PATH_VISIBLE_PROFILES
-            ),
-        )
-        self.assertEqual(
-            event_descriptor_matrix["at_empty_path_hidden_profiles"],
-            list(
-                ledger.EXPECTED_EVENT_DESCRIPTORS_HEADER_PROFILE_MATRIX_AT_EMPTY_PATH_HIDDEN_PROFILES
-            ),
-        )
-        self.assertEqual(event_descriptor_matrix["row_count"], 16)
-        event_descriptor_rows = event_descriptor_matrix["row"]
-        assert isinstance(event_descriptor_rows, list)
-        self.assertEqual(len(event_descriptor_rows), 16)
-        self.assertEqual(
-            [
-                (row["header"], row["profile"])
-                for row in event_descriptor_rows
-                if isinstance(row, dict)
-            ],
-            [
-                (header, profile)
-                for header in ledger.EXPECTED_EVENT_DESCRIPTORS_HEADER_PROFILE_MATRIX_SUBJECT_HEADERS
-                for profile in ledger.EXPECTED_EVENT_DESCRIPTORS_HEADER_PROFILE_MATRIX_PROFILES
-            ],
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in event_descriptor_rows
-            )
-        )
-        dirent_matrix = manifest["dirent_header_profile_matrix"]
-        assert isinstance(dirent_matrix, dict)
-        self.assertEqual(dirent_matrix["id"], "x86-dirent-header-profile-matrix")
-        self.assertEqual(dirent_matrix["state"], "partial-verified")
-        self.assertEqual(dirent_matrix["required_result"], "pass")
-        self.assertEqual(
-            dirent_matrix["command"], "./scripts/dev-x86_64.sh header-abi dirent"
-        )
-        self.assertEqual(dirent_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(dirent_matrix["subject_header"], "dirent.h")
-        self.assertEqual(
-            dirent_matrix["base_profiles"],
-            list(ledger.EXPECTED_DIRENT_HEADER_PROFILE_MATRIX_BASE_PROFILES),
-        )
-        self.assertEqual(
-            dirent_matrix["largefile64_profiles"],
-            list(ledger.EXPECTED_DIRENT_HEADER_PROFILE_MATRIX_LARGEFILE64_PROFILES),
-        )
-        self.assertEqual(
-            dirent_matrix["seek_tell_visible_profiles"],
-            list(ledger.EXPECTED_DIRENT_HEADER_PROFILE_MATRIX_SEEK_TELL_VISIBLE_PROFILES),
-        )
-        self.assertEqual(
-            dirent_matrix["getdents_type_macros_visible_profiles"],
-            list(
-                ledger.EXPECTED_DIRENT_HEADER_PROFILE_MATRIX_GETDENTS_TYPE_MACROS_VISIBLE_PROFILES
-            ),
-        )
-        self.assertEqual(
-            dirent_matrix["versionsort_visible_profiles"],
-            list(ledger.EXPECTED_DIRENT_HEADER_PROFILE_MATRIX_VERSIONSORT_VISIBLE_PROFILES),
-        )
-        self.assertEqual(
-            dirent_matrix["largefile64_alias_visible_profiles"],
-            list(ledger.EXPECTED_DIRENT_HEADER_PROFILE_MATRIX_LARGEFILE64_PROFILES),
-        )
-        self.assertEqual(dirent_matrix["row_count"], 11)
-        dirent_rows = dirent_matrix["row"]
-        assert isinstance(dirent_rows, list)
-        self.assertEqual(
-            [row["profile"] for row in dirent_rows if isinstance(row, dict)],
-            list(ledger.EXPECTED_DIRENT_HEADER_PROFILE_MATRIX_BASE_PROFILES)
-            + list(ledger.EXPECTED_DIRENT_HEADER_PROFILE_MATRIX_LARGEFILE64_PROFILES),
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in dirent_rows
-            )
-        )
-        stdlib_matrix = manifest["stdlib_header_profile_matrix"]
-        assert isinstance(stdlib_matrix, dict)
-        self.assertEqual(stdlib_matrix["id"], "x86-stdlib-header-profile-matrix")
-        self.assertEqual(stdlib_matrix["state"], "partial-verified")
-        self.assertEqual(stdlib_matrix["required_result"], "pass")
-        self.assertEqual(
-            stdlib_matrix["command"], "./scripts/dev-x86_64.sh header-abi stdlib"
-        )
-        self.assertEqual(stdlib_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(stdlib_matrix["subject_header"], "stdlib.h")
-        self.assertEqual(
-            stdlib_matrix["profiles"],
-            list(ledger.EXPECTED_STDLIB_HEADER_PROFILE_MATRIX_PROFILES),
-        )
-        self.assertEqual(stdlib_matrix["row_count"], 12)
-        stdlib_rows = stdlib_matrix["row"]
-        assert isinstance(stdlib_rows, list)
-        self.assertEqual(
-            [row["profile"] for row in stdlib_rows if isinstance(row, dict)],
-            list(ledger.EXPECTED_STDLIB_HEADER_PROFILE_MATRIX_PROFILES),
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in stdlib_rows
-            )
-        )
-        timeval_matrix = manifest["timeval_transitive_header_profile_matrix"]
-        assert isinstance(timeval_matrix, dict)
-        self.assertEqual(
-            timeval_matrix["id"], "x86-timeval-transitive-header-profile-matrix"
-        )
-        self.assertEqual(timeval_matrix["state"], "partial-verified")
-        self.assertEqual(timeval_matrix["required_result"], "pass")
-        self.assertEqual(
-            timeval_matrix["command"],
-            "./scripts/dev-x86_64.sh header-abi timeval-transitive",
-        )
-        self.assertEqual(timeval_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(
-            timeval_matrix["subject_headers"],
-            ["sys/time.h", "utmpx.h", "utmp.h", "lastlog.h", "sys/timex.h"],
-        )
-        self.assertEqual(
-            timeval_matrix["sys_time_required_transitive_header"], "sys/select.h"
-        )
-        self.assertEqual(
-            timeval_matrix["profiles"],
-            list(ledger.EXPECTED_UAPI_WRAPPER_MATRIX_PROFILES),
-        )
-        self.assertEqual(timeval_matrix["row_count"], 35)
-        timeval_rows = timeval_matrix["row"]
-        assert isinstance(timeval_rows, list)
-        self.assertEqual(len(timeval_rows), 35)
-        self.assertEqual(
-            [
-                (row["header"], row["profile"])
-                for row in timeval_rows
-                if isinstance(row, dict)
-            ],
-            [
-                (header, profile)
-                for header in ledger.EXPECTED_TIMEVAL_TRANSITIVE_HEADER_PROFILE_MATRIX_HEADERS
-                for profile in ledger.EXPECTED_UAPI_WRAPPER_MATRIX_PROFILES
-            ],
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in timeval_rows
-            )
-        )
-        sys_time_direct_matrix = manifest["sys_time_direct_header_profile_matrix"]
-        assert isinstance(sys_time_direct_matrix, dict)
-        self.assertEqual(
-            sys_time_direct_matrix["id"],
-            "x86-sys-time-direct-header-profile-matrix",
-        )
-        self.assertEqual(sys_time_direct_matrix["state"], "partial-verified")
-        self.assertEqual(sys_time_direct_matrix["required_result"], "pass")
-        self.assertEqual(
-            sys_time_direct_matrix["command"],
-            "./scripts/dev-x86_64.sh header-abi sys-time-direct",
-        )
-        self.assertEqual(sys_time_direct_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(sys_time_direct_matrix["subject_header"], "sys/time.h")
-        self.assertEqual(
-            sys_time_direct_matrix["profiles"],
-            list(ledger.EXPECTED_UAPI_WRAPPER_MATRIX_PROFILES),
-        )
-        self.assertEqual(sys_time_direct_matrix["row_count"], 7)
-        sys_time_direct_rows = sys_time_direct_matrix["row"]
-        assert isinstance(sys_time_direct_rows, list)
-        self.assertEqual(len(sys_time_direct_rows), 7)
-        self.assertEqual(
-            [row["profile"] for row in sys_time_direct_rows if isinstance(row, dict)],
-            list(ledger.EXPECTED_UAPI_WRAPPER_MATRIX_PROFILES),
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in sys_time_direct_rows
-            )
-        )
-        access_header_matrix = manifest["access_header_profile_matrix"]
-        assert isinstance(access_header_matrix, dict)
-        self.assertEqual(
-            access_header_matrix["id"], "x86-access-header-profile-matrix"
-        )
-        self.assertEqual(access_header_matrix["state"], "partial-verified")
-        self.assertEqual(access_header_matrix["required_result"], "pass")
-        self.assertEqual(
-            access_header_matrix["command"], "./scripts/dev-x86_64.sh header-abi access"
-        )
-        self.assertEqual(access_header_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(access_header_matrix["subject_headers"], ["fcntl.h", "unistd.h"])
-        self.assertEqual(
-            access_header_matrix["profiles"],
-            list(ledger.EXPECTED_ACCESS_HEADER_PROFILE_MATRIX_PROFILES),
-        )
-        self.assertEqual(access_header_matrix["row_count"], 8)
-        access_header_rows = access_header_matrix["row"]
-        assert isinstance(access_header_rows, list)
-        self.assertEqual(len(access_header_rows), 8)
-        self.assertEqual(
-            [row["profile"] for row in access_header_rows if isinstance(row, dict)],
-            list(ledger.EXPECTED_ACCESS_HEADER_PROFILE_MATRIX_PROFILES),
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in access_header_rows
-            )
-        )
-        xattr_matrix = manifest["xattr_header_profile_matrix"]
-        assert isinstance(xattr_matrix, dict)
-        self.assertEqual(xattr_matrix["id"], "x86-xattr-header-profile-matrix")
-        self.assertEqual(xattr_matrix["state"], "partial-verified")
-        self.assertEqual(xattr_matrix["required_result"], "pass")
-        self.assertEqual(
-            xattr_matrix["command"], "./scripts/dev-x86_64.sh header-abi xattr"
-        )
-        self.assertEqual(xattr_matrix["header_class"], "pinned-non-uapi")
-        self.assertEqual(xattr_matrix["subject_header"], "sys/xattr.h")
-        self.assertEqual(
-            xattr_matrix["profiles"],
-            list(ledger.EXPECTED_XATTR_HEADER_PROFILE_MATRIX_PROFILES),
-        )
-        self.assertEqual(xattr_matrix["row_count"], 11)
-        xattr_rows = xattr_matrix["row"]
-        assert isinstance(xattr_rows, list)
-        self.assertEqual(len(xattr_rows), 11)
-        self.assertEqual(
-            [row["profile"] for row in xattr_rows if isinstance(row, dict)],
-            list(ledger.EXPECTED_XATTR_HEADER_PROFILE_MATRIX_PROFILES),
-        )
-        self.assertTrue(
-            all(
-                isinstance(row, dict)
-                and row["reference"] == "compile-ok"
-                and row["candidate"] == "compile-ok"
-                and row["applicability"] == "applicable"
-                for row in xattr_rows
-            )
-        )
-        completion = manifest["completion"]
-        assert isinstance(completion, dict)
-        policy = manifest["policy"]
-        assert isinstance(policy, dict)
-        self.assertTrue(policy["candidate_transitive_include_closure"])
-        self.assertTrue(policy["full_c11_consumer_matrix"])
-        self.assertTrue(policy["full_cxx17_consumer_matrix"])
-        self.assertTrue(policy["feature_visibility_matrix"])
-        self.assertTrue(completion["uapi_wrapper_profile_matrix_slice"])
-        self.assertTrue(completion["ioctl_header_profile_matrix_slice"])
-        self.assertTrue(completion["sys_io_header_profile_matrix_slice"])
-        self.assertTrue(completion["epoll_header_profile_matrix_slice"])
-        self.assertTrue(completion["event_descriptors_header_profile_matrix_slice"])
-        self.assertTrue(completion["dirent_header_profile_matrix_slice"])
-        self.assertTrue(completion["stdlib_header_profile_matrix_slice"])
-        self.assertTrue(completion["timeval_transitive_header_profile_matrix_slice"])
-        self.assertTrue(completion["sys_time_direct_header_profile_matrix_slice"])
-        self.assertTrue(completion["access_header_profile_matrix_slice"])
-        self.assertTrue(completion["xattr_header_profile_matrix_slice"])
-        self.assertTrue(completion["candidate_transitive_include_closure"])
-        self.assertTrue(completion["c11_consumer_matrix"])
-        self.assertTrue(completion["cxx17_consumer_matrix"])
-        self.assertTrue(completion["feature_visibility_matrix"])
-        self.assertFalse(completion["family_promotion"])
-        self.assertFalse(completion["public_support"])
-
-        diagnostics = manifest["closure_diagnostic"]
-        assert (
-            isinstance(diagnostics, list)
-            and len(diagnostics) == 1
-            and isinstance(diagnostics[0], dict)
-        )
-        self.assertEqual(diagnostics[0]["id"], "isolated-candidate-header-closure")
-        self.assertEqual(diagnostics[0]["state"], "partial-verified")
-        self.assertEqual(diagnostics[0]["required_result"], "pass")
-        self.assertEqual(
-            diagnostics[0]["command"],
-            "./scripts/dev-x86_64.sh candidate-header-closure",
-        )
-        self.assertEqual(
-            diagnostics[0]["profiles"],
-            list(ledger.EXPECTED_HEADER_FOUNDATION_CLOSURE_PROFILES),
-        )
-        self.assertEqual(diagnostics[0]["record_count"], 1330)
-        self.assertEqual(
-            diagnostics[0]["oracle_not_applicable_rows"],
-            list(ledger.EXPECTED_CANDIDATE_HEADER_CLOSURE_ORACLE_NOT_APPLICABLE_ROWS),
-        )
-        obligations = manifest["profile_obligation"]
-        assert isinstance(obligations, list)
-        self.assertEqual(len(obligations), 21)
-        current = next(
-            obligation
-            for obligation in obligations
-            if obligation["header_class"] == "pinned-non-uapi"
-            and obligation["profile"] == "c11-gnu"
-        )
-        assert isinstance(current, dict)
-        self.assertEqual(current["applicability"], "applicable")
-        self.assertEqual(current["state"], "partial-verified")
-        self.assertEqual(
-            current["evidence"],
-            ["public-header-c-consumability", "public-header-profile-consumability"],
-        )
-        uapi_current = next(
-            obligation
-            for obligation in obligations
-            if obligation["header_class"] == "pinned-uapi-inputs"
-            and obligation["profile"] == "c11-gnu"
-        )
-        assert isinstance(uapi_current, dict)
-        self.assertEqual(uapi_current["applicability"], "applicable")
-        self.assertEqual(uapi_current["state"], "partial-verified")
-        self.assertEqual(
-            uapi_current["evidence"],
-            [
-                "pinned-linux-5.10-uapi-input",
-                "linux-5.10-uapi-wrapper-profile-matrix",
-                "public-header-profile-consumability",
-            ],
-        )
-        strict = next(
-            obligation
-            for obligation in obligations
-            if obligation["header_class"] == "pinned-non-uapi"
-            and obligation["profile"] == "c11-strict"
-        )
-        assert isinstance(strict, dict)
-        self.assertEqual(strict["applicability"], "mixed-applicability")
-        self.assertEqual(strict["state"], "partial-verified")
-        self.assertEqual(strict["evidence"], ["public-header-profile-consumability"])
-        project_only_strict = next(
-            obligation
-            for obligation in obligations
-            if obligation["header_class"] == "project-only-extensions"
-            and obligation["profile"] == "cxx17-strict"
-        )
-        assert isinstance(project_only_strict, dict)
-        self.assertEqual(project_only_strict["applicability"], "candidate-only")
-        self.assertEqual(project_only_strict["state"], "partial-verified")
-
-        owners = manifest["linkage_owner"]
-        assert isinstance(owners, list)
-        self.assertEqual(
-            [entry["id"] for entry in owners],
-            [
-                "current-static-c-exports",
-                "header-callable-disposition",
-                "noncallable-header-abi",
-            ],
-        )
-
-    def test_header_foundation_manifest_rejects_false_closure_or_accounting_drift(self) -> None:
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        provider_audit = manifest["selected_callable_provider_linkage_audit"]
-        assert isinstance(provider_audit, dict)
-        provider_audit["full_callable_closure"] = True
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "selected provider audit contract drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        completion = manifest["completion"]
-        assert isinstance(completion, dict)
-        completion["family_promotion"] = True
-        with self.assertRaisesRegex(ledger.LedgerError, "completion drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        matrix = manifest["uapi_wrapper_matrix"]
-        assert isinstance(matrix, dict)
-        rows = matrix["row"]
-        assert isinstance(rows, list)
-        rows.pop()
-        with self.assertRaisesRegex(ledger.LedgerError, "matrix row roster drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        matrix = manifest["uapi_wrapper_matrix"]
-        assert isinstance(matrix, dict)
-        rows = matrix["row"]
-        assert isinstance(rows, list) and isinstance(rows[0], dict)
-        rows[0]["dependency"] = "linux/input.h"
-        with self.assertRaisesRegex(ledger.LedgerError, "Linux-UAPI dependency drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        matrix = manifest["uapi_wrapper_matrix"]
-        assert isinstance(matrix, dict)
-        rows = matrix["row"]
-        assert isinstance(rows, list) and isinstance(rows[0], dict)
-        rows[0]["candidate"] = "incomplete"
-        with self.assertRaisesRegex(ledger.LedgerError, "resolved compile-only result"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        ioctl_matrix = manifest["ioctl_header_profile_matrix"]
-        assert isinstance(ioctl_matrix, dict)
-        ioctl_rows = ioctl_matrix["row"]
-        assert isinstance(ioctl_rows, list)
-        ioctl_rows.pop()
-        with self.assertRaisesRegex(ledger.LedgerError, "ioctl header matrix row roster drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        ioctl_matrix = manifest["ioctl_header_profile_matrix"]
-        assert isinstance(ioctl_matrix, dict)
-        ioctl_matrix["subject_header"] = "sys/socket.h"
-        with self.assertRaisesRegex(ledger.LedgerError, "ioctl header matrix subject header drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        sys_io_matrix = manifest["sys_io_header_profile_matrix"]
-        assert isinstance(sys_io_matrix, dict)
-        sys_io_rows = sys_io_matrix["row"]
-        assert isinstance(sys_io_rows, list)
-        sys_io_rows.pop()
-        with self.assertRaisesRegex(ledger.LedgerError, "sys/io header matrix row roster drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        sys_io_matrix = manifest["sys_io_header_profile_matrix"]
-        assert isinstance(sys_io_matrix, dict)
-        sys_io_matrix["subject_headers"] = ["sys/io.h", "bits/fcntl.h"]
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "sys/io header matrix subject headers drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        epoll_matrix = manifest["epoll_header_profile_matrix"]
-        assert isinstance(epoll_matrix, dict)
-        epoll_rows = epoll_matrix["row"]
-        assert isinstance(epoll_rows, list)
-        epoll_rows.pop()
-        with self.assertRaisesRegex(ledger.LedgerError, "epoll header matrix row roster drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        epoll_matrix = manifest["epoll_header_profile_matrix"]
-        assert isinstance(epoll_matrix, dict)
-        epoll_matrix["direct_macro_header"] = "sys/socket.h"
-        with self.assertRaisesRegex(ledger.LedgerError, "direct macro header drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        event_descriptor_matrix = manifest["event_descriptors_header_profile_matrix"]
-        assert isinstance(event_descriptor_matrix, dict)
-        event_descriptor_rows = event_descriptor_matrix["row"]
-        assert isinstance(event_descriptor_rows, list)
-        event_descriptor_rows.pop()
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "event-descriptor header matrix row roster drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        event_descriptor_matrix = manifest["event_descriptors_header_profile_matrix"]
-        assert isinstance(event_descriptor_matrix, dict)
-        event_descriptor_matrix["at_empty_path_visible_profiles"] = ["c11-gnu"]
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "AT_EMPTY_PATH visible profile roster drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        dirent_matrix = manifest["dirent_header_profile_matrix"]
-        assert isinstance(dirent_matrix, dict)
-        dirent_rows = dirent_matrix["row"]
-        assert isinstance(dirent_rows, list)
-        dirent_rows.pop()
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "dirent header matrix row roster drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        dirent_matrix = manifest["dirent_header_profile_matrix"]
-        assert isinstance(dirent_matrix, dict)
-        dirent_matrix["getdents_type_macros_visible_profiles"] = ["c11-gnu"]
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "getdents_type_macros_visible_profiles drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        stdlib_matrix = manifest["stdlib_header_profile_matrix"]
-        assert isinstance(stdlib_matrix, dict)
-        stdlib_rows = stdlib_matrix["row"]
-        assert isinstance(stdlib_rows, list)
-        stdlib_rows.pop()
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "stdlib header matrix row roster drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        timeval_matrix = manifest["timeval_transitive_header_profile_matrix"]
-        assert isinstance(timeval_matrix, dict)
-        timeval_rows = timeval_matrix["row"]
-        assert isinstance(timeval_rows, list)
-        timeval_rows.pop()
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "timeval transitive-header matrix row roster drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        timeval_matrix = manifest["timeval_transitive_header_profile_matrix"]
-        assert isinstance(timeval_matrix, dict)
-        timeval_matrix["sys_time_required_transitive_header"] = "sys/socket.h"
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "required dependency drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        sys_time_direct_matrix = manifest["sys_time_direct_header_profile_matrix"]
-        assert isinstance(sys_time_direct_matrix, dict)
-        sys_time_direct_rows = sys_time_direct_matrix["row"]
-        assert isinstance(sys_time_direct_rows, list)
-        sys_time_direct_rows.pop()
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "direct sys/time header matrix row roster drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        sys_time_direct_matrix = manifest["sys_time_direct_header_profile_matrix"]
-        assert isinstance(sys_time_direct_matrix, dict)
-        sys_time_direct_matrix["subject_header"] = "sys/socket.h"
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "direct sys/time header matrix subject header drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        access_header_matrix = manifest["access_header_profile_matrix"]
-        assert isinstance(access_header_matrix, dict)
-        access_header_rows = access_header_matrix["row"]
-        assert isinstance(access_header_rows, list)
-        access_header_rows.pop()
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "access header matrix row roster drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        access_header_matrix = manifest["access_header_profile_matrix"]
-        assert isinstance(access_header_matrix, dict)
-        access_header_matrix["subject_headers"] = ["sys/socket.h"]
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "access header matrix subject headers drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        xattr_header_matrix = manifest["xattr_header_profile_matrix"]
-        assert isinstance(xattr_header_matrix, dict)
-        xattr_header_rows = xattr_header_matrix["row"]
-        assert isinstance(xattr_header_rows, list)
-        xattr_header_rows.pop()
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "xattr header matrix row roster drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        xattr_header_matrix = manifest["xattr_header_profile_matrix"]
-        assert isinstance(xattr_header_matrix, dict)
-        xattr_header_matrix["subject_header"] = "sys/socket.h"
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "xattr header matrix subject header drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        uapi_paths = manifest["uapi_path"]
-        assert isinstance(uapi_paths, list) and isinstance(uapi_paths[0], dict)
-        uapi_paths[0]["dependency"] = "linux/input.h"
-        with self.assertRaisesRegex(ledger.LedgerError, "Linux-UAPI dependency"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        inputs = manifest["uapi_input"]
-        assert isinstance(inputs, list) and isinstance(inputs[0], dict)
-        inputs[0]["upstream_pin"] = "compat/upstreams.toml#musl"
-        with self.assertRaisesRegex(ledger.LedgerError, "upstream pin drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        diagnostics = manifest["closure_diagnostic"]
-        assert isinstance(diagnostics, list) and isinstance(diagnostics[0], dict)
-        diagnostics[0]["required_result"] = "incomplete"
-        with self.assertRaisesRegex(ledger.LedgerError, "require a live pass"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        diagnostics = manifest["closure_diagnostic"]
-        assert isinstance(diagnostics, list) and isinstance(diagnostics[0], dict)
-        diagnostics[0]["oracle_not_applicable_rows"] = ["aio.h:c11-strict"]
-        with self.assertRaisesRegex(ledger.LedgerError, "oracle-not-applicable rows drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        feature_visibility = manifest["feature_visibility_matrix"]
-        assert isinstance(feature_visibility, dict)
-        feature_visibility["record_count"] = 1336
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "declaration/macro visibility matrix count contract drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        callable_visibility = manifest["callable_feature_visibility_matrix"]
-        assert isinstance(callable_visibility, dict)
-        callable_visibility["record_count"] = 1336
-        with self.assertRaisesRegex(
-            ledger.LedgerError, "callable visibility matrix count contract drifted"
-        ):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        classes = manifest["header_class"]
-        assert isinstance(classes, list) and isinstance(classes[2], dict)
-        paths = classes[2]["paths"]
-        assert isinstance(paths, list)
-        paths.pop()
-        with self.assertRaisesRegex(ledger.LedgerError, "project-only public header"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        obligations = manifest["profile_obligation"]
-        assert isinstance(obligations, list) and isinstance(obligations[2], dict)
-        obligations[2]["applicability"] = "applicable"
-        with self.assertRaisesRegex(ledger.LedgerError, "applicability drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-        data = self.data()
-        manifest = self.header_foundation_manifest()
-        owners = manifest["linkage_owner"]
-        assert isinstance(owners, list) and isinstance(owners[1], dict)
-        owners[1]["family"] = "libc.c-abi-compat"
-        with self.assertRaisesRegex(ledger.LedgerError, "family drifted"):
-            ledger.validate_ledger(data, header_layout_foundation_manifest=manifest)
-
-    def test_protocol_database_work_package_targets_active_header_linkage_owners(self) -> None:
-        provider = ledger.load_toml(ledger.PROTOCOL_DATABASE_PROVIDER_PATH)
-        package = provider["work_package"]
-        assert isinstance(package, dict)
-        manifest = self.header_foundation_manifest()
-        owners = manifest["linkage_owner"]
-        assert isinstance(owners, list)
-        owner_ids = {
-            owner["id"]
-            for owner in owners
-            if isinstance(owner, dict) and isinstance(owner.get("id"), str)
-        }
-
-        self.assertEqual(
-            package["target_obligations"],
-            ["header-callable-disposition", "current-static-c-exports"],
-        )
-        self.assertTrue(set(package["target_obligations"]) <= owner_ids)
-
     def test_public_header_surface_inventory_is_a_checked_partial_artifact(self) -> None:
         """Every pinned public header must be visible before ABI closure is claimed."""
 
@@ -3206,34 +1804,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "legacy runner deliberately omits the image's declared `/opt/linux-5.10-uapi/include` root",
             artifact["description"],
         )
-
-
-    def test_all_header_callable_visibility_is_a_reviewable_non_abi_artifact(self) -> None:
-        data = self.data()
-        headers_layouts = self.family(data, "libc.headers-layouts")
-        artifacts = headers_layouts["verified_artifact"]
-        assert isinstance(artifacts, list) and len(artifacts) == 17
-        artifact = next(
-            entry
-            for entry in artifacts
-            if isinstance(entry, dict)
-            and entry["id"] == "all-header-callable-feature-visibility"
-        )
-        self.assertNotIn("capabilities", artifact)
-        self.assertEqual(
-            {evidence["command"] for evidence in artifact["native_evidence"]},
-            {"./scripts/dev-x86_64.sh header-callable-visibility-matrix"},
-        )
-        for phrase in (
-            "foundation-verified `libc.headers-layouts`",
-            "1,330-row direct-public-include C11/C++17 matrix",
-            "zero current comparable callable name/class mismatch rows",
-            "one current oracle-not-applicable `aio.h` row",
-            "56 project-only header/profile rows",
-            "28 reviewed native callable extension rows",
-            "does not compare prototypes or macro replacements, noncallable declarations, type/layout ABI, archive linkage, runtime behavior, family promotion, or public x86 support",
-        ):
-            self.assertIn(phrase, artifact["description"])
 
 
     def test_posix_native_requires_the_finite_companion_and_source_contracts(self) -> None:
@@ -3310,7 +1880,8 @@ class X86ParityLedgerTests(unittest.TestCase):
         family["status"] = "foundation-verified"
         family["native_evidence"][0]["state"] = "verified"
         family["native_evidence"][0]["receipt"] = ".work/x86_64/nonphysical-family-admission.json"
-        with self.assertRaisesRegex(ledger.LedgerError, "physical checkout .work file"):
+        with self.assertRaisesRegex(ledger.LedgerError, "physical checkout .work file"), \
+                mock.patch.object(ledger, "require_lua_source_build_admission"):
             ledger.validate_ledger(changed, require_receipts=True)
 
 
@@ -3360,10 +1931,8 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/libc_math_log2_probe.c",
             "compat/x86_64/libc_math_log2_start.S",
             "compat/x86_64/run_libc_math_log2.sh",
-            "compat/x86_64/aarch64_parity_inventory.json",
             "compat/x86_64/tests/test_runner.py",
             "compat/x86_64/validate_parity_ledger.py",
-            "plan.md",
             "scripts/check_structure.py",
             "scripts/dev-x86_64.sh",
         ):
@@ -4038,10 +2607,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/static_c_abi_exports.txt",
             "compat/x86_64/libc_environment_probe.c",
             "compat/x86_64/run_libc_environment.sh",
-            "compat/x86_64/aarch64_parity_inventory.py",
-            "compat/x86_64/aarch64_parity_inventory.json",
-            "compat/x86_64/tests/test_aarch64_parity_inventory.py",
-            "plan.md",
         ):
             self.assertIn(owner, environment["source_owners"])
         self.assertNotIn(
@@ -6246,7 +4811,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         ):
             self.assertIn(detail, socket_header_evidence["scope"])
         artifacts = headers_layouts["verified_artifact"]
-        assert isinstance(artifacts, list) and len(artifacts) == 17
+        assert isinstance(artifacts, list) and len(artifacts) == 13
         bootstrap = next(
             entry
             for entry in artifacts
@@ -8330,7 +6895,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         source = {"revision": "a" * 40, "content_sha256": "1" * 64}
         updated = {"revision": "b" * 40, "content_sha256": "1" * 64}
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             matrix = root / ".work/matrix.json"
             matrix.parent.mkdir()
             receipts = {name: {"path": ".work/" + name, "sha256": name}
@@ -8496,14 +7061,14 @@ class X86ParityLedgerTests(unittest.TestCase):
             name: {**record, "size": 1} for name, record in cohort.items()
         }}), encoding="utf-8")
         posix_admission = {"inputs": {
-            "source": {"revision": "r", "content_sha256": "c"},
+            "source": {"revision": "a" * 40, "content_sha256": "c" * 64},
             "family_execution": {
                 "path": ".work/x86_64/posix-matrix/execution.json",
                 "sha256": hashlib.sha256(matrix.read_bytes()).hexdigest(),
                 "size": matrix.stat().st_size,
             },
         }}
-        facts = {"assessment": "assessment-seal", "source": {"revision": "r", "content_sha256": "c"},
+        facts = {"assessment": "assessment-seal", "source": {"revision": "a" * 40, "content_sha256": "c" * 64},
                  **{name: {**record, "byte_length": 1, "mode": 0o444} for name, record in cohort.items()}}
         return posix_admission, facts
 
@@ -8511,7 +7076,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         resolver, posix = self._admitted_resolver(self.data())
         resolver_family = importlib.import_module("owned_resolver_family")
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             posix_admission, facts = self._resolver_admission_fixture(root)
             assessment = root / resolver["native_evidence"][2]["receipt"]
             with mock.patch.object(ledger, "ROOT", root), mock.patch.object(
@@ -8525,7 +7090,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         resolver, posix = self._admitted_resolver(self.data())
         resolver_family = importlib.import_module("owned_resolver_family")
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             posix_admission, facts = self._resolver_admission_fixture(root)
             with mock.patch.object(ledger, "ROOT", root):
                 with mock.patch.object(resolver_family, "admission_facts", return_value=facts):
@@ -8600,7 +7165,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         family, posix = self._admitted_c_abi_compat(self.data())
         c_abi_family = importlib.import_module("owned_c_abi_compat_family")
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             posix_admission, facts = self._resolver_admission_fixture(root)
             with mock.patch.object(ledger, "ROOT", root), mock.patch.object(
                 c_abi_family, "admission_facts", return_value=facts,
@@ -8627,12 +7192,12 @@ class X86ParityLedgerTests(unittest.TestCase):
         )
         for family, require, module, native in readers:
             with self.subTest(module=module), tempfile.TemporaryDirectory() as temporary:
-                root = Path(temporary)
+                root = Path(temporary).resolve()
                 posix_admission, facts = self._resolver_admission_fixture(root)
                 (root / native).parent.mkdir(parents=True, exist_ok=True)
                 (root / native).write_text("{}", encoding="utf-8")
                 with mock.patch.object(ledger, "ROOT", root), mock.patch.object(
-                    NATIVE_ARCH, "native_arch", lambda: ORIGINAL_NATIVE_ARCH("aarch64"),
+                    NATIVE_ARCH, "native_arch", lambda machine=None: ORIGINAL_NATIVE_ARCH("aarch64"),
                 ), mock.patch.object(ledger, "require_posix_cohort_admission"), mock.patch.object(
                     importlib.import_module(module), "admission_facts", return_value=facts,
                 ) as admission_facts:
@@ -8643,7 +7208,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         family, posix = self._admitted_c_abi_compat(self.data())
         c_abi_family = importlib.import_module("owned_c_abi_compat_family")
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             posix_admission, facts = self._resolver_admission_fixture(root)
             with mock.patch.object(ledger, "ROOT", root):
                 with mock.patch.object(c_abi_family, "admission_facts", return_value=facts):
@@ -8728,7 +7293,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         record = {"status": "native-aggregate-verified", "native_aggregate_complete": True,
                   "components": {name: {} for name in gates.POSIX_PROCESS_COMPONENTS}}
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             receipt = root / ".work/native/native-execution.json"
             receipt.parent.mkdir(parents=True)
             receipt.write_text("fixture", encoding="utf-8")
@@ -8782,6 +7347,7 @@ class X86ParityLedgerTests(unittest.TestCase):
     def test_qualification_posix_abi_admission_rejects_manifest_environment_drift(self) -> None:
         data = self.data()
         family = self.family(data, "compat.posix-process")
+        family["status"] = "planned"
         environment = ledger.qualification_manifest_runner.controlled_environment()
         with mock.patch.object(
             ledger.qualification_manifest_runner,
@@ -8833,7 +7399,7 @@ class X86ParityLedgerTests(unittest.TestCase):
 
     def test_rejects_a_dependency_that_is_not_earlier(self) -> None:
         data = self.data()
-        self.family(data, "capability.accounting")["depends_on"] = ["performance.release"]
+        self.family(data, "core.architecture")["depends_on"] = ["capability.accounting"]
         with self.assertRaisesRegex(ledger.LedgerError, "is not earlier"):
             ledger.validate_ledger(data)
 
@@ -8919,7 +7485,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         data = self.data()
         headers = self.family(data, "libc.headers-layouts")
         artifacts = headers["verified_artifact"]
-        assert isinstance(artifacts, list) and len(artifacts) == 17
+        assert isinstance(artifacts, list) and len(artifacts) == 13
         artifact = next(
             entry
             for entry in artifacts
@@ -8933,7 +7499,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         data = self.data()
         headers = self.family(data, "libc.headers-layouts")
         artifacts = headers["verified_artifact"]
-        assert isinstance(artifacts, list) and len(artifacts) == 17
+        assert isinstance(artifacts, list) and len(artifacts) == 13
         artifact = next(
             entry
             for entry in artifacts

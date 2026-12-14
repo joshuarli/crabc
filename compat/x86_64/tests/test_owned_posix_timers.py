@@ -9,6 +9,8 @@ import json
 from types import SimpleNamespace
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "image"
+
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER = ROOT / "compat/x86_64/run_owned_posix_timers.sh"
 

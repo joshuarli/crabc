@@ -86,8 +86,6 @@ SOURCE_FILES = (
     "compat/x86_64/owned_dynamic_elf.py",
     "compat/x86_64/dynamic_product_contract.py",
     "compat/x86_64/validate_loader_libc_tls_runtime_v1.py",
-    "compat/x86_64/headers_layouts_aggregate.py",
-    "compat/x86_64/generated/headers_layouts_aggregate/report.json",
     "compat/x86_64/dynamic-product.toml",
     "compat/x86_64/dynamic-product-state.json",
     "compat/x86_64/loader-libc-tls-runtime-v1.toml",
@@ -2523,16 +2521,6 @@ def collect_inventory(
             "image": image_identity,
             "collector_execution_source": collector_execution_source,
             "collector_sources": source_inputs,
-            "header_closure": {
-                "owner_source": "compat/x86_64/headers_layouts_aggregate.py",
-                "owner_report": "compat/x86_64/generated/headers_layouts_aggregate/report.json",
-                "source_identity": source_inputs["compat/x86_64/headers_layouts_aggregate.py"],
-                "report_identity": source_inputs["compat/x86_64/generated/headers_layouts_aggregate/report.json"],
-                "meaning": (
-                    "routes the existing native header-closure source/report identity; "
-                    "this inventory does not claim header declaration evidence"
-                ),
-            },
             "product_provenance": product_provenance,
             "inputs": {
                 "pinned_musl": musl_inputs,
@@ -2899,7 +2887,7 @@ def validate_report(
     require_exact_keys(
         report,
         {
-            "schema", "status", "target", "image", "collector_execution_source", "collector_sources", "header_closure",
+            "schema", "status", "target", "image", "collector_execution_source", "collector_sources",
             "product_provenance", "inputs", "tools", "commands", "inventories", "triage",
         },
         "native ABI inventory report",
@@ -2927,20 +2915,6 @@ def validate_report(
     source_records = report["collector_sources"]
     require(isinstance(source_records, dict), "collector source records are malformed")
     _validate_current_source_inputs(output_root, source_records)
-    header_closure = require_exact_keys(
-        report["header_closure"],
-        {"owner_source", "owner_report", "source_identity", "report_identity", "meaning"},
-        "header closure routing",
-    )
-    require(
-        header_closure["owner_source"] == "compat/x86_64/headers_layouts_aggregate.py"
-        and header_closure["owner_report"] == "compat/x86_64/generated/headers_layouts_aggregate/report.json"
-        and header_closure["source_identity"] == source_records[header_closure["owner_source"]]
-        and header_closure["report_identity"] == source_records[header_closure["owner_report"]]
-        and header_closure["meaning"]
-        == "routes the existing native header-closure source/report identity; this inventory does not claim header declaration evidence",
-        "header closure routing drifted",
-    )
 
     tool_records = _validate_tools(output_root, report["tools"])
     inputs = require_exact_keys(report["inputs"], {"pinned_musl", "static_product", "dynamic_product"}, "inventory inputs")

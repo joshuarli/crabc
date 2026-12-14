@@ -645,15 +645,12 @@ def _read_performance_release(evaluation: Evaluation) -> str:
 def _read_parity_ledger(evaluation: Evaluation) -> str:
     del evaluation
     ledger = _import_compat("validate_parity_ledger")
-    inventory = _import_compat("aarch64_parity_inventory")
     dynamic = _import_compat("owned_dynamic_qualification")
     with dynamic.reuse_validated_receipts():
         report = ledger.validate_ledger(
             ledger.load_toml(ledger.LEDGER_PATH), require_receipts=True
         )
-    inventory.validate_frozen_baseline()
-    inventory.validate_inventory()
-    return f"frozen baseline, ledger ({report['family_count']} families) and derived inventory validate"
+    return f"ledger ({report['family_count']} families) validates"
 
 
 READERS: dict[tuple[str, str], EvidenceReader] = {
@@ -742,11 +739,12 @@ READERS: dict[tuple[str, str], EvidenceReader] = {
 
 
 def _capability_completion(families: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """Every frozen capability must be complete; name each one that is not."""
+    """Every mapped capability must be complete; name each one that is not."""
     del families
-    inventory = _import_compat("aarch64_parity_inventory").build_inventory()
+    ledger = _import_compat("validate_parity_ledger")
+    capabilities = ledger.capability_states(ledger.load_toml(ledger.LEDGER_PATH))
     incomplete: dict[str, dict[str, list[str]]] = {}
-    for row in inventory["capabilities"]:
+    for row in capabilities:
         state = row["contract_state"]
         if state != "implemented-foundation":
             incomplete.setdefault(row["x86_family"], {}).setdefault(state, []).append(row["id"])
@@ -755,7 +753,7 @@ def _capability_completion(families: Mapping[str, Mapping[str, Any]]) -> dict[st
         "id": "capability-completion",
         "met": not incomplete,
         "detail": (
-            f"all {len(inventory['capabilities'])} frozen capabilities are implemented-foundation"
+            f"all {len(capabilities)} mapped capabilities are implemented-foundation"
             if not incomplete
             else {"incomplete_capability_count": count, "by_family": incomplete}
         ),

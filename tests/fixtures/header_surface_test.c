@@ -4,7 +4,6 @@
 #include <elf.h>
 #include <endian.h>
 #include <features.h>
-#include <lastlog.h>
 #include <malloc.h>
 #include <memory.h>
 #include <paths.h>

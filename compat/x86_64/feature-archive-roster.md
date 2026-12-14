@@ -68,14 +68,9 @@ the loader's separate notification owner. They are not source aliases. The
 eight-byte `_dl_debug_addr` pointer is an `OBJECT`, outside this callable
 roster; the same component proves its layout and canonical loader ownership.
 
-After a ledger integration, run the roster/ledger reader, regenerate only the
-integration-owned header accounting artifacts when their normal workflow calls
-for it, and run:
+After a ledger integration, run the roster/ledger reader and build the owned
+static product, which checks it against `public-surface.toml`:
 
 ```sh
-./scripts/dev-x86_64.sh header-callable-provider-linkage-audit
+./scripts/dev-x86_64.sh owned-posix-static-products WORK
 ```
-
-That audit must retain header-only partition counts while its selected feature
-profiles show direct function extractions, their observed GLOBAL/WEAK metadata,
-and inherited ABI-only baseline surfaces.

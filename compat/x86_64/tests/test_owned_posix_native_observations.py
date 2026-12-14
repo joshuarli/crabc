@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))

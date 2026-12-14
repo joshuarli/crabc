@@ -9,13 +9,13 @@
 
 What crabc builds, what it deliberately does not, and which source decides a
 disagreement. [AGENTS.md](../AGENTS.md) carries the one-line form of each rule;
-this file owns the detail. [plan.md](../plan.md) owns the active work.
+this file owns the detail. [The roadmap](roadmap.md) owns the active work.
 
 ## Current campaign
 
 **2026-11-12: complete the selected features first, with independent work in
 parallel. All performance and memory-efficiency gates are waived until that
-milestone.** The active F0–F3 sequence in `plan.md` supersedes the October 30
+milestone.** The F0–F3 sequence (now the [F0–F3 record](roadmap.md#f0f3-record)) superseded the October 30
 simplification-first and serial-lane restrictions. Missing selected capabilities,
 integration and behavior coverage are authorized work; unrelated product/target
 expansion is not.
@@ -25,7 +25,7 @@ functional work and focused correctness fixes without waiting for an aggregate
 gate failure. The owner reopened the Rust allocator port on 2026-11-27 for
 development and correctness qualification on Linux/AArch64. Do not change
 upstream C source, add alternate allocators or promote the port without its
-promotion evidence. The exact boundary is in [plan.md](../plan.md#allocator-work).
+promotion evidence. The exact boundary is in the [roadmap](roadmap.md#allocator-xsh-first-asterinas-aware).
 
 Complete every selected runtime, ABI, facade, product and consumer obligation
 with current behavioral evidence and a fresh seven-gate correctness run. Keep
@@ -66,7 +66,7 @@ aggregate admission cannot block independently testable feature work.
 1. User direction.
 2. This scope and [COMPATIBILITY-PROFILE.md](../COMPATIBILITY-PROFILE.md), the
    selected behavior.
-3. `plan.md` and its machine-readable acceptance contracts.
+3. [docs/roadmap.md](roadmap.md) and the machine-readable acceptance contracts.
 
 Tests and source establish behavior; generated reports measure it. Reconcile
 contradictions: neither stale prose nor an assertion in a report waives a
@@ -109,7 +109,7 @@ owned CRT and libc startup owners; see
 [architecture](design/architecture.md#native-x86-64-runtime-hardening).
 The core contract must work on Linux 5.10. This does not expand the active
 target, replace the allocator or introduce a policy framework. Simplification
-preserves these requirements; sequencing remains in `plan.md`.
+preserves these requirements; sequencing remains in `docs/roadmap.md`.
 
 **Rust facade.** Classify capabilities as OS mechanisms, useful POSIX/runtime
 facilities, C ABI machinery, Rust-subsumed, or deliberately unsupported.
@@ -226,7 +226,7 @@ Full measurement policy: [performance](design/performance.md).
   intentional differences. Do not rewrite upstream workloads, suppress raw
   failures, remove behavioral coverage or weaken correctness gates. Waived cost
   gates stay deferred rather than being reported as passing.
-- `plan.md` is the only active implementation plan and repository-wide handoff.
+- `docs/roadmap.md` is the only active implementation plan and repository-wide handoff.
   Required capability/source state stays in existing manifests; raw evidence
   stays in ignored `.work/` reports. Git is history: no prose archives, per-leaf
   settlement narratives or duplicate status files. Historical campaign details
@@ -258,5 +258,5 @@ preserve its exact scope and stated reason, stop that action, and continue
 independent authorized work. Do not rephrase or reroute a denied action.
 
 User direction governs, then [docs/scope.md](scope.md) and
-[COMPATIBILITY-PROFILE.md](../COMPATIBILITY-PROFILE.md), then `plan.md` and its
+[COMPATIBILITY-PROFILE.md](../COMPATIBILITY-PROFILE.md), then `docs/roadmap.md` and the
 machine-readable contracts. Historical documents do not override them.

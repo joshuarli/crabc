@@ -14,6 +14,8 @@ from unittest import mock
 
 import product_fixture
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/x86_64"))
 import owned_posix_static_products as preparation

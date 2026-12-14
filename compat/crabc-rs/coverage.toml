@@ -1,24 +1,19 @@
 # Complete capability accounting for crabc's measured public ABI plus its
 # selected timezone, resolver-transport, and basic-loader native seams.
 #
-# The dynamic symbol files are the measured AArch64 boundary. The embedded
-# candidate list makes the ledger inspectable without a
-# developer checkout; the validator cross-checks it and its SHA-256 digest
-# against those source TSVs. A capability uses literal ``symbols`` for small
+# The embedded candidate list is the measured AArch64 dynamic export boundary
+# named by the source TSVs. A capability uses literal ``symbols`` for small
 # irregular sets or ``symbol_patterns`` for a regular exported family. The
-# validator expands patterns only against this frozen candidate set, rejects
-# selectors which match nothing, and requires exactly one semantic owner for
-# every resulting symbol. Thus patterns keep the ledger reviewable without
-# weakening its exact 1,673-symbol accounting.
+# validator expands patterns only against this candidate set, rejects selectors
+# which match nothing, and requires exactly one semantic owner for every
+# resulting symbol.
 #
-# A measured symbol that the owner has cut from scope is instead named by a
-# scope-cut group in ``scope_cut_record``; no capability may own it. Every
-# change to this file is a transition of the frozen AArch64 settlement and is
-# recorded in compat/x86_64/aarch64_frozen_baseline.json.
+# A measured symbol the owner removed is instead named by an exclusion in
+# ``public_surface``; no capability may own it.
 schema = "crabc.crabc-rs-coverage/v2"
 target = "aarch64-unknown-linux-musl"
 phase = "core-runtime-slices"
-scope_cut_record = "../x86_64/header_callable_disposition.toml"
+public_surface = "../x86_64/public-surface.toml"
 
 [policy]
 production_dependency = false
@@ -28,14 +23,6 @@ little_endian_only = true
 [dynamic_exports]
 reference_source = "../reports/symbols/musl-1.2.6-aarch64.dynamic.tsv"
 candidate_source = "../reports/symbols/crabc-aarch64.dynamic.tsv"
-reference_count = 1647
-candidate_count = 1673
-candidate_only_count = 26
-missing_from_candidate_count = 0
-metadata_mismatches_count = 0
-reference_is_candidate_minus_candidate_only = true
-reference_sha256 = "93cd75cd5cffcef55541ffbd9ca496e7c18826a024d9250ee750b87c97fc9071"
-candidate_sha256 = "c40b59ac9d2e5844296b6e701fe1adb6c6ea52cacabeb88fae463de4bb597b79"
 candidate_symbols = [
   "_Exit", "_Fork", "_IO_feof_unlocked", "_IO_ferror_unlocked", "_IO_getc", "_IO_getc_unlocked", "_IO_putc", "_IO_putc_unlocked",
   "___environ", "__assert_fail", "__auxv", "__crabc_runtime_v1", "__crypt_blowfish", "__crypt_md5", "__crypt_r", "__crypt_sha256", "__crypt_sha512",
@@ -2961,7 +2948,7 @@ rationale = "This is the validated Linux devpts subset: typed /dev/ptmx opening,
 [[capability]]
 id = "users.databases"
 kind = "semantic"
-symbols = ["addmntent", "endgrent", "endmntent", "endpwent", "endspent", "endutent", "endutxent", "fgetgrent", "fgetpwent", "fgetspent", "getgrent", "getgrgid", "getgrgid_r", "getgrnam", "getgrnam_r", "getgrouplist", "getlogin", "getlogin_r", "getmntent", "getmntent_r", "getpwent", "getpwnam", "getpwnam_r", "getpwuid", "getpwuid_r", "getspent", "getspnam", "getspnam_r", "getutent", "getutid", "getutline", "getutxent", "getutxid", "getutxline", "hasmntopt", "initgroups", "lckpwdf", "putgrent", "putpwent", "putspent", "pututline", "pututxline", "setgrent", "setmntent", "setpwent", "setspent", "setutent", "setutxent", "ulckpwdf", "updwtmp", "updwtmpx", "utmpname", "utmpxname"]
+symbols = ["addmntent", "endgrent", "endmntent", "endpwent", "endspent", "fgetgrent", "fgetpwent", "fgetspent", "getgrent", "getgrgid", "getgrgid_r", "getgrnam", "getgrnam_r", "getgrouplist", "getlogin", "getlogin_r", "getmntent", "getmntent_r", "getpwent", "getpwnam", "getpwnam_r", "getpwuid", "getpwuid_r", "getspent", "getspnam", "getspnam_r", "hasmntopt", "initgroups", "lckpwdf", "putgrent", "putpwent", "putspent", "setgrent", "setmntent", "setpwent", "setspent", "ulckpwdf"]
 classification = "native-higher-level"
 status = "verified"
 rust_api = ["users::{Database, UserDatabase, GroupDatabase, User, Group}"]
@@ -2970,7 +2957,7 @@ native_boundary = "direct Linux/AArch64 openat/read/close of bounded conventiona
 uses_public_c_abi = false
 uses_errno_tls = false
 evidence = ["crabc-rs/src/users.rs", "crabc-rs/tests/users_databases.rs", "crabc-rs/examples/users_databases_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
-rationale = "The native account-data slice owns immutable conventional passwd and group snapshots, retains source order and duplicate records, and returns the first matching local record. Blank/comment lines are ignored and malformed non-empty records reject the snapshot. Shadow, utmp/utmpx, mntent, login helpers, group mutation, NSS, and provider systems remain deliberately C-only or outside scope."
+rationale = "The native account-data slice owns immutable conventional passwd and group snapshots, retains source order and duplicate records, and returns the first matching local record. Blank/comment lines are ignored and malformed non-empty records reject the snapshot. Shadow, mntent, login helpers, group mutation, NSS, and provider systems remain deliberately C-only or outside scope."
 
 [[capability]]
 id = "system.kernel-admin"

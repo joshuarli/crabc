@@ -17,6 +17,8 @@ from contextlib import redirect_stdout
 from unittest.mock import patch
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 INVENTORY_PATH = ROOT / "compat" / "x86_64" / "header_declaration_inventory.py"

@@ -16,6 +16,8 @@ import tempfile
 import tomllib
 import unittest
 
+TEST_ENVIRONMENT = "image"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 CARGO = ROOT / "libc" / "Cargo.toml"

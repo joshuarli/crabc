@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 TEST_WORK_ROOT = ROOT / ".work" / "x86_64" / "errno-storage-lifecycle" / "tests"

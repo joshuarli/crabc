@@ -33,6 +33,7 @@ if str(LOCAL_MODULE_DIR) not in sys.path:
 
 import header_abi_matrix as abi_matrix  # noqa: E402
 import header_callable_inventory as inventory  # noqa: E402
+from public_surface import Exclusions  # noqa: E402
 
 
 CONTRACT_PATH = ROOT / "compat" / "x86_64" / "header_record_layout_matrix.toml"
@@ -624,7 +625,7 @@ def compare_records(candidate: Sequence[Mapping[str, Any]], reference: Sequence[
 
 
 def split_scope_cut_records(
-    records: Sequence[Mapping[str, Any]], scope_cut: inventory.ScopeCutRecord
+    records: Sequence[Mapping[str, Any]], scope_cut: Exclusions
 ) -> tuple[list[Mapping[str, Any]], list[Mapping[str, Any]]]:
     """Separate pinned-reference records a recorded declaration cut removes from retained ones."""
 
@@ -635,12 +636,12 @@ def split_scope_cut_records(
     return retained, cut
 
 
-def require_no_cut_records(records: Sequence[Mapping[str, Any]], scope_cut: inventory.ScopeCutRecord, location: str) -> None:
+def require_no_cut_records(records: Sequence[Mapping[str, Any]], scope_cut: Exclusions, location: str) -> None:
     _, still_declared = split_scope_cut_records(records, scope_cut)
     require(not still_declared, f"recorded scope-cut records are still laid out by {location}: {[record['key'] for record in still_declared]}")
 
 
-def require_recorded_records_observed(rows: Sequence[Mapping[str, Any]], scope_cut: inventory.ScopeCutRecord) -> None:
+def require_recorded_records_observed(rows: Sequence[Mapping[str, Any]], scope_cut: Exclusions) -> None:
     """Every recorded record cut must remove a pinned-reference record layout somewhere."""
 
     observed = {
@@ -722,7 +723,7 @@ def validate_record_facts(records: object, label: str) -> list[Mapping[str, Any]
     return checked
 
 
-def scope_cut_record() -> inventory.ScopeCutRecord:
+def scope_cut_record() -> Exclusions:
     try:
         return inventory.scope_cut_record()
     except inventory.InventoryError as error:
@@ -760,7 +761,7 @@ def expected_summary(rows: Sequence[Mapping[str, Any]], candidate_records: Seque
     }
 
 
-def build_report(compiler: str, project_include: Path, musl_include: Path, linux_uapi_include: Path, contract: MatrixContract | None = None, scope_cut: inventory.ScopeCutRecord | None = None) -> dict[str, Any]:
+def build_report(compiler: str, project_include: Path, musl_include: Path, linux_uapi_include: Path, contract: MatrixContract | None = None, scope_cut: Exclusions | None = None) -> dict[str, Any]:
     contract = load_contract() if contract is None else contract
     scope_cut = scope_cut_record() if scope_cut is None else scope_cut
     require(project_include.is_dir() and not project_include.is_symlink(), "project include root is unsafe")
@@ -820,7 +821,7 @@ def canonical_json(value: Mapping[str, Any]) -> str:
     return json.dumps(value, indent=2, sort_keys=True) + "\n"
 
 
-def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract | None = None, scope_cut: inventory.ScopeCutRecord | None = None) -> None:
+def validate_checked_report(report: Mapping[str, Any], contract: MatrixContract | None = None, scope_cut: Exclusions | None = None) -> None:
     contract = load_contract() if contract is None else contract
     scope_cut = scope_cut_record() if scope_cut is None else scope_cut
     require(set(report) == {"schema", "contract_schema", "target", "platform", "oracle", "inputs", "scope", "profiles", "rows", "summary"}, "record-layout report keys changed")

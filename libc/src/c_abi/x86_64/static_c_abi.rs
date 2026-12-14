@@ -720,9 +720,6 @@ mod owned_mount_table;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_syslog.rs"]
 mod owned_syslog;
-#[cfg(crabc_x86_owned_runtime)]
-#[path = "owned_utmpx.rs"]
-mod owned_utmpx;
 #[path = "time_observation.rs"]
 mod time_observation;
 #[path = "nanosleep.rs"]

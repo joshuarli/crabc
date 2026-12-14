@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "image"
+
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("builtins_x86_64", ROOT / "builtins/build_x86_64.py")
 assert SPEC is not None and SPEC.loader is not None

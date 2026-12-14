@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location('native_abi_elf_facts_test', ROOT / 'compat/x86_64/native_abi_elf_facts.py')
 assert SPEC is not None and SPEC.loader is not None
@@ -275,7 +277,7 @@ class ElfFactReceiptTests(unittest.TestCase):
     def test_rebound_numeric_base_status_is_rejected_by_real_v1_reader(self):
         base = copy.deepcopy(self.base)
         base.update(schema=facts.inventory.SCHEMA, target=facts.inventory.TARGET,
-                    collector_sources={}, header_closure={}, commands={}, triage={})
+                    collector_sources={}, commands={}, triage={})
         base['status'] = {'classification': 'measurement-only-not-compatibility-or-promotion',
                           'family_completion': False, 'promotion_ready': False, 'public_support': 0}
         self.base_path.write_bytes(facts.inventory._stable_json(base))

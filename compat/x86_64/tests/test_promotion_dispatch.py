@@ -6,6 +6,8 @@ import importlib.util
 from pathlib import Path
 import unittest
 
+TEST_ENVIRONMENT = "linux-host"
+
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location("core_dispatch_fixture", ROOT / "compat/x86_64/tests/test_core_image_dispatch.py")
 assert SPEC is not None and SPEC.loader is not None
@@ -73,7 +75,7 @@ class PromotionDispatchTests(unittest.TestCase):
 
     def test_invalid_or_unowned_receipts_never_reach_docker(self) -> None:
         for arguments in ([], ["--qualification-receipt"],
-                          ["--qualification-receipt", str(ROOT / "plan.md")],
+                          ["--qualification-receipt", str(ROOT / "AGENTS.md")],
                           ["--qualification-receipt", str(self.work / "missing.json")],
                           ["--profile", "correctness"],
                           ["--qualification-receipt", str(self.work), "extra"]):

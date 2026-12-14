@@ -11,6 +11,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "linux-host"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 PROBE = ROOT / "compat/x86_64/owned_nftw_relative_base_probe.c"

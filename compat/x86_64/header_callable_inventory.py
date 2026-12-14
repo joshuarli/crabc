@@ -48,11 +48,7 @@ from feature_archive_roster import (  # noqa: E402
     load_feature_archive_roster,
     partition_candidate_callables,
 )
-from header_callable_disposition import (  # noqa: E402
-    HeaderCallableDispositionError,
-    ScopeCutRecord,
-    load_scope_cut_record,
-)
+from public_surface import Exclusions, PublicSurfaceError, load_exclusions  # noqa: E402
 
 CONTRACT_PATH = ROOT / "compat" / "x86_64" / "header_callable_inventory.toml"
 SCHEMA = "crabc.x86_64-header-callable-inventory-report/v2"
@@ -317,11 +313,11 @@ def candidate_header_paths(
     return paths
 
 
-def scope_cut_record() -> ScopeCutRecord:
+def scope_cut_record() -> Exclusions:
     try:
-        return load_scope_cut_record()
-    except HeaderCallableDispositionError as error:
-        raise InventoryError(f"scope-cut record is invalid: {error}") from error
+        return load_exclusions()
+    except PublicSurfaceError as error:
+        raise InventoryError(f"public-surface exclusions are invalid: {error}") from error
 
 
 def sha256_file(path: Path) -> str:
@@ -892,7 +888,7 @@ def canonical_records(records: Iterable[Mapping[str, Any]]) -> list[dict[str, An
 
 
 def refresh_provider_accounting(
-    report: Mapping[str, Any], contract: InventoryContract, scope_cut: ScopeCutRecord | None = None
+    report: Mapping[str, Any], contract: InventoryContract, scope_cut: Exclusions | None = None
 ) -> dict[str, Any]:
     """Rebind only provider accounting to a changed feature roster.
 
@@ -1015,7 +1011,7 @@ def build_report(
     musl_include: Path,
     linux_uapi_include: Path,
     contract: InventoryContract | None = None,
-    scope_cut: ScopeCutRecord | None = None,
+    scope_cut: Exclusions | None = None,
 ) -> dict[str, Any]:
     contract = load_contract() if contract is None else contract
     scope_cut = scope_cut_record() if scope_cut is None else scope_cut
