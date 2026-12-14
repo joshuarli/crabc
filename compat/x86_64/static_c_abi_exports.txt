@@ -736,10 +736,6 @@ modff
 modfl
 mprotect
 mq_setattr
-msgctl
-msgget
-msgrcv
-msgsnd
 msync
 mtx_destroy
 mtx_init
@@ -1021,10 +1017,6 @@ setsockopt
 setuid
 setvbuf
 setxattr
-shmat
-shmctl
-shmdt
-shmget
 shutdown
 sigaction
 sigaddset
