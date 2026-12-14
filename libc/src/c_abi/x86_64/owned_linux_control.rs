@@ -18,7 +18,7 @@
 //! argument widths and ordering, use the current task's errno owner, and add
 //! no allocation, cancellation points, validation fallback, or policy state.
 //! They are selected by the owned runtime only; the frozen private archive
-//! and paused AArch64 implementation retain their separate contracts.
+//! retains its separate contract.
 
 use core::ffi::{c_char, c_int, c_long, c_uint, c_ulong, c_void};
 

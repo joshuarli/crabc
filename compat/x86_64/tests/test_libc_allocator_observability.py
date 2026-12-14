@@ -37,7 +37,6 @@ class X86LibcAllocatorObservabilityTests(unittest.TestCase):
         shared = (
             ROOT / "libc" / "src" / "allocator_observability_mimalloc.rs"
         ).read_text(encoding="utf-8")
-        aarch64 = (ROOT / "libc" / "src" / "c_abi.rs").read_text(encoding="utf-8")
         self.assertIn(
             'x86-allocator-observability = ["x86-allocator-runtime"]', manifest
         )
@@ -45,7 +44,6 @@ class X86LibcAllocatorObservabilityTests(unittest.TestCase):
         self.assertIn(
             'include!("../../allocator_observability_mimalloc.rs");', target
         )
-        self.assertIn('include!("allocator_observability_mimalloc.rs");', aarch64)
         self.assertIn("pub unsafe extern \"C\" fn malloc_usable_size", shared)
         self.assertIn("mimalloc_c::mi_usable_size(ptr)", shared)
         self.assertNotIn("#[linkage = \"weak\"]", shared)

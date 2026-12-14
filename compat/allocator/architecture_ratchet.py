@@ -2060,7 +2060,7 @@ def selected_source_metadata(root: Path, manifest: Mapping[str, Any]) -> dict[st
         raise RatchetError("selected libc Cargo manifest has no feature/target dependency metadata")
     c_abi = required_string(selected.get("c_abi_source"), "selected_production.c_abi_source")
     native_boundary = required_string(selected.get("native_boundary_source"), "selected_production.native_boundary_source")
-    # Keep the include string intact here. The cfg/include pair is selected
+    # Keep the module declaration intact here. The cfg/path pair is selected
     # source metadata, not a generic scaffold-name search.
     c_abi_source = (root / c_abi).read_text(encoding="utf-8")
     feature = required_string(selected.get("feature"), "selected_production.feature")
@@ -2074,8 +2074,8 @@ def selected_source_metadata(root: Path, manifest: Mapping[str, Any]) -> dict[st
             target_dependencies.update(name for name in dependencies if isinstance(name, str))
     native_engine_dependency_declared = "crabc-mimalloc" in target_dependencies
     c_oracle_dependency_declared = "libmimalloc-sys" in target_dependencies
-    include_pattern = rf'#\[cfg\(feature\s*=\s*"{re.escape(feature)}"\)\]\s*include!\("{re.escape(Path(native_boundary).name)}"\)'
-    native_boundary_selected = bool(re.search(include_pattern, c_abi_source, flags=re.MULTILINE))
+    declaration_pattern = rf'#\[cfg\(feature\s*=\s*"{re.escape(feature)}"\)\]\s*#\[path\s*=\s*"{re.escape(Path(native_boundary).name)}"\]\s*mod\s+\w+\s*;'
+    native_boundary_selected = bool(re.search(declaration_pattern, c_abi_source, flags=re.MULTILINE))
     engine_root = required_string(selected.get("engine_root_source"), "selected_production.engine_root_source")
     engine_source = strip_rust_comments((root / engine_root).read_text(encoding="utf-8"))
     runtime_selected = bool(re.search(r"\bmod\s+runtime_lifecycle\s*;", engine_source))

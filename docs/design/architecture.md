@@ -69,8 +69,9 @@ It selects `c_abi/x86_64/static_c_abi.rs` for the static and owned dynamic
 compositions on both x86-64 and AArch64, with distinct startup/TLS ownership;
 the directory name is historical. This C ABI owner retains layouts, TLS errno,
 stdio, pthread, locale and process state. Independently owned C ABI leaves
-remain private modules with explicit imports. `libc/src/c_abi.rs` and the
-leaves only it includes are not part of the compiled crate.
+remain private modules with explicit imports. The former AArch64 composition
+root `libc/src/c_abi.rs` is removed; the leaves only it included are not part
+of the compiled crate.
 
 [`COMPATIBILITY.md`](../../COMPATIBILITY.md) reports generated measurements.
 The exact native capability classification lives in

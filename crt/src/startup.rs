@@ -51,7 +51,7 @@ unsafe extern "C" {
     fn _init();
     fn _fini();
 
-    // `libc/src/c_abi.rs` owns this musl-shaped six-argument ABI and never
+    // `libc/src/c_abi/x86_64/static_startup.rs` owns this musl-shaped six-argument ABI and never
     // returns: it routes `main` through libc's normal `exit` lifecycle.
     fn __libc_start_main(
         main: ApplicationMain,

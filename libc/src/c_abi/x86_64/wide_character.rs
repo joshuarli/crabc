@@ -22,10 +22,10 @@
 //!   `wide_character_tables.rs`; no Unicode or locale database is generated
 //!   or consulted at runtime.
 //!
-//! The existing AArch64 `libc/src/c_abi.rs` wide-string/classification block
-//! is the project symbol-shape and ownership oracle. This target-private port
+//! The former AArch64 `libc/src/c_abi.rs` wide-string/classification block
+//! (removed after Git `07cd10494`) was the project symbol-shape oracle. This port
 //! keeps that surface staged while following pinned musl's complete compressed
-//! Unicode tables rather than inheriting the AArch64 block's approximate non-ASCII classification.
+//! Unicode tables rather than inheriting that block's approximate non-ASCII classification.
 //! C callers retain the ordinary pointer validity,
 //! NUL-termination, non-overlap (`wmemcpy` and restrict-qualified strings),
 //! and capacity obligations declared by `<wchar.h>` and `<wctype.h>`.

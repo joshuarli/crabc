@@ -86,11 +86,11 @@
 //! the named static byte-string and permanent-stream contract only, not
 //! general stdio.
 //!
-//! The active Linux/AArch64 implementation remains the broader compatibility
-//! owner in `libc/src/c_abi.rs`, including stream, floating, wide, pointer, and
-//! other formatting/scanning paths.  This target-local leaf neither reuses that
-//! target root nor treats its selected byte-string subset as equivalent to the
-//! AArch64 behavior.
+//! Stream, floating, wide, pointer, and other formatting/scanning paths belong
+//! to the stdio leaves selected beside this one. The former AArch64 composition
+//! (`libc/src/c_abi.rs`, removed after Git `07cd10494`) is not a reference for
+//! them, and this leaf's selected byte-string subset is not equivalent to that
+//! older behavior.
 
 #[cfg(not(all(
     target_os = "linux",

@@ -1,6 +1,6 @@
 //! x86 C allocation entries backed by the nondefault Rust native-mimalloc shadow.
 //!
-//! This is the x86 counterpart of the existing AArch64 shadow boundary, but
+//! It replaces the former AArch64 shadow boundary (removed with c_abi.rs), but
 //! it keeps the x86 libc-owned errno and private `__libc_malloc` seams local.
 //! The selected feature owns every pointer it returns through the Rust engine;
 //! it never delegates a refusal, free, or reallocation to the bundled C

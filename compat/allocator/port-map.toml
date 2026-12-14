@@ -3805,7 +3805,7 @@ performance_qualified = false
 upstream = "src/alloc.c"
 name = "nondefault-crabc-libc-native-mimalloc-shadow-ordinary-boundary"
 source_region = "mimalloc v3.5.0 src/alloc.c:29-159,344-451 ordinary allocation, calloc, realloc, free, and usable-size mechanics; src/free.c:100-160,221-255 exact live-page lookup, aligned block recovery, and cross-thread mi_free_block_mt publication; musl 1.2.6 malloc-family errno and zero-size C-ABI policy"
-rust_module = "crabc_libc::allocator_native_mimalloc, crabc_libc::c_abi, and crabc_libc::program_utils_exports with crabc_mimalloc::{process_page_map,runtime_lifecycle}"
+rust_module = "crabc_libc::allocator_native_mimalloc, crabc_libc::x86_64_static_c_abi, and crabc_libc::program_utils_exports with crabc_mimalloc::{process_page_map,runtime_lifecycle}"
 implementation_scope = "production nondefault pointer-first PageMap boundary"
 production_contract = "This is a compile-time, nondefault early-shadow lane. Production native_free, native_reallocate, and native_usable_size take one coherent PageMap observation. native_free_pointer_first_nonlocal is the only nonlocal free continuation and calls the page-owned source tail: PublishedToOwner, StillLive, and Released become Freed; post-CAS Retained becomes terminal Retained; Detached rejects as NotOwnerAssociated and becomes Retained without runtime terminalization. A's teardown releases A's admission independently; fresh B owns only its own persistent owner, and B finishes only B's own owner. There is no route, registry, exact-client ledger scan, scheduler bridge, or B-held completion. The legacy ticket-zero and post-exit facade is #[cfg(test)] historical oracle code only, not a production mapping. Nonlocal realloc first establishes B's persistent owner, captures source PageMap facts, allocates/copies the bounded prefix, then consumes the source through that same pointer-first nonlocal free; usable size returns the captured extent."
 historical_detail_scope = "Any remaining registry, route, client-ledger, scheduler, or B-held-completion detail in intentional_difference is retired #[cfg(test)] historical provenance, not production behavior."
@@ -4057,7 +4057,6 @@ tests = [
   "tests/fixtures/native_mimalloc_live_remote_free_test.c",
   "tests/native_mimalloc_live_remote_free.rs",
   "libc/src/allocator_native_mimalloc.rs",
-  "libc/src/c_abi.rs",
   "compat/allocator/tests/test_port_map_nonlocal_realloc.py",
 ]
 exported = true
@@ -4184,7 +4183,7 @@ performance_qualified = false
 upstream = "src/init.c"
 name = "private-no-page-process-pthread-runtime-lifecycle"
 source_region = "src/init.c:236-282,305-360,377-421,448-481; src/theap.c:228-306,414-449; src/threadlocal.c:205-214; src/prim/unix/prim.c:943-974; and musl 1.2.6 src/process/fork.c direct prepare/raw-fork/child-parent ordering"
-rust_module = "crabc_mimalloc::runtime_lifecycle with crabc_libc::c_abi"
+rust_module = "crabc_mimalloc::runtime_lifecycle with crabc_libc::x86_64_static_c_abi"
 rust_item = "hidden __crabc_runtime process setup, retained ProcessMainThread and main-thread-minted MainStaticHeapLease, compiler-TLS MainHeapThreadAttachment and promoted initial persistent owner, child-start handshake, post-user-destructor finish, allocation-free later-owner fork admission, direct fork preparation with one all-free-only initial-engine collection, parent/child transitions, COLD-or-source-dormant ticket-zero child preservation, and conservative child disablement"
 # The terminal-proof fork regression reaches raw fork only after B has freed
 # every A route client but before B finishes. The child observes the counted A

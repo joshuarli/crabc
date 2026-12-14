@@ -139,9 +139,6 @@ done
 grep -Eq '^malloc_usable_size[[:space:]]+malloc_usable_size\.lo[[:space:]]+T[[:space:]]+GLOBAL' \
     "$ROOT_DIR/compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv" \
     || fail "AArch64 ABI oracle lost strong malloc_usable_size ownership"
-grep -Fq 'include!("allocator_observability_mimalloc.rs");' \
-    "$ROOT_DIR/libc/src/c_abi.rs" \
-    || fail "AArch64 runtime no longer includes the shared observability leaf"
 grep -Fq 'include!("../../allocator_observability_mimalloc.rs");' \
     "$ROOT_DIR/libc/src/c_abi/x86_64/static_c_abi.rs" \
     || fail "x86 runtime no longer includes the shared observability leaf"

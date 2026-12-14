@@ -17,8 +17,8 @@
 //! runs. Musl tests an enabled stack's size before it tests `SS_ONSTACK`, so
 //! the both-invalid case reports `ENOMEM`; preserve that observable order.
 //! The selected static x86 profile deliberately uses the installed fixed
-//! `MINSIGSTKSZ=2048` header value, matching the existing AArch64 C-ABI
-//! leaf's fixed-header preflight. Musl 1.2.6 instead obtains a dynamic
+//! `MINSIGSTKSZ=2048` header value, matching the former AArch64 C-ABI
+//! composition's fixed-header preflight. Musl 1.2.6 instead obtains a dynamic
 //! `_SC_MINSIGSTKSZ` value from startup-owned auxv (`AT_MINSIGSTKSZ`). That
 //! auxv/sysconf selector is not selected by this archive, so this leaf does
 //! not claim that larger

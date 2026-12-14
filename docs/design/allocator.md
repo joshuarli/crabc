@@ -354,10 +354,7 @@ page claim needs it. A false result rejects startup; the C backend is never a
 fallback. Each pthread child attaches before its start routine runs; the parent
 waits and returns `EAGAIN` for a rejected attach, and a fatal mismatch
 terminates the process. Normal return, `pthread_exit`, and cancellation finish
-the Rust owner only after cleanup handlers and POSIX TSD destructors. (The
-paused AArch64 `c_abi::__libc_start_main` instead retains a ticket-zero owner and,
-under `native-mimalloc-shadow`, calls `prepare_native_later_thread_arena` to
-establish the first arena before any later thread is admitted.)
+the Rust owner only after cleanup handlers and POSIX TSD destructors.
 
 ### Metadata, TLD and Theap
 

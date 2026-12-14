@@ -1222,7 +1222,7 @@ facts common to both are compared.
   (`src/init.c:236-282,305-360,377-421,448-481`, `src/theap.c:228-306,414-449`,
   `src/threadlocal.c:205-214`) with musl 1.2.6 `src/process/fork.c` as the libc
   fork-order oracle; `runtime_lifecycle.rs`, its hidden `__crabc_runtime`
-  boundary and callers in `libc/src/c_abi.rs`.
+  boundary and callers in `libc/src/c_abi/x86_64/`.
 - **Scope:** private lifecycle control, not allocator routing; no installed C
   symbol, public API or pthread key. The C backend's private key stays outside
   the 128-key application capacity.

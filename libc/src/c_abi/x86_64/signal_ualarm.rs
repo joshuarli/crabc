@@ -64,8 +64,8 @@ const _: () = {
 /// microseconds with C unsigned wrapping. Successful calls leave caller
 /// `errno` unchanged. Musl's failure return is indeterminate because its old
 /// record is uninitialized; this zero-initialized Rust record instead returns
-/// `UINT_MAX` after the normal C errno translation, matching the existing
-/// AArch64 implementation. The caller owns process-global timer state and any
+/// `UINT_MAX` after the normal C errno translation, matching the former
+/// AArch64 composition. The caller owns process-global timer state and any
 /// resulting SIGALRM disposition.
 #[no_mangle]
 pub extern "C" fn ualarm(value: c_uint, interval: c_uint) -> c_uint {

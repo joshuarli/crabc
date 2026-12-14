@@ -25,7 +25,7 @@
 //!   normalized for the Rust integrated assembler.
 //! - `src/stdlib/wcstol.c` and `src/internal/intscan.c` map to the target-local
 //!   wide scanner below. It preserves arbitrary-length NUL-terminated input;
-//!   unlike the older AArch64 staging implementation in `libc/src/c_abi.rs`,
+//!   unlike the removed AArch64 staging implementation (`libc/src/c_abi.rs`),
 //!   it has no 256-byte narrowing buffer.
 //!
 //! Linux/x86-64 uses four-byte `wchar_t`, LP64 integer widths, and x87

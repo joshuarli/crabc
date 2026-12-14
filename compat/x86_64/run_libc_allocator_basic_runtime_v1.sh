@@ -146,9 +146,6 @@ done
 [ "$(grep -Ec '^[[:space:]]*size_t[[:space:]]+malloc_usable_size\(void \*\);' \
     "$ROOT_DIR/include/malloc.h")" = 1 ] \
     || fail "malloc.h must declare exactly one malloc_usable_size entry"
-grep -Fq 'include!("allocator_observability_mimalloc.rs");' \
-    "$ROOT_DIR/libc/src/c_abi.rs" \
-    || fail "AArch64 runtime no longer includes the shared observability leaf"
 grep -Fq 'include!("../../allocator_mimalloc.rs");' \
     "$ROOT_DIR/libc/src/c_abi/x86_64/static_c_abi.rs" \
     || fail "x86 runtime no longer includes the shared basic allocator wrapper"

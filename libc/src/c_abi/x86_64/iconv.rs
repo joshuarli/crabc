@@ -23,10 +23,10 @@
 //!   as musl's `iconv` does, so an invalid available continuation byte
 //!   reports `EILSEQ` before an incomplete tail reports `EINVAL`.
 //!
-//! The existing AArch64 implementation in `libc/src/c_abi.rs` is the project
-//! implementation oracle for the fixed UTF/ASCII codec and public symbol
-//! shape.  This x86 leaf owns a separate target-specific descriptor and errno
-//! boundary, and deliberately does not inherit that implementation's broader
+//! The former AArch64 composition (`libc/src/c_abi.rs`, removed after Git
+//! `07cd10494`) was the project oracle for the fixed UTF/ASCII codec and public
+//! symbol shape.  This leaf owns a separate target-specific descriptor and errno
+//! boundary, and deliberately did not inherit that implementation's broader
 //! legacy and stateful encoding surface.
 //!
 //! Musl's stateful BOM forms, UCS-2, ISO-2022-JP, and legacy codepage maps

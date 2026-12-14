@@ -3272,7 +3272,6 @@ class X86ParityLedgerTests(unittest.TestCase):
         for owner in (
             "compat/upstreams.toml",
             "compat/abi/musl-1.2.6/aarch64/libc.a.static.tsv",
-            "libc/src/c_abi.rs",
             "libc/src/c_abi/x86_64/static_c_abi.rs",
             "libc/src/c_abi/x86_64/strtok.rs",
             "include/string.h",

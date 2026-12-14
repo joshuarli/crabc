@@ -30,13 +30,13 @@
 //! - `src/legacy/getpagesize.c` maps to [`getpagesize`].
 //! - `src/legacy/getdtablesize.c` maps to [`getdtablesize`].
 //!
-//! The corresponding AArch64 implementation now follows this same table, and
+//! The former AArch64 composition followed this same table, and
 //! `tests/path_configuration_exports.rs` dynamically compares it to pinned
 //! musl without filesystem access. That focused agreement does not make this a
 //! complete musl `sysconf` table: selectors which would need scheduler,
 //! `sysinfo`, or startup-owned auxv state remain unsupported.
 //! Linux/x86-64's base page size is architecturally 4096 bytes, so unlike the
-//! variable-page-size AArch64 implementation this selected `getpagesize`
+//! former variable-page-size AArch64 implementation this `getpagesize`
 //! surface does not need a future auxv owner.
 
 use core::ffi::{c_char, c_int, c_long, c_ulong};
