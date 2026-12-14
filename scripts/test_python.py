@@ -61,6 +61,7 @@ CASE_SHARDED_MODULES: Final = {
     "compat/allocator/tests/test_x86_64_m2_vm.py": 12,
     "compat/allocator/tests/test_x86_64_fault_seam_inventory.py": 9,
     "compat/allocator/tests/test_architecture_ratchet.py": 10,
+    "scripts/tests/test_prepare_worktree.py": 4,
 }
 
 
