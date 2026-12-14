@@ -48,6 +48,12 @@ dynamic-linker work. In order:
    on 2026-12-13, with no saved copy. This step authorizes one native rebuild
    from `docker/Dockerfile.aarch64` and a re-pin of the AArch64 entry in
    `core_image.py`, labeled fresh, since arm images are not reproducible.
+   Done: the rebuilt image `f5297b84…` is pinned and saved in the devbox, and
+   crabc-linked XSH matches the musl control on every selected row on
+   AArch64 ([replay](evidence/native-consumer-closure.md#aarch64-static-replay-2026-12-14)). LLVM is the
+   codegen of record there: Forge cannot assemble `graviola`'s spaced
+   local-label references without fallback
+   ([FRG-4](https://github.com/laputa-systems/forge/blob/main/TODO.md)).
 
 FRG-2 and FRG-3 are tracked in Forge, not duplicated here. Allocator
 adaptation (N1), dynamic-linker work and broad performance work stay parked.
