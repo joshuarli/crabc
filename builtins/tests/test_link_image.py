@@ -9,10 +9,15 @@ import sys
 import tempfile
 import unittest
 
-# The archive build links through /usr/local/bin/crabc-x86_64-mold-gcc, which only
-# the pinned image installs; test_link.py keeps the hosted contract tests that
-# run everywhere.
-TEST_ENVIRONMENT = "image"
+# The archive is built from source for aarch64-unknown-linux-musl with a
+# build-std cargo build. The checked-in .cargo/config.toml links that build's
+# x86-64 build scripts with /usr/local/bin/crabc-x86_64-mold-gcc, which only the
+# pinned x86-64 image installs, and that image carries neither the AArch64 Rust
+# target nor the LLVM tools, so every test here skips there. A Linux/x86-64 host
+# with the target but not the wrapper fails instead. Only the arm64 Linux VM,
+# where the target is the host, runs these; test_link.py keeps the mocked
+# contract tests that run everywhere.
+TEST_ENVIRONMENT = "aarch64"
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET = "aarch64-unknown-linux-musl"
