@@ -1076,6 +1076,184 @@ named the distribution codegen for this product within the evidence above, and
 LLVM remains the retained control. Scope deletion still needs the evidence listed
 under [required closure](#required-closure-and-current-family-dispositions).
 
+## AArch64 static replay, 2026-12-14
+
+This replays the static product natively on AArch64 with XSH as the consumer,
+as roadmap Status item 5 directs. Every build and row ran in the ctrs `crabc`
+devbox: native arm64, Linux 7.3.7, 4 KiB pages, 8 CPUs, no emulation. The
+checkout and scratch were on the devbox's ext4 `/work` volume.
+
+### Identities
+
+| Input | Identity |
+| --- | --- |
+| crabc | `77628554d`, origin/main `87bc00bc8` plus the AArch64 image re-pin |
+| AArch64 core image | `sha256:f5297b84784eb45fd7360a7a216d9168e95021f1aab4314fb02096ab1afece48` (OCI index; manifest `c06168cc…`, config `915e5cf2…`). Built once from `docker/Dockerfile.aarch64` on 2026-12-14 with `./scripts/dev-x86_64.sh image`. The build is fresh and not reproducible. The old `7b7cd03d…` image was lost when the devbox was recreated. A `docker save` copy is at `/work/crabc-images/sha256-f5297b84….tar` in the devbox (sha256 `fdd34bc6…`). |
+| Toolchain | rustc 1.102.0-nightly `5b7b37aef` (`nightly-2026-11-09`), LLVM 23.1.5, Alpine gcc 15.2.0, mold 2.39.1 |
+| XSH | `5cfbcda1b38030662a7b9135a9b4e225c169f90a`, the x86-64 replay pin |
+| Test image | XSH's pinned `oci.17166969.xyz/xsh/test@sha256:ac0dd7fc…`, arm64 entry `927a5fd2…`. It has Perl with `IO::Socket::INET`. |
+| Forge | `release-f69f189…` asset `forge-0.2.0.nightly20261109-aarch64-unknown-linux-musl.tar.xz` (sha256 `2cfa4b2e…`; `forge` `2734b882…`, backend `8f080486…`) |
+
+`owned-posix-static-products` built the product. The primary and
+reproduction archives are byte-identical (`b3fe7b2e…`).
+
+| Product file | sha256 |
+| --- | --- |
+| `share/crabc/manifest.json` | `41d7e42a9b6e5c6f6bc87f58937b6c1b9f624adb20e74b85608996c4756db387` |
+| `usr/lib/libc.a` | `0836aaa6f717f2a71f79dae72d4c418344975e1e988d6023c5464260ce897ccd` |
+| `usr/lib/libcrabc-builtins.a` | `aaa735b2bcafeb0647b45c21b4bbb0dce17a1b5b02ae11d0391d6982d355e2a3` |
+| `usr/lib/rcrt1.o` | `349cc8645cd8627c366712fcf14f1884d52efd369338aeab3e76f5ee501951de` |
+| `usr/lib/crt1.o` | `23240bb6b6ec48645d7b7137dea4e52ccd41c4275fbce1cb13439b04e740027b` |
+| `usr/lib/Scrt1.o` | `d3d8b6a41beb8e98acc62a85729107c12ffc76c03eed080131a7d64940508b9f` |
+| `usr/lib/crti.o`, `usr/lib/crtn.o` | `b0049b49…`, `bb623e31…` |
+| Unwind provider `libcrabc-unwind.a` | `ab097cacf5c8a1f687637354ab5ddd4fe7669eb9e686bfdfb4ba9e95ba91548f` |
+
+The CRT/TLS witness passes in both link forms. `bin/crabc-cc -static` and
+`-static-pie` built
+[`owned_static_startup_tls_probe.c`](../../compat/x86_64/owned_static_startup_tls_probe.c).
+The ET_EXEC and static-PIE executables each print `hi` and the thread pointer,
+and exit 0.
+
+### Build recipe on AArch64
+
+The [x86-64 recipe](#build-recipe) carries over with these AArch64 values:
+
+- Target `aarch64-unknown-linux-musl`. XSH's AArch64 CPU policy is
+  `-C target-cpu=neoverse-n2 -C target-feature=-sve,-sve2` with
+  `CFLAGS_aarch64_unknown_linux_musl=-mcpu=neoverse-n2+nosve+nosve2`.
+- Host build scripts link with `/usr/local/bin/crabc-aarch64-mold-gcc`.
+- `SOURCE_DATE_EPOCH=1797109913` is set, and `RUSTC_WRAPPER` is unset, so
+  kache cannot serve a unit across the fresh target directories.
+- The control is `net,ssh,tools,allocator-mimalloc`. It links with
+  `crabc-aarch64-mold-gcc` (`-Wl,` spellings) against Rust's self-contained
+  musl. cc-rs used the image's `cc`, Alpine gcc 15.2.0.
+- The owned build is `net,ssh,tools` with `unwinder/owned_rust_link.py`, the
+  product, the provider and the `gcc -nostdinc` header wrapper. It also passes
+  `-C link-arg=-static-pie`. On this target, rustc spells a crt-static
+  executable `-static -no-pie`, and the owned linker admits it only with an
+  explicit trailing `-static-pie` request. Without it the link fails with
+  `rustc static executable spelling lacks the requested static-PIE link`.
+- `xsht` uses `native-tests`, plus `allocator-mimalloc` for the control.
+  Each `xsht` was built in its own fresh target directory.
+
+The XSH checkout must not sit under the crabc tree. Cargo reads crabc's
+`.cargo/config.toml` from any parent directory and merges its
+`[target.aarch64-unknown-linux-musl]` rustflags (`-C link-dead-code`,
+`-C target-feature=-crt-static`, `-Ztls-model=initial-exec`) into XSH's.
+With `link-dead-code`, `-Z build-std` then codegens core's SVE types under
+`-sve`, and `core` fails with 56 errors of the form `this function definition
+requires the \`sve\` target feature`. LLVM and Forge fail identically. The
+x86-64 replay was not exposed: crabc's config sets no x86-64 target rustflags,
+and the target variable overrides `[build] rustflags`. The replay used
+`/work/aarch64-replay`, outside the clone.
+
+### Artifacts
+
+Both variants were built with LLVM, twice each, from fresh target directories.
+
+| Build | sha256 | Size | Reproduced |
+| --- | --- | --- | --- |
+| crabc `xsh` | `baea9ed27b056793a7c689dfc9b8ccffd9164daec1a98ef929ac7cbed30d5baf` | 25,737,960 | Identical across two fresh target directories |
+| musl `xsh` | `e114dfc82b789c31e32ab57af3b4de277ae5f22396fb64a9bffafdaa73343d57` | 25,622,744 | Identical across two fresh target directories |
+| crabc `xsht` | `ac1ce26e0f28ef699943f1161a1829c11e2ab942b626b0191fefc760ec7d4eac` | 36,665,448 | Built once |
+| musl `xsht` | `19c430245ee26416a1eb17bbf08f8645bd484495ab88c96382c44d824014abeb` | 37,840,472 | Built once |
+
+The crabc `xsh` is a static PIE with no `INTERP` or `NEEDED`, with
+`BIND_NOW`, RELRO, a TLS segment and a SHA-1 build ID. The control is ET_EXEC,
+rustc's default for this target. The owned-link receipt and mold's
+`--trace` show these runtime inputs:
+
+- `rcrt1.o`, `crti.o`, `libc.a`, `libcrabc-builtins.a`, `crtn.o`, and
+  `crabc-unwind.o` from the provider;
+- one allocator member, `libc.a(mimalloc-v3.5.0-static.o)`;
+- 106 application native members: XSH 2, BLAKE3 1, SQLite 1, zstd 25 and
+  lzma 77;
+- nothing else. The trace names no input outside the product, the provider and
+  the application, and Rust's `compiler_builtins` is omitted.
+
+### Forge
+
+Forge `release-f69f189…` ships an aarch64-linux-musl host build, but it cannot
+build XSH with `--no-llvm-fallback`. Forge assembles a function containing
+inline assembly with the system GNU assembler. That assembler rejects a local
+label reference written with a space before its direction, which LLVM's
+integrated assembler accepts. Graviola spells every such reference that way:
+its `Label!` macro expands to `stringify!(4 b)`, which is `4 b`. The
+failure, from the `graviola` unit:
+
+```text
+graviola-….rcgu.asm.s:38514: Error: unexpected characters following instruction at operand 2 -- `cbnz x4,2 b'
+```
+
+A one-file binary reproduces it. LLVM builds it and the binary prints `0`;
+`forge build --no-store --no-llvm-fallback` fails the same way:
+
+```rust
+pub fn count_down(mut x: u64) -> u64 {
+    unsafe { core::arch::asm!("2:", "sub {0}, {0}, #1", "cbnz {0}, 2 b", inout(reg) x) };
+    x
+}
+fn main() {
+    println!("{}", count_down(std::hint::black_box(5u64)));
+}
+```
+
+This is a Forge defect, not a crabc or XSH defect. It is not filed in Forge
+yet. LLVM is therefore the labeled codegen of record above. A Forge build
+that allows the fallback (`--no-store`, same owned inputs) also ran. Its
+timing log routes 244 units through Forge and 10 through LLVM. The LLVM units
+are the 7 proc-macros, the host `proc_macro2` and `thiserror` libraries, and
+`graviola`, the one target unit that fell back. That crabc `xsh` is
+`0468449a331964edebccad6610bcf959fc0083e7fac8f6927a8fecae0c83291d`
+(25,843,816 bytes, static PIE), and its `xsht` is `8ff9786b…`.
+
+### Behavior
+
+The rows are the [selected rows](#selected-replay-and-measurement-rows). They
+ran in the arm64 test image as uid 1000, from a git checkout of the XSH pin,
+with a per-variant `HOME`. Each variant's `xsh` and `xsht` shared one
+directory. The core cases ran `core_bench` with five repeats; each run must
+match its oracle. Timings are waived and not reported.
+
+| Row | crabc (LLVM) | musl control (LLVM) | crabc (Forge with fallback) |
+| --- | --- | --- | --- |
+| Startup script | PASS: `ready\n`, exit 0 | PASS | PASS |
+| SQLite example | PASS: `1 rows updated\nfeature = enabled\n`, exit 0 | PASS | PASS |
+| `stdlib/sqlite.xsh` | PASS 20/20 | PASS 20/20 | PASS 20/20 |
+| `stdlib/numeric.xsh` | PASS 5/5 | PASS 5/5 | PASS 5/5 |
+| `stdlib/regex.xsh` | PASS 6/6 | PASS 6/6 | PASS 6/6 |
+| `stdlib/process.xsh` | PASS 38/38 | PASS 38/38 | PASS 38/38 |
+| `stdlib/fs.xsh` | PASS 29/29 | PASS 29/29 | PASS 29/29 |
+| `stdlib/unix_process.xsh` | 31 pass, 1 FAIL, 2 NOT RUN | same | same |
+| `stdlib/unix_poll.xsh` | PASS 7/7 | PASS 7/7 | PASS 7/7 |
+| Thread work-list case | PASS | PASS | PASS |
+| Both network redirect cases (Perl present) | PASS 2/2 | PASS 2/2 | PASS 2/2 |
+| Core wc, sort, awk, traversal, JSON (small) | PASS: every run matched its oracle | PASS | PASS |
+
+Every variant fails the same `unix_process` case, and it is not a runtime
+failure. `test_unix_write_fd_writes_one_chunk_and_reports_errors` calls
+`test.error_kind`, and the `test` module exists only in an `xsh` built with
+`native-tests`, which the distribution feature set excludes. The x86-64
+replay records the same harness selection. The two NOT RUN cases need root
+(`test_unix_credentials_transition_inside_namespace`,
+`test_unix_identity_does_not_require_a_group_database`). No row shows a crabc
+runtime defect.
+
+Classified failures:
+
+| Failure | Class | Repro |
+| --- | --- | --- |
+| `unix_process` `test.error_kind` unresolved | XSH harness selection | The row above, on any distribution-featured `xsh` |
+| Forge rejects `cbnz x4,2 b` | Forge (system-assembler path) | The one-file binary above |
+| `core` fails on SVE types in a checkout nested under crabc | Environment (Cargo config inheritance) | Any `-Z build-std` build under the crabc tree with `-C target-feature=-sve` |
+| No static PIE without an explicit request | Owned-linker contract, expected | Omit `-C link-arg=-static-pie` |
+
+The devbox's balloon held about 22 GiB at the start. With Forge's
+memory-aware scheduler, the first build waited on `MemAvailable`.
+`FORGE_SCHEDULER_MEM=0` let the guest reclaim the balloon by its
+deflate-on-OOM path. No build ran out of memory, and the ctrs VM settings were
+not changed.
+
 [xsh]: https://github.com/laputa-systems/xsh/tree/120482655f235559b9ac030b0689c06cc7f9fa03
 [asterinas]: https://github.com/laputa-systems/asterinas/tree/1b328a52a952e491095ba6634916c790b4ac78c2
 [forge]: https://github.com/laputa-systems/forge/tree/aaf861b4359779e39baf840737882b4073bbb10c
