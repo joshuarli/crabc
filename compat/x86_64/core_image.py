@@ -10,7 +10,7 @@ Executing this module prints the manifest digest for one architecture:
 # ctrs reports the config digest as Id and the manifest digest in Descriptor.
 CORE_IMAGE_INSPECT_FORMAT = "{{with .Descriptor}}{{.Digest}}{{else}}{{.Id}}{{end}}"
 
-CORE_IMAGE_ID = "sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394"
+CORE_IMAGE_ID = "sha256:abdb1e4ac5bc7ac3e3e99d45a7def7b236359821d2e529e4039140b071f7706e"
 CORE_IMAGE_REFERENCE = "crabc-core-evidence@" + CORE_IMAGE_ID
 AARCH64_CORE_IMAGE_ID = "sha256:f5297b84784eb45fd7360a7a216d9168e95021f1aab4314fb02096ab1afece48"
 

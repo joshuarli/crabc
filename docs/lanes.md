@@ -307,15 +307,16 @@ locked input, then `assemble` runs with the network off, installs the exact
 locked `.apk` closure into a chroot offline (apk verifies each package
 signature), installs the pinned Rust toolchain from a loopback dist server that
 serves only locked files, and builds the pinned musl trees and Linux 5.10 UAPI
-headers. It emits a normalized rootfs tar and a single-layer OCI layout whose
-manifest digest is the image ID, then loads it.
+headers, and installs the pinned static XSH binaries. It emits a normalized
+rootfs tar and a single-layer OCI layout whose manifest digest is the image ID,
+then loads it.
 
 Two cold builds from the same lock produce the same image ID;
 `./scripts/dev-x86_64.sh image-repro` builds twice into fresh output roots and
 fails unless the IDs match. Every byte comes from the lock: the Alpine
 minirootfs per stage, each stage's resolved `.apk` closure, the Rust channel
-manifest and component archives, the native musl oracle source, kache, and the
-Linux UAPI source. `docker/image/lock.py` regenerates the lock deliberately
+manifest and component archives, the native musl oracle source, kache, the
+Linux UAPI source, and the XSH release binaries. `docker/image/lock.py` regenerates the lock deliberately
 (network required) from `compat/upstreams.toml` and `rust-toolchain.toml`. Do
 not hand-edit the lock.
 
@@ -326,7 +327,8 @@ drops superseded package revisions: the stuff OCI blob store
 (`https://oci-blobs.17166969.xyz/sha256/<hex>`) and the `core-image-inputs`
 release of joshuarli/crabc (assets named by hex digest). Releases in this
 repository are immutable, so a regenerated lock publishes a new release under a
-new tag and updates `MIRROR_TEMPLATES` in `lock.py` to match. Publish the inputs
+new tag and updates `MIRROR_TEMPLATES` in `lock.py` to match. The XSH inputs
+list only their XSH release URL: neither mirror has published them. Publish the inputs
 from `lock.py`'s cache before building from the new lock; a fetch that reaches
 the stuff mirror before the upload caches a 404 there (STUF-104), and buildlib
 then falls through to the next URL.

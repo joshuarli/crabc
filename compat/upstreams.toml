@@ -70,3 +70,14 @@ archive_root = "mimalloc-3.5.0"
 version = "1.0.0"
 source = "https://github.com/kunobi-ninja/kache/releases/download/v1.0.0/kache-x86_64-unknown-linux-musl.tar.gz"
 sha256 = "756e9701a6afb8354fd8b1d76164e13272d320354d84f01197e57d8a3b4be397"
+
+[xsh_release]
+revision = "439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8"
+
+[xsh_release.x86_64]
+xsh = { source = "https://github.com/laputa-systems/xsh/releases/download/release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8/xsh-release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8-x86_64-linux-musl", sha256 = "3d19fbd5fed823e9cc2b2b8abf39b3c8774d1784c218ce02d374e4040fd4bc2b" }
+xsht = { source = "https://github.com/laputa-systems/xsh/releases/download/release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8/xsht-release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8-x86_64-linux-musl", sha256 = "b06b22e721d8f72886aa9b274b2c41fcdebcf3bcb06f4938f87e499bababc42a" }
+
+[xsh_release.aarch64]
+xsh = { source = "https://github.com/laputa-systems/xsh/releases/download/release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8/xsh-release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8-aarch64-linux-musl", sha256 = "ffffd60131e20fe51cd0e5d54697c62ec3900f36c229dff45d73d7909049416e" }
+xsht = { source = "https://github.com/laputa-systems/xsh/releases/download/release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8/xsht-release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8-aarch64-linux-musl", sha256 = "4748804215993991a46ffa90c798c3eea723182734f80f85c16274b7c73d43b1" }

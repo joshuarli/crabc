@@ -23,7 +23,7 @@ launchers check the loaded OCI manifest digest against
 digest in `Descriptor.Digest`.
 
 The current toolchain is `nightly-2026-11-09`. The pinned x86 image is
-`sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394`;
+`sha256:abdb1e4ac5bc7ac3e3e99d45a7def7b236359821d2e529e4039140b071f7706e`;
 the native arm image is
 `sha256:f5297b84784eb45fd7360a7a216d9168e95021f1aab4314fb02096ab1afece48`.
 The arm image is built from `docker/Dockerfile.aarch64` and is not reproducible.

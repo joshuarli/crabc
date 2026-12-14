@@ -198,5 +198,8 @@ RUN set -eu \
         "header_manifest_sha256=${LINUX_UAPI_HEADER_MANIFEST_SHA256}" \
         > "${linux_uapi_root}/.crabc-linux-uapi"
 
+COPY docker/install_xsh.py /tmp/install_xsh.py
+RUN python3 -B /tmp/install_xsh.py --pins /tmp/upstreams.toml --architecture aarch64
+
 WORKDIR /workspace
 CMD ["bash"]
