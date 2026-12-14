@@ -20,7 +20,11 @@ dynamic-linker work. In order:
 1. Finish the guest work in flight: joint guest step 4 as a bounded,
    substantive XSH workload (process lifecycle, concurrency, filesystem, poll,
    PID 1; loopback networking only if the guest supports it, with no new guest
-   devices), the Asterinas ext2 read-only fix, and Forge PR #8 (FRG-3).
+   devices), the Asterinas ext2 read-only fix, and Forge PR #8 (FRG-3). Step 4
+   runs 111 selected XSH cases as PID 1 on both kernels with crabc and musl,
+   identically; the one failure is an Asterinas orphan-reparenting defect
+   ([evidence](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)).
+   The ext2 fix is Asterinas PR #16.
 2. Treat the scope-cut settlement machinery as transitional. Consolidate the
    active qualification contract around retained behavior, explicit
    exclusions, owned artifacts and real consumers. Retire the frozen AArch64

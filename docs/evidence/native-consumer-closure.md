@@ -982,6 +982,47 @@ Both fresh readers then returned EIO unmounting the read-only block device.
 This is a shared kernel/device lifecycle issue, not a Crabc or Forge
 regression finding; full disk qualification remains open.
 
+**ext2 read-only fix, 2026-12-13.** The read-only failure was Asterinas
+ext2 setting atime on every read and `readdir`, even on a read-only mount.
+The unmount sync then wrote the inode back. With the fix
+([PR #16](https://github.com/laputa-systems/asterinas/pull/16)), fresh LLVM
+`bd65e088…` and Forge `c14ab7b8…` kernels pass the stricter ext2 matrix with
+both crabc `df64629c…` and musl `7a077764…` XSH
+([receipt](https://github.com/laputa-systems/asterinas/blob/c1b2518987215d760b09db37c5e2f9cc0f1825f6/docs/forge-pvh-kvm-qualification.md)).
+The read-only reader, the writable clone mounted read-only, the no-read
+control and the blank disk must each unmount cleanly with zero WRITE
+requests. The stricter matrix still fails on the unfixed kernel.
+
+**Step 4: bounded XSH workload as PID 1, 2026-12-13.** XSH `5cfbcda1`'s own
+selected test files run in the guest, with their test bodies unchanged. A
+copier turns them into plain scripts, because the pinned binary has no
+`test` subcommand. They run on the fresh LLVM `0b817cb1…` and Forge
+`0c57f041…` kernels under verified KVM, with crabc `df64629c…` and musl
+`7a077764…` XSH ([receipt](https://github.com/laputa-systems/asterinas/blob/7a78efe25f074c8e195528774fbed9b17eef964a/docs/forge-pvh-kvm-qualification.md)).
+
+All four cells pass 111 cases:
+- startup and the SQLite example;
+- core wc, sort, awk, traversal and JSON;
+- the spawn and pipeline workloads, and the par-map work-list thread case;
+- the sqlite, numeric, regex, fs, process, `unix_process` and `unix_poll`
+  test files, and process lifecycle cases.
+
+A deliberate mismatch fails on every cell. crabc and musl, and LLVM and
+Forge, give identical results, so no crabc or Forge defect appeared. The one
+failure, `pid1::orphan`, is an Asterinas defect. When a process exits while it
+still has a child, the child is not reparented to PID 1, so init cannot reap
+it. It hangs on every cell, and a fix is in progress.
+
+Sixty-one cases are not run, each with a recorded reason:
+
+| Reason | Cases |
+| --- | --- |
+| Needs the XSH test runner's fixtures or the `xsht` binary | 27 |
+| Needs a POSIX `sh`, which the guest lacks | 24 |
+| Needs a non-root user | 4 |
+| Needs `unshare` | 1 |
+| Needs Perl and networking (the `net_redirects` cases) | 5 |
+
 ### Cost attribution and proposed decision
 
 The [measurement pass](#measurement-pass) puts numbers on the replaced
