@@ -255,7 +255,7 @@ class PlanTests(unittest.TestCase):
             "abi-errno-storage", "abi-pthread-timed-feature",
             "abi-public-data-runtime", "abi-feature-alias-passwd", "abi-feature-alias-exec",
             "abi-feature-alias-temporary", "abi-feature-alias-signal", "abi-feature-alias-netdb",
-            "abi-runtime-private-facades", "abi-utmpx", "abi-pthread-alias", "abi-stdio-alias",
+            "abi-runtime-private-facades", "abi-pthread-alias", "abi-stdio-alias",
             "abi-syscall-alias", "abi-locale-alias",
         }
         self.assertEqual(set(identifiers) & plain, plain)

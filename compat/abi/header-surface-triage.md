@@ -20,7 +20,7 @@ stronger evidence than the compile-only inventory, but still not a claim that
 every declared kernel or protocol operation has runtime coverage.
 
 `alloca.h`, `ar.h`, `byteswap.h`, `elf.h`, `endian.h`, `features.h`,
-`lastlog.h`, `memory.h`, `net/ethernet.h`, `net/if_arp.h`,
+`memory.h`, `net/ethernet.h`, `net/if_arp.h`,
 `netinet/icmp6.h`, `netinet/igmp.h`, `netinet/in_systm.h`, `netinet/ip.h`,
 `netinet/ip6.h`, `netinet/ip_icmp.h`, `netinet/udp.h`, `paths.h`,
 `stdalign.h`, `stdarg.h`, `stdc-predef.h`, `stddef.h`, `stdnoreturn.h`,

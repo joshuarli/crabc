@@ -3,7 +3,9 @@
 Installed Linux/x86-64 static and dynamic products provide `posix_openpt`,
 `ptsname_r`, `ptsname`, `openpty`, `login_tty`, `forkpty`, `ttyname`, and
 `tcgetsid`. These are useful POSIX/runtime terminal mechanisms with C naming
-and descriptor-publication contracts. They compose the existing owned open,
+and descriptor-publication contracts. `<pty.h>` declares `login_tty` beside
+`openpty` and `forkpty`; pinned musl declares it in `<utmp.h>`, which crabc
+does not provide. They compose the existing owned open,
 close, ioctl, termios, signal-mask, cancellation and atfork boundaries.
 The frozen private terminal artifacts and AArch64 remain unchanged; this is
 not a process supervisor or a platform/family completion claim.

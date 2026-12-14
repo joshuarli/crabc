@@ -8,20 +8,12 @@
 
 #include <stddef.h>
 
-#if (defined(CRABC_TIMEVAL_TARGET_SYS_TIME) + defined(CRABC_TIMEVAL_TARGET_UTMPX) + \
-     defined(CRABC_TIMEVAL_TARGET_UTMP) + defined(CRABC_TIMEVAL_TARGET_LASTLOG) + \
-     defined(CRABC_TIMEVAL_TARGET_SYS_TIMEX)) != 1
+#if (defined(CRABC_TIMEVAL_TARGET_SYS_TIME) + defined(CRABC_TIMEVAL_TARGET_SYS_TIMEX)) != 1
 #error "exactly one CRABC_TIMEVAL_TARGET_* selector is required"
 #endif
 
 #if defined(CRABC_TIMEVAL_TARGET_SYS_TIME)
 #include <sys/time.h>
-#elif defined(CRABC_TIMEVAL_TARGET_UTMPX)
-#include <utmpx.h>
-#elif defined(CRABC_TIMEVAL_TARGET_UTMP)
-#include <utmp.h>
-#elif defined(CRABC_TIMEVAL_TARGET_LASTLOG)
-#include <lastlog.h>
 #elif defined(CRABC_TIMEVAL_TARGET_SYS_TIMEX)
 #include <sys/timex.h>
 #else
@@ -33,24 +25,6 @@ _Static_assert(sizeof(struct timeval) == 16 && _Alignof(struct timeval) == 8,
 _Static_assert(offsetof(struct timeval, tv_sec) == 0 &&
                    offsetof(struct timeval, tv_usec) == 8,
                "x86 timeval offsets");
-
-#if defined(CRABC_TIMEVAL_TARGET_UTMPX) || defined(CRABC_TIMEVAL_TARGET_UTMP)
-_Static_assert(sizeof(struct utmpx) == 400 && _Alignof(struct utmpx) == 8,
-               "x86 utmpx ABI");
-_Static_assert(offsetof(struct utmpx, ut_tv) == 344 &&
-                   offsetof(struct utmpx, ut_addr_v6) == 360 &&
-                   offsetof(struct utmpx, __unused) == 376,
-               "x86 utmpx timeval offsets");
-#endif
-
-#if defined(CRABC_TIMEVAL_TARGET_UTMP) || defined(CRABC_TIMEVAL_TARGET_LASTLOG)
-_Static_assert(sizeof(struct lastlog) == 296 && _Alignof(struct lastlog) == 8,
-               "x86 lastlog ABI");
-_Static_assert(offsetof(struct lastlog, ll_time) == 0 &&
-                   offsetof(struct lastlog, ll_line) == 8 &&
-                   offsetof(struct lastlog, ll_host) == 40,
-               "x86 lastlog offsets");
-#endif
 
 #if defined(CRABC_TIMEVAL_TARGET_SYS_TIMEX)
 _Static_assert(sizeof(struct ntptimeval) == 32 && _Alignof(struct ntptimeval) == 8,

@@ -292,7 +292,7 @@ requirements; it does not inherit a performance pass from the feature waiver.
    `abi-pthread-timed-feature`, `abi-public-data-runtime`,
    `abi-feature-alias-passwd`, `abi-feature-alias-exec`,
    `abi-feature-alias-temporary`, `abi-feature-alias-signal`,
-   `abi-feature-alias-netdb`, `abi-runtime-private-facades`, `abi-utmpx`,
+   `abi-feature-alias-netdb`, `abi-runtime-private-facades`,
    `abi-pthread-alias`, `abi-stdio-alias`, `abi-syscall-alias` and
    `abi-locale-alias`. Each is judged only on exit status; none writes a
    published receipt.

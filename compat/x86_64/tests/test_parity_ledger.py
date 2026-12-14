@@ -1055,14 +1055,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         self.assertEqual(timeval_transitive["kind"], "compile-only")
         self.assertEqual(
             timeval_transitive["headers"],
-            [
-                "include/lastlog.h",
-                "include/stddef.h",
-                "include/sys/time.h",
-                "include/sys/timex.h",
-                "include/utmp.h",
-                "include/utmpx.h",
-            ],
+            ["include/stddef.h", "include/sys/time.h", "include/sys/timex.h"],
         )
         self.assertEqual(
             timeval_transitive["sources"],

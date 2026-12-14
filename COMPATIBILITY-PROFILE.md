@@ -96,7 +96,7 @@ flow protections are separate future enhancements, not implicit core gates.
 | --- | --- |
 | Locale | `C`, `POSIX`, `C.UTF-8`; cheap unambiguous UTF-8 aliases may normalize. C/POSIX stay byte-oriented. Unsupported names fail; no general locale database or language/collation packs. |
 | Encoding | Rust-facing UTF-8; C compatibility ASCII, UTF-8, UTF-16LE/BE and UTF-32LE/BE where required. No historical code-page catalog. |
-| Identity and system data | Conventional passwd/group, hosts, services and protocols files; no NSS/PAM/provider plugins. |
+| Identity and system data | Conventional passwd/group, hosts, services and protocols files; no NSS/PAM/provider plugins. Login accounting is not provided: no `<utmp.h>`, `<utmpx.h>` or `<lastlog.h>`, no `getut*`/`setut*`/`endut*`/`pututline`/`pututxline`/`utmpname`/`utmpxname`/`updwtmp`/`updwtmpx`, and no `_PATH_UTMP`, `_PATH_WTMP` or `_PATH_LASTLOG`. `login_tty` is declared in `<pty.h>`. |
 | DNS | Hosts/resolv.conf, A/AAAA/CNAME, search, ordinary getaddrinfo/getnameinfo, UDP with required TCP fallback, retry/failover. No DNSSEC, DoH/DoT, mDNS/service discovery or IDNA policy. |
 | Time zones | `TZ`, POSIX TZ syntax, tzfile and system zoneinfo. No bundled tzdata. |
 | Localization | At most small gettext-compatible ABI entries; no catalog/resource framework. |

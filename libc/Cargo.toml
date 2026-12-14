@@ -1062,11 +1062,6 @@ path = "../tests/unicode_encoders.rs"
 
 
 [[test]]
-name = "utmp_databases"
-path = "../tests/utmp_databases.rs"
-
-
-[[test]]
 name = "va_list_abi"
 path = "../tests/va_list_abi.rs"
 

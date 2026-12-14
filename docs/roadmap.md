@@ -230,12 +230,6 @@ the static replacement roster, `bits/syscall.h` and the syscall table in
 
 Not cut, with the reason:
 
-- utmp. Only `updwtmp`, `updwtmpx`, `utmpname` and `utmpxname` are in the cut
-  set; `getutent`, `getutxent` and the rest stay. `utmpname` and `utmpxname` are
-  the only way to point the retained cursor and database functions at a
-  non-default file, so the retained real-file checks (`tests/utmp_databases.rs`
-  and its fixture) could no longer run. The owned runtime's `owned_utmpx`
-  stubs have their own runner.
 - C11 threads (`threads.h`, `mtx_*`, `cnd_*`, `thrd_*`, `tss_*`, `call_once`).
   The retained pthread probes use the C11 spelling to assert C11 behavior, not
   as scaffolding, so replacing it with pthread calls changes what they prove.

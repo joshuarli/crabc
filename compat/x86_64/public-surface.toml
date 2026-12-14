@@ -19,7 +19,7 @@ headers = [
   "daemon.h", "dirent.h", "dlfcn.h", "dn_expand.h", "elf.h", "endian.h", "err.h",
   "errno.h", "fcntl.h", "features.h", "fenv.h", "float.h", "fnmatch.h", "ftw.h",
   "getopt.h", "glob.h", "grp.h", "iconv.h", "ifaddrs.h", "inttypes.h", "iso646.h",
-  "langinfo.h", "lastlog.h", "libgen.h", "libintl.h", "limits.h", "link.h",
+  "langinfo.h", "libgen.h", "libintl.h", "limits.h", "link.h",
   "linux/capability.h", "locale.h", "malloc.h", "math.h", "memory.h", "mntent.h",
   "mqueue.h", "net/ethernet.h", "net/if.h", "net/if_arp.h", "net/route.h", "netdb.h",
   "netinet/icmp6.h", "netinet/if_ether.h", "netinet/igmp.h", "netinet/in.h",
@@ -44,8 +44,8 @@ headers = [
   "sys/ttydefaults.h", "sys/types.h", "sys/ucontext.h", "sys/uio.h", "sys/un.h",
   "sys/user.h", "sys/utsname.h", "sys/vfs.h", "sys/vt.h", "sys/wait.h", "sys/xattr.h",
   "syscall.h", "sysexits.h", "syslog.h", "tar.h", "termios.h", "tgmath.h", "threads.h",
-  "time.h", "uchar.h", "ucontext.h", "ulimit.h", "unistd.h", "utime.h", "utmp.h",
-  "utmpx.h", "values.h", "wait.h", "wchar.h", "wctype.h",
+  "time.h", "uchar.h", "ucontext.h", "ulimit.h", "unistd.h", "utime.h",
+  "values.h", "wait.h", "wchar.h", "wctype.h",
 ]
 callables = [
   "_Exit", "_Fork", "__assert_fail", "__ctype_get_mb_cur_max", "__errno_location",
@@ -86,7 +86,7 @@ callables = [
   "dladdr", "dlclose", "dlerror", "dlinfo", "dlopen", "dlsym", "dn_comp", "dn_expand",
   "dn_skipname", "dngettext", "dprintf", "drem", "dremf", "dup", "dup2", "dup3",
   "duplocale", "eaccess", "endgrent", "endhostent", "endmntent", "endnetent",
-  "endprotoent", "endpwent", "endservent", "endspent", "endutent", "endutxent",
+  "endprotoent", "endpwent", "endservent", "endspent",
   "epoll_create", "epoll_create1", "epoll_ctl", "epoll_pwait", "epoll_wait", "erf",
   "erfc", "erfcf", "erfcl", "erff", "erfl", "err", "errx", "euidaccess", "eventfd",
   "eventfd_read", "eventfd_write", "execl", "execle", "execlp", "execv", "execve",
@@ -126,8 +126,8 @@ callables = [
   "getresuid", "getrlimit", "getrusage", "gets", "getservbyname", "getservbyname_r",
   "getservbyport", "getservbyport_r", "getservent", "getsid", "getsockname",
   "getsockopt", "getspent", "getspnam", "getspnam_r", "getsubopt", "gettext", "gettid",
-  "gettimeofday", "getuid", "getutent", "getutid", "getutline", "getutxent", "getutxid",
-  "getutxline", "getw", "getwc", "getwc_unlocked", "getwchar", "getwchar_unlocked",
+  "gettimeofday", "getuid",
+  "getw", "getwc", "getwc_unlocked", "getwchar", "getwchar_unlocked",
   "getxattr", "glob", "globfree", "gmtime", "gmtime_r", "grantpt", "hasmntopt",
   "herror", "hstrerror", "htonl", "htons", "hypot", "hypotf", "hypotl", "iconv",
   "iconv_close", "iconv_open", "if_freenameindex", "if_indextoname", "if_nameindex",
@@ -221,7 +221,7 @@ callables = [
   "pthread_spin_trylock", "pthread_spin_unlock", "pthread_testcancel",
   "pthread_timedjoin_np", "pthread_tryjoin_np", "ptrace", "ptsname", "ptsname_r",
   "putc", "putc_unlocked", "putchar", "putchar_unlocked", "putenv", "putgrent",
-  "putpwent", "puts", "putspent", "pututline", "pututxline", "putw", "putwc",
+  "putpwent", "puts", "putspent", "putw", "putwc",
   "putwc_unlocked", "putwchar", "putwchar_unlocked", "pwrite", "pwritev", "pwritev2",
   "qsort", "qsort_r", "quick_exit", "quotactl", "raise", "rand", "rand_r", "read",
   "readahead", "readdir", "readdir_r", "readlink", "readlinkat", "readv", "realloc",
@@ -243,7 +243,7 @@ callables = [
   "setlinebuf", "setlocale", "setlogmask", "setmntent", "setnetent", "setns", "setpgid",
   "setpgrp", "setpriority", "setprotoent", "setpwent", "setregid", "setresgid",
   "setresuid", "setreuid", "setrlimit", "setservent", "setsid", "setsockopt",
-  "setspent", "setuid", "setutent", "setutxent", "setvbuf", "setxattr", "shm_open",
+  "setspent", "setuid", "setvbuf", "setxattr", "shm_open",
   "shm_unlink", "shutdown", "sigaction", "sigaddset", "sigaltstack", "sigandset",
   "sigdelset", "sigemptyset", "sigfillset", "sighold", "sigignore", "siginterrupt",
   "sigisemptyset", "sigismember", "siglongjmp", "signal", "signalfd", "significand",
@@ -274,8 +274,8 @@ callables = [
   "trunc", "truncate", "truncf", "truncl", "tsearch", "tss_create", "tss_delete",
   "tss_get", "tss_set", "ttyname", "ttyname_r", "twalk", "tzset", "ualarm", "ulckpwdf",
   "ulimit", "umask", "umount", "umount2", "uname", "ungetc", "ungetwc", "unlink",
-  "unlinkat", "unlockpt", "unsetenv", "unshare", "updwtmp", "updwtmpx", "uselocale",
-  "usleep", "utime", "utimensat", "utimes", "utmpname", "utmpxname", "valloc",
+  "unlinkat", "unlockpt", "unsetenv", "unshare", "uselocale",
+  "usleep", "utime", "utimensat", "utimes", "valloc",
   "vasprintf", "vdprintf", "verr", "verrx", "versionsort", "vfork", "vfprintf",
   "vfscanf", "vfwprintf", "vfwscanf", "vhangup", "vmsplice", "vprintf", "vscanf",
   "vsnprintf", "vsprintf", "vsscanf", "vswprintf", "vswscanf", "vsyslog", "vwarn",
@@ -430,3 +430,18 @@ reason = "N3 scope cut: no XSH or Asterinas guest consumer writes DNS wire integ
 callables = ["ns_initparse", "ns_name_uncompress", "ns_parserr", "ns_put16", "ns_put32"]
 macro_callables = ["NS_PUT16", "NS_PUT32"]
 declarations = [{ kind = "macro", name = "PUTLONG" }, { kind = "macro", name = "PUTSHORT" }]
+
+[[exclusion]]
+id = "utmp-cut-v1"
+reason = "Owner direction 2026-12-13: no XSH, mdevd or Asterinas guest consumer reads or writes login accounting records. login_tty, the terminal helper <utmp.h> also declared, stays and moves to <pty.h> beside openpty and forkpty."
+headers = ["lastlog.h", "utmp.h", "utmpx.h"]
+callables = [
+  "endutent", "endutxent", "getutent", "getutid", "getutline", "getutxent", "getutxid",
+  "getutxline", "pututline", "pututxline", "setutent", "setutxent", "updwtmp", "updwtmpx",
+  "utmpname", "utmpxname",
+]
+declarations = [
+  { kind = "macro", name = "_PATH_LASTLOG" }, { kind = "macro", name = "_PATH_UTMP" },
+  { kind = "macro", name = "_PATH_WTMP" }, { kind = "record", name = "lastlog" },
+  { kind = "record", name = "utmpx" },
+]

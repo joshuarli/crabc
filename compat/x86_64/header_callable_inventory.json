@@ -80,11 +80,6 @@
           },
           {
             "binding": "weak-same-address",
-            "name": "endutent",
-            "target": "endutxent"
-          },
-          {
-            "binding": "weak-same-address",
             "name": "fdopen",
             "target": "__fdopen"
           },
@@ -175,21 +170,6 @@
           },
           {
             "binding": "weak-same-address",
-            "name": "getutent",
-            "target": "getutxent"
-          },
-          {
-            "binding": "weak-same-address",
-            "name": "getutid",
-            "target": "getutxid"
-          },
-          {
-            "binding": "weak-same-address",
-            "name": "getutline",
-            "target": "getutxline"
-          },
-          {
-            "binding": "weak-same-address",
             "name": "getwc_unlocked",
             "target": "__fgetwc_unlocked"
           },
@@ -230,11 +210,6 @@
           },
           {
             "binding": "weak-same-address",
-            "name": "pututline",
-            "target": "pututxline"
-          },
-          {
-            "binding": "weak-same-address",
             "name": "putwc_unlocked",
             "target": "__fputwc_unlocked"
           },
@@ -245,23 +220,8 @@
           },
           {
             "binding": "weak-same-address",
-            "name": "setutent",
-            "target": "setutxent"
-          },
-          {
-            "binding": "weak-same-address",
             "name": "strftime_l",
             "target": "__strftime_l"
-          },
-          {
-            "binding": "weak-same-address",
-            "name": "updwtmp",
-            "target": "updwtmpx"
-          },
-          {
-            "binding": "weak-same-address",
-            "name": "utmpxname",
-            "target": "utmpname"
           },
           {
             "binding": "weak-same-address",
@@ -319,8 +279,6 @@
           "endmntent",
           "endpwent",
           "endspent",
-          "endutent",
-          "endutxent",
           "err",
           "errx",
           "fallocate",
@@ -396,12 +354,6 @@
           "getspent",
           "getspnam",
           "getspnam_r",
-          "getutent",
-          "getutid",
-          "getutline",
-          "getutxent",
-          "getutxid",
-          "getutxline",
           "getw",
           "getwc",
           "getwc_unlocked",
@@ -482,8 +434,6 @@
           "putgrent",
           "putpwent",
           "putspent",
-          "pututline",
-          "pututxline",
           "putw",
           "putwc",
           "putwc_unlocked",
@@ -511,8 +461,6 @@
           "setns",
           "setpwent",
           "setspent",
-          "setutent",
-          "setutxent",
           "shm_open",
           "shm_unlink",
           "srand",
@@ -539,10 +487,6 @@
           "umount2",
           "ungetwc",
           "unshare",
-          "updwtmp",
-          "updwtmpx",
-          "utmpname",
-          "utmpxname",
           "vasprintf",
           "vdprintf",
           "verr",
@@ -6270,39 +6214,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 29,
-      "name": "endutent",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 38,
-      "name": "endutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/epoll.h",
       "line": 70,
       "name": "epoll_create",
@@ -10218,105 +10129,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 30,
-      "name": "getutent",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 31,
-      "name": "getutid",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 32,
-      "name": "getutline",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 39,
-      "name": "getutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 40,
-      "name": "getutxid",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 41,
-      "name": "getutxline",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 187,
       "name": "getw",
@@ -12835,8 +12647,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 47,
+      "declaring_header": "pty.h",
+      "line": 13,
       "name": "login_tty",
       "origin_resolution": "physical",
       "profile": "c11-bsd",
@@ -12844,8 +12656,7 @@
       "tree": "candidate",
       "type": "int (int)",
       "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
+        "pty.h"
       ]
     },
     {
@@ -17078,39 +16889,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 33,
-      "name": "pututline",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 42,
-      "name": "pututxline",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 188,
       "name": "putw",
@@ -19263,39 +19041,6 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 34,
-      "name": "setutent",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 43,
-      "name": "setutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -22751,39 +22496,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 36,
-      "name": "updwtmp",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 48,
-      "name": "updwtmpx",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "locale.h",
       "line": 70,
       "name": "uselocale",
@@ -22865,39 +22577,6 @@
         "sys/timex.h",
         "sys/wait.h",
         "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 37,
-      "name": "utmpname",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 49,
-      "name": "utmpxname",
-      "origin_resolution": "physical",
-      "profile": "c11-bsd",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -28481,7 +28160,6 @@
         "ifaddrs.h",
         "inttypes.h",
         "langinfo.h",
-        "lastlog.h",
         "limits.h",
         "locale.h",
         "math.h",
@@ -28570,8 +28248,6 @@
         "ucontext.h",
         "unistd.h",
         "utime.h",
-        "utmp.h",
-        "utmpx.h",
         "values.h",
         "wait.h",
         "wchar.h",
@@ -36224,39 +35900,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 29,
-      "name": "endutent",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 38,
-      "name": "endutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/epoll.h",
       "line": 70,
       "name": "epoll_create",
@@ -40477,105 +40120,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 30,
-      "name": "getutent",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 31,
-      "name": "getutid",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 32,
-      "name": "getutline",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 39,
-      "name": "getutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 40,
-      "name": "getutxid",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 41,
-      "name": "getutxline",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 187,
       "name": "getw",
@@ -43140,8 +42684,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 47,
+      "declaring_header": "pty.h",
+      "line": 13,
       "name": "login_tty",
       "origin_resolution": "physical",
       "profile": "c11-gnu",
@@ -43149,8 +42693,7 @@
       "tree": "candidate",
       "type": "int (int)",
       "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
+        "pty.h"
       ]
     },
     {
@@ -47757,39 +47300,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 33,
-      "name": "pututline",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 42,
-      "name": "pututxline",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 188,
       "name": "putw",
@@ -50219,39 +49729,6 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 34,
-      "name": "setutent",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 43,
-      "name": "setutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -54032,39 +53509,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 36,
-      "name": "updwtmp",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 48,
-      "name": "updwtmpx",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "locale.h",
       "line": 70,
       "name": "uselocale",
@@ -54146,39 +53590,6 @@
         "sys/timex.h",
         "sys/wait.h",
         "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 37,
-      "name": "utmpname",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 49,
-      "name": "utmpxname",
-      "origin_resolution": "physical",
-      "profile": "c11-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -60247,7 +59658,6 @@
         "ifaddrs.h",
         "inttypes.h",
         "langinfo.h",
-        "lastlog.h",
         "limits.h",
         "locale.h",
         "math.h",
@@ -60336,8 +59746,6 @@
         "ucontext.h",
         "unistd.h",
         "utime.h",
-        "utmp.h",
-        "utmpx.h",
         "values.h",
         "wait.h",
         "wchar.h",
@@ -67584,39 +66992,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 29,
-      "name": "endutent",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 38,
-      "name": "endutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/epoll.h",
       "line": 70,
       "name": "epoll_create",
@@ -70917,105 +70292,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 30,
-      "name": "getutent",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 31,
-      "name": "getutid",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 32,
-      "name": "getutline",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 39,
-      "name": "getutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 40,
-      "name": "getutxid",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 41,
-      "name": "getutxline",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 128,
       "name": "getwc",
@@ -73214,8 +72490,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 47,
+      "declaring_header": "pty.h",
+      "line": 13,
       "name": "login_tty",
       "origin_resolution": "physical",
       "profile": "c11-posix-2008",
@@ -73223,8 +72499,7 @@
       "tree": "candidate",
       "type": "int (int)",
       "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
+        "pty.h"
       ]
     },
     {
@@ -77175,39 +76450,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 33,
-      "name": "pututline",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 42,
-      "name": "pututxline",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 132,
       "name": "putwc",
@@ -78991,39 +78233,6 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 34,
-      "name": "setutent",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 43,
-      "name": "setutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -82042,22 +81251,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 36,
-      "name": "updwtmp",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "locale.h",
       "line": 70,
       "name": "uselocale",
@@ -82118,22 +81311,6 @@
         "sys/resource.h",
         "sys/time.h",
         "sys/timex.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 37,
-      "name": "utmpname",
-      "origin_resolution": "physical",
-      "profile": "c11-posix-2008",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
       ]
     },
     {
@@ -87276,7 +86453,6 @@
         "ifaddrs.h",
         "inttypes.h",
         "langinfo.h",
-        "lastlog.h",
         "limits.h",
         "locale.h",
         "math.h",
@@ -87365,8 +86541,6 @@
         "ucontext.h",
         "unistd.h",
         "utime.h",
-        "utmp.h",
-        "utmpx.h",
         "values.h",
         "wait.h",
         "wchar.h",
@@ -94004,39 +93178,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 29,
-      "name": "endutent",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 38,
-      "name": "endutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/epoll.h",
       "line": 70,
       "name": "epoll_create",
@@ -97115,105 +96256,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 30,
-      "name": "getutent",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 31,
-      "name": "getutid",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 32,
-      "name": "getutline",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 39,
-      "name": "getutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 40,
-      "name": "getutxid",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 41,
-      "name": "getutxline",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 128,
       "name": "getwc",
@@ -98961,8 +98003,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 47,
+      "declaring_header": "pty.h",
+      "line": 13,
       "name": "login_tty",
       "origin_resolution": "physical",
       "profile": "c11-strict",
@@ -98970,8 +98012,7 @@
       "tree": "candidate",
       "type": "int (int)",
       "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
+        "pty.h"
       ]
     },
     {
@@ -102616,39 +101657,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 33,
-      "name": "pututline",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 42,
-      "name": "pututxline",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 132,
       "name": "putwc",
@@ -104384,39 +103392,6 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 34,
-      "name": "setutent",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 43,
-      "name": "setutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -106698,22 +105673,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 36,
-      "name": "updwtmp",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "utime.h",
       "line": 19,
       "name": "utime",
@@ -106759,22 +105718,6 @@
         "sys/resource.h",
         "sys/time.h",
         "sys/timex.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 37,
-      "name": "utmpname",
-      "origin_resolution": "physical",
-      "profile": "c11-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
       ]
     },
     {
@@ -111684,7 +110627,6 @@
         "ifaddrs.h",
         "inttypes.h",
         "langinfo.h",
-        "lastlog.h",
         "limits.h",
         "locale.h",
         "math.h",
@@ -111773,8 +110715,6 @@
         "ucontext.h",
         "unistd.h",
         "utime.h",
-        "utmp.h",
-        "utmpx.h",
         "values.h",
         "wait.h",
         "wchar.h",
@@ -118645,39 +117585,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 29,
-      "name": "endutent",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 38,
-      "name": "endutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/epoll.h",
       "line": 70,
       "name": "epoll_create",
@@ -122072,105 +120979,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 30,
-      "name": "getutent",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 31,
-      "name": "getutid",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 32,
-      "name": "getutline",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 39,
-      "name": "getutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 40,
-      "name": "getutxid",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 41,
-      "name": "getutxline",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 128,
       "name": "getwc",
@@ -124485,8 +123293,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 47,
+      "declaring_header": "pty.h",
+      "line": 13,
       "name": "login_tty",
       "origin_resolution": "physical",
       "profile": "c11-xopen-700",
@@ -124494,8 +123302,7 @@
       "tree": "candidate",
       "type": "int (int)",
       "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
+        "pty.h"
       ]
     },
     {
@@ -128559,39 +127366,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 33,
-      "name": "pututline",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 42,
-      "name": "pututxline",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "wchar.h",
       "line": 132,
       "name": "putwc",
@@ -130493,39 +129267,6 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 34,
-      "name": "setutent",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 43,
-      "name": "setutxent",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (void)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -133798,22 +132539,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 36,
-      "name": "updwtmp",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "locale.h",
       "line": 70,
       "name": "uselocale",
@@ -133874,22 +132599,6 @@
         "sys/resource.h",
         "sys/time.h",
         "sys/timex.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 37,
-      "name": "utmpname",
-      "origin_resolution": "physical",
-      "profile": "c11-xopen-700",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
       ]
     },
     {
@@ -139111,7 +137820,6 @@
         "ifaddrs.h",
         "inttypes.h",
         "langinfo.h",
-        "lastlog.h",
         "limits.h",
         "locale.h",
         "math.h",
@@ -139200,8 +137908,6 @@
         "ucontext.h",
         "unistd.h",
         "utime.h",
-        "utmp.h",
-        "utmpx.h",
         "values.h",
         "wait.h",
         "wchar.h",
@@ -146387,39 +145093,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 29,
-      "name": "endutent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 38,
-      "name": "endutxent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/epoll.h",
       "line": 70,
       "name": "epoll_create",
@@ -150656,105 +149329,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 30,
-      "name": "getutent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 31,
-      "name": "getutid",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 32,
-      "name": "getutline",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 39,
-      "name": "getutxent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 40,
-      "name": "getutxid",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 41,
-      "name": "getutxline",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 187,
       "name": "getw",
@@ -153319,8 +151893,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 47,
+      "declaring_header": "pty.h",
+      "line": 13,
       "name": "login_tty",
       "origin_resolution": "physical",
       "profile": "cxx17-gnu",
@@ -153328,8 +151902,7 @@
       "tree": "candidate",
       "type": "int (int)",
       "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
+        "pty.h"
       ]
     },
     {
@@ -157936,39 +156509,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 33,
-      "name": "pututline",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 42,
-      "name": "pututxline",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 188,
       "name": "putw",
@@ -160398,39 +158938,6 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 34,
-      "name": "setutent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 43,
-      "name": "setutxent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -164211,39 +162718,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 36,
-      "name": "updwtmp",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 48,
-      "name": "updwtmpx",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "locale.h",
       "line": 70,
       "name": "uselocale",
@@ -164325,39 +162799,6 @@
         "sys/timex.h",
         "sys/wait.h",
         "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 37,
-      "name": "utmpname",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 49,
-      "name": "utmpxname",
-      "origin_resolution": "physical",
-      "profile": "cxx17-gnu",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -170308,7 +168749,6 @@
         "ifaddrs.h",
         "inttypes.h",
         "langinfo.h",
-        "lastlog.h",
         "limits.h",
         "locale.h",
         "math.h",
@@ -170395,8 +168835,6 @@
         "ucontext.h",
         "unistd.h",
         "utime.h",
-        "utmp.h",
-        "utmpx.h",
         "values.h",
         "wait.h",
         "wchar.h",
@@ -177324,39 +175762,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 29,
-      "name": "endutent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 38,
-      "name": "endutxent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "sys/epoll.h",
       "line": 70,
       "name": "epoll_create",
@@ -181593,105 +179998,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 30,
-      "name": "getutent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 31,
-      "name": "getutid",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 32,
-      "name": "getutline",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 39,
-      "name": "getutxent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 40,
-      "name": "getutxid",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 41,
-      "name": "getutxline",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 187,
       "name": "getw",
@@ -184256,8 +182562,8 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 47,
+      "declaring_header": "pty.h",
+      "line": 13,
       "name": "login_tty",
       "origin_resolution": "physical",
       "profile": "cxx17-strict",
@@ -184265,8 +182571,7 @@
       "tree": "candidate",
       "type": "int (int)",
       "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
+        "pty.h"
       ]
     },
     {
@@ -188873,39 +187178,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 33,
-      "name": "pututline",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 42,
-      "name": "pututxline",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "struct utmpx *(const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "stdio.h",
       "line": 188,
       "name": "putw",
@@ -191335,39 +189607,6 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 34,
-      "name": "setutent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 43,
-      "name": "setutxent",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void ()",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -195148,39 +193387,6 @@
     {
       "classification": "external",
       "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 36,
-      "name": "updwtmp",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 48,
-      "name": "updwtmpx",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "void (const char *, const struct utmpx *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
       "declaring_header": "locale.h",
       "line": 70,
       "name": "uselocale",
@@ -195262,39 +193468,6 @@
         "sys/timex.h",
         "sys/wait.h",
         "wait.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmp.h",
-      "line": 37,
-      "name": "utmpname",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h"
-      ]
-    },
-    {
-      "classification": "external",
-      "declaration_kind": "function",
-      "declaring_header": "utmpx.h",
-      "line": 49,
-      "name": "utmpxname",
-      "origin_resolution": "physical",
-      "profile": "cxx17-strict",
-      "storage_class": "extern",
-      "tree": "candidate",
-      "type": "int (const char *)",
-      "visible_from_headers": [
-        "lastlog.h",
-        "utmp.h",
-        "utmpx.h"
       ]
     },
     {
@@ -201245,7 +199418,6 @@
         "ifaddrs.h",
         "inttypes.h",
         "langinfo.h",
-        "lastlog.h",
         "limits.h",
         "locale.h",
         "math.h",
@@ -201332,8 +199504,6 @@
         "ucontext.h",
         "unistd.h",
         "utime.h",
-        "utmp.h",
-        "utmpx.h",
         "values.h",
         "wait.h",
         "wchar.h",
@@ -204168,6 +202338,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 28,
+      "name": "endutent",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 39,
+      "name": "endutxent",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 129,
       "name": "erand48",
@@ -204358,6 +202557,93 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 29,
+      "name": "getutent",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 30,
+      "name": "getutid",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 31,
+      "name": "getutline",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 40,
+      "name": "getutxent",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 41,
+      "name": "getutxid",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 42,
+      "name": "getutxline",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -204685,6 +202971,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 32,
+      "name": "pututline",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 43,
+      "name": "pututxline",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 116,
       "name": "random",
@@ -204812,6 +203127,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 33,
+      "name": "setutent",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 44,
+      "name": "setutxent",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
       "line": 61,
       "name": "shmat",
@@ -204929,6 +203273,64 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 35,
+      "name": "updwtmp",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 49,
+      "name": "updwtmpx",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 36,
+      "name": "utmpname",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 50,
+      "name": "utmpxname",
+      "profile": "c11-bsd",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -205153,6 +203555,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 28,
+      "name": "endutent",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 39,
+      "name": "endutxent",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 129,
       "name": "erand48",
@@ -205369,6 +203800,93 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 29,
+      "name": "getutent",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 30,
+      "name": "getutid",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 31,
+      "name": "getutline",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 40,
+      "name": "getutxent",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 41,
+      "name": "getutxid",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 42,
+      "name": "getutxline",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -205775,6 +204293,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 32,
+      "name": "pututline",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 43,
+      "name": "pututxline",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 116,
       "name": "random",
@@ -205915,6 +204462,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 33,
+      "name": "setutent",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 44,
+      "name": "setutxent",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
       "line": 61,
       "name": "shmat",
@@ -206037,6 +204613,64 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 35,
+      "name": "updwtmp",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 49,
+      "name": "updwtmpx",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 36,
+      "name": "utmpname",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 50,
+      "name": "utmpxname",
+      "profile": "c11-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "wordexp.h",
       "line": 34,
       "name": "wordexp",
@@ -206140,6 +204774,35 @@
       "tree": "comparison",
       "visible_from_headers": [
         "crypt.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 28,
+      "name": "endutent",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 39,
+      "name": "endutxent",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -206270,6 +204933,93 @@
       "tree": "comparison",
       "visible_from_headers": [
         "fmtmsg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 29,
+      "name": "getutent",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 30,
+      "name": "getutid",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 31,
+      "name": "getutline",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 40,
+      "name": "getutxent",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 41,
+      "name": "getutxid",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 42,
+      "name": "getutxline",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -206506,6 +205256,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 32,
+      "name": "pututline",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 43,
+      "name": "pututxline",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
@@ -206540,6 +205319,35 @@
       "tree": "comparison",
       "visible_from_headers": [
         "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 33,
+      "name": "setutent",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 44,
+      "name": "setutxent",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -206618,6 +205426,34 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 35,
+      "name": "updwtmp",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 36,
+      "name": "utmpname",
+      "profile": "c11-posix-2008",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
       ]
     },
     {
@@ -206726,6 +205562,35 @@
       "tree": "comparison",
       "visible_from_headers": [
         "crypt.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 28,
+      "name": "endutent",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 39,
+      "name": "endutxent",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -206856,6 +205721,93 @@
       "tree": "comparison",
       "visible_from_headers": [
         "fmtmsg.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 29,
+      "name": "getutent",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 30,
+      "name": "getutid",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 31,
+      "name": "getutline",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 40,
+      "name": "getutxent",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 41,
+      "name": "getutxid",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 42,
+      "name": "getutxline",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -207092,6 +206044,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 32,
+      "name": "pututline",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 43,
+      "name": "pututxline",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "search.h",
       "line": 38,
       "name": "remque",
@@ -207126,6 +206107,35 @@
       "tree": "comparison",
       "visible_from_headers": [
         "sys/sem.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 33,
+      "name": "setutent",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 44,
+      "name": "setutxent",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -207204,6 +206214,34 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 35,
+      "name": "updwtmp",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 36,
+      "name": "utmpname",
+      "profile": "c11-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
       ]
     },
     {
@@ -207365,6 +206403,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 28,
+      "name": "endutent",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 39,
+      "name": "endutxent",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 129,
       "name": "erand48",
@@ -207521,6 +206588,93 @@
         "sys/timerfd.h",
         "threads.h",
         "time.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 29,
+      "name": "getutent",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 30,
+      "name": "getutid",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 31,
+      "name": "getutline",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 40,
+      "name": "getutxent",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 41,
+      "name": "getutxid",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 42,
+      "name": "getutxline",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -207848,6 +207002,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 32,
+      "name": "pututline",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 43,
+      "name": "pututxline",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 116,
       "name": "random",
@@ -207934,6 +207117,35 @@
       "tree": "comparison",
       "visible_from_headers": [
         "stdlib.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 33,
+      "name": "setutent",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 44,
+      "name": "setutxent",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -208038,6 +207250,34 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 35,
+      "name": "updwtmp",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 36,
+      "name": "utmpname",
+      "profile": "c11-xopen-700",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
       ]
     },
     {
@@ -208262,6 +207502,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 28,
+      "name": "endutent",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 39,
+      "name": "endutxent",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 129,
       "name": "erand48",
@@ -208478,6 +207747,93 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 29,
+      "name": "getutent",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 30,
+      "name": "getutid",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 31,
+      "name": "getutline",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 40,
+      "name": "getutxent",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 41,
+      "name": "getutxid",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 42,
+      "name": "getutxline",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -208884,6 +208240,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 32,
+      "name": "pututline",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 43,
+      "name": "pututxline",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 116,
       "name": "random",
@@ -209024,6 +208409,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 33,
+      "name": "setutent",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 44,
+      "name": "setutxent",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
       "line": 61,
       "name": "shmat",
@@ -209141,6 +208555,64 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 35,
+      "name": "updwtmp",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 49,
+      "name": "updwtmpx",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 36,
+      "name": "utmpname",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 50,
+      "name": "utmpxname",
+      "profile": "cxx17-gnu",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -209365,6 +208837,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 28,
+      "name": "endutent",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 39,
+      "name": "endutxent",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 129,
       "name": "erand48",
@@ -209581,6 +209082,93 @@
         "sys/sendfile.h",
         "sys/user.h",
         "unistd.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 29,
+      "name": "getutent",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 30,
+      "name": "getutid",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 31,
+      "name": "getutline",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 40,
+      "name": "getutxent",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 41,
+      "name": "getutxid",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 42,
+      "name": "getutxline",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -209987,6 +209575,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 32,
+      "name": "pututline",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 43,
+      "name": "pututxline",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "stdlib.h",
       "line": 116,
       "name": "random",
@@ -210127,6 +209744,35 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 33,
+      "name": "setutent",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 44,
+      "name": "setutxent",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
       "line": 61,
       "name": "shmat",
@@ -210244,6 +209890,64 @@
       "tree": "comparison",
       "visible_from_headers": [
         "monetary.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 35,
+      "name": "updwtmp",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 49,
+      "name": "updwtmpx",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmp.h",
+      "line": 36,
+      "name": "utmpname",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h"
+      ]
+    },
+    {
+      "classification": "missing",
+      "declaration_kind": "function",
+      "declaring_header": "utmpx.h",
+      "line": 50,
+      "name": "utmpxname",
+      "profile": "cxx17-strict",
+      "reference_classification": "external",
+      "tree": "comparison",
+      "visible_from_headers": [
+        "lastlog.h",
+        "utmp.h",
+        "utmpx.h"
       ]
     },
     {
@@ -416020,13 +415724,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lastlog.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "libgen.h",
       "profile": "c11-bsd",
       "status": "ok",
@@ -417001,20 +416698,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "utime.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmp.h",
-      "profile": "c11-bsd",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmpx.h",
       "profile": "c11-bsd",
       "status": "ok",
       "tree": "candidate"
@@ -417301,13 +416984,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lastlog.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "libgen.h",
       "profile": "c11-gnu",
       "status": "ok",
@@ -418282,20 +417958,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "utime.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmp.h",
-      "profile": "c11-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmpx.h",
       "profile": "c11-gnu",
       "status": "ok",
       "tree": "candidate"
@@ -418582,13 +418244,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lastlog.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "libgen.h",
       "profile": "c11-posix-2008",
       "status": "ok",
@@ -419563,20 +419218,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "utime.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmp.h",
-      "profile": "c11-posix-2008",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmpx.h",
       "profile": "c11-posix-2008",
       "status": "ok",
       "tree": "candidate"
@@ -419863,13 +419504,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lastlog.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "libgen.h",
       "profile": "c11-strict",
       "status": "ok",
@@ -420844,20 +420478,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "utime.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmp.h",
-      "profile": "c11-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmpx.h",
       "profile": "c11-strict",
       "status": "ok",
       "tree": "candidate"
@@ -421144,13 +420764,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lastlog.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "libgen.h",
       "profile": "c11-xopen-700",
       "status": "ok",
@@ -422125,20 +421738,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "utime.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmp.h",
-      "profile": "c11-xopen-700",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmpx.h",
       "profile": "c11-xopen-700",
       "status": "ok",
       "tree": "candidate"
@@ -422425,13 +422024,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lastlog.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "libgen.h",
       "profile": "cxx17-gnu",
       "status": "ok",
@@ -423406,20 +422998,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "utime.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmp.h",
-      "profile": "cxx17-gnu",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmpx.h",
       "profile": "cxx17-gnu",
       "status": "ok",
       "tree": "candidate"
@@ -423706,13 +423284,6 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
-      "header": "lastlog.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
       "header": "libgen.h",
       "profile": "cxx17-strict",
       "status": "ok",
@@ -424687,20 +424258,6 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "utime.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmp.h",
-      "profile": "cxx17-strict",
-      "status": "ok",
-      "tree": "candidate"
-    },
-    {
-      "detail": "compiler AST and preprocessor records",
-      "header": "utmpx.h",
       "profile": "cxx17-strict",
       "status": "ok",
       "tree": "candidate"
@@ -433822,8 +433379,6 @@
       "endmntent",
       "endpwent",
       "endspent",
-      "endutent",
-      "endutxent",
       "err",
       "errx",
       "fallocate",
@@ -433901,12 +433456,6 @@
       "getspent",
       "getspnam",
       "getspnam_r",
-      "getutent",
-      "getutid",
-      "getutline",
-      "getutxent",
-      "getutxid",
-      "getutxline",
       "getw",
       "getwc",
       "getwc_unlocked",
@@ -434005,8 +433554,6 @@
       "putgrent",
       "putpwent",
       "putspent",
-      "pututline",
-      "pututxline",
       "putw",
       "putwc",
       "putwc_unlocked",
@@ -434044,8 +433591,6 @@
       "setns",
       "setpwent",
       "setspent",
-      "setutent",
-      "setutxent",
       "shm_open",
       "shm_unlink",
       "sighold",
@@ -434081,10 +433626,6 @@
       "umount2",
       "ungetwc",
       "unshare",
-      "updwtmp",
-      "updwtmpx",
-      "utmpname",
-      "utmpxname",
       "valloc",
       "vasprintf",
       "vdprintf",
@@ -434114,19 +433655,19 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 18872,
+      "external": 18766,
       "inline": 518,
       "macro": 5188,
-      "missing": 457
+      "missing": 563
     },
     "callable_provider_counts": {
-      "declared_unverified_feature_archives": 295,
+      "declared_unverified_feature_archives": 279,
       "default_static": 1105,
       "unprovided": 11,
       "verified_feature_archives": 38
     },
-    "candidate_external_callable_count": 1449,
-    "candidate_public_header_count": 183,
+    "candidate_external_callable_count": 1433,
+    "candidate_public_header_count": 180,
     "complete": false,
     "incomplete_reasons": [
       "one or more pinned-musl callable names are absent from the candidate inventory",
@@ -434134,10 +433675,10 @@
     ],
     "pinned_public_header_count": 183,
     "profile_run_counts": {
-      "ok": 2561,
+      "ok": 2540,
       "oracle-not-applicable": 1
     },
-    "static_export_complement_count": 344
+    "static_export_complement_count": 328
   },
   "target": "x86_64-unknown-linux-musl"
 }
