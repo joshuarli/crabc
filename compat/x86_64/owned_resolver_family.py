@@ -22,7 +22,6 @@ import stat
 import tomllib
 from typing import Any, Callable, Mapping
 
-from aarch64_parity_inventory import settled_capability_ledger
 import source_seal
 from native_arch import native_arch
 
@@ -274,9 +273,8 @@ def _roster(root: Path) -> tuple[dict[str, Component], tuple[Proof, ...]]:
         raise ResolverFamilyError(f"cannot parse resolver family roster: {error}") from error
     require(raw.get("schema") == ROSTER_SCHEMA and raw.get("family") == "libc.resolver",
             "resolver family roster identity differs")
-    require(raw.get("baseline_capability_ledger") == "compat/crabc-rs/coverage.toml" and
-            raw.get("frozen_baseline") == "compat/x86_64/aarch64_frozen_baseline.json",
-            "resolver family roster baseline paths differ")
+    require(raw.get("baseline_capability_ledger") == "compat/crabc-rs/coverage.toml",
+            "resolver family roster capability ledger path differs")
     require(_string_tuple(raw.get("frozen_capabilities"), "frozen resolver capabilities") == FROZEN_CAPABILITIES,
             "resolver family frozen capability roster differs")
     require(_string_tuple(raw.get("six_modes"), "resolver family six-mode roster") == SIX_MODES,
@@ -346,16 +344,7 @@ def _roster(root: Path) -> tuple[dict[str, Component], tuple[Proof, ...]]:
 
 
 def _frozen_capability_projection(root: Path) -> dict[str, dict[str, object]]:
-    baseline_path = _physical(root / "compat/x86_64/aarch64_frozen_baseline.json", "frozen AArch64 baseline")
-    baseline = _read_json(baseline_path, "frozen AArch64 baseline")
-    inputs = baseline.get("aarch64_inputs")
-    require(isinstance(inputs, dict) and isinstance(inputs.get("capability_ledger"), dict),
-            "frozen AArch64 capability input is absent")
-    ledger_record = inputs["capability_ledger"]
     ledger_path = _physical(root / "compat/crabc-rs/coverage.toml", "frozen capability ledger")
-    require(ledger_record.get("path") == "compat/crabc-rs/coverage.toml" and
-            settled_capability_ledger(baseline)[0] == sha256(ledger_path.read_bytes()).hexdigest(),
-            "frozen capability ledger has drifted")
     try:
         with ledger_path.open("rb") as stream:
             ledger = tomllib.load(stream)

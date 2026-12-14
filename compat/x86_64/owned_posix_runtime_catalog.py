@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the finite POSIX family proposal without qualifying runtime code.
 
-The frozen capability ledger supplies spelling scope. This catalog additionally
+The capability ledger (``compat/crabc-rs/coverage.toml``) supplies spelling scope. This catalog additionally
 requires complete static/dynamic product matrices and named behavior workloads.
 Its descriptive evidence references are review inputs, not execution receipts.
 """
@@ -15,9 +15,10 @@ from types import MappingProxyType
 from typing import Mapping
 import tomllib
 
-import aarch64_parity_inventory as parity
 
 ROOT = Path(__file__).resolve().parents[2]
+COVERAGE_PATH = ROOT / "compat/crabc-rs/coverage.toml"
+LEDGER_PATH = ROOT / "compat/x86_64/parity.toml"
 CATALOG_PATH = ROOT / "compat/x86_64/owned-posix-runtime-catalog.toml"
 FAMILY = "libc.posix-runtime"
 WORKLOADS = frozenset({
@@ -68,10 +69,9 @@ def strings(value: object, location: str, *, empty: bool = False) -> list[str]:
 
 
 def frozen_family_symbols() -> dict[str, tuple[str, ...]]:
-    """Read selected scope only after the existing frozen-input judge passes."""
-    parity.validate_frozen_baseline()
-    coverage = parity.load_toml(parity.BASELINE_CAPABILITIES_PATH)
-    ledger = parity.load_toml(parity.X86_LEDGER_PATH)
+    """Read the POSIX family's capability spellings from the capability ledger."""
+    coverage = tomllib.loads(COVERAGE_PATH.read_text(encoding="utf-8"))
+    ledger = tomllib.loads(LEDGER_PATH.read_text(encoding="utf-8"))
     families = [row for row in ledger["family"] if row["id"] == FAMILY]
     require(len(families) == 1, "POSIX family is missing or duplicated")
     selected = strings(families[0]["capabilities"], "POSIX family capability roster")

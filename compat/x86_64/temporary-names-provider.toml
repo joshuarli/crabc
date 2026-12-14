@@ -57,8 +57,6 @@ source_owners = [
   "compat/x86_64/tests/test_libc_temporary_names.py",
   "compat/x86_64/parity.toml",
   "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/aarch64_parity_inventory.py",
-  "compat/x86_64/aarch64_parity_inventory.json",
   "compat/x86_64/README.md",
   "plan.md",
   "scripts/dev-x86_64.sh",

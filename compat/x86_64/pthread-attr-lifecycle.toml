@@ -29,8 +29,6 @@ source_owners = [
   "compat/x86_64/pthread_c11_header_abi_probe.cpp",
   "compat/x86_64/run_pthread_c11_header_abi.sh",
   "compat/x86_64/static_c_abi_exports.txt",
-  "compat/x86_64/aarch64_parity_inventory.py",
-  "compat/x86_64/aarch64_parity_inventory.json",
   "compat/x86_64/header_callable_inventory.json",
   "compat/x86_64/libc_pthread_attr_lifecycle_probe.c",
   "compat/x86_64/libc_pthread_attr_lifecycle_start.S",

@@ -103,29 +103,6 @@ class PublicSupportDeclarationTests(unittest.TestCase):
         self.assertEqual(set(ledger.completion_family_ids(data)),
                          set(ledger.EXPECTED_FAMILIES) - {"performance.release"})
 
-    def test_nested_inventory_boundary_matches_the_declared_public_flag(self):
-        from types import SimpleNamespace
-        import aarch64_parity_inventory as inventory
-
-        data = self.completed()
-        original = inventory.load_toml
-        with mock.patch.object(inventory, "load_toml", side_effect=lambda path:
-                               data if path == inventory.X86_LEDGER_PATH else original(path)):
-            report = inventory.build_inventory()
-        loader = SimpleNamespace(exec_module=lambda module: vars(module).update(
-            validate_inventory=lambda: report,
-            settled_capability_ledger=inventory.settled_capability_ledger,
-        ))
-        with mock.patch.object(ledger.importlib.util, "spec_from_file_location",
-                               return_value=SimpleNamespace(loader=loader)), \
-                mock.patch.object(ledger.importlib.util, "module_from_spec", return_value=SimpleNamespace()):
-            ledger.require_aarch64_parity_inventory(public_support=True)
-            with self.assertRaisesRegex(ledger.LedgerError, "declaration differs"):
-                ledger.require_aarch64_parity_inventory(public_support=False)
-            report["x86_boundary"]["promotion_ready"] = True
-            with self.assertRaisesRegex(ledger.LedgerError, "promotion_ready=false"):
-                ledger.require_aarch64_parity_inventory(public_support=True)
-
     def test_every_active_family_and_frozen_roster_remain_required(self):
         complete = self.completed()
         for identifier in ledger.completion_family_ids(complete):
@@ -315,10 +292,9 @@ class X86ParityLedgerTests(unittest.TestCase):
         report = ledger.validate_ledger(self.data())
         self.assertEqual(report["schema"], "crabc.x86_64-runtime-parity/v3")
         self.assertEqual(report["family_count"], 26)
-        frozen = json.loads((ROOT / "compat" / "x86_64" / "aarch64_frozen_baseline.json").read_text(encoding="utf-8"))
-        settled = frozen["transitions"][-1]["capability_count"] if frozen["transitions"] else frozen["capability_count"]
-        self.assertEqual(report["capability_count"], settled)
-        self.assertEqual(len(report["capability_owners"]), settled)
+        mapped = ledger.baseline_capability_ids(ROOT / "compat" / "crabc-rs" / "coverage.toml")
+        self.assertEqual(report["capability_count"], len(mapped))
+        self.assertEqual(set(report["capability_owners"]), mapped)
         self.assertEqual(
             report["feature_archive_count"],
             report["verified_feature_archive_count"] + report["planned_feature_archive_count"],
@@ -902,8 +878,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/libc_stack_chk_fail_probe.c",
             "compat/x86_64/libc_stack_chk_fail_start.S",
             "compat/x86_64/run_libc_stack_chk_fail.sh",
-            "compat/x86_64/aarch64_parity_inventory.py",
-            "compat/x86_64/aarch64_parity_inventory.json",
             "scripts/dev-x86_64.sh",
         ):
             self.assertIn(owner, artifact["source_owners"])
@@ -3354,7 +3328,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/libc_math_log2_probe.c",
             "compat/x86_64/libc_math_log2_start.S",
             "compat/x86_64/run_libc_math_log2.sh",
-            "compat/x86_64/aarch64_parity_inventory.json",
             "compat/x86_64/tests/test_runner.py",
             "compat/x86_64/validate_parity_ledger.py",
             "plan.md",
@@ -4032,9 +4005,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             "compat/x86_64/static_c_abi_exports.txt",
             "compat/x86_64/libc_environment_probe.c",
             "compat/x86_64/run_libc_environment.sh",
-            "compat/x86_64/aarch64_parity_inventory.py",
-            "compat/x86_64/aarch64_parity_inventory.json",
-            "compat/x86_64/tests/test_aarch64_parity_inventory.py",
             "plan.md",
         ):
             self.assertIn(owner, environment["source_owners"])

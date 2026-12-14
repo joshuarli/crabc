@@ -149,19 +149,12 @@ class GateConditionTests(unittest.TestCase):
             load_toml=Mock(return_value={"schema": "fixture"}),
             validate_ledger=validation,
         )
-        inventory = SimpleNamespace(
-            validate_frozen_baseline=Mock(),
-            validate_inventory=Mock(),
-        )
         dynamic = gates._import_compat("owned_dynamic_qualification")
-        modules = {"validate_parity_ledger": ledger, "aarch64_parity_inventory": inventory,
-                   "owned_dynamic_qualification": dynamic}
+        modules = {"validate_parity_ledger": ledger, "owned_dynamic_qualification": dynamic}
         with patch.object(gates, "_import_compat", side_effect=modules.__getitem__):
             detail = gates._read_parity_ledger(None)
 
         validation.assert_called_once_with({"schema": "fixture"}, require_receipts=True)
-        inventory.validate_frozen_baseline.assert_called_once_with()
-        inventory.validate_inventory.assert_called_once_with()
         self.assertIn("ledger (16 families)", detail)
 
     def evaluate(self, families, readers, *, native=True, checks=None, source=None):
@@ -481,8 +474,8 @@ class CheckedInGateRegistryTests(unittest.TestCase):
 
     def test_capability_accounting_names_each_incomplete_capability(self):
         completion = gates._capability_completion({})
-        inventory = gates._import_compat("aarch64_parity_inventory").build_inventory()
-        incomplete = sorted(row["id"] for row in inventory["capabilities"]
+        ledger = gates._import_compat("validate_parity_ledger")
+        incomplete = sorted(row["id"] for row in ledger.capability_states(ledger.load_toml(ledger.LEDGER_PATH))
                             if row["contract_state"] != "implemented-foundation")
         self.assertIs(completion["met"], not incomplete)
         if incomplete:

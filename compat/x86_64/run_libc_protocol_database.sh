@@ -131,8 +131,6 @@ expected_source_owners = [
     "compat/x86_64/tests/test_header_callable_inventory.py",
     "compat/x86_64/tests/test_parity_ledger.py",
     "compat/x86_64/tests/test_runner.py",
-    "compat/x86_64/aarch64_parity_inventory.py",
-    "compat/x86_64/aarch64_parity_inventory.json",
     "compat/x86_64/README.md",
     "scripts/dev-x86_64.sh",
 ]

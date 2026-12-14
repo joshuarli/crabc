@@ -45,7 +45,7 @@ class CampaignRunnerTests(unittest.TestCase):
         self.assertEqual(completed.stderr, "")
 
         inputs = list(copy.deepcopy(campaign_report.load_validated_campaign_inputs()))
-        for family in inputs[1]["family"]:
+        for family in inputs[0]["family"]:
             if family["id"] == "sysroot.static-tls":
                 family["status"] = "planned"
         with mock.patch.object(campaign_report, "load_validated_campaign_inputs", return_value=inputs):
@@ -60,7 +60,7 @@ class CampaignRunnerTests(unittest.TestCase):
 
     def test_qualification_gate_reports_family_blockers_without_running_native_cases(self) -> None:
         inputs = list(copy.deepcopy(campaign_report.load_validated_campaign_inputs()))
-        for family in inputs[1]["family"]:
+        for family in inputs[0]["family"]:
             if family["id"] == "compat.abi-differential":
                 family["status"] = "planned"
         with mock.patch.object(campaign_report, "load_validated_campaign_inputs", return_value=inputs):

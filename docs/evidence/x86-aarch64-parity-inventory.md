@@ -1,56 +1,30 @@
-# x86-64/AArch64 parity inventory
+# x86-64 capability accounting
 
-`compat/x86_64/aarch64_parity_inventory.json` is a checked snapshot generated
-from the AArch64 semantic-capability ledger, its pinned musl ABI/header oracle,
-and x86's promotion ledger plus header/export ratchets. It is deliberately not
-a feature checklist and does not count symbols as parity.
-
-The inventory classifies each AArch64 capability according to its owning x86
-promotion family:
+`validate_parity_ledger.capability_states` derives each capability of
+`compat/crabc-rs/coverage.toml` from the x86 family that owns it in
+`compat/x86_64/parity.toml`. The campaign report and the capability-completion
+gate read these states. They are not a feature checklist and do not count
+symbols as parity.
 
 - `implemented-foundation` means only that its family is an x86 native
   foundation, not that the whole public contract is complete.
-- `selected-private` means an explicitly recorded private x86 vertical owns
-  that capability inside a family that has not reached its own foundation state.
-- `missing` means the family still owes the capability to the promotion
-  program. It is not an unsupported-platform claim.
-- `unsupported_contracts` lists only x86 ledger surfaces explicitly excluded
-  from the promotion program; it is not inferred from absent symbols.
+- `selected-private` means a `verified_slice` of that family cites the
+  capability while the family has not reached its own foundation state.
+- `missing` means the family still owes the capability. It is not an
+  unsupported-platform claim.
 
-The derivation validates its own selected-record boundary before it reports a
-state: every `verified_slice` must name non-duplicate capabilities owned by
-that same family, no capability may be selected by two slices, verified record
-IDs are unique across slices and artifacts, and an artifact cannot carry a
-capability claim. Every selected slice or artifact must also carry nonempty
-native evidence whose records are all `verified` and have a command and scope.
-Its command must be the canonical two-word invocation of a checked-in x86 or
-CRT dispatcher, and its final dispatch arm must invoke a `run_*` verifier.
-That excludes build-only commands such as `image`, stale subcommands, and
-arbitrary shell text. A selected artifact cannot repeat the same canonical
-command: repetition is not independent native corroboration. These checks keep
-a malformed ledger from turning an unrelated or unproven capability into
-`selected-private` when the inventory runs on its own; they do not make that
-state a completion or promotion decision.
+The ledger validates the selected-record boundary: every `verified_slice`
+names non-duplicate capabilities owned by that same family, verified record
+IDs are unique, and every capability has exactly one owning family.
 
-The report also checks the pinned public header paths against the AArch64
-musl header oracle and records the selected x86 static-export ratchet only as
-boundary evidence. Neither measure establishes C ABI or runtime parity. The
-project's public header tree must equal that oracle minus the headers named by
-recorded scope cuts (see below), plus the project-only headers.
+The frozen AArch64 settlement (`aarch64_frozen_baseline.json`, its transition
+chain and the derived `aarch64_parity_inventory.json`) was retired as a gate on
+2026-12-14; its history stays in Git.
 
-`compat/x86_64/aarch64_frozen_baseline.json` is the immutable settlement
-record. It binds the full frozen source commit, capability and family counts,
-and SHA-256 digests of the AArch64 capability ledger, ABI manifest, and public
-header oracle. Run `python3 compat/x86_64/aarch64_parity_inventory.py`; normal
-validation first rejects drift from that record, then rejects drift from the
-checked x86-derived inventory. It intentionally has no `--write` or snapshot
-refresh path: rebaselining requires explicit user direction and a separately
-recorded old-to-new baseline transition.
-
-## Scope cuts and settlement transitions
+## Scope cuts
 
 The owner directed on 2026-12-13 that N3 move from musl-parity accounting to
-consumer-driven acceptance. Two records carry that change.
+consumer-driven acceptance.
 
 The scope-cut record is the `missing_reference_declaration_group` array in
 `compat/x86_64/header_callable_disposition.toml`. Each group names the
@@ -76,21 +50,3 @@ difference, and both fail when the candidate still declares it or when no pinned
 header declares it. A declaration removed without a record is a reference-only
 difference and fails. A callable-only group needs no `declarations`, and a
 group that removes only declarations needs no `members`.
-
-The frozen settlement keeps its original commit, counts and digests. Each
-change to `compat/crabc-rs/coverage.toml` adds an entry to its
-`transitions` array. An entry gives the date, the owner direction, the
-reason, the scope-cut groups it applies, and the new capability-ledger digest
-and capability count. Validation requires the transitions to form a chain
-with non-decreasing dates in which each entry changes the digest. The live
-ledger must match the last entry, and the transitions together must name
-every recorded scope cut exactly once. There is still no refresh mode: a cut
-edits the record, the ledger and the transition chain together. In the
-coverage ledger, a symbol named by a recorded cut may have no capability
-owner. Every other measured symbol keeps exactly one. The first transition
-(2026-12-13, no cuts) only points the ledger at the scope-cut record.
-
-`promotion_ready` and
-`public_support` are derived from current x86 contracts, not hard-coded false;
-promotion remains governed by every gate in `plan.md` and
-`compat/x86_64/parity.toml`.

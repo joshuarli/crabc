@@ -186,9 +186,6 @@ X86_64_IMAGE_LOCK_PATH = ROOT / "docker" / "image" / "sources.lock.json"
 QUALIFICATION_POSIX_ABI_CONTRACT_PATH = (
     ROOT / "compat" / "x86_64" / "qualification_posix_abi.json"
 )
-AARCH64_PARITY_INVENTORY_VALIDATOR_PATH = (
-    ROOT / "compat" / "x86_64" / "aarch64_parity_inventory.py"
-)
 EXPECTED_SCHEMA = "crabc.x86_64-runtime-parity/v3"
 EXPECTED_PERFORMANCE_RELEASE_COMMAND = (
     "python3 compat/x86_64/performance_release_gate.py evaluate --runtime-c-collector COLLECTOR.json "
@@ -2565,57 +2562,6 @@ def repository_path(path_text: str, location: str) -> Path:
         raise LedgerError(f"{location} escapes the repository: {path_text}") from error
     require(resolved.exists(), f"{location} does not exist: {path_text}")
     return resolved
-
-
-def require_aarch64_parity_inventory(*, public_support: bool = False) -> None:
-    """Run the checked derived AArch64-to-x86 inventory beside this ledger."""
-    require(
-        AARCH64_PARITY_INVENTORY_VALIDATOR_PATH.is_file(),
-        "checked AArch64 parity inventory validator is missing",
-    )
-    specification = importlib.util.spec_from_file_location(
-        "_checked_x86_aarch64_parity_inventory",
-        AARCH64_PARITY_INVENTORY_VALIDATOR_PATH,
-    )
-    require(
-        specification is not None and specification.loader is not None,
-        "cannot load checked AArch64 parity inventory validator",
-    )
-    module = importlib.util.module_from_spec(specification)
-    try:
-        specification.loader.exec_module(module)
-        validate = getattr(module, "validate_inventory")
-        report = validate()
-    except Exception as error:  # Recast a nested evidence failure at this boundary.
-        raise LedgerError(f"AArch64 parity inventory failed: {error}") from error
-    require(isinstance(report, Mapping), "AArch64 parity inventory report is invalid")
-    frozen_baseline = report.get("frozen_baseline")
-    require(
-        isinstance(frozen_baseline, Mapping),
-        "AArch64 parity inventory frozen baseline is invalid",
-    )
-    require(
-        frozen_baseline.get("schema")
-        == "crabc.x86_64-frozen-aarch64-baseline/v2",
-        "AArch64 parity inventory frozen baseline schema is invalid",
-    )
-    boundary = report.get("x86_boundary")
-    require(isinstance(boundary, Mapping), "AArch64 parity inventory x86 boundary is invalid")
-    baseline = report.get("baseline")
-    require(isinstance(baseline, Mapping), "AArch64 parity inventory baseline is invalid")
-    _settled_digest, settled_count = module.settled_capability_ledger(frozen_baseline)
-    require(
-        settled_count == baseline.get("capability_count"),
-        "AArch64 parity inventory frozen capability count is invalid",
-    )
-    require(
-        frozen_baseline.get("required_family_count")
-        == boundary.get("promotion_family_count"),
-        "AArch64 parity inventory frozen family count is invalid",
-    )
-    require(boundary.get("promotion_ready") is False, "AArch64 parity inventory must retain promotion_ready=false")
-    require(isinstance(public_support, bool) and boundary.get("public_support") is public_support,
-            "AArch64 parity inventory public declaration differs from the ledger")
 
 
 def direct_project_headers(source: Path) -> set[str]:
@@ -8676,9 +8622,6 @@ def require_math_log2_artifact(family: Mapping[str, Any]) -> None:
         "compat/x86_64/libc_math_log2_probe.c",
         "compat/x86_64/libc_math_log2_start.S",
         "compat/x86_64/run_libc_math_log2.sh",
-        "compat/x86_64/aarch64_parity_inventory.py",
-        "compat/x86_64/aarch64_parity_inventory.json",
-        "compat/x86_64/tests/test_aarch64_parity_inventory.py",
         "compat/x86_64/tests/test_runner.py",
         "compat/x86_64/tests/test_parity_ledger.py",
         "compat/x86_64/validate_parity_ledger.py",
@@ -9282,6 +9225,27 @@ def baseline_capability_ids(path: Path) -> set[str]:
         require(identifier not in identifiers, f"baseline capability ledger has duplicate id: {identifier}")
         identifiers.add(identifier)
     return identifiers
+
+
+def capability_states(data: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Derive each mapped capability's contract state from its owning family."""
+
+    rows = []
+    for family in data["family"]:
+        cited = {
+            capability
+            for record in family.get("verified_slice", []) or []
+            for capability in record.get("capabilities", [])
+        }
+        for capability in family["capabilities"]:
+            if family["status"] == "foundation-verified":
+                state = "implemented-foundation"
+            elif capability in cited:
+                state = "selected-private"
+            else:
+                state = "missing"
+            rows.append({"id": capability, "x86_family": family["id"], "contract_state": state})
+    return sorted(rows, key=lambda row: row["id"])
 
 
 def has_musl_oracle(family: Mapping[str, Any]) -> bool:
@@ -10111,7 +10075,6 @@ def _validate_ledger(
     used_gates = {gate for family in families for gate in family["aarch64_gates"]}
     missing_dispatch = sorted(gate for gate in used_gates if f"    {gate})" not in dispatch_source and f"    {gate}|" not in dispatch_source)
     require(not missing_dispatch, f"AArch64 gate dispatch does not contain: {', '.join(missing_dispatch)}")
-    require_aarch64_parity_inventory(public_support=public_support)
 
     return {
         "schema": EXPECTED_SCHEMA,

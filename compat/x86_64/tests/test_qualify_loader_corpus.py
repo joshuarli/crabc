@@ -214,7 +214,7 @@ class LoaderCorpusCaseTests(unittest.TestCase):
 
     def test_frozen_synthetic_roster_is_the_frozen_ldso_gate_choice_list(self) -> None:
         source = subprocess.run(
-            ["git", "show", f"{qualify.frozen_commit()}:compat/ldso/run.py"], cwd=ROOT,
+            ["git", "show", f"{qualify.ROSTER_COMMIT}:compat/ldso/run.py"], cwd=ROOT,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, text=True,
         ).stdout
         choices = re.search(r'"--case",\s*action="append",\s*choices=\((.*?)\),', source, re.S)

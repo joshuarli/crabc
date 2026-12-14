@@ -181,8 +181,8 @@ Reproduce a bug with a failing behavior test, implement it, run focused behavior
 and applicable hardening checks, and send the coherent patch for review.
 The coordinator inspects the diff, resolves shared-file changes, commits and
 integrates onto the current tip and reruns affected checks there. Regenerate
-derived inventories from resolved inputs; never rewrite frozen AArch64 inputs
-or inherit a worker's receipt as proof of a different merged product.
+derived inventories from resolved inputs; never inherit a worker's receipt as
+proof of a different merged product.
 
 Run correctness checkpoints after coherent integration batches, and one complete
 fresh correctness run after the feature queue is closed. During F0/F1, keep other

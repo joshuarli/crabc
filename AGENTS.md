@@ -48,7 +48,7 @@ python3 compat/x86_64/validate_parity_ledger.py
 - Tests exercise behavior; validators check shared structure and actual evidence. No per-artifact validators, source-literal/prose-count tests, duplicate status files or report/receipt frameworks.
 - AArch64 Linux runs only natively in its arm64 Linux VM, never emulated or on a macOS bind mount. The macOS `crabc-rs` backend runs natively on macOS.
 - Do not run `./scripts/dev-x86_64.sh image` unless a plan step says so; a rebuild must be followed by a re-pin of `compat/x86_64/core_image.py`.
-- Never hand-edit generated `COMPATIBILITY.md`; old AArch64 manifests and their digested inputs are superseded by CRAB-8 evidence and never refreshed to absorb drift.
+- Never hand-edit generated `COMPATIBILITY.md`; old AArch64 manifests and the frozen AArch64 settlement are historical records, not gates; CRAB-8 evidence supersedes them.
 
 ## Where things are
 

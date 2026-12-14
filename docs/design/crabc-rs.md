@@ -178,9 +178,8 @@ system zoneinfo tests compare offsets with `/bin/date`. New D3 tests that
 run on both targets check raw-mode data flow on a pseudoterminal, a
 protection fault in a re-executed child (`SIGSEGV` on Linux, `SIGBUS` on
 Darwin), the exact symbolic-link limit and an exact-fit `ttyname` buffer.
-`compat/crabc-rs/coverage.toml` has no Darwin column. It is a frozen D25
-input whose SHA-256 `compat/x86_64/aarch64_frozen_baseline.json` pins, so a
-schema change would be rejected.
+`compat/crabc-rs/coverage.toml` has no Darwin column; it accounts the
+measured Linux capability surface.
 
 ## Capability accounting
 

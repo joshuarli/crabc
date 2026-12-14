@@ -41,14 +41,12 @@ def symbol_archive(definitions, *, undefined=()):
 class PromotionClosureTests(unittest.TestCase):
     def setUp(self):
         data = copy.deepcopy(closure.ledger.load_toml(closure.ledger.LEDGER_PATH))
-        capabilities = copy.deepcopy(closure.inventory.build_inventory())
         prefix.ChainReceiptRoundTripTests.setUp(self)
         data['completion'] = {'qualification_profile': 'correctness', 'deferred_families': ['performance.release']}
         for family in data['family']:
             if family['id'] != 'performance.release':
                 family['status'] = 'foundation-verified'
-        for capability in capabilities['capabilities']:
-            capability['contract_state'] = 'implemented-foundation'
+        capabilities = closure.ledger.capability_states(data)
         self.data = data
         self.capabilities = capabilities
         for target, name, value in ((closure, 'ROOT', self.root), (closure, 'qualification', runner),
@@ -59,7 +57,7 @@ class PromotionClosureTests(unittest.TestCase):
         self.ledger_validation = self.start(
             patch.object(closure.ledger, 'validate_ledger', return_value={})
         )
-        self.start(patch.object(closure.inventory, 'validate_inventory', return_value=capabilities))
+        self.start(patch.object(closure.ledger, 'capability_states', return_value=capabilities))
         self.start(patch.object(closure.source_seal, 'product_source_digest', return_value=self.source['content_sha256']))
         self.start(patch.object(package.source_seal, 'product_source_digest', return_value=self.source['content_sha256']))
         self.start(patch.object(static_builder, 'DEFAULT_ALLOCATOR_BACKEND', 'accepted-c'))
@@ -262,10 +260,10 @@ class PromotionClosureTests(unittest.TestCase):
 
     def test_selected_capability_and_product_change_during_read_are_rejected(self):
         path = self.complete()
-        self.capabilities['capabilities'][0]['contract_state'] = 'selected-partial'
+        self.capabilities[0]['contract_state'] = 'selected-partial'
         with self.assertRaisesRegex(closure.PromotionClosureError, 'capability implementation'):
             closure.validate_promotion_closure(path)
-        self.capabilities['capabilities'][0]['contract_state'] = 'implemented-foundation'
+        self.capabilities[0]['contract_state'] = 'implemented-foundation'
         with patch.object(closure.dynamic, 'load_publication', side_effect=[self.dynamic_receipt, None]):
             with self.assertRaisesRegex(closure.PromotionClosureError, 'changed during promotion'):
                 closure.validate_promotion_closure(path)

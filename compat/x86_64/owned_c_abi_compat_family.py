@@ -26,7 +26,6 @@ import stat
 import tomllib
 from typing import Any, Mapping
 
-from aarch64_parity_inventory import settled_capability_ledger
 from native_arch import native_arch
 import owned_c_abi_compat_family_cohort as cohort
 import owned_posix_family_execution as family
@@ -219,14 +218,9 @@ def load_roster(root: Path) -> Roster:
 
 
 def frozen_capabilities(root: Path, capabilities: tuple[str, ...]) -> dict[str, dict[str, object]]:
-    """Project the frozen AArch64 capability rows after checking their digest."""
+    """Project the c-abi-compat capability rows of the capability ledger."""
 
-    baseline = json.loads((root / "compat/x86_64/aarch64_frozen_baseline.json").read_text(encoding="utf-8"))
-    record = baseline.get("aarch64_inputs", {}).get("capability_ledger")
     ledger = root / "compat/crabc-rs/coverage.toml"
-    require(isinstance(record, dict) and record.get("path") == "compat/crabc-rs/coverage.toml"
-            and settled_capability_ledger(baseline)[0] == sha256(ledger.read_bytes()).hexdigest(),
-            "frozen capability ledger has drifted")
     found: dict[str, dict[str, object]] = {}
     for row in _load_toml(ledger, "frozen capability ledger").get("capability", []):
         if isinstance(row, dict) and row.get("id") in capabilities:

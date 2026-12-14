@@ -51,12 +51,13 @@ ROOT = Path(__file__).resolve().parents[2]
 FAMILY = "compat.loader-corpus"
 PASS_MARKER = "x86 compat.loader-corpus loader/corpus roster: PASS (non-promoting)"
 WORK_PARENT = ROOT / f".work/{PRODUCT.ARCH['work_name']}/loader-corpus-qualification"
-FROZEN_BASELINE = ROOT / "compat/x86_64/aarch64_frozen_baseline.json"
+# The commit whose loader and corpus rosters this case reproduces.
+ROSTER_COMMIT = "3e100d45c5a0798c2d3862d5e2eef584c610ccf9"
 CORPUS_WORKLOADS = "compat/corpus/manifest.toml"
 MUSL_ROOT = Path("/opt/musl-1.2.6")
 READELF = Path("/usr/bin/readelf")
 # The frozen AArch64 `ldso` gate's `--case` choices, in its order
-# (`compat/ldso/run.py` at the frozen baseline commit).
+# (`compat/ldso/run.py` at ROSTER_COMMIT).
 FROZEN_SYNTHETIC_CASES = (
     "nested-needed", "nested-dlopen", "search-path", "dso-origin",
     "initial-tls", "dlerror", "hash-formats", "hash-many", "relro",
@@ -78,12 +79,6 @@ def git(*arguments: str) -> str:
     ).stdout.strip()
 
 
-def frozen_commit() -> str:
-    commit = json.loads(FROZEN_BASELINE.read_text(encoding="utf-8")).get("source_commit")
-    require(isinstance(commit, str) and len(commit) == 40, "frozen baseline has no source commit")
-    return commit
-
-
 def require_frozen_rosters() -> dict[str, object]:
     """Refuse a synthetic or package roster that is not the frozen one."""
 
@@ -95,7 +90,7 @@ def require_frozen_rosters() -> dict[str, object]:
     corpus = tuple(rows["frozen-package-corpus"]["package_cases"])
     require(synthetic == FROZEN_SYNTHETIC_CASES, "synthetic loader roster differs from the frozen ldso gate")
     require(len(corpus) == FROZEN_CORPUS_CASE_COUNT, "package corpus roster differs from the frozen 34 workloads")
-    commit = frozen_commit()
+    commit = ROSTER_COMMIT
     observed = git("hash-object", "--", CORPUS_WORKLOADS)
     require(
         observed == git("rev-parse", f"{commit}:{CORPUS_WORKLOADS}"),

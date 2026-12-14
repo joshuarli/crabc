@@ -29,7 +29,7 @@ dispatcher owns container setup; `./scripts/dev-x86_64.sh --help` lists every
 command.
 
 ```sh
-./scripts/dev-x86_64.sh campaign-status             # frozen baseline, ledger and family status
+./scripts/dev-x86_64.sh campaign-status             # ledger and family status
 ./scripts/dev-x86_64.sh campaign-family FAMILY      # one family's blockers and evidence commands
 python3 -B scripts/test_python.py --directory compat/x86_64/tests --jobs 4
 scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --directory compat/x86_64/tests --jobs 4
@@ -94,14 +94,11 @@ an oracle, compiler, linker, or workload. The shared link validator may run
 
 ## Authority
 
-The frozen comparison target is the AArch64 snapshot recorded in
-[aarch64_frozen_baseline.json](aarch64_frozen_baseline.json): its source commit,
-capability and required-family counts, and digests, followed by an
-append-only chain of owner-directed transitions of the capability ledger.
-The validator rejects drift and has no refresh mode. Change the ledger only
-with an owner-directed scope cut. Record the cut in
-`header_callable_disposition.toml` and add the matching transition. See
-[Scope cuts and settlement transitions](../../docs/evidence/x86-aarch64-parity-inventory.md#scope-cuts-and-settlement-transitions).
+`parity.toml` owns the family accounting and maps every capability of
+[`compat/crabc-rs/coverage.toml`](../crabc-rs/coverage.toml) to one family.
+The frozen AArch64 settlement and its derived parity inventory are historical
+records in Git, not gates. Change the capability ledger only with an
+owner-directed scope cut, recorded in `header_callable_disposition.toml`.
 
 [parity.toml](parity.toml) is the authoritative finite capability/family
 mapping and promotion ledger. Every capability is mapped exactly once; every
@@ -143,8 +140,8 @@ Run from the repository root in the pinned native environment:
 ./scripts/dev-x86_64.sh campaign-all
 ```
 
-The campaign status/family commands validate the frozen baseline, ledger, and
-generated C-ABI evidence matrix. Product and promotion commands report blockers
+The campaign status/family commands validate the ledger and the generated
+C-ABI evidence matrix. Product and promotion commands report blockers
 until their real gates pass; a private fixture or focused leaf never promotes.
 
 The ordered qualification chain runs only through the pinned
@@ -380,8 +377,7 @@ implementation and qualification remain paused, and native mimalloc work follows
 
 - `compat/x86_64/`: probes, manifests, ledgers, validators, fixtures, and
   product state. Keep durable evidence beside its owning contract.
-- `parity.toml` and `aarch64_frozen_baseline.json`: finite accounting and
-  the immutable baseline with its recorded transitions.
+- `parity.toml`: finite family accounting.
 - `header_callable_disposition.toml` `missing_reference_declaration_group`:
   the single record of owner-directed scope cuts.
 - `compat/*/README.md`, `docs/design/`, and `docs/evidence/`: harness
