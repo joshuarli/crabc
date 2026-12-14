@@ -35,6 +35,14 @@ def require_static(binary: bytes, name: str) -> None:
             raise SystemExit(f"{name} requests an ELF interpreter; the image takes static binaries only")
 
 
+def require_revision(output: str, name: str, revision: str) -> str:
+    """Return the version line of ``output`` if it names this program and revision."""
+    words = output.partition("\n")[0].split()
+    if len(words) != 3 or words[0] != name or words[2] != f"({revision})":
+        raise SystemExit(f"{name} reports {' '.join(words)!r}; pinned revision is {revision}")
+    return " ".join(words)
+
+
 def install(downloads: dict[str, Path], directory: Path, revision: str) -> None:
     """Install verified binaries and require each to report the pinned revision."""
     directory.mkdir(parents=True, exist_ok=True)
@@ -44,10 +52,7 @@ def install(downloads: dict[str, Path], directory: Path, revision: str) -> None:
         shutil.copyfile(downloads[name], destination)
         destination.chmod(0o755)
         output = subprocess.check_output([str(destination), VERSION_ARGUMENTS[name]], text=True)
-        reported = output.splitlines()[0]
-        if reported.split()[0] != name or f"({revision})" not in reported:
-            raise SystemExit(f"{name} reports {reported!r}; pinned revision is {revision}")
-        print(reported)
+        print(require_revision(output, name, revision))
 
 
 def download(source: str, sha256: str, destination: Path) -> None:
@@ -62,9 +67,12 @@ def download(source: str, sha256: str, destination: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--pins", type=Path, required=True, help="compat/upstreams.toml")
-    parser.add_argument("--architecture", required=True, choices=("x86_64", "aarch64"))
-    parser.add_argument("--directory", type=Path, default=Path("/usr/local/bin"))
+    parser.add_argument("--pins", type=Path, required=True,
+                        help="TOML file with the [xsh_release] pins (compat/upstreams.toml)")
+    parser.add_argument("--architecture", required=True, choices=("x86_64", "aarch64"),
+                        help="which release binaries to install")
+    parser.add_argument("--directory", type=Path, default=Path("/usr/local/bin"),
+                        help="destination directory (default: %(default)s)")
     args = parser.parse_args()
     release = tomllib.loads(args.pins.read_text(encoding="utf-8"))["xsh_release"]
     with tempfile.TemporaryDirectory() as scratch:

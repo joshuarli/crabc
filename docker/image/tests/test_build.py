@@ -173,6 +173,18 @@ class StaticBinaryTests(unittest.TestCase):
             build.install_xsh.require_static(b"#!/bin/sh\n", "xsh")
 
 
+class ReleaseRevisionTests(unittest.TestCase):
+    def test_only_the_pinned_revision_of_the_named_program_is_accepted(self) -> None:
+        revision = "439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8"
+        output = f"xsht 0.0.1 ({revision})\n\nUsage:\n  xsht <COMMAND>\n"
+        self.assertEqual(build.install_xsh.require_revision(output, "xsht", revision),
+                         f"xsht 0.0.1 ({revision})")
+        for name, expected in (("xsh", revision), ("xsht", "0" * 40)):
+            with self.subTest(name=name, expected=expected):
+                with self.assertRaisesRegex(SystemExit, "pinned revision"):
+                    build.install_xsh.require_revision(output, name, expected)
+
+
 class LockParsingTests(unittest.TestCase):
     def test_lock_entry_names_the_missing_input(self) -> None:
         with self.assertRaises(SystemExit):

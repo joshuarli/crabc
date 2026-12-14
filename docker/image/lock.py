@@ -38,6 +38,9 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import install_xsh
+
 ROOT = Path(__file__).resolve().parents[2]
 UPSTREAMS = ROOT / "compat/upstreams.toml"
 TOOLCHAIN = ROOT / "rust-toolchain.toml"
@@ -255,7 +258,7 @@ def resolve_upstreams(scratch: Path) -> list[dict]:
 def resolve_xsh(scratch: Path) -> list[dict]:
     release = tomllib.loads(UPSTREAMS.read_text(encoding="utf-8"))["xsh_release"]
     entries = []
-    for name in ("xsh", "xsht"):
+    for name in install_xsh.PROGRAMS:
         pin = release["x86_64"][name]
         binary = download(pin["source"], scratch / name)
         if sha256_file(binary) != pin["sha256"]:
@@ -349,7 +352,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="crabc-lock-", dir=scratch_root) as directory:
         if args.xsh:
             lock = json.loads(args.output.read_text(encoding="utf-8"))
-            kept = [item for item in lock["inputs"] if item["name"] not in ("xsh", "xsht")]
+            kept = [item for item in lock["inputs"] if item["name"] not in install_xsh.PROGRAMS]
             lock["inputs"] = kept + resolve_xsh(Path(directory))
         else:
             lock = build_lock(Path(directory))
