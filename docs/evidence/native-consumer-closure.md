@@ -908,6 +908,16 @@ refactored LLVM kernel build no longer reproduces the first run's
 `0616fb9a…`. Step 4 can proceed on this pair, sending the ext2 read-only
 atime write to Asterinas.
 
+After the N3 scope cuts, crabc-linked XSH rebuilds reproducibly as
+`df64629c5d27674bc5c7b9659fa57e28e9d65c6c9c6cfc4f87101e2943be50fc` (main
+`257a4bba9`, `libc.a` `dce05c23…`). Its code is unchanged; only member
+placement moved. The same KVM matrix, rerun with that binary on both
+kernels, gives identical outcomes, markers and block traces
+([receipt](https://github.com/laputa-systems/asterinas/blob/e8241cb6ecd8775f03cb385dd92d396282578acc/docs/forge-pvh-kvm-qualification.md)):
+startup, SQLite, missing-init, and the process/filesystem witness with its
+deliberate mismatch pass. The ext2 writer, no-read and blank cases pass. The
+read-only reader still fails on the inode 12 atime write.
+
 **Step 3: pass.** Both builds ran as `/init` on one fixed kernel, the
 Asterinas `main` kernel `fdd83111…` recorded under [Asterinas
 guest](#asterinas-guest). QEMU 11.1.2 used TCG, Q35, `-cpu max`, one vCPU,
