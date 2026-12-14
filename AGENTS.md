@@ -38,7 +38,7 @@ python3 compat/x86_64/validate_parity_ledger.py
 - Modern Linux and the Asterinas userspace ABI, little-endian x86-64/AArch64 only. Audit the kernel floor against actual consumers; no speculative portability layers.
 - Own the native ABI. Standards, Linux UAPI and tested consumer requirements govern retained behavior; musl, glibc and rustix are comparative test references only, never ambient runtime inputs.
 - Temporarily vendor and adapt XSH's allocator as authorized by the roadmap; tune it for XSH and Asterinas userspace, not generic malloc parity. Preserve donor provenance and the current backend as a temporary baseline; require native lifecycle and workload evidence before promotion.
-- Never implement cryptographic primitives locally; attributed musl `random` is the sole legacy exception, never for security or entropy.
+- Never implement cryptographic primitives locally.
 - Support only `C`, `POSIX` and `C.UTF-8` locales; unsupported names fail honestly. Consume conventional system files; no NSS/PAM plugins, bundled databases or DNS beyond the selected bounded profile.
 - Provide synchronous mechanisms, not frameworks, executors, provider/plugin systems or hypothetical backends. Coarse features require a real product/dependency boundary, not a proof per symbol.
 - Expose OS mechanisms idiomatically in `crabc-rs`, not every C symbol; preserve its direct `crabc-core` path where appropriate.
