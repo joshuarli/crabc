@@ -303,8 +303,15 @@ def check_product(product: Path, contract_path: Path = CONTRACT_PATH, nm: str = 
 
 
 def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--contract", type=Path, default=CONTRACT_PATH)
+    parser = argparse.ArgumentParser(
+        description=__doc__.splitlines()[0],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="examples:\n"
+        "  python3 -B compat/x86_64/public_surface.py\n"
+        "  python3 -B compat/x86_64/public_surface.py --product .work/x86_64/products/primary\n"
+        "  python3 -B compat/x86_64/public_surface.py --excluded-headers\n",
+    )
+    parser.add_argument("--contract", type=Path, default=CONTRACT_PATH, help="contract file (default: compat/x86_64/public-surface.toml)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--product", type=Path, help="installed owned static product root")
     mode.add_argument("--excluded-headers", action="store_true", help="print the excluded headers, one per line")
@@ -325,7 +332,7 @@ def main(arguments: list[str] | None = None) -> int:
             check(contract, ROOT / "include")
         else:
             check_product(parsed.product, parsed.contract)
-    except PublicSurfaceError as error:
+    except (PublicSurfaceError, OSError) as error:
         print(f"public surface: ERROR: {error}", file=sys.stderr)
         return 1
     print(f"public surface: PASS ({len(contract.headers)} headers, {len(contract.callables)} callables, "
