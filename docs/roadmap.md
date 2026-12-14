@@ -22,7 +22,8 @@ dynamic-linker work. In order:
    PID 1; loopback networking only if the guest supports it, with no new guest
    devices), the Asterinas ext2 read-only fix, and Forge PR #8 (FRG-3). Step 4
    runs 111 selected XSH cases as PID 1 on both kernels with crabc and musl,
-   identically; the one failure is an Asterinas orphan-reparenting defect
+   identically; its one failure, an Asterinas orphan-reparenting deadlock, is
+   fixed in Asterinas PR #17, and the fixed kernels pass all 112 cases
    ([evidence](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)).
    The ext2 fix is Asterinas PR #16.
 2. Treat the scope-cut settlement machinery as transitional. Consolidate the

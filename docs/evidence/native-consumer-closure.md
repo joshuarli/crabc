@@ -1011,7 +1011,14 @@ A deliberate mismatch fails on every cell. crabc and musl, and LLVM and
 Forge, give identical results, so no crabc or Forge defect appeared. The one
 failure, `pid1::orphan`, is an Asterinas defect. When a process exits while it
 still has a child, the child is not reparented to PID 1, so init cannot reap
-it. It hangs on every cell, and a fix is in progress.
+it. It hung on every cell. The cause was a self-deadlock: a non-main last thread
+held the PID-namespace lock into `exit_process`, and reparenting took the same
+lock again. With the fix
+([PR #17](https://github.com/laputa-systems/asterinas/pull/17)), fresh LLVM
+`94a8f5a3…` and Forge `dd61043c…` kernels pass all 112 cases on every cell,
+including `pid1::orphan`
+([receipt](https://github.com/laputa-systems/asterinas/blob/9e9d671f00bb014b2f756d2a010043fa7daf98c1/docs/forge-pvh-kvm-qualification.md)).
+Those kernels also carry the ext2 fix.
 
 Sixty-one cases are not run, each with a recorded reason:
 
