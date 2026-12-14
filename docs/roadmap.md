@@ -144,7 +144,8 @@ Open decisions: whether to merge Asterinas PRs #16 and #17, and whether to
 switch Laputa's `mdevd-rs` recipe to a static build.
 
 FRG-2 and FRG-3 are tracked in Forge, not duplicated here. Allocator
-adaptation (N1), dynamic-linker work and broad performance work stay parked.
+adaptation (N1), dynamic-linker work and broad performance work stay parked;
+the consumer-owned P0 slice above authorizes only its bounded runtime work.
 
 **Owner addition, 2026-12-12: Forge integration and coevolution are in scope.**
 Use the shared Forge compiler/build path already used by XSH and Asterinas;
@@ -154,9 +155,10 @@ the runtime scope drivers. [Forge integration](#forge-integration) is part of
 N0–N5, not a new general toolchain or portability campaign.
 
 **Owner waiver, 2026-12-12: timing and performance gates are waived until
-further notice.** The owner approved one exception: the bounded N0
-[measurement pass](evidence/native-consumer-closure.md#measurement-pass). No
-other timing, RSS or sampled-attribution result is required or claimed.
+further notice.** The owner approved the bounded N0
+[measurement pass](evidence/native-consumer-closure.md#measurement-pass).
+The later consumer-owned P0 slice also measures only named hot-path changes;
+there is no general timing, RSS or attribution gate.
 
 **N0 executable replay, 2026-12-12: Linux static proof PASS; Forge PASS after FRG-1.** The
 [replay](evidence/native-consumer-closure.md#executable-replay-2026-12-12)
@@ -585,8 +587,9 @@ adaptation, broaden libc, or replace the default guest.
 4. **Expand after the pair passes.** Add only syscall and runtime cases
    needed by selected XSH workloads; send kernel ABI failures to
    Asterinas, runtime/ABI failures to Crabc, and backend/cache bugs to
-   Forge. Keep timings waived and allocator adaptation and runtime
-   expansion held. Full Forge-built kernel sysroot qualification runs
+   Forge. Keep broad timings waived and allocator adaptation and runtime
+   expansion held. The consumer-owned P0 slice above uses these existing
+   gates for its bounded cases. Full Forge-built kernel sysroot qualification runs
    independently; these guest results do not promote it or satisfy KVM
    or release gates.
 
