@@ -2188,6 +2188,30 @@
         "https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.10.tar.xz"
       ],
       "version": "5.10"
+    },
+    {
+      "filename": "xsh",
+      "name": "xsh",
+      "purpose": "pinned static XSH release xsh",
+      "role": "tool",
+      "sha256": "3d19fbd5fed823e9cc2b2b8abf39b3c8774d1784c218ce02d374e4040fd4bc2b",
+      "size": 31393232,
+      "urls": [
+        "https://github.com/laputa-systems/xsh/releases/download/release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8/xsh-release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8-x86_64-linux-musl"
+      ],
+      "version": "439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8"
+    },
+    {
+      "filename": "xsht",
+      "name": "xsht",
+      "purpose": "pinned static XSH release xsht",
+      "role": "tool",
+      "sha256": "b06b22e721d8f72886aa9b274b2c41fcdebcf3bcb06f4938f87e499bababc42a",
+      "size": 45654864,
+      "urls": [
+        "https://github.com/laputa-systems/xsh/releases/download/release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8/xsht-release-439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8-x86_64-linux-musl"
+      ],
+      "version": "439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8"
     }
   ],
   "schema_version": 1

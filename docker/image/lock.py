@@ -3,8 +3,8 @@
 The lock pins every byte the x86-64 core-evidence image consumes: the Alpine
 minirootfs for each stage, every .apk in each stage's resolved closure, the Rust
 channel manifest and selected component archives, the native musl oracle
-source, kache, and the Linux 5.10 UAPI source. The builder image digest is
-recorded so the launcher reads it from the lock instead of hard-coding it.
+source, kache, the Linux 5.10 UAPI source, and the pinned XSH release. The
+builder image digest is recorded so the launcher reads it from the lock instead of hard-coding it.
 
 Regeneration is a deliberate network act. Each stage's closure is resolved by
 running the digest-pinned Alpine base with `apk fetch --recursive`; each
@@ -15,9 +15,13 @@ The document follows the shared build-repository contract (buildlib
 schema_version 1). Every input carries `urls`: the two content-addressed
 mirrors that docker/image/mirror.py publishes, then the upstream URL that served
 the bytes. Upstream Alpine drops superseded package revisions, so the mirrors are
-what keeps an old lock buildable.
+what keeps an old lock buildable. The XSH release binaries list their release
+URL only, because no mirror has published them.
 
-Usage: lock.py --cache DIR [--output docker/image/sources.lock.json]
+``--xsh`` replaces only the XSH inputs of the existing lock, so an XSH bump does
+not re-resolve the Alpine closures.
+
+Usage: lock.py --cache DIR [--output docker/image/sources.lock.json] [--xsh]
 """
 from __future__ import annotations
 
@@ -33,6 +37,9 @@ import tomllib
 import urllib.request
 from datetime import date
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import install_xsh
 
 ROOT = Path(__file__).resolve().parents[2]
 UPSTREAMS = ROOT / "compat/upstreams.toml"
@@ -93,14 +100,15 @@ def mirror_urls(sha256: str) -> list[str]:
 
 
 def make_entry(name: str, version: str, url: str, path: Path, *, role: str,
-               purpose: str | None = None, extra: dict | None = None) -> dict:
+               purpose: str | None = None, extra: dict | None = None,
+               mirrored: bool = True) -> dict:
     digest = sha256_file(path)
     item = {
         "name": name,
         "version": version,
         "sha256": digest,
         "size": path.stat().st_size,
-        "urls": mirror_urls(digest) + [url],
+        "urls": (mirror_urls(digest) if mirrored else []) + [url],
         "filename": path.name,
         "role": role,
         STAGED_PATH: path,
@@ -247,6 +255,19 @@ def resolve_upstreams(scratch: Path) -> list[dict]:
     ]
 
 
+def resolve_xsh(scratch: Path) -> list[dict]:
+    release = tomllib.loads(UPSTREAMS.read_text(encoding="utf-8"))["xsh_release"]
+    entries = []
+    for name in install_xsh.PROGRAMS:
+        pin = release["x86_64"][name]
+        binary = download(pin["source"], scratch / name)
+        if sha256_file(binary) != pin["sha256"]:
+            raise SystemExit(f"{name}: served digest differs from compat/upstreams.toml")
+        entries.append(make_entry(name, release["revision"], pin["source"], binary, role="tool",
+                                  purpose=f"pinned static XSH release {name}", mirrored=False))
+    return entries
+
+
 def rootfs_entries(scratch: Path) -> tuple[list[dict], Path, Path]:
     scratch.mkdir(parents=True, exist_ok=True)
     main_url = (f"{ALPINE_CDN}/{MAIN_RELEASE}/releases/x86_64/"
@@ -297,6 +318,7 @@ def build_lock(scratch: Path) -> dict:
     channel = tomllib.loads(TOOLCHAIN.read_text(encoding="utf-8"))["toolchain"]["channel"]
     inputs += resolve_rust(channel, pinned_dist_date(channel), scratch / "rust")
     inputs += resolve_upstreams(scratch / "upstreams")
+    inputs += resolve_xsh(scratch / "xsh")
     names = [item["name"] for item in inputs]
     duplicates = sorted({name for name in names if names.count(name) > 1})
     if duplicates:
@@ -320,13 +342,20 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=ROOT / "docker/image/sources.lock.json")
     parser.add_argument("--cache", type=Path, required=True,
                         help="new directory that receives every locked input for mirror.py")
+    parser.add_argument("--xsh", action="store_true",
+                        help="replace only the XSH inputs of the lock at --output")
     args = parser.parse_args()
     if args.cache.exists():
         raise SystemExit(f"{args.cache} already exists; pass a new directory")
     scratch_root = ROOT / ".work/tmp"
     scratch_root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="crabc-lock-", dir=scratch_root) as directory:
-        lock = build_lock(Path(directory))
+        if args.xsh:
+            lock = json.loads(args.output.read_text(encoding="utf-8"))
+            kept = [item for item in lock["inputs"] if item["name"] not in install_xsh.PROGRAMS]
+            lock["inputs"] = kept + resolve_xsh(Path(directory))
+        else:
+            lock = build_lock(Path(directory))
         stage_cache(lock["inputs"], args.cache)
         args.output.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {args.output} ({len(lock['inputs'])} inputs) and {args.cache}")

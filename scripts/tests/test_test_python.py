@@ -35,6 +35,9 @@ class EveryEnvironment:
 
 
 EVERY_ENVIRONMENT = EveryEnvironment()
+IN_CRABC_IMAGE = RUNNER_MODULE.HostEnvironment.detect().satisfies(
+    RUNNER_MODULE.TestEnvironment.CRABC_IMAGE
+)
 
 
 class PythonTestRunnerTests(unittest.TestCase):
@@ -635,26 +638,34 @@ class StoppedSelectionTests(unittest.TestCase):
 
     def test_environment_requirements_follow_the_host_facts(self) -> None:
         environment = RUNNER_MODULE.TestEnvironment
-        host = RUNNER_MODULE.HostEnvironment
-        image = host(linux=True, machine="x86_64", in_pinned_image=True, offline=False, docker=False)
-        offline_image = host(linux=True, machine="x86_64", in_pinned_image=True, offline=True, docker=False)
-        linux_host = host(linux=True, machine="x86_64", in_pinned_image=False, offline=False, docker=True)
-        mac = host(linux=False, machine="arm64", in_pinned_image=False, offline=False, docker=True)
-        arm = host(linux=True, machine="aarch64", in_pinned_image=False, offline=False, docker=True)
+        def host(machine: str, *, linux: bool = True, pinned: bool = False, image: bool = False,
+                 offline: bool = False, docker: bool = True) -> object:
+            return RUNNER_MODULE.HostEnvironment(
+                linux=linux, machine=machine, in_pinned_image=pinned, offline=offline,
+                docker=docker, in_crabc_image=image,
+            )
+
+        image = host("x86_64", pinned=True, image=True, docker=False)
+        offline_image = host("x86_64", pinned=True, image=True, offline=True, docker=False)
+        linux_host = host("x86_64")
+        mac = host("arm64", linux=False)
+        arm = host("aarch64")
+        arm_image = host("aarch64", image=True, docker=False)
         expected = {
-            environment.HOST: (False, False, True, True, True),
-            environment.LINUX_X86_64: (True, True, True, False, False),
-            environment.IMAGE: (True, True, False, False, False),
-            environment.IMAGE_OFFLINE: (False, True, False, False, False),
-            environment.LINUX_HOST: (False, False, True, False, False),
-            environment.AARCH64: (False, False, False, False, True),
-            environment.SUPPLIED_PRODUCT: (False, False, False, False, False),
+            environment.HOST: (False, False, True, True, True, True),
+            environment.LINUX_X86_64: (True, True, True, False, False, False),
+            environment.IMAGE: (True, True, False, False, False, False),
+            environment.IMAGE_OFFLINE: (False, True, False, False, False, False),
+            environment.LINUX_HOST: (False, False, True, False, False, False),
+            environment.AARCH64: (False, False, False, False, True, True),
+            environment.SUPPLIED_PRODUCT: (False, False, False, False, False, False),
+            environment.CRABC_IMAGE: (True, True, False, False, False, True),
         }
         for required, outcomes in expected.items():
             with self.subTest(required=required):
                 self.assertEqual(
                     tuple(candidate.satisfies(required)
-                          for candidate in (image, offline_image, linux_host, mac, arm)),
+                          for candidate in (image, offline_image, linux_host, mac, arm, arm_image)),
                     outcomes,
                 )
 
@@ -662,8 +673,73 @@ class StoppedSelectionTests(unittest.TestCase):
         modules = RUNNER_MODULE.select_modules(RUNNER_MODULE.parse_args(["--all"]))
 
         self.assertIn(ROOT / "scripts/tests/test_test_python.py", modules)
+        self.assertIn(ROOT / "scripts/tests/test-pinned-xsh.xsh", modules)
         self.assertNotIn(RUNNER, modules)
-        self.assertTrue(all(module.name.startswith("test_") for module in modules))
+        self.assertTrue(all(
+            module.match("test_*.py") or module.match("test-*.xsh") for module in modules
+        ))
+
+    def write_xsh_modules(self, modules: dict[str, str]) -> Path:
+        suite = self.fixture_root / "xsh" / "tests"
+        suite.mkdir(parents=True)
+        for name, body in modules.items():
+            (suite / name).write_text(body, encoding="utf-8")
+        return suite
+
+    def test_xsh_modules_are_skipped_outside_a_crabc_image_and_run_whole(self) -> None:
+        suite = self.write_xsh_modules({"test-one.xsh": "test one {\n  assert true\n}\n"})
+        arguments = RUNNER_MODULE.parse_args(["--directory", self.relative(suite)])
+        outside = RUNNER_MODULE.HostEnvironment(
+            linux=True, machine="x86_64", in_pinned_image=False, offline=False, docker=True,
+            in_crabc_image=False,
+        )
+
+        jobs, skipped = RUNNER_MODULE.select_jobs(arguments, outside)
+
+        self.assertEqual(jobs, [])
+        self.assertEqual(
+            [(skip.module, skip.required) for skip in skipped],
+            [(suite / "test-one.xsh", RUNNER_MODULE.TestEnvironment.CRABC_IMAGE)],
+        )
+        selected_case = RUNNER_MODULE.parse_args(
+            ["--module", self.relative(suite / "test-one.xsh"), "--case", "one"]
+        )
+        with self.assertRaisesRegex(RUNNER_MODULE.TestPythonError, "runs whole"):
+            RUNNER_MODULE.select_jobs(selected_case, EVERY_ENVIRONMENT)
+
+    def test_an_xsh_module_outside_a_tests_directory_fails_selection(self) -> None:
+        module = self.write_module("test-stray.xsh", "test stray {\n  assert true\n}\n")
+
+        result = self.invoke("--module", self.relative(module), "--jobs", "1")
+
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("must sit directly in a tests/ directory", result.stderr)
+
+    @unittest.skipUnless(IN_CRABC_IMAGE, "needs the pinned xsht of a crabc image")
+    def test_xsh_module_outcomes_follow_the_unittest_rules(self) -> None:
+        suite = self.write_xsh_modules({
+            "test-broken.xsh": "test broken {\n  let n: Int = \"text\"\n}\n",
+            "test-empty.xsh": "let unused = 1\n",
+            "test-failing.xsh": "test holds {\n  assert true\n}\ntest fails {\n  assert 1 == 2\n}\n",
+            "test-passing.xsh": "test holds {\n  assert true\n}\n",
+            "test-skipped.xsh": "test absent {\n  test.skip(\"fixture unavailable\")\n}\n",
+        })
+
+        result = self.invoke("--directory", self.relative(suite), "--jobs", "2")
+
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        summary = json.loads((self.only_run_root() / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            [(Path(row["module"]).name, row["status"], row["tests_run"], row["tests_passed"])
+             for row in summary["modules"]],
+            [
+                ("test-broken.xsh", "failed", 1, 0),
+                ("test-empty.xsh", "zero-tests", 0, 0),
+                ("test-failing.xsh", "failed", 2, 1),
+                ("test-passing.xsh", "passed", 1, 1),
+                ("test-skipped.xsh", "unverified", 1, 0),
+            ],
+        )
 
     def test_worker_progress_uses_the_last_complete_checkpoint(self) -> None:
         log = self.fixture_root / "worker-progress.log"

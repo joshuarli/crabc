@@ -2,7 +2,7 @@
 
 Every input comes from docker/image/sources.lock.json: the Alpine minirootfs and
 each stage's exact .apk closure, the Rust channel manifest and component
-archives, the native musl oracle, kache, and the Linux 5.10 UAPI source. This
+archives, the native musl oracle, kache, the Linux 5.10 UAPI source, and the pinned XSH release. This
 script runs as root inside the digest-pinned builder image recorded in the lock.
 
 It installs the locked .apk files into a chroot offline, letting apk verify each
@@ -35,6 +35,9 @@ import tarfile
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import install_xsh
 
 SOURCE_DATE_EPOCH = 1794873600
 OCI_IMAGE_INDEX = "application/vnd.oci.image.index.v1+json"
@@ -610,6 +613,8 @@ def assemble(args: argparse.Namespace) -> None:
     oracle_manifest = musl_oracle_manifest(inputs)
     build_musl_oracle(root, resolved["musl"], oracle_manifest)
     build_uapi(root, resolved["linux-uapi"])
+    install_xsh.install({name: resolved[name] for name in install_xsh.PROGRAMS},
+                        root / "usr/local/bin", lock_entry(inputs, "xsh")["version"])
     verify_uapi(root, lock_entry(inputs, "linux-uapi")["sha256"])
     write_performance_manifest(root)
     drop_build_devices(root)

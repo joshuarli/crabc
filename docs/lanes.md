@@ -280,14 +280,43 @@ reason. The values are:
 - `linux-host`: a Linux/x86-64 host outside the image, with Docker and the
   pinned image;
 - `aarch64`: native Linux/AArch64, in the arm64 Linux VM;
+- `crabc-image`: a pinned crabc image of either architecture, which holds the
+  pinned XSH;
 - `supplied-product`: run only by the runner that supplies its installed
   product.
 
-A module without the attribute runs everywhere. `--all` selects every
-tracked `test_*.py`. It exits 0 at the head on the macOS host, in the pinned
+A Python module without the attribute runs everywhere. `--all` selects every
+tracked `test_*.py` and `test-*.xsh`. It exits 0 at the head on the macOS host, in the pinned
 image on the x86-64 Linux host, and in that image without network. A module
 that fails in an environment it does not need declares its environment; a
 failure in its declared environment is a real failure.
+
+### XSH tests
+
+An XSH test module is a `test-*.xsh` file directly inside a directory named
+`tests/`, beside the Python `test_*.py` modules. It holds `xsht` `test NAME
+{ ... }` declarations; [`scripts/tests/test-pinned-xsh.xsh`](../scripts/tests/test-pinned-xsh.xsh)
+is the smallest example. The runner starts one worker per file, which runs
+`xsht test tests/test-NAME.xsh` from the parent of `tests/`, so keep any
+`xsht-config.ini` there to `module_path` and leave the default test root.
+
+XSH modules always need the `crabc-image` environment: the host's XSH, if it has
+one, is not the pinned one. Elsewhere the runner skips them and prints the
+reason. A file fails when a test fails, when it does not parse or check, when it
+declares no test (`ZERO-TESTS`), or when every test skips (`UNVERIFIED`).
+`--case` does not apply.
+
+```sh
+scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --module scripts/tests/test-pinned-xsh.xsh
+```
+
+Both images install the `[xsh_release]` pins of
+[`compat/upstreams.toml`](../compat/upstreams.toml), the static `xsh` and `xsht`
+binaries of one XSH release. Keep the revision equal to the fleet's pinned
+runtime. To bump it, edit all four pins, run
+`python3 -B docker/image/lock.py --xsh --cache DIR` for the x86-64 lock, rebuild
+both images and re-pin `compat/x86_64/core_image.py`.
+
 The placeholders above require the actual touched crate/test. Full legacy
 profile checks are regression tools, not permission to run allocator campaigns.
 The full correctness command is the integrated milestone, not a per-edit loop.
@@ -307,15 +336,16 @@ locked input, then `assemble` runs with the network off, installs the exact
 locked `.apk` closure into a chroot offline (apk verifies each package
 signature), installs the pinned Rust toolchain from a loopback dist server that
 serves only locked files, and builds the pinned musl trees and Linux 5.10 UAPI
-headers. It emits a normalized rootfs tar and a single-layer OCI layout whose
-manifest digest is the image ID, then loads it.
+headers, and installs the pinned static XSH binaries. It emits a normalized
+rootfs tar and a single-layer OCI layout whose manifest digest is the image ID,
+then loads it.
 
 Two cold builds from the same lock produce the same image ID;
 `./scripts/dev-x86_64.sh image-repro` builds twice into fresh output roots and
 fails unless the IDs match. Every byte comes from the lock: the Alpine
 minirootfs per stage, each stage's resolved `.apk` closure, the Rust channel
-manifest and component archives, the native musl oracle source, kache, and the
-Linux UAPI source. `docker/image/lock.py` regenerates the lock deliberately
+manifest and component archives, the native musl oracle source, kache, the
+Linux UAPI source, and the XSH release binaries. `docker/image/lock.py` regenerates the lock deliberately
 (network required) from `compat/upstreams.toml` and `rust-toolchain.toml`. Do
 not hand-edit the lock.
 
@@ -326,7 +356,8 @@ drops superseded package revisions: the stuff OCI blob store
 (`https://oci-blobs.17166969.xyz/sha256/<hex>`) and the `core-image-inputs`
 release of joshuarli/crabc (assets named by hex digest). Releases in this
 repository are immutable, so a regenerated lock publishes a new release under a
-new tag and updates `MIRROR_TEMPLATES` in `lock.py` to match. Publish the inputs
+new tag and updates `MIRROR_TEMPLATES` in `lock.py` to match. The XSH inputs
+list only their XSH release URL: neither mirror has published them. Publish the inputs
 from `lock.py`'s cache before building from the new lock; a fetch that reaches
 the stuff mirror before the upload caches a 404 there (STUF-104), and buildlib
 then falls through to the next URL.

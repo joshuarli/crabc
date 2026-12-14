@@ -102,5 +102,9 @@ RUN git clone https://gitlab.com/sortix/os-test.git /opt/os-test \
     && printf '%s\n' "${OS_TEST_REV}" > .crabc-revision \
     && rm -rf .git
 
+COPY compat/upstreams.toml /tmp/upstreams.toml
+COPY docker/install_xsh.py /tmp/install_xsh.py
+RUN python3 -B /tmp/install_xsh.py --pins /tmp/upstreams.toml --architecture aarch64
+
 WORKDIR /workspace
 CMD ["bash"]

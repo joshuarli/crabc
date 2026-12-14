@@ -12,6 +12,7 @@ import io
 import json
 import os
 import stat
+import struct
 import tarfile
 import tempfile
 import unittest
@@ -149,6 +150,39 @@ class ImageIdentityTests(unittest.TestCase):
         self.assertTrue(all(info.mtime == build.SOURCE_DATE_EPOCH for info in infos))
         self.assertIn("index.json", names)
         self.assertIn("oci-layout", names)
+
+
+def elf_with_segments(*segment_types: int) -> bytes:
+    header = bytearray(64)
+    header[:6] = b"\x7fELF\x02\x01"
+    struct.pack_into("<Q", header, 0x20, len(header))
+    struct.pack_into("<HH", header, 0x36, 56, len(segment_types))
+    return bytes(header) + b"".join(
+        struct.pack("<I", segment_type) + bytes(52) for segment_type in segment_types)
+
+
+class StaticBinaryTests(unittest.TestCase):
+    def test_a_program_interpreter_is_refused(self) -> None:
+        load, interpreter = 1, 3
+        build.install_xsh.require_static(elf_with_segments(load), "xsh")
+        with self.assertRaisesRegex(SystemExit, "ELF interpreter"):
+            build.install_xsh.require_static(elf_with_segments(load, interpreter), "xsh")
+
+    def test_a_script_is_refused(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "not a 64-bit"):
+            build.install_xsh.require_static(b"#!/bin/sh\n", "xsh")
+
+
+class ReleaseRevisionTests(unittest.TestCase):
+    def test_only_the_pinned_revision_of_the_named_program_is_accepted(self) -> None:
+        revision = "439ecf3d859f6cd6bc04fb7d629fa773d35cf8a8"
+        output = f"xsht 0.0.1 ({revision})\n\nUsage:\n  xsht <COMMAND>\n"
+        self.assertEqual(build.install_xsh.require_revision(output, "xsht", revision),
+                         f"xsht 0.0.1 ({revision})")
+        for name, expected in (("xsh", revision), ("xsht", "0" * 40)):
+            with self.subTest(name=name, expected=expected):
+                with self.assertRaisesRegex(SystemExit, "pinned revision"):
+                    build.install_xsh.require_revision(output, name, expected)
 
 
 class LockParsingTests(unittest.TestCase):

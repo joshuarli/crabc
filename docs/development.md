@@ -23,15 +23,16 @@ launchers check the loaded OCI manifest digest against
 digest in `Descriptor.Digest`.
 
 The current toolchain is `nightly-2026-11-09`. The pinned x86 image is
-`sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394`;
+`sha256:abdb1e4ac5bc7ac3e3e99d45a7def7b236359821d2e529e4039140b071f7706e`;
 the native arm image is
-`sha256:f5297b84784eb45fd7360a7a216d9168e95021f1aab4314fb02096ab1afece48`.
+`sha256:5b5a51f07a5c71474d2c5b6ca827cd8f0eb549de8c070b0eaee9db942daf1d53`.
 The arm image is built from `docker/Dockerfile.aarch64` and is not reproducible.
-It is a fresh 2026-12-14 build from `87bc00bc8` in the Mac's ctrs `crabc`
+It is a fresh 2026-12-14 build from `df3ce395d` in the Mac's ctrs `crabc`
 devbox, saved there as
-`/work/crabc-images/sha256-f5297b84784eb45fd7360a7a216d9168e95021f1aab4314fb02096ab1afece48.tar`;
-after a devbox recreate, `docker load` that archive to restore the same ID.
-The earlier `sha256:7b7cd03d…` build was lost when the devbox was recreated.
+`/work/crabc-images/sha256-5b5a51f07a5c71474d2c5b6ca827cd8f0eb549de8c070b0eaee9db942daf1d53.tar`;
+after a devbox recreate that keeps `/work`, `docker load` that archive to restore
+the same ID. The earlier `sha256:7b7cd03d…` and `sha256:f5297b84…` builds were
+lost with their devbox volumes.
 The authoritative image IDs are in `compat/x86_64/core_image.py`.
 
 The 2026-11-21 cold-capsule setup and two-build reproduction are historical:
