@@ -21,17 +21,26 @@ fixture = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(fixture)
 
 
+# The allocator evidence image the runner builds, as opposed to the pinned core image.
+ENGINE_IMAGE_ID = "sha256:" + "4" * 64
+
 # Answers `docker info` with DOCKER_INFO_ARCHITECTURE, as a Docker daemon does,
-# and hands every other subcommand to the shared core-image fake.
+# and the immutable id of a tag other than the pinned core image with
+# ENGINE_IMAGE_ID; every other subcommand goes to the shared core-image fake.
 INFO_AWARE_DOCKER = """#!{python}
 import json, os, sys
 args = sys.argv[1:]
+answer = None
 if args[:1] == ['info']:
-    with open(os.environ['IMAGE_DISPATCH_LOG'], 'a') as log:
-        log.write(json.dumps(args) + '\\n')
-    print(os.environ['DOCKER_INFO_ARCHITECTURE'])
-else:
+    answer = os.environ['DOCKER_INFO_ARCHITECTURE']
+elif (args[:2] == ['image', 'inspect'] and '--format' in args
+      and args[args.index('--format') + 1] == '{{{{.Id}}}}' and args[-1] != {pin!r}):
+    answer = {engine_image_id!r}
+if answer is None:
     os.execv({fixture_docker!r}, [{fixture_docker!r}, *args])
+with open(os.environ['IMAGE_DISPATCH_LOG'], 'a') as log:
+    log.write(json.dumps(args) + '\\n')
+print(answer)
 """
 
 
@@ -63,10 +72,12 @@ class AllocatorQualificationProfileDispatchTests(unittest.TestCase):
         shared = self.work / "docker"
         original = self.work / "docker-shared-fixture"
         shared.rename(original)
-        shared.write_text(INFO_AWARE_DOCKER.format(python=sys.executable, fixture_docker=str(original)),
+        shared.write_text(INFO_AWARE_DOCKER.format(python=sys.executable, fixture_docker=str(original),
+                                                       pin=fixture.PIN, engine_image_id=ENGINE_IMAGE_ID),
                           encoding="utf-8")
         shared.chmod(0o755)
         self.environment["DOCKER_INFO_ARCHITECTURE"] = platform.machine()
+        self.pin_platform_inspection = ["image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", fixture.PIN]
 
     def runner_arguments(self, command: str, *arguments: str) -> tuple[str, list[str]]:
         result = self.invoke("compat/allocator/run-x86_64.sh", command, *arguments)
@@ -111,12 +122,18 @@ class AllocatorQualificationProfileDispatchTests(unittest.TestCase):
     def test_integrated_products_use_core_image_without_moving_engine_execution(self) -> None:
         runner, arguments = self.runner_arguments("allocator-perf-integrated", "--full")
         self.assertEqual((runner, arguments), ("compat/allocator/perf_integrated_x86_64.py", ["--full"]))
-        run = next(call for call in self.calls() if call[0] == "run" and "python3" in call)
-        self.assertIn(fixture.PIN, run)
-        self.assertIn("CRABC_ALLOCATOR_EVIDENCE_IMAGE_ID=" + fixture.PIN, run)
+        calls = self.calls()
+        run = next(call for call in calls if call[0] == "run" and "python3" in call)
+        self.assertIn(self.pin_platform_inspection, calls)
+        self.assertIn(fixture.PIN_CONFIG, run)
+        self.assertNotIn(ENGINE_IMAGE_ID, run)
+        self.assertIn("CRABC_ALLOCATOR_EVIDENCE_IMAGE_ID=" + fixture.PIN_CONFIG, run)
         self.runner_arguments("allocator-perf-engine", "--reader-tests")
-        run = next(call for call in self.calls() if call[0] == "run" and "python3" in call)
-        self.assertNotIn(fixture.PIN, run)
+        calls = self.calls()
+        run = next(call for call in calls if call[0] == "run" and "python3" in call)
+        self.assertNotIn(self.pin_platform_inspection, calls)
+        self.assertIn(ENGINE_IMAGE_ID, run)
+        self.assertNotIn(fixture.PIN_CONFIG, run)
 
     def test_explicit_full_and_correctness_work_before_or_after_operation(self) -> None:
         for command, operation, flag in (
@@ -269,7 +286,8 @@ class AllocatorQualificationProfileDispatchTests(unittest.TestCase):
         call = next(call for call in self.calls() if call[0] == 'run' and 'python3' in call)
         self.assertIn('CRABC_ALLOCATOR_EVIDENCE_ARCH=x86_64', call)
         self.assertIn('CRABC_EXECUTION_MODE=native', call)
-        self.assertIn('CRABC_ALLOCATOR_EVIDENCE_IMAGE_ID=' + fixture.STALE, call)
+        self.assertIn('CRABC_ALLOCATOR_EVIDENCE_IMAGE_ID=' + ENGINE_IMAGE_ID, call)
+        self.assertNotIn(self.pin_platform_inspection, self.calls())
         for arguments in (['--c-only'], ['--offline'], ['--profile', 'release'], ['sh']):
             self.assert_rejected(command, *arguments)
         result = self.invoke('compat/allocator/run-x86_64.sh', '--help')
