@@ -491,7 +491,7 @@ shared_impl = ["crabc_core::rand::getrandom_raw"]
 native_boundary = "direct Linux/AArch64 getrandom syscall over a caller-owned initialized or MaybeUninit buffer, fixed zero flags, a 256-byte cap, and complete-or-error return"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["libc/src/random_exports.rs", "crabc-rs/src/rand.rs", "crabc-rs/tests/getentropy.rs", "crabc-rs/examples/getentropy_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
+evidence = ["libc/src/c_abi/x86_64/random_entropy.rs", "crabc-rs/src/rand.rs", "crabc-rs/tests/getentropy.rs", "crabc-rs/examples/getentropy_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
 rationale = "The native boundary retains musl's 256-byte EIO limit and retries EINTR until the entire request is initialized. It never exposes a partial success, and a short zero-byte kernel success becomes EIO rather than an unbounded loop."
 
 [[capability]]
@@ -547,7 +547,7 @@ classification = "abi-only"
 status = "documented"
 why_no_native_operation = "The C complex ABI family is compatibility machinery, not a requirement to create a parallel native complex-number framework in crabc-rs."
 reviewed = "Scope reset 2026-08-21"
-review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md", "libc/src/complex_basic_exports.rs", "libc/src/complex_powers_exports.rs", "libc/src/complex_transcendentals_exports.rs"]
+review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md", "libc/src/c_abi/x86_64/math_complex_complete.rs"]
 rationale = "The C ABI behavior remains a separately evidenced libc track and follows musl/proven-equivalence algorithms. No native crabc-rs operation is claimed merely because the exports exist."
 
 [[capability]]
@@ -646,7 +646,7 @@ classification = "abi-only"
 status = "documented"
 why_no_native_operation = "A second regex API would either duplicate the C POSIX engine or add a general Rust regex semantic stack. Neither is a useful small-runtime primitive, and no focused dependency-free native contract was justified."
 reviewed = "Scope realignment 2026-08-21"
-review_evidence = ["AGENTS.md", "libc/src/regex.rs", "include/regex.h"]
+review_evidence = ["AGENTS.md", "libc/src/c_abi/x86_64/regex.rs", "include/regex.h"]
 rationale = "The C POSIX regex ABI remains part of libc compatibility. Native callers choose an explicit application regex dependency when they need one; crabc-rs does not wrap C regex_t, global error text, or a competing pattern engine."
 
 [[capability]]
@@ -783,7 +783,7 @@ shared_impl = ["crabc_rs::process direct Linux stat/newfstatat identity comparis
 native_boundary = "caller-supplied optional PWD C string, direct Linux/AArch64 newfstatat identity checks against current dot, exact logical byte copy when validated, otherwise direct getcwd"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["libc/src/program_utils_exports.rs", "crabc-rs/src/process.rs", "crabc-rs/tests/current_dir_name.rs", "crabc-rs/examples/current_dir_name_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
+evidence = ["libc/src/c_abi/x86_64/owned_unix_mechanisms.rs", "crabc-rs/src/process.rs", "crabc-rs/tests/current_dir_name.rs", "crabc-rs/examples/current_dir_name_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
 rationale = "The native API never reads process environment state: the caller owns an optional PWD snapshot. An absolute nonempty snapshot is trusted only after its device/inode pair matches dot, preserving logical symlink and non-UTF-8 bytes; all other cases use physical getcwd."
 
 [[capability]]
@@ -794,7 +794,7 @@ classification = "abi-only"
 status = "documented"
 why_no_native_operation = "Linux cannot change a symbolic link's mode; musl deliberately returns ENOTSUP for lchmod, so there is no distinct native filesystem operation to expose."
 reviewed = "native-capability"
-review_evidence = ["libc/src/filesystem_paths_exports.rs", "include/sys/stat.h", "../rustix/src/fs/at.rs"]
+review_evidence = ["libc/src/c_abi/x86_64/lchmod_unsupported.rs", "include/sys/stat.h", "../rustix/src/fs/at.rs"]
 rationale = "The ABI export remains for C compatibility. Native callers use explicit file metadata operations and receive Linux's no-follow permission limitation rather than a Rust wrapper which can only return a constant unsupported error."
 
 [[capability]]
@@ -819,7 +819,7 @@ classification = "abi-only"
 status = "documented"
 why_no_native_operation = "These legacy versioned ABI entry points select the same typed stat, lstat, fstat, and statat operations already exposed by fs."
 reviewed = "native-capability"
-review_evidence = ["libc/src/compat_exports.rs", "crabc-rs/src/fs.rs", "include/sys/stat.h"]
+review_evidence = ["libc/src/c_abi/x86_64/stat_compat.rs", "crabc-rs/src/fs.rs", "include/sys/stat.h"]
 rationale = "musl ignores the legacy version word. Native callers use the explicit typed metadata operation rather than a C ABI compatibility selector."
 
 [[capability]]
@@ -871,7 +871,7 @@ shared_impl = ["crabc_core::fs::statx_raw"]
 native_boundary = "direct Linux/AArch64 statx syscall over a private 256-byte aligned kernel record, typed directory descriptor/path/at flags, a closed recognized field mask, and caller-owned MaybeUninit output"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["crabc-core/src/fs.rs", "crabc-rs/src/fs.rs", "crabc-rs/tests/statx.rs", "crabc-rs/examples/statx_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/filesystem_stats_exports.rs"]
+evidence = ["crabc-core/src/fs.rs", "crabc-rs/src/fs.rs", "crabc-rs/tests/statx.rs", "crabc-rs/examples/statx_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/c_abi/x86_64/owned_filesystem_mechanisms.rs"]
 rationale = "The reserved STATX bit is rejected before the syscall and unknown requested bits are masked to the private record's understood layout. The result mask is authoritative for optional observations. This stateless direct contract preserves kernel ENOSYS and other errors; it intentionally does not reproduce musl's fstatat fallback or Rustix's process-wide availability cache."
 
 [[capability]]
@@ -885,7 +885,7 @@ shared_impl = ["crabc_core::fs::utimensat_raw"]
 native_boundary = "direct Linux/AArch64 utimensat over a typed path with AT_FDCWD and the closed final-symlink no-follow flag"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["crabc-rs/src/fs.rs", "crabc-rs/tests/lutimes.rs", "crabc-rs/examples/lutimes_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/filesystem_stats_exports.rs"]
+evidence = ["crabc-rs/src/fs.rs", "crabc-rs/tests/lutimes.rs", "crabc-rs/examples/lutimes_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/c_abi/x86_64/timestamp_updates.rs"]
 rationale = "None explicitly selects the kernel's current-time behavior; supplied values retain signed seconds and reject invalid microseconds before path conversion or the syscall. AT_SYMLINK_NOFOLLOW updates the final symlink itself, not its target. Follow-path and directory-relative timeval aliases remain separate contracts."
 
 [[capability]]
@@ -899,7 +899,7 @@ shared_impl = ["crabc_core::fs::utimensat_raw"]
 native_boundary = "direct Linux/AArch64 utimensat futimens form over a borrowed descriptor and two validated timeval values"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["crabc-rs/src/fs.rs", "crabc-rs/tests/futimes.rs", "crabc-rs/examples/futimes_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/filesystem_paths_exports.rs"]
+evidence = ["crabc-rs/src/fs.rs", "crabc-rs/tests/futimes.rs", "crabc-rs/examples/futimes_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/c_abi/x86_64/timestamp_updates.rs"]
 rationale = "None explicitly selects Linux's current-time behavior; supplied values keep signed seconds while rejecting microseconds outside 0..1_000_000 before the syscall, then convert losslessly to nanoseconds. Path-based timeval aliases remain deferred because their path and final-symlink policies are separate contracts."
 
 [[capability]]
@@ -913,7 +913,7 @@ shared_impl = ["crabc_core::fs::utimensat_raw"]
 native_boundary = "direct Linux/AArch64 utimensat over a borrowed directory descriptor, typed relative path, zero flags, and optional validated timeval pair"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["crabc-rs/src/fs.rs", "crabc-rs/tests/futimesat.rs", "crabc-rs/examples/futimesat_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/filesystem_paths_exports.rs"]
+evidence = ["crabc-rs/src/fs.rs", "crabc-rs/tests/futimesat.rs", "crabc-rs/examples/futimesat_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/c_abi/x86_64/timestamp_updates.rs"]
 rationale = "None explicitly selects the kernel's current-time behavior; supplied signed seconds retain the checked microsecond conversion. A non-null typed path and zero flags make directory-relative lookup and final-symlink following explicit, leaving C's null-path extension, cwd-only form, and no-follow form as separate contracts."
 
 [[capability]]
@@ -927,7 +927,7 @@ shared_impl = ["crabc_core::fs::utimensat_raw"]
 native_boundary = "direct Linux/AArch64 utimensat over AT_FDCWD, a typed path, zero flags, and an optional validated timeval pair"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["crabc-rs/src/fs.rs", "crabc-rs/tests/utimes.rs", "crabc-rs/examples/utimes_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/filesystem_stats_exports.rs"]
+evidence = ["crabc-rs/src/fs.rs", "crabc-rs/tests/utimes.rs", "crabc-rs/examples/utimes_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/c_abi/x86_64/timestamp_updates.rs"]
 rationale = "None explicitly selects the kernel's current-time behavior; supplied signed seconds retain the checked microsecond conversion. AT_FDCWD and zero flags make process-cwd lookup and final-symlink following explicit, without importing C's nullable-pointer or single-second-resolution utime contracts."
 
 [[capability]]
@@ -941,7 +941,7 @@ shared_impl = ["crabc_core::fs::utimensat_raw"]
 native_boundary = "direct Linux/AArch64 utimensat over AT_FDCWD, a typed path, zero flags, and an optional whole-second timestamp pair converted privately to timespec"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["libc/src/filesystem_stats_exports.rs", "crabc-rs/src/fs.rs", "crabc-rs/tests/utime.rs", "crabc-rs/examples/utime_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
+evidence = ["libc/src/c_abi/x86_64/timestamp_updates.rs", "crabc-rs/src/fs.rs", "crabc-rs/tests/utime.rs", "crabc-rs/examples/utime_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
 rationale = "The native Utimbuf value carries only the two signed whole-second fields and is converted on the stack; it has no public C layout or nullable pointer contract. None explicitly selects Linux current-time behavior, while AT_FDCWD and zero flags retain cwd lookup and final-symlink following."
 
 [[capability]]
@@ -1011,7 +1011,7 @@ shared_impl = ["crabc_core::fs::accessat"]
 native_boundary = "direct Linux/AArch64 faccessat for empty flags and faccessat2 for the closed EACCESS/SYMLINK_NOFOLLOW flag subset over a borrowed directory descriptor"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["libc/src/filesystem_paths_exports.rs", "crabc-core/src/fs.rs", "crabc-rs/src/fs.rs", "crabc-rs/tests/accessat.rs", "crabc-rs/examples/accessat_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/fs/at.rs", "compat/rustix/source/accessat.rs"]
+evidence = ["libc/src/c_abi/x86_64/filesystem_access.rs", "crabc-core/src/fs.rs", "crabc-rs/src/fs.rs", "crabc-rs/tests/accessat.rs", "crabc-rs/examples/accessat_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/fs/at.rs", "compat/rustix/source/accessat.rs"]
 rationale = "Empty flags select the direct three-argument faccessat syscall; EACCESS or SYMLINK_NOFOLLOW selects faccessat2. The facade rejects all distinguishable unsupported at-family bits before the syscall; Linux's reused REMOVEDIR/EACCESS bit is necessarily interpreted as EACCESS. It deliberately adds no Rustix/musl fallback, credential emulation, or process-global availability cache, so an old kernel's ENOSYS remains observable."
 
 [[capability]]
@@ -1120,7 +1120,7 @@ shared_impl = ["crabc_rs::RawDir cursor state over crabc_core::fs::lseek"]
 native_boundary = "direct Linux/AArch64 lseek syscall with opaque directory cookies, caller-owned getdents64 buffer invalidation, and interrupted-seek retry"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["libc/src/directory_streams_exports.rs", "crabc-rs/src/fs.rs", "crabc-rs/src/raw_dir.rs", "crabc-rs/tests/directory_position.rs", "crabc-rs/examples/directory_position_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/backend/linux_raw/fs/dir.rs"]
+evidence = ["libc/src/c_abi/x86_64/directory_streams.rs", "crabc-rs/src/fs.rs", "crabc-rs/src/raw_dir.rs", "crabc-rs/tests/directory_position.rs", "crabc-rs/examples/directory_position_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/backend/linux_raw/fs/dir.rs"]
 rationale = "The native cursor takes an opaque d_off cookie rather than a byte position and always discards buffered entries. Rewind defers its seek until the next read, while seek reports failure immediately; both retry EINTR. This intentionally does not claim Rustix's allocating Dir constructor or C mutable DIR compatibility."
 
 [[capability]]
@@ -1520,7 +1520,7 @@ shared_impl = ["crabc_core::pipe::tee_raw"]
 native_boundary = "direct Linux/AArch64 tee syscall 77 over borrowed source/destination pipe descriptors, scalar length, and retained SPLICE_F flags"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["libc/src/io_exports.rs", "crabc-core/src/pipe.rs", "crabc-rs/src/pipe.rs", "crabc-rs/tests/pipe_tee.rs", "crabc-rs/examples/pipe_tee_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/pipe.rs", "compat/rustix/source/pipe_tee.rs"]
+evidence = ["libc/src/c_abi/x86_64/tee.rs", "crabc-core/src/pipe.rs", "crabc-rs/src/pipe.rs", "crabc-rs/tests/pipe_tee.rs", "crabc-rs/examples/pipe_tee_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/pipe.rs", "compat/rustix/source/pipe_tee.rs"]
 rationale = "tee copies up to the requested count between pipes without consuming the source. Its short-result and kernel-validation contract is independent from splice-family transfer semantics."
 
 [[capability]]
@@ -1547,7 +1547,7 @@ shared_impl = ["crabc_core::event::{epoll_create1,epoll_pwait_raw,pselect6_raw}"
 native_boundary = "direct Linux/AArch64 epoll_create1, epoll_pwait, and pselect6 operations with explicit signal-mask size and Rustix-compatible mutable descriptor-set storage"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["crabc-core/src/event.rs", "crabc-rs/src/event.rs", "crabc-rs/tests/readiness.rs", "crabc-rs/examples/readiness_direct_probe.rs", "libc/src/poll_events_exports.rs", "libc/src/select_exports.rs", "tests/fixtures/select_test.c", "tests/select.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/event/select.rs", "compat/rustix/source/readiness.rs"]
+evidence = ["crabc-core/src/event.rs", "crabc-rs/src/event.rs", "crabc-rs/tests/readiness.rs", "crabc-rs/examples/readiness_direct_probe.rs", "libc/src/c_abi/x86_64/event_descriptors.rs", "libc/src/c_abi/x86_64/readiness_waits.rs", "tests/fixtures/select_test.c", "tests/select.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/event/select.rs", "compat/rustix/source/readiness.rs"]
 rationale = "Legacy epoll creation is represented by a positive-size constructor and epoll_pwait shares the typed event buffer while retaining an optional borrowed kernel signal mask. Select and pselect expose Linux's in-place descriptor-set mutation and raw-descriptor lifetime obligation through an unsafe Rustix-compatible bit-vector API; timeouts are copied before pselect6."
 
 [[capability]]
@@ -2617,7 +2617,7 @@ shared_impl = ["crabc_core::thread::sched_getaffinity_raw"]
 native_boundary = "direct Linux/AArch64 sched_getaffinity syscall into a private fixed 128-byte mask, exposed as Rustix-shaped CpuSet"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["libc/src/sched_affinity_exports.rs", "crabc-core/src/thread.rs", "crabc-rs/src/thread.rs", "crabc-rs/tests/sched_getaffinity.rs", "crabc-rs/examples/sched_getaffinity_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/thread/sched.rs", "compat/rustix/source/sched_getaffinity.rs"]
+evidence = ["libc/src/c_abi/x86_64/sched_getaffinity.rs", "crabc-core/src/thread.rs", "crabc-rs/src/thread.rs", "crabc-rs/tests/sched_getaffinity.rs", "crabc-rs/examples/sched_getaffinity_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/thread/sched.rs", "compat/rustix/source/sched_getaffinity.rs"]
 rationale = "The fixed 1024-bit CpuSet agrees with the pinned Rustix shape, including allocation-free local construction and bit operations. Linux's EINVAL for a too-small mask is retained without allocation, retry, or truncation; a successful short kernel write has its private unwritten tail cleared. The returned set is a transient scheduler snapshot, not a cross-call stability guarantee."
 
 [[capability]]
@@ -2631,7 +2631,7 @@ shared_impl = ["crabc_core::thread::sched_setaffinity_raw"]
 native_boundary = "direct Linux/AArch64 sched_setaffinity syscall over a Rustix-shaped fixed 128-byte CpuSet and an optional typed task ID"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["libc/src/sched_affinity_exports.rs", "crabc-core/src/thread.rs", "crabc-rs/src/thread.rs", "crabc-rs/tests/sched_setaffinity.rs", "crabc-rs/examples/sched_setaffinity_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/thread/sched.rs", "compat/rustix/source/sched_getaffinity.rs"]
+evidence = ["libc/src/c_abi/x86_64/sched_setaffinity.rs", "crabc-core/src/thread.rs", "crabc-rs/src/thread.rs", "crabc-rs/tests/sched_setaffinity.rs", "crabc-rs/examples/sched_setaffinity_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "../rustix/src/thread/sched.rs", "compat/rustix/source/sched_getaffinity.rs"]
 rationale = "The facade exposes the explicit per-task scheduling mutation that pairs with the fixed CpuSet value. Linux may intersect the requested set with present/cpuset-permitted CPUs and reports an empty effective set as EINVAL; those kernel results remain direct. The test reapplies the task's observed mask, so it exercises the mutation path without intentionally changing the test task's eligible CPUs."
 
 [[capability]]
@@ -2645,7 +2645,7 @@ shared_impl = ["crabc_core::thread::sched_rr_get_interval_raw"]
 native_boundary = "direct Linux/AArch64 sched_rr_get_interval syscall with typed optional Pid selection, private caller-owned timespec output, and checked conversion to Duration"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["libc/src/sched_affinity_exports.rs", "crabc-core/src/thread.rs", "crabc-rs/src/thread.rs", "crabc-rs/tests/sched_rr_interval.rs", "crabc-rs/examples/sched_rr_interval_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
+evidence = ["libc/src/c_abi/x86_64/sched_rr_get_interval.rs", "crabc-core/src/thread.rs", "crabc-rs/src/thread.rs", "crabc-rs/tests/sched_rr_interval.rs", "crabc-rs/examples/sched_rr_interval_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py"]
 rationale = "None preserves Linux PID-zero current-task selection while Some(Pid) retains exact task lookup, permission, and exit-race behavior. The native operation only observes the round-robin interval; policy selection and parameter queries remain separate, while affinity and scheduler mutation are covered by their own capabilities."
 
 [[capability]]
@@ -2793,7 +2793,7 @@ classification = "abi-only"
 status = "documented"
 why_no_native_operation = "These are C callback registries used by fork/exit internals; native process APIs must own their own lifecycle rather than expose libc callback lists."
 reviewed = "rust-std"
-review_evidence = ["libc/src/pthread_atfork.rs"]
+review_evidence = ["libc/src/c_abi/x86_64/pthread_atfork.rs", "libc/src/c_abi/x86_64/process_exit.rs"]
 rationale = "The private helper exports do not complete public fork or exit semantics."
 
 [[capability]]
@@ -3009,7 +3009,7 @@ shared_impl = ["crabc_core::process::scheduler_priority_bounds_raw"]
 native_boundary = "direct Linux/AArch64 sched_get_priority_max/min syscalls over a closed SCHED_OTHER/SCHED_FIFO/SCHED_RR policy vocabulary and two scalar outputs"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["crabc-core/src/process.rs", "crabc-rs/src/process.rs", "crabc-rs/tests/scheduler_priority_bounds.rs", "crabc-rs/examples/scheduler_priority_bounds_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/sched_affinity_exports.rs"]
+evidence = ["crabc-core/src/process.rs", "crabc-rs/src/process.rs", "crabc-rs/tests/scheduler_priority_bounds.rs", "crabc-rs/examples/scheduler_priority_bounds_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/c_abi/x86_64/sched_priority_bounds.rs"]
 rationale = "The query is read-only and preserves kernel errors. Its closed policy set avoids claiming the evolving newer Linux scheduler policies; an inverted min/max pair is rejected as a malformed kernel result rather than exposed as a Rust value. Scheduler selection and parameter queries remain separate; affinity and priority mutation are covered by their own capabilities."
 
 [[capability]]
@@ -3037,7 +3037,7 @@ shared_impl = ["crabc_core::system::sysinfo"]
 native_boundary = "direct Linux/AArch64 sysinfo snapshot converted from the kernel's fixed 16.16 load words"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["crabc-core/src/system.rs", "crabc-rs/src/system.rs", "crabc-rs/tests/load_average.rs", "crabc-rs/examples/load_average_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/system_information_exports.rs"]
+evidence = ["crabc-core/src/system.rs", "crabc-rs/src/system.rs", "crabc-rs/tests/load_average.rs", "crabc-rs/examples/load_average_direct_probe.rs", "compat/crabc-rs/verify_kernel_probes.py", "libc/src/c_abi/x86_64/getloadavg.rs"]
 rationale = "The owned three-value observation retains Linux's one/five/fifteen-minute ordering and divides each unsigned fixed-point word by the exact 65536 scale. It intentionally avoids C getloadavg's partial caller buffer, negative-count, and sentinel protocol."
 
 [[capability]]
@@ -3107,7 +3107,7 @@ shared_impl = ["crabc_core::runtime::RuntimeV1 append-only loader snapshot/infor
 native_boundary = "one bounded callback-free RuntimeV1 copy holds the ldso lock only while copying fixed records and names into caller-owned storage; no link_map, loader-owned string, Rust callback, or errno TLS crosses the boundary"
 uses_public_c_abi = false
 uses_errno_tls = false
-evidence = ["crabc-core/src/runtime.rs", "ldso/src/loader.rs", "libc/src/dynamic_loader_introspection_exports.rs", "crabc-rs/src/dl.rs", "crabc-rs/examples/loader_dlfcn_introspection_probe.rs", "tests/loader_dlfcn_introspection.rs", "tests/fixtures/loader_dlfcn_introspection_test.c"]
+evidence = ["crabc-core/src/runtime.rs", "ldso/src/loader.rs", "libc/src/c_abi/x86_64/general_dlfcn.rs", "crabc-rs/src/dl.rs", "crabc-rs/examples/loader_dlfcn_introspection_probe.rs", "tests/loader_dlfcn_introspection.rs", "tests/fixtures/loader_dlfcn_introspection_test.c"]
 rationale = "The Rust API owns a bounded image-record snapshot and copied per-handle information. Opaque addresses carry no lifetime or dereference promise, while the old RuntimeV1 prefix remains usable through V1_LEGACY_SIZE. The AArch64 fixture proves program-header/name/base copying and loader-handle information without callback reentrancy or link_map exposure."
 
 [[capability]]

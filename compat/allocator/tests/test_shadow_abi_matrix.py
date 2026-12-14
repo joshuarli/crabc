@@ -535,7 +535,7 @@ class NativePointerFirstGuardTests(unittest.TestCase):
             {
                 "address": 0x1000,
                 "line": 67,
-                "source_path": "/workspace/libc/src/allocator_native_mimalloc.rs",
+                "source_path": "/workspace/libc/src/c_abi/x86_64/allocator_native_mimalloc.rs",
             }
         ]
 
@@ -598,7 +598,7 @@ class NativePointerFirstGuardTests(unittest.TestCase):
             {
                 "address": 0x1000,
                 "line": 67,
-                "source_path": "/workspace/libc/src/allocator_native_mimalloc.rs",
+                "source_path": "/workspace/libc/src/c_abi/x86_64/allocator_native_mimalloc.rs",
             }
         ]
 

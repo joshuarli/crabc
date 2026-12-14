@@ -2,8 +2,7 @@
 
 The installed native x86-64 products provide C11 `at_quick_exit` and
 `quick_exit` through `libc/src/c_abi/x86_64/owned_quick_exit.rs`. The frozen
-private archive and the paused AArch64 allocation-backed
-`libc/src/quick_exit_exports.rs` remain separate.
+private archive remains separate.
 
 This module translates musl 1.2.6 release commit
 `9fa28ece75d8a2191de7c5bb53bed224c5947417`, under the musl MIT license in

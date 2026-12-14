@@ -205,8 +205,8 @@ if ! cmp -s "$base_bindings" "$feature_baseline_bindings"; then
 fi
 
 readelf --symbols --wide "$archive" >"$archive_symbols"
-# The static root does not import the general `system_utils_exports.rs`
-# forwarding wrappers. These same-address checks therefore ratchet the actual
+# The static root has no separate legacy forwarding wrappers. These
+# same-address checks therefore ratchet the actual
 # signal.c alias graph rather than a second legacy implementation.
 assert_signal_aliases "$archive_symbols" "opt-in crabc archive"
 readelf --relocs --wide "$archive" >"$archive_relocations"

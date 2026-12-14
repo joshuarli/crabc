@@ -11,8 +11,8 @@
 //! without selecting the byte-string C ABI, allocation, files, DNS, or a
 //! resolver runtime.
 //!
-//! The generic `network_databases_exports.rs` implementation owns a distinct
-//! `/etc/protocols` snapshot ABI for the broader AArch64 C surface. It is not
+//! The former generic `network_databases_exports.rs` implementation owned a
+//! distinct `/etc/protocols` snapshot ABI for the AArch64 C surface. It is not
 //! a fallback for this static x86 compatibility block: differing aliases,
 //! case rules, storage, and file/error behavior would obscure musl's exact
 //! `proto.c` boundary.

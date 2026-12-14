@@ -509,10 +509,10 @@ Keep `global_asm!` for cases which genuinely require translation-unit-level asse
 
 ## 18. Centralize architecture-specific assembly
 
-Architecture knowledge lives in the per-architecture module trees:
+Architecture knowledge lives in the selected leaf tree, built for both
+architectures:
 
 ```text
-libc/src/c_abi/aarch64/
 libc/src/c_abi/x86_64/
 ```
 

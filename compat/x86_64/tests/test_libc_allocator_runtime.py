@@ -22,12 +22,6 @@ class X86LibcAllocatorRuntimeTests(unittest.TestCase):
         wrapper = (ROOT / "libc" / "src" / "allocator_mimalloc.rs").read_text(
             encoding="utf-8"
         )
-        string_exports = (ROOT / "libc" / "src" / "string_exports.rs").read_text(
-            encoding="utf-8"
-        )
-        program_utils = (
-            ROOT / "libc" / "src" / "program_utils_exports.rs"
-        ).read_text(encoding="utf-8")
 
         self.assertIn("default = []", manifest)
         self.assertIn('x86-allocator-runtime = []', manifest)
@@ -48,9 +42,6 @@ class X86LibcAllocatorRuntimeTests(unittest.TestCase):
         self.assertIn("pub unsafe extern \"C\" fn reallocarray", wrapper)
         self.assertIn("pub unsafe extern \"C\" fn memalign", wrapper)
         self.assertIn("pub unsafe extern \"C\" fn valloc", wrapper)
-        self.assertNotIn("pub unsafe extern \"C\" fn reallocarray", string_exports)
-        self.assertNotIn("pub unsafe extern \"C\" fn memalign", program_utils)
-        self.assertNotIn("pub unsafe extern \"C\" fn valloc", program_utils)
         self.assertNotIn("ERRNO = ENOMEM", wrapper)
 
     def test_probe_and_runner_keep_the_mixed_boundary_closed(self) -> None:

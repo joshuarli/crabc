@@ -217,7 +217,7 @@ facts common to both are compared.
 - **Port map:** `src/alloc.c:nondefault-crabc-libc-native-mimalloc-shadow-ordinary-boundary`
 - **Backends:** `libc/src/allocator_mimalloc.rs:realloc` through the ordinary
   `libmimalloc-sys` 0.1.49 C-backed artifact, compared with
-  `libc/src/allocator_native_mimalloc.rs:realloc` under the nondefault
+  `libc/src/c_abi/x86_64/allocator_native_mimalloc.rs:realloc` under the nondefault
   `native-mimalloc-shadow` feature. This is not a Rust-port versus pinned
   mimalloc engine differential.
 - **Difference:** in the ordinary `libc.so`, `realloc(NULL, 0)` returns a

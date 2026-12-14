@@ -12,8 +12,8 @@
 //! Musl's `src/stat/lchmod.c` calls `fchmodat(AT_FDCWD, path, mode,
 //! AT_SYMLINK_NOFOLLOW)`. Linux 5.10 has no `fchmodat2` flag-bearing syscall;
 //! for the selected no-follow symlink boundary pinned musl reports the same
-//! unsupported result. The x86 leaf deliberately follows the existing
-//! AArch64 `filesystem_paths_exports.rs` profile by publishing that constant
+//! unsupported result. The x86 leaf deliberately follows the
+//! former AArch64 `filesystem_paths_exports.rs` profile by publishing that constant
 //! result before pathname resolution. Thus an absent pathname need not match
 //! musl's delegated `fchmodat` error; no raw syscall, fallback, allocation,
 //! cancellation point, or C allocator is selected.
