@@ -80,7 +80,10 @@ Python automation can move to XSH.** This plan step authorizes:
 - one native AArch64 rebuild and a re-pin of the AArch64 entry, labeled fresh;
 - running XSH tests from `scripts/test_python.py`.
 
-Porting individual scripts is later work, one slice at a time.
+Done: both images hold XSH `439ecf3d`; the x86-64 image is `abdb1e4a…` and the
+arm image, labeled fresh, is `5b5a51f0…`
+([XSH tests](lanes.md#xsh-tests)). Porting individual scripts is later work,
+one slice at a time.
 
 Dead runtime source went with the simplification. Nothing compiled the
 22,470-line `libc/src/c_abi.rs` or the 101 files only it reached, including
