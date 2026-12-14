@@ -108,15 +108,21 @@ invocation (`cargo build -vv`, fresh target root); retain the existing owned
 link-provider receipt for the Crabc row. None of these clocks is shifted by
 the consumer fixture.
 
-First delivery: [#35](https://github.com/joshuarli/crabc/pull/35) landed the
-2038/facade clock witnesses. Independent review slices:
-[#36](https://github.com/joshuarli/crabc/pull/36) ELF stack gate,
-[#37](https://github.com/joshuarli/crabc/pull/37) borrowed PATH semantics,
-[#38](https://github.com/joshuarli/crabc/pull/38) copy/fill boundaries,
-[#39](https://github.com/joshuarli/crabc/pull/39) resolver classification, and
-[#40](https://github.com/joshuarli/crabc/pull/40) descriptor reuse and
-inheritance. They do not qualify the complete static product or enable new
-runtime defaults.
+Landed: [owned clock ABI](https://github.com/joshuarli/crabc/pull/43),
+[borrowed PATH](https://github.com/joshuarli/crabc/pull/37),
+[copy/fill boundaries](https://github.com/joshuarli/crabc/pull/38),
+[descriptor reuse and inheritance](https://github.com/joshuarli/crabc/pull/42),
+and [resolver classification](https://github.com/joshuarli/crabc/pull/39) plus
+[UDP/TCP fallback](https://github.com/joshuarli/crabc/pull/47).
+The native owned Rust [ELF stack gate](https://github.com/joshuarli/crabc/pull/36)
+is still a separate qualification.
+
+[XSH #270](https://github.com/laputa-systems/xsh/pull/270) fixes the statfs
+signedness mismatch at the Rustix boundary. The first native libc+musl XSH
+binary passes the clock, descriptor and filesystem-magic witnesses. Recheck
+both musl rows on the same shipped Forge pin and profile, then compare against
+the sealed libc+Crabc row with the same settings and an owned link receipt.
+These results do not qualify the complete static product or change defaults.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
