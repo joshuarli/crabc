@@ -62,6 +62,7 @@ PRODUCT_FILES = (
     "compat/x86_64/dynamic-product.toml",
     "compat/x86_64/header_callable_inventory.toml",
     "compat/x86_64/loader-libc-tls-runtime-v1.toml",
+    "compat/x86_64/public-surface.toml",
     "compat/x86_64/run_owned_ldso_initial_tls_cases.sh",
     "compat/x86_64/run_owned_ldso_runtime_v1_cases.sh",
     "rust-toolchain.toml",
