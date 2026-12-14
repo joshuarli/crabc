@@ -30,6 +30,10 @@ import owned_loader_libc_identity_receipt as identity_reader
 import core_image
 
 
+def setUpModule() -> None:
+    (ROOT / ".work/x86_64/tmp").mkdir(parents=True, exist_ok=True)
+
+
 class M8GateContractTests(unittest.TestCase):
     def setUp(self) -> None:
         self.pin = harness.load_pin()
