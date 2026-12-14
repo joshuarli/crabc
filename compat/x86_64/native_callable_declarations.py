@@ -10,7 +10,7 @@ physical header dependencies.  It never runs a compiler, replays raw compiler
 evidence, parses a header, infers language linkage, or chooses an
 archive/shared provider.
 
-The selected-name partition remains owned by ``header_callable_disposition``.
+Which names are retained is owned by ``public-surface.toml``.
 This module deliberately records raw physical FunctionDecl observations and
 their exact type/linker-spelling agreement only.
 """

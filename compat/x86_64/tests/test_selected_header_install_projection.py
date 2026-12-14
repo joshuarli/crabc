@@ -40,7 +40,7 @@ class SelectedHeaderInstallProjectionTests(unittest.TestCase):
 
         self.assertEqual(contract.target_family, "libc.headers-layouts")
         self.assertEqual(contract.target_obligation, "project-only-extension-policy")
-        cut = PROJECTION.load_scope_cut_record().headers
+        cut = PROJECTION.load_exclusions(ROOT / "compat/x86_64/public-surface.toml").headers
         self.assertEqual(contract.selected_headers, tuple(path for path in expected_public if path not in cut))
         self.assertEqual(contract.profile_count, 7)
         self.assertEqual(contract.projection_row_count, (183 - len(cut)) * 7)
@@ -68,30 +68,14 @@ class SelectedHeaderInstallProjectionTests(unittest.TestCase):
             PROJECTION.parse_contract(raw, CONTRACT_PATH)
 
     def fixture_contract(self, root: Path, *, cut: str | None, remove_cut_header: bool) -> Path:
-        """Build a repository whose include tree and scope-cut record may disagree."""
+        """Build a repository whose include tree and public-surface exclusions may disagree."""
 
         harness = root / "compat" / "x86_64"
         harness.mkdir(parents=True)
         for name in ("public_headers.txt", CONTRACT_PATH.name):
             shutil.copy2(ROOT / "compat/x86_64" / name, harness / name)
-        # The fixture records only its own cut, whatever the checked record holds.
-        record = (ROOT / "compat/x86_64/header_callable_disposition.toml").read_text(encoding="utf-8")
-        record = record.partition("[[missing_reference_declaration_group]]")[0]
-        if cut is None:
-            record = record.replace("\n[policy]", "\nmissing_reference_declaration_group = []\n\n[policy]", 1)
-        else:
-            group = (
-                "[[missing_reference_declaration_group]]\n"
-                'id = "scope-cut-fixture"\n'
-                'semantic_family = "libc.c-abi-compat"\n'
-                'resolution = "scope-cut"\n'
-                'source_oracle = "fixture"\n'
-                'reason = "fixture"\n'
-                f'headers = ["{cut}"]\n'
-                'members = ["fixture_symbol"]\n'
-            )
-            record += "\n" + group
-        (harness / "header_callable_disposition.toml").write_text(record, encoding="utf-8")
+        exclusion = "exclusion = []\n" if cut is None else f'[[exclusion]]\nid = "fixture"\nreason = "fixture"\nheaders = ["{cut}"]\n'
+        (harness / "public-surface.toml").write_text(exclusion, encoding="utf-8")
         names = [*PUBLIC_HEADERS_PATH.read_text(encoding="utf-8").splitlines()]
         names += [path.relative_to(ROOT / "include").as_posix() for path in (ROOT / "include").rglob("*.h")]
         for name in sorted(set(names)):

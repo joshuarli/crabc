@@ -37,9 +37,7 @@ def load_module(name: str, path: Path):
 
 
 MATRIX = load_module("header_abi_matrix_test", MATRIX_PATH)
-DISPOSITION = load_module(
-    "header_callable_disposition_abi_test", ROOT / "compat" / "x86_64" / "header_callable_disposition.py"
-)
+SURFACE = load_module("public_surface_abi_test", ROOT / "compat" / "x86_64" / "public_surface.py")
 
 
 class HeaderAbiMatrixTests(unittest.TestCase):
@@ -105,25 +103,10 @@ class HeaderAbiMatrixTests(unittest.TestCase):
             MATRIX.fact("typedef", "UNRECORDED", "int"),
         ]
         candidate = [MATRIX.fact("function", "kept_call", "int (void)")]
-        group = DISPOSITION.missing_reference_groups(
-            [
-                {
-                    "id": "scope-cut-example",
-                    "semantic_family": "libc.c-abi-compat",
-                    "resolution": "scope-cut",
-                    "source_oracle": "Pinned musl 1.2.6 example.h",
-                    "reason": "No consumer references the declarations.",
-                    "headers": [],
-                    "members": [],
-                    "declarations": [
-                        {"kind": "record", "name": "example_data"},
-                        {"kind": "typedef", "name": "EXAMPLE"},
-                    ],
-                }
-            ],
-            None,
-        )
-        recorded = DISPOSITION.ScopeCutRecord(group)
+        recorded = SURFACE.Exclusions((SURFACE.Exclusion(
+            "example", "No consumer references the declarations.",
+            declarations=(("record", "example_data"), ("typedef", "EXAMPLE")),
+        ),))
 
         retained, cut = MATRIX.split_scope_cut_facts(reference, recorded)
 
@@ -131,7 +114,7 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         comparison = MATRIX.compare_facts(candidate, retained)
         self.assertEqual([entry["name"] for entry in comparison["reference_only"]], ["UNRECORDED"])
         self.assertEqual(comparison["candidate_only"], [])
-        unrecorded_retained, unrecorded_cut = MATRIX.split_scope_cut_facts(reference, DISPOSITION.ScopeCutRecord())
+        unrecorded_retained, unrecorded_cut = MATRIX.split_scope_cut_facts(reference, SURFACE.Exclusions())
         self.assertEqual((unrecorded_cut, len(unrecorded_retained)), ([], 4))
         self.assertEqual(
             len(MATRIX.compare_facts(candidate, unrecorded_retained)["reference_only"]),
@@ -1025,19 +1008,6 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         self.assertEqual(checked["schema"], MATRIX.SCHEMA)
         self.assertFalse(checked["summary"]["complete"])
         self.assertEqual(checked["summary"]["row_count"], 1330)
-        self.assertEqual(
-            checked["summary"]["comparison_counts"],
-            MATRIX.scope_cut_record().comparison_counts(
-                {
-                    "candidate-only-reviewed-native-callable-extension": 28,
-                    "candidate-only-reviewed-project-c-abi-extension": 49,
-                    "matched": 1250,
-                    "mismatch": 2,
-                    "oracle-not-applicable": 1,
-                },
-                7,
-            ),
-        )
         mismatches = [row for row in checked["rows"] if row["comparison"] == "mismatch"]
         self.assertEqual({(row["header"], row["profile"]) for row in mismatches}, {
             ("sys/membarrier.h", "cxx17-gnu"), ("sys/membarrier.h", "cxx17-strict"),

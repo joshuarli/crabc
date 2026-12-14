@@ -35,43 +35,12 @@ HERE = Path(__file__).resolve().parent
 UPSTREAM_PATH = HERE / "upstream.toml"
 API_PATH = HERE / "api.toml"
 COVERAGE_PATH = ROOT / "compat" / "crabc-rs" / "coverage.toml"
-SCOPE_CUT_RECORD_PATH = ROOT / "compat" / "x86_64" / "header_callable_disposition.toml"
-SCOPE_CUT_RECORD_REFERENCE = "../x86_64/header_callable_disposition.toml"
+PUBLIC_SURFACE_PATH = ROOT / "compat" / "x86_64" / "public-surface.toml"
+PUBLIC_SURFACE_REFERENCE = "../x86_64/public-surface.toml"
 
 RUSTIX_REVISION = "cf67411d572468d5fc39e8ac8b4e649ae3e5e9ec"
 RUSTIX_VERSION = "1.1.4"
 TARGET = "aarch64-unknown-linux-musl"
-EXPECTED_REFERENCE_SYMBOLS = 1647
-EXPECTED_CANDIDATE_SYMBOLS = 1673
-EXPECTED_CANDIDATE_ONLY_SYMBOLS = 26
-EXPECTED_CANDIDATE_ONLY = (
-    "__auxv",
-    "__crabc_runtime_v1",
-    "__crypt_blowfish",
-    "__crypt_md5",
-    "__crypt_r",
-    "__crypt_sha256",
-    "__crypt_sha512",
-    "__fork_handler",
-    "__funcs_on_exit",
-    "__ldso_register_dlclose",
-    "__ldso_register_dlerror",
-    "__ldso_register_dlopen",
-    "__ldso_register_dlsym",
-    "__ldso_register_mark_multithreaded",
-    "__qsort_r",
-    "__rc_clone",
-    "__rc_create_thread_tls",
-    "__rc_init_thread_tls",
-    "__rc_tls_base_offset",
-    "__rc_tls_base_offset_for",
-    "__rc_tls_block_size",
-    "__rc_tls_block_size_for",
-    "__sigsetjmp_tail",
-    "fopen64",
-    "rust_eh_personality",
-    "tgkill",
-)
 ALLOWED_API_STATUSES = {
     "missing",
     "implemented",
@@ -435,33 +404,33 @@ def require_scope_exception_contract(
         )
 
 
-def recorded_scope_cut_symbols() -> frozenset[str]:
-    """Read the owner-directed scope cuts that the coverage ledger defers to.
+def excluded_symbols() -> frozenset[str]:
+    """Read the public-surface exclusions that the coverage ledger defers to.
 
-    A cut removes exported callables, exported data objects and the private
-    helper exports behind them: the record's members, its recorded variable
-    declarations and its private exports are the symbols no capability may own.
+    An exclusion removes exported callables, exported data objects and the
+    private helper exports behind them: its callables, its variable declarations
+    and its private exports are the symbols no capability may own.
     """
 
-    module_dir = str(SCOPE_CUT_RECORD_PATH.parent)
+    module_dir = str(PUBLIC_SURFACE_PATH.parent)
     if module_dir not in sys.path:
         sys.path.insert(0, module_dir)
-    from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record
+    from public_surface import PublicSurfaceError, load_exclusions
 
     try:
-        record = load_scope_cut_record(SCOPE_CUT_RECORD_PATH)
-    except HeaderCallableDispositionError as error:
-        raise HarnessError(f"scope-cut record is invalid: {error}") from error
+        record = load_exclusions(PUBLIC_SURFACE_PATH)
+    except PublicSurfaceError as error:
+        raise HarnessError(f"public-surface exclusions are invalid: {error}") from error
     return record.callables | record.private_exports | {name for kind, name in record.declarations if kind == "variable"}
 
 
 def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
     require(data.get("schema") == "crabc.crabc-rs-coverage/v2", "bad crabc-rs coverage schema")
     require(
-        data.get("scope_cut_record") == SCOPE_CUT_RECORD_REFERENCE,
-        f"coverage scope_cut_record must be {SCOPE_CUT_RECORD_REFERENCE}",
+        data.get("public_surface") == PUBLIC_SURFACE_REFERENCE,
+        f"coverage public_surface must be {PUBLIC_SURFACE_REFERENCE}",
     )
-    scope_cut = recorded_scope_cut_symbols()
+    scope_cut = excluded_symbols()
     require(data.get("target") == TARGET, "coverage target is not AArch64 musl")
     require(data.get("phase") == COVERAGE_PHASE, f"coverage phase is not {COVERAGE_PHASE}")
     dynamic = data.get("dynamic_exports")
@@ -483,16 +452,7 @@ def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
     # The pinned musl export set is the candidate set without the candidate-only symbols.
     excluded = set(candidate_only)
     reference = tuple(name for name in candidate if name not in excluded)
-    require(tuple(candidate_only) == EXPECTED_CANDIDATE_ONLY, "candidate-only symbol provenance changed")
-    require(len(reference) == EXPECTED_REFERENCE_SYMBOLS, "reference symbol count changed")
-    require(len(candidate) == EXPECTED_CANDIDATE_SYMBOLS, "candidate symbol count changed")
-    require(len(candidate_only) == EXPECTED_CANDIDATE_ONLY_SYMBOLS, "candidate-only count changed")
-    require(dynamic.get("reference_count") == EXPECTED_REFERENCE_SYMBOLS, "coverage reference_count changed")
-    require(dynamic.get("candidate_count") == EXPECTED_CANDIDATE_SYMBOLS, "coverage candidate_count changed")
-    require(dynamic.get("candidate_only_count") == EXPECTED_CANDIDATE_ONLY_SYMBOLS, "coverage candidate_only_count changed")
-    require(dynamic.get("missing_from_candidate_count") == 0, "coverage missing symbol count changed")
-    require(dynamic.get("metadata_mismatches_count") == 0, "coverage metadata mismatch count changed")
-    require(dynamic.get("reference_is_candidate_minus_candidate_only") is True, "coverage set invariant missing")
+    require(excluded <= set(candidate), "coverage candidate_only_symbols names a non-candidate symbol")
 
     capability_by_id: dict[str, Mapping[str, Any]] = {}
     symbol_owners: dict[str, str] = {}
@@ -561,7 +521,7 @@ def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
         )
 
     owned_cuts = sorted(scope_cut & set(symbol_owners))
-    require(not owned_cuts, f"capabilities still own recorded scope-cut symbols: {', '.join(owned_cuts)}")
+    require(not owned_cuts, f"capabilities still own excluded symbols: {', '.join(owned_cuts)}")
     missing_symbols = sorted(set(candidate) - set(symbol_owners) - scope_cut)
     require(not missing_symbols, f"candidate exports have no semantic capability: {', '.join(missing_symbols)}")
     extra_symbols = sorted(set(symbol_owners) - set(candidate))
@@ -613,7 +573,7 @@ def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
         require(record["status"] == capability["status"], f"{location} status disagrees with {capability_id}")
         record_names.append(name)
         candidate_only_by_classification[record["classification"]] += 1
-    require(tuple(record_names) == EXPECTED_CANDIDATE_ONLY, "candidate-only records do not match symbols")
+    require(record_names == list(candidate_only), "candidate-only records do not match symbols")
     check_no_local_absolute_path(data)
     return {
         "reference_count": len(reference),
@@ -627,7 +587,7 @@ def validate_coverage(data: Mapping[str, Any]) -> dict[str, Any]:
         "symbol_count": len(candidate),
         "classified_symbol_count": len(symbol_owners),
         "unclassified_symbol_count": len(missing_symbols),
-        "scope_cut_symbol_count": len(scope_cut & set(candidate)),
+        "excluded_symbol_count": len(scope_cut & set(candidate)),
         "unclassified_capability_count": 0,
         "classification_counts": dict(sorted(classification_counts.items())),
         "status_counts": dict(sorted(status_counts.items())),

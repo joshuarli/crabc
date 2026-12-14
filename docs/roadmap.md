@@ -129,14 +129,11 @@ inventory required the public headers to equal the frozen oracle, and
 `compat/crabc-rs/coverage.toml` was pinned by digest in the immutable
 settlement.
 
-The owner directed the migration on 2026-12-13, and it has landed. Scope cuts
-are recorded as groups in `missing_reference_declaration_group` in
-`header_callable_disposition.toml`, each naming its callables, removed
-public headers and reason. The header matrices and the validator subtract
-recorded cuts from the pinned-musl baseline, and an unrecorded removal still
-fails. The frozen AArch64 settlement now records each capability-ledger
-change as a transition
-([scope cuts and settlement transitions](evidence/x86-aarch64-parity-inventory.md#scope-cuts-and-settlement-transitions)).
+The owner directed the migration on 2026-12-13, and it has landed. Removals
+are recorded as exclusions in `compat/x86_64/public-surface.toml`, each
+naming its callables, removed public headers and reason, and the owned static
+product build checks the product against it; an unrecorded removal fails
+([public-surface contract](evidence/x86-aarch64-parity-inventory.md#public-surface-contract)).
 **Cuts landed, 2026-12-13 (`d38f7e672`).** The native header-closure
 runners now derive their rosters from the cut record (CRAB-35 closed). Seven
 families are cut, each with its group and settlement transition: `ether`

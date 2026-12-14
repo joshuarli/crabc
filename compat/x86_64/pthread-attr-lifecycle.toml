@@ -35,7 +35,6 @@ source_owners = [
   "compat/x86_64/run_libc_pthread_attr_lifecycle.sh",
   "compat/x86_64/parity.toml",
   "compat/x86_64/validate_parity_ledger.py",
-  "compat/x86_64/run_header_callable_provider_linkage_audit.sh",
   "scripts/dev-x86_64.sh",
 ]
 prerequisites = [
@@ -49,12 +48,12 @@ dependents = [
 ]
 focused_command = "./scripts/dev-x86_64.sh libc-pthread-attr-lifecycle"
 family_command = "./scripts/dev-x86_64.sh header-abi pthread-c11"
-product_command = "./scripts/dev-x86_64.sh header-callable-provider-linkage-audit"
+product_command = "./scripts/dev-x86_64.sh owned-posix-static-products WORK"
 evidence_targets = [
   "C/C++ public-header layout and C-linkage matrix",
   "pinned-musl versus freestanding static lifecycle fixture",
   "closed default static export ratchet",
-  "derived header-callable inventory and provider-linkage audit",
+  "public-surface contract check of the owned static product",
   "x86 parity ledger validator",
 ]
 negative_scope = "No mutex or condition initialization, locking, waiting, signaling, destruction, attribute setters/getters, thread creation, TCB/TLS ownership, or pthread runtime behavior."

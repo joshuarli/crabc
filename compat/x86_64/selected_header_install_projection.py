@@ -4,8 +4,8 @@
 The shared repository ``include/`` tree intentionally carries a small set of
 project-only headers for other in-tree consumers.  This contract neither
 removes nor reclassifies those paths.  It fixes the smaller x86 installed
-surface to the 183 path musl 1.2.6 inventory minus the whole headers the
-scope-cut record removes, and makes every source-only pathname an explicit
+surface to the 183 path musl 1.2.6 inventory minus the headers excluded in
+``public-surface.toml``, and makes every source-only pathname an explicit
 exclusion before the native compiler evidence runs.
 """
 
@@ -22,7 +22,7 @@ MODULE_DIR = Path(__file__).resolve().parent
 if str(MODULE_DIR) not in sys.path:
     sys.path.insert(0, str(MODULE_DIR))
 
-from header_callable_disposition import HeaderCallableDispositionError, load_scope_cut_record  # noqa: E402
+from public_surface import PublicSurfaceError, load_exclusions  # noqa: E402
 
 
 EXPECTED_SCHEMA = "crabc.x86_64-selected-header-install-projection/v1"
@@ -318,9 +318,9 @@ def parse_contract(raw: Mapping[str, Any], contract_path: Path) -> ProjectionCon
         "selected public-header inventory count drifted",
     )
     try:
-        scope_cut = load_scope_cut_record(root / "compat" / "x86_64" / "header_callable_disposition.toml")
-    except HeaderCallableDispositionError as error:
-        raise ProjectionError(f"scope-cut record is invalid: {error}") from error
+        scope_cut = load_exclusions(root / "compat" / "x86_64" / "public-surface.toml")
+    except PublicSurfaceError as error:
+        raise ProjectionError(f"public-surface exclusions are invalid: {error}") from error
     scope_cut_headers = tuple(header for header in selected_headers if header in scope_cut.headers)
     _require(
         set(scope_cut_headers) == scope_cut.headers,

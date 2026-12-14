@@ -16,16 +16,16 @@ readonly MUSL_ROOT=/opt/musl-1.2.6
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
 readonly CANDIDATE_CC=/usr/bin/gcc
 readonly INVENTORY="$ROOT_DIR/compat/x86_64/public_headers.txt"
-readonly SCOPE_CUT_RECORD="$ROOT_DIR/compat/x86_64/header_callable_disposition.py"
+readonly PUBLIC_SURFACE_CHECK="$ROOT_DIR/compat/x86_64/public_surface.py"
 readonly CXX_CLOSURE_PROBE="$ROOT_DIR/compat/x86_64/header_cxx_closure.cpp"
 readonly REPORT_DIR="$ROOT_DIR/compat/reports/x86_64/candidate-header-closure"
 readonly REPORT_PATH="$REPORT_DIR/latest.tsv"
 readonly PROJECT_INCLUDE="$ROOT_DIR/include"
 readonly LINUX_UAPI_ROOT=/opt/linux-5.10-uapi
 readonly LINUX_UAPI_INCLUDE="$LINUX_UAPI_ROOT/include"
-# The counts are the pinned-musl baseline. Whole headers that the scope-cut
-# record (header_callable_disposition.toml) removes leave the project tree, so
-# the candidate and record counts are derived from it below.
+# The counts are the pinned-musl baseline. Headers excluded in
+# public-surface.toml leave the project tree, so the candidate and record
+# counts are derived from the exclusions below.
 readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183
 readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=190
 readonly EXPECTED_CANDIDATE_ONLY_HEADER_COUNT=7
@@ -369,7 +369,7 @@ done
 [ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
 [ -d "$PROJECT_INCLUDE" ] || fail "missing project include tree"
 [ -f "$INVENTORY" ] || fail "missing checked-in public-header inventory"
-[ -f "$SCOPE_CUT_RECORD" ] || fail "missing scope-cut record reader"
+[ -f "$PUBLIC_SURFACE_CHECK" ] || fail "missing public-surface checker"
 [ -f "$CXX_CLOSURE_PROBE" ] || fail "missing focused C++ header-closure probe"
 validate_profile_contract
 validate_oracle_not_applicable_contract
@@ -412,7 +412,7 @@ list_public_headers "$PROJECT_INCLUDE" > "$candidate_observed"
 if ! diff -u "$INVENTORY" "$pinned_observed"; then
     fail "checked-in inventory drifted from pinned musl 1.2.6 public headers"
 fi
-if ! python3 -B "$SCOPE_CUT_RECORD" --retained-public-headers "$pinned_observed" "$candidate_observed" \
+if ! python3 -B "$PUBLIC_SURFACE_CHECK" --retained-public-headers "$pinned_observed" "$candidate_observed" \
     > "$retained_pinned"; then
     fail "project public-header tree differs from the pinned musl inventory minus the recorded scope cuts"
 fi

@@ -277,7 +277,7 @@ class ElfFactReceiptTests(unittest.TestCase):
     def test_rebound_numeric_base_status_is_rejected_by_real_v1_reader(self):
         base = copy.deepcopy(self.base)
         base.update(schema=facts.inventory.SCHEMA, target=facts.inventory.TARGET,
-                    collector_sources={}, header_closure={}, commands={}, triage={})
+                    collector_sources={}, commands={}, triage={})
         base['status'] = {'classification': 'measurement-only-not-compatibility-or-promotion',
                           'family_completion': False, 'promotion_ready': False, 'public_support': 0}
         self.base_path.write_bytes(facts.inventory._stable_json(base))

@@ -107,7 +107,7 @@ require(
 require(
     work["target_family"] == "libc.headers-layouts"
     and work["target_obligations"]
-    == ["header-callable-disposition", "current-static-c-exports"]
+    == ["public-surface", "current-static-c-exports"]
     and work["target_verified_slice"] == "static-c-protocol-database",
     "protocol-database provider target obligation drifted",
 )
@@ -125,7 +125,6 @@ expected_source_owners = [
     "compat/x86_64/run_libc_protocol_database.sh",
     "compat/x86_64/static_c_abi_exports.txt",
     "compat/x86_64/header_callable_inventory.json",
-    "compat/x86_64/headers-layouts-foundation.toml",
     "compat/x86_64/parity.toml",
     "compat/x86_64/validate_parity_ledger.py",
     "compat/x86_64/tests/test_header_callable_inventory.py",

@@ -602,11 +602,8 @@ unsafe fn join_selected_worker_inner(
         self.assertIn("    madvise-reference) ;;", source)
         self.assertIn("    linux-5-10-uapi) ;;", source)
         self.assertIn("    candidate-header-closure) ;;", source)
-        self.assertIn("    headers-layouts-aggregate) ;;", source)
         self.assertIn("    installed-header-tree-closure) ;;", source)
         self.assertIn("    selected-header-install-projection) ;;", source)
-        self.assertIn("    header-callable-visibility-matrix) ;;", source)
-        self.assertIn("    header-callable-disposition) ;;", source)
         self.assertIn("    project-header-extension-policy) ;;", source)
         self.assertIn(
             "run_in_container bash /workspace/compat/x86_64/run_project_header_extension_policy.sh \"$@\"",
@@ -614,7 +611,6 @@ unsafe fn join_selected_worker_inner(
         )
         self.assertIn("    header-abi-matrix) ;;", source)
         self.assertIn("    header-record-layout-matrix) ;;", source)
-        self.assertIn("    header-declaration-macro-visibility-matrix) ;;", source)
         self.assertIn("    stat-ftw-header-source-form) ;;", source)
         self.assertIn("    param-header-source-form) ;;", source)
         self.assertIn("    math-tgmath-source-form) ;;", source)

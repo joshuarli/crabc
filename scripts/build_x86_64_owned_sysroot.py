@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.rust_toolchain import pinned_toolchain
 from scripts import native_build_tools
-from compat.x86_64 import source_seal
+from compat.x86_64 import public_surface, source_seal
 from compat.x86_64.native_runtime_profile import NativeRuntimeProfile
 from compat.x86_64.native_arch import native_arch
 TARGET = native_arch("x86_64")["target_triple"]
@@ -1524,6 +1524,10 @@ def build(output: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
         manifest = assemble(staged_output, inputs, source_before_build)
         if source_seal.product_source_digest(ROOT) != source_before_build:
             raise BuildError("owned static source changed during build")
+        try:
+            public_surface.check_product(staged_output, nm=producer_tool_path(inputs["producer_tools"], "llvm-nm"))
+        except public_surface.PublicSurfaceError as error:
+            raise BuildError(f"owned static product breaks its public surface: {error}") from error
         remove_owned_output(output)
         staged_output.replace(output)
         return manifest

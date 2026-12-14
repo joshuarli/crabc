@@ -97,8 +97,8 @@ an oracle, compiler, linker, or workload. The shared link validator may run
 `parity.toml` owns the family accounting and maps every capability of
 [`compat/crabc-rs/coverage.toml`](../crabc-rs/coverage.toml) to one family.
 The frozen AArch64 settlement and its derived parity inventory are historical
-records in Git, not gates. Change the capability ledger only with an
-owner-directed scope cut, recorded in `header_callable_disposition.toml`.
+records in Git, not gates. Remove a capability's symbols only with an
+owner-directed exclusion in [public-surface.toml](public-surface.toml).
 
 [parity.toml](parity.toml) is the authoritative finite capability/family
 mapping and promotion ledger. Every capability is mapped exactly once; every
@@ -378,8 +378,9 @@ implementation and qualification remain paused, and native mimalloc work follows
 - `compat/x86_64/`: probes, manifests, ledgers, validators, fixtures, and
   product state. Keep durable evidence beside its owning contract.
 - `parity.toml`: finite family accounting.
-- `header_callable_disposition.toml` `missing_reference_declaration_group`:
-  the single record of owner-directed scope cuts.
+- `public-surface.toml`: the retained public headers and callables of the
+  owned product and the owner-directed exclusions; see
+  [the contract](../../docs/evidence/x86-aarch64-parity-inventory.md#public-surface-contract).
 - `compat/*/README.md`, `docs/design/`, and `docs/evidence/`: harness
   mechanics, architecture, and durable rationale.
 - `COMPATIBILITY.md`: generated dashboard; never edit by hand.

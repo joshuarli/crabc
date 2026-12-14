@@ -30,9 +30,8 @@ class MetadataTests(unittest.TestCase):
             report["upstream"]["revision"],
             "cf67411d572468d5fc39e8ac8b4e649ae3e5e9ec",
         )
-        self.assertEqual(report["coverage"]["reference_count"], 1647)
-        self.assertEqual(report["coverage"]["candidate_count"], 1673)
-        self.assertEqual(report["coverage"]["candidate_only_count"], 26)
+        coverage = report["coverage"]
+        self.assertEqual(coverage["reference_count"], coverage["candidate_count"] - coverage["candidate_only_count"])
         self.assertEqual(report["production_dependencies"], [])
         self.assertFalse(report["direct_c_abi_errno_roundtrip"])
 
@@ -65,11 +64,9 @@ class CoverageLedgerTests(unittest.TestCase):
         coverage = harness.validate_coverage(ledger)
         candidate = set(ledger["dynamic_exports"]["candidate_symbols"])
         self.assertTrue(coverage["ledger_green"])
-        self.assertEqual(coverage["symbol_count"], 1673)
-        self.assertEqual(
-            coverage["scope_cut_symbol_count"], len(harness.recorded_scope_cut_symbols() & candidate)
-        )
-        self.assertEqual(coverage["classified_symbol_count"] + coverage["scope_cut_symbol_count"], 1673)
+        self.assertEqual(coverage["symbol_count"], len(candidate))
+        self.assertEqual(coverage["excluded_symbol_count"], len(harness.excluded_symbols() & candidate))
+        self.assertEqual(coverage["classified_symbol_count"] + coverage["excluded_symbol_count"], len(candidate))
         self.assertEqual(coverage["unclassified_symbol_count"], 0)
         self.assertEqual(coverage["unclassified_capability_count"], 0)
 
@@ -78,18 +75,18 @@ class CoverageLedgerTests(unittest.TestCase):
 
         ledger = self.ledger()
         self.assertIn("getdate_err", ledger["dynamic_exports"]["candidate_symbols"])
-        self.assertIn("getdate_err", harness.recorded_scope_cut_symbols())
+        self.assertIn("getdate_err", harness.excluded_symbols())
         harness.validate_coverage(ledger)
 
         with mock.patch.object(
-            harness, "recorded_scope_cut_symbols", return_value=harness.recorded_scope_cut_symbols() - {"getdate_err"}
+            harness, "excluded_symbols", return_value=harness.excluded_symbols() - {"getdate_err"}
         ):
             with self.assertRaisesRegex(harness.HarnessError, "no semantic capability: getdate_err"):
                 harness.validate_coverage(ledger)
 
         ledger = self.ledger()
         self.capability(ledger, "pattern.fnmatch")["symbols"].append("getdate_err")
-        with self.assertRaisesRegex(harness.HarnessError, "still own recorded scope-cut symbols: getdate_err"):
+        with self.assertRaisesRegex(harness.HarnessError, "still own excluded symbols: getdate_err"):
             harness.validate_coverage(ledger)
 
     def test_private_loader_tls_bridges_are_candidate_only_and_owned(self) -> None:

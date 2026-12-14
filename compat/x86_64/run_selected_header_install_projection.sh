@@ -2,7 +2,7 @@
 # Private native Linux/x86-64 selected installed-header projection diagnostic.
 #
 # This materializes only the pinned 183-path musl public surface (minus the
-# headers the scope-cut record removes) plus the
+# headers excluded in public-surface.toml) plus the
 # project-owned private bits/** dependencies.  The shared include/ source tree
 # is intentionally not changed: its eight project-only non-bits paths are
 # fail-closed exclusions from this one x86 projection.  This proves isolated

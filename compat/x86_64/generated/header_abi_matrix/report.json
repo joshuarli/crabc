@@ -88975,7 +88975,6 @@
       "compat/x86_64/header_callable_extension_contract.py",
       "compat/x86_64/tests/test_header_callable_extension_contract.py",
       "compat/x86_64/public_headers.txt",
-      "compat/x86_64/headers-layouts-foundation.toml",
       "compat/x86_64/parity.toml",
       "compat/x86_64/validate_parity_ledger.py",
       "scripts/dev-x86_64.sh"

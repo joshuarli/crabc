@@ -22,11 +22,8 @@ TEST_ENVIRONMENT = "linux-x86_64"
 
 ROOT = Path(__file__).resolve().parents[3]
 INVENTORY_PATH = ROOT / "compat" / "x86_64" / "header_callable_inventory.py"
-AUDIT_PATH = ROOT / "compat" / "x86_64" / "header_callable_linkage_audit.py"
-RUNNER = ROOT / "compat" / "x86_64" / "run_header_callable_linkage_audit.sh"
 CHECKED_INVENTORY = ROOT / "compat" / "x86_64" / "header_callable_inventory.json"
 IMAGE_LOCK = ROOT / "docker" / "image" / "sources.lock.json"
-DISPATCHER = ROOT / "scripts" / "dev-x86_64.sh"
 LINKAGE_SPEC_AST_FIXTURE = (
     ROOT
     / "compat"
@@ -47,7 +44,6 @@ def load_module(name: str, path: Path):
 
 
 INVENTORY = load_module("header_callable_inventory_test", INVENTORY_PATH)
-AUDIT = load_module("header_callable_linkage_audit_test", AUDIT_PATH)
 
 
 class HeaderCallableInventoryTests(unittest.TestCase):
@@ -1909,107 +1905,6 @@ class HeaderCallableInventoryTests(unittest.TestCase):
         self.assertTrue(unix_mechanisms <= planned["x86-owned-static-runtime"])
         self.assertFalse(unix_mechanisms & set(partition["unprovided"]["members"]))
         self.assertFalse(unix_mechanisms & set(partition["default_static"]["members"]))
-
-    @unittest.skipUnless(all(shutil.which(tool) for tool in ("cc", "ar", "ld", "nm")), "requires native binutils and C compiler")
-    def test_audit_uses_ordinary_archive_extraction_and_reports_finite_complement(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            source = root / "available.c"
-            object_path = root / "available.o"
-            archive = root / "libcandidate.a"
-            exports = root / "exports.txt"
-            inventory = root / "inventory.json"
-            source.write_text("int available(void) { return 7; }\n", encoding="utf-8")
-            subprocess.run(["cc", "-c", str(source), "-o", str(object_path)], check=True)
-            subprocess.run(["ar", "rcs", str(archive), str(object_path)], check=True)
-            exports.write_text("# ratchet\navailable\n", encoding="utf-8")
-            inventory.write_text(
-                json.dumps(
-                    {
-                        "schema": AUDIT.INVENTORY_SCHEMA,
-                        "inputs": {},
-                        "callables": [
-                            {
-                                "tree": "candidate",
-                                "profile": "c11-gnu",
-                                "classification": "external",
-                                "declaration_kind": "function",
-                                "name": "available",
-                            },
-                            {
-                                "tree": "candidate",
-                                "profile": "c11-gnu",
-                                "classification": "external",
-                                "declaration_kind": "function",
-                                "name": "not_ratcheted",
-                            },
-                        ],
-                        "callable_provider_partition": {
-                            "kind": "candidate-external-callable-feature-archive-provider-partition",
-                            "default_static": {"members": ["available"]},
-                            "verified_feature_archives": [],
-                            "declared_unverified_feature_archives": [],
-                            "unprovided": {"members": ["not_ratcheted"]},
-                            "replacement_variants": [],
-                        },
-                    }
-                ),
-                encoding="utf-8",
-            )
-
-            report = AUDIT.audit_inventory_file(inventory, exports, archive)
-
-        self.assertEqual(report["static_export_complement"]["members"], ["not_ratcheted"])
-        self.assertEqual(report["archive_extraction"], [
-            {
-                "detail": "ordinary ld -r extraction defined the requested function",
-                "status": "extracted",
-                "symbol": "available",
-            }
-        ])
-        self.assertFalse(report["summary"]["complete"])
-        self.assertIn("static export complement is nonempty", report["summary"]["incomplete_reasons"])
-        self.assertIn(
-            "one or more candidate external callables have no declared archive provider",
-            report["summary"]["incomplete_reasons"],
-        )
-
-    def test_runner_is_an_explicit_red_audit_not_a_dispatcher_or_whole_archive_proxy(self) -> None:
-        result = subprocess.run(
-            ["bash", "-n", str(RUNNER)],
-            cwd=ROOT,
-            check=False,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(stat.S_IMODE(RUNNER.stat().st_mode), 0o755)
-        runner = RUNNER.read_text(encoding="utf-8")
-        for phrase in (
-            "run_musl_oracle.sh",
-            "run_linux_5_10_uapi.sh",
-            "header_callable_inventory.py",
-            "--check",
-            "header_callable_linkage_audit.py",
-            "--allow-incomplete",
-            "x86 header callable linkage audit: INCOMPLETE",
-            "refuses emulation",
-        ):
-            self.assertIn(phrase, runner)
-        self.assertNotIn("scripts/dev-x86_64.sh", runner)
-
-    def test_dispatcher_exposes_the_audit_without_claiming_completion(self) -> None:
-        source = DISPATCHER.read_text(encoding="utf-8")
-
-        self.assertIn("header-callable-linkage-audit", source)
-        self.assertIn("    header-callable-linkage-audit) ;;", source)
-        self.assertIn("run_header_callable_linkage_audit()", source)
-        self.assertIn(
-            '    header-callable-linkage-audit)\n        [ "$#" -eq 0 ] || fail "header-callable-linkage-audit takes no arguments"',
-            source,
-        )
-
 
 if __name__ == "__main__":
     unittest.main()

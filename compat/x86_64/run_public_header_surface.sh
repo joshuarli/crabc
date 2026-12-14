@@ -16,12 +16,12 @@ readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly MUSL_ROOT=/opt/musl-1.2.6
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
 readonly INVENTORY="$ROOT_DIR/compat/x86_64/public_headers.txt"
-readonly SCOPE_CUT_RECORD="$ROOT_DIR/compat/x86_64/header_callable_disposition.py"
+readonly PUBLIC_SURFACE_CHECK="$ROOT_DIR/compat/x86_64/public_surface.py"
 readonly REPORT_DIR="$ROOT_DIR/compat/reports/x86_64/public-header-surface"
 readonly REPORT_PATH="$REPORT_DIR/latest.tsv"
-# The pinned-musl counts are the reference baseline. Whole headers that the
-# scope-cut record removes (header_callable_disposition.toml) leave the project
-# tree, so the candidate and per-status expectations are derived from it below.
+# The pinned-musl counts are the reference baseline. Headers excluded in
+# public-surface.toml leave the project tree, so the candidate and per-status
+# expectations are derived from the exclusions below.
 readonly EXPECTED_PINNED_PUBLIC_HEADER_COUNT=183
 readonly BASELINE_CANDIDATE_PUBLIC_HEADER_COUNT=190
 readonly BASELINE_COMPILE_OK_COUNT=180
@@ -123,7 +123,7 @@ done
 [ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
 [ -d "$ROOT_DIR/include" ] || fail "missing project include tree"
 [ -f "$INVENTORY" ] || fail "missing checked-in public-header inventory"
-[ -f "$SCOPE_CUT_RECORD" ] || fail "missing scope-cut record reader"
+[ -f "$PUBLIC_SURFACE_CHECK" ] || fail "missing public-surface checker"
 
 # The inventory relies on the exact source-built oracle, not Alpine headers.
 bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
@@ -148,7 +148,7 @@ if ! diff -u "$INVENTORY" "$pinned_observed"; then
     fail "checked-in inventory drifted from pinned musl 1.2.6 public headers"
 fi
 
-if ! python3 -B "$SCOPE_CUT_RECORD" --retained-public-headers "$pinned_observed" "$candidate_observed" \
+if ! python3 -B "$PUBLIC_SURFACE_CHECK" --retained-public-headers "$pinned_observed" "$candidate_observed" \
     > "$retained_pinned"; then
     fail "project public-header tree differs from the pinned musl inventory minus the recorded scope cuts"
 fi

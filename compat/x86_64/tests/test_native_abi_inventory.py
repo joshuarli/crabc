@@ -276,7 +276,7 @@ class NativeAbiInventoryRetainedInputTests(unittest.TestCase):
 
     def test_public_replay_requires_false_booleans_for_measurement_status(self) -> None:
         report = dict.fromkeys((
-            'collector_execution_source', 'collector_sources', 'header_closure', 'product_provenance',
+            'collector_execution_source', 'collector_sources', 'product_provenance',
             'inputs', 'tools', 'commands', 'inventories', 'triage'), {})
         report.update(schema=inventory.SCHEMA, target=inventory.TARGET,
                       image='crabc-core-evidence@sha256:' + 'a' * 64)
@@ -393,10 +393,7 @@ class NativeAbiInventoryRetainedInputTests(unittest.TestCase):
         (header_root / "second.h").unlink()
         pinned["headers"] = [pinned["headers"][0]]
 
-        source_records = {
-            "compat/x86_64/headers_layouts_aggregate.py": {},
-            "compat/x86_64/generated/headers_layouts_aggregate/report.json": {},
-        }
+        source_records = {}
         report = {
             "schema": inventory.SCHEMA,
             "status": {
@@ -409,16 +406,6 @@ class NativeAbiInventoryRetainedInputTests(unittest.TestCase):
             "image": "crabc-core-evidence@sha256:" + "a" * 64,
             "collector_execution_source": {},
             "collector_sources": source_records,
-            "header_closure": {
-                "owner_source": "compat/x86_64/headers_layouts_aggregate.py",
-                "owner_report": "compat/x86_64/generated/headers_layouts_aggregate/report.json",
-                "source_identity": {},
-                "report_identity": {},
-                "meaning": (
-                    "routes the existing native header-closure source/report identity; "
-                    "this inventory does not claim header declaration evidence"
-                ),
-            },
             "product_provenance": {},
             "inputs": {"pinned_musl": pinned, "static_product": {}, "dynamic_product": {}},
             "tools": {},

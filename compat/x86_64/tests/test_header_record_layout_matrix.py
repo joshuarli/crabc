@@ -32,9 +32,7 @@ def load_module(name: str, path: Path):
 
 
 MATRIX = load_module("header_record_layout_matrix_test", MATRIX_PATH)
-DISPOSITION = load_module(
-    "header_callable_disposition_layout_test", ROOT / "compat" / "x86_64" / "header_callable_disposition.py"
-)
+SURFACE = load_module("public_surface_layout_test", ROOT / "compat" / "x86_64" / "public_surface.py")
 
 
 class HeaderRecordLayoutMatrixTests(unittest.TestCase):
@@ -366,26 +364,10 @@ Layout: <ASTRecordLayout
                 "size": size, "alignment": 8, "fields": [],
             }
 
-        recorded = DISPOSITION.ScopeCutRecord(
-            DISPOSITION.missing_reference_groups(
-                [
-                    {
-                        "id": "scope-cut-example",
-                        "semantic_family": "libc.c-abi-compat",
-                        "resolution": "scope-cut",
-                        "source_oracle": "Pinned musl 1.2.6 example.h",
-                        "reason": "No consumer references the declarations.",
-                        "headers": [],
-                        "members": [],
-                        "declarations": [
-                            {"kind": "record", "name": "example_data"},
-                            {"kind": "typedef", "name": "ANONYMOUS"},
-                        ],
-                    }
-                ],
-                None,
-            )
-        )
+        recorded = SURFACE.Exclusions((SURFACE.Exclusion(
+            "example", "No consumer references the declarations.",
+            declarations=(("record", "example_data"), ("typedef", "ANONYMOUS")),
+        ),))
         kept, named, anonymous, unrecorded = record("kept", None), record("example_data", None), record(None, "ANONYMOUS"), record("other", None)
         reference = [kept, named, anonymous, unrecorded]
 
@@ -393,7 +375,7 @@ Layout: <ASTRecordLayout
 
         self.assertEqual([entry["key"] for entry in cut], [named["key"], anonymous["key"]])
         self.assertEqual(MATRIX.compare_records([kept], retained)["reference_only"], [unrecorded["key"]])
-        unrecorded_retained, unrecorded_cut = MATRIX.split_scope_cut_records(reference, DISPOSITION.ScopeCutRecord())
+        unrecorded_retained, unrecorded_cut = MATRIX.split_scope_cut_records(reference, SURFACE.Exclusions())
         self.assertEqual((unrecorded_cut, len(unrecorded_retained)), ([], 4))
         self.assertEqual(
             MATRIX.compare_records([kept], unrecorded_retained)["reference_only_count"],

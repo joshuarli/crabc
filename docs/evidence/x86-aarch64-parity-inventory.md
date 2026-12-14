@@ -21,32 +21,45 @@ The frozen AArch64 settlement (`aarch64_frozen_baseline.json`, its transition
 chain and the derived `aarch64_parity_inventory.json`) was retired as a gate on
 2026-12-14; its history stays in Git.
 
-## Scope cuts
+## Public-surface contract
 
-The owner directed on 2026-12-13 that N3 move from musl-parity accounting to
-consumer-driven acceptance.
+`compat/x86_64/public-surface.toml` is the one active contract for the
+public surface of the owned product. It lists:
 
-The scope-cut record is the `missing_reference_declaration_group` array in
-`compat/x86_64/header_callable_disposition.toml`. Each group names the
-pinned-musl callables (`members`) and whole public headers (`headers`) the
-owner removed, the reason, and the owning parity family. The pinned-musl
-public-header inventory (`public_headers.txt`, 183 paths) and the finite
-baselines in `validate_parity_ledger.py` stay unchanged as the musl
-reference. The callable visibility, declaration ABI, record-layout and
-declaration/macro matrices keep one row per pinned or project-only header
-and profile. A recorded cut header's rows become `scope-cut` rows that
-carry only the reference evidence. A recorded cut callable leaves its
-retained rows in a separate `scope_cut` list. The validator derives each
-expected summary from the baseline: the cut rows and callables move out of
-`matched` into the scope-cut counts, and every other count stays fixed. A
-callable or header that leaves the tree without a group still shows up as a
-reference-only difference or a missing pinned header and fails. A group whose
-callables are still declared fails too. A group may also list `declarations`:
-the `enum`, `macro`, `record`, `typedef` and `variable` declarations it
-removes from a header the project keeps, each as a `kind` and `name`. The ABI
-matrix lists a cut declaration under the row's `scope_cut` and the record-layout
-matrix lists a cut record layout the same way; neither counts it as a
-difference, and both fail when the candidate still declares it or when no pinned
-header declares it. A declaration removed without a record is a reference-only
-difference and fails. A callable-only group needs no `declarations`, and a
-group that removes only declarations needs no `members`.
+- `headers`: every public header the product installs. The Linux UAPI tree
+  under `crabc-linux-uapi/` is installed separately and is not listed.
+- `callables`: every external callable those headers declare that the
+  product's `libc.a` defines.
+- `[[exclusion]]`: each interface the owner removed, with an `id`, a
+  `reason`, and the `headers`, `callables`, `macro_callables`,
+  `declarations` (a `kind` and `name`) and `private_exports` it removes.
+
+`compat/x86_64/public_surface.py` checks the contract. Without arguments it
+reads `include/`. The owned static product build
+(`scripts/build_x86_64_owned_sysroot.py`) runs it on the staged product
+before publishing it, reading `usr/include` and the `llvm-nm` symbols of
+`usr/lib/libc.a`. The check fails when:
+
+- a retained header is missing, or an installed header is in neither list;
+- a retained callable is no longer declared, or `libc.a` does not define it
+  as a function (`T`, `W` or `i`);
+- an excluded header is still installed, an excluded name is still declared,
+  or an excluded callable or private export is still defined.
+
+A removal therefore lands with its exclusion, and an exclusion cannot outlive
+the interface it removes. A new header or callable is added to the lists in
+the change that adds it.
+
+The checks that compare against pinned musl 1.2.6 read the same exclusions.
+The candidate and installed-header-tree closures and the public-header surface
+runner subtract the excluded headers from the 183-path musl inventory. The
+declaration ABI and record-layout matrices list an excluded declaration under
+the row's `scope_cut` rather than counting it as a difference, and fail when
+the candidate still declares it. The rustix coverage harness rejects a
+capability of `compat/crabc-rs/coverage.toml` that owns an excluded symbol.
+
+On 2026-12-14 this contract replaced `header_callable_disposition.toml` and
+its scope-cut groups, the callable and declaration/macro visibility matrices,
+the header-layout foundation manifest and its aggregate, the provider-linkage
+audits, and the musl-baseline count pins of `validate_parity_ledger.py` and
+the coverage harness. Their history stays in Git.

@@ -56,10 +56,8 @@ complete shape. Function size/value changes are measurements; `OBJECT` and
 `TLS` size changes are explicit data-layout triage. None of those differences
 is an automatic compatibility decision.
 
-The existing native header-closure owner remains
-`compat/x86_64/headers_layouts_aggregate.py` and its report identity. This
-inventory routes that identity; simple header hashes are not declaration
-evidence. The corresponding collector, replay reader, and focused tests are
+Simple header hashes are not declaration evidence. The collector, replay
+reader, and focused tests are
 `compat/x86_64/native_abi_inventory.py`,
 `compat/x86_64/tests/test_native_abi_inventory.py`, and
 `compat/x86_64/tests/test_native_abi_inventory_dispatcher.py`.
