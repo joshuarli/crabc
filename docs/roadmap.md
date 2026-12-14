@@ -12,6 +12,32 @@ parity objective. This direction supersedes all conflicting earlier campaign,
 scope, allocator, parity and performance rules. No new runtime qualification is
 claimed by this roadmap change.
 
+**Owner direction, 2026-12-13: simplify the runtime and its qualification;
+qualify a usable crabc-native XSH/Laputa guest.** The narrow-go decision and
+the performance waiver stand. No ABI expansion, musl parity, new allocator or
+dynamic-linker work. In order:
+
+1. Finish the guest work in flight: joint guest step 4 as a bounded,
+   substantive XSH workload (process lifecycle, concurrency, filesystem, poll,
+   PID 1; loopback networking only if the guest supports it, with no new guest
+   devices), the Asterinas ext2 read-only fix, and Forge PR #8 (FRG-3).
+2. Treat the scope-cut settlement machinery as transitional. Consolidate the
+   active qualification contract around retained behavior, explicit
+   exclusions, owned artifacts and real consumers. Retire the frozen AArch64
+   settlement, the historical parity pins and the `plan.md` dependencies
+   (CRAB-23) as gates; their history stays in Git. Resolve CRAB-31: one
+   command per environment that passes at the head.
+3. Cut utmp whole: no consumer needs it, and tests do not set the product
+   contract. Keep C11 threads, which are ordinary standard C over the retained
+   pthreads.
+4. Investigate the `mdevd` and `mdevd-coldplug` boundary. Prefer static
+   builds or existing XSH/Laputa mechanisms; report the smallest path, with no
+   new libc or loader scope.
+5. Replay the current static product natively on AArch64 in its arm64 VM.
+
+FRG-2 and FRG-3 are tracked in Forge, not duplicated here. Allocator
+adaptation (N1), dynamic-linker work and broad performance work stay parked.
+
 **Owner addition, 2026-12-12: Forge integration and coevolution are in scope.**
 Use the shared Forge compiler/build path already used by XSH and Asterinas;
 improve its concrete crabc integration, codegen and cache correctness where
@@ -238,20 +264,14 @@ Not cut, with the reason:
   rows of `owned_static_replacement_probe.c`.
 
 **Joint guest qualification, 2026-12-13: steps 1, 2 and 3 pass; step 2 on fresh kernels under KVM.**
-Step 2 now passes on a fresh LLVM and Forge kernel pair under KVM and
+Step 2 passes on a fresh LLVM and Forge kernel pair under KVM and
 Firecracker ([evidence](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)).
-Its Forge backend is the unmerged freestanding x86 branch (Forge PR #8). The
-text below records why the original pins could not be used.
-The [run](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)
-pins reproducible Forge `--no-store` crabc-linked and musl-linked XSH builds.
-Both run startup and SQLite as `/init` on one fixed Asterinas kernel under
-QEMU TCG, and the missing-init negative holds. Step 2 is blocked: the pinned
-control and Forge-runtime kernels, their source commit and their initrds are
-lost, and no released Forge compiles `x86_64-unknown-none`
-([FRG-3](https://github.com/laputa-systems/forge/blob/main/TODO.md)). It needs
-a Forge backend with freestanding x86 support, either a release or an
-owner-approved review-branch pin, then a new kernel pair qualified on the
-Asterinas side and a runner that accepts the XSH initrd.
+The originally pinned kernels, their source commit and initrds were lost, so
+the pair is a fresh build. Its Forge backend is the freestanding x86 branch
+(Forge PR #8, FRG-3), since no released Forge compiled `x86_64-unknown-none`.
+Crabc-linked XSH `df64629c…` (after the N3 cuts) and the musl control give
+identical outcomes on both kernels. The Asterinas ext2 reader on a read-only
+device still writes inode atime and fails at unmount.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
 correctness gates on both native Linux architectures. Main ships C mimalloc;
