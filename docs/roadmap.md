@@ -2,6 +2,51 @@
 
 ## Status
 
+### Consumer-owned static runtime (P0)
+
+Start this narrow slice now, in parallel with the existing joint guest replay.
+Crabc owns the static Linux userspace runtime for XSH/Laputa on Linux and the
+Asterinas Linux ABI. Musl is the control and current shipping fallback, not
+the design target. The useful precedent is ClickHouse's
+[workload-owned libc](https://news.ycombinator.com/item?id=50861276), not a
+Cosmopolitan-style cross-platform product or a wholesale musl fork.
+
+1. **Keep one executable contract.** Use the existing public-surface manifest,
+   owned-link check and guest harness. Inventory actual XSH/PID 1, Rust std and
+   transitive native link/trace needs. Require a clean static ELF with exact
+   CRT, allocator and runtime providers; add negatives for a foreign provider
+   and a missing required symbol. Cut only demonstrably unused legacy,
+   locale, and non-reentrant APIs; unsupported features are explicit, not
+   successful stubs. Keep required text/UTF-8 behavior.
+2. **Test assumptions that a default libc hides.** First add deterministic
+   test-only clock offsets crossing 2038 (separate wall/monotonic clocks;
+   monotonic deltas, absolute timeouts and overflow), inspired by
+   [ClickHouse's clock fixture](https://github.com/ClickHouse/musl/pull/29).
+   Add inherited, sparse, high and recycled descriptor fixtures for XSH
+   spawn/redirection/poll, leaving standard descriptors and production
+   numbering intact. Use the existing harness or fixture setup rather than
+   production interposition. Cover resolver behavior only where named
+   consumers exercise it: use a controlled local fixture for timeout,
+   truncated replies, cancellation and IPv4/IPv6 selection. No daemon or
+   new guest device is a prerequisite.
+3. **Optimize named hotspots, not a synthetic libc score.** Attribute
+   startup, script execution and PID 1 traces before changing copy/fill or
+   string primitives; cover actual size/alignment distributions, page
+   boundaries and documented overlap semantics. Compare a same-source,
+   same-codegen musl build on the same kernel; then replay the exact Crabc
+   artifact against the existing Linux/Asterinas witnesses. Fast paths need
+   correct differential results and a measured gain on the named workload.
+   This is a narrow exception for proposed hot-path changes, not a new
+   general timing gate. Keep allocator adoption separate until XSH's
+   mimalloc successor is qualified; no new general-purpose allocator.
+4. **Harden only what ships.** Check the ELF and representative fault/stress
+   cases for the retained CRT, assembly, TLS and unwind contracts; evaluate
+   AArch64 BTI or other control-flow hardening only when the exact compiler
+   and kernel enforce it (see [ClickHouse's AArch64 BTI change](https://github.com/ClickHouse/musl/pull/24)).
+   A note or flag alone is not proof. Default runtime changes require
+   native x86-64 and arm64 receipts and the joint guest gate. No dynamic
+   linker, macOS libc, broad ABI parity, KVM requirement or fleet repin.
+
 **Owner direction, 2026-12-12: crabc is the native userspace runtime for XSH and
 Asterinas, not a general-purpose musl replacement.** Optimize for those two
 consumers on modern Linux and the Asterinas Linux ABI. Radically reduce the
