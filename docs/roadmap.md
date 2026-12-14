@@ -72,24 +72,29 @@ Cosmopolitan-style cross-platform product or a wholesale musl fork.
    Startup termination frames and narrow CFI exceptions need explicit
    justification; don't turn a flag into a blanket claim.
 
-#### Rustix boundary in the XSH consumer
+#### Co-develop Crabc and Rustix for owned userspace
 
-Keep [Laputa Rustix](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc) as the typed kernel interface and Crabc
-as the static userspace runtime for Rust std and C callers. Keep Rustix's raw
-Linux backend in the normal comparison. The raw fd operations and vDSO/syscall
-clock path do not exercise libc wrappers; a shift or descriptor policy in Crabc
-alone does not cover them. Keep `compat/rustix` as the source-level comparison
-for overlapping Rust APIs, not a reason to duplicate Rustix in `crabc-rs`.
+**Design decision:** the owned static Linux/Asterinas XSH and selected Laputa
+builds target Crabc as the normal runtime for [Laputa Rustix](https://github.com/laputa-systems/rustix/blob/main/AGENTS.md#xsh-and-crabc), Rust
+std and C. Rustix keeps its typed API and descriptor ownership; Crabc owns the
+retained libc policy. Start with Rustix's existing libc backend linked to the
+owned Crabc sysroot. No parallel Rust API, new backend or compile-time Crabc
+dependency in Rustix unless a proven consumer requirement cannot use that
+boundary. Raw Linux remains a control and a named exception for a required
+mechanism, not the preferred route for owned builds.
 
-Use the [existing XSH consumer gate](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas) on a fixed Linux kernel
-with an exact musl/Crabc pair. Record the effective backend and auxv feature
-for each linked Rustix package and the providers for live libc calls. Make the
-clock and descriptor witnesses exercise both the typed Rustix and libc/std
-paths, including passing a descriptor across the boundary. Test wrapper-local
-offsets and randomized fd fixtures separately; reserve claims about the whole
-guest for a fixture below both paths. Replay the exact candidate on Asterinas.
-Use an explicitly forced libc backend only to isolate a regression, not to
-make the normal candidate pass.
+First qualify clock observation/deadlines and fd handoff/reuse across
+Rustix, std and C in the [existing XSH gate](https://github.com/laputa-systems/xsh/blob/master/docs/roadmap.md#crabc-linked-xsh-on-asterinas). On one kernel compare
+raw Rustix + musl (current control), libc Rustix + musl (routing change only)
+and libc Rustix + Crabc (runtime change only). Keep source, allocator, compiler
+and workload fixed. Capture the actual backend and auxv selection for every
+linked Rustix package (owned and upstream), plus provider/link evidence. Test
+a Crabc clock fixture without changing the host clock. A `libc::syscall` call
+through Crabc still bypasses a typed libc wrapper: account for that and for
+any direct syscall/vDSO exceptions before claiming runtime policy coverage.
+Preserve fd identity, errno, CLOEXEC and deadlines; no fd remapping by default.
+Replay exact candidate bytes on Asterinas before expanding. No shipping pin
+or general Rustix crate default changes here.
 
 First delivery: [#35](https://github.com/joshuarli/crabc/pull/35) landed the
 2038/facade clock witnesses. Independent review slices:
