@@ -25,10 +25,13 @@ digest in `Descriptor.Digest`.
 The current toolchain is `nightly-2026-11-09`. The pinned x86 image is
 `sha256:b243d937bf906259565a2e3e1b4162a6d1162a5209405995b12a62a9beccd394`;
 the native arm image is
-`sha256:7b7cd03d19a2e65ea35addb5358bcb849dd935e8cb717581e42233356d40d683`.
+`sha256:f5297b84784eb45fd7360a7a216d9168e95021f1aab4314fb02096ab1afece48`.
 The arm image is built from `docker/Dockerfile.aarch64` and is not reproducible.
-It is the 2026-11-22 build from `6161b069d`, kept in the Mac's ctrs `crabc`
-devbox (moved from OrbStack with `docker save`/`docker load`); the interim `sha256:7ac9c379…` pin came from another host.
+It is a fresh 2026-12-14 build from `87bc00bc8` in the Mac's ctrs `crabc`
+devbox, saved there as
+`/work/crabc-images/sha256-f5297b84784eb45fd7360a7a216d9168e95021f1aab4314fb02096ab1afece48.tar`;
+after a devbox recreate, `docker load` that archive to restore the same ID.
+The earlier `sha256:7b7cd03d…` build was lost when the devbox was recreated.
 The authoritative image IDs are in `compat/x86_64/core_image.py`.
 
 The 2026-11-21 cold-capsule setup and two-build reproduction are historical:
