@@ -272,18 +272,33 @@ static void filesystem(const char *base)
     emit("fs chdir=%s cwd=%d realpath=%d fchdir=%s returned=%d\n", first, flag, other_flag, second, returned);
 
     descriptor = open(file, O_RDONLY | O_CLOEXEC);
-    flag = dup2(descriptor, 100) == 100 && (fcntl(100, F_GETFD) & FD_CLOEXEC) == 0;
-    other_flag = dup3(descriptor, 101, O_CLOEXEC) == 101 && (fcntl(101, F_GETFD) & FD_CLOEXEC) != 0;
+    /* Reserve explicit sparse targets before replacing them; never overwrite
+     * an arbitrary descriptor inherited by the fixture process. */
+    int sparse = fcntl(directory_descriptor, F_DUPFD_CLOEXEC, 64);
+    int farther = fcntl(directory_descriptor, F_DUPFD, 128);
+    if (sparse < 64 || farther < 128)
+        _exit(94);
+    flag = dup2(descriptor, sparse) == sparse && fcntl(sparse, F_GETFD) == 0;
+    other_flag = dup3(descriptor, farther, O_CLOEXEC) == farther &&
+        fcntl(farther, F_GETFD) == FD_CLOEXEC;
+    if (!flag || !other_flag || read(sparse, text, 1) != 1 ||
+        lseek(farther, 0, SEEK_CUR) != 1)
+        _exit(95);
     int duplicated = fcntl(descriptor, F_DUPFD_CLOEXEC, 200);
     int duplicated_ok = duplicated >= 200 && (fcntl(duplicated, F_GETFD) & FD_CLOEXEC) != 0;
     first = outcome(dup3(descriptor, descriptor, 0));
     second = outcome(fcntl(descriptor, F_SETFL, O_NONBLOCK));
     int nonblocking = (fcntl(descriptor, F_GETFL) & O_NONBLOCK) != 0;
-    third = outcome(close(100));
-    fourth = outcome(close(100));
+    third = outcome(close(sparse));
+    fourth = outcome(close(sparse));
+    int recycled = fcntl(directory_descriptor, F_DUPFD_CLOEXEC, sparse);
+    if (recycled != sparse || fstat(recycled, &status) != 0 ||
+        !S_ISDIR(status.st_mode) || lseek(farther, 0, SEEK_CUR) != 1)
+        _exit(96);
     emit("fs dup2=%d dup3=%d dupfd=%d dup3-same=%s setfl=%s nonblock=%d close=%s reclose=%s\n", flag,
         other_flag, duplicated_ok, first, second, nonblocking, third, fourth);
-    close(101);
+    close(recycled);
+    close(farther);
     close(duplicated);
     close(descriptor);
     close(directory_descriptor);
