@@ -15,6 +15,8 @@ import unittest
 from unittest import mock
 from product_fixture import requires_debug_dynamic_product, write_compatibility_provenance
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 PATH = ROOT / "compat/x86_64/compiler_helper_evidence.py"
 SPEC = importlib.util.spec_from_file_location("compiler_helper_evidence_test", PATH)

@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[2]
 DISPATCHER = ROOT / "scripts/dev-x86_64.sh"
 

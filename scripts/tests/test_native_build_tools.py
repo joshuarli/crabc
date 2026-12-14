@@ -8,6 +8,8 @@ import tempfile
 from unittest import mock
 import sys
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from scripts import native_build_tools as tools

@@ -164,8 +164,9 @@ environment for the target architecture. Never run `scripts/dev.sh` or emulate A
 
 ```sh
 scripts/lanes/rust-check.sh cargo check -q --locked -p <non-allocator-crate>
-python3 -B scripts/test_python.py --module <dispatcher_test.py>
-scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --module <toolchain_test.py>
+python3 -B scripts/test_python.py --module <test.py>
+python3 -B scripts/test_python.py --all
+scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all
 python3 compat/x86_64/validate_parity_ledger.py
 ./scripts/dev-x86_64.sh campaign-status
 ./scripts/dev-x86_64.sh qualification-candidate --work DIR --profile correctness
@@ -268,13 +269,28 @@ leaves the x86 side for a later native x86-64 phase.
 
 The commands are listed in [AGENTS.md](../AGENTS.md#commands).
 
-Python harness modules have two homes. Modules that drive the dispatcher or
-container launcher (`*_dispatch*`, promotion phases, the resolver network
-gate) run on the host. Modules that compile or inspect objects need the
-image's `gcc`, binutils and pinned Rust toolchain; run them through
-`rust-check.sh` from a worktree prepared by `scripts/lanes/prepare-worktree.sh`.
-A missing-tool failure on the host or a path/Docker failure in the image is
-the wrong environment, not a pass; rerun the module where it belongs.
+A Python harness module that cannot run everywhere names its environment in a
+module-level `TEST_ENVIRONMENT` string. `scripts/test_python.py` reads it
+without importing the module and skips the module elsewhere, printing the
+reason. The values are:
+
+- `host`: outside the pinned image (the macOS host or a Linux host);
+- `linux-x86_64`: native Linux/x86-64, on the host or in the pinned image;
+- `image`: the pinned image, through `rust-check.sh` from a worktree
+  prepared by `scripts/lanes/prepare-worktree.sh`;
+- `image-offline`: the pinned image started without network,
+  `CRABC_RUST_CHECK_NETWORK=none scripts/lanes/rust-check.sh ...`;
+- `linux-host`: a Linux/x86-64 host outside the image, with Docker and the
+  pinned image;
+- `aarch64`: native Linux/AArch64, in the arm64 Linux VM;
+- `supplied-product`: run only by the runner that supplies its installed
+  product.
+
+A module without the attribute runs everywhere. `--all` selects every
+tracked `test_*.py`. It exits 0 at the head on the macOS host, in the pinned
+image on the x86-64 Linux host, and in that image without network. A module
+that fails in an environment it does not need declares its environment; a
+failure in its declared environment is a real failure.
 The placeholders above require the actual touched crate/test. Full legacy
 profile checks are regression tools, not permission to run allocator campaigns.
 The full correctness command is the integrated milestone, not a per-edit loop.

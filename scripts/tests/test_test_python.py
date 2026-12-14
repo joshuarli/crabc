@@ -29,6 +29,14 @@ sys.modules[SPEC.name] = RUNNER_MODULE
 SPEC.loader.exec_module(RUNNER_MODULE)
 
 
+class EveryEnvironment:
+    def satisfies(self, required: object) -> bool:
+        return True
+
+
+EVERY_ENVIRONMENT = EveryEnvironment()
+
+
 class PythonTestRunnerTests(unittest.TestCase):
     """Exercise runner behavior through its public process boundary."""
 
@@ -496,7 +504,7 @@ class StoppedSelectionTests(unittest.TestCase):
         discovered = RUNNER_MODULE.shardable_case_ids(
             ROOT / RUNNER_MODULE.PARITY_LEDGER_TEST_MODULE
         )
-        jobs = RUNNER_MODULE.select_jobs(arguments)
+        jobs = RUNNER_MODULE.select_jobs(arguments, EVERY_ENVIRONMENT)[0]
 
         self.assertGreater(len(discovered), 50)
         self.assertEqual(
@@ -520,7 +528,7 @@ class StoppedSelectionTests(unittest.TestCase):
         discovered = RUNNER_MODULE.shardable_case_ids(
             ROOT / RUNNER_MODULE.PARITY_LEDGER_TEST_MODULE
         )
-        jobs = RUNNER_MODULE.select_jobs(arguments)
+        jobs = RUNNER_MODULE.select_jobs(arguments, EVERY_ENVIRONMENT)[0]
 
         parity_jobs = [job for job in jobs if job.module == ROOT / RUNNER_MODULE.PARITY_LEDGER_TEST_MODULE]
         ordinary_jobs = [job for job in jobs if job.module != ROOT / RUNNER_MODULE.PARITY_LEDGER_TEST_MODULE]
@@ -545,7 +553,7 @@ class StoppedSelectionTests(unittest.TestCase):
             ROOT / RUNNER_MODULE.PARITY_LEDGER_TEST_MODULE
         )
 
-        jobs = RUNNER_MODULE.select_jobs(arguments)
+        jobs = RUNNER_MODULE.select_jobs(arguments, EVERY_ENVIRONMENT)[0]
 
         self.assertEqual(tuple(case_id for job in jobs for case_id in job.case_ids), discovered)
         self.assertTrue(
@@ -557,7 +565,7 @@ class StoppedSelectionTests(unittest.TestCase):
         arguments = RUNNER_MODULE.parse_args(["--module", module, "--jobs", "4"])
         discovered = RUNNER_MODULE.shardable_case_ids(ROOT / module)
 
-        jobs = RUNNER_MODULE.select_jobs(arguments)
+        jobs = RUNNER_MODULE.select_jobs(arguments, EVERY_ENVIRONMENT)[0]
 
         bound = RUNNER_MODULE.CASE_SHARDED_MODULES[module]
         self.assertLess(bound, len(discovered))
@@ -571,7 +579,7 @@ class StoppedSelectionTests(unittest.TestCase):
         )
 
         with self.assertRaisesRegex(RUNNER_MODULE.TestPythonError, "case sharding without --case is limited"):
-            RUNNER_MODULE.select_jobs(arguments)
+            RUNNER_MODULE.select_jobs(arguments, EVERY_ENVIRONMENT)[0]
 
     def test_no_case_sharding_keeps_the_audited_module_monolithic(self) -> None:
         arguments = RUNNER_MODULE.parse_args(
@@ -585,9 +593,77 @@ class StoppedSelectionTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            RUNNER_MODULE.select_jobs(arguments),
+            RUNNER_MODULE.select_jobs(arguments, EVERY_ENVIRONMENT)[0],
             [RUNNER_MODULE.TestJob(ROOT / RUNNER_MODULE.PARITY_LEDGER_TEST_MODULE)],
         )
+
+    def test_modules_outside_their_environment_are_skipped_with_a_reason(self) -> None:
+        suite = self.fixture_root / "environments"
+        suite.mkdir()
+        (suite / "test_anywhere.py").write_text(
+            "import unittest\n\nclass Anywhere(unittest.TestCase):\n"
+            "    def test_runs(self):\n        pass\n",
+            encoding="utf-8",
+        )
+        (suite / "test_supplied.py").write_text(
+            'TEST_ENVIRONMENT = "supplied-product"\nraise RuntimeError("must not be imported")\n',
+            encoding="utf-8",
+        )
+
+        result = self.invoke("--directory", self.relative(suite), "--jobs", "1")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(
+            f"SKIPPED {self.relative(suite / 'test_supplied.py')} (needs the runner that supplies",
+            result.stdout,
+        )
+        summary = json.loads((self.only_run_root() / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual([row["module"] for row in summary["modules"]],
+                         [self.relative(suite / "test_anywhere.py")])
+        self.assertEqual(
+            [(row["module"], row["environment"]) for row in summary["environment_skips"]],
+            [(self.relative(suite / "test_supplied.py"), "supplied-product")],
+        )
+
+    def test_an_unknown_or_computed_environment_fails_selection(self) -> None:
+        for body in ('TEST_ENVIRONMENT = "moon"\n', 'TEST_ENVIRONMENT = "im" + "age"\n'):
+            with self.subTest(body=body):
+                module = self.write_module("test_environment_value.py", body)
+                result = self.invoke("--module", self.relative(module), "--jobs", "1")
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn("TEST_ENVIRONMENT", result.stderr)
+
+    def test_environment_requirements_follow_the_host_facts(self) -> None:
+        environment = RUNNER_MODULE.TestEnvironment
+        host = RUNNER_MODULE.HostEnvironment
+        image = host(linux=True, machine="x86_64", in_pinned_image=True, offline=False, docker=False)
+        offline_image = host(linux=True, machine="x86_64", in_pinned_image=True, offline=True, docker=False)
+        linux_host = host(linux=True, machine="x86_64", in_pinned_image=False, offline=False, docker=True)
+        mac = host(linux=False, machine="arm64", in_pinned_image=False, offline=False, docker=True)
+        arm = host(linux=True, machine="aarch64", in_pinned_image=False, offline=False, docker=True)
+        expected = {
+            environment.HOST: (False, False, True, True, True),
+            environment.LINUX_X86_64: (True, True, True, False, False),
+            environment.IMAGE: (True, True, False, False, False),
+            environment.IMAGE_OFFLINE: (False, True, False, False, False),
+            environment.LINUX_HOST: (False, False, True, False, False),
+            environment.AARCH64: (False, False, False, False, True),
+            environment.SUPPLIED_PRODUCT: (False, False, False, False, False),
+        }
+        for required, outcomes in expected.items():
+            with self.subTest(required=required):
+                self.assertEqual(
+                    tuple(candidate.satisfies(required)
+                          for candidate in (image, offline_image, linux_host, mac, arm)),
+                    outcomes,
+                )
+
+    def test_all_selects_tracked_test_modules_except_the_runner(self) -> None:
+        modules = RUNNER_MODULE.select_modules(RUNNER_MODULE.parse_args(["--all"]))
+
+        self.assertIn(ROOT / "scripts/tests/test_test_python.py", modules)
+        self.assertNotIn(RUNNER, modules)
+        self.assertTrue(all(module.name.startswith("test_") for module in modules))
 
     def test_worker_progress_uses_the_last_complete_checkpoint(self) -> None:
         log = self.fixture_root / "worker-progress.log"

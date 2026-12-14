@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "image"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER = ROOT / "compat" / "x86_64" / "run_installed_header_tree_closure.sh"

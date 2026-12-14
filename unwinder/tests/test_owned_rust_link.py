@@ -10,6 +10,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 spec = importlib.util.spec_from_file_location(
     "owned_rust_link", Path(__file__).parents[1] / "owned_rust_link.py"

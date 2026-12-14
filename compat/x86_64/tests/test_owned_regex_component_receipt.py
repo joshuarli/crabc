@@ -16,6 +16,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 MODULE = ROOT / "compat/x86_64/owned_regex_component_receipt.py"

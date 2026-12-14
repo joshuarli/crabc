@@ -22,6 +22,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "supplied-product"
+
 
 CRT_ROOT = Path(__file__).resolve().parents[1]
 ROOT = CRT_ROOT.parent

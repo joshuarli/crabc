@@ -25,8 +25,9 @@ Run focused builds and native tests in the pinned x86 images. See [check environ
 
 ```sh
 scripts/lanes/rust-check.sh cargo check -q --locked -p <non-allocator-crate>
-python3 -B scripts/test_python.py --module <dispatcher_test.py>
-scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --module <toolchain_test.py>
+python3 -B scripts/test_python.py --module <test.py>
+python3 -B scripts/test_python.py --all
+scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all
 python3 compat/x86_64/validate_parity_ledger.py
 ./scripts/dev-x86_64.sh campaign-status
 ./scripts/dev-x86_64.sh qualification-candidate --work .work/x86_64/feature-complete --profile correctness

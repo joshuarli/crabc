@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER = ROOT / "compat/x86_64/run_owned_math_long_double_completion.sh"

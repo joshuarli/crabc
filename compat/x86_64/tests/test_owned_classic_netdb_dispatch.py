@@ -43,6 +43,8 @@ run_owned_classic_netdb_probe "$@"
         self.assertIsNotNone(function)
         script = "set -eu\n" + function.group() + "\n" + """
 prepare_work_dir() { :; }
+fail() { printf '%s\\n' "$*" >&2; exit 1; }
+image_inspect_format='{{.Id}}'
 docker() {
     if [ "$1" = image ]; then
         printf '%s\\n' 'sha256:4444444444444444444444444444444444444444444444444444444444444444'

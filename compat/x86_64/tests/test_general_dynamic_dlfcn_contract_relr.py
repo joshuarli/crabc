@@ -6,6 +6,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "image"
+
 ROOT = Path(__file__).resolve().parents[3]
 PACKER = ROOT / "compat/x86_64/general_dynamic_dlfcn_contract_relr.py"
 sys.path.insert(0, str(ROOT / "scripts"))

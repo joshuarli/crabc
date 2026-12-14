@@ -17,6 +17,8 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "compat/allocator/x86_64_aligned_overalloc_realloc_evidence.py"
 spec = importlib.util.spec_from_file_location("aligned_overalloc_evidence", SCRIPT)

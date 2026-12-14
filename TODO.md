@@ -83,15 +83,6 @@ Next: 36
 - **Fix with:** architect
 - **Effort:** M
 
-### CRAB-31 · P3 · The Python suite has no passing baseline in the pinned image
-
-- **Area:** Harness tests
-- **Where:** scripts/test_python.py over compat/x86_64, compat/allocator/tests, compat/sysroot/tests, compat/resolver-network, builtins/tests; scripts/lanes/rust-check.sh
-- **Problem:** Run in the pinned image, 41 of 308 jobs under compat/x86_64 fail, plus nine modules elsewhere, at `acf634f30` and identically (test for test) at `21900bdfe`. Most are dispatcher tests that expect the host and its container CLI; others need published receipts under `.work`, a container without network (`test_owned_resolver_cancellation_contract`), or a quiet host (three timeout-kill tests pass at load 6 and fail at load 20). `compat/x86_64/test_owned_dynamic_shared.py` raises at discovery. A lane that breaks a module outside its own test list is therefore found only by comparing failure lists with the base, which is how a broken `test_owned_dynamic_qualification` was caught on 2026-12-05.
-- **Recommendation:** Record which environment each module needs (host, image, image without network) where the runner can read it, make the runner skip with a reason elsewhere, and get one command that passes at the head in each environment. Acceptance: that command exits 0 on Lisa at the current head.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### CRAB-23 · P4 · Validators and the parity ledger read plan.md, blocking its move into the roadmap
 
 - **Area:** Qualification harness tests

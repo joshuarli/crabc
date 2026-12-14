@@ -219,7 +219,7 @@ class M8NativeAllocatorPolicyReceiptTests(unittest.TestCase):
             with mock.patch.object(policy_reader, "read_policy_receipt", return_value=read) as dedicated, \
                     mock.patch.object(gate.native_shadow_receipt, "read_receipt", return_value=read), \
                     mock.patch.object(gate.consumer.owned_cleanup, "product_snapshot"), \
-                    mock.patch.object(gate.qualification, "source_digest", return_value=source):
+                    mock.patch.object(gate.source_seal, "product_source_digest", return_value=source):
                 result = gate.read_native_allocator_policy_receipt(
                     [gate.DISPATCHER, policy_reader.RUNNER], output)
                 paths["static-rcrt1"].write_bytes(b"swapped static PIE startup object")

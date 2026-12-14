@@ -17,6 +17,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER_PATH = ROOT / "compat/lua/run_x86_dynamic.py"
@@ -767,7 +769,7 @@ class NativeDynamicExecutionRootTests(unittest.TestCase):
             raise TimeoutError("run_chroot_lua readiness read exceeded the test bound")
 
         previous = signal.signal(signal.SIGALRM, outer_timeout)
-        signal.setitimer(signal.ITIMER_REAL, 2.0)
+        signal.setitimer(signal.ITIMER_REAL, 10.0)
         try:
             started = time.monotonic()
             with mock.patch.object(RUNNER, "_chroot_command", return_value=[sys.executable, "-c", child]):
@@ -776,7 +778,7 @@ class NativeDynamicExecutionRootTests(unittest.TestCase):
                     program="/application/bin/lua",
                     script="/work/exercise.lua",
                     fixture="/work/fixture-state/source-candidate",
-                    timeout=0.1,
+                    timeout=3.0,
                     capture_maps=False,
                 )
             elapsed = time.monotonic() - started
@@ -789,7 +791,7 @@ class NativeDynamicExecutionRootTests(unittest.TestCase):
         self.assertEqual(result.stdout, b"maps-ready")
         self.assertIsNone(maps)
         self.assertIsNone(process_root)
-        self.assertLess(elapsed, 1.0)
+        self.assertLess(elapsed, 8.0)
 
 
 class NativeDynamicFailureRetentionTests(unittest.TestCase):

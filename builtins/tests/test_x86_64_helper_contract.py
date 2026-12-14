@@ -11,6 +11,8 @@ import tomllib
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "image"
+
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER_PATH = ROOT / "build_x86_64.py"
 SPEC = importlib.util.spec_from_file_location("crabc_builtins_x86_contract", BUILDER_PATH)

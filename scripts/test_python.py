@@ -1,21 +1,32 @@
 #!/usr/bin/env python3
 """Run selected unittest modules in isolated, bounded worker processes.
 
-The runner deliberately has a small surface: select either a directory of
-``test_*.py`` files or one or more files, then each ordinary file gets one
-Python process. Modules listed in CASE_SHARDED_MODULES are bounded into selected-case
-workers by default. This keeps module globals, patches, and ``tempfile`` state
-from leaking between tests without making the suite depend on a test framework.
+The runner deliberately has a small surface: select every tracked
+``test_*.py`` module, a directory of them, or one or more files, then each
+ordinary file gets one Python process. Modules listed in CASE_SHARDED_MODULES
+are bounded into selected-case workers by default. This keeps module globals,
+patches, and ``tempfile`` state from leaking between tests without making the
+suite depend on a test framework.
+
+A module that needs a particular environment names it in a top-level
+``TEST_ENVIRONMENT = "<name>"`` assignment (see ``TestEnvironment``). The runner
+reads it without importing the module and skips the module, with the reason,
+wherever that environment is absent. A module without the assignment runs
+everywhere.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
+import enum
 import fnmatch
 import json
 import math
 import os
+import platform
 import resource
+import shutil
 import signal
 import stat
 import subprocess
@@ -47,11 +58,96 @@ CASE_SHARDED_MODULES: Final = {
     PARITY_LEDGER_TEST_MODULE: DEFAULT_CASE_SHARD_SIZE,
     "compat/x86_64/tests/test_owned_posix_native_observations.py": 6,
     "compat/x86_64/tests/test_owned_posix_static_products.py": 6,
+    "compat/allocator/tests/test_x86_64_m2_vm.py": 12,
+    "compat/allocator/tests/test_x86_64_fault_seam_inventory.py": 9,
+    "compat/allocator/tests/test_architecture_ratchet.py": 10,
 }
 
 
 class TestPythonError(RuntimeError):
     """A selection, workspace, or worker-protocol contract violation."""
+
+
+ENVIRONMENT_ATTRIBUTE: Final = "TEST_ENVIRONMENT"
+PINNED_IMAGE_MARKER: Final = Path("/opt/musl-1.2.6/.crabc-oracle")
+NETWORK_INTERFACES: Final = Path("/sys/class/net")
+
+
+class TestEnvironment(enum.Enum):
+    """The closed set of environments a module may require."""
+
+    HOST = "host"
+    LINUX_X86_64 = "linux-x86_64"
+    IMAGE = "image"
+    IMAGE_OFFLINE = "image-offline"
+    LINUX_HOST = "linux-host"
+    AARCH64 = "aarch64"
+    SUPPLIED_PRODUCT = "supplied-product"
+
+    @property
+    def description(self) -> str:
+        return {
+            TestEnvironment.HOST: "a host outside the pinned image",
+            TestEnvironment.LINUX_X86_64: "native Linux/x86-64, on the host or in the pinned image",
+            TestEnvironment.IMAGE: "the pinned x86-64 image (scripts/lanes/rust-check.sh)",
+            TestEnvironment.IMAGE_OFFLINE: (
+                "the pinned x86-64 image without network "
+                "(CRABC_RUST_CHECK_NETWORK=none scripts/lanes/rust-check.sh)"
+            ),
+            TestEnvironment.LINUX_HOST: (
+                "a Linux/x86-64 host outside the pinned image, with Docker and the pinned image"
+            ),
+            TestEnvironment.AARCH64: "native Linux/AArch64 (the arm64 Linux VM)",
+            TestEnvironment.SUPPLIED_PRODUCT: (
+                "the runner that supplies its installed product; it never runs in the suite"
+            ),
+        }[self]
+
+
+@dataclass(frozen=True)
+class HostEnvironment:
+    """The facts that decide which TestEnvironment values this process satisfies."""
+
+    linux: bool
+    machine: str
+    in_pinned_image: bool
+    offline: bool
+    docker: bool
+
+    @classmethod
+    def detect(cls) -> HostEnvironment:
+        linux = sys.platform == "linux"
+        machine = platform.machine()
+        in_pinned_image = linux and machine == "x86_64" and PINNED_IMAGE_MARKER.is_file()
+        offline = linux and not any(
+            entry.name != "lo" and entry.is_dir() for entry in NETWORK_INTERFACES.iterdir()
+        )
+        docker = shutil.which("docker") is not None
+        return cls(linux, machine, in_pinned_image, offline, docker)
+
+    def satisfies(self, required: TestEnvironment) -> bool:
+        linux_x86_64 = self.linux and self.machine == "x86_64"
+        return {
+            TestEnvironment.HOST: not self.in_pinned_image,
+            TestEnvironment.LINUX_X86_64: linux_x86_64,
+            TestEnvironment.IMAGE: self.in_pinned_image,
+            TestEnvironment.IMAGE_OFFLINE: self.in_pinned_image and self.offline,
+            TestEnvironment.LINUX_HOST: linux_x86_64 and not self.in_pinned_image and self.docker,
+            TestEnvironment.AARCH64: self.linux and self.machine == "aarch64",
+            TestEnvironment.SUPPLIED_PRODUCT: False,
+        }[required]
+
+
+@dataclass(frozen=True)
+class EnvironmentSkip:
+    """A selected module that this environment cannot run, with its reason."""
+
+    module: Path
+    required: TestEnvironment
+
+    @property
+    def reason(self) -> str:
+        return f"needs {self.required.description}"
 
 
 @dataclass(frozen=True)
@@ -229,10 +325,84 @@ def module_paths_in_directory(directory: Path, pattern: str) -> list[Path]:
     return sorted(modules, key=relative_to_repository)
 
 
+def tracked_modules(pattern: str) -> list[Path]:
+    """Every tracked module matching the filename pattern, except this runner."""
+
+    listed = subprocess.run(
+        ["git", "-C", str(REPOSITORY_ROOT), "ls-files", "-z", "--cached"],
+        check=False,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if listed.returncode != 0:
+        raise TestPythonError(
+            "discovery error: git ls-files failed: " + listed.stderr.decode(errors="replace").strip()
+        )
+    runner = Path(__file__).resolve()
+    modules: list[Path] = []
+    for raw in listed.stdout.decode().split("\0"):
+        if not raw or not fnmatch.fnmatch(Path(raw).name, pattern):
+            continue
+        module = resolve_selected_path(raw, "tracked test module")
+        if module != runner:
+            modules.append(module)
+    return sorted(modules, key=relative_to_repository)
+
+
+def required_environment(module: Path) -> TestEnvironment | None:
+    """Read a module's top-level TEST_ENVIRONMENT literal without importing it."""
+
+    try:
+        tree = ast.parse(module.read_bytes(), filename=relative_to_repository(module))
+    except (OSError, SyntaxError) as error:
+        raise TestPythonError(
+            f"discovery error: cannot read {relative_to_repository(module)}: {error}"
+        ) from error
+    for node in tree.body:
+        if not isinstance(node, ast.Assign) or not any(
+            isinstance(target, ast.Name) and target.id == ENVIRONMENT_ATTRIBUTE
+            for target in node.targets
+        ):
+            continue
+        value = node.value
+        if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
+            raise TestPythonError(
+                f"{relative_to_repository(module)}: {ENVIRONMENT_ATTRIBUTE} must be a string literal"
+            )
+        try:
+            return TestEnvironment(value.value)
+        except ValueError as error:
+            known = ", ".join(environment.value for environment in TestEnvironment)
+            raise TestPythonError(
+                f"{relative_to_repository(module)}: unknown {ENVIRONMENT_ATTRIBUTE} "
+                f"{value.value!r}; expected one of {known}"
+            ) from error
+    return None
+
+
+def partition_by_environment(
+    modules: Sequence[Path], host: HostEnvironment
+) -> tuple[list[Path], list[EnvironmentSkip]]:
+    """Split modules into those this environment runs and those it must skip."""
+
+    runnable: list[Path] = []
+    skipped: list[EnvironmentSkip] = []
+    for module in modules:
+        required = required_environment(module)
+        if required is None or host.satisfies(required):
+            runnable.append(module)
+        else:
+            skipped.append(EnvironmentSkip(module, required))
+    return runnable, skipped
+
+
 def select_modules(args: argparse.Namespace) -> list[Path]:
     """Turn the focused command-line selection into a stable module list."""
 
-    if args.directory is not None:
+    if args.all:
+        modules = tracked_modules(args.pattern)
+    elif args.directory is not None:
         directory = resolve_selected_path(args.directory, "test directory")
         if not directory.is_dir():
             raise TestPythonError(f"test directory must be a directory: {args.directory}")
@@ -299,13 +469,24 @@ def sharded_jobs(module: Path, shard_size: int) -> list[TestJob]:
     ]
 
 
-def select_jobs(args: argparse.Namespace) -> list[TestJob]:
-    """Shard only process-safe modules; leave every other selected module whole."""
+def select_jobs(
+    args: argparse.Namespace, host: HostEnvironment
+) -> tuple[list[TestJob], list[EnvironmentSkip]]:
+    """Skip modules outside their environment, then shard only process-safe modules."""
 
-    modules = select_modules(args)
+    selected = select_modules(args)
+    if args.case_ids and (args.directory is not None or args.all or len(selected) != 1):
+        raise TestPythonError("selected cases require exactly one --module selection")
+    modules, skipped = partition_by_environment(selected, host)
+    return jobs_for_modules(args, modules), skipped
+
+
+def jobs_for_modules(args: argparse.Namespace, modules: Sequence[Path]) -> list[TestJob]:
+    """Form jobs for modules that this environment runs."""
+
+    if not modules:
+        return []
     if args.case_ids:
-        if args.directory is not None or len(modules) != 1:
-            raise TestPythonError("selected cases require exactly one --module selection")
         if len(set(args.case_ids)) != len(args.case_ids):
             raise TestPythonError("selected cases must not contain duplicate test IDs")
         case_ids = tuple(args.case_ids)
@@ -548,16 +729,25 @@ def worker_progress(path: Path) -> WorkerProgress | None:
     return None
 
 
-def group_is_alive(process_group: int) -> bool:
-    """Ask the kernel whether a worker's original process group remains."""
+def signal_group(process_group: int, signal_number: int) -> bool:
+    """Send one signal to a worker group; report whether the group still exists."""
 
     try:
-        os.killpg(process_group, 0)
+        os.killpg(process_group, signal_number)
     except ProcessLookupError:
         return False
     except PermissionError:
-        return True
+        # macOS refuses kill(2) with EPERM for a process group whose remaining
+        # members are all zombies; Linux reports such a group as signalled.
+        if sys.platform != "darwin":
+            raise
     return True
+
+
+def group_is_alive(process_group: int) -> bool:
+    """Ask the kernel whether a worker's original process group remains."""
+
+    return signal_group(process_group, 0)
 
 
 def process_group_has_live_members(process_group: int) -> bool:
@@ -588,19 +778,14 @@ def terminate_worker_group(worker: ActiveWorker) -> None:
 
     process = worker.process
     process_group = process.pid
-    try:
-        os.killpg(process_group, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
+    signal_group(process_group, signal.SIGTERM)
 
     deadline = time.monotonic() + TERMINATION_GRACE_SECONDS
     while group_is_alive(process_group) and time.monotonic() < deadline:
+        process.poll()
         time.sleep(0.05)
     if group_is_alive(process_group):
-        try:
-            os.killpg(process_group, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        signal_group(process_group, signal.SIGKILL)
     try:
         process.wait(timeout=TERMINATION_GRACE_SECONDS)
     except subprocess.TimeoutExpired:
@@ -801,7 +986,13 @@ def describe_result(result: ModuleResult) -> str:
     )
 
 
-def print_summary(results: Sequence[ModuleResult], jobs: int, run_root: Path, started_at: float) -> int:
+def print_summary(
+    results: Sequence[ModuleResult],
+    skipped: Sequence[EnvironmentSkip],
+    jobs: int,
+    run_root: Path,
+    started_at: float,
+) -> int:
     """Print a compact outcome and return the suite exit status."""
 
     ordered = sorted(results, key=lambda result: result.index)
@@ -847,10 +1038,22 @@ def print_summary(results: Sequence[ModuleResult], jobs: int, run_root: Path, st
             }
             for result in ordered
         ],
+        "environment_skips": [
+            {
+                "module": relative_to_repository(skip.module),
+                "environment": skip.required.value,
+                "reason": skip.reason,
+            }
+            for skip in skipped
+        ],
     }
     with (run_root / "summary.json").open("x", encoding="utf-8") as stream:
         json.dump(summary, stream, indent=2)
         stream.write("\n")
+    if skipped:
+        print(f"test-python: skipped {len(skipped)} modules outside their environment:")
+        for skip in skipped:
+            print(f"  SKIPPED {relative_to_repository(skip.module)} ({skip.reason})")
     if not failures:
         if tests_run == tests_passed and not skip_events and not expected_failures:
             outcome = f"{tests_run} tests"
@@ -1113,6 +1316,11 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
 
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--all",
+        action="store_true",
+        help="every tracked module matching --pattern, except this runner",
+    )
     selection.add_argument("--directory", help="repository-relative directory of test files")
     selection.add_argument(
         "--module",
@@ -1155,7 +1363,8 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(arguments)
     if args.worker is not None:
         if (
-            args.directory is not None
+            args.all
+            or args.directory is not None
             or args.modules
             or args.case_ids
             or args.case_shard_size is not None
@@ -1164,9 +1373,9 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
         return args
     if args.worker_case:
         parser.error("--worker-case is only valid with --worker")
-    if args.directory is None and not args.modules:
-        parser.error("one of --directory or --module is required")
-    if args.case_ids and args.directory is not None:
+    if not args.all and args.directory is None and not args.modules:
+        parser.error("one of --all, --directory or --module is required")
+    if args.case_ids and (args.all or args.directory is not None):
         parser.error("--case requires exactly one --module selection")
     if args.jobs is None:
         args.jobs = min(max(1, os.cpu_count() or 1), DEFAULT_JOBS_CAP)
@@ -1202,7 +1411,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     if args.worker is not None:
         return worker_main(args.worker, args.worker_case)
     try:
-        jobs_to_run = select_jobs(args)
+        jobs_to_run, skipped = select_jobs(args, HostEnvironment.detect())
         run_root = new_run_root()
         started_at = time.monotonic()
         results, interrupted_by = run_modules(jobs_to_run, args.jobs, args.timeout, run_root)
@@ -1213,7 +1422,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 128 + interrupted_by
-        return print_summary(results, args.jobs, run_root, started_at)
+        return print_summary(results, skipped, args.jobs, run_root, started_at)
     except TestPythonError as error:
         print(f"test-python: {error}", file=sys.stderr)
         return 2

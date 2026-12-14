@@ -9,6 +9,8 @@ import subprocess
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "supplied-product"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 PROBE = ROOT / "compat/x86_64/owned_pthread_lifecycle_consumer.c"

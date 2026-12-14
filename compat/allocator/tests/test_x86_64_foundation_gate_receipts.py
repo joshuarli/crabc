@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/allocator"))
 import x86_64_foundation_gate_receipts as reader

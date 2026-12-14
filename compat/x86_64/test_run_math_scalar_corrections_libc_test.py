@@ -10,6 +10,8 @@ from unittest.mock import patch
 
 import run_math_scalar_corrections_libc_test as helper
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 class ReachedCompilation(Exception):
     pass

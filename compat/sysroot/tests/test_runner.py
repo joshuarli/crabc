@@ -581,6 +581,15 @@ class HarnessContractTests(unittest.TestCase):
                     },
                     {"kind": "extract_source_built_members", "command": ["llvm-ar", "x", "source.rlib"]},
                     {
+                        "kind": "archive_source_built_members",
+                        "command": ["llvm-ar", "rcsD", "$CRABC_BUILTINS_STAGE/source-members.a"],
+                    },
+                    {
+                        "kind": "merge_source_built_members",
+                        "command": ["ld.lld", "-r", "--whole-archive", "$CRABC_BUILTINS_STAGE/source-members.a",
+                                    "--no-whole-archive", "-o", "$CRABC_BUILTINS_STAGE/crabc-builtins.o"],
+                    },
+                    {
                         "kind": "create_deterministic_archive",
                         "command": ["llvm-ar", "rcsD", f"$CRABC_BUILTINS_OUT/{archive.name}"],
                     },
@@ -598,7 +607,7 @@ class HarnessContractTests(unittest.TestCase):
                     "sha256": TOOL.sha256_file(archive),
                     "defined_symbols": sorted(TOOL.REQUIRED_RUST_COMPILER_HELPERS),
                     "undefined_symbols": [],
-                    "members": ["crabc-builtins.o", "compiler_builtins-fixture.o"],
+                    "members": ["crabc-builtins.o"],
                 },
                 "source": {
                     "languages": ["Rust"],
@@ -643,7 +652,8 @@ class HarnessContractTests(unittest.TestCase):
             }
             provenance_path = root / "provenance.json"
             provenance_path.write_text(json.dumps(provenance), encoding="utf-8")
-            self.assertEqual(TOOL.read_builtins_provenance(provenance_path, archive, commands_path)["status"], "verified")
+            verified = TOOL.read_builtins_provenance(provenance_path, archive, commands_path)
+            self.assertEqual(verified["status"], "verified", verified)
 
             commands["operations"][0]["command"].append("--substituted")
             commands_path.write_text(json.dumps(commands), encoding="utf-8")

@@ -15,6 +15,8 @@ import unittest
 from product_fixture import write_compatibility_provenance
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/x86_64"))
 

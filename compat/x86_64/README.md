@@ -39,12 +39,10 @@ scripts/lanes/rust-check.sh cargo check -q --locked -p <non-allocator-crate>
 
 Replace the crate placeholder with the touched crate; the helper's no-argument
 legacy sweep includes frozen allocator profiles. `scripts/test_python.py` runs isolated modules with immediate failure
-diagnostics and private logs under `.work/python-test-runs/`. Dispatcher and
-container-launcher modules belong on the host; modules that compile or inspect
-objects belong in the image (`rust-check.sh` from a prepared worktree). Neither
-run alone is complete: at `234ff6cc3` about twenty modules fail only on the host
-for missing tools and eighteen only in the image for host paths or Docker, and
-none fails in both. Judge each module where it belongs. Modules listed in its `CASE_SHARDED_MODULES` (the
+diagnostics and private logs under `.work/python-test-runs/`. Each module
+that cannot run everywhere declares its environment in `TEST_ENVIRONMENT`, and
+the runner skips it elsewhere with the reason; see
+[check environments](../../docs/lanes.md#check-environments). Modules listed in its `CASE_SHARDED_MODULES` (the
 parity ledger and the two slow POSIX evidence modules) are split into exact
 test-ID shards with fail-closed completion accounting, so each worker stays
 within the 300-second timeout. Select the nearest module while developing and reserve the full

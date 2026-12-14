@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "compat/x86_64"))
 import native_shadow_receipt
 import owned_dynamic_qualification as qualification
+import source_seal
 
 RUNNER = "owned-native-allocator-worker-transfer"
 FIXTURE = ROOT / "compat/allocator/x86_64_m8_worker_transfer.c"
@@ -52,7 +53,7 @@ def read_receipt(output: str) -> dict[str, Any]:
         binary = work / mode
         if digest(binary) != digest(product_root / f"binary-{mode}"):
             raise ValueError(f"worker transfer executed another {mode} binary")
-    source = qualification.source_digest()
+    source = source_seal.product_source_digest(qualification.ROOT)
     for mode in MODES[1:]:
         root = work / f"{mode}-sysroot/share/crabc"
         for name, original in (("manifest", root / "manifest.json"),

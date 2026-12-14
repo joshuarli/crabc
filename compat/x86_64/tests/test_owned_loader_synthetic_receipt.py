@@ -13,6 +13,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "supplied-product"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/x86_64"))

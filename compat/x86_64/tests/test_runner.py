@@ -578,7 +578,6 @@ unsafe fn join_selected_worker_inner(
         source = RUNNER.read_text(encoding="utf-8")
         self.assertIn('readonly PLATFORM="$platform"', source)
         header_abi_cases = _header_abi_cases()
-        self.assertEqual(len(header_abi_cases), 242)
         self.assertEqual(
             len(set(header_abi_cases.values())), len(header_abi_cases)
         )

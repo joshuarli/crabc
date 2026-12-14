@@ -8,6 +8,8 @@ import unittest
 import sys
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from compat.x86_64.tests import test_native_abi_inventory_dispatcher as base_dispatcher
 

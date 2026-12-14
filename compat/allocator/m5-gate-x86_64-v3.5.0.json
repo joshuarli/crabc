@@ -2,8 +2,15 @@
   "schema": "crabc-mimalloc-x86_64-m5-gate",
   "format": 1,
   "qualification_profiles": {
-    "full": {"deferred_evidence": []},
-    "correctness": {"deferred_evidence": ["codegen:hot-path-audit", "perf:engine-early-proof"]}
+    "full": {
+      "deferred_evidence": []
+    },
+    "correctness": {
+      "deferred_evidence": [
+        "codegen:hot-path-audit",
+        "perf:engine-early-proof"
+      ]
+    }
   },
   "upstream": {
     "version": "3.5.0",
@@ -490,6 +497,10 @@
     "native_arena_contract": "compat/allocator/x86_64_m6_public_arena.py",
     "native_heap_allocation_contract": "compat/allocator/x86_64_m6_public_heap_alignment.py",
     "native_heap_lifecycle_faults": "compat/allocator/heap_lifecycle.py",
-    "native_persistent_owner_local_trace": "compat/allocator/m3-local-engine-x86_64-v3.5.0.json"
+    "native_persistent_owner_local_trace": "compat/allocator/m3-local-engine-x86_64-v3.5.0.json",
+    "native_arena_abandoned_search": "compat/allocator/m2_arena_abandoned_search_x86_64.py",
+    "native_arena_abandonment": "compat/allocator/m2_arena_abandonment_x86_64.py",
+    "native_arena_abandonment_interleaving": "compat/allocator/m2_arena_abandonment_interleaving_x86_64.py",
+    "native_arena_unown_retry": "compat/allocator/m2_arena_unown_retry_aarch64.py"
   }
 }

@@ -18,6 +18,8 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "compat" / "ldso" / "run_x86.py"

@@ -15,6 +15,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "image"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 MODULE_PATH = ROOT / "compat" / "x86_64" / "native_static_source_runtime_closure.py"

@@ -747,7 +747,7 @@ def read_m8_receipt(name: str, entry: Mapping[str, Any], output: str) -> dict[st
     if name == "product:native-allocator-policy":
         return m8.read_native_allocator_policy_receipt(command, output)
     if name == "consumer:rust-std-lto":
-        return m8.read_native_shadow_receipt(command, m8.qualification.source_digest())
+        return m8.read_native_shadow_receipt(command, m8.source_seal.product_source_digest(m8.harness.ROOT))
     if name.startswith("consumer:lua-"):
         return m8.read_lua_evidence(name.removeprefix("consumer:lua-"), Path(receipt["path"]))
     if name == "product:package-corpus":
@@ -804,7 +804,7 @@ def m8_evidence_unmet(report: Mapping[str, Any], path: Path, newest: int | None)
         current_git = engine.git_provenance()
         if current_git.get("clean") is not True:
             return ["report lacks a current clean checkout"]
-        source = m8.qualification.source_digest()
+        source = m8.source_seal.product_source_digest(m8.harness.ROOT)
         producer = summary["products"]["evidence"]
         producer_log = path.parent / f"{producer.replace(':', '-')}.log"
         if not producer_log.is_file() or producer_log.is_symlink():

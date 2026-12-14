@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "image"
+
 ROOT = Path(__file__).resolve().parents[3]
 RUNNER = ROOT / "compat/x86_64/run_owned_message_queues.sh"
 SPEC = importlib.util.spec_from_file_location("compile_owned_message_queues", ROOT / "compat/x86_64/compile_owned_message_queues.py")

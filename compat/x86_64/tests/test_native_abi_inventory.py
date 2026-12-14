@@ -12,6 +12,8 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 MODULE_PATH = ROOT / "compat" / "x86_64" / "native_abi_inventory.py"

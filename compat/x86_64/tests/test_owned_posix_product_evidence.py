@@ -16,6 +16,8 @@ from pathlib import Path
 from unittest import mock
 from product_fixture import requires_debug_dynamic_product
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "compat" / "x86_64") not in sys.path:

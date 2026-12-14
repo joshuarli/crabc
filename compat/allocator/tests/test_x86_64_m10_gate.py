@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/allocator"))
@@ -111,6 +113,7 @@ class NativeArtifactCustodyTests(unittest.TestCase):
 
     def static_product(self, product: Path) -> None:
         import owned_static_sysroot_package as package
+        import source_seal
         import static_product_contract
 
         (product / "bin").mkdir(parents=True)
@@ -132,7 +135,7 @@ class NativeArtifactCustodyTests(unittest.TestCase):
         manifest = {
             "format": package.SYSROOT_FORMAT,
             "target": package.TARGET,
-            "source_sha256": static_product_contract.source_digest(),
+            "source_sha256": source_seal.product_source_digest(static_product_contract.ROOT),
             "allocator_backend": "native",
             "package": {"format": package.PACKAGE_FORMAT, "archive_root": package.ARCHIVE_ROOT},
             "installed": {"headers": "usr/include", "crt_objects": list(package.REQUIRED_CRT_OBJECTS),
@@ -145,6 +148,7 @@ class NativeArtifactCustodyTests(unittest.TestCase):
     def dynamic_product(self, product: Path) -> None:
         import crabc_cc_owned_dynamic as driver
         import owned_dynamic_qualification as qualification
+        import source_seal
 
         for relative in sorted(driver.REQUIRED):
             path = product / relative
@@ -169,7 +173,7 @@ class NativeArtifactCustodyTests(unittest.TestCase):
         state = {
             "schema": "crabc.x86_64-owned-dynamic-materialization/v1",
             "status": "materialized-unqualified",
-            "source_sha256": qualification.source_digest(),
+            "source_sha256": source_seal.product_source_digest(qualification.ROOT),
             "contracts": qualification.contract_digests(),
             "payload_files": payload_files,
             "allocator_backend": "native-shadow",
@@ -188,7 +192,7 @@ class NativeArtifactCustodyTests(unittest.TestCase):
         manifest = {"schema": 1, "format": driver.FORMAT, "target": driver.shared.TARGET,
                     "toolchain": "pinned-test-toolchain", "build_profile": "debug",
                     "hardening_profile": "compatibility",
-                    "source_sha256": qualification.source_digest(), "files": payload_files,
+                    "source_sha256": source_seal.product_source_digest(qualification.ROOT), "files": payload_files,
                     "symlinks": driver.ALIASES}
         (metadata / "manifest.json").write_text(json.dumps(manifest, sort_keys=True) + "\n")
         (product / "lib/ld-musl-x86_64.so.1").symlink_to("ld-crabc-x86_64.so.1")

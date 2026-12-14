@@ -14,6 +14,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 VALIDATOR_PATH = ROOT / "compat" / "x86_64" / "static_product_contract.py"

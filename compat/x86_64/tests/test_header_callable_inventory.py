@@ -17,6 +17,8 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 INVENTORY_PATH = ROOT / "compat" / "x86_64" / "header_callable_inventory.py"

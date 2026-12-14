@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "aarch64"
+
 
 CRT_ROOT = Path(__file__).resolve().parents[1]
 ROOT = CRT_ROOT.parent

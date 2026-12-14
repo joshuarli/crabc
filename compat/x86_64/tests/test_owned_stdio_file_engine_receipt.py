@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 MODULE = ROOT / "compat/x86_64/owned_stdio_file_engine_receipt.py"
 spec = importlib.util.spec_from_file_location("owned_stdio_file_engine_receipt", MODULE)

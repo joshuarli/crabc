@@ -18,6 +18,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 MODULE = Path(__file__).resolve().parents[1] / "perf_engine_x86_64.py"
 SPEC = importlib.util.spec_from_file_location("crabc_allocator_perf_engine_x86_64_test", MODULE)

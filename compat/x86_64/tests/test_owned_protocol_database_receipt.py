@@ -384,11 +384,13 @@ class OwnedProtocolDatabaseReceiptTests(unittest.TestCase):
             try:
                 temporary.chmod(0o1777)
                 work.chmod(0o555)
-                result = subprocess.run(command, cwd=ROOT, capture_output=True, user=65534, group=65534)
+                result = subprocess.run(command, cwd=ROOT, capture_output=True, user=65534, group=65534,
+                                        env={**os.environ, "TMPDIR": str(temporary)})
                 self.assertEqual(result.returncode, 0, result.stderr.decode())
                 self.assertEqual({item.name: item.read_bytes() for item in work.iterdir()}, before)
                 workload.write_bytes(b"substituted object")
-                result = subprocess.run(command, cwd=ROOT, capture_output=True, user=65534, group=65534)
+                result = subprocess.run(command, cwd=ROOT, capture_output=True, user=65534, group=65534,
+                                        env={**os.environ, "TMPDIR": str(temporary)})
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(rejection, result.stderr)
             finally:

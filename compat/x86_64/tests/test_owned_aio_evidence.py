@@ -11,6 +11,8 @@ import stat
 import unittest
 import unittest.mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 MODULE_PATH = ROOT / "compat/x86_64/owned_aio_evidence.py"
 TMP = ROOT / ".work/x86_64/test-owned-aio-evidence"

@@ -15,6 +15,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "aarch64"
+
 
 CAN_BUILD = platform.system() == "Linux" and platform.machine() in ("aarch64", "arm64") and Path("/opt/cargo/bin/rustup").is_file()
 

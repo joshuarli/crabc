@@ -14,6 +14,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "linux-host"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location("core_image", ROOT / "compat/x86_64/core_image.py")

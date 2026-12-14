@@ -73,8 +73,8 @@ class AArch64ParityInventoryTests(unittest.TestCase):
             self.assertEqual(inventory.validate_inventory(), report)
 
     def test_public_inventory_refuses_premature_or_counterfeit_declaration(self):
-        data = inventory.load_toml(inventory.X86_LEDGER_PATH)
-        data["policy"]["public_support"] = True
+        data = self.completed()
+        data["family"][0]["status"] = "planned"
         with self.assertRaisesRegex(inventory.InventoryError, "incomplete"):
             self.build_with_x86_ledger(data)
         data = self.completed()

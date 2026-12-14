@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "aarch64"
+
 
 class Aarch64TlsTrace(unittest.TestCase):
     def test_thread_pointer_write_is_detected_before_execution(self):

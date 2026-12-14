@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 ROOT = Path(__file__).resolve().parents[3]
 SPEC = importlib.util.spec_from_file_location('native_abi_elf_facts_test', ROOT / 'compat/x86_64/native_abi_elf_facts.py')
 assert SPEC is not None and SPEC.loader is not None

@@ -14,6 +14,8 @@ import tomllib
 import unittest
 from unittest import mock
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 CARGO = ROOT / "libc" / "Cargo.toml"

@@ -18,6 +18,8 @@ from pathlib import Path
 
 import product_fixture
 
+TEST_ENVIRONMENT = "image"
+
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE_DIR = ROOT / "compat" / "x86_64"
 AUDIT_PATH = SOURCE_DIR / "header_callable_provider_linkage_audit.py"

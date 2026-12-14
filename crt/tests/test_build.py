@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 CRT_ROOT = Path(__file__).resolve().parents[1]
 BUILDER = CRT_ROOT / "build.py"

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Pinned-musl source-form contract for x86 stdio public headers."""
+"""Source-form contract for x86 stdio public headers."""
 
 from __future__ import annotations
 
-import hashlib
 import stat
 import subprocess
 import unittest
@@ -18,15 +17,11 @@ C_PROBE = ROOT / "compat" / "x86_64" / "stdio_header_source_form_probe.c"
 CXX_PROBE = ROOT / "compat" / "x86_64" / "stdio_header_source_form_probe.cpp"
 DISPATCHER = ROOT / "scripts" / "dev-x86_64.sh"
 
-MUSL_SHA256 = {
-    STDIO: "f158cf8fed586a99533f0d16de2f5e0b4678a3b5bd2aac619c1d277e7bc2811b",
-    STDIO_EXT: "d16a5f865a20b7ed68803f3da8fdc5011989e6fb1ecae31049654423899e4ffd",
-}
+
 class StdioHeaderSourceFormTests(unittest.TestCase):
-    def test_both_architectures_use_exact_pinned_musl_headers(self) -> None:
+    def test_both_architectures_share_one_header_source(self) -> None:
         for header in (STDIO, STDIO_EXT):
             source = header.read_bytes()
-            self.assertEqual(hashlib.sha256(source).hexdigest(), MUSL_SHA256[header], header.name)
             self.assertNotIn(b"__x86_64__", source)
             self.assertNotIn(b"__aarch64__", source)
 

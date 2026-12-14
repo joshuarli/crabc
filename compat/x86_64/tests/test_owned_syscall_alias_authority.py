@@ -15,6 +15,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 SOURCE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE_DIR))
@@ -34,9 +36,10 @@ const char *names[] = { "x", "y", "z" };
 class OwnedSyscallAliasRelrAuthorityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        compiler = shutil.which("clang")
-        if compiler is None or shutil.which("ld.lld") is None or shutil.which("readelf") is None:
-            raise unittest.SkipTest("requires clang, ld.lld, and readelf for a packed-relocation fixture")
+        compiler = shutil.which("clang") or shutil.which("gcc")
+        linker = next((name for name in ("lld", "mold") if shutil.which(f"ld.{name}")), None)
+        if compiler is None or linker is None or shutil.which("readelf") is None:
+            raise unittest.SkipTest("requires a C compiler, ld.lld or ld.mold, and readelf for a packed-relocation fixture")
         cls.scratch = SOURCE_DIR.parents[1] / ".work/x86_64/syscall-alias-relr-tests"
         cls.scratch.mkdir(parents=True, exist_ok=True)
         cls.temporary = tempfile.TemporaryDirectory(dir=cls.scratch)
@@ -45,7 +48,7 @@ class OwnedSyscallAliasRelrAuthorityTests(unittest.TestCase):
         source = work / "fixture.c"
         source.write_text(FIXTURE_SOURCE)
         cls.elf = work / "libfixture.so"
-        subprocess.run([compiler, "-shared", "-fPIC", "-fuse-ld=lld", "-Wl,-z,pack-relative-relocs",
+        subprocess.run([compiler, "-shared", "-fPIC", f"-fuse-ld={linker}", "-Wl,-z,pack-relative-relocs",
                         str(source), "-o", str(cls.elf)], check=True, capture_output=True)
         cls.stream = work / "relocations.txt"
         cls.stream.write_bytes(subprocess.run(["readelf", "--relocs", "--wide", str(cls.elf)],

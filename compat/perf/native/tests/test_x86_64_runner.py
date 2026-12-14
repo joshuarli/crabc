@@ -17,6 +17,8 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[4]
 MODULE = ROOT / "compat/perf/native/x86_64_runner.py"

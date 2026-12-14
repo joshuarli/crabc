@@ -18,6 +18,8 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 HELPER = ROOT / "compat" / "x86_64" / "run_core_tests.py"
@@ -315,9 +317,9 @@ time.sleep(60)
         )
 
         with self.assertRaisesRegex(run_core_tests.CoreTestError, "timed out"):
-            self.invoke_helper(cargo, environment={"FAKE_CHILD_PID": str(child_pid)}, timeout=0.1)
+            self.invoke_helper(cargo, environment={"FAKE_CHILD_PID": str(child_pid)}, timeout=5.0)
 
-        deadline = time.monotonic() + 2.0
+        deadline = time.monotonic() + 10.0
         status = Path(f"/proc/{child_pid.read_text(encoding='utf-8')}/stat")
         while status.exists() and time.monotonic() < deadline:
             try:

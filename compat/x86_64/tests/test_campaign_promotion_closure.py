@@ -16,6 +16,8 @@ import sys
 import unittest
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "compat/x86_64"))
 
 import test_qualification_prefix as prefix

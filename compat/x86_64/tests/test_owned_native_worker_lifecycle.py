@@ -9,6 +9,8 @@ import sys
 import tempfile
 import unittest
 
+TEST_ENVIRONMENT = "image"
+
 ROOT = Path(__file__).resolve().parents[3]
 ORACLE_CC = Path('/usr/local/bin/crabc-x86_64-musl-gcc')
 

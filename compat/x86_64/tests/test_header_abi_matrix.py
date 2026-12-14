@@ -18,6 +18,8 @@ import time
 import unittest
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 MATRIX_PATH = ROOT / "compat" / "x86_64" / "header_abi_matrix.py"
@@ -812,10 +814,10 @@ class HeaderAbiMatrixTests(unittest.TestCase):
                 ),
             ]
             with self.assertRaisesRegex(MATRIX.CompilerCommandTimeout, "timed out"):
-                MATRIX.run_compiler_command(command, timeout_seconds=0.75)
+                MATRIX.run_compiler_command(command, timeout_seconds=5.0)
             self.assertTrue(pid_path.is_file())
             child_pid = int(pid_path.read_text(encoding="utf-8"))
-            deadline = time.monotonic() + 2
+            deadline = time.monotonic() + 10
             while time.monotonic() < deadline:
                 state_path = Path(f"/proc/{child_pid}/stat")
                 if not state_path.exists() or state_path.read_text(encoding="utf-8").split()[2] == "Z":
@@ -850,7 +852,7 @@ class HeaderAbiMatrixTests(unittest.TestCase):
                 try:
                     MATRIX.run_compiler_command(
                         command,
-                        timeout_seconds=0.2,
+                        timeout_seconds=5.0,
                         temporary_directory=job_tmp,
                     )
                 except BaseException as error:
@@ -858,12 +860,12 @@ class HeaderAbiMatrixTests(unittest.TestCase):
 
             worker = threading.Thread(target=run_command)
             worker.start()
-            deadline = time.monotonic() + 2
+            deadline = time.monotonic() + 10
             while not pid_path.exists() and time.monotonic() < deadline:
                 time.sleep(0.01)
             try:
                 self.assertTrue(pid_path.is_file(), "pipe-holding compiler descendant did not start")
-                worker.join(timeout=2)
+                worker.join(timeout=15)
                 if worker.is_alive():
                     os.kill(int(pid_path.read_text(encoding="utf-8")), 9)
                     worker.join(timeout=2)

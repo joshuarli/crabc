@@ -21,6 +21,8 @@ import unittest
 from unittest import mock
 from pathlib import Path
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 RUNNER_PATH = Path(__file__).resolve().parents[1] / "run.py"
 SPEC = importlib.util.spec_from_file_location("crabc_lua_runner", RUNNER_PATH)
@@ -634,7 +636,7 @@ ssize_t write(int fd, const void *buf, size_t n) {
             "child=subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
             "print(child.pid, flush=True); time.sleep(60)"
         )
-        timeout = RUNNER.command_record([sys.executable, "-c", timeout_program], timeout=0.2)
+        timeout = RUNNER.command_record([sys.executable, "-c", timeout_program], timeout=3.0)
         self.assertEqual(timeout["status"], "TIMEOUT")
         timeout_stdout = timeout["stdout"]
         assert isinstance(timeout_stdout, dict)
@@ -645,7 +647,7 @@ ssize_t write(int fd, const void *buf, size_t n) {
             "child=subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], "
             "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); print(child.pid, flush=True)"
         )
-        leak = RUNNER.command_record([sys.executable, "-c", detached_program], timeout=2.0)
+        leak = RUNNER.command_record([sys.executable, "-c", detached_program], timeout=30.0)
         self.assertEqual(leak["status"], "PROCESS_GROUP_LEAK")
         leak_stdout = leak["stdout"]
         assert isinstance(leak_stdout, dict)

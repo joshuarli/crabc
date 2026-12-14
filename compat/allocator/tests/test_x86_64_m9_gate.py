@@ -23,6 +23,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+TEST_ENVIRONMENT = "linux-x86_64"
+
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/allocator"))
@@ -845,7 +847,7 @@ class CorrectnessTests(GateFixture):
         report_path = self.root / "m8-gate/report.json"
         report_path.parent.mkdir(parents=True)
         contract, summary = m8.load_summary()
-        source = m8.qualification.source_digest()
+        source = m8.source_seal.product_source_digest(m8.harness.ROOT)
         product = self.root / "native-policy"
         product.mkdir()
         container_product = str(m8.CONTAINER_ROOT / product.relative_to(ROOT))
