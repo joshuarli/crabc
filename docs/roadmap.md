@@ -32,7 +32,10 @@ dynamic-linker work. In order:
    pthreads.
 4. Investigate the `mdevd` and `mdevd-coldplug` boundary. Prefer static
    builds or existing XSH/Laputa mechanisms; report the smallest path, with no
-   new libc or loader scope.
+   new libc or loader scope. Done: the
+   [boundary](evidence/native-consumer-closure.md#measurement-pass) is a Rust
+   program built dynamic only by Laputa's recipe; a static musl build works
+   today, and a crabc static link needs no new scope.
 5. Replay the current static product natively on AArch64 in its arm64 VM.
 
 FRG-2 and FRG-3 are tracked in Forge, not duplicated here. Allocator

@@ -762,11 +762,39 @@ imports for the two `mdevd` programs:
 | `mdevd` and `mdevd-coldplug` only | 27, including `signalfd`, `setlocale`, `fprintf`, the `pthread_rwlock` lock calls, `mknodat`, `symlinkat`, `umask`, `getpwnam` and `getgrnam` |
 | Union | 264 |
 
-Four `mdevd` imports have no crabc definition: `pidfd_spawnp` and
-`pidfd_getpid`, and the weak `__register_frame_info` and
-`__deregister_frame_info` crtbegin hooks. crabc ships no dynamic product for
-these programs, so serving them would also need a static rebuild. They stay
-on musl until a consumer decision says otherwise.
+Four `mdevd` imports have no crabc definition: `pidfd_spawnp`,
+`pidfd_getpid`, `__register_frame_info` and `__deregister_frame_info`.
+All four are weak, being Rust `std` probes and crtbegin hooks, so none is a
+hard requirement. crabc ships no dynamic product for these programs.
+
+**`mdevd` boundary, 2026-12-13.** Both programs come from Laputa's Rust port
+`laputa-systems/mdevd-rs` (pin `b6e25475e2c4`), whose only dependency is the
+`libc` crate. Its behavioral reference is skarnet mdevd 0.1.8.3. The 117
+imports are what Rust `std` and `libc` reach, not C code.
+- **Why it is dynamic.** Laputa's recipe (`packages/mdevd-rs/PKGBUILD.xsh`)
+  links it with `-crt-static` because Laputa's musl package ships no
+  `libc.a`. It is the only guest package that depends on `musl`.
+- **How the guest uses it.** At boot, `device-coldplug.xsh` starts
+  `mdevd -O 4` and runs `mdevd-coldplug` once. Asterinas devtmpfs already
+  creates the nodes. `mdevd` adds modes, ownership, `disk/…` aliases,
+  hotplug and the uevent rebroadcast.
+- **A static build works today.** A static-pie build with Rust's
+  self-contained musl (`x86_64-unknown-linux-musl`, `mold`, `--locked
+  --offline`) linked in six seconds with no `INTERP` or `NEEDED`. It
+  validated Laputa's `mdev.conf` (`mdevd -N`). Upstream `mdevd-rs` already
+  publishes static-pie binaries.
+
+The options, smallest first:
+
+| Option | What crabc must provide |
+| --- | --- |
+| Static musl build: a Laputa recipe change, which also drops `libc.so` and the CRT from the guest | Nothing |
+| Static link against the owned crabc sysroot | Keep the 27 `mdevd`-only symbols, and run a crabc-linked trial through `owned_rust_link.py` |
+| Replace `mdevd` with an XSH script over devtmpfs | Nothing, but it loses hotplug and fails Laputa's device proofs |
+
+The smallest path is the static musl build, and it needs no new crabc scope.
+A crabc-native guest needs the second option. That step is a static link of
+an existing Rust program, not dynamic-linker work.
 
 Inside `libc.a`, members reference 595 public symbols, 529 of them outside
 the union. This overcounts internal dependencies, because Rust codegen units
