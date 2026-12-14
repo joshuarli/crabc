@@ -1009,14 +1009,25 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         self.assertFalse(checked["summary"]["complete"])
         self.assertEqual(checked["summary"]["row_count"], 1330)
         mismatches = [row for row in checked["rows"] if row["comparison"] == "mismatch"]
-        self.assertEqual({(row["header"], row["profile"]) for row in mismatches}, {
-            ("sys/membarrier.h", "cxx17-gnu"), ("sys/membarrier.h", "cxx17-strict"),
-        })
+        membarrier = [row for row in mismatches if row["header"] == "sys/membarrier.h"]
+        pty = [row for row in mismatches if row["header"] == "pty.h"]
+        self.assertEqual(len(membarrier) + len(pty), len(mismatches))
+        self.assertEqual({row["profile"] for row in membarrier}, {"cxx17-gnu", "cxx17-strict"})
         self.assertTrue(all(row["difference"]["incompatible"] == [{
             "candidate_signature": "int (int, int)|mangled=membarrier",
             "kind": "function", "name": "membarrier",
             "reference_signature": "int (int, int)|mangled=_Z10membarrierii",
-        }] and row["difference"]["matched_count"] == 13 for row in mismatches))
+        }] and row["difference"]["matched_count"] == 13 for row in membarrier))
+        self.assertEqual(
+            [row["profile"] for row in pty], [profile["id"] for profile in checked["profiles"]]
+        )
+        for row in pty:
+            self.assertEqual(
+                [(fact["kind"], fact["name"]) for fact in row["difference"]["candidate_only"]],
+                [("function", "login_tty")],
+            )
+            self.assertEqual(row["difference"]["incompatible"], [])
+            self.assertEqual(row["difference"]["reference_only"], [])
         self.assertEqual(
             checked["summary"]["reviewed_native_callable_extension_fact_count"], 28
         )
@@ -2152,10 +2163,13 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         """Keep isolated public-header identities out of private guard namespaces."""
         expected_headers = {
             "ar.h": ("_AR_H", (5, 5, 5, 5, 5, 5, 5)),
-            "paths.h": ("_PATHS_H", (25, 25, 25, 25, 25, 25, 25)),
+            "paths.h": ("_PATHS_H", (22, 22, 22, 22, 22, 22, 22)),
             "stdalign.h": ("_STDALIGN_H", (5, 3, 5, 5, 5, 5, 3)),
             "stdc-predef.h": ("_STDC_PREDEF_H", (3, 3, 3, 3, 3, 3, 3)),
             "sysexits.h": ("_SYSEXITS_H", (19, 19, 19, 19, 19, 19, 19)),
+        }
+        scope_cut_macros = {
+            "paths.h": ["_PATH_LASTLOG", "_PATH_UTMP", "_PATH_WTMP"],
         }
         profiles = (
             "c11-gnu",
@@ -2169,6 +2183,7 @@ class HeaderAbiMatrixTests(unittest.TestCase):
         checked = json.loads(CHECKED_REPORT.read_text(encoding="utf-8"))
 
         for header_name, (guard, matched_counts) in expected_headers.items():
+            cut = scope_cut_macros.get(header_name, [])
             source = (ROOT / "include" / header_name).read_text(encoding="utf-8")
             self.assertTrue(
                 source.startswith(f"#ifndef {guard}\n#define {guard}\n"),
@@ -2182,7 +2197,11 @@ class HeaderAbiMatrixTests(unittest.TestCase):
                 self.assertEqual(row["comparison"], "matched")
                 self.assertEqual(row["candidate_status"], "ok")
                 self.assertEqual(row["reference_status"], "ok")
-                self.assertEqual(row["candidate"], row["reference"])
+                self.assertEqual([fact["name"] for fact in row["scope_cut"]], cut)
+                self.assertEqual(row["candidate"]["count"], matched_count)
+                self.assertEqual(row["reference"]["count"], matched_count + len(cut))
+                if not cut:
+                    self.assertEqual(row["candidate"], row["reference"])
                 self.assertEqual(
                     row["difference"],
                     {
