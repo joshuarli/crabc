@@ -1,0 +1,52 @@
+# Qualification only. Do not merge this workflow.
+name: Sealed XSH Forge native x86
+on:
+  push:
+    branches: [review/xsh-forge-sealed-x86]
+permissions: {}
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restore native image cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: .work/x86_64/image-cache/image.tar
+          key: core-image-${{ runner.os }}-${{ hashFiles('docker/image/**', 'docker/x86_64-mold-gcc', 'docker/x86_64-musl-oracle-gcc', 'compat/x86_64/core_image.py') }}
+      - name: Select the containerd image store
+        run: |
+          if ! docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter; then
+            { cat /etc/docker/daemon.json 2>/dev/null || echo '{}'; } | jq '.features["containerd-snapshotter"] = true' > "$RUNNER_TEMP/daemon.json"
+            sudo install -m 644 "$RUNNER_TEMP/daemon.json" /etc/docker/daemon.json
+            sudo systemctl restart docker
+          fi
+      - name: Load the pinned core image
+        run: ./scripts/dev-x86_64.sh ci-image
+      - name: Prepare the exact official consumer inputs and sealed static products
+        run: |
+          mkdir -p .work/xsh-forge-qualification
+          cd .work/xsh-forge-qualification
+          git init xsh
+          git -C xsh fetch --depth 1 https://github.com/laputa-systems/xsh.git 95fc173b5c6d194bd5f575d05da6ebb7041cd0ec
+          git -C xsh checkout --detach FETCH_HEAD
+          test "$(git -C xsh rev-parse HEAD)" = 95fc173b5c6d194bd5f575d05da6ebb7041cd0ec
+          tag=$(jq -er '.tools.forge.tag' xsh/.github/tools.lock.json)
+          pin=$(jq -er '.tools.forge.assets["x86_64-unknown-linux-musl"].sha256' xsh/.github/tools.lock.json)
+          asset=forge-0.2.0.nightly20261109-x86_64-unknown-linux-musl.tar.xz
+          test "$tag" = release-f69f189183dca49437143aad9144c8ffb0cbc62e
+          curl -fL --retry 2 -o "$asset" "https://github.com/laputa-systems/forge/releases/download/$tag/$asset"
+          printf '%s  %s\n' "$pin" "$asset" | sha256sum -c
+          cd ../..
+          scripts/lanes/rust-check.sh cargo fetch --locked
+          ./scripts/dev-x86_64.sh owned-posix-static-products .work/x86_64/xsh-forge-qualification
