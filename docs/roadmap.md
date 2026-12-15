@@ -143,6 +143,22 @@ Forge without target LLVM fallback and the unchanged linker. Broader Rust
 and privileged tests remain open. The [Forge ARM64 fix](https://github.com/laputa-systems/forge/pull/14)
 passed [native Linux compiler and label checks](https://github.com/laputa-systems/forge/actions/runs/49438807351);
 an exact Crabc + Forge ARM64 XSH build and its corpus are separate gates.
+The current sealed ARM core image `5b5a51f0…` is recorded only on the
+native ARM Crabc guest; a host-equivalent GNU result or rebuilt image
+does not replace that exact proof.
+
+The receipt-bound x86-64 [full native corpus](https://github.com/joshuarli/crabc/actions/runs/49441046612)
+ran 17,474 tests: 16,594 passed, 389 failed, 491 skipped. Failures include
+filesystem permissions, process signals and test-environment expectations;
+do not classify them all as Crabc defects without a paired control.
+[Three offline Oxish suites](https://github.com/joshuarli/crabc/actions/runs/49442770529)
+passed 43/43. The [official XSH library suite](https://github.com/joshuarli/crabc/actions/runs/49445185108)
+ran after a narrow Cargo-native archive candidate: 3,497 passed, 1 failed
+(child SIGQUIT reset), 16 ignored. Next compare identical XSH source,
+Forge, Rustix route, allocator choice and native job environment with
+[focused musl/Crabc filesystem cases](https://github.com/joshuarli/crabc/actions/runs/49447586844)
+and [the exact Rust signal regression](https://github.com/joshuarli/crabc/actions/runs/49447548690).
+No promotion; diagnostic workflows remain unmergeable.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
