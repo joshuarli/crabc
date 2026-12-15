@@ -104,7 +104,10 @@ jobs:
               ;;
             *) exit 2 ;;
           esac
-          "$forge/bin/forge" test --no-run --locked --offline --no-store --no-llvm-fallback --unwind --profile release -Zbuild-std=std --target x86_64-unknown-linux-musl --message-format=json "${args[@]}" > "$work/cargo-tests.jsonl"
+          if ! "$forge/bin/forge" test --no-run --locked --offline --no-store --no-llvm-fallback --unwind --profile release -Zbuild-std=std --target x86_64-unknown-linux-musl --message-format=json "${args[@]}" > "$work/cargo-tests.jsonl"; then
+            tail -n 25 "$work/cargo-tests.jsonl"
+            exit 1
+          fi
           release="$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/release"
           python3 - "$work/cargo-tests.jsonl" "$release" "${expected[@]}" <<'PYTHON'
           import filecmp
