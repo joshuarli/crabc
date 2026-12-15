@@ -647,6 +647,46 @@ class CargoConsumerLinkContract(unittest.TestCase):
     def parse(self, arguments, origin="build-std"):
         return linker.parse_cargo_arguments(arguments, self.cargo, self.stock, origin)
 
+    def test_xsh_numeric_uses_only_the_exact_audited_release_test_archive(self):
+        base = self.application.parent.parent.parent
+        test_out = base / "xsh/4359f81a9d501dc9/out"
+        native_out = base / "xsh/3d440b681392f655/out"
+        test_out.mkdir(parents=True)
+        native_out.mkdir(parents=True)
+        archive = native_out / "libxsh_numeric.a"
+        body = bytes(64)
+        encoded = bytearray(linker.AR_MAGIC)
+        for name in ("long_double.o", "startup_stdio.o"):
+            (native_out / name).write_bytes(body)
+            encoded += f"{name + '/':<16}{0:<12}{0:<6}{0:<6}{644:<8}{len(body):<10}`\n".encode() + body
+        archive.write_bytes(encoded)
+        arguments = self.arguments(mode="-static-pie")
+        arguments[arguments.index("-o") + 1] = str(test_out / "xsh-4359f81a9d501dc9")
+        args = [*arguments, "-lxsh_numeric", "-L", str(native_out)]
+        self.assertIn(archive, self.parse(args)["archives"])
+        with self.assertRaisesRegex(linker.LinkError, "unrecognized"):
+            self.parse([*arguments, "-lxsh_numeric_shadow", "-L", str(native_out)])
+        with self.assertRaisesRegex(linker.LinkError, "duplicate xsh_numeric request"):
+            self.parse([*args, "-lxsh_numeric"])
+        with self.assertRaisesRegex(linker.LinkError, "one non-duplicate"):
+            self.parse([*args, "-L", str(native_out)])
+        outside = self.stock / archive.name
+        outside.write_bytes(encoded)
+        with self.assertRaisesRegex(linker.LinkError, "one non-duplicate"):
+            self.parse(args)
+        with self.assertRaisesRegex(linker.LinkError, "not in its Cargo XSH"):
+            self.parse([*arguments, "-lxsh_numeric"])
+        archive.unlink()
+        archive.symlink_to(outside)
+        with self.assertRaisesRegex(linker.LinkError, "symlink|physical|outside"):
+            self.parse(args)
+        archive.unlink()
+        outside.unlink()
+        archive.write_bytes(encoded)
+        (native_out / "long_double.o").write_bytes(b"changed")
+        with self.assertRaisesRegex(linker.LinkError, "member differs"):
+            self.parse(args)
+
     def test_debug_cargo_units_use_only_the_selected_profile(self):
         debug = self.cargo / linker.TARGET / "debug"
         release = self.cargo / linker.TARGET / "release"
