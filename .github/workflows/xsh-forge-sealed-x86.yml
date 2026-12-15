@@ -98,5 +98,36 @@ jobs:
           fi
           find "$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/dist" -name '*.crabc-owned-rust-link.json' -print -quit | grep .
           timeout 15s "$binary" -- "$root/compat/rustix/xsh-provider-witness.xsh"
+          # Fresh target: owned linker receipts must never overwrite prior links.
+          export CARGO_TARGET_DIR="$work/test-target" CRABC_OWNED_RUST_CARGO_TARGET="$work/test-target"
+          "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target x86_64-unknown-linux-musl -p xsh -p xsht --bin xsh --bin xsht --no-default-features --features xsh/net,xsh/ssh,xsh/tools,xsh/native-tests,xsht/native-tests
+          suite="$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/dist"
+          for program in xsh xsht; do
+            sha256sum "$suite/$program"
+            readelf -lW "$suite/$program" > "$work/$program.headers"
+            readelf -dW "$suite/$program" > "$work/$program.dynamic"
+            if grep -q INTERP "$work/$program.headers" || grep -q NEEDED "$work/$program.dynamic"; then
+              echo "ERROR: $program test companion is not static" >&2
+              exit 1
+            fi
+            for linked in "$suite/deps/$program"-*.crabc-owned-rust-link.json; do
+              test -s "$linked"
+              linked_binary=${linked%.crabc-owned-rust-link.json}
+              if cmp -s "$linked_binary" "$suite/$program"; then selected="$linked"; break; fi
+            done
+            test -n "${selected:-}"
+            echo "exact companion link receipt: $selected"
+            sha256sum "$selected"
+            unset selected
+          done
+          # Match the existing non-root native corpus identity; the separate privileged
+          # Rust tests are not exercised by this job.
+          chmod 755 "$work"
+          mkdir -p "$work/corpus/home" "$work/corpus/tmp"
+          chown -R 1000:1000 "$work/corpus" "$work/xsh"
+          touch "$work/corpus/xsht-config.ini"
+          export HOME="$work/corpus/home" TMPDIR="$work/corpus/tmp" XDG_CACHE_HOME="$work/corpus/home/.cache"
+          export XSH_OS_STRESS_REPEAT=25
+          setpriv --reuid=1000 --regid=1000 --clear-groups "$suite/xsht" test --events-jsonl "$work/corpus/native-events.jsonl"
           QUALIFY
           scripts/lanes/rust-check.sh bash /workspace/.work/xsh-forge-qualification/run-sealed.sh
