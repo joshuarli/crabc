@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 39
+Next: 41
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -47,32 +47,14 @@ Next: 39
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-38 · P3 · Fixed subprocess and module timeouts fail the suite on a loaded host
+### CRAB-40 · P2 · The matched XSH Rust replay lacks a user fixture and a terminal corpus result
 
-- **Area:** Harness tests
-- **Where:** scripts/test_python.py:51 (300 s default module cap), compat/x86_64/tests/test_owned_static_consumer_matrix.py:218 (2 s case) and :461 (5 s subprocess), compat/x86_64/tests/test_owned_loader_synthetic.py:155, compat/x86_64/tests/test_owned_pthread_stress.py:128
-- **Problem:** At load 32–38 on 32 cores, full host and image runs with `--jobs=8` hit short subprocess deadlines and the module cap. The affected modules passed when rerun alone. PR #34 records two more failing attempts at the same revision: the higher-load attempt hit the 300 s cap in 12 modules and failed the loader and pthread cleanup tests. The full image suite passed at lower load without any test or deadline change.
-- **Recommendation:** Give fixed wall-clock bounds headroom proportional to the work, or measure and report the host load and skip with a reason only when it is over budget (as CRAB-31 did for the kill tests). Split or speed up modules that sit near the module cap. Acceptance: both full suites exit 0 on threadripper while another `--jobs=8` suite runs beside them.
-- **Fix with:** test-audit
-- **Effort:** M
-
-### CRAB-37 · P3 · Fresh worktrees lack durable package and mimalloc inputs
-
-- **Area:** Worktree preparation, harness inputs
-- **Where:** scripts/lanes/prepare-worktree.sh:29–40 and :342–349, compat/corpus/fetch_x86.py:85–133, compat/allocator/tests/test_x86_64_source_map.py:62, compat/upstreams.toml:57–67
-- **Problem:** The December 14 fresh-worktree run hit upstream 404s for pinned corpus APKs. Native repins (`0333ed3c9`, `db3eb2f5a`) addressed earlier archive expiry, but preparation still relies on local seeds or the manifest URL and currently warns when the fetch fails. The fetcher supports an explicit mirror that preparation does not supply. Preparation copies mimalloc only from a populated primary cache. The source-map test reported UNVERIFIED without the archive, which was fetched manually and matched the pin. PR #30 seeds mallocng and leaves the mimalloc path as a cache copy.
-- **Recommendation:** Wire a durable source for the exact pinned APKs into preparation and seed the pinned mimalloc archive when no local copy is available. On a host with an empty cache, verify that preparation materializes all pinned APKs and the image source-map check verifies against the archive.
+- **Area:** Native qualification
+- **Where:** https://github.com/joshuarli/crabc/actions/runs/49576317359 jobs 152655247483 and 152655247026, XSH efe41f84 tests/runtime/coverage.rs and examples/processes.xsh
+- **Problem:** The pinned Crabc build image has no passwd entry for uid 1000 (scripts/lanes/rust-check.sh getent passwd 1000 exits 2). Both providers fail user.current in the example. Both integration logs contain 370 of 371 results before the 1200 s timeout with runtime::coverage::xsh_native_tests outstanding. All eight independent native shards produced complete inventories. The nested invocation still lacks a terminal result.
+- **Recommendation:** Replay the receipt-checked Rust executables in the pinned XSH test environment with the user and group fixtures verified. Preserve the Cargo paths and run the nested native invocation independently to completion with its output retained, keeping the separate shard comparison and the original failures visible.
 - **Fix with:** root-cause
 - **Effort:** M
-
-### CRAB-36 · P3 · The perf engine fixture sometimes reports zero thread CPU time, so the m9 gate module flakes
-
-- **Area:** Harness tests, allocator perf engine
-- **Where:** compat/allocator/perf-x86_64/engine-fixture.c (per-thread `CLOCK_THREAD_CPUTIME_ID` brackets); compat/allocator/perf_engine_x86_64.py `parse_timed_output`; compat/allocator/tests/test_perf_engine_x86_64.py `FixturePeakHookTests.test_every_timed_driver_pauses_once_at_its_peak_state`, run by compat/allocator/tests/test_x86_64_m9_gate.py
-- **Problem:** At main `e8dbfba3f` in the pinned image on threadripper, the `realloc_grow` peak-hook case fails about one run in three with `fixture batch record must have positive time, CPU time, and operation count: 'batch ns=185143 cpu_ns=0 ops=36'`. The batch is too short for the participant's thread CPU clock to advance. The test checks peak-hook pausing, not timing, but it runs a real timed sample through the strict parser. So `scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all` is not deterministic. It passed twice and failed once in three consecutive runs of the module, once each with and without network.
-- **Recommendation:** Give the peak-hook test batches long enough to register CPU time, or have it parse with the peak-hook grammar alone. Keep the strict positive-CPU check for real measurements. Acceptance: the module passes twenty consecutive runs in the image.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
 
@@ -108,4 +90,31 @@ Next: 39
 - **Problem:** The F3 wall-time findings in PR #26 identified repeat work that carries a qualification obligation. The retained text collector still validates the matrix at entry and again before publication. The regex reader still replays the oracle, the compiler drivers suppress bytecode writes, and the dynamic comparison still builds serially. The old call counts and timings describe the F3 candidate. Current costs for the retained paths are unmeasured here.
 - **Recommendation:** Measure retained steps that affect native consumer acceptance. Before removing any work, identify the receipt, oracle, or publication guarantee it provides and preserve its evidence. Coordinate any change to the dynamic comparison with CRAB-27.
 - **Fix with:** architect
+- **Effort:** M
+
+### CRAB-36 · P3 · The perf engine fixture sometimes reports zero thread CPU time, so the m9 gate module flakes
+
+- **Area:** Harness tests, allocator perf engine
+- **Where:** compat/allocator/perf-x86_64/engine-fixture.c (per-thread `CLOCK_THREAD_CPUTIME_ID` brackets); compat/allocator/perf_engine_x86_64.py `parse_timed_output`; compat/allocator/tests/test_perf_engine_x86_64.py `FixturePeakHookTests.test_every_timed_driver_pauses_once_at_its_peak_state`, run by compat/allocator/tests/test_x86_64_m9_gate.py
+- **Problem:** At main `e8dbfba3f` in the pinned image on threadripper, the `realloc_grow` peak-hook case fails about one run in three with `fixture batch record must have positive time, CPU time, and operation count: 'batch ns=185143 cpu_ns=0 ops=36'`. The batch is too short for the participant's thread CPU clock to advance. The test checks peak-hook pausing, not timing, but it runs a real timed sample through the strict parser. So `scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all` is not deterministic. It passed twice and failed once in three consecutive runs of the module, once each with and without network.
+- **Recommendation:** Give the peak-hook test batches long enough to register CPU time, or have it parse with the peak-hook grammar alone. Keep the strict positive-CPU check for real measurements. Acceptance: the module passes twenty consecutive runs in the image.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### CRAB-37 · P3 · Fresh worktrees lack durable package and mimalloc inputs
+
+- **Area:** Worktree preparation, harness inputs
+- **Where:** scripts/lanes/prepare-worktree.sh:29–40 and :342–349, compat/corpus/fetch_x86.py:85–133, compat/allocator/tests/test_x86_64_source_map.py:62, compat/upstreams.toml:57–67
+- **Problem:** The December 14 fresh-worktree run hit upstream 404s for pinned corpus APKs. Native repins (`0333ed3c9`, `db3eb2f5a`) addressed earlier archive expiry, but preparation still relies on local seeds or the manifest URL and currently warns when the fetch fails. The fetcher supports an explicit mirror that preparation does not supply. Preparation copies mimalloc only from a populated primary cache. The source-map test reported UNVERIFIED without the archive, which was fetched manually and matched the pin. PR #30 seeds mallocng and leaves the mimalloc path as a cache copy.
+- **Recommendation:** Wire a durable source for the exact pinned APKs into preparation and seed the pinned mimalloc archive when no local copy is available. On a host with an empty cache, verify that preparation materializes all pinned APKs and the image source-map check verifies against the archive.
+- **Fix with:** root-cause
+- **Effort:** M
+
+### CRAB-38 · P3 · Fixed subprocess and module timeouts fail the suite on a loaded host
+
+- **Area:** Harness tests
+- **Where:** scripts/test_python.py:51 (300 s default module cap), compat/x86_64/tests/test_owned_static_consumer_matrix.py:218 (2 s case) and :461 (5 s subprocess), compat/x86_64/tests/test_owned_loader_synthetic.py:155, compat/x86_64/tests/test_owned_pthread_stress.py:128
+- **Problem:** At load 32–38 on 32 cores, full host and image runs with `--jobs=8` hit short subprocess deadlines and the module cap. The affected modules passed when rerun alone. PR #34 records two more failing attempts at the same revision: the higher-load attempt hit the 300 s cap in 12 modules and failed the loader and pthread cleanup tests. The full image suite passed at lower load without any test or deadline change.
+- **Recommendation:** Give fixed wall-clock bounds headroom proportional to the work, or measure and report the host load and skip with a reason only when it is over budget (as CRAB-31 did for the kill tests). Split or speed up modules that sit near the module cap. Acceptance: both full suites exit 0 on threadripper while another `--jobs=8` suite runs beside them.
+- **Fix with:** test-audit
 - **Effort:** M
