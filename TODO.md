@@ -56,15 +56,6 @@ Next: 41
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-40 · P2 · The matched XSH Rust replay lacks a user fixture and a terminal corpus result
-
-- **Area:** Native qualification
-- **Where:** https://github.com/joshuarli/crabc/actions/runs/49576317359 jobs 152655247483 and 152655247026, XSH efe41f84 tests/runtime/coverage.rs and examples/processes.xsh
-- **Problem:** The pinned Crabc build image has no passwd entry for uid 1000 (scripts/lanes/rust-check.sh getent passwd 1000 exits 2). Both providers fail user.current in the example. Both integration logs contain 370 of 371 results before the 1200 s timeout with runtime::coverage::xsh_native_tests outstanding. All eight independent native shards produced complete inventories. The nested invocation still lacks a terminal result.
-- **Recommendation:** Replay the receipt-checked Rust executables in the pinned XSH test environment with the user and group fixtures verified. Preserve the Cargo paths and run the nested native invocation independently to completion with its output retained, keeping the separate shard comparison and the original failures visible.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
 
 - **Area:** compat · qualification
