@@ -110,11 +110,11 @@ jobs:
               echo "ERROR: $program test companion is not static" >&2
               exit 1
             fi
-            for linked in "$suite/deps/$program"-*.crabc-owned-rust-link.json; do
+            while IFS= read -r -d '' linked; do
               test -s "$linked"
               linked_binary=${linked%.crabc-owned-rust-link.json}
               if cmp -s "$linked_binary" "$suite/$program"; then selected="$linked"; break; fi
-            done
+            done < <(find "$suite" -type f -name "$program*.crabc-owned-rust-link.json" -print0)
             test -n "${selected:-}"
             echo "exact companion link receipt: $selected"
             sha256sum "$selected"
