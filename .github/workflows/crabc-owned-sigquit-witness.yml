@@ -1,0 +1,108 @@
+# Disposable native proof only: do not merge.
+name: Paired C spawn SIGQUIT x86
+on:
+  push:
+    branches: [review/crabc-owned-sigquit-witness]
+permissions: {}
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restore native image cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: .work/x86_64/image-cache/image.tar
+          key: core-image-${{ runner.os }}-${{ hashFiles('docker/image/**', 'docker/x86_64-mold-gcc', 'docker/x86_64-musl-oracle-gcc', 'compat/x86_64/core_image.py') }}
+      - name: Select the containerd image store
+        run: |
+          if ! docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter; then
+            { cat /etc/docker/daemon.json 2>/dev/null || echo '{}'; } | jq '.features["containerd-snapshotter"] = true' > "$RUNNER_TEMP/daemon.json"
+            sudo install -m 644 "$RUNNER_TEMP/daemon.json" /etc/docker/daemon.json
+            sudo systemctl restart docker
+          fi
+      - name: Load the pinned core image
+        run: ./scripts/dev-x86_64.sh ci-image
+      - name: Prepare sealed static products and run the isolated SIGQUIT disposition witness
+        run: |
+          scripts/lanes/rust-check.sh cargo fetch --locked
+          ./scripts/dev-x86_64.sh owned-posix-static-products .work/x86_64/xsh-sigquit-probe
+          mkdir -p .work/x86_64/xsh-sigquit-c
+          cat > .work/x86_64/xsh-sigquit-c/probe.c <<'C'
+          #include <signal.h>
+          #include <spawn.h>
+          #include <stdio.h>
+          #include <string.h>
+          #include <sys/wait.h>
+          #include <unistd.h>
+          extern char **environ;
+          static int launch(const char *name, char *argv[], const posix_spawnattr_t *attrs) {
+              int status = 0;
+              pid_t pid = -1;
+              int rc = posix_spawn(&pid, name, 0, attrs, argv, environ);
+              if (rc || waitpid(pid, &status, 0) != pid || !WIFEXITED(status)) {
+                  fprintf(stderr, "spawn failed rc=%d status=%d\n", rc, status);
+                  return -1;
+              }
+              return WEXITSTATUS(status);
+          }
+          int main(int argc, char **argv) {
+              struct sigaction current = {0};
+              if (argc == 2) {
+                  if (sigaction(SIGQUIT, 0, &current)) return 95;
+                  printf("child %s disposition=%s\n", argv[1],
+                         current.sa_handler == SIG_DFL ? "DFL" : current.sa_handler == SIG_IGN ? "IGN" : "other");
+                  return current.sa_handler == SIG_IGN ? 7 : current.sa_handler == SIG_DFL ? 0 : 96;
+              }
+              if (signal(SIGQUIT, SIG_IGN) == SIG_ERR || sigaction(SIGQUIT, 0, &current) || current.sa_handler != SIG_IGN)
+                  return 1;
+              char *neg[] = {argv[0], "unchanged", 0};
+              char *pos[] = {argv[0], "reset", 0};
+              if (launch(argv[0], neg, 0) != 7) return 2;
+              posix_spawnattr_t attrs;
+              sigset_t defaults, mask, readback;
+              if (posix_spawnattr_init(&attrs) || sigemptyset(&defaults) || sigaddset(&defaults, SIGQUIT)
+                  || sigemptyset(&mask) || posix_spawnattr_setsigdefault(&attrs, &defaults)
+                  || posix_spawnattr_getsigdefault(&attrs, &readback) || sigismember(&readback, SIGQUIT) != 1
+                  || posix_spawnattr_setsigmask(&attrs, &mask) || posix_spawnattr_setpgroup(&attrs, 0)
+                  || posix_spawnattr_setflags(&attrs, POSIX_SPAWN_SETSIGDEF|POSIX_SPAWN_SETSIGMASK|POSIX_SPAWN_SETPGROUP))
+                  return 3;
+              if (launch(argv[0], pos, &attrs) != 0) return 4;
+              if (sigaction(SIGQUIT, 0, &current) || current.sa_handler != SIG_IGN) return 5;
+              char *shell[] = {"/bin/sh", "-c", "sed -n 's/^SigIgn:\\t//p' /proc/$$/status", 0};
+              if (launch(shell[0], shell, &attrs) != 0) return 6;
+              return posix_spawnattr_destroy(&attrs);
+          }
+          C
+          cat > .work/x86_64/xsh-sigquit-c/run.sh <<'SH'
+          set -euo pipefail
+          product=/workspace/.work/x86_64/xsh-sigquit-probe/products/primary
+          work=/workspace/.work/x86_64/xsh-sigquit-c
+          cd "$work"
+          "$product/bin/crabc-cc" -static-pie -std=c11 -D_GNU_SOURCE -c probe.c -o crabc.o
+          "$product/bin/crabc-cc" -static-pie --link-receipt crabc.link.json -o crabc-probe crabc.o
+          /usr/local/bin/crabc-x86_64-musl-gcc -std=c11 -D_GNU_SOURCE -static probe.c -o musl-probe
+          for binary in crabc-probe musl-probe; do
+            sha256sum "$binary"
+            readelf -lW "$binary" > "$binary.phdr"
+            readelf -dW "$binary" > "$binary.dyn"
+            if grep -q INTERP "$binary.phdr" || grep -q NEEDED "$binary.dyn"; then exit 1; fi
+          done
+          sha256sum crabc.link.json
+          set +e
+          ./musl-probe; musl=$?
+          ./crabc-probe; crabc=$?
+          echo "paired C SIGQUIT: musl=$musl crabc=$crabc"
+          test "$musl" = 0 && test "$crabc" = 0
+          SH
+          scripts/lanes/rust-check.sh bash /workspace/.work/x86_64/xsh-sigquit-c/run.sh
