@@ -131,6 +131,13 @@ executables and the release-shaped binary, distinguish skips from passes,
 and require no target LLVM fallback. Keep the default unchanged and rerun
 on the post-mimalloc revision before promotion.
 
+The [sealed native x86-64 build](https://github.com/joshuarli/crabc/actions/runs/49429136725)
+built release-shaped XSH `95fc173b` with the pinned Forge backend and no
+target LLVM fallback. The static artifact `e3d685da…` emitted the owned
+link receipt and passed the clock/descriptor witness. Full test companion
+link and suite results are still open. The [Forge ARM64 fix](https://github.com/laputa-systems/forge/pull/14)
+targets the separate assembler blocker; do not count it before native proof.
+
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
 Crabc artifact bytes on Linux and Asterinas. Promotion requires the
