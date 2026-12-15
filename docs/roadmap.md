@@ -124,6 +124,13 @@ both musl rows on the same shipped Forge pin and profile, then compare against
 the sealed libc+Crabc row with the same settings and an owned link receipt.
 These results do not qualify the complete static product or change defaults.
 
+Run the full Rust and native XSH suites against the sealed Crabc + Forge
+candidate on native x86-64 and AArch64. Use the System-allocator build to
+unblock qualification while XSH removes mimalloc. Audit the linked test
+executables and the release-shaped binary, distinguish skips from passes,
+and require no target LLVM fallback. Keep the default unchanged and rerun
+on the post-mimalloc revision before promotion.
+
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
 Crabc artifact bytes on Linux and Asterinas. Promotion requires the
