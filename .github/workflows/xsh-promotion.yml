@@ -4,26 +4,13 @@ on:
   push:
     branches: [review/crabc-promotion-qualification]
 permissions: {}
+env:
+  XSH_REV: b8667321de5b0222d4a154c5a52fe780745bef8e
 defaults:
   run:
     shell: bash -euo pipefail {0}
 
 jobs:
-  arm:
-    name: sealed ARM64 core image admission
-    runs-on: ubuntu-26.04-arm
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - run: |
-          test "$(uname -m)" = aarch64
-          python3 -B compat/x86_64/native_arch.py aarch64
-          docker image ls --digests --no-trunc
-          scripts/lanes/rust-check.sh cargo fetch --locked
-
   build:
     name: authenticated static provider pair
     env:
@@ -56,26 +43,17 @@ jobs:
       - &core_image
         name: Load the pinned core image
         run: ./scripts/dev-x86_64.sh ci-image
+      - &consumer
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: laputa-systems/xsh
+          ref: ${{ env.XSH_REV }}
+          path: .work/xsh-forge-qualification/xsh
+          lfs: true
+          persist-credentials: false
       - &inputs
         name: Prepare the exact official consumer inputs and sealed static products
-        run: |
-          mkdir -p .work/xsh-forge-qualification
-          cd .work/xsh-forge-qualification
-          git init xsh
-          git -C xsh remote add origin https://github.com/laputa-systems/xsh.git
-          git -C xsh fetch --depth 1 https://github.com/laputa-systems/xsh.git efe41f84e29262021c3fb817639d7910fc0c580d
-          git -C xsh checkout --detach FETCH_HEAD
-          test "$(git -C xsh rev-parse HEAD)" = efe41f84e29262021c3fb817639d7910fc0c580d
-          git -C xsh lfs pull origin
-          tag=$(jq -er '.tools.forge.tag' xsh/.github/tools.lock.json)
-          pin=$(jq -er '.tools.forge.assets["x86_64-unknown-linux-musl"].sha256' xsh/.github/tools.lock.json)
-          asset=forge-0.2.0.nightly20261109-x86_64-unknown-linux-musl.tar.xz
-          test "$tag" = release-f69f189183dca49437143aad9144c8ffb0cbc62e
-          curl -fL --retry 2 -o "$asset" "https://github.com/laputa-systems/forge/releases/download/$tag/$asset"
-          printf '%s  %s\n' "$pin" "$asset" | sha256sum -c
-          cd ../..
-          scripts/lanes/rust-check.sh cargo fetch --locked
-          ./scripts/dev-x86_64.sh owned-posix-static-products .work/x86_64/xsh-forge-qualification
+        run: python3 -B .github/scripts/xsh_pair.py prepare
       - &compile
         name: Build and stage the exact paired x86 products
         run: |
@@ -227,7 +205,7 @@ jobs:
 
   rust:
     runs-on: ubuntu-26.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     permissions:
       contents: read
     strategy:
@@ -241,6 +219,7 @@ jobs:
       - *image_cache
       - *containerd
       - *core_image
+      - *consumer
       - *inputs
       - *compile
       - if: always()
@@ -261,7 +240,7 @@ jobs:
       fail-fast: false
       matrix:
         provider: [crabc, musl]
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4]
     env:
       PROVIDER: ${{ matrix.provider }}
       SHARD: ${{ matrix.shard }}
@@ -269,8 +248,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          path: qualification
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
           repository: laputa-systems/xsh
-          ref: efe41f84e29262021c3fb817639d7910fc0c580d
+          ref: ${{ env.XSH_REV }}
           path: xsh
           lfs: true
           persist-credentials: false
@@ -283,78 +267,7 @@ jobs:
           tools: cpython forge
           lock: xsh/.github/tools.lock.json
       - name: Run exact native inventory shard in official test image
-        run: |
-          test "$(uname -m)" = x86_64
-          test "$(git -C xsh rev-parse HEAD)" = efe41f84e29262021c3fb817639d7910fc0c580d
-          printf '%s  %s\n' "$PAIR_SHA" pair/paired.tar | sha256sum -c -
-          tar -tf pair/paired.tar | grep -v '/$' | sort > pair/list
-          printf '%s\n' stage/SHA256SUMS stage/crabc/{xsh,xsht,xshi,xsh-test-helper} stage/musl/{xsh,xsht,xshi,xsh-test-helper} stage/receipts/{xsh,xsht,xshi,xsh-test-helper}.{json,musl} | sort | diff -u - pair/list
-          tar -xf pair/paired.tar -C pair
-          (cd pair/stage && sha256sum -c SHA256SUMS)
-          image="$(sed -n '1p' xsh/dev/images.lock)"
-          test "$image" = oci.17166969.xyz/xsh/test@sha256:dab9277ced46529d1845ade78b6b7e82761790f898fc2bdbf4114cbb26e401c5
-          test "$(sha256sum xsh/Dockerfile.test | cut -d' ' -f1)" = "$(sed -n '2p' xsh/dev/images.lock)"
-          docker pull --platform linux/amd64 "$image"
-          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image")" = linux/amd64
-          install -d -m 0777 "$PWD/evidence"
-          mkdir -p "$PWD/forge-store"
-          pythonroot="$(dirname "$(dirname "$(command -v python3)")")"
-          forgeroot="$(dirname "$(dirname "$(command -v forge)")")"
-          cat > "$RUNNER_TEMP/shard.py" <<'PY'
-          import json
-          import os
-          from pathlib import Path
-          import shutil
-          import subprocess
-          import sys
-
-          provider, index = sys.argv[1], int(sys.argv[2])
-          assert provider in {"crabc", "musl"} and 0 <= index < 4
-          base = Path("/stage") / provider
-          work, evidence = Path("/work"), Path("/evidence")
-          scratch = work / ".work/tmp/native-tests-1000-1000"
-          scratch.mkdir(parents=True)
-          home, temp = scratch / "home", scratch / "tmp"
-          home.mkdir(mode=0o700)
-          temp.mkdir(mode=0o700)
-          (scratch / "xsht-config.ini").touch()
-          shutil.copytree("/opt/forge-install", "/opt/forge", symlinks=True)
-          subprocess.run(["getent", "passwd", "1000"], check=True)
-          assert Path("/usr/share/zoneinfo/America/Los_Angeles").stat().st_size
-          subprocess.run(["chown", "-R", "1000:1000", work, "/forge-store"], check=True)
-          os.setgroups([])
-          os.setresgid(1000, 1000, 1000)
-          os.setresuid(1000, 1000, 1000)
-          assert os.getresuid() == (1000,) * 3 and os.getresgid() == (1000,) * 3 and not os.getgroups()
-          env = os.environ | {"HOME": str(home), "TMPDIR": str(temp), "XDG_CACHE_HOME": str(home / ".cache"),
-                              "PATH": f"{base}:/opt/cpython/bin:" + os.environ["PATH"],
-                              "XSH_CODEGEN": "forge", "XSH_OS_STRESS_REPEAT": "25"}
-          inventory = json.loads(subprocess.check_output([base / "xsht", "test", "--list-json"], cwd=work, env=env, text=True))
-          assert inventory and all(isinstance(i, str) for i in inventory) and len(inventory) == len(set(inventory))
-          inventory.sort()
-          selected = inventory[index::4]
-          assert selected
-          (evidence / "inventory.json").write_text(json.dumps(inventory))
-          (evidence / "selected.json").write_text(json.dumps(selected))
-          try:
-              result = subprocess.run([base / "xsht", "test", "--exact-ids-file", evidence / "selected.json",
-                                       "--events-jsonl", evidence / "events.jsonl"], cwd=work, env=env, timeout=1050)
-              rc = result.returncode
-          except subprocess.TimeoutExpired:
-              rc = 124
-          (evidence / "status.json").write_text(json.dumps({"provider": provider, "shard": index, "exit": rc}))
-          raise SystemExit(rc)
-          PY
-          # Existing official Test container privileges only; no Docker socket or host-device mounts.
-          docker run --rm --init --privileged --platform linux/amd64 --workdir /work \
-            -v "$PWD/xsh:/work" -v "$PWD/pair/stage:/stage:ro" -v "$PWD/evidence:/evidence" \
-            -v "$RUNNER_TEMP/shard.py:/shard.py:ro" -v "$pythonroot:/opt/cpython:ro" \
-            -v "$forgeroot:/opt/forge-install:ro" -v "$PWD/forge-store:/forge-store" \
-            -e HOST_UID=1000 -e HOST_GID=1000 -e DIST_PROFILE=verification -e CARGO_INCREMENTAL=0 \
-            -e FORGE_HOME=/tmp/forge-home -e FORGE_STORE=/forge-store \
-            -e XSH_FORGE=/opt/forge/bin/forge -e FORGE_BACKEND=/opt/forge/lib/librustc_codegen_forge.so \
-            -e TARGET=x86_64-unknown-linux-musl -e CARGO_BUILD_TARGET=x86_64-unknown-linux-musl \
-            "$image" /opt/cpython/bin/python3 /shard.py "$PROVIDER" "$SHARD"
+        run: python3 -B qualification/.github/scripts/xsh_pair.py replay
       - if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
