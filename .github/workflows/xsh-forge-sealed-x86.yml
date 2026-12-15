@@ -50,7 +50,7 @@ jobs:
           cd ../..
           scripts/lanes/rust-check.sh cargo fetch --locked
           ./scripts/dev-x86_64.sh owned-posix-static-products .work/x86_64/xsh-forge-qualification
-      - name: Build and run the release-shaped Crabc-linked XSH (not full suite)
+      - name: Verify release and native-corpus Crabc-linked XSH products
         run: |
           cat > .work/xsh-forge-qualification/run-sealed.sh <<'QUALIFY'
           set -euo pipefail
@@ -125,9 +125,24 @@ jobs:
           chmod 755 "$work"
           mkdir -p "$work/corpus/home" "$work/corpus/tmp"
           chown -R 1000:1000 "$work/corpus" "$work/xsh"
-          touch "$work/corpus/xsht-config.ini"
+          chmod 700 "$work/corpus" "$work/corpus/home" "$work/corpus/tmp"
           export HOME="$work/corpus/home" TMPDIR="$work/corpus/tmp" XDG_CACHE_HOME="$work/corpus/home/.cache"
-          export XSH_OS_STRESS_REPEAT=25
-          setpriv --reuid=1000 --regid=1000 --clear-groups "$suite/xsht" test --events-jsonl "$work/corpus/native-events.jsonl"
+          export XSH_CODEGEN=llvm XSH_OS_STRESS_REPEAT=25
+          # Keep the exact linked siblings first on PATH. This is launcher setup,
+          # not a request to rebuild either binary.
+          export PATH="$suite:$PATH"
+          python3 -B - "$suite/xsht" "$work/corpus/native-events.jsonl" <<'PYTHON'
+          import os
+          import pathlib
+          import sys
+
+          os.setgroups([])
+          os.setresgid(1000, 1000, 1000)
+          os.setresuid(1000, 1000, 1000)
+          if os.getresuid() != (1000,) * 3 or os.getresgid() != (1000,) * 3 or os.getgroups():
+              raise SystemExit("native suite credentials do not match uid/gid 1000 with no supplementary groups")
+          pathlib.Path(sys.argv[2]).with_name("xsht-config.ini").touch()
+          os.execv(sys.argv[1], [sys.argv[1], "test", "--events-jsonl", sys.argv[2]])
+          PYTHON
           QUALIFY
           scripts/lanes/rust-check.sh bash /workspace/.work/xsh-forge-qualification/run-sealed.sh
