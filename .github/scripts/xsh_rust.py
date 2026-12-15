@@ -2,10 +2,12 @@
 
 from enum import StrEnum
 import filecmp
+import grp
 import hashlib
 import json
 import os
 from pathlib import Path
+import pwd
 import subprocess
 import sys
 
@@ -101,8 +103,16 @@ for program in ("xsh", "xsht", "xshi", "xsh-test-helper"):
 Path("target").mkdir(exist_ok=True)
 home = Path.cwd().parent / "test-home"
 home.mkdir()
+subprocess.run(["addgroup", "-g", "1000", "xsh-test"], check=True)
+subprocess.run(["adduser", "-D", "-H", "-u", "1000", "-G", "xsh-test", "-h", home, "xsh-test"], check=True)
+user = pwd.getpwuid(1000)
+group = grp.getgrgid(1000)
+if user.pw_name != "xsh-test" or user.pw_gid != 1000 or group.gr_name != user.pw_name or Path(user.pw_dir) != home:
+    raise RuntimeError(f"invalid XSH identity fixture: {user}, {group}")
+subprocess.run(["id"], user=1000, group=1000, extra_groups=[], check=True)
 subprocess.run(["chown", "-R", "1000:1000", home, Path.cwd()], check=True)
 ordinary = os.environ | {"HOME": str(home), "TMPDIR": str(home), "PATH": f"{release}:" + os.environ["PATH"]}
+coverage = "runtime::coverage::xsh_native_tests"
 failed = False
 for package, tests in suites.items():
     try:
@@ -113,6 +123,11 @@ for package, tests in suites.items():
         continue
     for name, exe in binaries.items():
         runs = [("ordinary", [])]
+        if package == "xsh" and name == "integration":
+            inventory = subprocess.check_output([exe, "--list", "--format", "terse"], text=True).splitlines()
+            if [line for line in inventory if coverage in line] != [coverage + ": test"]:
+                raise ValueError("expected exactly one nested XSH native test")
+            runs = [("ordinary", ["--skip", coverage]), ("nested", ["--exact", coverage])]
         if name == "core_compat_extra":
             runs.append(("privileged", ["--ignored", "privilege::", "rm::", "cp::privileged::"]))
         if name == "linux_priv":
@@ -120,15 +135,23 @@ for package, tests in suites.items():
         for mode, flags in runs:
             label = f"{package}-{name}-{mode}"
             privileged = mode == "privileged"
+            nested = mode == "nested"
+            env = ordinary | {"XSH_CODEGEN": "llvm"} if nested else ordinary
             with (evidence / (label + ".log")).open("wb") as log:
                 try:
                     result = subprocess.run([exe, "--format", "pretty", *flags], stdout=log,
                                             user=0 if privileged else 1000, group=0 if privileged else 1000,
-                                            extra_groups=[], env=None if privileged else ordinary,
-                                            stderr=subprocess.STDOUT, timeout=1200)
+                                            extra_groups=[], env=None if privileged else env,
+                                            stderr=subprocess.STDOUT, timeout=5400 if nested else 1200)
                     code = result.returncode
                 except subprocess.TimeoutExpired:
                     code = 124
+            if nested:
+                output = (evidence / (label + ".log")).read_text(errors="replace")
+                if not any(line in {f"test {coverage} ... ok", f"test {coverage} ... FAILED"}
+                           for line in output.splitlines()):
+                    print("Missing nested test result", flush=True)
+                    failed = True
             print(label, code, flush=True)
             failed |= code != 0
 sys.exit(int(failed))
