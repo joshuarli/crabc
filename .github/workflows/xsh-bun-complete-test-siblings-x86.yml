@@ -1,8 +1,8 @@
 # Qualification only. Do not merge this workflow.
-name: Matched Bun XSH official test siblings
+name: Matched Bun XSH Rustix backend comparison
 on:
   push:
-    branches: [review/xsh-bun-complete-test-siblings-x86]
+    branches: [review/xsh-bun-rustix-native-triad]
 permissions: {}
 defaults:
   run:
@@ -129,7 +129,13 @@ jobs:
           export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS='--cfg=rustix_use_libc -Zlocation-detail=none -Zunstable-options -Cpanic=immediate-abort -Ctarget-cpu=x86-64-v3 -Ctarget-feature=+crt-static -Clink-arg=-Wl,--defsym=__isoc23_sscanf=sscanf -Clink-arg=-Wl,--defsym=__isoc23_strtol=strtol -Clink-arg=-Wl,--build-id=sha1'
           "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target "$target" -p xsh -p xsht -p xshi --bin xsh --bin xsht --bin xshi --bin xsh-test-helper --no-default-features --features "$features"
           musl="$CARGO_TARGET_DIR/$target/dist"
-          for suite in "$owned" "$musl"; do
+          # Only the forced Rustix backend configuration differs in this stock control.
+          export CARGO_TARGET_DIR="$work/musl-raw-target"
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="${CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS#--cfg=rustix_use_libc }"
+          install -d "$stage/musl-raw"
+          "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target "$target" -p xsh -p xsht -p xshi --bin xsh --bin xsht --bin xshi --bin xsh-test-helper --no-default-features --features "$features"
+          musl_raw="$CARGO_TARGET_DIR/$target/dist"
+          for suite in "$owned" "$musl" "$musl_raw"; do
             for program in xsh xsht xshi xsh-test-helper; do
               sha256sum "$suite/$program"
               readelf -lW "$suite/$program" > "$work/program-headers"
@@ -143,8 +149,9 @@ jobs:
           for program in xsh xsht xshi xsh-test-helper; do
             install -m 0555 "$owned/$program" "$stage/crabc/$program"
             install -m 0555 "$musl/$program" "$stage/musl/$program"
+            install -m 0555 "$musl_raw/$program" "$stage/musl-raw/$program"
           done
-          (cd "$stage" && sha256sum crabc/{xsh,xsht,xshi,xsh-test-helper} musl/{xsh,xsht,xshi,xsh-test-helper} receipts/{xsh,xsht,xshi,xsh-test-helper}.json > SHA256SUMS)
+          (cd "$stage" && sha256sum crabc/{xsh,xsht,xshi,xsh-test-helper} musl/{xsh,xsht,xshi,xsh-test-helper} musl-raw/{xsh,xsht,xshi,xsh-test-helper} receipts/{xsh,xsht,xshi,xsh-test-helper}.json > SHA256SUMS)
           chmod -R a+rX "$stage"
           # This is C-provider provenance, separate from XSH's Rust feature graph.
           grep -oE 'mimalloc[^"[:space:]]*' "$stage/receipts/"*.json | sort -u || true
@@ -169,7 +176,7 @@ jobs:
           set -eu
           test "$(uname -m)" = x86_64
           cd /stage
-          test "$(find . -type f | wc -l)" -eq 13
+          test "$(find . -type f | wc -l)" -eq 17
           sha256sum -c SHA256SUMS
           getent passwd 1000
           test -s /usr/share/zoneinfo/America/Los_Angeles
@@ -198,7 +205,7 @@ jobs:
           )
           work = Path("/tmp/xsh-provider-pair")
           work.mkdir(mode=0o755)
-          for provider in ("crabc", "musl"):
+          for provider in ("crabc", "musl", "musl-raw"):
               scratch = work / provider
               scratch.mkdir()
               shutil.copytree("/probe/xsh", scratch / "xsh", symlinks=True)
@@ -208,7 +215,7 @@ jobs:
           os.setresuid(1000, 1000, 1000)
           assert os.getresuid() == (1000,) * 3 and os.getresgid() == (1000,) * 3 and not os.getgroups()
           results = {}
-          for provider in ("crabc", "musl"):
+          for provider in ("crabc", "musl", "musl-raw"):
               scratch = work / provider
               home, tmp = scratch / "home", scratch / "tmp"
               home.mkdir(mode=0o700)
