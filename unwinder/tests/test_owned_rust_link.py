@@ -677,11 +677,15 @@ class CargoConsumerLinkContract(unittest.TestCase):
         with self.assertRaisesRegex(linker.LinkError, "not in its Cargo XSH"):
             self.parse([*arguments, "-lxsh_numeric"])
         archive.unlink()
-        archive.symlink_to(outside)
-        with self.assertRaisesRegex(linker.LinkError, "symlink|physical|outside"):
+        # Move the target away from the searched basename so only the
+        # admitted directory's symlink is a candidate in this case.
+        escape = self.stock / "not-a-search-candidate.a"
+        outside.rename(escape)
+        archive.symlink_to(escape)
+        with self.assertRaisesRegex(linker.LinkError, "Cargo XSH numeric archive traverses a symlink"):
             self.parse(args)
         archive.unlink()
-        outside.unlink()
+        escape.unlink()
         archive.write_bytes(encoded)
         (native_out / "long_double.o").write_bytes(b"changed")
         with self.assertRaisesRegex(linker.LinkError, "member differs"):
