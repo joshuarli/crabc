@@ -1,8 +1,8 @@
 # Qualification only. Do not merge this workflow.
-name: Sealed XSH Forge native x86
+name: Paired sealed Crabc and stock musl XSH diagnostic
 on:
   push:
-    branches: [review/xsh-forge-sealed-x86]
+    branches: [review/xsh-forge-paired-permissions-x86]
 permissions: {}
 defaults:
   run:
@@ -50,7 +50,7 @@ jobs:
           cd ../..
           scripts/lanes/rust-check.sh cargo fetch --locked
           ./scripts/dev-x86_64.sh owned-posix-static-products .work/x86_64/xsh-forge-qualification
-      - name: Verify release and native-corpus Crabc-linked XSH products
+      - name: Build exact paired x86 products and replay bounded permission/timezone cases
         run: |
           cat > .work/xsh-forge-qualification/run-sealed.sh <<'QUALIFY'
           set -euo pipefail
@@ -87,62 +87,92 @@ jobs:
           export CC_x86_64_unknown_linux_musl="$work/owned-cc" CFLAGS_x86_64_unknown_linux_musl=-march=x86-64-v3
           cd "$work/xsh"
           "$FORGE_CARGO" fetch --locked -Zbuild-std=std --target x86_64-unknown-linux-musl
-          "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target x86_64-unknown-linux-musl -p xsh --bin xsh --no-default-features --features net,ssh,tools
-          binary="$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/dist/xsh"
-          sha256sum "$binary"
-          readelf -lW "$binary" > "$work/program-headers"
-          readelf -dW "$binary" > "$work/dynamic"
-          if grep -q INTERP "$work/program-headers" || grep -q NEEDED "$work/dynamic"; then
-            echo 'ERROR: sealed XSH is not static' >&2
-            exit 1
-          fi
-          find "$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/dist" -name '*.crabc-owned-rust-link.json' -print -quit | grep .
-          timeout 15s "$binary" -- "$root/compat/rustix/xsh-provider-witness.xsh"
-          # Fresh target: owned linker receipts must never overwrite prior links.
-          export CARGO_TARGET_DIR="$work/test-target" CRABC_OWNED_RUST_CARGO_TARGET="$work/test-target"
-          "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target x86_64-unknown-linux-musl -p xsh -p xsht --bin xsh --bin xsht --no-default-features --features xsh/net,xsh/ssh,xsh/tools,xsh/native-tests,xsht/native-tests
-          suite="$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/dist"
+          features=xsh/net,xsh/ssh,xsh/tools,xsh/native-tests,xsht/native-tests
+          target=x86_64-unknown-linux-musl
+          "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target "$target" -p xsh -p xsht --bin xsh --bin xsht --no-default-features --features "$features"
+          owned="$CARGO_TARGET_DIR/$target/dist"
           for program in xsh xsht; do
-            sha256sum "$suite/$program"
-            readelf -lW "$suite/$program" > "$work/$program.headers"
-            readelf -dW "$suite/$program" > "$work/$program.dynamic"
-            if grep -q INTERP "$work/$program.headers" || grep -q NEEDED "$work/$program.dynamic"; then
-              echo "ERROR: $program test companion is not static" >&2
-              exit 1
-            fi
-            while IFS= read -r -d '' linked; do
-              test -s "$linked"
-              linked_binary=${linked%.crabc-owned-rust-link.json}
-              if cmp -s "$linked_binary" "$suite/$program"; then selected="$linked"; break; fi
-            done < <(find "$suite" -type f -name "$program*.crabc-owned-rust-link.json" -print0)
-            test -n "${selected:-}"
-            echo "exact companion link receipt: $selected"
-            sha256sum "$selected"
-            unset selected
+            mapfile -d '' -t receipts < <(find "$owned" -type f -name "$program*.crabc-owned-rust-link.json" -print0)
+            matches=0
+            for receipt in "${receipts[@]}"; do
+              if cmp -s "${receipt%.crabc-owned-rust-link.json}" "$owned/$program"; then
+                test -s "$receipt"
+                sha256sum "$receipt"
+                matches=$((matches + 1))
+              fi
+            done
+            test "$matches" -eq 1
           done
-          # Match the existing non-root native corpus identity; the separate privileged
-          # Rust tests are not exercised by this job.
+          # Exactly the same Forge, XSH source, features, allocator selection,
+          # target CPU and Rustix libc backend. Change only the libc provider
+          # and compiler driver/headers required to consume it.
+          export CARGO_TARGET_DIR="$work/musl-target"
+          unset CRABC_OWNED_RUST_CARGO_TARGET CRABC_OWNED_RUST_CARGO_PROFILE CRABC_OWNED_RUST_CARGO_STD
+          unset CRABC_OWNED_RUST_LINK_MODE CRABC_OWNED_RUST_CHANNEL CRABC_OWNED_RUST_PRODUCT
+          unset CRABC_OWNED_RUST_STOCK_LIBDIR CRABC_OWNED_RUST_PROVIDER
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=/usr/local/bin/crabc-x86_64-mold-gcc
+          export CC_x86_64_unknown_linux_musl=/usr/bin/gcc
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS='--cfg=rustix_use_libc -Zlocation-detail=none -Zunstable-options -Cpanic=immediate-abort -Ctarget-cpu=x86-64-v3 -Ctarget-feature=+crt-static -Clink-arg=-Wl,--defsym=__isoc23_sscanf=sscanf -Clink-arg=-Wl,--defsym=__isoc23_strtol=strtol -Clink-arg=-Wl,--build-id=sha1'
+          "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target "$target" -p xsh -p xsht --bin xsh --bin xsht --no-default-features --features "$features"
+          musl="$CARGO_TARGET_DIR/$target/dist"
+          for suite in "$owned" "$musl"; do
+            for program in xsh xsht; do
+              sha256sum "$suite/$program"
+              readelf -lW "$suite/$program" > "$work/program-headers"
+              readelf -dW "$suite/$program" > "$work/dynamic"
+              if grep -q INTERP "$work/program-headers" || grep -q NEEDED "$work/dynamic"; then
+                echo "ERROR: $suite/$program is not static" >&2
+                exit 1
+              fi
+            done
+          done
           chmod 755 "$work"
-          mkdir -p "$work/corpus/home" "$work/corpus/tmp"
-          chown -R 1000:1000 "$work/corpus" "$work/xsh"
-          chmod 700 "$work/corpus" "$work/corpus/home" "$work/corpus/tmp"
-          export HOME="$work/corpus/home" TMPDIR="$work/corpus/tmp" XDG_CACHE_HOME="$work/corpus/home/.cache"
+          mkdir -p "$work/pair"
+          chown -R 1000:1000 "$work/pair" "$work/xsh"
           export XSH_CODEGEN=llvm XSH_OS_STRESS_REPEAT=25
-          # Keep the exact linked siblings first on PATH. This is launcher setup,
-          # not a request to rebuild either binary.
-          export PATH="$suite:$PATH"
-          python3 -B - "$suite/xsht" "$work/corpus/native-events.jsonl" <<'PYTHON'
+          python3 -B - "$owned" "$musl" "$work/pair" <<'PYTHON'
+          import json
           import os
           import pathlib
+          import subprocess
           import sys
 
+          cases = (
+              "core/tests/test-uu-install-1.xsh::test_uu_install_install_compare_preserve_timestamps",
+              "core/tests/test-uu-ln.xsh::test_uu_ln_symlink_no_deref_file",
+              "core/tests/test-chown.xsh::test_chown_accepts_non_utf8_operand_bytes",
+              "core/tests/test-uu-date-2.xsh::test_uu_date_date_tz_various_formats",
+              "core/tests/test-uu-install-1.xsh::test_uu_install_diagnostics_plain_message_when_stderr_is_a_pipe",
+              "core/tests/test-uu-ln.xsh::test_uu_ln_backup_existing_hard_linked_target_is_fifo",
+              "core/tests/test-uu-date-2.xsh::test_uu_date_date_one_digit_date",
+          )
           os.setgroups([])
           os.setresgid(1000, 1000, 1000)
           os.setresuid(1000, 1000, 1000)
           if os.getresuid() != (1000,) * 3 or os.getresgid() != (1000,) * 3 or os.getgroups():
-              raise SystemExit("native suite credentials do not match uid/gid 1000 with no supplementary groups")
-          pathlib.Path(sys.argv[2]).with_name("xsht-config.ini").touch()
-          os.execv(sys.argv[1], [sys.argv[1], "test", "--events-jsonl", sys.argv[2]])
+              raise SystemExit("wrong test identity")
+          work = pathlib.Path(sys.argv[3])
+          results = {}
+          for suite_name, raw_path in zip(("crabc", "musl"), sys.argv[1:3], strict=True):
+              path = pathlib.Path(raw_path)
+              scratch = work / suite_name
+              home, tmp = scratch / "home", scratch / "tmp"
+              home.mkdir(parents=True, mode=0o700)
+              tmp.mkdir(mode=0o700)
+              (scratch / "xsht-config.ini").touch()
+              env = os.environ | {"HOME": str(home), "TMPDIR": str(tmp), "XDG_CACHE_HOME": str(home / ".cache"), "PATH": str(path) + ":" + os.environ["PATH"]}
+              results[suite_name] = {}
+              for i, case in enumerate(cases):
+                  print(f"PAIR {suite_name} {case}", flush=True)
+                  command = [str(path / "xsht"), "test", "--jobs", "1", "--exact-id", case, "--events-jsonl", str(scratch / f"{i}.jsonl")]
+                  try:
+                      run = subprocess.run(command, env=env, timeout=90)
+                      results[suite_name][case] = run.returncode
+                  except subprocess.TimeoutExpired:
+                      results[suite_name][case] = "timeout"
+          print("PAIR_STATUS " + json.dumps(results, sort_keys=True), flush=True)
+          if any(value != 0 for row in results.values() for value in row.values()):
+              raise SystemExit("diagnostic cohort has failures: consult PAIR_STATUS; not a promotion pass")
           PYTHON
           QUALIFY
           scripts/lanes/rust-check.sh bash /workspace/.work/xsh-forge-qualification/run-sealed.sh
