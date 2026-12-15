@@ -166,10 +166,13 @@ On post-cutover XSH `a9b1734`, the [matched System run](https://github.com/joshu
 passed all seven focused cases on both providers in the pinned XSH image.
 The full Crabc test timed out after 1,300 seconds before the full stock-musl
 test started; no full-corpus comparison is claimed. The [shipping-allocator
-cohort](https://github.com/joshuarli/crabc/actions/runs/49471946022) checks the
-current XSH defaults separately from Crabc’s C allocator. Collect independent
-matched shards with complete test-ID coverage and explicit skips, so a
-single timeout cannot hide a control. No promotion; never merge diagnostics.
+cohort](https://github.com/joshuarli/crabc/actions/runs/49471946022) on XSH
+`8902ee42` verified `xsh` and `xsht` with their Bun-derived Rust allocator.
+Startup and all eleven focused cases passed with both sealed Crabc + Forge
+and stock musl; no selected case skipped. Crabc link receipts still show a
+C mimalloc object. Collect independent matched shards with complete
+test-ID coverage and explicit skips, so a timeout cannot hide a control.
+No promotion; never merge diagnostics.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
