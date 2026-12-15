@@ -172,6 +172,18 @@ Startup and all eleven focused cases passed with both sealed Crabc + Forge
 and stock musl; no selected case skipped. Crabc link receipts still show a
 C mimalloc object. Collect independent matched shards with complete
 test-ID coverage and explicit skips, so a timeout cannot hide a control.
+The [Bun native shard comparison](https://github.com/joshuarli/crabc/actions/runs/49484915501)
+covered all 17,486 discovered IDs on each provider. Crabc: 17,121 passed,
+341 skipped, 24 failed. Stock musl: 17,122 passed, 341 skipped, 23 failed.
+No parity pass. Both still fail fixtures needing a staged `xsh-test-helper`,
+setgroups access, or expected PTY attributes and nice errno. Do not add
+permissions or waive their assertions. The only pass/fail differential
+was the sleep case: SIGBUS timed out after its unmodified 2-second wait on
+Crabc (`-1`), while stock returned `135`. The
+[alternating exact-artifact replay](https://github.com/joshuarli/crabc/actions/runs/49509267243)
+retains the original default/ignored signal and ordinary-sleep controls.
+Before any next full run, qualify the provider-matched helper and `xshi`
+siblings and isolate the remaining shared fixture gaps in the official image.
 No promotion; never merge diagnostics.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
