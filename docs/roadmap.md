@@ -181,7 +181,10 @@ permissions or waive their assertions. The only pass/fail differential
 was the sleep case: SIGBUS timed out after its unmodified 2-second wait on
 Crabc (`-1`), while stock returned `135`. The
 [alternating exact-artifact replay](https://github.com/joshuarli/crabc/actions/runs/49509267243)
-retains the original default/ignored signal and ordinary-sleep controls.
+reproduced that exact timeout: Crabc passed 0/10, musl 9/10. Both inherited-ignore
+and ordinary-sleep controls passed 10/10 on each. The original host has
+unlimited core size and pipes cores to systemd-coredump. This is not yet
+attributed to libc, crash handling, or wait timing.
 Before any next full run, qualify the provider-matched helper and `xshi`
 siblings and isolate the remaining shared fixture gaps in the official image.
 No promotion; never merge diagnostics.
