@@ -137,8 +137,8 @@ jobs:
             owned="$CARGO_TARGET_DIR/$target/dist"
             stage="$input/stage"
             mkdir -p "$stage/crabc" "$stage/musl" "$stage/receipts"
+            mapfile -d '' -t receipts < <(find "$owned" -type f -name "*.crabc-owned-rust-link.json" -print0)
             for program in xsh xsht xshi xsh-test-helper; do
-              mapfile -d '' -t receipts < <(find "$owned" -type f -name "$program*.crabc-owned-rust-link.json" -print0)
               matches=0
               for receipt in "${receipts[@]}"; do
                 if cmp -s "${receipt%.crabc-owned-rust-link.json}" "$owned/$program"; then
@@ -190,10 +190,11 @@ jobs:
               fi
             done
           done
+          mapfile -d '' -t maps < <(find "$musl" -type f -name "*.map" -print0)
           for program in xsh xsht xshi xsh-test-helper; do
             install -m 0555 "$owned/$program" "$stage/crabc/$program"
             matches=0
-            for map in "$musl"/deps/*.map; do
+            for map in "${maps[@]}"; do
               if cmp -s "${map%.map}" "$musl/$program"; then
                 grep -F "$target/lib/self-contained/libc.a(" "$map" > "$stage/receipts/$program.musl"
                 sha256sum "$musl/$program" >> "$stage/receipts/$program.musl"

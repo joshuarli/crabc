@@ -1,5 +1,7 @@
 """Run the XSH release Rust plan against Cargo's receipt-bound test binaries."""
 
+from enum import StrEnum
+import filecmp
 import hashlib
 import json
 import os
@@ -7,7 +9,15 @@ from pathlib import Path
 import subprocess
 import sys
 
-provider, forge, target = sys.argv[1:]
+
+
+class Provider(StrEnum):
+    CRABC = "crabc"
+    MUSL = "musl"
+
+
+provider = Provider(sys.argv[1])
+forge, target = sys.argv[2:]
 release = Path(os.environ["CARGO_TARGET_DIR"]) / target / "release"
 evidence = Path("/workspace/.work/xsh-forge-qualification") / provider
 evidence.mkdir()
@@ -22,19 +32,27 @@ suites = {
 }
 
 
-def verify(exe, label):
+def verify(exe: Path, label: str) -> None:
     exe = exe.resolve(strict=True)
     if not exe.is_relative_to(release.resolve(strict=True)):
         raise ValueError(f"Cargo executable outside release: {exe}")
     for flag, forbidden in [("-lW", "INTERP"), ("-dW", "NEEDED")]:
         if forbidden in subprocess.check_output(["readelf", flag, exe], text=True):
             raise ValueError(f"dynamic executable: {exe}")
-    if provider == "crabc":
-        receipt = Path(str(exe) + ".crabc-owned-rust-link.json").read_bytes()
+    suffix = ".crabc-owned-rust-link.json" if provider == Provider.CRABC else ".map"
+    matches = []
+    for candidate in release.rglob("*" + suffix):
+        linked = Path(str(candidate).removesuffix(suffix))
+        if linked.is_file() and filecmp.cmp(linked, exe, shallow=False):
+            matches.append(candidate)
+    if len(matches) != 1:
+        raise ValueError(f"{label}: exact receipt count is {len(matches)}")
+    if provider == Provider.CRABC:
+        receipt = matches[0].read_bytes()
         if not receipt:
             raise ValueError(f"empty receipt: {exe}")
     else:
-        receipt = subprocess.check_output(["grep", "-F", target + "/lib/self-contained/libc.a(", str(exe) + ".map"])
+        receipt = subprocess.check_output(["grep", "-F", target + "/lib/self-contained/libc.a(", matches[0]])
     (evidence / (label + ".receipt")).write_bytes(receipt)
     with exe.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -42,7 +60,7 @@ def verify(exe, label):
     (evidence / (label + ".sha256")).write_text(digest + "\n")
 
 
-def build(package, tests):
+def build(package: str, tests: list[str]) -> dict[str, Path]:
     expected = set(tests)
     args = ["-p", package]
     if package in {"xsh", "oxish-client", "xsh-allocator"}:
