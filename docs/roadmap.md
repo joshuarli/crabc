@@ -134,9 +134,15 @@ on the post-mimalloc revision before promotion.
 The [sealed native x86-64 build](https://github.com/joshuarli/crabc/actions/runs/49429136725)
 built release-shaped XSH `95fc173b` with the pinned Forge backend and no
 target LLVM fallback. The static artifact `e3d685da…` emitted the owned
-link receipt and passed the clock/descriptor witness. Full test companion
-link and suite results are still open. The [Forge ARM64 fix](https://github.com/laputa-systems/forge/pull/14)
-targets the separate assembler blocker; do not count it before native proof.
+link receipt and passed the clock/descriptor witness. The native `xsh` and
+`xsht` companions each matched their own sealed link receipt. The
+[unfiltered corpus rerun](https://github.com/joshuarli/crabc/actions/runs/49441046612)
+uses the corrected non-root launcher. The [official Oxish Rust unit gate](https://github.com/joshuarli/crabc/actions/runs/49441169339)
+passed 27/27 on the static, receipt-bound `185b72ae…` executable using
+Forge without target LLVM fallback and the unchanged linker. Broader Rust
+and privileged tests remain open. The [Forge ARM64 fix](https://github.com/laputa-systems/forge/pull/14)
+passed [native Linux compiler and label checks](https://github.com/laputa-systems/forge/actions/runs/49438807351);
+an exact Crabc + Forge ARM64 XSH build and its corpus are separate gates.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
