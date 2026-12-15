@@ -69,7 +69,9 @@ jobs:
           work=$(mktemp -d /consumer/crabc-xsh.XXXXXX)
           chmod 755 "$work"
           cp -a "$input/xsh" "$work/xsh"
-          forge="$input/forge-0.2.1.nightly20261109-aarch64-unknown-linux-musl"
+          tar -xf "$input/forge-0.2.1.nightly20261109-aarch64-unknown-linux-musl.tar.xz" -C "$work"
+          forge="$work/forge-0.2.1.nightly20261109-aarch64-unknown-linux-musl"
+          test "$(sha256sum "$forge/bin/forge" | cut -d' ' -f1)" = 8ed7626c651b3ec97ab3b881904c3b1289b6847bfc18cdb10104efb860136268
           export FORGE_HOME="$work/forge-home"
           export FORGE_RUSTC="$(rustup which rustc)" FORGE_CARGO="$(rustup which cargo)"
           test "$(sha256sum "$forge/lib/librustc_codegen_forge.so" | cut -d' ' -f1)" = 2fb03c24c965fdd853aec943b5433362cd0937f9325c2f9ff0b66c89273fb4f1
