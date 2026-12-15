@@ -26,6 +26,8 @@ jobs:
 
   build:
     name: authenticated static provider pair
+    env:
+      QUAL_SUITE: pair
     outputs:
       sha: ${{ steps.pack.outputs.sha }}
     runs-on: ubuntu-26.04
@@ -33,24 +35,29 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7.0.1
+      - &checkout
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - name: Restore native image cache
+      - &image_cache
+        name: Restore native image cache
         uses: actions/cache@v6.1.0
         with:
           path: .work/x86_64/image-cache/image.tar
           key: core-image-${{ runner.os }}-${{ hashFiles('docker/image/**', 'docker/x86_64-mold-gcc', 'docker/x86_64-musl-oracle-gcc', 'compat/x86_64/core_image.py') }}
-      - name: Select the containerd image store
+      - &containerd
+        name: Select the containerd image store
         run: |
           if ! docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter; then
             { cat /etc/docker/daemon.json 2>/dev/null || echo '{}'; } | jq '.features["containerd-snapshotter"] = true' > "$RUNNER_TEMP/daemon.json"
             sudo install -m 644 "$RUNNER_TEMP/daemon.json" /etc/docker/daemon.json
             sudo systemctl restart docker
           fi
-      - name: Load the pinned core image
+      - &core_image
+        name: Load the pinned core image
         run: ./scripts/dev-x86_64.sh ci-image
-      - name: Prepare the exact official consumer inputs and sealed static products
+      - &inputs
+        name: Prepare the exact official consumer inputs and sealed static products
         run: |
           mkdir -p .work/xsh-forge-qualification
           cd .work/xsh-forge-qualification
@@ -69,14 +76,17 @@ jobs:
           cd ../..
           scripts/lanes/rust-check.sh cargo fetch --locked
           ./scripts/dev-x86_64.sh owned-posix-static-products .work/x86_64/xsh-forge-qualification
-      - name: Build and stage the exact paired x86 products
+      - &compile
+        name: Build and stage the exact paired x86 products
         run: |
           cat > .work/xsh-forge-qualification/run-sealed.sh <<'QUALIFY'
           set -euo pipefail
           unset RUSTC_WRAPPER
           root=/workspace
           input=$root/.work/xsh-forge-qualification
-          work=$(mktemp -d "$TMPDIR/crabc-xsh.XXXXXX")
+          install -d -m 0755 "$root/.work/tmp"
+          work=$(mktemp -d "$root/.work/tmp/crabc-xsh.XXXXXX")
+          chmod 755 "$work"
           cp -a "$input/xsh" "$work/xsh"
           tar -xf "$input/forge-0.2.0.nightly20261109-x86_64-unknown-linux-musl.tar.xz" -C "$work"
           forge="$work/forge-0.2.0.nightly20261109-x86_64-unknown-linux-musl"
@@ -117,23 +127,30 @@ jobs:
             sha256sum "$work/$package-tree"
           done
           target=x86_64-unknown-linux-musl
-          "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target "$target" -p xsh -p xsht -p xshi --bin xsh --bin xsht --bin xshi --bin xsh-test-helper --no-default-features --features "$features"
-          owned="$CARGO_TARGET_DIR/$target/dist"
-          stage="$input/stage"
-          mkdir -p "$stage/crabc" "$stage/musl" "$stage/receipts"
-          for program in xsh xsht xshi xsh-test-helper; do
-            mapfile -d '' -t receipts < <(find "$owned" -type f -name "$program*.crabc-owned-rust-link.json" -print0)
-            matches=0
-            for receipt in "${receipts[@]}"; do
-              if cmp -s "${receipt%.crabc-owned-rust-link.json}" "$owned/$program"; then
-                test -s "$receipt"
-                sha256sum "$receipt"
-                install -m 0444 "$receipt" "$stage/receipts/$program.json"
-                matches=$((matches + 1))
-              fi
+          if [ "$1" = crabc ]; then
+            export CRABC_OWNED_RUST_CARGO_PROFILE=release
+            export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="${CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS/-Cpanic=immediate-abort/}"
+            exec python3 -B "$root/.github/scripts/xsh_rust.py" "$1" "$forge/bin/forge" "$target"
+          fi
+          if [ "$1" = pair ]; then
+            "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target "$target" -p xsh -p xsht -p xshi --bin xsh --bin xsht --bin xshi --bin xsh-test-helper --no-default-features --features "$features"
+            owned="$CARGO_TARGET_DIR/$target/dist"
+            stage="$input/stage"
+            mkdir -p "$stage/crabc" "$stage/musl" "$stage/receipts"
+            for program in xsh xsht xshi xsh-test-helper; do
+              mapfile -d '' -t receipts < <(find "$owned" -type f -name "$program*.crabc-owned-rust-link.json" -print0)
+              matches=0
+              for receipt in "${receipts[@]}"; do
+                if cmp -s "${receipt%.crabc-owned-rust-link.json}" "$owned/$program"; then
+                  test -s "$receipt"
+                  sha256sum "$receipt"
+                  install -m 0444 "$receipt" "$stage/receipts/$program.json"
+                  matches=$((matches + 1))
+                fi
+              done
+              test "$matches" -eq 1
             done
-            test "$matches" -eq 1
-          done
+          fi
           # Exactly the same Forge, XSH source, features, allocator selection,
           # target CPU and Rustix libc backend. Change only the libc provider
           # and compiler driver/headers required to consume it.
@@ -155,6 +172,11 @@ jobs:
           export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="$work/musl-link"
           export CC_x86_64_unknown_linux_musl=/usr/bin/gcc
           export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS='--cfg=rustix_use_libc -Zlocation-detail=none -Zunstable-options -Cpanic=immediate-abort -Ctarget-cpu=x86-64-v3 -Ctarget-feature=+crt-static -Clink-arg=-Wl,--defsym=__isoc23_sscanf=sscanf -Clink-arg=-Wl,--defsym=__isoc23_strtol=strtol -Clink-arg=-Wl,--build-id=sha1'
+          if [ "$1" = musl ]; then
+            export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="${CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS/-Cpanic=immediate-abort/}"
+            exec python3 -B "$root/.github/scripts/xsh_rust.py" "$1" "$forge/bin/forge" "$target"
+          fi
+          test "$1" = pair
           "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target "$target" -p xsh -p xsht -p xshi --bin xsh --bin xsht --bin xshi --bin xsh-test-helper --no-default-features --features "$features"
           musl="$CARGO_TARGET_DIR/$target/dist"
           for suite in "$owned" "$musl"; do
@@ -186,7 +208,9 @@ jobs:
           # This is C-provider provenance, separate from XSH's Rust feature graph.
           grep -oE 'mimalloc[^"[:space:]]*' "$stage/receipts/"*.json | sort -u || true
           QUALIFY
-          scripts/lanes/rust-check.sh bash /workspace/.work/xsh-forge-qualification/run-sealed.sh
+          sudo chown root:root "$PWD" "$PWD/.work"
+          sudo chmod go-w "$PWD" "$PWD/.work"
+          scripts/lanes/rust-check.sh bash /workspace/.work/xsh-forge-qualification/run-sealed.sh "$QUAL_SUITE"
       - id: pack
         run: |
           work="$PWD/.work/xsh-forge-qualification"
@@ -197,6 +221,32 @@ jobs:
         with:
           name: matched-static-pair
           path: .work/xsh-forge-qualification/paired.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  rust:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [crabc, musl]
+    env:
+      QUAL_SUITE: ${{ matrix.provider }}
+    steps:
+      - *checkout
+      - *image_cache
+      - *containerd
+      - *core_image
+      - *inputs
+      - *compile
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: rust-${{ matrix.provider }}
+          path: .work/xsh-forge-qualification/${{ matrix.provider }}/
           if-no-files-found: error
           retention-days: 7
 

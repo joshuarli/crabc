@@ -1,0 +1,102 @@
+"""Run the XSH release Rust plan against Cargo's receipt-bound test binaries."""
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+provider, forge, target = sys.argv[1:]
+release = Path(os.environ["CARGO_TARGET_DIR"]) / target / "release"
+evidence = Path("/workspace/.work/xsh-forge-qualification") / provider
+evidence.mkdir()
+suites = {
+    "xsh": ["integration", "ambient_fs_policy", "symbol_plateau", "core_compat_boundaries",
+            "core_compat_extra", "fs_transfer", "linux_priv"],
+    "xsh-allocator": ["allocator", "fork", "global"],
+    "xsht": ["integration"],
+    "xsh-fuzz": ["soundness"],
+    "oxish-client": ["fifo", "hash_wipe", "policy", "protocol", "hostile", "authentication",
+                     "descriptors", "review_probes", "wipe", "private_key_wipe"],
+}
+
+
+def verify(exe, label):
+    exe = exe.resolve(strict=True)
+    if not exe.is_relative_to(release.resolve(strict=True)):
+        raise ValueError(f"Cargo executable outside release: {exe}")
+    for flag, forbidden in [("-lW", "INTERP"), ("-dW", "NEEDED")]:
+        if forbidden in subprocess.check_output(["readelf", flag, exe], text=True):
+            raise ValueError(f"dynamic executable: {exe}")
+    if provider == "crabc":
+        receipt = Path(str(exe) + ".crabc-owned-rust-link.json").read_bytes()
+        if not receipt:
+            raise ValueError(f"empty receipt: {exe}")
+    else:
+        receipt = subprocess.check_output(["grep", "-F", target + "/lib/self-contained/libc.a(", str(exe) + ".map"])
+    (evidence / (label + ".receipt")).write_bytes(receipt)
+    with exe.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    print(label, digest, hashlib.sha256(receipt).hexdigest(), flush=True)
+    (evidence / (label + ".sha256")).write_text(digest + "\n")
+
+
+def build(package, tests):
+    expected = set(tests)
+    args = ["-p", package]
+    if package in {"xsh", "oxish-client", "xsh-allocator"}:
+        expected.add(package.replace("-", "_"))
+        args.append("--lib")
+    for test in tests:
+        args.extend(["--test", test])
+    cargo = evidence / (package + ".jsonl")
+    with cargo.open("wb") as output:
+        subprocess.run([forge, "test", "--no-run", "--locked", "--offline", "--no-store",
+                        "--no-llvm-fallback", "--unwind", "--profile", "release", "-Zbuild-std=std",
+                        "--target", target, "--message-format=json", *args], stdout=output, check=True)
+    found = {}
+    for line in cargo.read_text().splitlines():
+        if not line.startswith("{"):
+            continue
+        row = json.loads(line)
+        if row.get("reason") != "compiler-artifact" or not row.get("executable"):
+            continue
+        name = row["target"]["name"]
+        exe = Path(row["executable"])
+        if row["profile"]["test"]:
+            if name in found or name not in expected:
+                raise ValueError(f"unexpected or duplicate harness: {name}")
+            verify(exe, f"{package}-{name}")
+            found[name] = exe
+    if set(found) != expected:
+        raise ValueError(f"{package}: missing {expected - set(found)}")
+    return found
+
+
+failed = False
+for package, tests in suites.items():
+    try:
+        binaries = build(package, tests)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(package, error, flush=True)
+        failed = True
+        continue
+    for name, exe in binaries.items():
+        runs = [("ordinary", [])]
+        if name == "core_compat_extra":
+            runs.append(("privileged", ["--ignored", "privilege::", "rm::", "cp::privileged::"]))
+        if name == "linux_priv":
+            runs = [("privileged", ["--ignored"])]
+        for mode, flags in runs:
+            label = f"{package}-{name}-{mode}"
+            with (evidence / (label + ".log")).open("wb") as log:
+                try:
+                    result = subprocess.run([exe, "--format", "pretty", *flags], stdout=log,
+                                            stderr=subprocess.STDOUT, timeout=1200)
+                    code = result.returncode
+                except subprocess.TimeoutExpired:
+                    code = 124
+            print(label, code, flush=True)
+            failed |= code != 0
+sys.exit(int(failed))
