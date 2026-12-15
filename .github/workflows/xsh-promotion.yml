@@ -1,0 +1,399 @@
+# Qualification only. Do not merge this workflow.
+name: ARM64 matched XSH promotion
+on:
+  push:
+    branches: [review/crabc-arm-qualification]
+permissions: {}
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  build:
+    name: authenticated static provider pair
+    env:
+      QUAL_SUITE: pair
+    outputs:
+      sha: ${{ steps.pack.outputs.sha }}
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - &checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - &core_image
+        name: Verify pinned ARM64 image and admit native fetch
+        run: |
+          test "$(uname -m)" = aarch64
+          ref=$(./scripts/dev-x86_64.sh ci-image)
+          echo "CRABC_AARCH64_CORE_IMAGE=$ref" >> "$GITHUB_ENV"
+          CRABC_AARCH64_CORE_IMAGE="$ref" scripts/lanes/rust-check.sh cargo fetch --locked
+      - &inputs
+        name: Prepare the exact official consumer inputs and sealed static products
+        run: |
+          mkdir -p .work/xsh-forge-qualification
+          cd .work/xsh-forge-qualification
+          git init xsh
+          git -C xsh remote add origin https://github.com/laputa-systems/xsh.git
+          git -C xsh fetch --depth 1 https://github.com/laputa-systems/xsh.git b8667321de5b0222d4a154c5a52fe780745bef8e
+          git -C xsh checkout --detach FETCH_HEAD
+          test "$(git -C xsh rev-parse HEAD)" = b8667321de5b0222d4a154c5a52fe780745bef8e
+          git -C xsh lfs pull origin
+          tag=$(jq -er '.tools.forge.tag' xsh/.github/tools.lock.json)
+          pin=$(jq -er '.tools.forge.assets["aarch64-unknown-linux-musl"].sha256' xsh/.github/tools.lock.json)
+          asset=forge-0.2.0.nightly20261109-aarch64-unknown-linux-musl.tar.xz
+          test "$tag" = release-f69f189183dca49437143aad9144c8ffb0cbc62e
+          curl -fL --retry 2 -o "$asset" "https://github.com/laputa-systems/forge/releases/download/$tag/$asset"
+          printf '%s  %s\n' "$pin" "$asset" | sha256sum -c
+          cd ../..
+          ./scripts/dev-x86_64.sh owned-posix-static-products .work/aarch64/xsh-forge-qualification
+      - &compile
+        name: Build and stage the exact paired ARM64 products
+        run: |
+          cat > .work/xsh-forge-qualification/run-sealed.sh <<'QUALIFY'
+          set -euo pipefail
+          unset RUSTC_WRAPPER
+          root=/workspace
+          input=$root/.work/xsh-forge-qualification
+          install -d -m 0755 "$root/.work/tmp"
+          work=$(mktemp -d "$root/.work/tmp/crabc-xsh.XXXXXX")
+          chmod 755 "$work"
+          cp -a "$input/xsh" "$work/xsh"
+          tar -xf "$input/forge-0.2.0.nightly20261109-aarch64-unknown-linux-musl.tar.xz" -C "$work"
+          forge="$work/forge-0.2.0.nightly20261109-aarch64-unknown-linux-musl"
+          export FORGE_HOME="$work/forge-home"
+          export FORGE_RUSTC="$(rustup which rustc)" FORGE_CARGO="$(rustup which cargo)"
+          test "$(sha256sum "$forge/lib/librustc_codegen_forge.so" | cut -d' ' -f1)" = 8f080486ece6e1b31729930b299ecd6aa849f73f2bb329ca5fe68f7f8e133873
+          "$forge/bin/forge" setup --backend "$forge/lib/librustc_codegen_forge.so"
+          "$FORGE_RUSTC" -Vv
+          python3 -B "$root/unwinder/build.py" --output "$root/.work/xsh-forge-qualification/unwind"
+          export CARGO_TARGET_DIR="$work/target"
+          export CRABC_OWNED_RUST_CARGO_TARGET="$CARGO_TARGET_DIR" CRABC_OWNED_RUST_CARGO_PROFILE=dist CRABC_OWNED_RUST_CARGO_STD=build-std
+          export CRABC_OWNED_RUST_LINK_MODE=static CRABC_OWNED_RUST_CHANNEL=nightly-2026-11-09
+          export CRABC_OWNED_RUST_PRODUCT="$root/.work/aarch64/xsh-forge-qualification/products/primary"
+          export CRABC_OWNED_RUST_PROVIDER="$root/.work/xsh-forge-qualification/unwind/libcrabc-unwind.a"
+          export CRABC_OWNED_RUST_STOCK_LIBDIR="$("$FORGE_RUSTC" --print target-libdir --target aarch64-unknown-linux-musl)"
+          export CARGO_UNSTABLE_TARGET_APPLIES_TO_HOST=true CARGO_TARGET_APPLIES_TO_HOST=false CARGO_UNSTABLE_HOST_CONFIG=true
+          export CARGO_HOST_LINKER=/usr/local/bin/crabc-aarch64-mold-gcc
+          export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$root/unwinder/owned_rust_link.py"
+          export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_RUSTFLAGS='--cfg=rustix_use_libc -Zlocation-detail=none -Zunstable-options -Cpanic=immediate-abort -Ctarget-cpu=neoverse-n2 -Ctarget-feature=-sve,-sve2,+crt-static -Clink-self-contained=no -Clink-arg=--defsym=__isoc23_sscanf=sscanf -Clink-arg=--defsym=__isoc23_strtol=strtol -Clink-arg=--build-id=sha1'
+          export AR_aarch64_unknown_linux_musl="$(dirname "$FORGE_RUSTC")/../lib/rustlib/aarch64-unknown-linux-musl/bin/llvm-ar"
+          test -x "$AR_aarch64_unknown_linux_musl"
+          cat > "$work/owned-cc" <<'EOF'
+          #!/bin/sh
+          exec /usr/bin/gcc -nostdinc -isystem "$CRABC_OWNED_RUST_PRODUCT/usr/include" -isystem "$(gcc -print-file-name=include)" "$@"
+          EOF
+          chmod +x "$work/owned-cc"
+          export CC_aarch64_unknown_linux_musl="$work/owned-cc" CFLAGS_aarch64_unknown_linux_musl=-mcpu=neoverse-n2+nosve+nosve2
+          cd "$work/xsh"
+          "$FORGE_CARGO" fetch --locked -Zbuild-std=std --target aarch64-unknown-linux-musl
+          features=xsh/net,xsh/ssh,xsh/tools,xsh/native-tests,xsht/native-tests,xsh/allocator-bun,xsht/allocator-bun
+          if grep -Eiq '^name = "[^" ]*mimalloc[^" ]*"' Cargo.lock; then
+            echo 'XSH Rust lock still declares mimalloc'; exit 1
+          fi
+          for package in xsh xsht; do
+            "$FORGE_CARGO" tree --locked --offline --target aarch64-unknown-linux-musl --no-default-features --features "$features" -p xsh -p xsht -i xsh-allocator > "$work/$package-tree"
+            grep -F 'xsh-allocator v' "$work/$package-tree"
+            grep -E "[[:space:]]$package v" "$work/$package-tree"
+            sha256sum "$work/$package-tree"
+          done
+          target=aarch64-unknown-linux-musl
+          if [ "$1" = crabc ]; then
+            export CRABC_OWNED_RUST_CARGO_PROFILE=release
+            export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="${CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_RUSTFLAGS/-Cpanic=immediate-abort/}"
+            exec python3 -B "$root/.github/scripts/xsh_rust.py" "$1" "$forge/bin/forge" "$target"
+          fi
+          if [ "$1" = pair ]; then
+            "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target "$target" -p xsh -p xsht -p xshi --bin xsh --bin xsht --bin xshi --bin xsh-test-helper --no-default-features --features "$features"
+            owned="$CARGO_TARGET_DIR/$target/dist"
+            stage="$input/stage"
+            mkdir -p "$stage/crabc" "$stage/musl" "$stage/receipts"
+            mapfile -d '' -t receipts < <(find "$owned" -type f -name "*.crabc-owned-rust-link.json" -print0)
+            for program in xsh xsht xshi xsh-test-helper; do
+              matches=0
+              for receipt in "${receipts[@]}"; do
+                if cmp -s "${receipt%.crabc-owned-rust-link.json}" "$owned/$program"; then
+                  test -s "$receipt"
+                  sha256sum "$receipt"
+                  install -m 0444 "$receipt" "$stage/receipts/$program.json"
+                  matches=$((matches + 1))
+                fi
+              done
+              test "$matches" -eq 1
+            done
+          fi
+          # Exactly the same Forge, XSH source, features, allocator selection,
+          # target CPU and Rustix libc backend. Change only the libc provider
+          # and compiler driver/headers required to consume it.
+          export CARGO_TARGET_DIR="$work/musl-target"
+          unset CRABC_OWNED_RUST_CARGO_TARGET CRABC_OWNED_RUST_CARGO_PROFILE CRABC_OWNED_RUST_CARGO_STD
+          unset CRABC_OWNED_RUST_LINK_MODE CRABC_OWNED_RUST_CHANNEL CRABC_OWNED_RUST_PRODUCT
+          unset CRABC_OWNED_RUST_STOCK_LIBDIR CRABC_OWNED_RUST_PROVIDER
+          cat > "$work/musl-link" <<'EOF'
+          #!/bin/sh
+          set -eu
+          output=
+          for arg do
+            if [ "${prev-}" = -o ]; then output=$arg; fi
+            prev=$arg
+          done
+          exec /usr/local/bin/crabc-aarch64-mold-gcc "$@" "-Wl,-Map=${output:?}.map"
+          EOF
+          chmod +x "$work/musl-link"
+          export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="$work/musl-link"
+          export CC_aarch64_unknown_linux_musl=/usr/bin/gcc
+          export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_RUSTFLAGS='--cfg=rustix_use_libc -Zlocation-detail=none -Zunstable-options -Cpanic=immediate-abort -Ctarget-cpu=neoverse-n2 -Ctarget-feature=-sve,-sve2,+crt-static -Clink-arg=-Wl,--defsym=__isoc23_sscanf=sscanf -Clink-arg=-Wl,--defsym=__isoc23_strtol=strtol -Clink-arg=-Wl,--build-id=sha1'
+          if [ "$1" = musl ]; then
+            export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="${CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_RUSTFLAGS/-Cpanic=immediate-abort/}"
+            exec python3 -B "$root/.github/scripts/xsh_rust.py" "$1" "$forge/bin/forge" "$target"
+          fi
+          test "$1" = pair
+          "$forge/bin/forge" build --locked --offline --no-store --no-llvm-fallback --profile dist -Zbuild-std=std --target "$target" -p xsh -p xsht -p xshi --bin xsh --bin xsht --bin xshi --bin xsh-test-helper --no-default-features --features "$features"
+          musl="$CARGO_TARGET_DIR/$target/dist"
+          for suite in "$owned" "$musl"; do
+            for program in xsh xsht xshi xsh-test-helper; do
+              sha256sum "$suite/$program"
+              readelf -lW "$suite/$program" > "$work/program-headers"
+              readelf -dW "$suite/$program" > "$work/dynamic"
+              if grep -q INTERP "$work/program-headers" || grep -q NEEDED "$work/dynamic"; then
+                echo "ERROR: $suite/$program is not static" >&2
+                exit 1
+              fi
+            done
+          done
+          mapfile -d '' -t maps < <(find "$musl" -type f -name "*.map" -print0)
+          for program in xsh xsht xshi xsh-test-helper; do
+            install -m 0555 "$owned/$program" "$stage/crabc/$program"
+            matches=0
+            for map in "${maps[@]}"; do
+              if cmp -s "${map%.map}" "$musl/$program"; then
+                grep -F "$target/lib/self-contained/libc.a(" "$map" > "$stage/receipts/$program.musl"
+                sha256sum "$musl/$program" >> "$stage/receipts/$program.musl"
+                matches=$((matches + 1))
+              fi
+            done
+            test "$matches" -eq 1
+            install -m 0555 "$musl/$program" "$stage/musl/$program"
+          done
+          (cd "$stage" && sha256sum crabc/{xsh,xsht,xshi,xsh-test-helper} musl/{xsh,xsht,xshi,xsh-test-helper} receipts/{xsh,xsht,xshi,xsh-test-helper}.{json,musl} > SHA256SUMS)
+          chmod -R a+rX "$stage"
+          # This is C-provider provenance, separate from XSH's Rust feature graph.
+          grep -oE 'mimalloc[^"[:space:]]*' "$stage/receipts/"*.json | sort -u || true
+          QUALIFY
+          sudo chown root:root "$PWD" "$PWD/.work"
+          sudo chmod go-w "$PWD" "$PWD/.work"
+          scripts/lanes/rust-check.sh bash /workspace/.work/xsh-forge-qualification/run-sealed.sh "$QUAL_SUITE"
+      - id: pack
+        run: |
+          work="$PWD/.work/xsh-forge-qualification"
+          (cd "$work/stage" && sha256sum -c SHA256SUMS)
+          tar -C "$work" -cf "$work/paired.tar" stage
+          echo "sha=$(sha256sum "$work/paired.tar" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: matched-static-pair
+          path: .work/xsh-forge-qualification/paired.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  rust:
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [crabc, musl]
+    env:
+      QUAL_SUITE: ${{ matrix.provider }}
+    steps:
+      - *checkout
+      - *core_image
+      - *inputs
+      - *compile
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: rust-${{ matrix.provider }}
+          path: .work/xsh-forge-qualification/${{ matrix.provider }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  native:
+    needs: build
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 38
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [crabc, musl]
+        shard: [0, 1, 2, 3]
+    env:
+      PROVIDER: ${{ matrix.provider }}
+      SHARD: ${{ matrix.shard }}
+      PAIR_SHA: ${{ needs.build.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: laputa-systems/xsh
+          ref: b8667321de5b0222d4a154c5a52fe780745bef8e
+          path: xsh
+          lfs: true
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: matched-static-pair
+          path: pair
+      - uses: laputa-systems/buildlib/setup@v0.15.0
+        with:
+          tools: cpython forge
+          lock: xsh/.github/tools.lock.json
+      - name: Run exact native inventory shard in official test image
+        run: |
+          test "$(uname -m)" = aarch64
+          test "$(git -C xsh rev-parse HEAD)" = b8667321de5b0222d4a154c5a52fe780745bef8e
+          printf '%s  %s\n' "$PAIR_SHA" pair/paired.tar | sha256sum -c -
+          tar -tf pair/paired.tar | grep -v '/$' | sort > pair/list
+          printf '%s\n' stage/SHA256SUMS stage/crabc/{xsh,xsht,xshi,xsh-test-helper} stage/musl/{xsh,xsht,xshi,xsh-test-helper} stage/receipts/{xsh,xsht,xshi,xsh-test-helper}.{json,musl} | sort | diff -u - pair/list
+          tar -xf pair/paired.tar -C pair
+          (cd pair/stage && sha256sum -c SHA256SUMS)
+          image="$(sed -n '1p' xsh/dev/images.lock)"
+          test "$image" = oci.17166969.xyz/xsh/test@sha256:dab9277ced46529d1845ade78b6b7e82761790f898fc2bdbf4114cbb26e401c5
+          test "$(sha256sum xsh/Dockerfile.test | cut -d' ' -f1)" = "$(sed -n '2p' xsh/dev/images.lock)"
+          docker pull --platform linux/arm64 "$image"
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image")" = linux/arm64
+          install -d -m 0777 "$PWD/evidence"
+          mkdir -p "$PWD/forge-store"
+          pythonroot="$(dirname "$(dirname "$(command -v python3)")")"
+          forgeroot="$(dirname "$(dirname "$(command -v forge)")")"
+          cat > "$RUNNER_TEMP/shard.py" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import sys
+
+          provider, index = sys.argv[1], int(sys.argv[2])
+          assert provider in {"crabc", "musl"} and 0 <= index < 4
+          base = Path("/stage") / provider
+          work, evidence = Path("/work"), Path("/evidence")
+          scratch = work / ".work/tmp/native-tests-1000-1000"
+          scratch.mkdir(parents=True)
+          home, temp = scratch / "home", scratch / "tmp"
+          home.mkdir(mode=0o700)
+          temp.mkdir(mode=0o700)
+          (scratch / "xsht-config.ini").touch()
+          shutil.copytree("/opt/forge-install", "/opt/forge", symlinks=True)
+          subprocess.run(["getent", "passwd", "1000"], check=True)
+          assert Path("/usr/share/zoneinfo/America/Los_Angeles").stat().st_size
+          subprocess.run(["chown", "-R", "1000:1000", work, "/forge-store"], check=True)
+          os.setgroups([])
+          os.setresgid(1000, 1000, 1000)
+          os.setresuid(1000, 1000, 1000)
+          assert os.getresuid() == (1000,) * 3 and os.getresgid() == (1000,) * 3 and not os.getgroups()
+          env = os.environ | {"HOME": str(home), "TMPDIR": str(temp), "XDG_CACHE_HOME": str(home / ".cache"),
+                              "PATH": f"{base}:/opt/cpython/bin:" + os.environ["PATH"],
+                              "XSH_CODEGEN": "forge", "XSH_OS_STRESS_REPEAT": "25"}
+          inventory = json.loads(subprocess.check_output([base / "xsht", "test", "--list-json"], cwd=work, env=env, text=True))
+          assert inventory and all(isinstance(i, str) for i in inventory) and len(inventory) == len(set(inventory))
+          inventory.sort()
+          selected = inventory[index::4]
+          assert selected
+          (evidence / "inventory.json").write_text(json.dumps(inventory))
+          (evidence / "selected.json").write_text(json.dumps(selected))
+          try:
+              result = subprocess.run([base / "xsht", "test", "--exact-ids-file", evidence / "selected.json",
+                                       "--events-jsonl", evidence / "events.jsonl"], cwd=work, env=env, timeout=1050)
+              rc = result.returncode
+          except subprocess.TimeoutExpired:
+              rc = 124
+          (evidence / "status.json").write_text(json.dumps({"provider": provider, "shard": index, "exit": rc}))
+          raise SystemExit(rc)
+          PY
+          # Existing official Test container privileges only; no Docker socket or host-device mounts.
+          docker run --rm --init --privileged --platform linux/arm64 --workdir /work \
+            -v "$PWD/xsh:/work" -v "$PWD/pair/stage:/stage:ro" -v "$PWD/evidence:/evidence" \
+            -v "$RUNNER_TEMP/shard.py:/shard.py:ro" -v "$pythonroot:/opt/cpython:ro" \
+            -v "$forgeroot:/opt/forge-install:ro" -v "$PWD/forge-store:/forge-store" \
+            -e HOST_UID=1000 -e HOST_GID=1000 -e DIST_PROFILE=verification -e CARGO_INCREMENTAL=0 \
+            -e FORGE_HOME=/tmp/forge-home -e FORGE_STORE=/forge-store \
+            -e XSH_FORGE=/opt/forge/bin/forge -e FORGE_BACKEND=/opt/forge/lib/librustc_codegen_forge.so \
+            -e TARGET=aarch64-unknown-linux-musl -e CARGO_BUILD_TARGET=aarch64-unknown-linux-musl \
+            "$image" /opt/cpython/bin/python3 /shard.py "$PROVIDER" "$SHARD"
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: native-${{ matrix.provider }}-${{ matrix.shard }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
+
+  compare:
+    if: always()
+    needs: [build, native]
+    runs-on: ubuntu-26.04-arm
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: native-*
+          path: reports
+      - name: Require the identical complete test inventory for both providers
+        run: |
+          python3 - <<'PY'
+          from collections import Counter
+          import json
+          from pathlib import Path
+          expected = None
+          rows = {}
+          incomplete = []
+          for provider in ("crabc", "musl"):
+              rows[provider] = {}
+              for index in range(4):
+                  base = Path(f"reports/native-{provider}-{index}")
+                  try:
+                      status = json.loads((base / "status.json").read_text())
+                      inventory = json.loads((base / "inventory.json").read_text())
+                      selected = json.loads((base / "selected.json").read_text())
+                      events = [json.loads(line) for line in (base / "events.jsonl").read_text().splitlines()]
+                      if expected is None:
+                          expected = inventory
+                      assert expected == sorted(set(inventory)) == inventory
+                      assert status == {"provider": provider, "shard": index, "exit": status["exit"]}
+                      assert selected == expected[index::4]
+                      assert events[0]["event"] == "run_started" and events[0]["selected"] == selected
+                      assert all(event["schema"] == 1 and event["run_id"] == events[0]["run_id"] for event in events)
+                      assert events[-1]["event"] == "run_finished"
+                      assert events[-1]["selected"] == events[-1]["completed"] == len(selected)
+                      assert sum(event["event"] == "run_started" for event in events) == 1
+                      assert sum(event["event"] == "run_finished" for event in events) == 1
+                      terminal = [event for event in events if event["event"] == "case_finished"]
+                      assert sorted(event["case_id"] for event in terminal) == selected
+                      assert not set(selected).intersection(rows[provider])
+                      rows[provider].update((event["case_id"], (event["outcome"], event["reason"])) for event in terminal)
+                      if status["exit"] != 0:
+                          incomplete.append(f"{provider}/{index}: exit {status['exit']}")
+                  except (OSError, ValueError, KeyError, IndexError, AssertionError) as error:
+                      incomplete.append(f"{provider}/{index}: missing or invalid evidence: {error}")
+              if expected is None or sorted(rows[provider]) != expected:
+                  incomplete.append(f"{provider}: corpus union not proved")
+              print(provider, dict(Counter(status for status, _ in rows[provider].values())))
+          failed = False
+          for case in sorted(rows["crabc"].keys() | rows["musl"].keys()):
+              pair = [rows[p].get(case) for p in ("crabc", "musl")]
+              if pair[0] != pair[1] or any(row is None or row[0] not in {"passed", "skipped"} for row in pair):
+                  print(case, json.dumps(pair))
+                  failed = True
+          for error in incomplete:
+              print("INCOMPLETE", error)
+          if incomplete or failed:
+              raise SystemExit("full native parity did not pass")
+          PY
