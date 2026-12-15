@@ -154,11 +154,14 @@ do not classify them all as Crabc defects without a paired control.
 [Three offline Oxish suites](https://github.com/joshuarli/crabc/actions/runs/49442770529)
 passed 43/43. The [official XSH library suite](https://github.com/joshuarli/crabc/actions/runs/49445185108)
 ran after a narrow Cargo-native archive candidate: 3,497 passed, 1 failed
-(child SIGQUIT reset), 16 ignored. Next compare identical XSH source,
-Forge, Rustix route, allocator choice and native job environment with
-[focused musl/Crabc filesystem cases](https://github.com/joshuarli/crabc/actions/runs/49447586844)
-and [the exact Rust signal regression](https://github.com/joshuarli/crabc/actions/runs/49447548690).
-No promotion; diagnostic workflows remain unmergeable.
+(child SIGQUIT reset), 16 ignored. The [matched filesystem/timezone cases](https://github.com/joshuarli/crabc/actions/runs/49447586844)
+returned identical results on stock musl and Crabc: four failures, three
+passing controls. The original [Rust signal test](https://github.com/joshuarli/crabc/actions/runs/49447548690)
+also failed on both; the [shell-free test](https://github.com/joshuarli/crabc/actions/runs/49449264499)
+passed on both with the original reset behavior and an inherited-ignore
+control. Only these cases are classified; do not extrapolate to all 389.
+Next run the full native corpus with matched providers and isolate actual
+differences. No promotion; never merge diagnostic workflows.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
