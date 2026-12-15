@@ -1,5 +1,7 @@
 # crabc
 
+Read the [Crabc Charter](docs/charter.md) before design or priority decisions.
+
 A small, auditable modern Unix runtime: a Rust `no_std` libc, dynamic linker,
 owned CRT and compiler builtins, and an idiomatic `crabc-rs` facade. Narrow
 scope must not weaken ordinary Unix semantics.
