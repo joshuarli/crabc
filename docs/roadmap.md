@@ -124,12 +124,14 @@ both musl rows on the same shipped Forge pin and profile, then compare against
 the sealed libc+Crabc row with the same settings and an owned link receipt.
 These results do not qualify the complete static product or change defaults.
 
-Run the full Rust and native XSH suites against the sealed Crabc + Forge
-candidate on native x86-64 and AArch64. Use the System-allocator build to
-unblock qualification while XSH removes mimalloc. Audit the linked test
-executables and the release-shaped binary, distinguish skips from passes,
-and require no target LLVM fallback. Keep the default unchanged and rerun
-on the post-mimalloc revision before promotion.
+Run the full Rust and native XSH suites against sealed Crabc + Forge on
+native x86-64 and AArch64. XSH’s mimalloc removal landed in
+[#169](https://github.com/laputa-systems/xsh/pull/169) and
+[#170](https://github.com/laputa-systems/xsh/pull/170); qualify the new
+shipping XSH allocator on both Crabc and stock musl. Keep System comparisons
+for diagnosis. Audit linked test executables and release-shaped binaries,
+record skips separately, require no target LLVM fallback, and keep the
+release default unchanged until qualification.
 
 The [sealed native x86-64 build](https://github.com/joshuarli/crabc/actions/runs/49429136725)
 built release-shaped XSH `95fc173b` with the pinned Forge backend and no
@@ -160,8 +162,14 @@ passing controls. The original [Rust signal test](https://github.com/joshuarli/c
 also failed on both; the [shell-free test](https://github.com/joshuarli/crabc/actions/runs/49449264499)
 passed on both with the original reset behavior and an inherited-ignore
 control. Only these cases are classified; do not extrapolate to all 389.
-Next run the full native corpus with matched providers and isolate actual
-differences. No promotion; never merge diagnostic workflows.
+On post-cutover XSH `a9b1734`, the [matched System run](https://github.com/joshuarli/crabc/actions/runs/49466862220)
+passed all seven focused cases on both providers in the pinned XSH image.
+The full Crabc test timed out after 1,300 seconds before the full stock-musl
+test started; no full-corpus comparison is claimed. The [shipping-allocator
+cohort](https://github.com/joshuarli/crabc/actions/runs/49471946022) checks the
+current XSH defaults separately from Crabc’s C allocator. Collect independent
+matched shards with complete test-ID coverage and explicit skips, so a
+single timeout cannot hide a control. No promotion; never merge diagnostics.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
@@ -515,8 +523,9 @@ the upstream-facing README is not the Laputa release lock.
 
 - XSH is a Rust/std program already using laputa-rustix (including direct
   Linux mechanisms), libc, bundled SQLite and other transitive dependencies.
-  Its default Linux Rust allocator is **mimalloc**; `allocator-bun` is an
-  experimental GlobalAlloc selection, not its C malloc. See [Cargo.toml](https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/Cargo.toml),
+  Linux XSH now defaults to its [Bun-derived Rust allocator](https://github.com/laputa-systems/xsh/pull/169),
+  not its C malloc. At the historical comparison below, mimalloc was the
+  incumbent; see the earlier [Cargo.toml](https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/Cargo.toml),
   [entrypoint](https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/src/lib.rs)
   and [allocator results](https://github.com/laputa-systems/xsh/blob/120482655f235559b9ac030b0689c06cc7f9fa03/docs/roadmap.md#bun-derived-allocator-experiment).
   Switching libc alone does not switch Rust allocations or accelerate syscall
