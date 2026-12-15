@@ -19,11 +19,24 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      actions: read
     steps:
       - &checkout
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - &forge
+        name: Fetch Forge 634c0261 from buildlib run 49599185961
+        uses: actions/download-artifact@v8.0.2
+        with:
+          repository: laputa-systems/forge
+          run-id: 49599185961
+          artifact-ids: '16910015715'
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          path: .work/xsh-forge-qualification
+      - &verify_forge
+        run: python3 -B .github/scripts/verify_forge.py
       - &core_image
         name: Verify pinned ARM64 image and admit native fetch
         run: |
@@ -42,12 +55,6 @@ jobs:
           git -C xsh checkout --detach FETCH_HEAD
           test "$(git -C xsh rev-parse HEAD)" = b8667321de5b0222d4a154c5a52fe780745bef8e
           git -C xsh lfs pull origin
-          tag=$(jq -er '.tools.forge.tag' xsh/.github/tools.lock.json)
-          pin=$(jq -er '.tools.forge.assets["aarch64-unknown-linux-musl"].sha256' xsh/.github/tools.lock.json)
-          asset=forge-0.2.0.nightly20261109-aarch64-unknown-linux-musl.tar.xz
-          test "$tag" = release-f69f189183dca49437143aad9144c8ffb0cbc62e
-          curl -fL --retry 2 -o "$asset" "https://github.com/laputa-systems/forge/releases/download/$tag/$asset"
-          printf '%s  %s\n' "$pin" "$asset" | sha256sum -c
           cd ../..
           ./scripts/dev-x86_64.sh owned-posix-static-products .work/aarch64/xsh-forge-qualification
       - &compile
@@ -62,11 +69,10 @@ jobs:
           work=$(mktemp -d /consumer/crabc-xsh.XXXXXX)
           chmod 755 "$work"
           cp -a "$input/xsh" "$work/xsh"
-          tar -xf "$input/forge-0.2.0.nightly20261109-aarch64-unknown-linux-musl.tar.xz" -C "$work"
-          forge="$work/forge-0.2.0.nightly20261109-aarch64-unknown-linux-musl"
+          forge="$input/forge-0.2.1.nightly20261109-aarch64-unknown-linux-musl"
           export FORGE_HOME="$work/forge-home"
           export FORGE_RUSTC="$(rustup which rustc)" FORGE_CARGO="$(rustup which cargo)"
-          test "$(sha256sum "$forge/lib/librustc_codegen_forge.so" | cut -d' ' -f1)" = 8f080486ece6e1b31729930b299ecd6aa849f73f2bb329ca5fe68f7f8e133873
+          test "$(sha256sum "$forge/lib/librustc_codegen_forge.so" | cut -d' ' -f1)" = 495f1b49355bd94a0bb03a75a0b176b095af688eaf11809db10b2fe786f370d8
           "$forge/bin/forge" setup --backend "$forge/lib/librustc_codegen_forge.so"
           "$FORGE_RUSTC" -Vv
           python3 -B "$root/unwinder/build.py" --output "$root/.work/xsh-forge-qualification/unwind"
@@ -204,6 +210,7 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -212,6 +219,8 @@ jobs:
       QUAL_SUITE: ${{ matrix.provider }}
     steps:
       - *checkout
+      - *forge
+      - *verify_forge
       - *core_image
       - *inputs
       - *compile
@@ -229,6 +238,7 @@ jobs:
     timeout-minutes: 38
     permissions:
       contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -239,6 +249,7 @@ jobs:
       SHARD: ${{ matrix.shard }}
       PAIR_SHA: ${{ needs.build.outputs.sha }}
     steps:
+      - *checkout
       - uses: actions/checkout@v7.0.1
         with:
           repository: laputa-systems/xsh
@@ -250,9 +261,11 @@ jobs:
         with:
           name: matched-static-pair
           path: pair
+      - *forge
+      - *verify_forge
       - uses: laputa-systems/buildlib/setup@v0.15.0
         with:
-          tools: cpython forge
+          tools: cpython
           lock: xsh/.github/tools.lock.json
       - name: Run exact native inventory shard in official test image
         run: |
@@ -271,7 +284,7 @@ jobs:
           install -d -m 0777 "$PWD/evidence"
           mkdir -p "$PWD/forge-store"
           pythonroot="$(dirname "$(dirname "$(command -v python3)")")"
-          forgeroot="$(dirname "$(dirname "$(command -v forge)")")"
+          forgeroot="$PWD/.work/xsh-forge-qualification/forge-0.2.1.nightly20261109-aarch64-unknown-linux-musl"
           cat > "$RUNNER_TEMP/shard.py" <<'PY'
           import json
           import os
