@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 40
+Next: 41
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -54,6 +54,15 @@ Next: 40
 - **Problem:** On ubuntu-26.04-arm, scripts/lanes/rust-check.sh cargo fetch --locked exited 1 because Docker could not inspect sha256:5b5a51f07a5c71474d2c5b6ca827cd8f0eb549de8c070b0eaee9db942daf1d53. The x86 ci-image loader excludes ARM64. The runner cannot start the sealed XSH comparison or establish any Forge result.
 - **Recommendation:** Make an export of the pinned image from the native Crabc guest available to the ARM runner with its manifest intact. Verify identity and linux/arm64 before repeating the failed command and running the paired XSH suites.
 - **Fix with:** none
+- **Effort:** M
+
+### CRAB-40 · P2 · The matched XSH Rust replay lacks a user fixture and a terminal corpus result
+
+- **Area:** Native qualification
+- **Where:** https://github.com/joshuarli/crabc/actions/runs/49576317359 jobs 152655247483 and 152655247026, XSH efe41f84 tests/runtime/coverage.rs and examples/processes.xsh
+- **Problem:** The pinned Crabc build image has no passwd entry for uid 1000 (scripts/lanes/rust-check.sh getent passwd 1000 exits 2). Both providers fail user.current in the example. Both integration logs contain 370 of 371 results before the 1200 s timeout with runtime::coverage::xsh_native_tests outstanding. All eight independent native shards produced complete inventories. The nested invocation still lacks a terminal result.
+- **Recommendation:** Replay the receipt-checked Rust executables in the pinned XSH test environment with the user and group fixtures verified. Preserve the Cargo paths and run the nested native invocation independently to completion with its output retained, keeping the separate shard comparison and the original failures visible.
+- **Fix with:** root-cause
 - **Effort:** M
 
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
