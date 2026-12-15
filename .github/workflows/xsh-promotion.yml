@@ -26,12 +26,12 @@ jobs:
         with:
           persist-credentials: false
       - &forge
-        name: Fetch Forge 634c0261 from buildlib run 49599185961
+        name: Fetch Forge 4aafc513 from buildlib run 49644025625
         uses: actions/download-artifact@v8.0.2
         with:
           repository: laputa-systems/forge
-          run-id: 49599185961
-          artifact-ids: '16910015715'
+          run-id: 49644025625
+          artifact-ids: '16928319664'
           merge-multiple: true
           github-token: ${{ github.token }}
           path: .work/xsh-forge-qualification
@@ -72,7 +72,7 @@ jobs:
           forge="$input/forge-0.2.1.nightly20261109-aarch64-unknown-linux-musl"
           export FORGE_HOME="$work/forge-home"
           export FORGE_RUSTC="$(rustup which rustc)" FORGE_CARGO="$(rustup which cargo)"
-          test "$(sha256sum "$forge/lib/librustc_codegen_forge.so" | cut -d' ' -f1)" = 495f1b49355bd94a0bb03a75a0b176b095af688eaf11809db10b2fe786f370d8
+          test "$(sha256sum "$forge/lib/librustc_codegen_forge.so" | cut -d' ' -f1)" = 2fb03c24c965fdd853aec943b5433362cd0937f9325c2f9ff0b66c89273fb4f1
           "$forge/bin/forge" setup --backend "$forge/lib/librustc_codegen_forge.so"
           "$FORGE_RUSTC" -Vv
           python3 -B "$root/unwinder/build.py" --output "$root/.work/xsh-forge-qualification/unwind"

@@ -1,4 +1,4 @@
-"""Verify the ARM qualification artifact from laputa-systems/forge run 49599185961."""
+"""Verify the ARM qualification artifact from laputa-systems/forge run 49644025625."""
 
 import hashlib
 import json
@@ -17,12 +17,12 @@ def verify(path: Path, expected: str) -> None:
 root = Path(".work/xsh-forge-qualification")
 name = "forge-0.2.1.nightly20261109-aarch64-unknown-linux-musl"
 manifest = root / f"{name}.manifest.json"
-verify(manifest, "f2b19ca62a8aaf67b6d4929bfc1f9b34f3dd7087ded4acc8fd370698b8409223")
+verify(manifest, "944603b74363e4ebadd3596be13dab8a6ef697a570bfa21df95fbc7f4bc9b465")
 metadata = json.loads(manifest.read_bytes())
-if metadata["source_revision"] != "634c02614887237c7b9278bfde834e783db69abf":
+if metadata["source_revision"] != "4aafc5139434441d93bc3f4465a5f8012d062de0":
     raise SystemExit(f"unexpected Forge source revision {metadata['source_revision']}")
 archive = root / f"{name}.tar.xz"
-verify(archive, "5d6e67bbccb7da2ae38905c5a111c7b70e2caece9db7413a2a1987a4f3e33462")
+verify(archive, "5a99f2daaea59c6ab0a77494f556126575573b720baa4d63615af9b0cbcfe4ad")
 with tarfile.open(archive) as bundle:
     bundle.extractall(root, filter="data")
 for path, digest in metadata["files"].items():
