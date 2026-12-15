@@ -1,0 +1,133 @@
+# Qualification only. Do not merge this workflow.
+name: Paired shell-free XSH SIGQUIT x86
+on:
+  push:
+    branches: [review/xsh-shell-free-sigquit-pair]
+permissions: {}
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [crabc, musl]
+    env:
+      QUAL_SUITE: ${{ matrix.suite }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restore native image cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: .work/x86_64/image-cache/image.tar
+          key: core-image-${{ runner.os }}-${{ hashFiles('docker/image/**', 'docker/x86_64-mold-gcc', 'docker/x86_64-musl-oracle-gcc', 'compat/x86_64/core_image.py') }}
+      - name: Select the containerd image store
+        run: |
+          if ! docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter; then
+            { cat /etc/docker/daemon.json 2>/dev/null || echo '{}'; } | jq '.features["containerd-snapshotter"] = true' > "$RUNNER_TEMP/daemon.json"
+            sudo install -m 644 "$RUNNER_TEMP/daemon.json" /etc/docker/daemon.json
+            sudo systemctl restart docker
+          fi
+      - name: Load the pinned core image
+        run: ./scripts/dev-x86_64.sh ci-image
+      - name: Prepare the exact official consumer inputs and sealed static products
+        run: |
+          mkdir -p .work/xsh-forge-qualification
+          cd .work/xsh-forge-qualification
+          git init xsh
+          git -C xsh fetch --depth 1 https://github.com/laputa-systems/xsh.git fa3de2b1b01b3701b59954209a30e77d0119016f
+          git -C xsh checkout --detach FETCH_HEAD
+          test "$(git -C xsh rev-parse HEAD)" = fa3de2b1b01b3701b59954209a30e77d0119016f
+          tag=$(jq -er '.tools.forge.tag' xsh/.github/tools.lock.json)
+          pin=$(jq -er '.tools.forge.assets["x86_64-unknown-linux-musl"].sha256' xsh/.github/tools.lock.json)
+          asset=forge-0.2.0.nightly20261109-x86_64-unknown-linux-musl.tar.xz
+          test "$tag" = release-f69f189183dca49437143aad9144c8ffb0cbc62e
+          curl -fL --retry 2 -o "$asset" "https://github.com/laputa-systems/forge/releases/download/$tag/$asset"
+          printf '%s  %s\n' "$pin" "$asset" | sha256sum -c
+          cd ../..
+          scripts/lanes/rust-check.sh python3 -B -m unittest unwinder.tests.test_owned_rust_link
+          scripts/lanes/rust-check.sh cargo fetch --locked
+          ./scripts/dev-x86_64.sh owned-posix-static-products .work/x86_64/xsh-forge-qualification
+      - name: Verify release and native-corpus Crabc-linked XSH products
+        run: |
+          cat > .work/xsh-forge-qualification/run-sealed.sh <<'QUALIFY'
+          set -euo pipefail
+          unset RUSTC_WRAPPER
+          root=/workspace
+          input=$root/.work/xsh-forge-qualification
+          work=$(mktemp -d /tmp/crabc-xsh.XXXXXX)
+          cp -a "$input/xsh" "$work/xsh"
+          tar -xf "$input/forge-0.2.0.nightly20261109-x86_64-unknown-linux-musl.tar.xz" -C "$work"
+          forge="$work/forge-0.2.0.nightly20261109-x86_64-unknown-linux-musl"
+          export FORGE_HOME="$work/forge-home"
+          export FORGE_RUSTC="$(rustup which rustc)" FORGE_CARGO="$(rustup which cargo)"
+          test "$(sha256sum "$forge/lib/librustc_codegen_forge.so" | cut -d' ' -f1)" = 71afc2dd638ae491c1cc6aaa6ef9d354d644f49ec2e9fed304f94fbd4c41ddfa
+          "$forge/bin/forge" setup --backend "$forge/lib/librustc_codegen_forge.so"
+          "$FORGE_RUSTC" -Vv
+          python3 -B "$root/unwinder/build.py" --output "$root/.work/xsh-forge-qualification/unwind"
+          export CARGO_TARGET_DIR="$work/target"
+          export CRABC_OWNED_RUST_CARGO_TARGET="$CARGO_TARGET_DIR" CRABC_OWNED_RUST_CARGO_PROFILE=release CRABC_OWNED_RUST_CARGO_STD=build-std
+          export CRABC_OWNED_RUST_LINK_MODE=static CRABC_OWNED_RUST_CHANNEL=nightly-2026-11-09
+          export CRABC_OWNED_RUST_PRODUCT="$root/.work/x86_64/xsh-forge-qualification/products/primary"
+          export CRABC_OWNED_RUST_PROVIDER="$root/.work/xsh-forge-qualification/unwind/libcrabc-unwind.a"
+          export CRABC_OWNED_RUST_STOCK_LIBDIR="$("$FORGE_RUSTC" --print target-libdir --target x86_64-unknown-linux-musl)"
+          export CARGO_UNSTABLE_TARGET_APPLIES_TO_HOST=true CARGO_TARGET_APPLIES_TO_HOST=false CARGO_UNSTABLE_HOST_CONFIG=true
+          export CARGO_HOST_LINKER=/usr/local/bin/crabc-x86_64-mold-gcc
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="$root/unwinder/owned_rust_link.py"
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS='--cfg=rustix_use_libc -Zlocation-detail=none -Zunstable-options -Ctarget-cpu=x86-64-v3 -Ctarget-feature=+crt-static -Clink-self-contained=no -Clink-arg=--defsym=__isoc23_sscanf=sscanf -Clink-arg=--defsym=__isoc23_strtol=strtol -Clink-arg=--build-id=sha1'
+          export AR_x86_64_unknown_linux_musl="$(dirname "$FORGE_RUSTC")/../lib/rustlib/x86_64-unknown-linux-musl/bin/llvm-ar"
+          test -x "$AR_x86_64_unknown_linux_musl"
+          cat > "$work/owned-cc" <<'EOF'
+          #!/bin/sh
+          exec /usr/bin/gcc -nostdinc -isystem "$CRABC_OWNED_RUST_PRODUCT/usr/include" -isystem "$(gcc -print-file-name=include)" "$@"
+          EOF
+          chmod +x "$work/owned-cc"
+          export CC_x86_64_unknown_linux_musl="$work/owned-cc" CFLAGS_x86_64_unknown_linux_musl=-march=x86-64-v3
+          cd "$work/xsh"
+          "$FORGE_CARGO" fetch --locked -Zbuild-std=std --target x86_64-unknown-linux-musl
+          case "$1" in
+            crabc) ;;
+            musl)
+              export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=/usr/local/bin/crabc-x86_64-mold-gcc
+              export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS='--cfg=rustix_use_libc -Zlocation-detail=none -Zunstable-options -Ctarget-cpu=x86-64-v3 -Ctarget-feature=+crt-static -Clink-arg=-Wl,--defsym=__isoc23_sscanf=sscanf -Clink-arg=-Wl,--defsym=__isoc23_strtol=strtol -Clink-arg=-Wl,--build-id=sha1'
+              unset CC_x86_64_unknown_linux_musl
+              ;;
+            *) exit 2 ;;
+          esac
+          if ! "$forge/bin/forge" test --no-run --locked --offline --no-store --no-llvm-fallback --unwind --profile release -Zbuild-std=std --target x86_64-unknown-linux-musl --message-format=json -p xsh --lib --no-default-features --features net,ssh,tools,native-tests > "$work/cargo-tests.jsonl"; then
+            tail -n 25 "$work/cargo-tests.jsonl"; exit 1
+          fi
+          release="$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/release"
+          python3 - "$work/cargo-tests.jsonl" "$release" "$1" <<'PYTHON'
+          import filecmp, hashlib, json, subprocess, sys
+          from pathlib import Path
+          out = Path(sys.argv[2]).resolve(strict=True)
+          items = [json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines() if line.startswith("{")]
+          tests = [row for row in items if row.get("reason") == "compiler-artifact" and row.get("profile", {}).get("test") and row.get("executable")]
+          assert len(tests) == 1 and tests[0]["target"]["name"] == "xsh", tests
+          exe = Path(tests[0]["executable"]).resolve(strict=True)
+          assert exe.is_relative_to(out)
+          receipts = [r for r in out.rglob("*.crabc-owned-rust-link.json") if (linked := Path(str(r).removesuffix(".crabc-owned-rust-link.json"))).is_file() and filecmp.cmp(linked, exe, shallow=False)]
+          assert len(receipts) == (1 if sys.argv[3] == "crabc" else 0), receipts
+          assert "INTERP" not in subprocess.check_output(["readelf", "-lW", exe], text=True)
+          assert "NEEDED" not in subprocess.check_output(["readelf", "-dW", exe], text=True)
+          for path in [exe, *receipts]:
+              with path.open("rb") as fp:
+                  print(hashlib.file_digest(fp, "sha256").hexdigest(), path, flush=True)
+          test = "runtime::process::tests::ignored_signals_reset_in_the_child_without_forking"
+          run = subprocess.run([exe, "--exact", test, "--nocapture", "--test-threads=1"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+          print(run.stdout, end="")
+          assert "running 1 test" in run.stdout, run.stdout
+          raise SystemExit(run.returncode)
+          PYTHON
+          QUALIFY
+          scripts/lanes/rust-check.sh bash /workspace/.work/xsh-forge-qualification/run-sealed.sh "$QUAL_SUITE"
