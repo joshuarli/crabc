@@ -10,7 +10,6 @@ import subprocess
 import sys
 
 
-
 class Provider(StrEnum):
     CRABC = "crabc"
     MUSL = "musl"
@@ -92,6 +91,18 @@ def build(package: str, tests: list[str]) -> dict[str, Path]:
     return found
 
 
+subprocess.run([forge, "build", "--locked", "--offline", "--no-store", "--no-llvm-fallback",
+                "--unwind", "--profile", "release", "-Zbuild-std=std", "--target", target,
+                "-p", "xsh", "-p", "xsht", "-p", "xshi", "--bin", "xsh", "--bin", "xsht",
+                "--bin", "xshi", "--bin", "xsh-test-helper"], check=True)
+for program in ("xsh", "xsht", "xshi", "xsh-test-helper"):
+    verify(release / program, program)
+
+Path("target").mkdir(exist_ok=True)
+home = Path.cwd().parent / "test-home"
+home.mkdir()
+subprocess.run(["chown", "-R", "1000:1000", home, Path.cwd()], check=True)
+ordinary = os.environ | {"HOME": str(home), "TMPDIR": str(home), "PATH": f"{release}:" + os.environ["PATH"]}
 failed = False
 for package, tests in suites.items():
     try:
@@ -108,9 +119,12 @@ for package, tests in suites.items():
             runs = [("privileged", ["--ignored"])]
         for mode, flags in runs:
             label = f"{package}-{name}-{mode}"
+            privileged = mode == "privileged"
             with (evidence / (label + ".log")).open("wb") as log:
                 try:
                     result = subprocess.run([exe, "--format", "pretty", *flags], stdout=log,
+                                            user=0 if privileged else 1000, group=0 if privileged else 1000,
+                                            extra_groups=[], env=None if privileged else ordinary,
                                             stderr=subprocess.STDOUT, timeout=1200)
                     code = result.returncode
                 except subprocess.TimeoutExpired:
