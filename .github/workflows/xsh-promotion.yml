@@ -315,7 +315,7 @@ jobs:
           assert os.getresuid() == (1000,) * 3 and os.getresgid() == (1000,) * 3 and not os.getgroups()
           env = os.environ | {"HOME": str(home), "TMPDIR": str(temp), "XDG_CACHE_HOME": str(home / ".cache"),
                               "PATH": f"{base}:/opt/cpython/bin:" + os.environ["PATH"],
-                              "XSH_CODEGEN": "forge", "XSH_OS_STRESS_REPEAT": "25"}
+                              "XSH_CODEGEN": "llvm", "XSH_OS_STRESS_REPEAT": "25"}
           inventory = json.loads(subprocess.check_output([base / "xsht", "test", "--list-json"], cwd=work, env=env, text=True))
           assert inventory and all(isinstance(i, str) for i in inventory) and len(inventory) == len(set(inventory))
           inventory.sort()

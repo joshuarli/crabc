@@ -136,7 +136,7 @@ for package, tests in suites.items():
             label = f"{package}-{name}-{mode}"
             privileged = mode == "privileged"
             nested = mode == "nested"
-            env = ordinary | {"XSH_CODEGEN": "forge"} if nested else ordinary
+            env = ordinary | {"XSH_CODEGEN": "llvm"} if nested else ordinary
             with (evidence / (label + ".log")).open("wb") as log:
                 try:
                     result = subprocess.run([exe, "--format", "pretty", *flags], stdout=log,
