@@ -196,15 +196,14 @@ both sides. Isolate those against the ordinary XSH Rustix backend and
 official entry before any new full run. Shipping defaults remain unchanged.
 No promotion; never merge diagnostics.
 
-[Run 49725076608](https://github.com/joshuarli/crabc/actions/runs/49725076608) (2026-12-16; Crabc
-`550302eed`, XSH `57c2e10a0`, Forge `4aafc513`) replays the linked XSH tests
-in isolated fixtures. All four nested-native inventories have zero failures,
-and both static pairs and the Rust receipts verified. Promotion remains
-blocked by four items. The ARM reflink guest has no KVM on the hosted ARM
-runners (XSH-505). Repository lint cost is XSH-509, and the x86 sleep signal
-discrepancy is XSH-512. The remaining native skips are fixture gaps. CRAB-41
-reproduced on ARM, CRAB-42 stays open, and CRAB-43 did not recur with
-writable caches.
+[Matched XSH promotion, 2026-12-16](evidence/xsh-promotion-9b1125a9.md)
+remains **NO-GO** at XSH `9b1125a9`. Keep stock musl. Lint and SIGSEGV
+passed on all four builds and sentry HVF covers ARM reflink. Both providers
+covered the same 17,561 native IDs with no Crabc-only failure. Two nested
+x86 musl lifecycle failures reproduced on both providers with the same
+temporary path. Correct the XSH adapter path handling, resolve the native
+fixture skips and skip-reason differences, then repeat the matched gate.
+The ARM diagnostic load still ends early (CRAB-41). CRAB-42 remains open.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
