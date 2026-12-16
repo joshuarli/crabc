@@ -196,14 +196,14 @@ both sides. Isolate those against the ordinary XSH Rustix backend and
 official entry before any new full run. Shipping defaults remain unchanged.
 No promotion; never merge diagnostics.
 
-[Matched XSH promotion, 2026-12-16](evidence/xsh-promotion-9b1125a9.md)
-remains **NO-GO** at XSH `9b1125a9`. Keep stock musl. Lint and SIGSEGV
-passed on all four builds and sentry HVF covers ARM reflink. Both providers
-covered the same 17,561 native IDs with no Crabc-only failure. Two nested
-x86 musl lifecycle failures reproduced on both providers with the same
-temporary path. Correct the XSH adapter path handling, resolve the native
-fixture skips and skip-reason differences, then repeat the matched gate.
-The ARM diagnostic load still ends early (CRAB-41). CRAB-42 remains open.
+[Matched XSH promotion, 2026-12-16](evidence/xsh-promotion-b19c6521.md)
+remains **NO-GO** at XSH `b19c6521`. Keep stock musl. The lifecycle replay
+passed on both x86-64 providers. Outcomes and skip reasons matched across
+all 17,579 native IDs per host, but all 16 exact shards exited 2. Provide
+the missing fixture and namespace coverage, qualify ARM reflink in the
+required guest and resolve the x86-64 musl lint timeout before repeating
+the gate. The ARM diagnostic load still ends early (CRAB-41). CRAB-42
+remains open.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
