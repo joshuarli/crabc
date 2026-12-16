@@ -32,6 +32,20 @@ def prepare(arch: str) -> None:
                     f".work/{arch}/xsh-forge-qualification"], check=True)
 
 
+def test_image(source: Path, arch: str) -> tuple[str, str]:
+    image, digest = (source / "dev/images.lock").read_text().splitlines()[:2]
+    if image != "oci.17166969.xyz/xsh/test@sha256:dab9277ced46529d1845ade78b6b7e82761790f898fc2bdbf4114cbb26e401c5":
+        raise SystemExit(f"unexpected XSH image {image}")
+    check_digest(source / "Dockerfile.test", digest)
+    native = {"x86_64": "linux/amd64", "aarch64": "linux/arm64"}[arch]
+    subprocess.run(["docker", "pull", "--platform", native, image], check=True)
+    identity = subprocess.check_output(["docker", "image", "inspect", "--format",
+                                       "{{.Os}}/{{.Architecture}}", image], text=True).strip()
+    if identity != native:
+        raise SystemExit(f"unexpected XSH image platform {identity}")
+    return image, identity
+
+
 def replay(arch: str) -> None:
     root = Path.cwd()
     source = root / "xsh"
@@ -48,16 +62,7 @@ def replay(arch: str) -> None:
             raise SystemExit("unexpected static pair inventory")
         tar.extractall(archive.parent, filter="data")
     subprocess.run(["sha256sum", "-c", "SHA256SUMS"], cwd=archive.parent / "stage", check=True)
-    image, digest = (source / "dev/images.lock").read_text().splitlines()[:2]
-    if image != "oci.17166969.xyz/xsh/test@sha256:dab9277ced46529d1845ade78b6b7e82761790f898fc2bdbf4114cbb26e401c5":
-        raise SystemExit(f"unexpected XSH image {image}")
-    check_digest(source / "Dockerfile.test", digest)
-    native = {"x86_64": "linux/amd64", "aarch64": "linux/arm64"}[arch]
-    subprocess.run(["docker", "pull", "--platform", native, image], check=True)
-    identity = subprocess.check_output(["docker", "image", "inspect", "--format",
-                                       "{{.Os}}/{{.Architecture}}", image], text=True).strip()
-    if identity != native:
-        raise SystemExit(f"unexpected XSH image platform {identity}")
+    image, identity = test_image(source, arch)
     (root / "evidence").mkdir()
     (root / "evidence").chmod(0o777)
     (root / "forge-store").mkdir(exist_ok=True)
