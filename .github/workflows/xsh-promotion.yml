@@ -2,7 +2,7 @@
 name: Matched XSH promotion
 on:
   push:
-    branches: [review/crabc-requal-*, fix/promotion-fixtures]
+    branches: [review/crabc-requal-*]
     paths-ignore: ['docs/**', TODO.md]
 permissions: {}
 env:
