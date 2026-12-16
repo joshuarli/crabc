@@ -196,6 +196,16 @@ both sides. Isolate those against the ordinary XSH Rustix backend and
 official entry before any new full run. Shipping defaults remain unchanged.
 No promotion; never merge diagnostics.
 
+[Run 49725076608](https://github.com/joshuarli/crabc/actions/runs/49725076608) (2026-12-16; Crabc
+`550302eed`, XSH `57c2e10a0`, Forge `4aafc513`) replays the linked XSH tests
+in isolated fixtures. All four nested-native inventories have zero failures,
+and both static pairs and the Rust receipts verified. Promotion remains
+blocked by four items. The ARM reflink guest has no KVM on the hosted ARM
+runners (XSH-505). Repository lint cost is XSH-509, and the x86 sleep signal
+discrepancy is XSH-512. The remaining native skips are fixture gaps. CRAB-41
+reproduced on ARM, CRAB-42 stays open, and CRAB-43 did not recur with
+writable caches.
+
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
 Crabc artifact bytes on Linux and Asterinas. Promotion requires the
