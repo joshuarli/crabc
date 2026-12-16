@@ -6,7 +6,7 @@ on:
     paths-ignore: ['docs/**', TODO.md]
 permissions: {}
 env:
-  XSH_REV: 9b1125a9153108f0655409599e9c30d9521d2579
+  XSH_REV: b19c652148cf3cbc3f6bd8eac457a85d36d03d92
 defaults:
   run:
     shell: bash -euo pipefail {0}
