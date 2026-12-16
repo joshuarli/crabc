@@ -8,7 +8,10 @@ import json
 import os
 from pathlib import Path
 import pwd
+import shutil
 import subprocess
+import time
+import resource
 import sys
 
 
@@ -112,8 +115,25 @@ if user.pw_name != "xsh-test" or user.pw_gid != 1000 or group.gr_name != user.pw
 subprocess.run(["id"], user=1000, group=1000, extra_groups=[], check=True)
 subprocess.run(["chown", "-R", "1000:1000", home, Path.cwd()], check=True)
 ordinary = os.environ | {"HOME": str(home), "TMPDIR": str(home), "PATH": f"{release}:" + os.environ["PATH"]}
+stage = evidence.parent / "replay"
+stage.mkdir()
+(stage / "release").write_text(str(release))
+for program in ("xsh", "xsht", "xshi", "xsh-test-helper"):
+    shutil.copy2(release / program, stage / program)
+
+identity = dict(user=1000, group=1000, extra_groups=[])
+cargo = os.environ["FORGE_CARGO"]
+metadata = [cargo, "metadata", "--format-version=1", "--locked", "--offline"]
+probe = subprocess.run(metadata, **identity, env=ordinary, stdout=subprocess.DEVNULL)
+print("metadata before provisioning", probe.returncode, flush=True)
+subprocess.run([cargo, "fetch", "--locked"], check=True)
+subprocess.run(["chown", "-R", "1000:1000", os.environ["CARGO_HOME"]], check=True)
+ordinary.update(CARGO=cargo, RUSTC=os.environ["FORGE_RUSTC"], CARGO_NET_OFFLINE="true")
+provisioned = subprocess.run(metadata, **identity, env=ordinary, stdout=subprocess.DEVNULL)
 coverage = "runtime::coverage::xsh_native_tests"
-failed = False
+lint = "lint_performance::repository_lint_is_clean_within_wall_budget"
+split = ("split::test_dev_zero", "split::test_number_by_bytes_dev_zero")
+failed = provisioned.returncode != 0
 for package, tests in suites.items():
     try:
         binaries = build(package, tests)
@@ -123,35 +143,34 @@ for package, tests in suites.items():
         continue
     for name, exe in binaries.items():
         runs = [("ordinary", [])]
-        if package == "xsh" and name == "integration":
+        if package == "xsh" and name in {"integration", "core_compat_extra", "linux_priv"}:
+            shutil.copy2(exe, stage / name)
+            if name == "linux_priv":
+                continue
+            separate = (coverage,) if name == "integration" else split
             inventory = subprocess.check_output([exe, "--list", "--format", "terse"], text=True).splitlines()
-            if [line for line in inventory if coverage in line] != [coverage + ": test"]:
-                raise ValueError("expected exactly one nested XSH native test")
-            runs = [("ordinary", ["--skip", coverage]), ("nested", ["--exact", coverage])]
-        if name == "core_compat_extra":
-            runs.append(("privileged", ["--ignored", "privilege::", "rm::", "cp::privileged::"]))
-        if name == "linux_priv":
-            runs = [("privileged", ["--ignored"])]
+            for case in separate:
+                if [line for line in inventory if case in line] != [case + ": test"]:
+                    raise ValueError(f"expected one {case}")
+            runs = [("ordinary", [arg for case in separate for arg in ("--skip", case)])]
+        if package == "xsht" and name == "integration":
+            runs = [("lint", ["--exact", lint, "--show-output"]), ("ordinary", ["--skip", lint])]
         for mode, flags in runs:
             label = f"{package}-{name}-{mode}"
-            privileged = mode == "privileged"
-            nested = mode == "nested"
-            env = ordinary | {"XSH_CODEGEN": "llvm"} if nested else ordinary
-            with (evidence / (label + ".log")).open("wb") as log:
+            log = evidence / (label + ".log")
+            before = resource.getrusage(resource.RUSAGE_CHILDREN)
+            start = time.monotonic()
+            with log.open("wb") as output:
                 try:
-                    result = subprocess.run([exe, "--format", "pretty", *flags], stdout=log,
-                                            user=0 if privileged else 1000, group=0 if privileged else 1000,
-                                            extra_groups=[], env=None if privileged else env,
-                                            stderr=subprocess.STDOUT, timeout=5400 if nested else 1200)
-                    code = result.returncode
+                    code = subprocess.run([exe, "--format", "pretty", *flags], stdout=output,
+                                          **identity, env=ordinary, stderr=subprocess.STDOUT,
+                                          timeout=1200).returncode
                 except subprocess.TimeoutExpired:
                     code = 124
-            if nested:
-                output = (evidence / (label + ".log")).read_text(errors="replace")
-                if not any(line in {f"test {coverage} ... ok", f"test {coverage} ... FAILED"}
-                           for line in output.splitlines()):
-                    print("Missing nested test result", flush=True)
-                    failed = True
-            print(label, code, flush=True)
+            after = resource.getrusage(resource.RUSAGE_CHILDREN)
+            print(label, code, "wall", time.monotonic() - start, "user", after.ru_utime - before.ru_utime,
+                  "system", after.ru_stime - before.ru_stime, "load", os.getloadavg(), flush=True)
+            if mode == "lint" and f"test {lint} ... ok" not in log.read_text(errors="replace"):
+                failed = True
             failed |= code != 0
 sys.exit(int(failed))

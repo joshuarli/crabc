@@ -2,11 +2,11 @@
 name: Matched XSH promotion
 on:
   push:
-    branches: [review/crabc-requal-*]
+    branches: [review/crabc-requal-*, fix/promotion-fixtures]
     paths-ignore: ['docs/**', TODO.md]
 permissions: {}
 env:
-  XSH_REV: b102554bf9e1df4213b5ef9aefe6b2afdff1e946
+  XSH_REV: 57c2e10a098713d49afcbb6eb509811df45199b9
 defaults:
   run:
     shell: bash -euo pipefail {0}
@@ -270,6 +270,14 @@ jobs:
       - *consumer
       - *inputs
       - *compile
+      - if: always() && hashFiles('.work/xsh-forge-qualification/replay/release') != ''
+        uses: laputa-systems/buildlib/setup@v0.15.0
+        with:
+          tools: cpython
+          lock: .work/xsh-forge-qualification/xsh/.github/tools.lock.json
+      - name: Replay isolated Rust and nested native cases
+        if: always() && hashFiles('.work/xsh-forge-qualification/replay/release') != ''
+        run: python3 -B .github/scripts/xsh_fixtures.py "$QUAL_SUITE"
       - if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
