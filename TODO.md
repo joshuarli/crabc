@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 42
+Next: 44
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -54,6 +54,24 @@ Next: 42
 - **Problem:** On ubuntu-26.04-arm, scripts/lanes/rust-check.sh cargo fetch --locked exited 1 because Docker could not inspect sha256:5b5a51f07a5c71474d2c5b6ca827cd8f0eb549de8c070b0eaee9db942daf1d53. The x86 ci-image loader excludes ARM64. The runner cannot start the sealed XSH comparison or establish any Forge result.
 - **Recommendation:** Make an export of the pinned image from the native Crabc guest available to the ARM runner with its manifest intact. Verify identity and linux/arm64 before repeating the failed command and running the paired XSH suites.
 - **Fix with:** none
+- **Effort:** M
+
+### CRAB-42 · P2 · The writable startup arena consumes the XSH fuzz worker data limit
+
+- **Area:** Allocator
+- **Where:** docs/design/allocator.md, control-x86_64-crabc/trace-34 in https://github.com/joshuarli/crabc/actions/runs/49703635476
+- **Problem:** The x86 Crabc xsh-fuzz worker maps 1073741824 writable private anonymous bytes before setting RLIMIT_DATA to that size. The kernel then rejects mprotect and mmap with ENOMEM. A 64 MiB allocation aborts before the parent observes RSS above 128 MiB in 4 of 40 controls versus 0 of 40 on musl. Matched run 49694489489 also failed the soundness test. This is a footprint interaction with the XSH sampler, not evidence of incorrect kernel limit enforcement.
+- **Recommendation:** Exercise the exact xsh-fuzz exec and allocation sequence on both native providers with the existing limits. Measure the initial arena contribution and evaluate a bounded reservation under the allocator investment gate. Preserve the shipping allocator, memory enforcement and parent kill assertion.
+- **Fix with:** none
+- **Effort:** M
+
+### CRAB-43 · P2 · Nested ARM filesystem replay loses the path of a directory permission failure
+
+- **Area:** XSH qualification
+- **Where:** .github/scripts/xsh_rust.py, https://github.com/joshuarli/crabc/actions/runs/49694489489/job/153076199868 and control run 49703635476
+- **Problem:** Root cause unproven. The ARM musl nested test_fs_tree_metadata_install_and_locking failed with fs-dir EACCES. XSH reports this for opening home and for creating or opening the project directory. The original run kept no path. Both byte-identical provider pairs passed four isolated attempts and one nested replay each. Both reproduce the message with XDG_CACHE_HOME=/root/.cache and pass with a private writable cache. The induced failure does not establish the original path.
+- **Recommendation:** Capture the failed directory syscall, effective identity, path and permissions at the point of failure during native nested runs. Keep the original fixture and require the unmodified test to pass on both providers. Coordinate path diagnostics with XSH.
+- **Fix with:** root-cause
 - **Effort:** M
 
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
@@ -122,9 +140,8 @@ Next: 42
 ### CRAB-41 · P3 · Paired trace observations outlast the ARM background workload
 
 - **Area:** XSH qualification
-- **Where:** .github/scripts/xsh_observe.py observe, https://github.com/joshuarli/crabc/actions/runs/49694489489/jobs/153086236526
+- **Where:** .github/scripts/xsh_observe.py observe, https://github.com/joshuarli/crabc/actions/runs/49694489489/job/153086236526
 - **Problem:** Both ARM diagnostic jobs stopped at the live-load guard after shard 1 finished with explicit skips. The two jobs together completed only 72 Crabc and 73 musl trace attempts out of 200 each. This leaves the stress comparison incomplete even when all four scored native shards finish.
 - **Recommendation:** Run a sufficiently long bounded workload covering shard 1 on both sides. Retain every terminal event and nonzero exit. Test early load completion and verify 100 alternating pairs per job under continuous load on native ARM.
 - **Fix with:** none
 - **Effort:** M
-
