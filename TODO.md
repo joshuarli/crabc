@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 41
+Next: 42
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -118,3 +118,13 @@ Next: 41
 - **Recommendation:** Give fixed wall-clock bounds headroom proportional to the work, or measure and report the host load and skip with a reason only when it is over budget (as CRAB-31 did for the kill tests). Split or speed up modules that sit near the module cap. Acceptance: both full suites exit 0 on threadripper while another `--jobs=8` suite runs beside them.
 - **Fix with:** test-audit
 - **Effort:** M
+
+### CRAB-41 · P3 · Paired trace observations outlast the ARM background workload
+
+- **Area:** XSH qualification
+- **Where:** .github/scripts/xsh_observe.py observe, https://github.com/joshuarli/crabc/actions/runs/49694489489/jobs/153086236526
+- **Problem:** Both ARM diagnostic jobs stopped at the live-load guard after shard 1 finished with explicit skips. The two jobs together completed only 72 Crabc and 73 musl trace attempts out of 200 each. This leaves the stress comparison incomplete even when all four scored native shards finish.
+- **Recommendation:** Run a sufficiently long bounded workload covering shard 1 on both sides. Retain every terminal event and nonzero exit. Test early load completion and verify 100 alternating pairs per job under continuous load on native ARM.
+- **Fix with:** none
+- **Effort:** M
+
