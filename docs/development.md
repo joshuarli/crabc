@@ -24,15 +24,29 @@ digest in `Descriptor.Digest`.
 
 The current toolchain is `nightly-2026-11-09`. The pinned x86 image is
 `sha256:abdb1e4ac5bc7ac3e3e99d45a7def7b236359821d2e529e4039140b071f7706e`;
-the native arm image is
-`sha256:5b5a51f07a5c71474d2c5b6ca827cd8f0eb549de8c070b0eaee9db942daf1d53`.
-The arm image is built from `docker/Dockerfile.aarch64` and is not reproducible.
-It is a fresh 2026-12-14 build from `df3ce395d` in the Mac's ctrs `crabc`
-devbox, saved there as
-`/work/crabc-images/sha256-5b5a51f07a5c71474d2c5b6ca827cd8f0eb549de8c070b0eaee9db942daf1d53.tar`;
-after a devbox recreate that keeps `/work`, `docker load` that archive to restore
-the same ID. The earlier `sha256:7b7cd03d…` and `sha256:f5297b84…` builds were
-lost with their devbox volumes.
+the native ARM64 manifest is
+`sha256:13da84ddfab62d53ce974ea4e19909525d3940b795c4654141c937bb2706508b`.
+Its config digest is
+`sha256:0d725910db3abbd742e8fd7fd842797061c1980ac7638a6c3ebced8f085cf0dd`.
+On native Linux ARM64, load the public image before running the launchers:
+
+```sh
+CRABC_AARCH64_CORE_IMAGE=$(./scripts/dev-x86_64.sh ci-image) || exit 1
+export CRABC_AARCH64_CORE_IMAGE
+```
+
+This pulls `oci.17166969.xyz/crabc/core-aarch64` by manifest digest and checks
+the repository digest, Docker ID and Linux ARM64 platform. Classic Docker
+reports the config ID and containerd can report the manifest ID. Keep the
+verified digest reference for both stores.
+
+The image is a fresh, non-reproducible native build of
+`docker/Dockerfile.aarch64` in sentry’s `crabc` devbox on 2026-12-15, labeled
+`org.opencontainers.image.revision=219b21cd28d43643b880941435ff01703c34abac`.
+The same devbox retains
+`/work/crabc-images/sha256-13da84ddfab62d53ce974ea4e19909525d3940b795c4654141c937bb2706508b.tar`
+and the older `sha256-f5297b84…tar`. The previous `sha256:5b5a51f0…` pin
+and earlier `sha256:7b7cd03d…` build are lost.
 The authoritative image IDs are in `compat/x86_64/core_image.py`.
 
 The 2026-11-21 cold-capsule setup and two-build reproduction are historical:

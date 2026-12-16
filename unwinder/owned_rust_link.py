@@ -984,6 +984,36 @@ def _cargo_rust_root(path: Path, cargo_profile_root: Path) -> bool:
     return path.is_relative_to(cargo_profile_root / "build") or path.is_relative_to(cargo_profile_root / "deps")
 
 
+def _xsh_numeric_archive(search_paths: list[Path], profile_root: Path, output: Path) -> Path:
+    """Resolve the one native Cargo request from the XSH library-test unit."""
+
+    xsh_units = profile_root / "build" / "xsh"
+    relative = output.relative_to(profile_root)
+    if (len(relative.parts) != 5 or relative.parts[:2] != ("build", "xsh")
+            or relative.parts[3] != "out"
+            or re.fullmatch(r"[0-9a-f]{16}", relative.parts[2]) is None
+            or output.name != f"xsh-{relative.parts[2]}"):
+        raise LinkError("xsh_numeric is allowed only for the exact Cargo XSH test executable")
+    candidates = [directory / "libxsh_numeric.a" for directory in search_paths
+                  if (directory / "libxsh_numeric.a").exists() or (directory / "libxsh_numeric.a").is_symlink()]
+    if len(candidates) != 1:
+        raise LinkError("xsh_numeric requires one non-duplicate exact candidate")
+    candidate = candidates[0]
+    if (candidate.parent.parent.parent != xsh_units or candidate.parent.name != "out"
+            or re.fullmatch(r"[0-9a-f]{16}", candidate.parent.parent.name) is None):
+        raise LinkError("xsh_numeric archive is not in its Cargo XSH build-script out directory")
+    archive = confined(str(candidate), [xsh_units], "Cargo XSH numeric archive")
+    members = archive_members(archive)
+    expected = ("long_double.o", "startup_stdio.o")
+    if tuple(name for name, _ in members) != expected:
+        raise LinkError("xsh_numeric archive does not contain its exact XSH object members")
+    for name, body in members:
+        obj = confined(str(archive.parent / name), [archive.parent], "Cargo XSH numeric object")
+        if obj.read_bytes() != body:
+            raise LinkError(f"xsh_numeric member differs from its Cargo XSH object: {name}")
+    return archive
+
+
 def parse_cargo_arguments(
     arguments: list[str], cargo_target: Path, stock_root: Path, std_origin: str,
     application_dsos: tuple[Path, ...] = (), *, profile: str = "release",
@@ -1012,6 +1042,7 @@ def parse_cargo_arguments(
     archives: list[Path] = []
     search_paths: list[Path] = []
     native_requests: list[str] = []
+    link_xsh_numeric = False
     plugin_options: list[str] = []
     link_options: list[str] = []
     declared_dsos = {f"-l{path.name.removeprefix('lib').removesuffix('.so')}": path for path in application_dsos}
@@ -1054,6 +1085,10 @@ def parse_cargo_arguments(
                 plugin_options.append(option)
         elif argument in NATIVE_REQUESTS or argument == "-lgcc_eh":
             native_requests.append(argument)
+        elif argument == "-lxsh_numeric":
+            if link_xsh_numeric:
+                raise LinkError("duplicate xsh_numeric request")
+            link_xsh_numeric = True
         elif argument in declared_dsos:
             if declared_dsos[argument] in dsos:
                 raise LinkError(f"duplicate application DSO request: {argument}")
@@ -1084,6 +1119,11 @@ def parse_cargo_arguments(
         raise LinkError("rustc static executable spelling lacks the requested static-PIE link")
     if output is None or rust_mode is None or not objects:
         raise LinkError("expected output, Rust executable mode, and Rust objects")
+    if link_xsh_numeric:
+        if profile != "release" or std_origin != "build-std" or rust_mode != "static-pie":
+            raise LinkError("xsh_numeric requires a source-built release static-PIE test")
+        archives.append(_xsh_numeric_archive(search_paths, cargo_profile_root, output))
+        native_requests.append("-lxsh_numeric")
     # A no-std consumer may request no native library at all; the product's
     # libc is part of every owned link command regardless.
     all_inputs = [*objects, *archives]
