@@ -13,6 +13,7 @@ defaults:
 
 jobs:
   build:
+    if: github.ref_name != 'review/crabc-requal-controls'
     name: authenticated static provider pair (${{ matrix.arch }})
     strategy:
       fail-fast: false
@@ -232,6 +233,9 @@ jobs:
           QUALIFY
           sudo chown root:root "$PWD" "$PWD/.work"
           sudo chmod go-w "$PWD" "$PWD/.work"
+          if [ "$GITHUB_REF_NAME" = review/crabc-requal-controls ]; then
+            python3 -B .github/scripts/focus.py
+          fi
           scripts/lanes/rust-check.sh bash /workspace/.work/xsh-forge-qualification/run-sealed.sh "$QUAL_SUITE"
       - id: pack
         run: |
@@ -247,6 +251,7 @@ jobs:
           retention-days: 7
 
   rust:
+    if: github.ref_name != 'review/crabc-requal-controls'
     runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     timeout-minutes: 180
     permissions:
@@ -329,7 +334,7 @@ jobs:
           retention-days: 7
 
   compare:
-    if: always()
+    if: always() && github.ref_name != 'review/crabc-requal-controls'
     needs: [build, native]
     strategy:
       fail-fast: false
@@ -395,3 +400,37 @@ jobs:
           if incomplete or failed:
               raise SystemExit("full native parity did not pass")
           PY
+
+  controls:
+    if: github.ref_name == 'review/crabc-requal-controls'
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: *arches
+        provider: [crabc, musl]
+    env:
+      QUAL_SUITE: ${{ matrix.provider }}
+    steps:
+      - *checkout
+      - *forge
+      - *verify_forge
+      - *image_cache
+      - *containerd
+      - *core_image
+      - *arm_image
+      - *consumer
+      - *inputs
+      - *compile
+      - if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: control-${{ matrix.arch }}-${{ matrix.provider }}
+          path: .work/xsh-forge-qualification/${{ matrix.provider }}/
+          if-no-files-found: error
+          retention-days: 7
+
