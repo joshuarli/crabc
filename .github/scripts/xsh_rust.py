@@ -124,8 +124,12 @@ for program in ("xsh", "xsht", "xshi", "xsh-test-helper"):
 identity = dict(user=1000, group=1000, extra_groups=[])
 cargo = os.environ["FORGE_CARGO"]
 metadata = [cargo, "metadata", "--format-version=1", "--locked", "--offline"]
-probe = subprocess.run(metadata, **identity, env=ordinary, stdout=subprocess.DEVNULL)
-print("metadata before provisioning", probe.returncode, flush=True)
+try:
+    probe = subprocess.run(["cargo", "metadata", "--format-version=1"], **identity, env=ordinary,
+                           stdout=subprocess.DEVNULL, timeout=120)
+    print("metadata before provisioning", probe.returncode, flush=True)
+except subprocess.TimeoutExpired as error:
+    print("metadata before provisioning", error, flush=True)
 subprocess.run([cargo, "fetch", "--locked"], check=True)
 subprocess.run(["chown", "-R", "1000:1000", os.environ["CARGO_HOME"]], check=True)
 ordinary.update(CARGO=cargo, RUSTC=os.environ["FORGE_RUSTC"], CARGO_NET_OFFLINE="true")
@@ -158,6 +162,11 @@ for package, tests in suites.items():
         for mode, flags in runs:
             label = f"{package}-{name}-{mode}"
             log = evidence / (label + ".log")
+            if mode == "lint":
+                start_cpu = Path("/proc/stat").read_text().splitlines()[0]
+                time.sleep(1)
+                print("lint idle control", start_cpu, Path("/proc/stat").read_text().splitlines()[0],
+                      Path("/sys/fs/cgroup/cpu.max").read_text().strip(), flush=True)
             before = resource.getrusage(resource.RUSAGE_CHILDREN)
             start = time.monotonic()
             with log.open("wb") as output:
@@ -172,5 +181,16 @@ for package, tests in suites.items():
                   "system", after.ru_stime - before.ru_stime, "load", os.getloadavg(), flush=True)
             if mode == "lint" and f"test {lint} ... ok" not in log.read_text(errors="replace"):
                 failed = True
+                start = time.monotonic()
+                with (evidence / "lint-profile.txt").open("wb") as profile:
+                    try:
+                        status = subprocess.run([release / "xsht", "lint"], **identity, env=ordinary,
+                                                stdout=profile, stderr=subprocess.STDOUT, timeout=120).returncode
+                    except subprocess.TimeoutExpired:
+                        status = 124
+                usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+                print("lint diagnostic only", Path("/proc/stat").read_text().splitlines()[0], status, "wall", time.monotonic() - start,
+                      "user", usage.ru_utime - after.ru_utime, "system", usage.ru_stime - after.ru_stime,
+                      "cpus", len(os.sched_getaffinity(0)), "load", os.getloadavg(), flush=True)
             failed |= code != 0
 sys.exit(int(failed))

@@ -65,6 +65,7 @@ run("xsh-core_compat_extra-privileged", priv,
     [core, "--ignored", "privilege::", "rm::", "cp::privileged::", "--skip", REFLINK])
 run("xsh-core_compat_extra-quota", ["--cpus=0.01", "--memory=1g", "--user=1000:1000"],
     [core, "--test-threads=1", "--exact", *split], split)
+(source / ".work").mkdir(exist_ok=True)
 subprocess.run(["sudo", "modprobe", "loop"])
 subprocess.run(["sudo", "losetup", "-f"])
 run("xsh-linux_priv-privileged", [*priv, "--tmpfs", f"{work}/.work:nodev,exec"],
@@ -93,6 +94,7 @@ else:
         print("guest failed", error, flush=True)
         failed = True
 
+scratch = work / ".work/tmp/native-tests-1000-1000"
 target = release.parent.name
 forge = root / f"forge-0.2.1.nightly20261109-{target}"
 python = Path(sys.executable).parent.parent
@@ -100,15 +102,16 @@ subprocess.run(["sudo", "chown", "-R", "1000:1000", source], check=True)
 base = ["docker", "run", "--rm", "--init", "--platform", identity, "--workdir", str(work),
         "-v", f"{source}:{work}", "-v", f"{stage}:{release}:ro"]
 run("xsh-integration-nested", [*priv, "--user=1000:1000", "-v", f"{python}:/opt/cpython:ro",
-    "-v", f"{forge}:/opt/forge:ro", "-e", "HOME=/home/compat", "-e", "TMPDIR=/tmp",
-    "-e", "XDG_CACHE_HOME=/home/compat/.cache", "-e", "XSH_CODEGEN=llvm",
+    "-v", f"{forge}:/opt/forge:ro", "-e", f"HOME={scratch}/home", "-e", f"TMPDIR={scratch}/tmp",
+    "-e", f"XDG_CACHE_HOME={scratch}/home/.cache", "-e", "XSH_CODEGEN=llvm",
     "-e", "XSH_OS_STRESS_REPEAT=25", "-e", "XSH_FORGE=/opt/forge/bin/forge",
     "-e", "FORGE_HOME=/home/compat/forge-home", "-e", "FORGE_STORE=/home/compat/store",
     "-e", "FORGE_BACKEND=/opt/forge/lib/librustc_codegen_forge.so", "-e", f"TARGET={target}",
     "-e", f"CARGO_BUILD_TARGET={target}", "-e", "DIST_PROFILE=verification", "-e", "CARGO_INCREMENTAL=0"],
     ["sh", "-ec", """
 export PATH="$1:/opt/cpython/bin:$PATH"
-mkdir -p "$XDG_CACHE_HOME" "$FORGE_STORE"
+mkdir -m 700 -p "$HOME" "$TMPDIR" "$XDG_CACHE_HOME" "$FORGE_STORE"
+touch "$HOME/../xsht-config.ini"
 exec "$1/integration" --show-output --exact "$2"
 """, "nested", release, coverage], (coverage,), timeout=5400)
 sys.exit(int(failed))
