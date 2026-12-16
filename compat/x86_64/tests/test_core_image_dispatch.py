@@ -13,6 +13,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 TEST_ENVIRONMENT = "linux-host"
 
@@ -28,6 +29,33 @@ PIN_CONFIG = "sha256:" + "3" * 64
 
 
 HOST_MACHINE = subprocess.check_output(["uname", "-m"], text=True).strip()
+
+
+class ArmRegistryTests(unittest.TestCase):
+    ref = core_image.AARCH64_CORE_REFERENCE
+
+    def load(self, **changes):
+        image = {"Os": "linux", "Architecture": "arm64", "RepoDigests": [self.ref],
+                 "Id": core_image.AARCH64_CORE_CONFIG_ID, **changes}
+        with patch.object(subprocess, "run") as pull, patch.object(
+            subprocess, "check_output", return_value=json.dumps([image])
+        ) as inspect, patch("builtins.print") as output:
+            core_image.load_aarch64_image()
+            pull.assert_called_once_with(["docker", "pull", "--platform", "linux/arm64", self.ref],
+                                         stdout=sys.stderr, check=True)
+            inspect.assert_called_once_with(["docker", "image", "inspect", self.ref])
+            output.assert_called_with(self.ref)
+
+    def test_classic_and_containerd(self):
+        self.load()
+        self.load(Id=core_image.AARCH64_CORE_IMAGE_ID, Descriptor={"digest": core_image.AARCH64_CORE_IMAGE_ID})
+
+    def test_reject_mismatched_image(self):
+        for changes in ({"Id": STALE}, {"Descriptor": {"digest": STALE}}, {"RepoDigests": []},
+                        {"RepoDigests": ["other@" + core_image.AARCH64_CORE_IMAGE_ID]},
+                        {"Architecture": "amd64"}, {"Os": "windows"}):
+            with self.subTest(changes=changes), self.assertRaises(SystemExit):
+                self.load(**changes)
 
 
 @unittest.skipUnless(HOST_MACHINE in ("x86_64", "amd64"), "x86 image contract")

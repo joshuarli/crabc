@@ -217,7 +217,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   routine-c-abi-matrix <family-id>  run checked routine C ABI evidence for one family
   image  build the pinned Linux/amd64 core-evidence image from the sources lock
   image-repro  build that image twice into fresh roots and require one image ID
-  ci-image  load the cached or freshly built image archive and require exactly the pinned image ID
+  ci-image  verify the pinned core image from the x86 archive or ARM64 registry
   perf-c {plan|run|collect|check|counts} ...  native supplied-product C performance adapter in the pinned core image
   perf-c-test  run focused native C-performance adapter and supplemental-fixture smoke tests in that image
   perf-c-memory-smoke <dynamic-product> <work-dir>  run the bounded native observer/cgroup collector smoke; never a scorecard result
@@ -3308,9 +3308,12 @@ check_image_reproducibility() {
 }
 
 ci_image() {
+    if [ "$ARCH" = aarch64 ]; then
+        python3 -B "$ROOT_DIR/compat/x86_64/core_image.py" --load-aarch64
+        return
+    fi
     # An image ID is the OCI manifest digest only under the containerd image
     # store; the classic store reports the config digest instead.
-    [ "$ARCH" = x86_64 ] || fail "ci-image applies to the x86-64 image only"
     docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter ||
         fail "the Docker image store is not containerd's; image IDs would not be OCI manifest digests"
     local archive="$WORK_DIR/image-cache/image.tar"
