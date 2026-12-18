@@ -56,15 +56,6 @@ Next: 44
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-42 · P2 · The writable startup arena consumes the XSH fuzz worker data limit
-
-- **Area:** Allocator
-- **Where:** docs/design/allocator.md, control-x86_64-crabc/trace-34 in https://github.com/joshuarli/crabc/actions/runs/49703635476
-- **Problem:** The x86 Crabc xsh-fuzz worker maps 1073741824 writable private anonymous bytes before setting RLIMIT_DATA to that size. The kernel then rejects mprotect and mmap with ENOMEM. A 64 MiB allocation aborts before the parent observes RSS above 128 MiB in 4 of 40 controls versus 0 of 40 on musl. Matched run 49694489489 also failed the soundness test. This is a footprint interaction with the XSH sampler, not evidence of incorrect kernel limit enforcement.
-- **Recommendation:** Exercise the exact xsh-fuzz exec and allocation sequence on both native providers with the existing limits. Measure the initial arena contribution and evaluate a bounded reservation under the allocator investment gate. Preserve the shipping allocator, memory enforcement and parent kill assertion.
-- **Fix with:** none
-- **Effort:** M
-
 ### CRAB-43 · P2 · Nested ARM filesystem replay loses the path of a directory permission failure
 
 - **Area:** XSH qualification

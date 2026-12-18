@@ -62,3 +62,6 @@ jobs:
         run: |
           echo 'Bounded smoke: the owned-rand runner on installed static and dynamic products only. It is not the seven-gate milestone.'
           ./scripts/dev-x86_64.sh owned-rand
+      - name: Allocator data limit after startup, installed static product
+        timeout-minutes: 30
+        run: ./scripts/dev-x86_64.sh owned-allocator-data-limit

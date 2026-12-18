@@ -498,6 +498,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-pthread-cond-timed [DYNAMIC_SYSROOT | --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT]  test timed/shared condition transactions and mutex handoffs
   owned-pthread-mutex [DYNAMIC_SYSROOT | --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT]  test owned recursive, error-checking, and timed mutex behavior
   owned-pthread-lifecycle [--static-sysroot STATIC_SYSROOT] [--retain]  run pinned-musl and installed pthread lifetime consumers
+  owned-allocator-data-limit [--static-sysroot STATIC_SYSROOT]  allocate to an RLIMIT_DATA set after startup, against pinned musl and the installed static product
   owned-static-sysroot  build twice and run the declared owned static product suite; write its receipt
   lua-static-source-build [--allocator-backend native-shadow]  build installed x86 static Lua source/bytecode ET_EXEC/static-PIE qualification
   lua-dynamic-source-build [--allocator-backend native-shadow]  qualify pinned Lua through installed/extracted x86 dynamic sysroots
@@ -3159,6 +3160,21 @@ prepare_owned_pthread_lifecycle_arguments() {
         PTHREAD_LIFECYCLE_ARGUMENTS+=(--static-sysroot "$static_product")
     fi
     [ "$retain" -eq 0 ] || PTHREAD_LIFECYCLE_ARGUMENTS+=(--retain)
+}
+
+prepare_owned_allocator_data_limit_arguments() {
+    local expected='usage: ./scripts/dev-x86_64.sh owned-allocator-data-limit [--static-sysroot STATIC_SYSROOT]'
+    local static_product
+    ALLOCATOR_DATA_LIMIT_ARGUMENTS=()
+    case "$#" in
+        0) ;;
+        2)
+            [ "$1" = --static-sysroot ] && [ -n "$2" ] && [[ "$2" != -* ]] || fail "$expected"
+            static_product="$(translate_owned_posix_product "$2")" || exit 2
+            ALLOCATOR_DATA_LIMIT_ARGUMENTS=(--static-sysroot "$static_product")
+            ;;
+        *) fail "$expected" ;;
+    esac
 }
 
 prepare_owned_dynamic_product_argument() {
@@ -6336,7 +6352,7 @@ case "$command" in
     owned-package-corpus|owned-package-corpus-input|owned-loader-synthetic|owned-loader-inventory|owned-loader-libc-identity|owned-loader-family|hardened-runtime) ;;
     owned-dynamic-io-cancellation) ;;
     owned-posix-timers|owned-pthread-scheduling|owned-pthread-cpuclock|owned-message-queues|owned-named-ipc|owned-fcntl|owned-static-dl-iterate-phdr|owned-pthread-getattr|owned-pthread-join-cancel|owned-pthread-cond-cancel|owned-pthread-cond-timed|owned-pthread-mutex) ;;
-    owned-pthread-lifecycle) ;;
+    owned-pthread-lifecycle|owned-allocator-data-limit) ;;
     qualification-manifest|promotion-closure|parity-ledger) ;;
     owned-static-sysroot|owned-posix-static-products|owned-posix-family|owned-posix-native|owned-pthread-family|owned-pthread-family-composition) ;;
     lua-static-source-build) ;;
@@ -8132,6 +8148,11 @@ PY
         prepare_owned_pthread_lifecycle_arguments "$@"
         ensure_image
         run_in_container bash /workspace/compat/x86_64/run_owned_pthread_lifecycle.sh "${PTHREAD_LIFECYCLE_ARGUMENTS[@]}"
+        ;;
+    owned-allocator-data-limit)
+        prepare_owned_allocator_data_limit_arguments "$@"
+        ensure_image
+        run_in_container bash /workspace/compat/x86_64/run_owned_allocator_data_limit.sh "${ALLOCATOR_DATA_LIMIT_ARGUMENTS[@]}"
         ;;
     promotion-closure)
         [ "$#" -eq 2 ] && [ "$1" = --qualification-receipt ] || fail "promotion-closure requires --qualification-receipt PATH"

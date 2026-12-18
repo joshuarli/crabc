@@ -134,7 +134,8 @@ are not release memory-gate results.
 | 512 × 64 KiB | 34,428–36,348 | 36,412–36,632 | 35,928–36,004 |
 
 C mimalloc reserved about 1 GiB of virtual address space in each snapshot;
-the prototype used 8–40 MiB. Virtual reservation is not resident memory.
+the prototype used 8–40 MiB. Virtual reservation is not resident memory, but
+before the arena commit change below it was also charged to `RLIMIT_DATA`.
 In the repeated runs, a separate container for each shape and allocator
 recorded cgroup peaks between 13 and 45 MiB. Those peaks include the Python
 observer and cache charges, so they are not allocator-only measurements. The
@@ -155,6 +156,55 @@ blocks release. Switching the shipping allocator would require an owner
 decision and fresh product qualification. The prototype's first-use result
 alone does not justify that switch. The faithful Rust mimalloc port has its
 own correctness and promotion requirements.
+
+### Startup reservation and RLIMIT_DATA
+
+Upstream mimalloc reserves a 1 GiB arena at the first allocation. With its
+default `arena_eager_commit=2` it also makes the whole arena writable on a
+system that allows overcommit. Linux charges a writable private mapping
+against `RLIMIT_DATA` when it is created or made writable, touched or not.
+A process that sets the limit after startup, as XSH's fuzz worker does with
+1 GiB, therefore began over it (1,051,024 KiB of data size after the first
+`malloc`), and later maps and `mprotect` calls failed with `ENOMEM`. Stock
+musl charges only the memory it hands out.
+
+The product builder now compiles the unedited pinned source with
+`-DMI_DEFAULT_ARENA_EAGER_COMMIT=0`, upstream's configuration macro. The
+arena stays `PROT_NONE` and a page's slices are made writable when the page
+is allocated. The data size after the first `malloc` is about 3.2 MiB, and a
+process reaches its limit: at 1 GiB the probe below allocates 958 MiB of
+1,023 MiB (musl: 1,020 MiB) and fails within 1 MiB of the limit.
+`MIMALLOC_ARENA_EAGER_COMMIT` still overrides the default wherever the
+environment is honored. The 1 GiB virtual reservation is unchanged.
+
+A bounded writable reservation (`-DMI_DEFAULT_ARENA_RESERVE` of 128 MiB) was
+measured instead. It passes at 1 GiB and 256 MiB (918 and 204 MiB allocated)
+but starts at 133,520 KiB of data size, so it fails at any limit near or below
+128 MiB. Commit on demand does not.
+
+Cost, measured on a busy shared host (load average 33 to 58 on 32 CPUs):
+
+- Startup makes 3 more `mprotect` calls and 1 fewer `madvise`.
+- A page's first allocation from the arena makes one `mprotect`: 4,100 calls
+  for 256 MiB of live 4 KiB blocks and 687 for 64 KiB blocks, against none
+  before. An allocation served from a page that has free blocks makes none:
+  5,000,000 64-byte and 4 KiB malloc/free pairs make no system call in either
+  build, and medians of nine runs were 23.5 vs 21.3 to 23.1 ns and 59.8 to
+  60.6 vs 43.6 to 60.8 ns per pair (base vs fixed, two sessions).
+- Growing 256 MiB of live memory and touching it took a median of 117 to
+  120 ms with 4 KiB blocks (range 87 to 128 ms) after the change. Before it,
+  medians were 43 and 343 ms (range 19 to 963 ms): the writable arena can be
+  faulted in huge pages and the time varied widely on this host. The fixed
+  build faults 4 KiB pages. Process startup medians were 441 and 398 us vs 457
+  and 410 us. Treat these as local diagnostics, not a performance result.
+
+The [regression runner](../../compat/x86_64/run_owned_allocator_data_limit.sh)
+(`./scripts/dev-x86_64.sh owned-allocator-data-limit`) sets `RLIMIT_DATA` to
+1 GiB and to 256 MiB after the allocator starts, allocates 64 MiB and then
+1 MiB blocks, and requires the allocator to fail with `ENOMEM` only within
+8 MiB of the limit, in pinned musl and in the installed ET_EXEC and static-PIE
+products. The AArch64 product builder passes the same macro; AArch64 was not
+run here.
 
 ## Scope and fidelity rules
 

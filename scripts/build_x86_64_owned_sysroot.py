@@ -82,6 +82,16 @@ MIMALLOC_LIFECYCLE_C_FLAG = "-DMI_PRIM_HAS_PROCESS_ATTACH=1"
 # libc/src/c_abi/x86_64/memory_mapping.rs and owned_vm_mechanisms.rs define.
 # Musl's free still unmaps through the public munmap; so does this backend.
 MIMALLOC_INTERNAL_VM_C_FLAGS = ("-Dmmap=__mmap", "-Dmadvise=__madvise", "-Dmremap=__mremap", "-Dmprotect=__mprotect")
+# Upstream commits each new arena up front on a system that allows overcommit
+# (the default, MI_DEFAULT_ARENA_EAGER_COMMIT=2).  That maps the whole 1 GiB
+# arena writable at the first allocation, and Linux charges a writable private
+# mapping against RLIMIT_DATA when it is mapped, touched or not.  A process
+# that sets RLIMIT_DATA after startup, as XSH's fuzz worker does, would then
+# begin over its limit.  Zero reserves the arena PROT_NONE and makes slices
+# writable as pages are allocated from them.  This is upstream's documented
+# configuration macro; MIMALLOC_ARENA_EAGER_COMMIT still overrides it at run
+# time.  See docs/design/allocator.md.
+ALLOCATOR_ARENA_COMMIT_DEFINE = "-DMI_DEFAULT_ARENA_EAGER_COMMIT=0"
 MIMALLOC_LIFECYCLE_RUST_CFG = "crabc_owned_mimalloc_lifecycle"
 MIMALLOC_LIFECYCLE_INIT_SYMBOL = "__crabc_x86_owned_mimalloc_process_initializer"
 MIMALLOC_LIFECYCLE_FINI_SYMBOL = "__crabc_x86_owned_mimalloc_process_finalizer"
@@ -939,6 +949,7 @@ def c_allocator_compile_command(c_flags: Sequence[str], source_root: Path, outpu
         "-I", str(source_root / "include"), "-I", str(source_root / "src"),
         "-Wno-error=date-time", "-ftls-model=initial-exec",
         "-DMI_DEBUG=0", "-DMI_BUILD_RELEASE", "-DNDEBUG", "-Denviron=(*__crabc_allocator_environ())",
+        ALLOCATOR_ARENA_COMMIT_DEFINE,
         "-MD", "-MF", str(dependencies),
         "-o", str(output), "-c", str(source_root / "src" / "static.c"),
     ]
