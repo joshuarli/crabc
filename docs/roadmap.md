@@ -203,7 +203,7 @@ all 17,579 native IDs per host, but all 16 exact shards exited 2. Provide
 the missing fixture and namespace coverage, qualify ARM reflink in the
 required guest and resolve the x86-64 musl lint timeout before repeating
 the gate. The ARM diagnostic load still ends early (CRAB-41). CRAB-42
-remains open.
+is fixed: the allocator arena no longer charges RLIMIT_DATA at startup.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
