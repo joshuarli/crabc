@@ -110,6 +110,7 @@ class DynamicLoaderDispatchTests(unittest.TestCase):
             dynamic.mkdir()
             commands = {
                 "owned-pthread-lifecycle": ["--static-sysroot", str(static), "--retain"],
+                "owned-allocator-data-limit": ["--static-sysroot", str(static)],
                 "owned-pthread-join-cancel": ["--static-sysroot", str(static), str(dynamic)],
                 "owned-pthread-cond-cancel": ["--static-sysroot", str(static), str(dynamic)],
                 "owned-pthread-cond-timed": ["--static-sysroot", str(static), str(dynamic)],
@@ -131,7 +132,7 @@ class DynamicLoaderDispatchTests(unittest.TestCase):
                     else f"/workspace/{static.relative_to(ROOT).as_posix()}"
                 )
                 self.assertIn(static_argument, invocation)
-                if command != "owned-pthread-lifecycle":
+                if command not in ("owned-pthread-lifecycle", "owned-allocator-data-limit"):
                     dynamic_argument = (
                         str(dynamic)
                         if command == "owned-pthread-mutex"
