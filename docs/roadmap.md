@@ -205,6 +205,21 @@ required guest and resolve the x86-64 musl lint timeout before repeating
 the gate. The ARM diagnostic load still ends early (CRAB-41). CRAB-42
 remains open.
 
+**Owner ruling, 2026-12-18: the native promotion gate accepts classified,
+identical skips.** A native shard that skips only cases whose reason is a
+classified environment reason counts as complete when Crabc and stock musl
+skip the same IDs with the same reasons on that architecture. The classes are
+private util-linux IPC, mount and PID namespaces; unavailable unprivileged user
+namespaces; missing fixture environment; and architecture-specific instruction
+selection. Any difference in skip set or reason between providers, any
+unclassified skip and any failure is still NO-GO. A shard exit of 2 is accepted
+only when its summary shows skips and nothing else non-passing. Skips are
+reported with the verdict, never dropped. The privileged and namespace cases
+stay covered by the separate [joint guest gate](#joint-guest-qualification).
+The rule and its reason patterns live in
+[`xsh_compare.py`](../.github/scripts/xsh_compare.py), with its tests beside it;
+a new class needs an owner ruling.
+
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
 Crabc artifact bytes on Linux and Asterinas. Promotion requires the
