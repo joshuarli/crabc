@@ -16,7 +16,15 @@ interface Octokit {
         name: string;
         body: string;
         prerelease: boolean;
+        draft: boolean;
       }): Promise<{ data: Release }>;
+      updateRelease(params: {
+        owner: string;
+        repo: string;
+        release_id: number;
+        draft: boolean;
+      }): Promise<unknown>;
+      deleteRelease(params: { owner: string; repo: string; release_id: number }): Promise<unknown>;
       uploadReleaseAsset(params: {
         owner: string;
         repo: string;
@@ -56,17 +64,24 @@ export async function publish({ github, context, core, directory }: {
     name: tag,
     body: `Sealed static Crabc products and the Crabc unwinder for x86_64 and aarch64 Linux, built at ${context.sha}.`,
     prerelease: true,
+    draft: true,
   });
-  for (const name of names) {
-    const data = await readFile(join(directory, name));
-    await github.rest.repos.uploadReleaseAsset({
-      ...context.repo,
-      release_id: release.id,
-      name,
-      data: data as unknown as string,
-      headers: { "content-type": "application/octet-stream", "content-length": String(data.length) },
-    });
-    core.info(`uploaded ${name}`);
+  try {
+    for (const name of names) {
+      const data = await readFile(join(directory, name));
+      await github.rest.repos.uploadReleaseAsset({
+        ...context.repo,
+        release_id: release.id,
+        name,
+        data: data as unknown as string,
+        headers: { "content-type": "application/octet-stream", "content-length": String(data.length) },
+      });
+      core.info(`uploaded ${name}`);
+    }
+  } catch (error) {
+    await github.rest.repos.deleteRelease({ ...context.repo, release_id: release.id });
+    throw error;
   }
+  await github.rest.repos.updateRelease({ ...context.repo, release_id: release.id, draft: false });
   return tag;
 }
