@@ -41,6 +41,19 @@ The separate static and combined sysroot suites are invoked with:
 ./scripts/dev-x86_64.sh owned-combined-sysroot
 ```
 
+## Published static products
+
+The [release workflow](../.github/workflows/release.yml), dispatched from `main`,
+publishes the prerelease `release-<commit>` with one archive per architecture,
+`crabc-static-x86_64-unknown-linux-musl.tar.xz` and
+`crabc-static-aarch64-unknown-linux-musl.tar.xz`, their `.sha256` files and
+`SHA256SUMS`. Each archive holds one directory: `sysroot/` is the primary static
+tree described above, byte for byte, and `unwind/libcrabc-unwind.a` is the
+[unwinder](../unwinder/README.md) built by `unwinder/build.py`. Members carry
+zero owner and time, so the archive digest is a function of the tree.
+Consumers pin an archive by its SHA-256. A pull request that changes the
+workflow or its scripts builds both archives as artifacts without publishing.
+
 ## Compile and run a C consumer
 
 Use the pinned image for the installed drivers. The following example uses the
