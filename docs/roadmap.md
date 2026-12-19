@@ -757,6 +757,61 @@ These are consumer-driven integration obligations within the native gates.
 They do not authorize a compiler rewrite, generic Cargo compatibility project,
 new target platform or automatic N0 budget extension.
 
+### Separate research: MetaISA compiler-runtime co-design
+
+**Owner authorized 2026-12-19; not started, manually activated.** Crabc is a
+first-class participant in the Forge-led
+[MetaISA research campaign](https://github.com/laputa-systems/forge/blob/main/docs/meta-isa-research.md)
+(R4, with an independent synthetic-provider pilot alongside R1). The research
+tests whether a consumer-owned native runtime and compiler can share
+machine-checkable semantic contracts, improving performance and correctness
+without weakening the Rust, C or Linux ABI. It is separate from N0–N5, the
+static-runtime P0 and allocator promotion work; none of their gates, waivers
+or priorities changes.
+
+Crabc owns the semantics and implementation of the exact runtime providers;
+Forge owns representation, inference, validation, lowering and codegen.
+Reuse the owned static product, typed Rust interface, link-provider receipts,
+and existing copy/fill and allocation work. Do not invent a parallel runtime,
+private compiler, general-purpose ABI, or additional receipt framework.
+
+1. **Synthetic contract:** agree on a small versioned provider-bound contract
+   and a negative identity/substitution test with Forge. Start with exact
+   copy/fill extent, overlap and alignment semantics; distinguish initialized
+   bytes, volatile/atomic effects and valid memory bounds. The normal ABI
+   remains usable without experimental metadata.
+2. **Owned-provider pilot:** bind the compiler assumption to the actual
+   Crabc implementation selected at link time. Validate against independent
+   semantics and the existing owned-link evidence. Link identity is not
+   semantic proof. Reject a mismatched provider or recompile conservatively;
+   never silently trust a symbol name.
+3. **Allocation/lifetime pilot:** after the exact-memory witness, investigate
+   freshness, layout, allocation-family matching and temporary storage
+   elimination using existing Crabc and XSH allocator interfaces. Preserve
+   failure/OOM, realloc invalidation, initialization, aliasing, lifetime,
+   error and concurrency behavior. Typed resource contracts are a later
+   bounded experiment, only if real consumer profiles justify them.
+4. **Measure independently:** on a pinned native x86-64 workload compare
+   optimized Forge + Crabc with MetaISA contracts off versus on, and retain
+   the ordinary LLVM/Forge and musl controls from the authoritative plan.
+   Seek at least 5% representative-workload throughput improvement or the
+   plan's meaningful allocation/copy attribution alternative, plus a new
+   mechanically checked cross-boundary invariant and passing negative
+   provider controls. A separately justified correctness-only result may
+   warrant a narrow feature. Report blocked or unverified properties.
+5. **Qualify before adoption:** reuse XSH's sealed static artifacts and
+   paired Linux/Asterinas guest replay; kernel and userspace experiments
+   remain independent. Only after the x86 gate consider AArch64. Keep
+   conventional C/Rust and kernel interfaces intact; no blanket memory-safety
+   or hardware-capability claim on software-only x86.
+
+All experimental changes live on a separate research worktree/branch coordinated
+with Forge. No consumer repin, default change, automatic activation, production
+allocator expansion, or displacement of existing qualification work. The
+Forge plan owns the research gates; the
+[fleet roadmap](https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-metaisa-research)
+owns cross-repository activation. This entry is not a second campaign queue.
+
 ### Joint guest qualification
 
 Sequence the selected XSH userspace with Asterinas before expanding the
