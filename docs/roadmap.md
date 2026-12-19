@@ -196,6 +196,13 @@ both sides. Isolate those against the ordinary XSH Rustix backend and
 official entry before any new full run. Shipping defaults remain unchanged.
 No promotion; never merge diagnostics.
 
+[Matched XSH promotion, 2026-12-18](evidence/xsh-promotion-2941d0c8.md)
+is **NO-GO** on both hosts at XSH `2941d0c8` under the skip ruling of that day.
+Outcomes and skip reasons matched on all 17,780 native IDs per host with no
+failure; 96 skips per host fall outside the four classified classes. Keep stock
+musl. The x86-64 reflink guest could not be provisioned (HTTP 404 from the
+Alpine mirror), and the ARM load still ends early (CRAB-41).
+
 [Matched XSH promotion, 2026-12-16](evidence/xsh-promotion-b19c6521.md)
 remains **NO-GO** at XSH `b19c6521`. Keep stock musl. The lifecycle replay
 passed on both x86-64 providers. Outcomes and skip reasons matched across
