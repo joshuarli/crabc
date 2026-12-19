@@ -227,6 +227,19 @@ The rule and its reason patterns live in
 [`xsh_compare.py`](../.github/scripts/xsh_compare.py), with its tests beside it;
 a new class needs an owner ruling.
 
+**Owner ruling, 2026-12-19: three more skip classes.** Privileges the native
+runner lacks (root, credentials, supplementary groups, `CAP_NET_RAW` and
+network namespaces, which the joint guest gate runs as root); cases for another
+platform or host configuration (macOS requests, and fallbacks a Linux host with
+the feature never takes); and host tools the test image does not install. Fixture
+variables and the frozen checkpoint commit join missing fixture environment.
+Each new reason is named exactly, so a reworded or new reason stays
+unclassified. XSH's two self-tests of `skip`, which pass by skipping, are
+accepted by case ID and exact reason. [Re-judged offline](evidence/xsh-promotion-2941d0c8.md#re-judged-under-the-2026-12-19-classes),
+run 50409147603's native gate is GO on x86-64 and AArch64. Promotion still
+waits on the joint guest gate: the x86-64 reflink guest was not provisioned
+in that run.
+
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact
 Crabc artifact bytes on Linux and Asterinas. Promotion requires the
