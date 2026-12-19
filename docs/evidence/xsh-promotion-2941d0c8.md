@@ -97,6 +97,29 @@ offline under any later ruling:
 `python3 -B .github/scripts/xsh_compare.py ARCH DIR`. Classifying any of these
 reasons needs an owner ruling, or XSH provides the environment.
 
+## Re-judged under the 2026-12-19 classes
+
+The [2026-12-19 ruling](../roadmap.md) added the runner-privileges,
+other-platform and host-tool classes and folded fixture variables into missing
+fixture environment. Re-judging this run's shard artifacts offline with the
+updated `xsh_compare.py` sorts the skips, per provider, as:
+
+| Class | x86-64 | AArch64 |
+| --- | ---: | ---: |
+| Private util-linux IPC, mount and PID namespaces | 120 | 120 |
+| Unavailable unprivileged user namespaces | 86 | 86 |
+| Runner privileges | 58 | 58 |
+| Missing fixture environment | 57 | 57 |
+| Other platform or host configuration | 13 | 13 |
+| Host tool | 11 | 11 |
+| Architecture-specific instruction selection | 0 | 1 |
+| **Unclassified** | **2** | **2** |
+
+Both architectures stay **NO-GO** on the same two cases, which test XSH's
+`skip` builtin by skipping: `tests/xsh/basic.xsh::test_skip` ("later") and
+`tests/xsh/stdlib/test.xsh::test_skip_function_is_covered` ("covered skip").
+Accepting them needs a ruling of its own.
+
 ## Rust and nested native tests
 
 All four jobs supplied 29 receipts and executable hashes. Rust counts include

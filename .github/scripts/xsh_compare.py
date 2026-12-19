@@ -23,8 +23,45 @@ SHARDS = 4
 SKIP_CLASSES = {
     "util-linux-namespaces": [r"requires private util-linux IPC, mount and PID namespaces"],
     "user-namespaces": [r"the kernel refuses .*\bnamespaces?", r"user namespaces are unavailable"],
-    "fixture-environment": [r"fixture environment is absent", r"requires .+ fixtures?"],
+    "fixture-environment": [
+        r"fixture environment is absent", r"requires .+ fixtures?", r"set [A-Z][A-Z0-9_]* to .+",
+        re.escape("the frozen checkpoint commit is not in this repository's history"),
+    ],
     "instruction-selection": [r".+ instruction selection"],
+    # Root, credentials, capabilities and network namespaces the native runner lacks; the joint guest
+    # gate runs these cases as root.
+    "runner-privileges": [
+        r"requires \d+ supplementary groups?",
+        *map(re.escape, (
+            "changing credentials requires root", "changing numeric owners requires root",
+            "chroot requires root", "chroot needs Linux root privileges",
+            "credential transitions require root inside a Linux namespace",
+            "foreground mdev daemon requires Linux root privileges",
+            "requires a root Linux test process", "requires root user",
+            "requires root to set arbitrary uid and gid", "requires root to set unused uid and gid",
+            "running senders as other users needs real root", "setting supplementary groups requires root",
+            "this scenario needs real root, because its server drops group privileges",
+            "needs a supplementary group", "no supplementary group available for chgrp",
+            "IPv4 source-route IP_OPTIONS requires CAP_NET_RAW", "raw sockets need CAP_NET_RAW",
+            "TCP probes need a raw ICMP socket", "/dev/kmsg is not readable by this user",
+            "file capability fixture unavailable", "fixture project-ID update refused",
+            "cannot build a network namespace with dummy and veth devices",
+            "recycling a pid needs an unprivileged user and pid namespace",
+        )),
+    ],
+    # Cases for another platform or host configuration: macOS requests, or the fallback a Linux
+    # host with these features never takes.
+    "other-platform": list(map(re.escape, (
+        "clonefile is macOS only", "covers non-Linux hosts", "F_BARRIERFSYNC and F_FULLFSYNC are macOS requests",
+        "requires macOS and hdiutil to attach an HFS+ volume", "live collection runs on Linux",
+        "Linux mdev behavior has dedicated tests", "syscall tracing is supported on Linux",
+        "/dev/shm supports xattrs on this system",
+    ))),
+    # Host tools the test image does not install.
+    "host-tool": list(map(re.escape, (
+        "requires the host mold linker", "requires docker with the xsh-oracle image (dev/reference/oracle.sh)",
+        "/bin/xsh is not installed", "setfacl is not installed",
+    ))),
 }
 _COMPILED = [(name, [re.compile(p) for p in patterns]) for name, patterns in SKIP_CLASSES.items()]
 

@@ -13,6 +13,7 @@ USERNS = {"kind": "test_skip", "detail": "the kernel refuses unprivileged user n
 FIXTURE = {"kind": "test_skip", "detail": "fixture environment is absent"}
 CRC = {"kind": "test_skip", "detail": "x86 CRC instruction selection"}
 ROOT = {"kind": "test_skip", "detail": "changing credentials requires root"}
+UNCLASSIFIED = {"kind": "test_skip", "detail": "later"}
 PASSED = ("passed", None)
 
 
@@ -60,10 +61,11 @@ class DecisionTests(unittest.TestCase):
         self.assertTrue(self.verdict(baseline(), baseline())[0])
 
     def test_identical_classified_skips_are_go_and_reported(self):
-        rows = baseline() | {CASES[0]: skipped(NAMESPACES), CASES[1]: skipped(USERNS), CASES[2]: skipped(FIXTURE), CASES[3]: skipped(CRC)}
+        rows = baseline() | {CASES[0]: skipped(NAMESPACES), CASES[1]: skipped(USERNS), CASES[2]: skipped(FIXTURE), CASES[3]: skipped(CRC),
+                             CASES[4]: skipped(ROOT)}
         ok, lines = self.verdict(rows, dict(rows))
         self.assertTrue(ok)
-        for class_name in ("util-linux-namespaces", "user-namespaces", "fixture-environment", "instruction-selection"):
+        for class_name in ("util-linux-namespaces", "user-namespaces", "fixture-environment", "instruction-selection", "runner-privileges"):
             self.assertEqual(sum(f"skipped    1 {class_name}:" in line for line in lines), 2, class_name)
 
     def test_skip_on_one_provider_only_is_no_go(self):
@@ -82,7 +84,7 @@ class DecisionTests(unittest.TestCase):
         self.assertFalse(self.verdict(crabc, musl)[0])
 
     def test_identical_unclassified_skip_is_no_go(self):
-        rows = baseline() | {CASES[0]: skipped(ROOT)}
+        rows = baseline() | {CASES[0]: skipped(UNCLASSIFIED)}
         ok, lines = self.verdict(rows, dict(rows))
         self.assertFalse(ok)
         self.assertTrue(any("unclassified skip" in line for line in lines))
@@ -124,8 +126,21 @@ class DecisionTests(unittest.TestCase):
         for detail in ("the kernel refuses a private user and network namespace", "user namespaces are unavailable",
                        "requires XSH_NET_TEST_URL fixture", "requires HTTPS H2 fixture"):
             self.assertIsNotNone(xsh_compare.classify({"kind": "test_skip", "detail": detail}), detail)
-        for detail in ("chroot requires root", "clonefile is macOS only", "requires the host mold linker",
-                       "cannot build a network namespace with dummy and veth devices", "file capability fixture unavailable"):
+        for detail, class_name in (
+                ("set BUN_CODEC_TEST_BINARY to the Bun executable", "fixture-environment"),
+                ("the frozen checkpoint commit is not in this repository's history", "fixture-environment"),
+                ("chroot requires root", "runner-privileges"), ("requires 2 supplementary groups", "runner-privileges"),
+                ("cannot build a network namespace with dummy and veth devices", "runner-privileges"),
+                ("raw sockets need CAP_NET_RAW", "runner-privileges"),
+                ("clonefile is macOS only", "other-platform"), ("/dev/shm supports xattrs on this system", "other-platform"),
+                ("requires macOS and hdiutil to attach an HFS+ volume", "other-platform"),
+                ("requires the host mold linker", "host-tool"),
+                ("requires docker with the xsh-oracle image (dev/reference/oracle.sh)", "host-tool")):
+            self.assertEqual(xsh_compare.classify({"kind": "test_skip", "detail": detail}), class_name, detail)
+        # The 2026-12-19 classes name each reason exactly; a near variant or a vague reason stays unclassified.
+        for detail in ("later", "covered skip", "chroot requires root, probably", "requires sudo",
+                       "requires the host lld linker", "requires macOS and hdiutil to attach an HFSX volume",
+                       "set lowercase to something"):
             self.assertIsNone(xsh_compare.classify({"kind": "test_skip", "detail": detail}), detail)
 
 
