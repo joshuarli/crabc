@@ -234,9 +234,11 @@ platform or host configuration (macOS requests, and fallbacks a Linux host with
 the feature never takes); and host tools the test image does not install. Fixture
 variables and the frozen checkpoint commit join missing fixture environment.
 Each new reason is named exactly, so a reworded or new reason stays
-unclassified. [Re-judged offline](evidence/xsh-promotion-2941d0c8.md#re-judged-under-the-2026-12-19-classes),
-run 50409147603 is still NO-GO on two skips per host: XSH's self-tests of
-`skip` itself, which skip by design.
+unclassified. XSH's two self-tests of `skip`, which pass by skipping, are
+accepted by case ID and exact reason. [Re-judged offline](evidence/xsh-promotion-2941d0c8.md#re-judged-under-the-2026-12-19-classes),
+run 50409147603's native gate is GO on x86-64 and AArch64. Promotion still
+waits on the joint guest gate: the x86-64 reflink guest was not provisioned
+in that run.
 
 Sequence independent x86/Linux tests and inventories first. Keep the same
 source/settings/codegen musl control on a fixed kernel, then replay exact

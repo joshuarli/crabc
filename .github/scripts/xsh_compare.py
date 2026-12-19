@@ -65,6 +65,12 @@ SKIP_CLASSES = {
 }
 _COMPILED = [(name, [re.compile(p) for p in patterns]) for name, patterns in SKIP_CLASSES.items()]
 
+# Tests of XSH's `skip` builtin, which pass by skipping: each case ID with its exact reason (owner, 2026-12-19).
+SKIP_SELF_TESTS = {
+    "tests/xsh/basic.xsh::test_skip": "later",
+    "tests/xsh/stdlib/test.xsh::test_skip_function_is_covered": "covered skip",
+}
+
 
 def classify(reason: object) -> str | None:
     """The class of a skip reason, or None when it is not a classified environment reason."""
@@ -74,6 +80,14 @@ def classify(reason: object) -> str | None:
         if any(p.fullmatch(reason["detail"]) for p in patterns):
             return name
     return None
+
+
+def skip_class(case: str, reason: object) -> str | None:
+    """The class of one case's skip: a skip self-test by its ID and exact reason, otherwise by its reason."""
+    if case in SKIP_SELF_TESTS and isinstance(reason, dict) and reason.get("kind") == "test_skip" \
+            and reason.get("detail") == SKIP_SELF_TESTS[case]:
+        return "skip-self-test"
+    return classify(reason)
 
 
 def shard_exit_problem(exit_code: int, summary: Mapping[str, object], terminal: Sequence[Mapping[str, object]]) -> str | None:
@@ -102,7 +116,7 @@ def judge(rows: Mapping[str, Mapping[str, Row]], incomplete: Sequence[str], expe
         pair = [rows[p].get(case) for p in PROVIDERS]
         if pair[0] != pair[1] or any(row is None or row[0] not in {"passed", "skipped"} for row in pair):
             problems.append(f"{case} differs or did not pass: {json.dumps(pair)}")
-        elif pair[0][0] == "skipped" and classify(pair[0][1]) is None:
+        elif pair[0][0] == "skipped" and skip_class(case, pair[0][1]) is None:
             problems.append(f"{case} has an unclassified skip: {json.dumps(pair[0][1])}")
     return problems
 
@@ -149,8 +163,8 @@ def check(reports: str | Path, arch: str) -> tuple[bool, list[str]]:
     lines = []
     for provider in PROVIDERS:
         lines.append(f"{provider} {dict(Counter(outcome for outcome, _ in rows[provider].values()))}")
-        skips = Counter((classify(reason) or "UNCLASSIFIED", reason.get("detail") if isinstance(reason, dict) else reason)
-                        for outcome, reason in rows[provider].values() if outcome == "skipped")
+        skips = Counter((skip_class(case, reason) or "UNCLASSIFIED", reason.get("detail") if isinstance(reason, dict) else reason)
+                        for case, (outcome, reason) in rows[provider].items() if outcome == "skipped")
         lines.extend(f"  skipped {n:4d} {name}: {detail}" for (name, detail), n in sorted(skips.items(), key=lambda i: (i[0][0], -i[1], str(i[0][1]))))
     problems = judge(rows, incomplete, expected)
     lines.extend(f"NO-GO {problem}" for problem in problems)

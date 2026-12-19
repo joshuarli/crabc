@@ -113,12 +113,18 @@ updated `xsh_compare.py` sorts the skips, per provider, as:
 | Other platform or host configuration | 13 | 13 |
 | Host tool | 11 | 11 |
 | Architecture-specific instruction selection | 0 | 1 |
-| **Unclassified** | **2** | **2** |
+| Skip self-tests | 2 | 2 |
+| **Unclassified** | **0** | **0** |
 
-Both architectures stay **NO-GO** on the same two cases, which test XSH's
-`skip` builtin by skipping: `tests/xsh/basic.xsh::test_skip` ("later") and
+The skip self-tests are the two cases that test XSH's `skip` builtin by
+skipping: `tests/xsh/basic.xsh::test_skip` ("later") and
 `tests/xsh/stdlib/test.xsh::test_skip_function_is_covered` ("covered skip").
-Accepting them needs a ruling of its own.
+The owner accepted them on 2026-12-19, by case ID and exact reason.
+
+The **native gate is GO on both architectures**. Promotion still needs the
+[joint guest gate](../roadmap.md#joint-guest-qualification): this run's x86-64
+reflink guest was never provisioned (the Alpine 404 below), and the ARM reflink
+case ran only outside a guest.
 
 ## Rust and nested native tests
 

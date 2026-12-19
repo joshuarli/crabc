@@ -94,6 +94,16 @@ class DecisionTests(unittest.TestCase):
             rows = baseline() | {CASES[0]: skipped(reason)}
             self.assertFalse(self.verdict(rows, dict(rows))[0], reason)
 
+    def test_skip_self_tests_pass_only_by_case_and_exact_reason(self):
+        later = {"kind": "test_skip", "detail": "later"}
+        self.assertEqual(xsh_compare.skip_class("tests/xsh/basic.xsh::test_skip", later), "skip-self-test")
+        self.assertEqual(xsh_compare.skip_class("tests/xsh/stdlib/test.xsh::test_skip_function_is_covered",
+                                                {"kind": "test_skip", "detail": "covered skip"}), "skip-self-test")
+        self.assertIsNone(xsh_compare.skip_class("tests/xsh/basic.xsh::test_other", later))
+        self.assertIsNone(xsh_compare.skip_class("tests/xsh/basic.xsh::test_skip", {"kind": "test_skip", "detail": "covered skip"}))
+        self.assertIsNone(xsh_compare.skip_class("tests/xsh/basic.xsh::test_skip", "later"))
+        self.assertIsNone(xsh_compare.skip_class("tests/xsh/basic.xsh::test_other", {"kind": "test_skip"}))
+
     def test_identical_failure_is_no_go(self):
         rows = baseline() | {CASES[0]: ("failed", {"kind": "assertion"})}
         self.assertFalse(self.verdict(rows, dict(rows))[0])
