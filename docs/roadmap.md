@@ -812,6 +812,18 @@ Forge plan owns the research gates; the
 [fleet roadmap](https://github.com/laputa-systems/stuff/blob/main/docs/roadmap.md#campaign-metaisa-research)
 owns cross-repository activation. This entry is not a second campaign queue.
 
+### Hardware-backed memory tagging (MTT / MTE)
+
+Owner requested 2026-12-19; parked pending manual activation. Participate in
+[Forge's bounded memory-tagging research track](https://github.com/laputa-systems/forge/blob/main/docs/research/meta-isa-memory-tagging.md)
+through the allocator and runtime boundary audit: allocation/free/realloc,
+alignment/layout, tagged pointer representation and conversions, foreign calls
+and syscalls, and the actual XSH allocator ownership boundary. Compare simpler
+existing mechanisms first. No allocator replacement, new public contract, or
+change to production hardening defaults; executable MTT support and a named
+consumer are required before an implementation pilot. Existing N0–N5 and
+promotion gates stay unchanged.
+
 ### Joint guest qualification
 
 Sequence the selected XSH userspace with Asterinas before expanding the
