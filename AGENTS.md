@@ -40,6 +40,7 @@ python3 -B compat/x86_64/public_surface.py
 
 ## Invariants
 
+- Linux x86-64/AArch64 is Tier 1, Asterinas a strategic Tier 1 target and the macOS `crabc-rs` backend Tier 2 with no veto over Linux design or performance; see [platform tiers](docs/scope.md#platform-tiers).
 - Modern Linux and the Asterinas userspace ABI, little-endian x86-64/AArch64 only. Audit the kernel floor against actual consumers; no speculative portability layers.
 - Own the native ABI. Standards, Linux UAPI and tested consumer requirements govern retained behavior; musl, glibc and rustix are comparative test references only, never ambient runtime inputs.
 - Temporarily vendor and adapt XSH's allocator as authorized by the roadmap; tune it for XSH and Asterinas userspace, not generic malloc parity. Preserve donor provenance and the current backend as a temporary baseline; require native lifecycle and workload evidence before promotion.
