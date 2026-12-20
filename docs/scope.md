@@ -34,6 +34,33 @@ claim of full release qualification. Memory safety, ordinary semantics and
 hardening remain required. Performance tools, quiet hosts and a prior family's
 aggregate admission cannot block independently testable feature work.
 
+## Platform tiers
+
+Crabc applies the [XSH platform policy](https://github.com/laputa-systems/xsh/blob/master/docs/ARCHITECTURE.md#platform-policy): XSH targets the Linux ABI on
+amd64 and arm64, with musl as its production baseline and Crabc as its
+strategic native libc. Linux and Asterinas constitute its primary optimization
+domain. Other platforms may be supported incidentally but must not constrain
+Tier 1 architecture, performance or implementation decisions. For Crabc that
+means:
+
+- **Tier 1:** the Linux targets below. Runtime, loader, allocator and ABI
+  decisions are made and measured here.
+- **Strategic Tier 1 target:** the Asterinas Linux ABI on x86-64, AArch64
+  later. Crabc is tuned for it, but it is not qualified until a Crabc product
+  passes its witnesses there.
+- **Tier 2:** macOS arm64, reached only through `crabc-rs`'s libSystem backend.
+  It has no veto over the Linux runtime or its interfaces, libSystem
+  benchmarks are never authoritative, and a Darwin performance regression does
+  not block a release. Undefined behavior or a wrong result there is still a
+  defect.
+- **C libraries:** Crabc is the strategic libc; musl is the production
+  baseline, the fallback and the native oracle; glibc is out of scope.
+- **Allocators:** the pinned C mimalloc backend and the Rust allocator port
+  coexist only until the port's promotion decision, which retires one of them.
+  Page size is a runtime value on every target.
+- No portability framework for Tier 2 and no Tier 3 work before a concrete
+  platform exists.
+
 ## Targets
 
 - Linux, little-endian, kernel **5.10 or newer**. Do not add pre-5.10 kernel
