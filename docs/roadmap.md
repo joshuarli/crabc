@@ -823,6 +823,7 @@ existing mechanisms first. No allocator replacement, new public contract, or
 change to production hardening defaults; executable MTT support and a named
 consumer are required before an implementation pilot. Existing N0–N5 and
 promotion gates stay unchanged.
+See the [Forge MTT archive and technical index](https://github.com/laputa-systems/forge/blob/main/docs/research/references/mtt/README.md) for the original specifications and page references.
 
 ### Joint guest qualification
 
