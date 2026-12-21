@@ -271,7 +271,7 @@ jobs:
       - *inputs
       - *compile
       - if: always() && hashFiles('.work/xsh-forge-qualification/replay/release') != ''
-        uses: laputa-systems/buildlib/setup@v0.15.0
+        uses: laputa-systems/buildlib/setup@v0.16.1
         with:
           tools: cpython
           lock: .work/xsh-forge-qualification/xsh/.github/tools.lock.json
@@ -322,7 +322,7 @@ jobs:
           path: pair
       - *forge
       - run: python3 -B qualification/.github/scripts/verify_forge.py ${{ matrix.arch }}
-      - uses: laputa-systems/buildlib/setup@v0.15.0
+      - uses: laputa-systems/buildlib/setup@v0.16.1
         with:
           tools: cpython
           lock: xsh/.github/tools.lock.json
