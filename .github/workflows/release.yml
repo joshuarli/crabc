@@ -89,7 +89,7 @@ jobs:
       - name: Verify the archives against their checksums
         run: python3 -B .github/scripts/static_product.py verify dist
       - name: Publish release-${{ github.sha }}
-        uses: actions/github-script@v8.0.0
+        uses: actions/github-script@v9.0.0
         env:
           PRODUCTS: dist
         with:
