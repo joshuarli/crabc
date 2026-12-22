@@ -23,7 +23,7 @@ launchers check the loaded OCI manifest digest against
 digest in `Descriptor.Digest`.
 
 The current toolchain is `nightly-2026-11-09`. The pinned x86 image is
-`sha256:abdb1e4ac5bc7ac3e3e99d45a7def7b236359821d2e529e4039140b071f7706e`;
+`sha256:12ed386d21a2b6ce43c3209b1b4863307ec33b65768f77f4e4476b9dfb2fd243`;
 the native ARM64 manifest is
 `sha256:13da84ddfab62d53ce974ea4e19909525d3940b795c4654141c937bb2706508b`.
 Its config digest is
