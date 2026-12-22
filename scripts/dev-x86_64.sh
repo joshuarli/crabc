@@ -3229,17 +3229,7 @@ require_native_linux_x86_64_host() {
 }
 
 image_builder() {
-    python3 -B - "$ROOT_DIR" <<'PY_IMAGE_BUILDER'
-import json, sys
-from pathlib import Path
-lock = Path(sys.argv[1]) / "docker/image/sources.lock.json"
-for item in json.loads(lock.read_text())["inputs"]:
-    if item.get("name") == "python-builder":
-        print(item["image"])
-        break
-else:
-    raise SystemExit("sources lock records no python-builder")
-PY_IMAGE_BUILDER
+    sh "$ROOT_DIR/bootstrap/buildlib-tasks" "$ROOT_DIR/docker/image/lock.xsh" --builder
 }
 
 image_build_root() {
@@ -3264,17 +3254,29 @@ run_image_builder() {
     local build_root="$2"
     local network="$3"
     shift 3
+    local runtime module_path paths
+    paths="$(sh "$ROOT_DIR/bootstrap/buildlib-tasks" "$ROOT_DIR/docker/image/build.xsh" --print-runtime-paths)" || exit 2
+    runtime="$(printf '%s\n' "$paths" | sed -n '1p')"
+    module_path="$(printf '%s\n' "$paths" | sed -n '2p')"
+    if [ -z "$runtime" ] || [ -z "$module_path" ]; then
+        printf 'run_image_builder: cannot resolve the XSH runtime and Buildlib modules\n' >&2
+        exit 2
+    fi
     docker run --rm --platform "$PLATFORM" --network "$network" \
         --volume "$ROOT_DIR:/workspace:ro" \
         --volume "$build_root:/build" \
         --volume /var/run/docker.sock:/var/run/docker.sock \
+        --volume "$runtime:/opt/xsh/xsh:ro" \
+        --volume "$module_path:/opt/buildlib:ro" \
+        --env XSH_MODULE_PATH=/opt/buildlib \
         --workdir /workspace \
-        "$builder" python3 -B /workspace/docker/image/build.py \
+        --entrypoint /opt/xsh/xsh \
+        "$builder" /workspace/docker/image/build.xsh -- \
             --cache /build/cache "$@"
 }
 
 build_image() {
-    # The x86-64 image is built by docker/image/build.py from the committed
+    # The x86-64 image is built by docker/image/build.xsh from the committed
     # sources lock, not by `docker build`: every input is fetched and verified
     # from the lock, so two cold builds produce the same image ID. The aarch64
     # path still uses its Dockerfile.
