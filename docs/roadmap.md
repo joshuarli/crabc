@@ -345,6 +345,10 @@ switch Laputa's `mdevd-rs` recipe to a static build.
 FRG-2 and FRG-3 are tracked in Forge, not duplicated here. Allocator
 adaptation (N1), dynamic-linker work and broad performance work stay parked;
 the consumer-owned P0 slice above authorizes only its bounded runtime work.
+Dynamic-linker work reopens only for a named consumer that static linkage
+cannot serve; start then from the loader/libc interface in
+[Decoupling the Unix Dynamic Linker from the C Library](https://arxiv.org/abs/2612.23815)
+and the load-time work in [Faster Program Loading on Linux](https://arxiv.org/abs/2612.23814).
 
 **Owner addition, 2026-12-12: Forge integration and coevolution are in scope.**
 Use the shared Forge compiler/build path already used by XSH and Asterinas;
