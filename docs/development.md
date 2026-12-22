@@ -63,6 +63,7 @@ through the checks below.
 | `docker.io` (Docker 29 or newer) | every build and test runs in the pinned image; `scripts/dev-x86_64.sh image` builds it |
 | `python3` (3.12 or newer) | the dispatcher (`scripts/dev-x86_64.sh`), `scripts/test_python.py`, host-side harness modules |
 | `git` | the source seal, worktree preparation and pinned oracle checkouts |
+| `curl` | fetching the pinned XSH runtime and Buildlib modules of `bootstrap/buildlib-tasks` |
 | `ca-certificates` | HTTPS fetches of the locked inputs |
 
 Every compiler, linker, Rust toolchain and musl tree comes from the image. On
