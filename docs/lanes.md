@@ -358,8 +358,7 @@ not hand-edit the lock.
 
 `build.xsh` reads the lock and fetches through the pinned
 [buildlib](https://github.com/laputa-systems/buildlib) XSH modules mounted from
-the `bootstrap/buildlib-tasks` cache; it does not import the Python buildlib.
-Each input lists
+the `bootstrap/buildlib-tasks` cache. Each input lists
 two content-addressed mirrors before its upstream URL, because upstream Alpine
 drops superseded package revisions: the stuff OCI blob store
 (`https://oci-blobs.17166969.xyz/sha256/<hex>`) and the `core-image-inputs`

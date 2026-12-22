@@ -12,9 +12,6 @@ const BUILDER = "python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a
 
 const ALPINE_CDN = "https://dl-cdn.alpinelinux.org/alpine"
 const RUST_STATIC = "https://static.rust-lang.org"
-const BUILDLIB_URL = "https://pypi.17166969.xyz/current/wheels/laputa_buildlib-0.1.0-py3-none-any.whl"
-const BUILDLIB_SHA256 = "edd102a1713c903f93e19b10036983d123dd76fa1b04a0e5f3c5070f00a95383"
-const BUILDLIB_VERSION = "0.1.0"
 const MIRROR_TEMPLATES = [
   "https://oci-blobs.17166969.xyz/sha256/{sha256}",
   "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/{sha256}",
@@ -395,30 +392,13 @@ proc builder_entry() -> Map[Any] {
   item = item.set("sha256", digest)
   item = item.set("urls", ["https://registry-1.docker.io/v2/library/python/manifests/3.15-alpine"])
   item = item.set("role", "builder")
-  # Preserve the published lock bytes, including this historical purpose text.
-  item = item.set("purpose", "digest-pinned builder that runs build.py")
+  item = item.set("purpose", "digest-pinned builder that runs build.xsh")
   item = item.set("image", BUILDER)
   item
 }
 
-proc wheel_entry(scratch: Path) -> Result[Map[Any], Error] {
-  image_lib.ensure_dir(scratch)?
-  let wheel = download(BUILDLIB_URL, scratch / "laputa_buildlib-0.1.0-py3-none-any.whl")?
-  let item = make_entry("laputa-buildlib", BUILDLIB_VERSION, BUILDLIB_URL, wheel,
-    role: "tool", purpose: "lock reader and verified fetch helpers")?
-  let actual = match item.get("sha256") ?? null {
-    value is Str => value
-    else => ""
-  }
-  if actual != BUILDLIB_SHA256 {
-    fail "buildlib wheel digest differs from the reviewed pin"
-  }
-  Ok(item)
-}
-
 proc build_lock(root: Path, scratch: Path) -> Result[Map[Any], Error] {
   var inputs: List[Map[Any]] = []
-  inputs += [wheel_entry(scratch)?]
   inputs += [builder_entry()]
   let rootfs = rootfs_entries(scratch)?
   inputs += rootfs.entries

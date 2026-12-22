@@ -1,23 +1,9 @@
 {
   "inputs": [
     {
-      "filename": "laputa_buildlib-0.1.0-py3-none-any.whl",
-      "name": "laputa-buildlib",
-      "purpose": "lock reader and verified fetch helpers",
-      "role": "tool",
-      "sha256": "edd102a1713c903f93e19b10036983d123dd76fa1b04a0e5f3c5070f00a95383",
-      "size": 23941,
-      "urls": [
-        "https://oci-blobs.17166969.xyz/sha256/edd102a1713c903f93e19b10036983d123dd76fa1b04a0e5f3c5070f00a95383",
-        "https://github.com/joshuarli/crabc/releases/download/core-image-inputs/edd102a1713c903f93e19b10036983d123dd76fa1b04a0e5f3c5070f00a95383",
-        "https://pypi.17166969.xyz/current/wheels/laputa_buildlib-0.1.0-py3-none-any.whl"
-      ],
-      "version": "0.1.0"
-    },
-    {
       "image": "python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
       "name": "python-builder",
-      "purpose": "digest-pinned builder that runs build.py",
+      "purpose": "digest-pinned builder that runs build.xsh",
       "role": "builder",
       "sha256": "0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd",
       "urls": [
