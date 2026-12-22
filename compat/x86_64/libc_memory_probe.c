@@ -25,10 +25,13 @@
 
 enum { BUFFER_BYTES = 320, PAGE_BYTES = 4096 };
 
+/* The high index terms keep the pattern from repeating every 256 bytes, which
+   would hide a block copied from a multiple of 256 bytes away. */
 static void fill(unsigned char *bytes, size_t length, unsigned seed)
 {
 	for (size_t index = 0; index < length; index++)
-		bytes[index] = (unsigned char)(seed + index * 37U);
+		bytes[index] = (unsigned char)(seed + index * 37U + (index >> 8) * 101U +
+			(index >> 16) * 59U);
 }
 
 static int equal(const unsigned char *left, const unsigned char *right, size_t length)
@@ -280,6 +283,88 @@ static int test_guarded_copy_and_set(void)
 	return 0;
 }
 
+enum { LAST_BLOCK_LENGTH = 4096, EVERY_LENGTH = LAST_BLOCK_LENGTH + 64, MARGIN = 64 };
+
+static int margin_is(const unsigned char *bytes, unsigned char value)
+{
+	for (size_t index = 0; index < MARGIN; index++)
+		if (bytes[index] != value)
+			return 0;
+	return 1;
+}
+
+/* A copy or fill of `length` bytes is correct and leaves the bytes on the side
+   away from the guard page alone. */
+static int copy_and_set_at(const struct guarded *input, const struct guarded *output,
+	size_t length, size_t source_offset, size_t destination_offset, int placement)
+{
+	unsigned char *source = placed(input, length, source_offset, placement & 1);
+	unsigned char *destination = placed(output, length, destination_offset, placement >> 1);
+	unsigned char *margin = placement >> 1 ? destination - MARGIN : destination + length;
+	unsigned char value = (unsigned char)(length + 1U);
+
+	for (int operation = 0; operation < 3; operation++) {
+		void *result;
+
+		for (size_t index = 0; index < length; index++)
+			destination[index] = (unsigned char)~source[index];
+		for (size_t index = 0; index < MARGIN; index++)
+			margin[index] = 0x6d;
+		result = operation == 0 ? memcpy(destination, source, length)
+			: operation == 1 ? memmove(destination, source, length)
+			: memset(destination, value, length);
+		if (result != destination || !direction_flag_is_clear() || !margin_is(margin, 0x6d))
+			return 0;
+		for (size_t index = 0; index < length; index++)
+			if (destination[index] != (operation == 2 ? value : source[index]))
+				return 0;
+	}
+	return 1;
+}
+
+/* memcpy never branches on the bytes it copies, and looks at the destination's
+   alignment modulo 8 only above LAST_BLOCK_LENGTH. Every length, with those
+   alignments, therefore runs every path it has up to EVERY_LENGTH. */
+static int test_every_length(void)
+{
+	static const size_t displacements[] = { 1, 8, 17, 64 };
+	static unsigned char expected[EVERY_LENGTH + 64];
+	struct guarded input, output;
+
+	if (guarded_map(&input) != 0 || guarded_map(&output) != 0)
+		return 90;
+	fill(input.start, EVERY_LENGTH + 16, 131U);
+	fill(input.end - EVERY_LENGTH, EVERY_LENGTH, 57U);
+	for (size_t length = 0; length <= EVERY_LENGTH; length++) {
+		size_t alignments = length > LAST_BLOCK_LENGTH ? 8 : 1;
+
+		for (int placement = 0; placement < 4; placement++)
+			for (size_t source_offset = 0; source_offset < alignments; source_offset++)
+				for (size_t destination_offset = 0; destination_offset < alignments;
+					destination_offset++)
+					if (!copy_and_set_at(&input, &output, length, source_offset,
+						destination_offset, placement))
+						return 91;
+		for (size_t index = 0; index < sizeof displacements / sizeof displacements[0]; index++) {
+			size_t displacement = displacements[index], span = length + displacement;
+
+			for (int direction = 0; direction < 2; direction++) {
+				unsigned char *low = direction ? output.end - span : output.start;
+				size_t from = direction ? 0 : displacement;
+				size_t to = displacement - from;
+
+				fill(low, span, (unsigned)length);
+				reference_copy(expected, low, span);
+				reference_move(expected + to, expected + from, length);
+				if (memmove(low + to, low + from, length) != low + to ||
+					!direction_flag_is_clear() || !equal(low, expected, span))
+					return 92;
+			}
+		}
+	}
+	return guarded_unmap(&input) != 0 || guarded_unmap(&output) != 0 ? 93 : 0;
+}
+
 /* Read-only input and byte-level red zones catch accesses that do not
    reach either guard page (including a copy that writes its source). */
 static int test_read_only_copy_source(void)
@@ -472,6 +557,8 @@ int main(void)
 	if ((result = test_guarded_copy_and_set()) != 0)
 		return result;
 	if ((result = test_guarded_memmove()) != 0)
+		return result;
+	if ((result = test_every_length()) != 0)
 		return result;
 	if ((result = test_read_only_copy_source()) != 0)
 		return result;
