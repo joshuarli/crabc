@@ -31,8 +31,8 @@
 //!   difference.
 //!
 //! Every access stays inside the requested ranges; the source-only memory
-//! probe proves that at guard pages for every size, alignment and overlap
-//! class. The selected x86 static archive exposes this exact small
+//! probe checks that at guard pages for every length through 4160 bytes,
+//! selected larger lengths, and each alignment and overlap class. The selected x86 static archive exposes this exact small
 //! bulk-memory surface only after its freestanding artifact fixture proves
 //! it. It is not a general C runtime.
 
