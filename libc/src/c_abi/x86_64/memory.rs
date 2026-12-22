@@ -18,8 +18,9 @@
 //! results but use shorter x86-64-baseline (SSE2, no CPU dispatch) forms:
 //!
 //! - `memcpy` copies short ranges with overlapping register loads and stores,
-//!   uses up to four overlapping 16-byte blocks through 64 bytes, and uses
-//!   aligned forward string moves for larger ranges.
+//!   uses up to four overlapping 16-byte blocks through 64 bytes, copies
+//!   through 4096 bytes in 64-byte SSE2 blocks, and uses aligned forward
+//!   string moves for larger ranges.
 //! - `memmove` performs every copy of at most 64 bytes with all loads before
 //!   any store, reaches `memcpy` for disjoint large ranges, takes
 //!   musl's forward `__memcpy_fwd` for forward overlap, and copies backwards
@@ -111,6 +112,33 @@ memcpy:
 .Lcrabc_x86_memcpy_done:
     ret
 .Lcrabc_x86_memcpy_large:
+    cmp rdx, 4096
+    ja .Lcrabc_x86_memcpy_string
+    /* 65..4096 bytes: whole 64-byte blocks, then the last 64 bytes. */
+    lea rcx, [rdx - 64]
+    xor r8d, r8d
+.Lcrabc_x86_memcpy_block64:
+    movups xmm0, [rsi + r8]
+    movups xmm1, [rsi + r8 + 16]
+    movups xmm2, [rsi + r8 + 32]
+    movups xmm3, [rsi + r8 + 48]
+    movups [rdi + r8], xmm0
+    movups [rdi + r8 + 16], xmm1
+    movups [rdi + r8 + 32], xmm2
+    movups [rdi + r8 + 48], xmm3
+    add r8, 64
+    cmp r8, rcx
+    jb .Lcrabc_x86_memcpy_block64
+    movups xmm0, [rsi + rcx]
+    movups xmm1, [rsi + rcx + 16]
+    movups xmm2, [rsi + rcx + 32]
+    movups xmm3, [rsi + rcx + 48]
+    movups [rdi + rcx], xmm0
+    movups [rdi + rcx + 16], xmm1
+    movups [rdi + rcx + 32], xmm2
+    movups [rdi + rcx + 48], xmm3
+    ret
+.Lcrabc_x86_memcpy_string:
     test dil, 7
     jz .Lcrabc_x86_memcpy_aligned
     mov r8, qword ptr [rsi]
