@@ -1,0 +1,14 @@
+[package]
+name = "crabc-memory"
+version = "0.3.0"
+edition = "2021"
+description = "crabc's memcpy, memmove, memset, memcmp and bcmp for a static musl program"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/joshuarli/crabc"
+publish = false
+
+# Not a member of the runtime workspace: no crabc product is built from it.
+[workspace]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(crabc_owned_static_sysroot)', 'cfg(crabc_x86_dynamic_runtime)'] }
