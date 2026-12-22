@@ -8,6 +8,7 @@ lint:
 
 test:
 	python3 -B scripts/test_python.py --directory scripts/tests
+	scripts/lanes/rust-check.sh cargo test -q --target $(TARGET) --manifest-path crabc-memory/Cargo.toml
 
 clean:
 	cargo clean

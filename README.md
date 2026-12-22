@@ -33,6 +33,8 @@ no non-Linux libc.
 - `crabc-rs`: a `no_std`-at-core Rust crate with typed, ownership-aware access
   to the same mechanisms, independent of the C ABI. Its `std` and `alloc`
   features add standard-library integration.
+- `crabc-memory`: libc's `memcpy`, `memmove`, `memset`, `memcmp` and `bcmp` for a
+  static x86-64 program that still links musl. `use crabc_memory as _;` replaces musl's.
 
 ## Runtime hardening
 
