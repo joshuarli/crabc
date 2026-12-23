@@ -51,6 +51,13 @@ Cosmopolitan-style cross-platform product or a wholesale musl fork.
    traces before replacing `memcpy`, `memmove`, fill and string hot
    paths. Check size/alignment distributions, overlap where defined,
    page-edge correctness, and exact lowering on selected x86-64/AArch64.
+   The x86-64 `memcpy` from #64 was measured with real XSH work on Zen 5
+   (Ryzen 9 9950X, 2026-12-23, main at `bbd896f68`): startup, script loading
+   and JSON do not change, copy-heavy work indicates about 1 to 2% fewer user
+   cycles, and nothing got slower. The host was busy, so this is an indication
+   and not a passed performance gate. Keep the 4,096-byte limit: `rep movs`
+   wins from about 1.5 KB in cache there, but such copies are under 0.6% of
+   calls. XSH takes it with its next Crabc pin move; it does not justify one.
    Keep bounded local DNS fixtures for timeout/retry, truncation, IPv4/IPv6,
    cancellation and failure classification; only fix named consumers'
    resolver issues, with no daemon or new guest device prerequisite.
