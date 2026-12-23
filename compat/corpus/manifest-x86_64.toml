@@ -54,13 +54,8 @@ python3 = "3.14.10-r1"
 # The shared case definitions remain byte-for-byte identical; version
 # differences do not claim matching package behavior across architectures.
 [native_version_deltas]
-gzip = { aarch64 = "1.14-r2", x86_64 = "1.15-r0" }
-sqlite = { aarch64 = "3.53.2-r0", x86_64 = "3.53.4-r0" }
-curl = { aarch64 = "8.21.0-r0", x86_64 = "8.23.0-r0" }
-openssl = { aarch64 = "3.5.7-r0", x86_64 = "3.5.9-r1" }
-openssh-client-default = { aarch64 = "10.3_p1-r0", x86_64 = "10.3_p1-r2" }
-git = { aarch64 = "2.54.0-r0", x86_64 = "2.54.1-r0" }
-python3 = { aarch64 = "3.14.7-r1", x86_64 = "3.14.10-r1" }
+busybox = { aarch64 = "1.37.0-r35", x86_64 = "1.37.0-r31" }
+python3 = { aarch64 = "3.14.10-r2", x86_64 = "3.14.10-r1" }
 
 # Archive filenames and SHA-256 digests below match the x86_64 records in the
 # signed v3.24 index used for this snapshot.
