@@ -385,6 +385,9 @@ Open, in dependency order:
   and their complete solved non-libc closure by SHA-256, with provenance from the
   signed index under a pinned key, and records `native_version_deltas`. The
   workload source `manifest.toml` and the x86 contract stay unchanged.
+  Revised (2026-12-23): no store serves the seven archives or busybox
+  1.37.0-r31, so `manifest.toml` pins the versions `manifest-aarch64.toml`
+  pins, with busybox 1.37.0-r35 in both. Its cases are unchanged.
 - x86 link and run of the converged tree on the x86 host (type-checked only
   here).
 - Revised (2026-11-19, owner-delegated): binary128 `long double` arithmetic

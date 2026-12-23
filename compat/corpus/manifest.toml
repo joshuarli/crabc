@@ -18,9 +18,9 @@ base_url = "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64"
 # versions and digests are from the pinned AArch64 v3.24 repository snapshot.
 [[packages]]
 name = "busybox"
-version = "1.37.0-r31"
-filename = "busybox-1.37.0-r31.apk"
-sha256 = "18e3490a6f024004b2b13dd4b54bd50ccd82894938023b2d4eab389a4edcba70"
+version = "1.37.0-r35"
+filename = "busybox-1.37.0-r35.apk"
+sha256 = "98d432c13f7dfcfa0e8d2c5d7e10a4f7a8d82149fb29cf22ca717b94fd96c6c9"
 
 [[packages]]
 name = "coreutils"
@@ -60,9 +60,9 @@ sha256 = "4172426271a516475f63be96208f77af7bd77966e7bffc2d0acb344ccf0a745d"
 
 [[packages]]
 name = "gzip"
-version = "1.14-r2"
-filename = "gzip-1.14-r2.apk"
-sha256 = "3ef2003831b407d54cbf1ec51aae8cb6affb676a2f554ab85c28e09fc0f64fa2"
+version = "1.15-r0"
+filename = "gzip-1.15-r0.apk"
+sha256 = "006da5f7eda1c585a7aca58034c8c347a85a9d097af04e4fe21c2b311fcb6ece"
 
 [[packages]]
 name = "zstd"
@@ -72,39 +72,39 @@ sha256 = "0e4d6b9bcb7db12e3fcd580c6226a88884ddfa561ebc7f64285baef5e789b541"
 
 [[packages]]
 name = "sqlite"
-version = "3.53.2-r0"
-filename = "sqlite-3.53.2-r0.apk"
-sha256 = "614c56bd2417edda6f5e47c985f74f4f3494f0574be5dcb2438e62657c3e325d"
+version = "3.53.4-r0"
+filename = "sqlite-3.53.4-r0.apk"
+sha256 = "753f39e446fa0208a58323147e568326c8426454dc4f7ccc4b375d7e6dd19b3b"
 
 [[packages]]
 name = "curl"
-version = "8.21.0-r0"
-filename = "curl-8.21.0-r0.apk"
-sha256 = "8304143bc6100db3e93199072c2c90f3cabcbdfeee805bcc1d53742dde97d6aa"
+version = "8.23.0-r0"
+filename = "curl-8.23.0-r0.apk"
+sha256 = "3748c544ab475033cb028e415858b8a671ca7d43756e0149732c860588882ced"
 
 [[packages]]
 name = "openssl"
-version = "3.5.7-r0"
-filename = "openssl-3.5.7-r0.apk"
-sha256 = "d024c35b869e5d4f92478affbcefe09c99c2ba2ada6816f6885b3fad1151cdbc"
+version = "3.5.9-r1"
+filename = "openssl-3.5.9-r1.apk"
+sha256 = "4f5adffa94887a87807d9222cf26930e906ae47e6a15ee9b8d1da034d695614d"
 
 [[packages]]
 name = "openssh-client-default"
-version = "10.3_p1-r0"
-filename = "openssh-client-default-10.3_p1-r0.apk"
-sha256 = "69587399264f4d27c5d3b43728763488a0eacbd60754532e5ab87aaa5885e45f"
+version = "10.3_p1-r2"
+filename = "openssh-client-default-10.3_p1-r2.apk"
+sha256 = "b902d754fbbe09509a961756ca1ef7e18caa9a1dbabc3399e85faaade1e73f20"
 
 [[packages]]
 name = "git"
-version = "2.54.0-r0"
-filename = "git-2.54.0-r0.apk"
-sha256 = "ea41e2f837f1f6a8b66e72a5ece0fc75cca44f76f49cf5500d467fc5627d0ab7"
+version = "2.54.1-r0"
+filename = "git-2.54.1-r0.apk"
+sha256 = "6a9dc5e00013a8daecedd1c2951ec16fc69f0e5ade6847db81e86a9e658323b7"
 
 [[packages]]
 name = "python3"
-version = "3.14.7-r1"
-filename = "python3-3.14.7-r1.apk"
-sha256 = "78a3ca29b9443ab19d3092e71f485b185badb3aea9165e59d54c257dccc98a27"
+version = "3.14.10-r2"
+filename = "python3-3.14.10-r2.apk"
+sha256 = "5b3b31cb75a51d0b4956d128f3d737be654740590c0262c4fbd6aae2dfb2afb4"
 
 # The default invocation is Tier A.  `--tier all` exercises the complete
 # progression; each case remains a direct package binary, never libldso.so

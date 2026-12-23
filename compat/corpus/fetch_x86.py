@@ -7,10 +7,11 @@ Produces `.work/x86_64/owned-package-corpus-input/{apks,index}`, the default
 
 Each archive must match its pinned SHA-256 before it is kept. A matching file
 already present is kept; otherwise the helper checks the ignored cache beside
-this script, then the primary checkout's same input directory, then the
-manifest's exact repository URL. Explicit `--mirror-base-url` repositories may
-recover unavailable archives at the same exact filenames; their bytes must
-still match the pinned SHA-256. Successful inputs are atomically copied to the
+this script, then the primary checkout's same input directory, then the fleet
+mirror's copy addressed by that SHA-256, then the manifest's exact repository
+URL, which drops an archive once Alpine rebuilds it. Explicit
+`--mirror-base-url` repositories may recover unavailable archives at the same
+exact filenames; their bytes must still match the pinned SHA-256. Successful inputs are atomically copied to the
 cache so they survive a `.work/` reset. Unavailable files are all reported
 after the remaining inputs are collected.
 
@@ -40,6 +41,7 @@ MANIFEST = Path(__file__).with_name("manifest-x86_64.toml")
 INPUT = Path(".work/x86_64/owned-package-corpus-input")
 CACHE = Path("compat/corpus/.cache")
 INDEX_NAME = "index/main-x86_64.APKINDEX.tar.gz"
+MIRROR = "https://mirror.17166969.xyz/current"
 
 
 class FetchError(RuntimeError):
@@ -83,7 +85,7 @@ def persist_cache(source: Path, relative: str) -> None:
 
 
 def install(relative: str, expected: str | None, url: str, seed: Path | None, refresh: bool = False,
-            mirrors: tuple[str, ...] = ()) -> str:
+            mirrors: tuple[str, ...] = (), preferred: str | None = None) -> str:
     """Place one file at INPUT/relative, returning how it was obtained.
 
     `expected=None` admits any bytes (the unpinned index); otherwise the file
@@ -115,7 +117,7 @@ def install(relative: str, expected: str | None, url: str, seed: Path | None, re
                 else:
                     if expected is None and mirrors:
                         raise FetchError("unpinned index snapshots cannot use archive mirrors")
-                    candidates = (url, *mirrors)
+                    candidates = (url, *mirrors) if preferred is None else (preferred, url, *mirrors)
                     for position, candidate in enumerate(candidates):
                         try:
                             response = urllib.request.urlopen(candidate, timeout=60)
@@ -125,7 +127,8 @@ def install(relative: str, expected: str | None, url: str, seed: Path | None, re
                             continue
                         with response:
                             shutil.copyfileobj(response, output)
-                        origin = "download" if candidate == url else f"mirror {candidate}"
+                        origin = ("fleet mirror" if candidate == preferred else
+                                  "download" if candidate == url else f"mirror {candidate}")
                         url = candidate
                         break
         observed = sha256(temporary)
@@ -168,7 +171,8 @@ def main(argv: list[str] | None = None) -> int:
     for name, expected in sorted(manifest["archive_roster"].items()):
         try:
             origin = install(f"apks/{name}", expected, f"{base}/{name}", seed,
-                             mirrors=tuple(f"{mirror}/{name}" for mirror in mirrors))
+                             mirrors=tuple(f"{mirror}/{name}" for mirror in mirrors),
+                             preferred=f"{MIRROR}/sha256-{expected}.apk")
             origins[origin] = origins.get(origin, 0) + 1
         except (FetchError, OSError) as error:
             errors.append(f"{name}: {error}")
