@@ -137,12 +137,3 @@ Next: 45
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-44 · P3 · The native signal_process test can hang on AArch64
-
-- **Area:** crabc-rs tests
-- **Where:** crabc-rs/tests/signal_process.rs `signal_case` (the forked child's `signal::pending()` assertion after it writes to `ready_writer`, and the parent's `io::read(&result_reader, ..)`)
-- **Problem:** In the arm64emu-user corpus the native arm64 job runs this test directly on hosted hardware. Of 11 native results checked on 2026-12-23 it hung until the runner's timeout (exit 124) in 2 and passed in 9. The hangs are in https://github.com/laputa-systems/arm64emu-user/actions/runs/51304162700 and attempt 1 of https://github.com/laputa-systems/arm64emu-user/actions/runs/51373923076; attempt 2 of that run passed. The emulated side passed in attempt 1, so the corpus gate fails on a test that no emulator change touched. The likely cause, read from the source and unproven because the hung child was not captured: the child tells the parent it is ready and only then asserts that no signal is pending. If the parent's SIGUSR1 arrives first, the assertion fails and the child dies. The parent still holds `result_writer` open, so its read of `result_reader` never sees end of file and blocks forever.
-- **Recommendation:** Check the pending set before writing the ready byte. Close the parent's copies of the child's pipe ends after the fork, here and in the other forked cases that read a result, so that a dead child fails the test instead of hanging it. Acceptance: a delay inserted before the current assertion reproduces the hang, and with the fix the same delay passes; a child that exits early fails the test promptly.
-- **Fix with:** root-cause
-- **Effort:** S
-

@@ -82,13 +82,17 @@ fn signal_case() {
     let (ready_reader, ready_writer) = pipe::pipe().expect("create signal readiness pipe");
     let (result_reader, result_writer) = pipe::pipe().expect("create signal result pipe");
     let child = match crabc_core::process::fork_raw().map(crabc_rs::Pid::from_raw).expect("fork isolated signal waiter") {
-        Some(child) => child,
+        Some(child) => {
+            drop(ready_writer);
+            drop(result_writer);
+            child
+        }
         None => {
             let old_mask = signal::block(&set).expect("block SIGUSR1 in isolated child");
-            crabc_core::io::write(ready_writer.as_raw_fd(), b"r").expect("announce signal waiter");
             assert!(signal::pending()
                 .expect("read initial pending set")
                 .is_empty());
+            crabc_core::io::write(ready_writer.as_raw_fd(), b"r").expect("announce signal waiter");
             let (received, info) = signal::wait_info(&set).expect("receive queued signal");
             assert_eq!(received, signal::Signal::USR1);
             assert_eq!(info.signal(), Some(signal::Signal::USR1));
@@ -172,7 +176,11 @@ fn signal_fd_case() {
     let (ready_reader, ready_writer) = pipe::pipe().expect("create signalfd readiness pipe");
     let (result_reader, result_writer) = pipe::pipe().expect("create signalfd result pipe");
     let child = match crabc_core::process::fork_raw().map(crabc_rs::Pid::from_raw).expect("fork isolated signalfd reader") {
-        Some(child) => child,
+        Some(child) => {
+            drop(ready_writer);
+            drop(result_writer);
+            child
+        }
         None => {
             let old_mask = signal::block(&set).expect("block signalfd signal in child");
             let descriptor = signal::signalfd(&set, signal::SignalFdFlags::CLOEXEC)
@@ -216,7 +224,11 @@ fn realtime_case() {
     let (ready_reader, ready_writer) = pipe::pipe().expect("create realtime readiness pipe");
     let (result_reader, result_writer) = pipe::pipe().expect("create realtime result pipe");
     let child = match crabc_core::process::fork_raw().map(crabc_rs::Pid::from_raw).expect("fork realtime waiter") {
-        Some(child) => child,
+        Some(child) => {
+            drop(ready_writer);
+            drop(result_writer);
+            child
+        }
         None => {
             let old_mask = signal::block(&set).expect("block realtime signal");
             crabc_core::io::write(ready_writer.as_raw_fd(), b"r")
