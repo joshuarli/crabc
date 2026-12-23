@@ -3,10 +3,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import io
 import sys
+import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
 
 RUNNER_PATH = Path(__file__).resolve().parents[1] / "run.py"
@@ -136,6 +141,19 @@ class PureHelperTests(unittest.TestCase):
             RUNNER.safe_archive_members(["../outside"])
         with self.assertRaises(RUNNER.CorpusError):
             RUNNER.safe_archive_members(["/absolute"])
+
+    def test_archive_download_tries_the_digest_mirror_before_alpine(self) -> None:
+        digest = hashlib.sha256(b"pinned bytes").hexdigest()
+        spec = RUNNER.PackageSpec("fixture", "1", "fixture-1.apk", digest)
+        mirrored = f"{RUNNER.MIRROR}/sha256-{digest}.apk"
+        missing = urllib.error.HTTPError(mirrored, 404, "Not Found", {}, None)
+        with tempfile.TemporaryDirectory() as temporary, \
+                mock.patch.object(RUNNER.urllib.request, "urlopen",
+                                  side_effect=[missing, io.BytesIO(b"pinned bytes")]) as request:
+            archive = RUNNER._download_archive(spec, "https://invalid/repo", Path(temporary), False)
+            self.assertEqual(archive.read_bytes(), b"pinned bytes")
+        self.assertEqual([call.args[0] for call in request.call_args_list],
+                         [mirrored, "https://invalid/repo/fixture-1.apk"])
 
     def test_environment_does_not_select_candidate_with_library_path(self) -> None:
         environment = RUNNER.sanitize_environment({"LD_LIBRARY_PATH": "/candidate", "PATH": "/host", "LANG": "C"})

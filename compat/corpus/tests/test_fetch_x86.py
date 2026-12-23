@@ -146,6 +146,25 @@ class MaterializeTests(unittest.TestCase):
             self.assertEqual(calls, ["apks/absent.apk", "apks/available.apk", FETCH.INDEX_NAME])
             self.assertIn("absent.apk", errors.getvalue())
 
+    def test_archives_come_from_the_digest_mirror_before_alpine(self) -> None:
+        with tempfile.TemporaryDirectory(dir=FETCH_PATH.parents[2] / ".work") as temporary:
+            root = Path(temporary)
+            digest = hashlib.sha256(b"pinned bytes").hexdigest()
+            manifest = root / "manifest.toml"
+            manifest.write_text('[repository]\nbase_url = "https://invalid/repo"\n'
+                                'index_filename = "APKINDEX.tar.gz"\n[archive_roster]\n'
+                                f'"fixture-1.apk" = "{digest}"\n')
+            mirrored = f"{FETCH.MIRROR}/sha256-{digest}.apk"
+            missing = urllib.error.HTTPError(mirrored, 404, "Not Found", {}, None)
+            with mock.patch.object(FETCH, "ROOT", root), mock.patch.object(FETCH, "MANIFEST", manifest), \
+                    mock.patch.object(FETCH, "primary_input", return_value=None), \
+                    mock.patch.object(FETCH.urllib.request, "urlopen",
+                                      side_effect=[missing, io.BytesIO(b"pinned bytes"), io.BytesIO(b"index")]) as request, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(FETCH.main(["--architecture", "x86_64"]), 0)
+            self.assertEqual([call.args[0] for call in request.call_args_list],
+                             [mirrored, "https://invalid/repo/fixture-1.apk", "https://invalid/repo/APKINDEX.tar.gz"])
+
 
 if __name__ == "__main__":
     unittest.main()

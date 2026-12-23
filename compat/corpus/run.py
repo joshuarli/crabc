@@ -48,6 +48,7 @@ MUSL_VERSION = "1.2.6"
 ALPINE_RELEASE = "3.24.1"
 ARCHITECTURE = "aarch64"
 TIERS = ("A", "B", "C", "D")
+MIRROR = "https://mirror.17166969.xyz/current"
 
 
 class CorpusError(RuntimeError):
@@ -432,7 +433,11 @@ def _download_archive(spec: PackageSpec, base_url: str, cache: Path, offline: bo
         raise CorpusError(f"offline corpus run is missing or has a bad archive: {destination}")
     temporary = destination.with_name(f".{destination.name}.tmp")
     try:
-        with urllib.request.urlopen(spec.url(base_url), timeout=60) as response, temporary.open("wb") as output:
+        try:
+            response = urllib.request.urlopen(f"{MIRROR}/sha256-{spec.sha256}.apk", timeout=60)
+        except OSError:
+            response = urllib.request.urlopen(spec.url(base_url), timeout=60)
+        with response, temporary.open("wb") as output:
             shutil.copyfileobj(response, output)
         if sha256_file(temporary) != spec.sha256:
             raise CorpusError(f"SHA-256 mismatch for {spec.filename}")

@@ -98,7 +98,8 @@ index snapshot at `.work/x86_64/owned-package-corpus-input`, the runner's
 default `--archive-dir`/`--index`. Each archive must match its manifest digest;
 the helper keeps a valid existing destination, then checks the ignored
 `compat/corpus/.cache/apks/` cache, the primary checkout's same `.work` input,
-and finally the exact manifest URL. Valid
+the fleet mirror's copy addressed by the pinned digest, and finally the exact
+manifest URL, which Alpine drops when it rebuilds a package. Valid
 input and downloaded archives are saved in that cache. The signed index is
 cached at `compat/corpus/.cache/index/main-x86_64.APKINDEX.tar.gz`; an existing
 snapshot is kept unless `--refresh-index` is given.

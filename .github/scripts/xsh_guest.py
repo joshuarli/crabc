@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 import urllib.request
 
+MIRROR = "https://mirror.17166969.xyz/current"
+ALPINE = "https://dl-cdn.alpinelinux.org/alpine/v3.24"
 REFLINK = "cp::privileged::test_cp_reflink_always_override"
 
 
@@ -17,7 +19,11 @@ def provision(root: Path, arch: str) -> None:
     lock = Path(__file__).with_name(f"reflink-{arch}.sha256")
     for line in lock.read_text().splitlines():
         digest, path = line.split()
-        with urllib.request.urlopen("https://dl-cdn.alpinelinux.org/alpine/v3.24/" + path, timeout=60) as response:
+        try:
+            response = urllib.request.urlopen(f"{MIRROR}/sha256-{digest}.apk", timeout=60)
+        except OSError:
+            response = urllib.request.urlopen(f"{ALPINE}/{path}", timeout=60)
+        with response:
             data = response.read()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"incorrect guest package: {path}")
