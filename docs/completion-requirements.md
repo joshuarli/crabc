@@ -7,17 +7,16 @@
 > Retained semantics, safety and raw evidence still apply. New native
 > acceptance is consumer-driven; see the roadmap.
 
-The active milestone is full feature completeness of the selected native
-x86-64 runtime, using the accepted pinned C allocator. [The roadmap](roadmap.md)
-sequences the work and [scope.md](scope.md) bounds the product. This file
-defines the exit criteria; passing a narrow fixture or running out of ready
-tasks does not establish completion.
+F2, full feature completeness of the selected native x86-64 runtime with the
+accepted pinned C allocator, was [accepted on 2026-12-01](roadmap.md#f2-acceptance).
+This file keeps the exit criteria it was judged by. [The roadmap](roadmap.md)
+sequences current work and [scope.md](scope.md) bounds the product.
 
-The owner's 2026-11-12 direction waives every performance and memory-efficiency
-gate until this milestone is complete. Instruction/syscall ratios, CPU time,
-RSS, allocation counts, retained-memory and footprint comparisons cannot block
-implementation, integration or feature acceptance. Memory safety, ownership,
-required cleanup, ABI, liveness and hardening remain correctness requirements.
+The owner's 2026-11-12 direction ([D23](roadmap.md#performance-waiver-d23)) waived
+every performance and memory-efficiency gate until that milestone. The owner's
+2026-12-12 waiver in [the roadmap](roadmap.md) governs timing and performance
+gates now. Memory safety, ownership, required cleanup, ABI, liveness and
+hardening remain correctness requirements.
 The owner restarted the Rust allocator port on 2026-11-27. Its requirements
 below are not counted as complete and are not a prerequisite for the runtime
 milestone. AArch64 convergence proceeds on

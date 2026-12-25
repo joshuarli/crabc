@@ -65,7 +65,7 @@ python3 -B compat/x86_64/public_surface.py
 | Native consumer/build closure and N0 evidence | [docs/evidence/native-consumer-closure.md](docs/evidence/native-consumer-closure.md), [Forge integration](docs/roadmap.md#forge-integration) |
 | Scope, oracles, dependencies and safety | [docs/scope.md](docs/scope.md) |
 | Selected behavior and hardening | [COMPATIBILITY-PROFILE.md](COMPATIBILITY-PROFILE.md) |
-| Active feature completion and allocator obligations | [docs/completion-requirements.md](docs/completion-requirements.md) |
+| Feature-completion exit criteria and allocator obligations | [docs/completion-requirements.md](docs/completion-requirements.md) |
 | Parallel workstreams, ownership and integration | [docs/lanes.md](docs/lanes.md) |
 | Runtime ownership and current wire boundary | [docs/design/architecture.md](docs/design/architecture.md), [dynamic allocator placement](docs/design/x86-dynamic-native-allocator.md) |
 | AArch64 convergence; macOS backend | [CRAB-8](docs/rfc/CRAB-8-linux-aarch64-feature-completion.md), [CRAB-7](docs/rfc/CRAB-7-macos-libsystem-backend.md) |
