@@ -1,0 +1,49 @@
+name: arm64-emulated
+
+on:
+  pull_request:
+    paths: &paths
+      - .cargo/**
+      - .github/workflows/arm64-emulated.yml
+      - Cargo.lock
+      - Cargo.toml
+      - bootstrap/**
+      - compat/upstreams.toml
+      - crabc-core/**
+      - crabc-rs/**
+      - rust-toolchain.toml
+      - scripts/arm64-emulated/**
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.head_ref || github.run_id }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  regression:
+    name: crabc-rs arm64 regression check (emulated, not evidence)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Result comparison tests
+        working-directory: scripts/arm64-emulated
+        run: sh ../../bootstrap/xsht test
+      - name: Install the pinned toolchain
+        run: rustup toolchain install --profile minimal
+      - name: Add the arm64 target
+        run: rustup target add aarch64-unknown-linux-musl
+      - name: Run the crabc-rs tests under the emulator
+        run: sh bootstrap/buildlib-tasks scripts/arm64-emulated/run.xsh

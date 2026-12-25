@@ -1,0 +1,7 @@
+# Results of the emulated arm64 run that are not "ok" or "ignored", with the reason.
+# Tab-separated: BINARY::TEST, reason. An entry that no longer holds fails the check.
+cfile::(no tests)	every test needs the runtime-stdio feature
+darwin_zoneinfo::(no tests)	every test is for macOS
+x86_64_access::x86_64_accessat_distinguishes_real_and_effective_credentials_child_contained	needs root: the child changes its real and effective IDs
+x86_64_chroot::x86_64_chroot_is_child_contained_and_preserves_existing_cwd	needs root: chroot requires CAP_SYS_CHROOT
+x86_64_getgroups::x86_64_getgroups_empty_fill_keeps_the_count_query_out_of_buffer_results	needs CAP_SETGID: the child sets its supplementary groups

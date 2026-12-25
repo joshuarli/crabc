@@ -51,7 +51,7 @@ python3 -B compat/x86_64/public_surface.py
 - Document concrete caller obligations for every public unsafe API; never create references with unsupported aliasing or lifetime promises.
 - Preserve retained hardening, exact upstream revisions, source mappings, licenses, raw failures and relevant behavioral coverage. Historical F0–F3 gates are not native promotion requirements; never rewrite workloads to hide a defect.
 - Tests exercise behavior; validators check shared structure and actual evidence. No per-artifact validators, source-literal/prose-count tests, duplicate status files or report/receipt frameworks.
-- AArch64 Linux runs only natively in its arm64 Linux VM, never emulated or on a macOS bind mount. The macOS `crabc-rs` backend runs natively on macOS.
+- AArch64 Linux runs only natively in its arm64 Linux VM, never emulated or on a macOS bind mount. One exception: a regression check of the `crabc-rs` tests on pull requests and `main` may run arm64 Linux binaries under the owned emulator ([how it works](docs/development.md#emulated-arm64-regression-check)). It never counts as qualification, release, parity, performance or memory-ordering evidence; all of that stays native. The macOS `crabc-rs` backend runs natively on macOS.
 - Do not run `./scripts/dev-x86_64.sh image` unless a plan step says so; a rebuild must be followed by a re-pin of `compat/x86_64/core_image.py`.
 - Never hand-edit generated `COMPATIBILITY.md`; old AArch64 manifests and the frozen AArch64 settlement are historical records, not gates; CRAB-8 evidence supersedes them.
 

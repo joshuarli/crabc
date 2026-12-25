@@ -19,8 +19,9 @@ The implementation pool below is not a queue to restart at every resume.
 
 The Rust allocator port and its harness are open on Linux/AArch64, and the
 pinned C backend's crabc integration is open for functional fixes. AArch64 runs
-natively in its own Linux VM; never emulate it. The macOS `crabc-rs` backend
-runs natively on macOS. The exact boundaries are in [scope.md](scope.md) and
+natively in its own Linux VM; never emulate it, except in the
+[regression check](development.md#emulated-arm64-regression-check), which is never
+evidence. The macOS `crabc-rs` backend runs natively on macOS. The exact boundaries are in [scope.md](scope.md) and
 the [allocator section](roadmap.md#allocator-xsh-first-asterinas-aware).
 
 ## Roles and width
