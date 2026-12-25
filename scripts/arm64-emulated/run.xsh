@@ -179,7 +179,7 @@ cli main(only = "") {
   let runs = run_tests(place, binaries, guest)?
   let problems = results.compare(built, runs, expected)?
   let how = if native { "natively" } else { "under the emulator" }
-  print f"{runs.len()} binaries {how}: {results.total(runs, "ok")?} ok, {results.total(runs, "FAILED")?} failed, {results.total(runs, "ignored")?} ignored"
+  print f"{runs.len()} binaries {how}: {results.describe(runs)?}"
   print "A regression check only: not qualification, release, parity, performance or memory-ordering evidence."
   if ! problems.is_empty() {
     explain(place, problems, runs)

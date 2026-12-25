@@ -5,6 +5,10 @@ const UNSUPPORTED = "arm64chroot: unsupported"
 const STRICT_EXIT = 70
 const TEST_FAILURE_EXIT = 101
 
+# How one test ended. NoTests is for a binary that has none.
+enum Outcome: Str { Passed = "ok", Failed = "FAILED", Ignored = "ignored", Missing = "missing", NoTests = "none" }
+type Summary = {passed: Int, failed: Int, ignored: Int, filtered: Int}
+
 ## One test binary's exit code and output.
 export type Run = {binary: Str, code: Int, stdout: Str, stderr: Str}
 
@@ -12,23 +16,33 @@ export type Run = {binary: Str, code: Int, stdout: Str, stderr: Str}
 export type Problem = {binary: Str, text: Str}
 
 ## The binary's own results, by test name.
-export type Report = {declared: Int, finished: Bool, summary: Map[Int], results: Map[Str]}
+export type Report = {declared: Int, summary: Summary?, results: Map[Outcome]}
 
-pure count(report: Report, status: Str) -> Int {
-  [name for name in report.results.keys() if (report.results.get(name) ?? "") == status].len()
+pure count(report: Report, outcome: Outcome) -> Int {
+  var found = 0
+  for {key: _, value} in report.results { found += 1 when value == outcome }
+  found
+}
+
+pure reported(text: Str) -> Outcome? {
+  match text {
+    "ok" => .Passed
+    "FAILED" => .Failed
+    "ignored" => .Ignored
+    else => null
+  }
 }
 
 ## Read one binary's report. A test's output can separate its name from its result, and a
 ## test that runs its binary again prints a whole nested report, which is not counted.
 export pure parse(stdout: Str) -> Result[Report, Error] {
   var pending = []
-  var results: Map[Str] = {}
+  var results: Map[Outcome] = {}
   var declared = 0
-  var summary: Map[Int] = {}
-  var finished = false
+  var summary: Summary? = null
   for line in stdout.lines() {
     continue when line == ""
-    finished = false
+    summary = null
     let header = rx"^running ([0-9]+) tests?$".captures(line)
     if ! header.is_empty() {
       if pending.is_empty() { declared = header[1] as Int }
@@ -38,13 +52,12 @@ export pure parse(stdout: Str) -> Result[Report, Error] {
     let totals = rx"^test result: [A-Za-z]+\. ([0-9]+) passed; ([0-9]+) failed; ([0-9]+) ignored; [0-9]+ measured; ([0-9]+) filtered out".captures(line)
     if ! totals.is_empty() {
       if pending.len() > 1 { pending = pending[0..pending.len() - 1] }
-      summary = {
-        ok: totals[1] as Int,
-        FAILED: totals[2] as Int,
+      summary = Summary(
+        passed: totals[1] as Int,
+        failed: totals[2] as Int,
         ignored: totals[3] as Int,
         filtered: totals[4] as Int,
-      }
-      finished = true
+      )
       continue
     }
     continue when pending.is_empty()
@@ -52,22 +65,22 @@ export pure parse(stdout: Str) -> Result[Report, Error] {
     let started = rx"^test (.+?) \.\.\. (.*)$".captures(line)
     if ! started.is_empty() {
       let last = pending.len() - 1
-      if last == 0 and pending[0] != "" { results[pending[0]] = "missing" }
+      if last == 0 and pending[0] != "" { results[pending[0]] = .Missing }
       pending = [@pending[0..last], started[1]]
       status = if started[2].starts_with("ignored, ") { "ignored" } else { started[2] }
     }
-    if status in ["ok", "FAILED", "ignored"] {
+    if let outcome = reported(status) {
       while pending.len() > 1 and pending[-1] == "" {
         pending = pending[0..pending.len() - 1]
       }
       let last = pending.len() - 1
-      if last == 0 and pending[0] != "" { results[pending[0]] = status }
+      if last == 0 and pending[0] != "" { results[pending[0]] = outcome }
       pending = [@pending[0..last], ""]
     }
   }
-  if ! pending.is_empty() and pending[0] != "" { results[pending[0]] = "missing" }
-  if finished and declared == 0 { results[NO_TESTS] = "none" }
-  Ok(Report(declared:, finished:, summary:, results:))
+  if ! pending.is_empty() and pending[0] != "" { results[pending[0]] = .Missing }
+  if summary != null and declared == 0 { results[NO_TESTS] = .NoTests }
+  Ok(Report(declared:, summary:, results:))
 }
 
 ## Read the expected list: test ID to reason.
@@ -91,17 +104,21 @@ pure check_run(item: Run, report: Report) -> List[Str] {
       yield f"the emulator stopped: {line}" when UNSUPPORTED in line
     }
     yield f"exit {STRICT_EXIT}: the emulator lacks something the binary needs" when item.code == STRICT_EXIT
-    if ! report.finished {
-      yield f"died or timed out (exit {item.code}) having started {report.results.len()} of {report.declared} tests"
-    } else {
-      let failed = count(report, "FAILED")
-      let counted = failed + count(report, "ok") + count(report, "ignored")
-      let agrees = [status for status in ["ok", "FAILED", "ignored"] if count(report, status) != (report.summary.get(status) ?? -1)].is_empty()
-      if counted != report.declared or ! agrees or (report.summary.get("filtered") ?? -1) != 0 {
-        yield f"reported {counted} results, but the binary has {report.declared} tests"
+    let counted = Summary(
+      passed: count(report, .Passed),
+      failed: count(report, .Failed),
+      ignored: count(report, .Ignored),
+      filtered: 0,
+    )
+    if let summary = report.summary {
+      let sum = counted.passed + counted.failed + counted.ignored
+      if sum != report.declared or summary != counted {
+        yield f"reported {sum} results, but the binary has {report.declared} tests"
       }
-      let code = if failed == 0 { 0 } else { TEST_FAILURE_EXIT }
+      let code = if counted.failed == 0 { 0 } else { TEST_FAILURE_EXIT }
       yield f"exit {item.code}, but its results mean exit {code}" when item.code != code
+    } else {
+      yield f"died or timed out (exit {item.code}) having started {report.results.len()} of {report.declared} tests"
     }
   }
 }
@@ -117,10 +134,11 @@ export pure compare(built: List[Str], runs: List[Run], expected: Map[Str]) -> Re
       let id = f"{item.binary}::{key}"
       seen += [id]
       let listed = id in expected.keys()
-      if listed and (value == "ok" or value == "ignored") {
+      let accepted = value == .Passed or value == .Ignored
+      if listed and accepted {
         problems += [Problem(binary: item.binary, text: f"{key}: {value}, but expected.tsv lists it as failing")]
       }
-      if ! listed and value != "ok" and value != "ignored" {
+      if ! listed and ! accepted {
         problems += [Problem(binary: item.binary, text: f"{key}: {value}")]
       }
     }
@@ -138,9 +156,11 @@ export pure compare(built: List[Str], runs: List[Run], expected: Map[Str]) -> Re
   Ok(problems)
 }
 
-## Count the results with one status over all runs.
-export pure total(runs: List[Run], status: Str) -> Result[Int, Error] {
-  var sum = 0
-  for item in runs { sum += count(parse(item.stdout)?, status) }
-  Ok(sum)
+## One line with the totals over all runs.
+export pure describe(runs: List[Run]) -> Result[Str, Error] {
+  let reports = [parse(item.stdout)? for item in runs]
+  let passed = [count(report, .Passed) for report in reports] |> sum()
+  let failed = [count(report, .Failed) for report in reports] |> sum()
+  let ignored = [count(report, .Ignored) for report in reports] |> sum()
+  Ok(f"{passed} ok, {failed} failed, {ignored} ignored")
 }
