@@ -74,7 +74,11 @@ means:
   the x86 runtime tree plus one architecture layer, runs only natively on an
   arm64 host (an Apple Silicon Linux VM with its own disk; never a macOS bind
   mount, never emulated), and replaces the older AArch64 composition and its
-  August evidence instead of refreshing them.
+  August evidence instead of refreshing them. One exception to native runs: a
+  [regression check](development.md#emulated-arm64-regression-check) of the
+  `crabc-rs` tests on pull requests and `main` may run arm64 Linux binaries
+  under the owned emulator. It never counts as qualification, release, parity,
+  performance or memory-ordering evidence; all of that stays native.
 - **Active, `crabc-rs` only:** the macOS/AArch64 libSystem backend for
   `crabc-rs` (`aarch64-apple-darwin`, macOS 26.6 or newer), admitted by the owner
   on 2026-11-27 under [CRAB-7](rfc/CRAB-7-macos-libsystem-backend.md). It runs

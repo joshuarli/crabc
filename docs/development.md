@@ -117,6 +117,31 @@ and the result must match the `AARCH64_CORE_IMAGE_ID` pin in
 fetched as described in
 [CRAB-8](rfc/CRAB-8-linux-aarch64-feature-completion.md).
 
+### Emulated arm64 regression check
+
+The `arm64-emulated` workflow is the one exception to native runs. It cross-builds
+the `crabc-rs` tests as static arm64 binaries on x86-64 and runs them under
+[arm64emu-user](https://github.com/laputa-systems/arm64emu-user), at the commit
+pinned in `scripts/arm64-emulated/run.xsh`. It is a regression check only: it never
+counts as qualification, release, parity, performance or memory-ordering
+evidence. `scripts/arm64-emulated/expected.tsv` lists the results that are not
+passes, each with its reason. The same command runs the check locally on x86-64;
+on arm64 Linux it runs the same binaries natively in the same container image:
+
+```sh
+sh bootstrap/buildlib-tasks scripts/arm64-emulated/run.xsh --only=x86_64_chroot
+```
+
+When it fails:
+
+1. An `unsupported` line or exit 70 is a gap in the emulator. Report it in
+   arm64emu-user.
+2. For any other difference, run the printed command on native arm64 Linux.
+3. If the test fails there too, it is a crabc bug. If it passes there, it is an
+   emulator defect: report it in arm64emu-user with the binary and both commits.
+
+Do not add an emulator defect to `expected.tsv`.
+
 ## Optional
 
 | Tool | Use | How to get it |
