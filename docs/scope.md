@@ -11,14 +11,14 @@ What crabc builds, what it deliberately does not, and which source decides a
 disagreement. [AGENTS.md](../AGENTS.md) carries the one-line form of each rule;
 this file owns the detail. [The roadmap](roadmap.md) owns the active work.
 
-## Current campaign
+## Feature-completion campaign (historical)
 
 **2026-11-12: complete the selected features first, with independent work in
-parallel. All performance and memory-efficiency gates are waived until that
-milestone.** The F0–F3 sequence (now the [F0–F3 record](roadmap.md#f0f3-record)) superseded the October 30
-simplification-first and serial-lane restrictions. Missing selected capabilities,
-integration and behavior coverage are authorized work; unrelated product/target
-expansion is not.
+parallel, and waive all performance and memory-efficiency gates until that
+milestone.** F2, the milestone, was [accepted on 2026-12-01](roadmap.md#f2-acceptance).
+The F0–F3 sequence (now the [F0–F3 record](roadmap.md#f0f3-record)) superseded the October 30
+simplification-first and serial-lane restrictions, and the native campaign
+superseded it in turn.
 
 Use the pinned C mimalloc v3.5.0 backend. Its crabc integration is open for
 functional work and focused correctness fixes without waiting for an aggregate
@@ -101,9 +101,9 @@ means:
 
 Tests and source establish behavior; generated reports measure it. Reconcile
 contradictions: neither stale prose nor an assertion in a report waives a
-requirement. The owner's November 12 D23/D24 decisions waive cost gates and
-require parallel feature work; they supersede older simplification/serial and
-performance-first instructions, including shared skill scheduling defaults.
+requirement. The owner's November 12 D23/D24 decisions ended with F2; the owner's
+December 12 waiver in [the roadmap](roadmap.md) governs timing and performance
+gates now.
 The owner's 2026-11-27 direction reopens the Rust allocator port; CRAB-8 governs AArch64 and CRAB-7 governs the macOS facade backend.
 
 Oracles:
@@ -230,13 +230,13 @@ budget. Preserve one owner for each process-global state across product images.
 
 ## Performance
 
-All time/CPU, throughput/latency, instruction, syscall-count, allocation,
-RSS/PSS/peak-memory and footprint gates are waived until full selected native
-feature completeness. The old numerical simplification budgets and mandatory
+Timing and performance gates are waived until further notice by the owner's
+2026-12-12 decision in [the roadmap](roadmap.md), which replaced the
+[D23 waiver](roadmap.md#performance-waiver-d23) that ended with F2. The old numerical simplification budgets and mandatory
 before/after measurements cannot delay feature acceptance. A resource regression
 is recorded honestly if observed; it is not a new prerequisite or optimization
-assignment. Existing performance collection/checking code and thresholds remain
-for the later F3 phase, with `performance.release` explicitly deferred in F0–F2.
+assignment. `performance.release` was deferred in F0–F2, and F3 was superseded
+before it completed; the collection and checking code remains.
 
 Implement straightforward complete semantics first. Optional measurements must
 stay off the feature path; unavailable counters, a busy host or absent cgroup

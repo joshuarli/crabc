@@ -22,17 +22,18 @@ a fallback.
 
 ## Current authorization and implementation status
 
-**D23, 2026-11-12: every performance and memory-efficiency gate is waived until
-full selected native feature completeness.** This includes time/CPU, throughput,
-latency, retired instructions, syscall counts, allocation/retention, RSS/PSS,
-cgroup peaks and footprint, as well as the earlier numerical simplification
-budgets. No pre/post measurement is required for a feature change. Missing PMUs,
-quiet-host windows, matched performance compilers or cgroup delegation cannot
-block feature work or occupy the correctness queue.
+**Owner waiver, 2026-12-12: timing and performance gates are waived until
+further notice.** [The roadmap](../roadmap.md) owns the waiver and the bounded
+measurements it still allows. It replaced [D23](../roadmap.md#performance-waiver-d23),
+which waived every performance and memory-efficiency gate until the
+[F2 milestone](../roadmap.md#f2-acceptance), accepted on 2026-12-01. No pre/post
+measurement is required for a feature change. Missing PMUs, quiet-host windows,
+matched performance compilers or cgroup delegation cannot block feature work or
+occupy the correctness queue.
 
 Default qualification uses the seven-gate `correctness` profile and explicitly
 defers `performance.release`. Full benchmarking, optimization and the eight-gate
-`full` profile belong to F3, after the [F2 milestone](../roadmap.md#f2-acceptance).
+`full` profile belonged to F3, which the native campaign superseded.
 Optional bounded diagnostics may use existing tooling, but cannot gate a slice,
 stop other workers for a quiet host or become a benchmark-infrastructure project.
 Observed failures remain failures in their own reports; waived is not passed.
