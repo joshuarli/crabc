@@ -345,7 +345,7 @@ def main() -> None:
         print(f"{name}: first={observation['first_half_max']} "
               f"second={observation['second_half_max']} "
               f"exceeds_ten_percent={observation['exceeds_ten_percent']} "
-              f"plateau_exceeds_ten_percent={observation['page_map_stability']['exceeds_ten_percent']}",
+              f"plateau_exceeds_twenty_percent={observation['page_map_stability']['exceeds_twenty_percent']}",
               flush=True)
     print(f"raw diagnostic: {artifacts}")
 
