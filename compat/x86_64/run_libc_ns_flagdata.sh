@@ -177,12 +177,12 @@ selected_member="$(extract_selected_member "$archive" "$selected_members" \
     -Wl,--gc-sections -Wl,--no-undefined compat/x86_64/libc_ns_flagdata_probe.c \
     compat/x86_64/libc_ns_flagdata_start.S "$selected_member" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d "$candidate" >"$candidate_disassembly"
-grep -Eq '[[:space:]][R][[:space:]]_ns_flagdata$' <(nm -g --defined-only "$candidate") ||
+grep -Eq '[[:space:]][Rr][[:space:]]_ns_flagdata$' <(nm --defined-only "$candidate") ||
     fail "archive-free candidate does not retain read-only _ns_flagdata"
 candidate_size="$(awk '$4 == "OBJECT" && $5 == "GLOBAL" && $6 == "DEFAULT" && $8 == "_ns_flagdata" { print $3; exit }' "$candidate_symbols")"
 [ "$candidate_size" = 128 ] || fail "candidate _ns_flagdata does not retain its 128-byte ABI"

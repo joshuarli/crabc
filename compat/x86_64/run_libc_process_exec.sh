@@ -253,7 +253,7 @@ assert_static_candidate_shape() {
     local dynamic_path="$work_dir/$label.dynamic"
     local relocations_path="$work_dir/$label.relocations"
 
-    readelf --symbols --wide "$executable" >"$symbols_path"
+    linked_symbols "$executable" >"$symbols_path"
     readelf --program-headers --wide "$executable" >"$headers_path"
     readelf --dynamic --wide "$executable" >"$dynamic_path" || true
     readelf --relocs --wide "$executable" >"$relocations_path"
@@ -560,7 +560,7 @@ assert_static_candidate_shape "$work_dir/fexecve-only" fexecve-only
     -I"$ROOT_DIR/include" -Wl,-Map,"$candidate_map" \
     compat/x86_64/libc_process_exec_probe.c "$selected_archive" -o "$candidate"
 assert_static_candidate_shape "$candidate" candidate
-readelf --symbols --wide "$candidate" >"$work_dir/candidate.symbols"
+linked_symbols "$candidate" "$selected_archive" >"$work_dir/candidate.symbols"
 for symbol in execl execle execlp execv execve execvp __execvpe execvpe fexecve; do
     grep -Eq "[[:space:]]${symbol}$" "$work_dir/candidate.symbols" ||
         fail "candidate lacks $symbol"
@@ -606,9 +606,9 @@ done
     -static -fno-pie -no-pie -fno-builtin -fno-stack-protector \
     -I"$ROOT_DIR/include" -Wl,-Map,"$override_map" \
     compat/x86_64/libc_process_exec_probe.c "$selected_archive" \
-    -o "$override_candidate"
+    -Wl,--export-dynamic -o "$override_candidate"
 assert_static_candidate_shape "$override_candidate" strong-override
-readelf --symbols --wide "$override_candidate" >"$work_dir/strong-override.symbols"
+linked_symbols "$override_candidate" >"$work_dir/strong-override.symbols"
 assert_candidate_binding "$work_dir/strong-override.symbols" execvpe GLOBAL
 assert_candidate_binding "$work_dir/strong-override.symbols" __execvpe GLOBAL
 override_execvpe_value="$(symbol_value "$work_dir/strong-override.symbols" execvpe)"

@@ -192,12 +192,12 @@ selected_member="$(extract_selected_member "$archive" "$selected_members" \
     -Wl,--gc-sections -Wl,--no-undefined compat/x86_64/libc_in6addr_loopback_probe.c \
     compat/x86_64/libc_in6addr_loopback_start.S "$selected_member" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d "$candidate" >"$candidate_disassembly"
-grep -Eq '[[:space:]][R][[:space:]]in6addr_loopback$' <(nm -g --defined-only "$candidate") ||
+grep -Eq '[[:space:]][Rr][[:space:]]in6addr_loopback$' <(nm --defined-only "$candidate") ||
     fail "archive-free candidate does not retain read-only in6addr_loopback"
 candidate_size="$(awk '$4 == "OBJECT" && $5 == "GLOBAL" && $6 == "DEFAULT" && $8 == "in6addr_loopback" { print $3; exit }' "$candidate_symbols")"
 [ "$candidate_size" = 16 ] || fail "candidate in6addr_loopback does not retain its sixteen-byte ABI"

@@ -108,7 +108,7 @@ done
     -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     "$ROOT_DIR/compat/x86_64/owned_regex_compiler_probe.c" \
     "$ROOT_DIR/compat/x86_64/owned_regex_compiler_start.S" "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$work_dir/symbols"
+linked_symbols "$candidate" >"$work_dir/symbols"
 readelf --program-headers --wide "$candidate" >"$work_dir/headers"
 readelf --dynamic --wide "$candidate" >"$work_dir/dynamic" || true
 for symbol in regcomp regfree __crabc_x86_regex_cabi_malloc __crabc_x86_regex_cabi_calloc \

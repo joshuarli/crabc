@@ -163,6 +163,9 @@ mapfile -t selected_members < <(
         "${allocator_members[@]}" "${errno_members[@]}" "${backend_members[@]}" |
         sort -u
 )
+mapfile -t -O "${#selected_members[@]}" selected_members < <(
+    private_member_owners "$archive" "${selected_members[@]}"
+)
 mkdir "$selected_members_dir"
 (
     cd "$selected_members_dir"
@@ -180,7 +183,7 @@ fi
     -fno-stack-protector "${allocation_wrap_flags[@]}" -Wl,-Map,"$link_map" \
     compat/x86_64/libc_scandir_probe.c "$selected_archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

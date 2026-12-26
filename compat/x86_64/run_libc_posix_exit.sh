@@ -94,7 +94,7 @@ done
     -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     compat/x86_64/libc_posix_exit_probe.c \
     compat/x86_64/libc_posix_exit_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"
+linked_symbols "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true; readelf --relocs --wide "$candidate" >"$relocs"; objdump -d "$candidate" >"$disassembly"
 for selected in _exit _Exit; do
     grep -Eq "[[:space:]]${selected}$" "$symbols" \

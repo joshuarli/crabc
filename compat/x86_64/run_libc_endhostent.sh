@@ -128,7 +128,7 @@ done
     compat/x86_64/libc_endhostent_probe.c \
     compat/x86_64/libc_endhostent_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
@@ -152,8 +152,8 @@ if grep -Eq '[[:space:]](gethostent|sethostent|getnetent|setnetent|getaddrinfo|g
     "$candidate_symbols"; then
     fail "candidate exports an unselected netdb enumeration or resolver entry"
 fi
-host_address="$(nm -g --defined-only --format=posix "$candidate" | awk '$1 == "endhostent" && $2 == "T" { print $3; exit }')"
-net_address="$(nm -g --defined-only --format=posix "$candidate" | awk '$1 == "endnetent" && $2 == "W" { print $3; exit }')"
+host_address="$(awk '$8 == "endhostent" && $4 == "FUNC" && $5 == "GLOBAL" && $7 != "UND" { print $2; exit }' "$candidate_symbols")"
+net_address="$(awk '$8 == "endnetent" && $4 == "FUNC" && $5 == "WEAK" && $7 != "UND" { print $2; exit }' "$candidate_symbols")"
 [ -n "$host_address" ] || fail "candidate lacks strong endhostent"
 [ -n "$net_address" ] || fail "candidate lacks weak endnetent"
 [ "$host_address" = "$net_address" ] ||

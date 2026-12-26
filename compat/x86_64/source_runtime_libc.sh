@@ -65,6 +65,73 @@ build_source_runtime_libc() {
     rm -rf -- "$private"
 }
 
+# Print `readelf --symbols --wide` of a linked file, without the four LOCAL rows
+# that mold writes for itself in every static link. Three are undefined and one
+# has type TLS, so a check for unresolved symbols or for TLS would take them for
+# the program's own. MOLD_SYNTHETIC_UNDEFINED in static_product_contract.py holds
+# the same three undefined names. Row 0, which ELF reserves, is left out too:
+# with --export-dynamic mold gives it another symbol's name.
+#
+# linked_symbols FILE [ARCHIVE]
+#
+# mold also makes every other name of a static program LOCAL. A binding matters
+# to a link, so its authority is the archive. With ARCHIVE, a LOCAL function,
+# object or TLS row that has the name, type and size of a global or weak
+# definition in ARCHIVE shows the binding and visibility from there. A name that
+# ARCHIVE defines both ways shows the strong definition, as a link takes it. A name
+# that is only local there, or has two visibilities, stays LOCAL.
+linked_symbols() {
+    {
+        if [ "$#" -gt 1 ]; then readelf --symbols --wide "$2"; fi
+        printf '%s\n' '== linked =='
+        readelf --symbols --wide "$1"
+    } | awk '
+        $0 == "== linked ==" { linked = 1; next }
+        !linked {
+            if (($5 == "GLOBAL" || $5 == "WEAK") && $7 != "UND" && NF == 8) {
+                key = $8 SUBSEP $4 SUBSEP $3
+                here = $5 " " $6
+                if (!(key in binding) || ($5 == "GLOBAL" && binding[key] ~ /^WEAK/)) binding[key] = here
+                else if (binding[key] != here && !($5 == "WEAK" && binding[key] ~ /^GLOBAL/)) binding[key] = "LOCAL"
+            }
+            next
+        }
+        $1 == "0:" { next }
+        $5 == "LOCAL" && (($7 == "UND" && ($8 == "_PROCEDURE_LINKAGE_TABLE_" || $8 == "__rela_iplt_start" || $8 == "__rela_iplt_end")) ||
+                          $8 == "_TLS_MODULE_BASE_") { next }
+        $5 == "LOCAL" && $7 != "UND" && $4 != "NOTYPE" && ($8 SUBSEP $4 SUBSEP $3) in binding && binding[$8 SUBSEP $4 SUBSEP $3] != "LOCAL" {
+            split(binding[$8 SUBSEP $4 SUBSEP $3], from_archive, " ")
+            $5 = from_archive[1]; $6 = from_archive[2]
+        }
+        { print }'
+}
+
+# Print the members of ARCHIVE that MEMBER... need for Crabc's own private names,
+# and that those need in turn. A check that links a few members with pinned musl
+# still has to name each member that it takes a public C function from.
+private_member_owners() {
+    local archive="$1"
+    shift
+    nm -A -P "$archive" | awk -v chosen="$*" '
+        {
+            member = $1; sub(/^.*\[/, "", member); sub(/\]:$/, "", member)
+            if ($2 !~ /^(_R|__crabc_|crabc_)/) next
+            if ($3 == "U") needs[member] = needs[member] " " $2
+            else if ($3 ~ /^[A-Z]$/) owner[$2] = member
+        }
+        END {
+            count = split(chosen, queue, " ")
+            for (i = 1; i <= count; i++) selected[queue[i]] = 1
+            for (i = 1; i <= count; i++) {
+                total = split(needs[queue[i]], names, " ")
+                for (j = 1; j <= total; j++) {
+                    found = owner[names[j]]
+                    if (found != "" && !(found in selected)) { selected[found] = 1; queue[++count] = found; print found }
+                }
+            }
+        }'
+}
+
 source_runtime_expected_static_surface() {
     local contract="$1" output="$2" arch="$3"
     {

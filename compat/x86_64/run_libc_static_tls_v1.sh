@@ -191,7 +191,7 @@ fi
     compat/x86_64/libc_static_tls_v1_peer.c \
     compat/x86_64/libc_static_tls_v1_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --file-header --wide "$candidate" >"$candidate_file_header"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
@@ -206,7 +206,7 @@ grep -Eq 'GLOBAL +HIDDEN +.*__crabc_x86_static_tls_bootstrap$' "$candidate_symbo
     fail "candidate bootstrap visibility drifted"
 for tls_symbol in initial_tls_value tbss high_alignment_initialized \
     peer_initial_tls_value peer_tbss peer_high_alignment_tbss; do
-    grep -Eq "TLS +GLOBAL +.*${tls_symbol}$" "$candidate_symbols" ||
+    grep -Eq "TLS +(GLOBAL|LOCAL) +.*${tls_symbol}$" "$candidate_symbols" ||
         fail "candidate lacks TLS symbol ${tls_symbol}"
 done
 unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols")"

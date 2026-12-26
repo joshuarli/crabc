@@ -169,7 +169,7 @@ selected_member="$(extract_selected_member "$archive" "$selected_members" \
     -Wl,--gc-sections -Wl,--no-undefined compat/x86_64/libc_aio_error_probe.c \
     compat/x86_64/libc_aio_error_start.S "$selected_member" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

@@ -55,7 +55,7 @@ assert_static_closure() {
     local disassembly_path="$work_dir/${label}-disassembly"
     local errno_disassembly="$work_dir/${label}-errno-disassembly"
 
-    readelf --symbols --wide "$candidate_path" >"$symbols_path"
+    linked_symbols "$candidate_path" >"$symbols_path"
     readelf --program-headers --wide "$candidate_path" >"$headers_path"
     readelf --dynamic --wide "$candidate_path" >"$dynamic_path" || true
     readelf --relocs --wide "$candidate_path" >"$relocs_path"
@@ -140,7 +140,7 @@ done
     compat/x86_64/libc_fchdir_probe.c \
     compat/x86_64/libc_fchdir_start.S "$archive" -o "$candidate"
 assert_static_closure "$candidate" candidate
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 grep -Eq '[[:space:]]fchdir$' "$candidate_symbols" ||
     fail "candidate lacks fchdir"
 if grep -Eq '[[:space:]](chdir|getcwd|fcntl|open|openat|readlink|mount|umount)$' \

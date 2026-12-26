@@ -258,7 +258,7 @@ mapfile -t reconstructed_members < <(ar t "$selected_archive" | sort -u)
     -Wl,-Map,"$candidate_map" compat/x86_64/libc_uchar_stateful_probe.c \
     compat/x86_64/libc_uchar_stateful_start.S "$selected_archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

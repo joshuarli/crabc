@@ -618,6 +618,32 @@ class X86ParityLedgerTests(unittest.TestCase):
             )
 
 
+    def test_a_foundation_family_needs_a_verified_record(self) -> None:
+        verified = {"state": "verified", "command": "passes", "scope": "fixture"}
+        failing = {"state": "failing", "command": "fails", "scope": "fixture"}
+        ledger.require_evidence([verified, failing], "family", "foundation-verified")
+        with self.assertRaisesRegex(ledger.LedgerError, "must be entirely verified"):
+            ledger.require_evidence([failing], "family", "foundation-verified")
+        # One artifact or slice may rest on a single check that fails.
+        ledger.require_evidence_state([failing], "artifact", "verified")
+        with self.assertRaisesRegex(ledger.LedgerError, "must be entirely verified"):
+            ledger.require_evidence_state([failing, {**verified, "state": "required"}], "artifact", "verified")
+
+
+    def test_failing_records_and_the_list_of_failing_checks_agree(self) -> None:
+        def ledger_with(state: str, command: str) -> dict[str, object]:
+            return {"family": [{"native_evidence": [{"state": state, "command": command}]}]}
+
+        with mock.patch.object(ledger, "KNOWN_FAILING_COMMANDS", {"fails"}):
+            for state, command in (("verified", "passes"), ("failing", "fails"), ("required", "fails")):
+                ledger.require_listed_failures(ledger_with(state, command), "")
+            for state, command in (("verified", "fails"), ("failing", "passes")):
+                with self.subTest(state), self.assertRaisesRegex(
+                    ledger.LedgerError, r"family\[0\]\.native_evidence\[0\]\.state is " + state
+                ):
+                    ledger.require_listed_failures(ledger_with(state, command), "")
+
+
     def test_allocator_wrapper_stays_mixed_runtime_and_non_promoting(self) -> None:
         data = self.data()
         family = self.family(data, "libc.posix-runtime")
@@ -1157,7 +1183,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         assert isinstance(dirent, dict)
         self.assertEqual(dirent["kind"], "compile-only")
         self.assertEqual(
-            dirent["headers"], ["include/dirent.h", "include/stddef.h"]
+            dirent["headers"], ["include/dirent.h", "include/stddef.h", "include/sys/dir.h"]
         )
         self.assertEqual(
             dirent["sources"],

@@ -124,7 +124,7 @@ grep -Eq '[[:space:]][TW][[:space:]]posix_spawnattr_setschedpolicy$' "$archive_s
     compat/x86_64/libc_posix_spawnattr_setschedpolicy_probe.c \
     compat/x86_64/libc_posix_spawnattr_setschedpolicy_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

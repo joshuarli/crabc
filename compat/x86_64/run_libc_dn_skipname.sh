@@ -172,12 +172,12 @@ selected_member="$(extract_selected_member "$archive" "$selected_members" \
     -Wl,--gc-sections -Wl,--no-undefined compat/x86_64/libc_dn_skipname_probe.c \
     compat/x86_64/libc_dn_skipname_start.S "$selected_member" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d --disassemble=dn_skipname "$candidate" >"$candidate_disassembly"
-grep -Eq '[[:space:]][T][[:space:]]dn_skipname$' <(nm -g --defined-only "$candidate") ||
+grep -Eq '[[:space:]]FUNC[[:space:]]+GLOBAL[[:space:]]+DEFAULT[[:space:]]+[0-9]+[[:space:]]dn_skipname$' "$candidate_symbols" ||
     fail "archive-free candidate does not retain dn_skipname"
 unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols")"
 if [ -n "$unresolved_symbols" ]; then

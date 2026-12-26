@@ -37,6 +37,7 @@ from selected_header_install_projection import (  # noqa: E402
     load_contract as load_selected_header_install_projection_contract,
 )
 import run_qualification_manifest as qualification_manifest_runner  # noqa: E402
+import standalone_checks  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -507,7 +508,10 @@ ALLOWED_CATEGORIES = {
     "promotion-gate",
 }
 ALLOWED_STATUSES = {"foundation-verified", "planned"}
-ALLOWED_EVIDENCE_STATES = {"verified", "required"}
+ALLOWED_EVIDENCE_STATES = {"verified", "required", "failing"}
+KNOWN_FAILING_COMMANDS = {
+    f"./{standalone_checks.DISPATCHER} {check}" for check in standalone_checks.failing(standalone_checks.ROOT)
+}
 KNOWN_AARCH64_GATES = {
     "abi-probe",
     "build",
@@ -3047,9 +3051,27 @@ def evidence_records(
                 f"{item_location}.command duplicates a native evidence command",
             )
             commands.add(command)
-        states.add(state)
+        # A failing record claims nothing, so it does not count as a state here.
+        if state != "failing":
+            states.add(state)
         records.append(entry)
     return records, states
+
+
+def require_listed_failures(value: Any, location: str) -> None:
+    """Require the failing records and the list of failing checks to agree."""
+    if isinstance(value, list):
+        for index, entry in enumerate(value):
+            require_listed_failures(entry, f"{location}[{index}]")
+    elif isinstance(value, Mapping):
+        if "state" in value and "command" in value:
+            state = value["state"]
+            require(
+                state == "required" or (state == "failing") == (value["command"] in KNOWN_FAILING_COMMANDS),
+                f"{location}.state is {state}, but {standalone_checks.FAILING} says otherwise",
+            )
+        for key, entry in value.items():
+            require_listed_failures(entry, f"{location}.{key}" if location else key)
 
 
 def require_evidence_state(
@@ -3062,7 +3084,7 @@ def require_evidence_state(
     """Require one evidence state without promoting its owning family."""
     require(expected_state in ALLOWED_EVIDENCE_STATES, f"{location} has invalid expected state")
     records, states = evidence_records(value, location, unique_commands=unique_commands)
-    require(states == {expected_state}, f"{location} must be entirely {expected_state}")
+    require(states <= {expected_state}, f"{location} must be entirely {expected_state}")
     return records, states
 
 
@@ -3074,11 +3096,13 @@ def require_evidence(
     A planned family may contain evidence that has already run as well as
     evidence still required.  Its ``status`` and the family-specific
     completion predicates remain the only promotion boundary.  Once a family
-    is ``foundation-verified``, every family evidence record must be verified.
+    is ``foundation-verified``, every family evidence record must be verified or
+    listed as failing, and at least one must be verified.
     """
     require(status in ALLOWED_STATUSES, f"{location} has invalid family status")
     records, states = evidence_records(value, location)
     if status == "foundation-verified":
+        # Failing records are not in the set, so at least one must be verified.
         require(states == {"verified"}, f"{location} must be entirely verified")
     return records, states
 
@@ -5222,6 +5246,8 @@ def _validate_ledger(
     used_gates = {gate for family in families for gate in family["aarch64_gates"]}
     missing_dispatch = sorted(gate for gate in used_gates if f"    {gate})" not in dispatch_source and f"    {gate}|" not in dispatch_source)
     require(not missing_dispatch, f"AArch64 gate dispatch does not contain: {', '.join(missing_dispatch)}")
+
+    require_listed_failures(data, "")
 
     return {
         "schema": EXPECTED_SCHEMA,

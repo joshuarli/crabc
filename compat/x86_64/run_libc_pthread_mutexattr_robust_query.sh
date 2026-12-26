@@ -143,7 +143,7 @@ fi
     compat/x86_64/libc_pthread_mutexattr_robust_query_probe.c \
     compat/x86_64/libc_pthread_mutexattr_robust_query_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 cp "$candidate_symbols" "$evidence_dir/candidate-symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

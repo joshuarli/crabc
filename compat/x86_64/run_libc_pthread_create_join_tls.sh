@@ -181,8 +181,8 @@ fi
     compat/x86_64/libc_pthread_create_join_tls_start.S "$archive" \
     -o "$candidate_membarrier_override"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
-readelf --symbols --wide "$candidate_membarrier_override" >"$candidate_membarrier_override_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
+linked_symbols "$candidate_membarrier_override" >"$candidate_membarrier_override_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
@@ -192,8 +192,8 @@ for symbol in __errno_location __crabc_x86_static_tls_bootstrap \
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" \
         || fail "candidate does not define ${symbol}"
 done
-# The final static link localizes the archive's hidden weak fallback.
-grep -Eq 'FUNC +(WEAK +DEFAULT|LOCAL +HIDDEN) +.*__membarrier_init$' "$candidate_symbols" \
+# The archive's fallback is weak and hidden.
+grep -Eq 'FUNC +WEAK +HIDDEN +.*__membarrier_init$' "$candidate_symbols" \
     || fail 'candidate lost the __membarrier_init fallback binding'
 # musl spells pthread_create as a weak alias of __pthread_create, and the
 # final static link localizes it; any defined binding shows the archive member

@@ -354,7 +354,7 @@ readonly LINKER="$(python3 -B "$ROOT_DIR/compat/x86_64/native_rustc.py" mold)"
 grep -F "$builtins_archive(crabc-builtins.o)" "$link_map" | grep -F __popcountdi2 >/dev/null ||
     fail "candidate did not select __popcountdi2 from the owned compiler helper archive"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

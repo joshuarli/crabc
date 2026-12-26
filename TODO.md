@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 58
+Next: 60
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -119,11 +119,11 @@ Next: 58
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-53 · P2 · Standalone `libc-*` checks fail on main
+### CRAB-53 · P2 · Some standalone `libc-*` checks fail
 
 - **Area:** Qualification
-- **Where:** compat/x86_64/run_libc_*.sh, compat/x86_64/source_runtime_libc.sh
-- **Problem:** Eight of eight sampled `./scripts/dev-x86_64.sh libc-*` commands exit 1 at `9beb7831a`: byte-strings, ctype, dn-expand, inet-address, qsort, resolver-runtime, stateful-byte-strings and strtok. They fail on symbol and link rules before or instead of comparing behavior. For example, the objects refer to Rust's debug precondition checks, or `inet_aton` is no longer weak. No gate runs these commands, and `parity.toml` cites them as native evidence.
-- **Recommendation:** Run all of them once and list which fail. Then retire the ones whose cases an installed-product gate runs, and repair or relabel the rest.
+- **Where:** compat/x86_64/standalone_checks_failing.tsv, compat/x86_64/run_libc_*.sh
+- **Problem:** 18 of the 361 `./scripts/dev-x86_64.sh libc-*` commands fail. The list gives a reason for each. In five the pinned musl program fails before Crabc runs. Most of the others forbid or require a name or an instruction that has changed since.
+- **Recommendation:** Repair one group at a time. Test each repaired check against a break of what it guards. Take each repaired check off the list and set its `parity.toml` record to `verified`.
 - **Fix with:** test-audit
-- **Effort:** L
+- **Effort:** M

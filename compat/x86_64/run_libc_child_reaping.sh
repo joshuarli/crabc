@@ -96,7 +96,7 @@ done
     -fno-pie -no-pie -ffreestanding -fno-builtin -fno-stack-protector \
     -Wl,-e,_start -Wl,--no-undefined compat/x86_64/libc_child_reaping_probe.c \
     compat/x86_64/libc_child_reaping_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"
+linked_symbols "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true; readelf --relocs --wide "$candidate" >"$relocs"; objdump -d "$candidate" >"$disassembly"
 for symbol in __errno_location wait waitpid waitid; do
     grep -Eq "[[:space:]]${symbol}$" "$symbols" || fail "candidate lacks $symbol"

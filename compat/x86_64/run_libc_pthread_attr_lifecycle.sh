@@ -85,7 +85,7 @@ for symbol in pthread_mutexattr_init pthread_mutexattr_destroy pthread_condattr_
 done
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_PTHREAD_ATTR_LIFECYCLE_FREESTANDING -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined compat/x86_64/libc_pthread_attr_lifecycle_probe.c compat/x86_64/libc_pthread_attr_lifecycle_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

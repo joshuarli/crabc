@@ -72,6 +72,11 @@ check() {
         echo "ok   $*"
     else
         echo "FAIL $*"; grep -E '^error' "$work/tmp/rust-check.log" | head -5; status=1
+        # A compiler that is killed or cannot start prints no error of its own.
+        # Cargo gives its signal or exit status after a very long command line.
+        sed -n "s/^  process didn't exit successfully: .*\` (/       a compiler process ended with (/p" \
+            "$work/tmp/rust-check.log" | head -5
+        tail -n 12 "$work/tmp/rust-check.log" | cut -c1-300
     fi
 }
 if [ "$arch" = x86_64 ]; then

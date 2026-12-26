@@ -33,12 +33,12 @@ assert_selected_c_abi_surface() {
 
 assert_static_closure() {
     local candidate_path="$1"
-    readelf --symbols --wide "$candidate_path" >"$candidate_symbols"
+    linked_symbols "$candidate_path" >"$candidate_symbols"
     readelf --program-headers --wide "$candidate_path" >"$candidate_program_headers"
     readelf --dynamic --wide "$candidate_path" >"$candidate_dynamic" || true
     readelf --relocs --wide "$candidate_path" >"$candidate_relocations"
     objdump -d "$candidate_path" >"$candidate_disassembly"
-    if awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols" | grep . >/dev/null; then
+    if awk '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && $8 == "__crabc_x86_64_fixed_graph_dlfcn_v1") { print }' "$candidate_symbols" | grep . >/dev/null; then
         fail "candidate has unresolved symbols"
     fi
     if grep -Eq 'Requesting program interpreter|INTERP|NEEDED' \

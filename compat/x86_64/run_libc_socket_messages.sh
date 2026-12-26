@@ -161,7 +161,7 @@ fi
     -Wl,--no-undefined compat/x86_64/libc_socket_messages_probe.c \
     compat/x86_64/libc_socket_messages_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
@@ -174,7 +174,7 @@ done
 if grep -Eq "[[:space:]][TW][[:space:]]ioctl$" "$candidate_symbols"; then
     fail "socket-message candidate unexpectedly pulls generic ioctl"
 fi
-unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols")"
+unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && $8 == "__crabc_x86_64_fixed_graph_dlfcn_v1") { print }' "$candidate_symbols")"
 [ -z "$unresolved_symbols" ] || fail "candidate retains an unresolved symbol"
 if grep -Eq 'Requesting program interpreter|INTERP' "$candidate_program_headers" ||
     grep -Eq 'NEEDED' "$candidate_dynamic"; then

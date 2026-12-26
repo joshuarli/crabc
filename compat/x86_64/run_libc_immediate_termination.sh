@@ -84,7 +84,7 @@ done
     -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     compat/x86_64/libc_immediate_termination_probe.c \
     compat/x86_64/libc_immediate_termination_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"
+linked_symbols "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true; readelf --relocs --wide "$candidate" >"$relocs"; objdump -d "$candidate" >"$disassembly"
 grep -Eq '[[:space:]]_Exit$' "$symbols" || fail "candidate lacks _Exit"
 if awk '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && ($8 == "_PROCEDURE_LINKAGE_TABLE_" || $8 == "__rela_iplt_start" || $8 == "__rela_iplt_end")) { print }' "$symbols" | grep . >/dev/null; then fail "candidate has unresolved symbols"; fi

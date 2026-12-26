@@ -96,7 +96,7 @@ headers="$work_dir/candidate-program-headers"
 dynamic="$work_dir/candidate-dynamic"
 relocs="$work_dir/candidate-relocations"
 disassembly="$work_dir/candidate-disassembly"
-readelf --symbols --wide "$candidate" >"$symbols"
+linked_symbols "$candidate" >"$symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"

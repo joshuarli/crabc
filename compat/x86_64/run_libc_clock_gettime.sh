@@ -118,7 +118,7 @@ grep -Eq 'R_X86_64_TPOFF(32|64)?' "$work_dir/archive-relocations" || fail "archi
 if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$work_dir/archive-relocations"; then fail "archive selects dynamic TLS or unowned dependency"; fi
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_CLOCK_GETTIME_FREESTANDING -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined compat/x86_64/libc_clock_gettime_probe.c compat/x86_64/libc_clock_gettime_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$work_dir/candidate-symbols"
+linked_symbols "$candidate" >"$work_dir/candidate-symbols"
 readelf --program-headers --wide "$candidate" >"$work_dir/candidate-program-headers"
 readelf --dynamic --wide "$candidate" >"$work_dir/candidate-dynamic" || true
 readelf --relocs --wide "$candidate" >"$work_dir/candidate-relocations"

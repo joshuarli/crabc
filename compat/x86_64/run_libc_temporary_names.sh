@@ -406,6 +406,13 @@ for dependency_member in "${temp_name_random_members[@]}" \
         fail "temporary-name owner unexpectedly shares a closure dependency object"
 done
 
+mapfile -t private_members < <(
+    private_member_owners "$featured_archive" "${tmpnam_members[0]}" \
+        "${temp_name_random_members[@]}" "${raw_syscall_members[@]}" \
+        "${strdup_members[0]}" "${allocator_members[0]}" \
+        "${errno_members[0]}" "${memcpy_members[0]}" \
+        "${strlen_members[0]}" "${backend_members[0]}"
+)
 mkdir "$work_dir/selected-members"
 (
     cd "$work_dir/selected-members"
@@ -413,12 +420,12 @@ mkdir "$work_dir/selected-members"
         "${temp_name_random_members[@]}" "${raw_syscall_members[@]}" \
         "${strdup_members[0]}" "${allocator_members[0]}" \
         "${errno_members[0]}" "${memcpy_members[0]}" \
-        "${strlen_members[0]}" "${backend_members[0]}"
+        "${strlen_members[0]}" "${backend_members[0]}" "${private_members[@]}"
     ar crs "$selected_archive" "${tmpnam_members[0]}" \
         "${temp_name_random_members[@]}" "${raw_syscall_members[@]}" \
         "${strdup_members[0]}" "${allocator_members[0]}" \
         "${errno_members[0]}" "${memcpy_members[0]}" \
-        "${strlen_members[0]}" "${backend_members[0]}"
+        "${strlen_members[0]}" "${backend_members[0]}" "${private_members[@]}"
 )
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE \
@@ -427,7 +434,7 @@ mkdir "$work_dir/selected-members"
     compat/x86_64/libc_temporary_names_probe.c "$selected_archive" \
     -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

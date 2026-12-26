@@ -122,7 +122,7 @@ grep -Eq '[[:space:]]T[[:space:]]strsignal$' "$archive_symbols" ||
     compat/x86_64/libc_strsignal_probe.c \
     compat/x86_64/libc_strsignal_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
@@ -220,7 +220,7 @@ fi
     "$errno_start" "$archive" -o "$errno_candidate"
 readelf --program-headers --wide "$errno_candidate" >"$errno_headers"
 readelf --dynamic --wide "$errno_candidate" >"$errno_dynamic" || true
-readelf --symbols --wide "$errno_candidate" >"$errno_symbols"
+linked_symbols "$errno_candidate" "$archive" >"$errno_symbols"
 read -r tls_filesz tls_memsz tls_alignment < <(
     awk '$1 == "TLS" { print $5, $6, $NF; exit }' "$errno_headers"
 ) || fail "errno fixture lacks a parsable initial TLS segment"

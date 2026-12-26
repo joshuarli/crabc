@@ -171,7 +171,7 @@ fi
     -Wl,-u,__ldso_atfork -Wl,-u,__aio_atfork \
     compat/x86_64/libc_pthread_atfork_probe.c \
     compat/x86_64/libc_pthread_atfork_start.S "$archive" -o "$candidate_aio_hook"
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
@@ -187,7 +187,7 @@ grep -Eq 'FUNC +WEAK +HIDDEN +.*__ldso_atfork$' "$candidate_symbols" ||
     fail 'candidate lost musl weak __ldso_atfork binding'
 grep -Eq 'FUNC +WEAK +DEFAULT +.*__aio_atfork$' "$candidate_symbols" ||
     fail 'candidate lost musl weak __aio_atfork binding'
-readelf --symbols --wide "$candidate_loader_hook" >"$work_dir/candidate-loader-hook-symbols"
+linked_symbols "$candidate_loader_hook" >"$work_dir/candidate-loader-hook-symbols"
 awk '$4 == "FUNC" && $5 == "GLOBAL" && $6 == "DEFAULT" && $7 != "UND" && $8 == "fork" { found=1 } END { exit found ? 0 : 1 }' \
     "$work_dir/candidate-loader-hook-symbols" ||
     fail 'caller override did not extract the archive fork member'
@@ -196,7 +196,7 @@ grep -Eq 'FUNC +GLOBAL +HIDDEN +.*__ldso_atfork$' "$work_dir/candidate-loader-ho
 if grep -Eq 'FUNC +WEAK +HIDDEN +.*__ldso_atfork$' "$work_dir/candidate-loader-hook-symbols"; then
     fail 'caller override retained the archive weak __ldso_atfork binding'
 fi
-readelf --symbols --wide "$candidate_aio_hook" >"$work_dir/candidate-aio-hook-symbols"
+linked_symbols "$candidate_aio_hook" >"$work_dir/candidate-aio-hook-symbols"
 for symbols_path in "$candidate_symbols" \
     "$work_dir/candidate-loader-hook-symbols" \
     "$work_dir/candidate-aio-hook-symbols"; do

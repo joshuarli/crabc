@@ -130,7 +130,7 @@ done
     -fno-stack-protector -Wl,--gc-sections -Wl,-e,_start -Wl,--no-undefined \
     compat/x86_64/libc_stdio_permanent_status_probe.c \
     compat/x86_64/libc_stdio_permanent_status_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

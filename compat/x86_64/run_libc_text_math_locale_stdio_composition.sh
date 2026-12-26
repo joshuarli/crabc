@@ -125,7 +125,7 @@ fi
     compat/x86_64/libc_text_math_locale_stdio_composition_probe.c \
     compat/x86_64/libc_text_math_locale_stdio_composition_start.S "$archive" \
     -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"
+linked_symbols "$candidate" >"$symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"

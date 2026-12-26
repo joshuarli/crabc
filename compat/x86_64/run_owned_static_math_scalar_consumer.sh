@@ -154,7 +154,7 @@ done
 	-fno-builtin -frounding-math -fno-stack-protector -Wl,-e,_start \
 	-Wl,--no-undefined -Wl,--gc-sections "$probe" "$start" "$raw_members"/*.o \
 	-o "$candidate_raw"
-readelf --symbols --wide "$candidate_raw" >"$candidate_symbols"
+linked_symbols "$candidate_raw" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate_raw" >"$headers"
 readelf --dynamic --wide "$candidate_raw" >"$dynamic" || true
 readelf --relocs --wide "$candidate_raw" >"$relocs"
@@ -277,7 +277,7 @@ PY
 	readelf --file-header --wide "$candidate" >"$file_header"
 	readelf --program-headers --wide "$candidate" >"$program_headers"
 	readelf --dynamic --wide "$candidate" >"$installed_dynamic" || true
-	readelf --symbols --wide "$candidate" >"$symbols"
+	linked_symbols "$candidate" "$archive" >"$symbols"
 	readelf --relocs --wide "$candidate" >"$relocations"
 	grep -Eq 'Machine:[[:space:]]+Advanced Micro Devices X86-64' "$file_header" ||
 		fail "${label} installed candidate is not EM_X86_64"
@@ -294,7 +294,7 @@ PY
 			;;
 	esac
 	if grep -Eq 'Requesting program interpreter|INTERP' "$program_headers" ||
-		grep -Eq 'NEEDED|JMPREL|PLTGOT' "$installed_dynamic"; then
+		grep -Eq 'NEEDED|JMPREL' "$installed_dynamic"; then
 		fail "${label} installed candidate selected dynamic runtime state"
 	fi
 	if awk '$7 == "UND" && NF >= 8 { print }' "$symbols" | grep . >/dev/null; then

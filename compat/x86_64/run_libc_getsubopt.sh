@@ -112,7 +112,7 @@ fi
 if readelf --dynamic --wide "$reference" | grep -Eq 'NEEDED'; then
     fail "pinned-musl reference unexpectedly requires a shared library"
 fi
-nm --defined-only "$reference" | grep -Eq '[[:space:]][TW][[:space:]]getsubopt$' ||
+nm --defined-only "$reference" | grep -Eq '[[:space:]][TtW][[:space:]]getsubopt$' ||
     fail "pinned-musl static reference does not define getsubopt"
 env -i LC_ALL=C TZ=UTC "$reference" || fail "pinned-musl getsubopt fixture failed"
 
@@ -131,7 +131,7 @@ grep -Eq '[[:space:]][TW][[:space:]]getsubopt$' "$archive_symbols" ||
     compat/x86_64/libc_getsubopt_probe.c compat/x86_64/libc_getsubopt_start.S \
     "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

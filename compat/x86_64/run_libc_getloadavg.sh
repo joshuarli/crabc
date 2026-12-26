@@ -168,7 +168,7 @@ assert_archive_public_sysinfo_edge
     -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined -Wl,--gc-sections \
     compat/x86_64/libc_getloadavg_probe.c compat/x86_64/libc_getloadavg_start.S \
     "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"
+linked_symbols "$candidate" >"$symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"

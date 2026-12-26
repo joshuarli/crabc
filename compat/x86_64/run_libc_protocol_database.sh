@@ -390,7 +390,7 @@ selected_member="$(extract_protocol_member "$archive" "$selected_members" \
     -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--gc-sections \
     -Wl,--no-undefined "$PROBE" "$START" "$selected_member" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

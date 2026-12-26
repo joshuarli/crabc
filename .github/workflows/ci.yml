@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 5 * * 1'
 
 permissions: {}
 
@@ -18,6 +20,7 @@ defaults:
 jobs:
   test:
     name: test
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -49,7 +52,7 @@ jobs:
       - name: Qualification evidence regressions
         run: >-
           python3 -B -m unittest
-          compat.x86_64.tests.test_parity_ledger.X86ParityLedgerTests.test_posix_cohort_joins_equal_product_seals_and_exact_receipts
+          compat.x86_64.tests.test_parity_ledger
           compat.x86_64.tests.test_owned_dynamic_qualification.OwnedDynamicQualificationTests.test_receipt_reuse_revalidates_artifact_at_exit
           compat.x86_64.tests.test_installed_compiler_translation.InstalledCompilerTranslationTests.test_dynamic_helper_is_reread_and_reparsed_when_bytes_change
           compat.x86_64.tests.test_qualification_candidate.ExecutionTests.test_companion_reports_survive_scratch_cleanup_and_resume
@@ -69,3 +72,62 @@ jobs:
       - name: Allocator data limit after startup, installed static product
         timeout-minutes: 30
         run: ./scripts/dev-x86_64.sh owned-allocator-data-limit
+  standalone-checks:
+    name: standalone libc checks
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      # Every check once a week, and the ones a change touches otherwise.
+      SCOPE: ${{ github.event_name == 'schedule' && '--all' || format('--changed={0}', github.event.pull_request.base.sha || github.event.before) }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: The runner, its list of failures and the parity ledger agree
+        run: |
+          python3 -B compat/x86_64/validate_parity_ledger.py
+          python3 -B -m unittest compat/x86_64/tests/test_standalone_checks.py compat/x86_64/tests/test_linked_symbols.py
+      - name: Select the checks
+        id: select
+        run: |
+          python3 -B compat/x86_64/standalone_checks.py "$SCOPE" --list | tee "$RUNNER_TEMP/checks"
+          echo "count=$(grep -c . "$RUNNER_TEMP/checks" || true)" >> "$GITHUB_OUTPUT"
+      - name: Restore native image cache
+        if: steps.select.outputs.count != '0'
+        uses: actions/cache@v6.1.0
+        with:
+          path: .work/x86_64/image-cache/image.tar
+          key: core-image-${{ runner.os }}-${{ hashFiles('docker/image/**', 'docker/x86_64-mold-gcc', 'docker/x86_64-musl-oracle-gcc', 'compat/x86_64/core_image.py') }}
+      - name: Select the containerd image store
+        if: steps.select.outputs.count != '0'
+        run: |
+          if ! docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter; then
+            { cat /etc/docker/daemon.json 2>/dev/null || echo '{}'; } | jq '.features["containerd-snapshotter"] = true' > "$RUNNER_TEMP/daemon.json"
+            sudo install -m 644 "$RUNNER_TEMP/daemon.json" /etc/docker/daemon.json
+            sudo systemctl restart docker
+          fi
+      - name: Load the pinned core image
+        if: steps.select.outputs.count != '0'
+        run: ./scripts/dev-x86_64.sh ci-image
+      - name: Fetch locked dependencies
+        if: steps.select.outputs.count != '0'
+        run: scripts/lanes/rust-check.sh cargo fetch --locked
+      # The checks build Crabc offline from this directory.
+      - name: Vendor the locked dependencies
+        if: steps.select.outputs.count != '0'
+        run: >-
+          scripts/lanes/rust-check.sh cargo vendor --locked --offline --versioned-dirs
+          /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor > /dev/null
+      # Checks that run side by side would each download it to one file.
+      - name: Fetch the pinned mimalloc archive
+        if: steps.select.outputs.count != '0'
+        run: >-
+          python3 -B -c 'import perf_x86_64 as perf; perf.fetch_archive(perf.load_pin(), offline=False)'
+        env:
+          PYTHONPATH: compat/allocator
+      - name: Run the checks
+        if: steps.select.outputs.count != '0'
+        run: python3 -B compat/x86_64/standalone_checks.py "$SCOPE"

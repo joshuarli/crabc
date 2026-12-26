@@ -77,7 +77,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|
     -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start \
     -Wl,--no-undefined compat/x86_64/libc_sendfile_probe.c \
     compat/x86_64/libc_sendfile_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$candidate_symbols"; readelf --program-headers --wide "$candidate" >"$candidate_program_headers"; readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true; readelf --relocs --wide "$candidate" >"$candidate_relocations"
+linked_symbols "$candidate" >"$candidate_symbols"; readelf --program-headers --wide "$candidate" >"$candidate_program_headers"; readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true; readelf --relocs --wide "$candidate" >"$candidate_relocations"
 for symbol in __errno_location sendfile; do grep -Eq "[[:space:]]$symbol$" "$candidate_symbols" || fail "candidate lacks $symbol"; done
 for unrelated in fcntl open openat close dup dup2 dup3 read write pipe pipe2 splice copy_file_range; do grep -Eq "[[:space:]]$unrelated$" "$candidate_symbols" && fail "candidate unexpectedly pulls $unrelated"; done
 unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 {print}' "$candidate_symbols")"; [ -z "$unresolved_symbols" ] || fail "candidate retains unresolved symbols"

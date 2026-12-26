@@ -139,7 +139,7 @@ fi
     compat/x86_64/libc_pthread_mutexattr_type_setter_probe.c \
     compat/x86_64/libc_pthread_mutexattr_type_setter_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
