@@ -243,7 +243,10 @@ if [ "$supplied" -eq 0 ]; then
     fi
     guard=(python3 -B "$ROOT/compat/x86_64/source_seal.py" guard --)
     "${guard[@]}" python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/installed" "${architecture_arguments[@]}" "${allocator_arguments[@]}"
-    "${guard[@]}" python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/second" "${architecture_arguments[@]}" "${allocator_arguments[@]}"
+    # An empty cache makes the second build compile everything itself.
+    mkdir "$work/second.kache"
+    CRABC_PRIVATE_KACHE_DIR="$work/second.kache" \
+        "${guard[@]}" python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/second" "${architecture_arguments[@]}" "${allocator_arguments[@]}"
     "${guard[@]}" python3 -B "$ROOT/compat/x86_64/owned_dynamic_package.py" package "$work/installed" "$work/runtime.tar"
     "${guard[@]}" python3 -B "$ROOT/compat/x86_64/owned_dynamic_package.py" package "$work/second" "$work/second-runtime.tar"
     "${guard[@]}" python3 -B "$ROOT/compat/x86_64/owned_dynamic_package.py" extract "$work/runtime.tar" "$work/extracted"

@@ -741,6 +741,8 @@ disables host configuration, and enables local-only caching under
 `.work/x86_64/kache`. Automatic target cleanup, sharing, and seeding are disabled
 to preserve retained build products. Receipts bind the actual wrapper and physical pinned
 compiler bytes. Direct compiler identity probes bypass the wrapper.
+The static, dynamic and combined gates give their second build an empty private
+cache (`CRABC_PRIVATE_KACHE_DIR`), so it compiles everything the first one did.
 
 Native links use `/usr/bin/mold`. Cargo uses the image-owned
 `crabc-x86_64-mold-gcc` driver, which invokes plain GCC with `-fuse-ld=mold`.

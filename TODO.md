@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 45
+Next: 46
 
 ### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
 
@@ -38,15 +38,6 @@ Next: 45
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### CRAB-27 · P2 · Dynamic reproducibility build takes the first build's compiled libc from kache
-
-- **Area:** Product reproducibility · qualification
-- **Where:** compat/x86_64/run_materialized_dynamic_sysroot.sh:237–255, scripts/build_x86_64_owned_dynamic_sysroot.py:632, scripts/native_build_tools.py:14–20
-- **Problem:** `dynamic-products` builds `installed` and `second` with the same per-architecture kache directory, then compares their manifests and archives. In the recorded `83e219ecb` run, the second libc build took 18 s on a `local_hit` under the same key `2323d728…` as the first build's 289 s miss. The comparison can pass with only one actual libc compilation. The old static run also observed a miss from a randomized `OUT_DIR` in the source include path. That is a property of that build, not a cache-isolation guarantee.
-- **Recommendation:** For any retained gate that promises independent compilation, isolate the second build's compiler cache or disable the wrapper for that build. Verify that libc compiles again and the products still compare equal. Keep the recorded F3 timing as historical evidence when deciding where this check belongs.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-39 · P2 · Hosted ARM64 qualification lacks the pinned Crabc core image
 
 - **Area:** Native qualification
@@ -64,6 +55,15 @@ Next: 45
 - **Recommendation:** Capture the failed directory syscall, effective identity, path and permissions at the point of failure during native nested runs. Keep the original fixture and require the unmodified test to pass on both providers. Coordinate path diagnostics with XSH.
 - **Fix with:** root-cause
 - **Effort:** M
+
+### CRAB-45 · P3 · The helper archive's reproducibility check can compare a cached object with itself
+
+- **Area:** Compiler helpers · qualification
+- **Where:** builtins/build_x86_64.py:419 (`--verify-reproducible`)
+- **Problem:** The check compiles the same source twice with one kache directory, and the second compile is a `local_hit`. Every build at `f0d0f8391` showed it, with key `0947c93b…`. The provenance still records `"reproducible": true`. The static, dynamic and combined gates compile the helpers again in their second build, so their products are covered. The standalone `builtins/run_x86_64_*.sh` checks are not.
+- **Recommendation:** Give the comparison build a private cache with `CRABC_PRIVATE_KACHE_DIR`. That directory must be below `.work`, and some callers write their output elsewhere, so choose its place first. Verify that the second compile is a `miss` and the archives still match.
+- **Fix with:** root-cause
+- **Effort:** S
 
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
 
@@ -97,7 +97,7 @@ Next: 45
 - **Area:** Qualification harness
 - **Where:** compat/x86_64/owned_text_math_locale_stdio_family.py:957 and :978, compat/x86_64/owned_regex_component_receipt.py:537, compat/x86_64/crabc_cc_owned_dynamic.py:26, compat/x86_64/crabc_cc_static.py:32, compat/x86_64/run_materialized_dynamic_sysroot.sh:245–246
 - **Problem:** The F3 wall-time findings in PR #26 identified repeat work that carries a qualification obligation. The retained text collector still validates the matrix at entry and again before publication. The regex reader still replays the oracle, the compiler drivers suppress bytecode writes, and the dynamic comparison still builds serially. The old call counts and timings describe the F3 candidate. Current costs for the retained paths are unmeasured here.
-- **Recommendation:** Measure retained steps that affect native consumer acceptance. Before removing any work, identify the receipt, oracle, or publication guarantee it provides and preserve its evidence. Coordinate any change to the dynamic comparison with CRAB-27.
+- **Recommendation:** Measure retained steps that affect native consumer acceptance. Before removing any work, identify the receipt, oracle, or publication guarantee it provides and preserve its evidence. The second dynamic build must keep its private compiler cache.
 - **Fix with:** architect
 - **Effort:** M
 
