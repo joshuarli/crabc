@@ -5,6 +5,8 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/arm64-emulated.yml':
         - 'actions/checkout@v7.0.1'
+    '.github/workflows/arm64-libc.yml':
+        - 'actions/checkout@v7.0.1'
     '.github/workflows/ci.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'

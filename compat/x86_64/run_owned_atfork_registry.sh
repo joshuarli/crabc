@@ -36,7 +36,7 @@ for scenario in ordinary exit-hooks allocating-threads; do
     timeout 20 "$work/oracle" "$scenario" >"$work/oracle-$scenario.stdout"
 done
 if [ -z "$provided_dynamic_sysroot" ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --output "$work/static-sysroot" >"$work/static-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --architecture "$arch" --output "$work/static-sysroot" >"$work/static-build.json"
     for mode in static static-pie; do
         "$work/static-sysroot/bin/crabc-cc" "-$mode" -std=c11 "$probe" -o "$work/$mode"
         for scenario in ordinary exit-hooks allocating-threads; do
@@ -44,7 +44,7 @@ if [ -z "$provided_dynamic_sysroot" ]; then
             cmp "$work/oracle-$scenario.stdout" "$work/$mode-$scenario.stdout"
         done
     done
-    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --architecture "$arch" --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
     provided_dynamic_sysroot="$work/dynamic-sysroot"
 fi
 cp -a "$provided_dynamic_sysroot" "$work/execution-root"
