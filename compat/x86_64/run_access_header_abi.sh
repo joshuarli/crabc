@@ -6,7 +6,8 @@
 # builtin headers, so an ambient libc cannot conceal a public-header mismatch.
 # This is compile-only evidence: it requests external spellings but proves no
 # crabc static or shared artifact linkage, runtime behavior, or family
-# completion.
+# completion. --candidate-only runs the same project checks without an oracle;
+# its distinct result is not a differential qualification receipt.
 set -euo pipefail
 export LC_ALL=C
 
@@ -125,7 +126,8 @@ mode_arguments() {
                 c11-gnu|cxx17-gnu) printf '%s\n' '-DCRABC_ACCESS_REQUIRE_GNU' ;;
             esac
             ;;
-        gnu-hidden) printf '%s\n' '-DCRABC_ACCESS_REQUIRE_GNU_HIDDEN' ;;
+        eaccess-hidden) printf '%s\n' '-DCRABC_ACCESS_REQUIRE_EACCESS_HIDDEN' ;;
+        euidaccess-hidden) printf '%s\n' '-DCRABC_ACCESS_REQUIRE_EUIDACCESS_HIDDEN' ;;
         *) fail "unknown compile mode: $mode" ;;
     esac
 }
@@ -244,24 +246,32 @@ check_cxx_symbols() {
 expect_hidden_failure() {
     local tree="$1"
     local profile="$2"
-    local diagnostic="$3"
-    local object="$4"
+    local symbol="$3"
+    local diagnostic="$4"
+    local object="$5"
 
-    if compile_profile "$tree" "$profile" gnu-hidden "$diagnostic" "$object"; then
-        fail "$tree $profile unexpectedly exposes GNU eaccess/euidaccess declarations"
+    if compile_profile "$tree" "$profile" "$symbol-hidden" "$diagnostic" "$object"; then
+        fail "$tree $profile unexpectedly exposes GNU $symbol declaration"
     fi
-    grep -Fq 'eaccess' "$diagnostic" ||
-        fail "$tree $profile hidden GNU declaration diagnostic does not name eaccess"
+    grep -Fq "$symbol" "$diagnostic" ||
+        fail "$tree $profile hidden GNU declaration diagnostic does not name $symbol"
 }
 
-[ "$#" -eq 0 ] || fail "usage: $0"
+candidate_only=false
+case "$#:${1-}" in
+    0:) ;;
+    1:--candidate-only) candidate_only=true ;;
+    *) fail "usage: $0 [--candidate-only]" ;;
+esac
 require_native_linux_x86_64
 for tool in grep mapfile mktemp nm realpath sed tr uname; do
     require_tool "$tool"
 done
-[ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
+if ! "$candidate_only"; then
+    [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
+    [ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
+fi
 [ -x "$CANDIDATE_CC" ] || fail "missing raw native candidate compiler"
-[ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
 [ -d "$PROJECT_INCLUDE" ] || fail "missing project include tree"
 [ -f "$C_PROBE" ] || fail "missing C access-header ABI probe"
 [ -f "$CXX_PROBE" ] || fail "missing C++ access-header ABI probe"
@@ -270,7 +280,9 @@ done
 [ "${#GNU_HIDDEN_PROFILES[@]}" = "$EXPECTED_GNU_HIDDEN_PROFILE_COUNT" ] ||
     fail "GNU hidden profile roster drifted"
 
-bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
+if ! "$candidate_only"; then
+    bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
+fi
 
 candidate_compiler_builtin_include="$(run_compiler "$CANDIDATE_CC" -print-file-name=include)"
 case "$candidate_compiler_builtin_include" in
@@ -291,30 +303,43 @@ for profile in "${PROFILES[@]}"; do
     candidate_trace="$work_dir/$profile.candidate.trace"
     reference_object="$work_dir/$profile.reference.o"
     candidate_object="$work_dir/$profile.candidate.o"
-    if ! compile_profile reference "$profile" normal "$reference_trace" "$reference_object"; then
-        fail "$profile pinned-musl reference failed: $(first_diagnostic "$reference_trace")"
+    if ! "$candidate_only"; then
+        if ! compile_profile reference "$profile" normal "$reference_trace" "$reference_object"; then
+            fail "$profile pinned-musl reference failed: $(first_diagnostic "$reference_trace")"
+        fi
+        check_trace reference "$profile" "$reference_trace"
     fi
-    check_trace reference "$profile" "$reference_trace"
     if ! compile_profile candidate "$profile" normal "$candidate_trace" "$candidate_object"; then
         fail "$profile project-header candidate failed: $(first_diagnostic "$candidate_trace")"
     fi
     check_trace candidate "$profile" "$candidate_trace"
     case "$profile" in
         cxx17-*)
-            check_cxx_symbols reference "$profile" "$reference_object"
+            if ! "$candidate_only"; then
+                check_cxx_symbols reference "$profile" "$reference_object"
+            fi
             check_cxx_symbols candidate "$profile" "$candidate_object"
             ;;
     esac
 done
 
 for profile in "${GNU_HIDDEN_PROFILES[@]}"; do
-    expect_hidden_failure reference "$profile" \
-        "$work_dir/$profile.reference.gnu-hidden.trace" \
-        "$work_dir/$profile.reference.gnu-hidden.o"
-    expect_hidden_failure candidate "$profile" \
-        "$work_dir/$profile.candidate.gnu-hidden.trace" \
-        "$work_dir/$profile.candidate.gnu-hidden.o"
+    for symbol in eaccess euidaccess; do
+        if ! "$candidate_only"; then
+            expect_hidden_failure reference "$profile" "$symbol" \
+                "$work_dir/$profile.reference.$symbol-hidden.trace" \
+                "$work_dir/$profile.reference.$symbol-hidden.o"
+        fi
+        expect_hidden_failure candidate "$profile" "$symbol" \
+            "$work_dir/$profile.candidate.$symbol-hidden.trace" \
+            "$work_dir/$profile.candidate.$symbol-hidden.o"
+    done
 done
 
-printf 'x86 pinned-musl/project C/C++ direct access-header ABI matrix: PASS (%s profiles; compile-only)\n' \
-    "$EXPECTED_PROFILE_COUNT"
+if "$candidate_only"; then
+    printf 'x86 project-only C/C++ direct access-header ABI matrix: PASS (%s profiles; compile-only; no oracle)\n' \
+        "$EXPECTED_PROFILE_COUNT"
+else
+    printf 'x86 pinned-musl/project C/C++ direct access-header ABI matrix: PASS (%s profiles; compile-only)\n' \
+        "$EXPECTED_PROFILE_COUNT"
+fi
