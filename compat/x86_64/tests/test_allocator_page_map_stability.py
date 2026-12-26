@@ -50,18 +50,18 @@ class PageMapStabilityTests(unittest.TestCase):
         result = stability.page_map_stability(PINNED_C_SPIKE)
         self.assertEqual((result["first_half_max"], result["second_half_max"]), (861, 990))
         self.assertEqual((result["first_window_median"], result["last_window_median"]), (846, 821))
-        self.assertFalse(result["exceeds_ten_percent"])
+        self.assertFalse(result["exceeds_twenty_percent"])
 
     def test_native_peak_is_transient_across_equivalent_churn(self) -> None:
         result = stability.page_map_stability(NATIVE_SPIKE)
         self.assertEqual((result["first_half_max"], result["second_half_max"]), (906, 998))
         self.assertEqual((result["first_window_median"], result["last_window_median"]), (831, 856))
-        self.assertFalse(result["exceeds_ten_percent"])
+        self.assertFalse(result["exceeds_twenty_percent"])
 
     def test_two_medium_pages_accumulating_each_checkpoint_are_rejected(self) -> None:
         for source in (PINNED_C_SPIKE, NATIVE_SPIKE):
             accumulating = [entries + 16 * index for index, entries in enumerate(source)]
-            self.assertTrue(stability.page_map_stability(accumulating)["exceeds_ten_percent"])
+            self.assertTrue(stability.page_map_stability(accumulating)["exceeds_twenty_percent"])
 
     def test_soak_reader_uses_the_same_plateau_and_keeps_other_bounds(self) -> None:
         record, failures = stability.evaluate_soak_output(soak_output(NATIVE_SPIKE), "soak-static-pie")
