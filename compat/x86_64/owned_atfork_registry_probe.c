@@ -159,8 +159,86 @@ static int exit_hooks(void) {
     CHECK(0);
     return 1;
 }
+/*
+ * A child may allocate although the parent's other threads were allocating
+ * when it was copied. Each round is a new process whose threads make its first
+ * allocations, because that is when they take the allocator's own locks; the
+ * round then forks at once and a few times more. A child that inherited such a
+ * lock held never returns from malloc, and its alarm ends it.
+ */
+#define ALLOCATING_ROUNDS 40
+#define ALLOCATING_THREADS 4
+static pthread_barrier_t allocating_start;
+static int allocating_stop;
+static void allocate_some(unsigned seed, int count) {
+    void *live[32] = {0};
+    for (int i = 0; i < count; i++) {
+        seed = seed * 1103515245u + 12345u;
+        void **slot = &live[seed >> 16 & 31];
+        free(*slot);
+        size_t size = seed >> 8 & (i & 1 ? 511 : 65535);
+        *slot = malloc(size + 1);
+        CHECK(*slot != 0);
+        memset(*slot, 0x5a, size + 1);
+    }
+    for (int i = 0; i < 32; i++) free(live[i]);
+}
+static void *allocating_worker(void *argument) {
+    unsigned seed = (unsigned)(uintptr_t)argument;
+    pthread_barrier_wait(&allocating_start);
+    while (!__atomic_load_n(&allocating_stop, __ATOMIC_RELAXED)) allocate_some(seed++, 64);
+    return 0;
+}
+static void *allocate_once(void *argument) {
+    allocate_some(7, 64);
+    return argument;
+}
+static void allocating_round(void) {
+    pthread_t workers[ALLOCATING_THREADS];
+    CHECK(pthread_barrier_init(&allocating_start, 0, ALLOCATING_THREADS + 1) == 0);
+    for (int i = 0; i < ALLOCATING_THREADS; i++)
+        CHECK(pthread_create(&workers[i], 0, allocating_worker, (void *)(uintptr_t)(i + 1)) == 0);
+    pthread_barrier_wait(&allocating_start);
+    for (int i = 0; i < 4; i++) {
+        pid_t child = fork();
+        CHECK(child >= 0);
+        if (child == 0) {
+            pthread_t worker;
+            alarm(10);
+            allocate_some(99, 256);
+            CHECK(pthread_create(&worker, 0, allocate_once, 0) == 0);
+            CHECK(pthread_join(worker, 0) == 0);
+            pid_t grandchild = fork();
+            CHECK(grandchild >= 0);
+            if (grandchild == 0) {
+                alarm(10);
+                allocate_some(3, 64);
+                exit(0);
+            }
+            wait_child(grandchild);
+            exit(0);
+        }
+        wait_child(child);
+    }
+    __atomic_store_n(&allocating_stop, 1, __ATOMIC_RELAXED);
+    for (int i = 0; i < ALLOCATING_THREADS; i++) CHECK(pthread_join(workers[i], 0) == 0);
+}
+static int allocating_threads(void) {
+    for (int i = 0; i < ALLOCATING_ROUNDS; i++) {
+        pid_t round = fork();
+        CHECK(round >= 0);
+        if (round == 0) {
+            allocating_round();
+            _exit(0);
+        }
+        wait_child(round);
+    }
+    puts("allocating-threads-ok");
+    return 0;
+}
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "exit-hooks")) return exit_hooks();
+    if (argc == 2 && !strcmp(argv[1], "allocating-threads")) return allocating_threads();
     ordinary_round(); /* Empty-registry prepare/completion must stay paired. */
     /* This is deliberately the application's first allocation client. */
     for (int i = 0; i < 67; i++) register_next();

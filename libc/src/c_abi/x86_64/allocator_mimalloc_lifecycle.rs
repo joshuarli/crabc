@@ -32,7 +32,7 @@ use core::sync::atomic::{AtomicU8, Ordering};
 #[cfg(feature = "x86-owned-allocator-lifecycle-test-audit")]
 use core::sync::atomic::AtomicUsize;
 
-use super::errno;
+use super::{allocator_fork_gate, errno};
 
 unsafe extern "C" {
     // These internal upstream operations are the complete bodies called by
@@ -74,6 +74,14 @@ pub(super) unsafe extern "C" fn initialize() {
 #[cold]
 #[inline(never)]
 unsafe fn initialize_slow() {
+    // A fork from a handler that interrupts this thread must not wait for it.
+    allocator_fork_gate::enter_thread();
+    // SAFETY: the caller's contract is passed on unchanged.
+    unsafe { initialize_once() };
+    allocator_fork_gate::leave_thread();
+}
+
+unsafe fn initialize_once() {
     if PROCESS_INIT_STATE
         .compare_exchange(
             PROCESS_INIT_UNSTARTED,
@@ -118,6 +126,7 @@ pub(super) unsafe fn initialize_before_mapping() {
 
 unsafe extern "C" fn finalize() {
     let saved_errno = unsafe { errno::get_errno() };
+    allocator_fork_gate::retire();
     unsafe { _mi_auto_process_done() };
     #[cfg(feature = "x86-owned-allocator-lifecycle-test-audit")]
     ALLOCATOR_LIFECYCLE_PHASE.store(2, Ordering::Release);
