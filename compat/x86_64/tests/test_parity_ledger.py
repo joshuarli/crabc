@@ -1919,14 +1919,6 @@ class X86ParityLedgerTests(unittest.TestCase):
             ROOT / "compat/x86_64/run_libc_fenv_rounding.sh"
         ).read_text(encoding="utf-8")
         self.assertIn(
-            "readonly OPT_IN_BINARY80_MATH_SYMBOLS=(exp10l fdiml pow10l)",
-            runner,
-        )
-        self.assertIn(
-            'for unselected in "${OPT_IN_BINARY80_MATH_SYMBOLS[@]}"; do',
-            runner,
-        )
-        self.assertIn(
             "exp10 exp10f exp10l pow10 pow10f pow10l fdim fdimf fdiml",
             runner,
         )

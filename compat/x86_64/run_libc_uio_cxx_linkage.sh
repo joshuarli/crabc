@@ -189,8 +189,10 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains dynamic TLS or an unowned runtime dependency"
 fi
-if grep -Eq '__gxx_personality_v0|__cxa(_guard)?_|_Unwind_|__stack_chk_fail|__tls_get_addr|_Zn|_Zd' \
-    "$candidate_symbols" "$candidate_disassembly" ||
+# `exit` runs Crabc's own __cxa_atexit and __cxa_finalize. They are part of
+# libc, not of a C++ runtime. The companion object above may use neither.
+if sed -E 's/__cxa_(atexit|finalize)//g' "$candidate_symbols" "$candidate_disassembly" |
+    grep -E '__gxx_personality_v0|__cxa_|_Unwind_|__stack_chk_fail|__tls_get_addr|_Zn|_Zd' >&2 ||
     grep -Eq '\.(init_array|fini_array|ctors|dtors)' "$candidate_sections"; then
     fail "candidate selected a C++ runtime, constructor, exception, or stack/TLS helper"
 fi

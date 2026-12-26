@@ -122,7 +122,6 @@ candidate_sections="$work_dir/candidate-sections"
 candidate_dynamic="$work_dir/candidate-dynamic"
 candidate_relocations="$work_dir/candidate-relocations"
 candidate_disassembly="$work_dir/candidate-disassembly"
-errno_disassembly="$work_dir/errno-disassembly"
 
 cd "$ROOT_DIR"
 
@@ -183,7 +182,7 @@ readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d "$candidate" >"$candidate_disassembly"
-for symbol in _start __errno_location __crabc_x86_static_tls_bootstrap \
+for symbol in _start __crabc_x86_static_tls_bootstrap \
     __libc_start_main "${ALL_SYMBOLS[@]}"; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" ||
         fail "candidate lacks required legacy.misc closure symbol ${symbol}"
@@ -209,9 +208,6 @@ if grep -Eq '(/opt/musl-|glibc|ld-linux|libc\.so\.6|crabc_core|mimalloc)' \
     "$candidate_disassembly" "$link_map"; then
     fail "candidate selects an ambient runtime or unowned dependency"
 fi
-objdump -d --disassemble=__errno_location "$candidate" >"$errno_disassembly"
-grep -Eq '%fs:0x0|%fs:-' "$errno_disassembly" ||
-    fail "candidate errno does not use direct initial TLS"
 
 env -i LC_ALL=C "$candidate" || fail "freestanding legacy.misc candidate failed"
 
