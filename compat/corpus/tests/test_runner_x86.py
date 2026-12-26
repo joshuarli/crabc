@@ -935,6 +935,96 @@ class NativeInvocationBoundaryTests(unittest.TestCase):
                 after = RUNNER.oracle_source_identity()
             self.assertNotEqual(before, after)
 
+    def test_oracle_loader_uses_the_same_setting_for_identity_and_copy(self) -> None:
+        # Test-only setting change: no alternative production interpreter is
+        # admitted. A second architecture-specific filename reconstruction
+        # would disagree with this authoritative setting.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            oracle = root / "oracle"
+            (oracle / "lib").mkdir(parents=True)
+            runtime = oracle / "lib/libc.so"
+            runtime.write_bytes(b"oracle runtime")
+            marker = oracle / ".crabc-oracle"
+            marker.write_bytes(b"oracle source")
+            interpreter = "/lib/fixture-interpreter.so.1"
+            (oracle / interpreter.lstrip("/")).symlink_to("libc.so")
+            destination = root / "destination"
+            destination.mkdir()
+            with mock.patch.object(RUNNER, "ORACLE_ROOT", oracle), \
+                 mock.patch.object(RUNNER, "ORACLE_SOURCE_MANIFEST", marker), \
+                 mock.patch.object(RUNNER, "CANONICAL_INTERPRETER", interpreter):
+                identity = RUNNER.oracle_source_identity()
+                receipt = RUNNER.copy_runtime(destination, "oracle", None)
+                RUNNER.assert_runtime_boundary(destination, receipt)
+            self.assertEqual(identity["loader"]["path"], str(oracle / interpreter.lstrip("/")))
+            self.assertEqual(receipt["loader"]["source"], identity["loader"]["path"])
+            self.assertEqual((destination / interpreter.lstrip("/")).read_bytes(), runtime.read_bytes())
+            self.assertEqual(receipt["canonical_interpreter"], interpreter)
+
+    def test_runtime_identity_and_copy_preserve_both_architecture_aliases(self) -> None:
+        self.assertEqual(RUNNER.CANONICAL_INTERPRETER, RUNNER.native_arch()["musl_interpreter"])
+        self.assertEqual(RUNNER.CANONICAL_LIBC, RUNNER.native_arch()["musl_libc"])
+        # These are filesystem/receipt fixtures, not native execution on a
+        # second architecture. Verify the actual target spellings and bytes.
+        for machine, arch in (("amd64", "x86_64"), ("arm64", "aarch64")):
+            with self.subTest(machine=machine), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                settings = RUNNER.native_arch(machine)
+                interpreter = f"/lib/ld-musl-{arch}.so.1"
+                libc_alias = f"/lib/libc.musl-{arch}.so.1"
+                self.assertEqual((settings["arch"], settings["musl_interpreter"], settings["musl_libc"]),
+                                 (arch, interpreter, libc_alias))
+                self.assertIn(interpreter.lstrip("/"),
+                              RUNNER.NativeRuntimeProfile.COMPATIBILITY.aliases_for_architecture(arch))
+                oracle = root / "oracle"
+                (oracle / "lib").mkdir(parents=True)
+                runtime = oracle / "lib/libc.so"
+                runtime.write_bytes(b"pinned musl fixture")
+                marker = oracle / ".crabc-oracle"
+                marker.write_bytes(b"source marker")
+                loader = oracle / interpreter.lstrip("/")
+                loader.symlink_to("libc.so")
+                product = root / "product"
+                (product / "lib").mkdir(parents=True)
+                (product / "usr/lib").mkdir(parents=True)
+                owned_loader = product / f"lib/ld-crabc-{arch}.so.1"
+                owned_loader.write_bytes(b"owned loader fixture")
+                owned_libc = product / "usr/lib/libc.so"
+                owned_libc.write_bytes(b"owned libc fixture")
+                with mock.patch.multiple(RUNNER, ARCH=arch, CANONICAL_INTERPRETER=settings["musl_interpreter"],
+                                         CANONICAL_LIBC=settings["musl_libc"], ORACLE_ROOT=oracle,
+                                         ORACLE_SOURCE_MANIFEST=marker):
+                    identity = RUNNER.oracle_source_identity()
+                    self.assertEqual(identity["loader"]["path"], str(loader))
+                    self.assertEqual(identity["loader"]["target"], "libc.so")
+                    self.assertEqual(identity["runtime"]["sha256"], hashlib.sha256(runtime.read_bytes()).hexdigest())
+                    for side, source_loader, source_libc in (("oracle", runtime, runtime),
+                                                              ("candidate", owned_loader, owned_libc)):
+                        destination = root / side / "staged"
+                        destination.mkdir(parents=True)
+                        receipt = RUNNER.copy_runtime(destination, side, product if side == "candidate" else None)
+                        self.assertEqual(receipt["canonical_interpreter"], interpreter)
+                        self.assertEqual(receipt["canonical_libc"], libc_alias)
+                        for name, source in ((interpreter, source_loader), (libc_alias, source_libc)):
+                            staged = destination / name.lstrip("/")
+                            self.assertFalse(staged.is_symlink())
+                            self.assertEqual(staged.read_bytes(), source.read_bytes())
+                            self.assertEqual(staged.stat().st_mode & 0o777, 0o755)
+                        RUNNER.assert_runtime_boundary(destination, receipt)
+                    # An alias pointing elsewhere must still be rejected by
+                    # both identity and copy, even when the file is readable.
+                    (oracle / "lib/foreign.so").write_bytes(b"foreign")
+                    loader.unlink()
+                    loader.symlink_to("foreign.so")
+                    with self.assertRaisesRegex(RUNNER.CorpusError, "loader does not alias"):
+                        RUNNER.oracle_source_identity()
+                    rejected = root / "rejected"
+                    rejected.mkdir()
+                    with self.assertRaisesRegex(RUNNER.CorpusError, "loader alias drifted"):
+                        RUNNER.copy_runtime(rejected, "oracle", None)
+                    self.assertFalse((rejected / interpreter.lstrip("/")).exists())
+
     def test_source_identity_binds_the_actual_process_lifetime_helpers(self) -> None:
         identity = RUNNER.source_identity(self.manifest)
         self.assertEqual(identity["runner"]["path"], "compat/corpus/run_x86.py")
