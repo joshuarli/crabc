@@ -110,15 +110,6 @@ Next: 71
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-65 · P3 · The native allocator fork check hangs in `synccall-create`
-
-- **Area:** Experimental Rust allocator
-- **Where:** compat/x86_64/owned_native_allocator_fork_probe.c (`synccall_create_scenario`), compat/x86_64/run_owned_native_allocator_fork.sh
-- **Problem:** `owned-native-allocator-fork` never finishes its static `synccall-create` case. On main at `4f40dfa79` it hung in 6 of 6 runs, with and without CRAB-64's change. The case creates threads while others change credentials and send signals. That library contains the experimental Rust allocator. The shipped library finishes the same case, in 0.6 to 9 seconds over 5 runs, and musl in 1.3 to 2.1. The runner allows 30 seconds, so extreme slowness has not been ruled out.
-- **Recommendation:** Run the case without the time limit first, then take the stack of every thread if it still doesn't finish.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
-
 ### CRAB-69 · P3 · The compile cache dies of a bus error now and then
 
 - **Area:** Tooling · kache 1.0.0

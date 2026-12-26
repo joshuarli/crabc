@@ -104,7 +104,9 @@ run_case() {
     local name="$mode-$scenario"
     shift 2
     local status=0
-    timeout 30 "$@" >"$work/$name.stdout" 2>"$work/$name.stderr" || status=$?
+    # synccall-create takes a few seconds on an idle machine. Six at a time on
+    # four processors took musl 72 seconds. The limit is only for a real hang.
+    timeout 300 "$@" >"$work/$name.stdout" 2>"$work/$name.stderr" || status=$?
     printf '%s\n' "$status" >"$work/$name.status"
     receipt_cases+=("$name=$status:$name.stdout,$name.stderr,$name.status")
     if [ "$status" -ne 0 ]; then
