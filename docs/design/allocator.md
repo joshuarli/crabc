@@ -50,8 +50,10 @@ child copied while another thread held one would wait for it forever, usually
 at its first allocation. The builders therefore compile the C backend with its
 three pthread mutex calls renamed to the wrappers in
 `libc/src/c_abi/x86_64/allocator_fork_gate.rs`. They count the lock operations
-in progress, and `fork` copies the process only while there are none. As with
-musl's allocator lock, this is the last thing `fork` acquires.
+in progress, and `fork` copies the process only while there are none. Until
+then a thread outside the allocator waits at the gate and one already inside
+passes, so `fork` waits only for operations that have begun. As with musl's
+allocator lock, this is the last thing `fork` acquires.
 
 The child and its child hooks may then allocate normally. Blocks owned by the
 vanished threads stay valid and can be freed, but their pages are not reused.

@@ -12,10 +12,18 @@
 //!
 //! One word counts the lock operations in progress, including waiters. A
 //! prepared `fork` closes the word only while that count is zero, copies the
-//! process, and opens it again. A thread that already holds one allocator lock
-//! keeps the count above zero, so it is never stopped at the gate while it
-//! takes a second one, and no thread can be copied in the middle of a
-//! one-time initialization.
+//! process, and opens it again, so no thread is copied in the middle of a
+//! one-time initialization either. While `fork` waits for zero, a thread that
+//! is outside the allocator waits at the gate, and one that is already inside
+//! passes, because it may need a second lock to finish. The wait is therefore
+//! as long as the operations already begun, however many threads allocate.
+//!
+//! A thread stopped at the gate holds no allocator lock and none of libc's fork
+//! locks, which `fork` owns by then. It may hold a stream's lock. Upstream takes
+//! that of stderr inside a lock only to print a message, which it does only
+//! when `MIMALLOC_SHOW_ERRORS` or `MIMALLOC_VERBOSE` asks for it; a thread that
+//! allocates while it holds stderr can already deadlock with that without a
+//! fork.
 //!
 //! The gate is the last thing `fork` acquires, because the owners of libc's
 //! other fork locks may allocate while they hold them. Two allocator paths need
@@ -38,7 +46,7 @@ use super::{allocator_mimalloc_lifecycle, raw_syscall as sys};
 
 /// A prepared fork is copying the process.
 const CLOSED: u32 = 1 << 31;
-/// A fork sleeps until the count reaches zero.
+/// A fork waits for the count to reach zero; only nested operations may enter.
 const DRAINING: u32 = 1 << 30;
 /// Process teardown has begun; no later fork may wait for the allocator.
 const RETIRED: u32 = 1 << 29;
@@ -51,8 +59,9 @@ const FUTEX_WAKE_PRIVATE: i64 = 129;
 
 static GATE: AtomicU32 = AtomicU32::new(0);
 
-// Raised before the shared count and lowered after it, so a signal handler
-// that interrupted this thread inside the allocator always sees it.
+// How many allocator lock operations this thread is inside. Raised before the
+// shared count and lowered after it, so a signal handler that interrupted this
+// thread inside the allocator always sees it.
 #[thread_local]
 static DEPTH: Cell<u32> = Cell::new(0);
 
@@ -79,11 +88,17 @@ fn wake_all() {
     unsafe { sys::syscall3(sys::SYS_FUTEX, GATE.as_ptr() as i64, FUTEX_WAKE_PRIVATE, i64::from(i32::MAX)) };
 }
 
+/// Whether a thread that found `observed` waits before it may count itself.
+fn stopped(observed: u32, nested: bool) -> bool {
+    observed & CLOSED != 0 || (!nested && observed & (DRAINING | RETIRED) == DRAINING)
+}
+
 fn enter() {
+    let nested = DEPTH.get() != 0;
     enter_thread();
     let mut observed = GATE.load(Ordering::Relaxed);
     loop {
-        if observed & CLOSED != 0 {
+        if stopped(observed, nested) {
             wait(observed);
             observed = GATE.load(Ordering::Relaxed);
             continue;
@@ -145,6 +160,9 @@ fn close() {
             observed = GATE.load(Ordering::Relaxed);
         }
     }
+    // Teardown began first: let the threads stopped above continue.
+    GATE.fetch_and(!DRAINING, Ordering::Relaxed);
+    wake_all();
 }
 
 /// `fork`'s allocator phases, in the spirit of musl's `__malloc_atfork`.
