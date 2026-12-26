@@ -29,6 +29,10 @@ const SET_SIGDEF: c_int = 4;
 const SET_SIGMASK: c_int = 8;
 const SET_SESSION: c_int = 128;
 const CLOEXEC: i64 = 0x80000;
+/// The child's stack: one PATH_MAX candidate path plus 1 KiB for its frames,
+/// as in musl. Unoptimized frames need more than that and would run over the
+/// suspended parent's arguments, so a debug library gets another 4 KiB.
+const CHILD_STACK_SIZE: usize = if cfg!(debug_assertions) { 9216 } else { 5120 };
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -217,8 +221,8 @@ pub(super) unsafe fn spawn_with_outcome(pid: *mut c_int, path: *const c_char,
             // The trampoline initializes its own stack words. Unused stack
             // storage needs no zeroing: compiler-lowered memset here could
             // call an ELF-preempted application function under ProcessGuard.
-            let mut stack = core::mem::MaybeUninit::<[u8; 5120]>::uninit();
-            let child_pid = __crabc_x86_pthread_clone(child, stack.as_mut_ptr().cast::<u8>().add(5120),
+            let mut stack = core::mem::MaybeUninit::<[u8; CHILD_STACK_SIZE]>::uninit();
+            let child_pid = __crabc_x86_pthread_clone(child, stack.as_mut_ptr().cast::<u8>().add(CHILD_STACK_SIZE),
                 0x100 | 0x4000 | 17, ptr::addr_of_mut!(args).cast(),
                 ptr::null_mut(), ptr::null_mut(), ptr::null_mut());
             close(args.pipe[1]);

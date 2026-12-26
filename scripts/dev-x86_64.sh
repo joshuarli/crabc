@@ -411,6 +411,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-atomic-addressable-profile [DYNAMIC_SYSROOT]  qualify installed addressable C11 atomic ABI evidence
 
   owned-system-cancellation [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify isolated system/pclose cancellation and child wait ownership
+  owned-debug-spawn  run the spawn workload on a freshly built debug static library, whose frames need the most stack
   owned-dynamic-spawn [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed dynamic spawn semantics against musl
   owned-assert  test installed C assertion diagnostics and termination
   owned-exit-gate   qualify concurrent and recursive exit against musl
@@ -6345,6 +6346,7 @@ case "$command" in
     owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-c-abi-compat|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
     owned-assert|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-native-allocator-dso) ;;
     owned-process-globals) ;;
+    owned-debug-spawn) ;;
     owned-pthread-spin) ;;
     owned-syslog) ;;
     mimalloc-secure-environment|owned-error-reporting|owned-static-replacement|owned-stdio-allocator-interposition|owned-mimalloc-startup-errno|owned-signal-handler-fork|owned-c-allocation-interposition) ;;
@@ -7956,6 +7958,11 @@ PY
     owned-signal-helpers)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_signal_helpers.sh "$@"
+        ;;
+    owned-debug-spawn)
+        [ "$#" -eq 0 ] || fail "owned-debug-spawn takes no arguments"
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_debug_spawn.sh
         ;;
     owned-dynamic-spawn)
         ensure_image
