@@ -256,6 +256,7 @@ static int check_mutation_eof_and_descriptor_lifetime(void)
     struct dirent *result = NULL;
     struct dirent *entry;
     char after_cookie[CRABC_DIRECTORY_NAME_MAX + 1];
+    char first[CRABC_DIRECTORY_NAME_MAX + 1];
     long cookie;
     long eof_cookie;
     int duplicate = -1;
@@ -309,6 +310,13 @@ static int check_mutation_eof_and_descriptor_lifetime(void)
         status = 16;
         goto cleanup;
     }
+    /* The filesystem chooses which entry is first. */
+    rewinddir(directory);
+    entry = readdir(directory);
+    if (entry == NULL || !copy_name(first, entry->d_name)) {
+        status = 17;
+        goto cleanup;
+    }
     duplicate = duplicate_descriptor(dirfd(directory));
     if (duplicate < 0) {
         status = 8;
@@ -332,7 +340,7 @@ static int check_mutation_eof_and_descriptor_lifetime(void)
     duplicate = -1;
     rewinddir(directory);
     if (readdir_r(directory, &copied, &result) != 0 || result != &copied ||
-        !strings_equal(copied.d_name, "."))
+        !strings_equal(copied.d_name, first))
         status = 11;
 
 cleanup:

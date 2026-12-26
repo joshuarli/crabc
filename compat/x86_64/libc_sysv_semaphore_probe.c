@@ -209,6 +209,10 @@ int crabc_x86_64_sysv_semaphore_probe(void)
         return 12;
     semaphore_id = (int)created;
 
+    /* No process has set the semaphore yet. */
+    errno = E2BIG;
+    if (semctl(semaphore_id, 0, GETPID) != 0 || errno != E2BIG)
+        return fail_after_cleanup(11);
     argument.val = 0;
     errno = E2BIG;
     if (semctl(semaphore_id, 0, SETVAL, argument) != 0 || errno != E2BIG)
@@ -231,10 +235,11 @@ int crabc_x86_64_sysv_semaphore_probe(void)
     if (semctl(semaphore_id, 0, GETVAL) != 7 || errno != E2BIG)
         return fail_after_cleanup(17);
 
-    /* No operation has run on the set, so the no-vararg query commands see
-     * their initial zero state. */
+    /* Linux records the process that ran SETVAL. Nothing waits for the
+     * semaphore, so the other two no-vararg queries return zero. */
     errno = E2BIG;
-    if (semctl(semaphore_id, 0, GETPID) != 0 || errno != E2BIG)
+    if (semctl(semaphore_id, 0, GETPID) !=
+            crabc_x86_64_raw_syscall3(SYS_getpid, 0, 0, 0) || errno != E2BIG)
         return fail_after_cleanup(18);
     errno = E2BIG;
     if (semctl(semaphore_id, 0, GETNCNT) != 0 || errno != E2BIG)

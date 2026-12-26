@@ -111,12 +111,18 @@ verify_wrapped_allocator_path() {
     local disassembly_path="$2"
     local label="$3"
     local symbol
+    local target
 
     : >"$disassembly_path"
     for symbol in malloc realloc; do
         objdump -d --disassemble="__wrap_${symbol}" "$executable" \
             >>"$disassembly_path"
-        grep -Eq "(call|jmp).*<${symbol}>" "$disassembly_path" ||
+        # musl gives its allocator a second name at the same address, and the
+        # disassembler may print either. Compare the address that is called.
+        target="$(nm "$executable" | awk -v symbol="$symbol" '
+            $NF == symbol { sub(/^0+/, "", $1); print $1; exit }')"
+        [ -n "$target" ] || fail "${label} does not contain ${symbol}"
+        grep -Eq "(call|jmp)[[:space:]]+${target}[[:space:]]" "$disassembly_path" ||
             fail "${label} environment wrappers bypassed the selected allocator ${symbol}"
         if grep -Eq "(call|jmp).*<__wrap_${symbol}>" "$disassembly_path"; then
             fail "${label} environment wrapper recursively calls ${symbol}"
@@ -439,7 +445,11 @@ if grep -Eq '^(malloc|calloc|realloc|free|aligned_alloc|posix_memalign|malloc_us
     "$actual_musl_members"; then
     fail "pinned musl owns an allocator/observer or replaced x86 runtime prerequisite"
 fi
-objdump -d --disassemble=__errno_location "$candidate" >"$errno_disassembly"
+# ___errno_location is at the same address, and objdump finds a function by only
+# one of its names.
+errno_address="0x$(symbol_value "$candidate_symbols" __errno_location)"
+objdump -d --start-address="$errno_address" --stop-address="$((errno_address + 16))" \
+    "$candidate" >"$errno_disassembly"
 grep -Eq '%fs:0x0|%fs:-' "$errno_disassembly" ||
     fail "candidate errno does not use direct fs initial TLS"
 verify_wrapped_allocator_path "$candidate" "$candidate_wrapper_disassembly" \

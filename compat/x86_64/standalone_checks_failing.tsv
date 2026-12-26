@@ -1,7 +1,1 @@
 # check	why it fails, and where it was seen
-libc-allocator-observability	mold cannot link the LTO object that the check gives it (cause seen in a cloud container on 2026-12-26; a hosted runner fails this check too)
-libc-directory-streams	the pinned musl program itself exits 111 before Crabc runs (cause seen in a cloud container on 2026-12-26; a hosted runner fails this check too)
-libc-environment	the check reports that the pinned musl program bypassed the allocator it selects (cause seen in a cloud container on 2026-12-26; a hosted runner fails this check too)
-libc-filesystem-directory	the pinned musl program itself exits 111 before Crabc runs (cause seen in a cloud container on 2026-12-26; a hosted runner fails this check too)
-libc-native-mimalloc-shadow-pthread-teardown	the build audit reports runtime members missing from the archive (cause seen in a cloud container on 2026-12-26; a hosted runner fails this check too)
-libc-sysv-semaphore	the pinned musl program itself exits 18 before Crabc runs (cause seen in a cloud container on 2026-12-26; a hosted runner fails this check too)

@@ -132,13 +132,13 @@ SOURCE_RUNTIME_PROFILES: dict[str, dict[str, object]] = {
     "x86-owned-static-native-shadow,native-mimalloc-shadow-test-audit": {
         "name": "native-mimalloc-shadow",
         "builds_crabc_mimalloc": True,
-        "staticlib_runtime_names": ("core", "alloc", "compiler_builtins"),
+        "staticlib_runtime_names": ("core", "compiler_builtins"),
         "libc_externs": EXTERN_MODIFIER_MATRIX["crabc-libc"],
     },
     "x86-owned-static-native-shadow,native-mimalloc-shadow-process-done-exit-test-audit": {
         "name": "native-mimalloc-shadow-process-done-exit-audit",
         "builds_crabc_mimalloc": True,
-        "staticlib_runtime_names": ("core", "alloc", "compiler_builtins"),
+        "staticlib_runtime_names": ("core", "compiler_builtins"),
         "libc_externs": EXTERN_MODIFIER_MATRIX["crabc-libc"],
     },
     "x86-owned-static-runtime-core": {
@@ -1468,6 +1468,10 @@ def build(arguments: argparse.Namespace, *, c_allocator_flags: Sequence[str] | N
         "CARGO_PROFILE_DEV_CODEGEN_UNITS": str(DEV_CODEGEN_UNITS),
         "CARGO_PROFILE_DEV_DEBUG": "0",
         "CARGO_PROFILE_DEV_OPT_LEVEL": base_environment.get("CARGO_PROFILE_DEV_OPT_LEVEL", DEV_OPT_LEVEL),
+        # Cargo gives the whole graph the release profile's thin LTO, which makes
+        # `core` LLVM bitcode. When libc then turns LTO off, the archive keeps
+        # that bitcode, and mold cannot link it.
+        **({"CARGO_PROFILE_RELEASE_LTO": "off"} if "lto=off" in libc_arguments else {}),
         "CARGO_TARGET_DIR": str(target),
         "CARGO_TERM_COLOR": "never",
         "CARGO_ENCODED_RUSTFLAGS": "\x1f".join(flags),
