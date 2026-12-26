@@ -119,15 +119,6 @@ Next: 54
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-50 · P1 · fnmatch and glob match a name that ends in an invalid byte
-
-- **Area:** Filename patterns
-- **Where:** libc/src/c_abi/x86_64/owned_fnmatch.rs:670
-- **Problem:** In a UTF-8 locale, `fnmatch("*.txt", "a.txt\200", 0)` returns 0, and `glob("*.txt")` returns the file `a.txt\200`. Pinned musl does neither. The loop that matches what follows the last `*` takes an invalid byte for the end of the string. A program that deletes or copies by pattern can act on a file the pattern doesn't name.
-- **Recommendation:** Treat an invalid byte as no match, as the loop before the first `*` does.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-51 · P2 · The resolver cannot ask about the DNS root
 
 - **Area:** Resolver

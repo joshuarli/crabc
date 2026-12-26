@@ -52,6 +52,13 @@ static const struct fnmatch_edge_case fnmatch_edge_cases[] = {
     {"utf8-invalid-subject", "*x", "\377x"},
     {"utf8-invalid-bracket", "[\377]", "x"},
     {"utf8-invalid-literal", "\377", "x"},
+    {"utf8-invalid-end", "a.txt", "a.txt\200"},
+    {"utf8-invalid-end-star", "*.txt", "a.txt\200"},
+    {"utf8-invalid-end-star-lead", "*.txt", "a.txt\303"},
+    {"utf8-invalid-end-two-stars", "*a*b", "xaxb\200"},
+    {"utf8-invalid-end-question", "*?", "b\200"},
+    {"utf8-invalid-end-bracket", "*[ab]", "b\200"},
+    {"utf8-invalid-end-open-star", "*b*", "ab\200"},
 };
 
 static int matcher_edge_matrix_case(void)

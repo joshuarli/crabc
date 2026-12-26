@@ -668,7 +668,8 @@ pub(super) unsafe fn fnmatch_internal(
             str_next(string_cursor, end_string.offset_from(string_cursor) as usize, &mut string_step)
         };
         if character <= 0 {
-            if token != END {
+            // A negative result is an invalid byte, not the end of the string.
+            if token != END || character != 0 {
                 return FNM_NOMATCH;
             }
             break;
