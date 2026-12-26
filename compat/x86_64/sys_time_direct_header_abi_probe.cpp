@@ -98,9 +98,9 @@ static long exercise_gnu_time_conversion_macros()
 
 /* These opt-in references must fail outside their selected feature modes. */
 #if defined(CRABC_SYS_TIME_REQUIRE_GNU_BSD_HIDDEN)
-using hidden_futimes_signature = int (*)(int, const struct timeval *);
-__attribute__((used)) static hidden_futimes_signature sys_time_gnu_bsd_must_be_hidden =
-    futimes;
+/* Visibility must fail only for an undeclared name, irrespective of its type. */
+__attribute__((used)) static decltype(&futimes) sys_time_gnu_bsd_must_be_hidden =
+    &futimes;
 #endif
 
 #if defined(CRABC_SYS_TIME_REQUIRE_GNU_HIDDEN)
