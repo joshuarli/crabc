@@ -17,6 +17,7 @@ with mold, inspected, and executed natively. It cannot promote
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -403,10 +404,11 @@ def build_crt(work: Path, environment: Mapping[str, str]) -> tuple[Path, dict[st
         [sys.executable, str(CRT_BUILDER), "--out-dir", str(primary)],
         environment=environment,
     )
-    second = command_record(
-        [sys.executable, str(CRT_BUILDER), "--out-dir", str(comparison)],
-        environment=environment,
-    )
+    with native_build_tools.fresh_cache():
+        second = command_record(
+            [sys.executable, str(CRT_BUILDER), "--out-dir", str(comparison)],
+            environment={**environment, **native_build_tools.environment()},
+        )
     require_success(first, "primary x86 CRT build")
     require_success(second, "comparison x86 CRT build")
     names = ("crt1.o", "Scrt1.o", "rcrt1.o", "crti.o", "crtn.o")
@@ -465,7 +467,8 @@ def build_memory_leaf(
     """Build the already-selected crabc C bulk-memory leaf as one closed object."""
 
     primary = work / "crabc-memory.o"
-    comparison = work / "crabc-memory-comparison.o"
+    comparison = work / "memory-comparison" / primary.name
+    comparison.parent.mkdir()
     commands: list[dict[str, object]] = []
     for output in (primary, comparison):
         command = [
@@ -486,7 +489,9 @@ def build_memory_leaf(
             str(MEMORY_PROBE),
             "-o", str(output),
         ]
-        record = command_record(command, environment=environment)
+        # Only an empty cache makes the comparison a second compile.
+        with native_build_tools.fresh_cache() if output == comparison else contextlib.nullcontext():
+            record = command_record(command, environment={**environment, **native_build_tools.environment()})
         require_success(record, "crabc x86 bulk-memory leaf")
         commands.append(record)
     if primary.read_bytes() != comparison.read_bytes():

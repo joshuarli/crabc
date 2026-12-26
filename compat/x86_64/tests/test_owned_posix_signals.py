@@ -1,4 +1,5 @@
 """Signal spelling reuse and raw differential boundaries cannot be weakened."""
+from contextlib import contextmanager
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -24,6 +25,23 @@ class OwnedPosixSignalsTests(unittest.TestCase):
         self.contract = tomllib.loads(signals.CONTRACT.read_text())
         self.scratch = ROOT / ".work/x86_64/tmp"
         self.scratch.mkdir(parents=True, exist_ok=True)
+
+    @contextmanager
+    def stubbed_products(self, base, observation=lambda *_: {"returncode": 0, "timed_out": False}):
+        """Run the differential without building, linking or executing anything."""
+        with patch.dict("os.environ", {"TMPDIR": str(base)}), \
+             patch.object(signals, "command") as command, \
+             patch.object(signals, "compile_workload", return_value=base / "workload.o") as compile_workload, \
+             patch.object(signals, "digest", return_value="a" * 64), \
+             patch.object(signals, "audit_link", return_value={"audited": True}) as audit, \
+             patch.object(signals, "observe", side_effect=observation) as observe, \
+             patch.object(signals, "same_observation", return_value=True), \
+             patch.object(signals.shutil, "copytree"), patch.object(signals.shutil, "copy2"), \
+             patch.object(signals.qualification.source_seal, "product_source_digest", return_value="source"), \
+             patch.object(signals.source_seal, "revision", return_value="revision"), \
+             patch.object(signals.product_evidence, "_validate_static_product"), \
+             patch.object(signals.product_evidence, "_validate_dynamic_product"):
+            yield command, compile_workload, audit, observe
 
     def test_interrupted_observation_reaps_client_and_retains_terminal_status(self):
         with tempfile.TemporaryDirectory(dir=self.scratch) as directory:
@@ -73,19 +91,9 @@ class OwnedPosixSignalsTests(unittest.TestCase):
                      (["--static-sysroot", str(static)], 1, 4, 7 * scenarios),
                      ([], 2, 4, 7 * scenarios))
             for arguments, producers, links, observations in cases:
-                with patch.dict("os.environ", {"TMPDIR": str(base)}), \
-                     patch.object(signals, "command") as command, \
-                     patch.object(signals, "compile_workload", return_value=base / "workload.o") as compile_workload, \
-                     patch.object(signals, "digest", return_value="a" * 64), \
-                     patch.object(signals, "audit_link", return_value={"audited": True}) as audit, \
-                     patch.object(signals, "observe", return_value={"returncode": 0, "timed_out": False}) as observe, \
-                     patch.object(signals, "same_observation", return_value=True), \
-                     patch.object(signals.shutil, "copytree"), patch.object(signals.shutil, "copy2"), \
-                     patch.object(signals.qualification.source_seal, "product_source_digest", return_value="source"), \
-                     patch.object(signals.source_seal, "revision", return_value="revision"), \
-                     patch.object(signals.product_evidence, "_validate_static_product"), \
-                     patch.object(signals.product_evidence, "_validate_dynamic_product"):
+                with self.stubbed_products(base) as stubs:
                     signals.run(arguments)
+                command, compile_workload, audit, observe = stubs
                 self.assertEqual(compile_workload.call_count, 1)
                 self.assertEqual(compile_workload.call_args.args[0], dynamic if str(dynamic) in arguments else compile_workload.call_args.args[1] / "dynamic-sysroot")
                 commands = [[str(arg) for arg in call.args[0]] for call in command.call_args_list]
@@ -102,6 +110,21 @@ class OwnedPosixSignalsTests(unittest.TestCase):
                 self.assertEqual(len(record["comparisons"]), observations - scenarios)
                 self.assertEqual(len(record["links"]), links)
                 self.assertEqual(record["static_product_manifest_sha256"], "a" * 64 if links == 4 else None)
+
+    def test_a_scenario_that_musl_does_not_pass_fails_the_run(self):
+        # The probe exits nonzero for a scenario it doesn't know, with every
+        # runtime, so equal candidates alone would hide a missing scenario.
+        def observation(root, executable, scenario, output):
+            missing = scenario == "sigpause-cancellation"
+            return {"returncode": 1 if missing else 0, "timed_out": False}
+
+        with tempfile.TemporaryDirectory(dir=self.scratch) as directory:
+            base = Path(directory)
+            product = base / "dynamic"
+            product.mkdir()
+            with self.stubbed_products(base, observation), \
+                 self.assertRaisesRegex(ValueError, "oracle:sigpause-cancellation$"):
+                signals.run([str(product)])
 
     def test_shared_link_validator_rejection_cannot_be_recorded_as_success(self):
         with patch.object(signals.product_evidence, "validate_link", side_effect=signals.product_evidence.ProductEvidenceError("forged receipt")) as validate, \
@@ -163,9 +186,6 @@ class OwnedPosixSignalsTests(unittest.TestCase):
         self.assertEqual(len(owners["signal-helpers"]), 8)
         self.assertEqual(len(owners["io-cancellation"]), 3)
         self.assertEqual(signals.qualification.CASES["signal-full"], ("run_owned_posix_signals.sh", None))
-        source = (ROOT / "compat/x86_64/owned_posix_signals_probe.c").read_text()
-        for scenario in self.contract["scenarios"]:
-            self.assertIn('"' + scenario + '"', source)
 
     def test_omitted_duplicate_and_reassigned_spelling_fail(self):
         for change in ("omitted", "duplicate", "unknown-owner"):
