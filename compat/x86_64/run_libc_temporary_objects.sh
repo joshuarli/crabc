@@ -35,13 +35,12 @@ python3 "$ROOT_DIR/builtins/build_x86_64.py" --output "$builtins_archive" \
     -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     "$probe" "$start" "$archive" "$builtins_archive" -o "$candidate"
 
-nm --defined-only "$candidate" >"$work_dir/candidate-defined-symbols"
+linked_symbols "$candidate" "$archive" >"$work_dir/candidate-symbols"
 for symbol in mkstemp mkstemps mkostemp __mkostemps mkdtemp __errno_location; do
-    grep -Eq "[[:space:]][TW][[:space:]]$symbol$" "$work_dir/candidate-defined-symbols" ||
+    grep -Eq "[[:space:]]FUNC[[:space:]]+(GLOBAL|WEAK)[[:space:]].*[[:space:]]$symbol$" "$work_dir/candidate-symbols" ||
         fail "candidate lacks $symbol"
 done
 readelf -lW "$candidate" >"$work_dir/candidate-program-headers"
-readelf -Ws "$candidate" >"$work_dir/candidate-symbols"
 if grep -Eq 'INTERP|Requesting program interpreter' "$work_dir/candidate-program-headers"; then
     fail 'candidate has a dynamic interpreter'
 fi

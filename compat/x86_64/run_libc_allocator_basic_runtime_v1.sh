@@ -14,6 +14,7 @@
 # does not claim full allocator lifecycle, allocator-family completion, a
 # static sysroot, product closure, promotion, or public x86 support.
 set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/source_runtime_libc.sh"
 
 # The abort contract intentionally exercises terminating SIGABRT dispositions.
 # Keep those process-isolated children from depositing host-owned core files
@@ -285,7 +286,7 @@ python3 "$source_runtime_helper" audit-final-link \
 grep -F "$builtins_archive(crabc-builtins.o)" "$link_map" | grep -F '__popcountdi2' >/dev/null \
     || fail "candidate did not select __popcountdi2 from the owned compiler helper archive"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

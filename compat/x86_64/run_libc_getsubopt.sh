@@ -112,7 +112,7 @@ fi
 if readelf --dynamic --wide "$reference" | grep -Eq 'NEEDED'; then
     fail "pinned-musl reference unexpectedly requires a shared library"
 fi
-nm --defined-only "$reference" | grep -Eq '[[:space:]][TW][[:space:]]getsubopt$' ||
+nm --defined-only "$reference" | grep -Eq '[[:space:]][TtW][[:space:]]getsubopt$' ||
     fail "pinned-musl static reference does not define getsubopt"
 env -i LC_ALL=C TZ=UTC "$reference" || fail "pinned-musl getsubopt fixture failed"
 
