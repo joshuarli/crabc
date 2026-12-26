@@ -403,6 +403,9 @@ static void reverse_dns(void) {
     CHECK(!gethostbyaddr_r(ip,4,AF_INET,&h,b,sizeof b,&r,&error)&&r==&h&&error==97&&!strcmp(h.h_name,"reverse.example.test"));
     CHECK(inet_pton(AF_INET6,"2001:db8::42",ip)==1);
     CHECK(!gethostbyaddr_r(ip,16,AF_INET6,&h,b,sizeof b,&r,&error)&&r==&h&&!strcmp(h.h_name,"reverse6.example.test"));
+    /* 40 names need TCP. The last one whole in the first 512 bytes wins. */
+    CHECK(inet_pton(AF_INET,"198.51.100.51",ip)==1);
+    CHECK(!gethostbyaddr_r(ip,4,AF_INET,&h,b,sizeof b,&r,&error)&&r==&h&&!strcmp(h.h_name,"n14.example.test"));
     CHECK(inet_pton(AF_INET,"192.0.2.99",ip)==1);
     CHECK(!gethostbyaddr_r(ip,4,AF_INET,&h,b,sizeof b,&r,&error)&&r==&h&&!strcmp(h.h_name,"192.0.2.99"));
     struct sockaddr_in sa={.sin_family=AF_INET};memcpy(&sa.sin_addr,ip,4);

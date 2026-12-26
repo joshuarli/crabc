@@ -120,6 +120,18 @@ class OwnedNetdbRecordOrderTests(unittest.TestCase):
         self.assertEqual([(kind, len(value)) for kind, value in records], [(5, 20), (1, 4)])
         self.assertEqual(tail, b"\xc0")
 
+    def test_many_names_move_to_tcp_and_pass_the_udp_limit(self):
+        server = server_module()
+        name = "51.100.51.198.in-addr.arpa."
+        request = query(name, 12)
+        udp = server.encode_answer(request, 0x5411, name, 12)
+        self.assertEqual((udp[2] & 2, udp[6:8]), (2, b"\0\0"))
+        tcp = server.encode_answer(request, 0x5411, name, 12, complete=True)
+        self.assertEqual((tcp[2] & 2, tcp[6:8]), (0, b"\0\x28"))
+        self.assertGreater(len(tcp), 512)
+        self.assertIn(b"n14", tcp[:494])
+        self.assertEqual(tcp[494:496], b"\xc0\x0c", "the record after n14 crosses byte 512")
+
     def test_selected_batch_keeps_bounded_prefix_before_msg_trunc_tcp_and_exact_echo(self):
         server = server_module()
         mixed = query("batch-mixed.example.test.", 1)
