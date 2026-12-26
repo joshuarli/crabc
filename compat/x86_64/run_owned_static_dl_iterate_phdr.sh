@@ -5,6 +5,7 @@ ulimit -c 0
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly oracle_cc=/usr/local/bin/crabc-x86_64-musl-gcc
 readonly probe="$ROOT/compat/x86_64/owned_static_dl_iterate_phdr_probe.c"
+source "$ROOT/compat/x86_64/source_runtime_libc.sh"
 [ "$#" -eq 0 ] || [ "$#" -eq 1 ] || { printf 'usage: %s [STATIC_SYSROOT]\n' "$0" >&2; exit 2; }
 python3 -B - "$ROOT" "${TMPDIR:-}" <<'CHECK'
 from pathlib import Path
@@ -40,7 +41,12 @@ if [ -z "$product" ]; then
 fi
 for mode in static static-pie; do
     "$product/bin/crabc-cc" "-$mode" "$work/$mode.o" -o "$work/$mode"
-    readelf -h -l -s "$work/$mode" >"$work/$mode.elf"
+    {
+        readelf -h -l "$work/$mode"
+        # mold makes every name in a static program local, so read its binding
+        # from the archive that the program was linked with.
+        linked_symbols "$work/$mode" "$product/usr/lib/libc.a"
+    } >"$work/$mode.elf"
     timeout 20 "$work/$mode" >"$work/$mode.stdout"
     cmp "$work/oracle-$mode.stdout" "$work/$mode.stdout"
     python3 -B - "$work/$mode.elf" "$work/oracle-$mode.elf" "$mode" <<'VERIFY'
@@ -68,7 +74,10 @@ VERIFY
     fi
     "$product/bin/crabc-cc" "-$mode" "$work/override-$mode.o" -o "$work/override-$mode"
     for image in "oracle-override-$mode" "override-$mode"; do
-        readelf -h -l -s "$work/$image" >"$work/$image.elf"
+        {
+            readelf -h -l "$work/$image"
+            linked_symbols "$work/$image" "$work/override-$mode.o"
+        } >"$work/$image.elf"
         timeout 20 "$work/$image" >"$work/$image.stdout"
     done
     cmp "$work/oracle-override-$mode.stdout" "$work/override-$mode.stdout"

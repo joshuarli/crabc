@@ -148,6 +148,8 @@ run_timeboxed oracle-allocation-failures "$reference_fault"
     -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     "$ROOT_DIR/compat/x86_64/owned_regex_execution_probe.c" \
     "$ROOT_DIR/compat/x86_64/owned_regex_execution_start.S" "$archive" -o "$candidate_regerror"
+# The copy's helper was loaded in the subshell only.
+. "$ROOT_DIR/compat/x86_64/source_runtime_libc.sh"
 linked_symbols "$candidate" >"$work_dir/symbols"
 readelf --program-headers --wide "$candidate" >"$work_dir/headers"
 readelf --dynamic --wide "$candidate" >"$work_dir/dynamic" || true
