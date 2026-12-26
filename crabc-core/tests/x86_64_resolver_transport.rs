@@ -568,3 +568,12 @@ fn x86_64_dns_transport_retires_failed_tcp_start_before_deadline_continuation() 
     assert_eq!(transport.closes, 2);
     assert_eq!(transport.stream_receives, 0);
 }
+
+#[test]
+fn x86_64_root_name_encodes_as_an_empty_wire_name() {
+    let mut query = [0u8; 32];
+    let length = encode_query(b".", TYPE_A, 7, &mut query).expect("encode a root query");
+    assert_eq!(&query[12..length], &[0, 0, 1, 0, 1]);
+    assert!(encode_query(b"..", TYPE_A, 7, &mut query).is_err());
+    assert!(encode_query(b"", TYPE_A, 7, &mut query).is_err());
+}

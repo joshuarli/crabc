@@ -670,13 +670,21 @@ unsafe fn ensure_initialized() {
     }
 }
 
-unsafe fn c_name_bytes(name: *const c_char, output: &mut [u8]) -> Option<usize> {
+/// Copy one C domain name for the wire encoder. As in musl's `dn_comp` and
+/// `res_mkquery`, an empty string is the root name, and a name may hold 253
+/// bytes besides one final dot. Core's wire scratch could hold a longer
+/// diagnostic name, which does not widen the public resolver's limit.
+unsafe fn c_name_bytes(name: *const c_char, output: &mut [u8; 256]) -> Option<usize> {
     let length = unsafe { c_string_length(name, output.len()) }?;
-    if length == 0 || length >= output.len() {
+    if length == 0 {
+        output[0] = b'.';
+        return Some(1);
+    }
+    if length >= output.len() {
         return None;
     }
     unsafe { core::ptr::copy_nonoverlapping(name.cast::<u8>(), output.as_mut_ptr(), length) };
-    Some(length)
+    (length - usize::from(output[length - 1] == b'.') <= 253).then_some(length)
 }
 
 unsafe fn make_query(
@@ -693,14 +701,6 @@ unsafe fn make_query(
     unsafe { ensure_initialized() };
     let mut text = [0u8; 256];
     let length = unsafe { c_name_bytes(name, &mut text) }.ok_or(EINVAL)?;
-    #[cfg(crabc_x86_owned_runtime)]
-    {
-        // The C query builder caps the textual name after removing one final
-        // dot. Core's wire scratch also represents a longer diagnostic name,
-        // which does not widen the public resolver's admitted name length.
-        let textual_length = length - usize::from(text[length - 1] == b'.');
-        if textual_length > 253 { return Err(EINVAL); }
-    }
     let output = unsafe { core::slice::from_raw_parts_mut(answer, capacity) };
     let query_id = unsafe { RESOLVER_RES_STATE.id };
     let written = resolver::encode_query(&text[..length], type_ as u16, query_id, output)
@@ -734,7 +734,7 @@ static_archive_member! { res_mkquery_source {
     /// # Safety
     ///
     /// On the accepted `QUERY`/`CLASS_IN` path, `name` must point to a readable
-    /// NUL-terminated DNS name of one through 255 bytes. When `answer_length` is
+    /// NUL-terminated DNS name; an empty name means the root. When `answer_length` is
     /// at least 12, `answer` must point to an exclusively writable
     /// `answer_length`-byte range. The implementation copies `name` into a local
     /// 256-byte scratch array before it forms the output slice, so the two ranges
@@ -778,7 +778,8 @@ static_archive_member! { res_mkquery_source {
 
 // Musl's `src/network/dn_comp.c` object.
 static_archive_member! { dn_comp_source {
-    /// Encode one uncompressed DNS name in caller storage.
+    /// Encode one uncompressed DNS name in caller storage. An empty name and
+    /// "." are the root name.
     #[no_mangle]
     pub unsafe extern "C" fn dn_comp(
         name: *const c_char,

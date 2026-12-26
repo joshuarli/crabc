@@ -55,6 +55,37 @@ static int bytes_equal(const unsigned char *left, const unsigned char *right,
     return 1;
 }
 
+/* An empty name and "." both mean the root, and a name holds at most 253
+ * bytes besides one final dot. */
+static int check_name_limits(void)
+{
+    static const char *const roots[] = { "", "." };
+    static const unsigned char root_question[] = { 0, 0, T_NS, 0, C_IN };
+    unsigned char wire[NS_PACKETSZ];
+    char longest[256];
+    size_t index;
+
+    for (index = 0; index < 2; ++index) {
+        wire[0] = 1;
+        if (dn_comp(roots[index], wire, sizeof(wire), 0, 0) != 1 || wire[0] != 0)
+            return 1;
+        if (res_mkquery(QUERY, roots[index], C_IN, T_NS, 0, 0, 0, wire,
+                sizeof(wire)) != 12 + (int)sizeof(root_question) ||
+            !bytes_equal(wire + 12, root_question, sizeof(root_question)))
+            return 2;
+    }
+    for (index = 0; index < 254; ++index)
+        longest[index] = index % 50 == 49 ? '.' : 'a';
+    longest[254] = 0;
+    if (dn_comp(longest, wire, sizeof(wire), 0, 0) != -1 ||
+        res_mkquery(QUERY, longest, C_IN, T_A, 0, 0, 0, wire, sizeof(wire)) != -1)
+        return 3;
+    longest[253] = 0;
+    if (dn_comp(longest, wire, sizeof(wire), 0, 0) != 255)
+        return 4;
+    return 0;
+}
+
 static long raw_syscall1(long number, long argument)
 {
 #if defined(__aarch64__)
@@ -365,6 +396,8 @@ static int check_resolver_runtime(struct in_addr fixture_address)
     if (dn_comp("dns.fixture.test", compressed, sizeof(compressed) - 1, 0, 0) != -1 ||
         errno != E2BIG)
         return 9;
+    if ((result = check_name_limits()) != 0)
+        return 50 + result;
     if (res_send(query, query_length, answer, sizeof(answer)) < 12)
         return 7;
     if ((result = check_addrinfo("host-alias", host_address, "host.fixture")) != 0)

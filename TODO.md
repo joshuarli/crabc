@@ -119,15 +119,6 @@ Next: 54
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-51 · P2 · The resolver cannot ask about the DNS root
-
-- **Area:** Resolver
-- **Where:** crabc-core/src/resolver.rs:299, libc/src/c_abi/x86_64/resolver_runtime.rs:673
-- **Problem:** `res_mkquery` and `dn_comp` return -1 for `.` and for an empty name, so `res_query(".", C_IN, T_NS, ...)` can't list the root servers. Pinned musl encodes both as the root name. `dn_comp` also accepts a 254-byte name and writes 256 wire bytes, one more than a DNS name may have.
-- **Recommendation:** Encode both spellings as the root, and give `dn_comp` the 253-byte limit that `res_mkquery` has.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-52 · P3 · strcasestr does not find an empty string in an empty string
 
 - **Area:** Strings
