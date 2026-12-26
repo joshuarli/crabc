@@ -350,13 +350,12 @@ static_archive_member! { getnameinfo_source {
             if flags & 1 == 0 { unsafe { reverse_hosts(&mut output,&address); } }
             if output[0] == 0 && flags & 1 == 0 {
                 let mut question = [0u8;80]; let n = reverse_question(&address,&mut question);
-                // The batch delivers only a TCP reply that fits its buffer, so give it the forward
-                // lookup's size. musl keeps 512 bytes of the reply and takes the last name in them.
-                let mut reply = [0u8;4800];
+                // musl also keeps 512 bytes of the reply and takes the last name whole in them.
+                let mut reply = [0u8;512];
                 if let Ok(conf) = unsafe { lookup::configuration() } {
                     if let Ok((len,id)) = unsafe { lookup::query(&conf,&question[..n],12,&mut reply) } {
                         if DnsResponse::parse(&reply[..len],&question[..n],12,id).is_ok() {
-                            lookup::source_ordered_ptr(&reply[..len.min(512)], &mut output);
+                            lookup::source_ordered_ptr(&reply[..len], &mut output);
                         }
                     }
                 }

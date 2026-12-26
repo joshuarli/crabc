@@ -249,7 +249,8 @@ def run(work: Path, static: Path | None, dynamic: Path) -> None:
                                    ('wrong-association.example.test.', 1, 'udp'),
                                    ('refused.example.test.', 1, 'udp'),
                                    ('47.100.51.198.in-addr.arpa.', 12, 'udp'),
-                                   ('51.100.51.198.in-addr.arpa.', 12, 'tcp')):
+                                   ('51.100.51.198.in-addr.arpa.', 12, 'tcp'),
+                                   ('many.example.test.', 1, 'tcp')):
         count = sum(event.get('name') == name and event.get('qtype') == qtype and event.get('transport') == transport for event in events)
         if count < arms: raise RuntimeError(f'incomplete DNS event evidence: {name}/{transport}: {count} < {arms}')
     for role in ('valid', 'drop', 'fallback'):

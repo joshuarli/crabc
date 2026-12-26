@@ -214,7 +214,7 @@ pub(super) unsafe fn query(config: &Config, name: &[u8], kind: u16, answer: &mut
     let batch_config = super::owned_resolver_batch::CResolverBatchConfig::from_c_resolver(&config.exchange);
     let outcome = unsafe { super::owned_resolver_batch::exchange(&batch_config, super::owned_resolver_batch::BatchRequests::one(request)) };
     let result = match outcome.result {
-        Ok(reply) if reply.length(0).is_some_and(|length| length != 0) => Ok((reply.length(0).unwrap(),id)),
+        Ok(reply) if reply.stored_length(0).is_some_and(|length| length != 0) => Ok((reply.stored_length(0).unwrap(),id)),
         Ok(_) => Err(-3),
         Err(ExchangeError::Setup(error)) => { unsafe { errno::set_errno(error.raw()) }; Err(-11) }
         Err(ExchangeError::Transport(_)) => Err(-3),
@@ -247,7 +247,7 @@ unsafe fn dns(out: &mut [Address;MAX_ADDRS], canon: &mut [u8;256], name: &[u8], 
         unsafe { super::owned_resolver_batch::exchange(&batch_config, requests) }
     };
     match outcome.result {
-        Ok(receipt) => for index in 0..nq { lengths[index] = receipt.length(index).unwrap_or(0); },
+        Ok(receipt) => for index in 0..nq { lengths[index] = receipt.stored_length(index).unwrap_or(0); },
         Err(ExchangeError::Setup(error)) => { unsafe { errno::set_errno(error.raw()) }; return -11; }
         Err(ExchangeError::Transport(_)) => return -3,
     }

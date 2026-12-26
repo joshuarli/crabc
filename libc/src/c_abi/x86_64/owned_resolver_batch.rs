@@ -9,10 +9,11 @@
 //!
 //! The receipt proves only source, ID, header and exactly-one echoed-question
 //! association.  It does not publish parsed records.  UDP `MSG_TRUNC` now
-//! starts TCP for this selected C batch after that bounded-prefix association,
-//! while TCP still requires one complete declared frame fitting the caller's
-//! buffer.  Both exact association and the bounded complete TCP frame are
-//! intentional stronger project boundaries recorded with the owning fixtures.
+//! starts TCP for this selected C batch after that bounded-prefix association.
+//! Exact association is an intentional stronger project boundary recorded with
+//! the owning fixtures.  As in musl, a TCP frame longer than the caller's
+//! buffer fills the buffer and is accepted; the receipt keeps its real length
+//! apart from the length that was stored.
 
 use core::{cell::Cell, ffi::{c_int, c_void}, marker::PhantomData, mem::MaybeUninit, ptr};
 use crabc_core::{Errno, resolver::{ExchangeConfig, ExchangeError, NameServer}};
@@ -109,10 +110,15 @@ impl<'a> BatchRequest<'a> {
 
 /// Opaque lengths of source-associated replies.  A zero length is musl's
 /// per-query unanswered result, including a TCP start that never obtained an
-/// fd or a frame rejected by the project-complete TCP boundary.
-pub(super) struct BatchReceipt { lengths: [usize; 2], count: usize }
+/// fd or a TCP stream that ended early.
+pub(super) struct BatchReceipt { lengths: [usize; 2], capacities: [usize; 2], count: usize }
 impl BatchReceipt {
-    pub(super) fn length(&self, index: usize) -> Option<usize> {
+    /// Bytes of the reply in the caller's buffer.  Slice the buffer with this.
+    pub(super) fn stored_length(&self, index: usize) -> Option<usize> {
+        Some(self.wire_length(index)?.min(self.capacities[index]))
+    }
+    /// Length of the reply the server sent, which can exceed the buffer.
+    pub(super) fn wire_length(&self, index: usize) -> Option<usize> {
         self.lengths.get(index).copied().filter(|_| index < self.count)
     }
 }
@@ -501,9 +507,10 @@ impl Batch<'_> {
         self.slots[slot].apos += received;
         if self.slots[slot].apos < 2 { return true; }
         let declared = u16::from_be_bytes(self.slots[slot].frame_length) as usize;
-        if declared < 13 || declared > capacity { return false; }
-        if self.slots[slot].apos < declared + 2 { return true; }
-        let packet = &answer[..declared];
+        if declared < 13 { return false; }
+        let stored = declared.min(capacity);
+        if self.slots[slot].apos < stored + 2 { return true; }
+        let packet = &answer[..stored];
         if !self.matching_reply(slot, packet) || !matches!(packet[3] & 15, 0 | 3) { return false; }
         self.slots[slot].state = SlotState::Accepted(declared);
         self.descriptors.close(slot); self.pfd[slot].fd = -1; self.pfd[slot].events = 0;
@@ -668,6 +675,7 @@ pub(super) unsafe fn exchange(config: &CResolverBatchConfig, requests: BatchRequ
         entry_state, resume_state: entry_state, consumed_masked: false, last_errno: None, pfd, next: 0 };
     batch.run();
     let lengths = batch.lengths();
+    let capacities = batch.slots.map(|slot| slot.answer_length);
     let last_errno = batch.last_errno.map(Errno::raw);
     let masked_errno = if batch.consumed_masked { last_errno } else { None };
     let resume_state = batch.resume_state;
@@ -678,5 +686,5 @@ pub(super) unsafe fn exchange(config: &CResolverBatchConfig, requests: BatchRequ
     unsafe { pthread_cancel::pthread_setcancelstate(DISABLE, ptr::null_mut());
         pthread_cancel::_pthread_cleanup_pop(node_pointer, 1);
         pthread_cancel::pthread_setcancelstate(resume_state, ptr::null_mut()); }
-    BatchOutcome { result: Ok(BatchReceipt { lengths, count }), last_errno, masked_errno }
+    BatchOutcome { result: Ok(BatchReceipt { lengths, capacities, count }), last_errno, masked_errno }
 }

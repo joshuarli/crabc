@@ -916,13 +916,13 @@ static_archive_member! { res_send_source {
         let (result, observed_errno) = {
             // musl's `res_send` receives into 512 local bytes for a shorter caller
             // range, copies only that range, and still returns the full reply
-            // length. The selected batch always sees its required answer capacity.
+            // length. A TCP reply can also be longer than a larger caller range.
             let mut short_reply = [0u8; 512];
             let receive = if answer.len() < short_reply.len() { &mut short_reply[..] } else { &mut answer[..] };
             let request = crate::x86_64_static_c_abi::owned_resolver_batch::BatchRequest::new(query, query_id, receive);
             let batch_config = crate::x86_64_static_c_abi::owned_resolver_batch::CResolverBatchConfig::from_c_resolver(&config);
             let outcome = unsafe { crate::x86_64_static_c_abi::owned_resolver_batch::exchange(&batch_config, crate::x86_64_static_c_abi::owned_resolver_batch::BatchRequests::one(request)) };
-            let result = outcome.result.and_then(|receipt| receipt.length(0).filter(|length| *length != 0)
+            let result = outcome.result.and_then(|receipt| receipt.wire_length(0).filter(|length| *length != 0)
                 .ok_or(resolver::ExchangeError::Transport(crabc_core::Errno::TIMEDOUT)));
             let observed_errno = outcome.last_errno.or_else(|| match &result {
                 Err(resolver::ExchangeError::Setup(error)) => Some(error.raw()),
