@@ -33,7 +33,7 @@ cp "$work/oracle" "$work/oracle-root/consumer"
 timeout 35 python3 -B "$witness" "$work/oracle-root" /consumer >"$work/oracle.stdout"
 grep -qx owned-named-ipc-ok "$work/oracle.stdout"
 if [ -z "$provided_dynamic" ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --output "$work/static-product" >"$work/static-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --architecture "$arch" --output "$work/static-product" >"$work/static-build.json"
     for mode in static static-pie; do
         "$work/static-product/bin/crabc-cc" "-$mode" "$work/probe.o" -o "$work/$mode"
         mkdir -p "$work/$mode-root/dev/shm"
@@ -42,7 +42,7 @@ if [ -z "$provided_dynamic" ]; then
         timeout 35 python3 -B "$witness" "$work/$mode-root" /consumer >"$work/$mode.stdout"
         cmp "$work/oracle.stdout" "$work/$mode.stdout"
     done
-    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/dynamic-product" >"$work/dynamic-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --architecture "$arch" --output "$work/dynamic-product" >"$work/dynamic-build.json"
     provided_dynamic="$work/dynamic-product"
 fi
 for mode in pie non-pie; do

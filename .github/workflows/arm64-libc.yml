@@ -1,0 +1,56 @@
+name: arm64-libc
+
+on:
+  pull_request:
+    paths: &paths
+      - .github/workflows/arm64-libc.yml
+      - compat/x86_64/owned_atfork_registry_probe.c
+      - compat/x86_64/owned_legacy_time_probe.c
+      - compat/x86_64/owned_named_ipc_probe.c
+      - compat/x86_64/run_owned_atfork_registry.sh
+      - compat/x86_64/run_owned_legacy_time.sh
+      - compat/x86_64/run_owned_named_ipc.sh
+      - libc/**
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.head_ref || (github.event_name == 'push' && github.ref) || github.run_id }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  products:
+    name: arm64 library, built and run
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the pinned ARM64 image
+        run: |
+          ref=$(./scripts/dev-x86_64.sh ci-image)
+          echo "CRABC_AARCH64_CORE_IMAGE=$ref" >> "$GITHUB_ENV"
+      - name: Fetch locked dependencies
+        run: scripts/lanes/rust-check.sh cargo fetch --locked
+      # Each check links one object against Crabc and against musl and compares
+      # what they do. The first builds the static and the dynamic library, and
+      # the other two run on its dynamic one.
+      - name: Fork, exit hooks and allocation in forked children
+        run: |
+          ./scripts/dev-x86_64.sh owned-atfork-registry
+          products=(.work/aarch64/tmp/owned-atfork-registry.*/dynamic-sysroot)
+          echo "DYNAMIC=/workspace/${products[0]}" >> "$GITHUB_ENV"
+      - name: Semaphores, shared memory and cancellation
+        run: ./scripts/dev-x86_64.sh owned-named-ipc "$DYNAMIC"
+      - name: Timers and clock setting
+        run: ./scripts/dev-x86_64.sh owned-legacy-time "$DYNAMIC"

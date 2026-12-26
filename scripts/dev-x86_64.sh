@@ -416,7 +416,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-assert  test installed C assertion diagnostics and termination
   owned-exit-gate   qualify concurrent and recursive exit against musl
   owned-quick-exit  qualify installed C11 at_quick_exit/quick_exit semantics against musl
-  owned-legacy-time  qualify installed legacy times and interval-timer C behavior
+  owned-legacy-time [DYNAMIC_SYSROOT]  qualify installed legacy times, settimeofday and interval-timer C behavior
   owned-environment-lifecycle [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed POSIX environment lifecycle against musl
   owned-process-globals [--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT]  qualify the frozen process.globals roster and provider closure against musl
   owned-linux-control [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test owned Linux C mechanisms and kernel error translation
@@ -458,7 +458,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-pthread-scheduling test installed pthread scheduling/default attributes
   owned-pthread-cpuclock [DYNAMIC_SYSROOT]  test installed live pthread CPU-clock IDs
   owned-fcntl  test installed descriptor-control commands and variadic ABI
-  owned-named-ipc  test installed named semaphore and shared-memory lifecycles
+  owned-named-ipc [DYNAMIC_SYSROOT]  test installed named semaphore and shared-memory lifecycles
   owned-message-queues  test installed POSIX queue transfer and notification lifecycles
   owned-static-dl-iterate-phdr  test installed static main-image enumeration and caller TLS
   owned-pthread-getattr  test installed live pthread stack and guard metadata
@@ -7984,9 +7984,8 @@ PY
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_quick_exit.sh
         ;;
     owned-legacy-time)
-        [ "$#" -eq 0 ] || fail "owned-legacy-time takes no arguments"
         ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_legacy_time.sh
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_legacy_time.sh "$@"
         ;;
     owned-environment-lifecycle)
         ensure_image

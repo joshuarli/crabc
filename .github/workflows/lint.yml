@@ -22,6 +22,10 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+    env:
+      # The compile cache starts empty here, so it saves nothing, and about one
+      # run in fifty failed because kache itself died of SIGBUS.
+      CRABC_RUST_CHECK_WRAPPER: ''
     steps:
       - uses: actions/checkout@v7.0.1
         with:

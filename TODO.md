@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 69
+Next: 71
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -137,15 +137,6 @@ Next: 69
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-67 · P2 · No hosted check builds or runs the ARM library before a merge
-
-- **Area:** CI
-- **Where:** .github/workflows/arm64-emulated.yml, .github/workflows/release.yml, .github/workflows/ci.yml
-- **Problem:** A pull request that changes `libc/` is built and tested on x86-64 only. The emulated ARM check covers `crabc-rs`, and the release job builds the ARM library only by hand or when the release files change. A change that breaks ARM shows up at the next release.
-- **Recommendation:** Add an `ubuntu-26.04-arm` job for changes under `libc/`, that builds the static and dynamic library once and runs `owned-atfork-registry` and `owned-named-ipc`. The release job builds the static library twice on that runner in 4 min 39 s in all (run 50855091284), so expect about 5 minutes per pull request, on a runner that is free for public repositories.
-- **Fix with:** none
-- **Effort:** S
-
 ### CRAB-68 · P3 · A fork waits for every thread already queued at an allocator lock
 
 - **Area:** Fork · C allocator
@@ -153,4 +144,22 @@ Next: 69
 - **Problem:** The fork gate counts a thread from before it asks for an allocator lock, so waiting threads count too. With 32 threads that allocate large blocks, free each other's and start threads on 4 processors, the slowest forks take 48 to 75 ms, against 25 to 42 ms before CRAB-64. In most of them all 32 threads were queued at a lock. The last one had been inside for 27 to 68 ms and used about 0.01 ms of processor time. The median and the 99th percentile didn't change, about 11 and 23 ms.
 - **Recommendation:** Count only threads that hold a lock. On its first lock a thread can try without waiting, and leave the count before it sleeps. After it gets the lock it must count itself again, and give the lock back if a fork is waiting. Check what the child inherits: the lock's waiter count then names vanished threads, which costs a needless wake on each unlock. Measure again with 32 threads before keeping it.
 - **Fix with:** lifecycle-concurrency
+- **Effort:** M
+
+### CRAB-69 · P3 · The compile cache dies of a bus error now and then
+
+- **Area:** Tooling · kache 1.0.0
+- **Where:** docker/image/lock.xsh:328 (the pinned `kache`), scripts/lanes/rust-check.sh, .github/workflows/lint.yml
+- **Problem:** 9 of 418 hosted lint runs stopped at "could not compile" for some `crabc-mimalloc` test. Run 52008205489 names the signal, SIGBUS. `kache` itself died: when the compiler dies of a signal, `kache` exits with status 1 instead. The only file it maps that can change is the shared part of its SQLite index, `index.db-shm`, and the first process that opens the index cuts that file to 3 bytes. Hosted lint now runs without `kache`. Other hosted jobs and local builds still use it.
+- **Recommendation:** Reproduce it in the `kache` repository with many processes that open one new index at once. Look for a second open of `index.db-shm` in one process, which drops the POSIX locks that keep the file from being cut while others map it.
+- **Fix with:** lifecycle-concurrency
+- **Effort:** M
+
+### CRAB-70 · P3 · Alpine's BusyBox can't start with Crabc
+
+- **Area:** Scope decision · package compatibility
+- **Where:** compat/x86_64/public-surface.toml (exclusions), docs/roadmap.md
+- **Problem:** BusyBox 1.37.0-r31 imports 13 functions that the scope cut removed, so `/bin/busybox` ends with `reloc` and status 127: `adjtimex`, `crypt`, `ether_aton_r`, `ether_hostton`, `getusershell`, `msgctl`, `msgget`, `ns_initparse`, `ns_name_uncompress`, `ns_parserr`, `semget`, `semop` and `shmctl`. BusyBox is Alpine's shell and most of its basic commands, so an ordinary Alpine system can't run on Crabc. None of the 34 pinned workloads runs it. Every other pinned package has what it needs.
+- **Recommendation:** This needs a scope decision by the owner. Either bring the 13 back as musl has them, which adds password hashing and message queues again, or state in `docs/scope.md` that Crabc doesn't support Alpine's BusyBox.
+- **Fix with:** none
 - **Effort:** M
