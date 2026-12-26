@@ -4,7 +4,7 @@
 musl using the existing early signal, mask inheritance, failed clone, concurrent
 kill/fork, and unchanged libc-test `raise-race.c` workloads. Every execution
 retains stdout, stderr, and status before the exact comparison; its timeout
-remains 30 seconds. The ordinary static workload also retains the sealed
+remains 30 seconds per attempt. The ordinary static workload also retains the sealed
 linker's existing receipt for independent input/output reconstruction.
 
 With no arguments the runner builds current accepted-C static and dynamic
@@ -24,3 +24,12 @@ reproduces this timeout: children are in the counter loop, the worker waits
 for children, and the main thread waits for the worker. The existing
 `native_signal_fork_reaping_probe.c` diagnoses the same window and tests child
 identity checks inside the loop without modifying the pinned workload.
+
+On a busy machine that window stops musl and the owned products alike.
+`run_raise_race.py` therefore runs the unmodified test and sets two outcomes
+aside: a hang in which every remaining process is a late child stopped inside
+the counter loop, and a passing run whose late last child printed the parent's
+100 wait errors. It then ends all remaining processes and starts again, up to 20
+times, and writes each outcome to `*.attempts.json`. Only an attempt that
+completes without either outcome passes. Any other hang, exit status or output
+fails the case at once.

@@ -111,15 +111,22 @@ for source in regression/raise-race common/print; do
 done
 sha256sum "$ROOT/compat/x86_64/owned_signal_handler_fork_probe.c" "$work/workload.o" "$work/raise-race.o" "$work/print.o" >"$work/input.sha256"
 readonly cases=(direct handler raw queued queued-raw first-mask default-mask explicit-mask c11-mask clone-failure kill-during-fork)
-observe() {
-    local label="$1" status
-    shift
-    set +e
-    timeout 30 env -i PATH="$PATH" chroot "$work/root" "$@" >"$work/$label.stdout" 2>"$work/$label.stderr"
-    status=$?
-    set -e
+finish_observation() {
+    local label="$1" status="$2"
     printf '%s\n' "$status" >"$work/$label.status"
     [ "$status" -eq 0 ] || { printf '%s failed: %s\n' "$label" "$status" >&2; return 1; }
+}
+observe() {
+    local label="$1" status=0
+    shift
+    timeout 30 env -i PATH="$PATH" chroot "$work/root" "$@" >"$work/$label.stdout" 2>"$work/$label.stderr" || status=$?
+    finish_observation "$label" "$status"
+}
+observe_raise_race() {
+    local label="$1" status=0
+    shift
+    python3 -B "$ROOT/compat/x86_64/run_raise_race.py" "$work/root" "$work/$label" "$@" || status=$?
+    finish_observation "$label" "$status"
 }
 compare() {
     local label="$1" executable="$2" upstream="$3"
@@ -129,14 +136,14 @@ compare() {
         cmp "$work/oracle-$scenario.stdout" "$work/$label-$scenario.stdout"
         cmp "$work/oracle-$scenario.stderr" "$work/$label-$scenario.stderr"
     done
-    observe "$label-raise-race" "$@" "$upstream"
+    observe_raise_race "$label-raise-race" "$@" "$upstream"
     cmp "$work/oracle-raise-race.stdout" "$work/$label-raise-race.stdout"
     cmp "$work/oracle-raise-race.stderr" "$work/$label-raise-race.stderr"
 }
 "$oracle" -static -fno-pie -no-pie -pthread "$work/workload.o" -o "$work/root/oracle"
 "$oracle" -static -fno-pie -no-pie -pthread "$work/raise-race.o" "$work/print.o" -o "$work/root/oracle-raise-race"
 for scenario in "${cases[@]}"; do observe "oracle-$scenario" /oracle "$scenario"; done
-observe oracle-raise-race /oracle-raise-race
+observe_raise_race oracle-raise-race /oracle-raise-race
 if [ "$build_static" -eq 1 ]; then
     for mode in static static-pie; do
         # Static receipt sidecars are relative to the link working directory.

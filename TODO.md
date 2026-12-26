@@ -119,15 +119,6 @@ Next: 48
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-46 · P3 · The pinned raise-race case hangs on a busy machine
-
-- **Area:** Signal qualification
-- **Where:** compat/x86_64/run_owned_signal_handler_fork.sh:89 and :132, with libc-test `src/regression/raise-race.c`
-- **Problem:** The upstream test checks `child` once, after its raise loop. If a fork signal arrives later, the new child goes on into the parent's `while (c1 < 100)` and spins forever, and its parent waits for it until the runner's 30-second limit. The orphaned children keep spinning and slow the next case. With twelve copies on four processors, pinned musl hung in 27 of 37 runs, `f0d0f8391` in 28 of 35 and the CRAB-6 fix in 28 of 34. It passes on a quiet machine.
-- **Recommendation:** Keep the pinned source. Run this case without other load, or have the runner tell this hang from a product failure by first repeating it with the oracle. End the leftover children after a timeout. Do not accept a timeout as a pass.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-47 · P2 · The dynamic gate cannot pass because pinned Alpine packages need functions the scope cut removed
 
 - **Area:** Qualification · package corpus
