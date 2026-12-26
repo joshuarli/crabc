@@ -3042,10 +3042,6 @@ def evidence_records(
         command = entry.get("command")
         scope = entry.get("scope")
         require(state in ALLOWED_EVIDENCE_STATES, f"{item_location}.state is invalid")
-        require(
-            state == "required" or (state == "failing") == (command in KNOWN_FAILING_COMMANDS),
-            f"{item_location}.state is {state}, but {standalone_checks.FAILING} says otherwise",
-        )
         require(isinstance(command, str) and command, f"{item_location}.command is empty")
         require(isinstance(scope, str) and scope, f"{item_location}.scope is empty")
         if unique_commands:
@@ -3060,6 +3056,22 @@ def evidence_records(
             states.add(state)
         records.append(entry)
     return records, states
+
+
+def require_listed_failures(value: Any, location: str) -> None:
+    """Require the failing records and the list of failing checks to agree."""
+    if isinstance(value, list):
+        for index, entry in enumerate(value):
+            require_listed_failures(entry, f"{location}[{index}]")
+    elif isinstance(value, Mapping):
+        if "state" in value and "command" in value:
+            state = value["state"]
+            require(
+                state == "required" or (state == "failing") == (value["command"] in KNOWN_FAILING_COMMANDS),
+                f"{location}.state is {state}, but {standalone_checks.FAILING} says otherwise",
+            )
+        for key, entry in value.items():
+            require_listed_failures(entry, f"{location}.{key}" if location else key)
 
 
 def require_evidence_state(
@@ -3084,12 +3096,14 @@ def require_evidence(
     A planned family may contain evidence that has already run as well as
     evidence still required.  Its ``status`` and the family-specific
     completion predicates remain the only promotion boundary.  Once a family
-    is ``foundation-verified``, every family evidence record must be verified.
+    is ``foundation-verified``, every family evidence record must be verified or
+    listed as failing, and at least one must be verified.
     """
     require(status in ALLOWED_STATUSES, f"{location} has invalid family status")
     records, states = evidence_records(value, location)
     if status == "foundation-verified":
-        require(states <= {"verified"}, f"{location} must be entirely verified")
+        # Failing records are not in the set, so at least one must be verified.
+        require(states == {"verified"}, f"{location} must be entirely verified")
     return records, states
 
 
@@ -5232,6 +5246,8 @@ def _validate_ledger(
     used_gates = {gate for family in families for gate in family["aarch64_gates"]}
     missing_dispatch = sorted(gate for gate in used_gates if f"    {gate})" not in dispatch_source and f"    {gate}|" not in dispatch_source)
     require(not missing_dispatch, f"AArch64 gate dispatch does not contain: {', '.join(missing_dispatch)}")
+
+    require_listed_failures(data, "")
 
     return {
         "schema": EXPECTED_SCHEMA,

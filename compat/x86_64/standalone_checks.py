@@ -7,7 +7,8 @@
 `--all` runs every check. `--changed` runs those that the difference between BASE
 and HEAD touches. A check that fails must be listed, with its reason, in
 standalone_checks_failing.tsv. A listed check that passes is an error too, so the
-list only names checks that fail.
+list only names checks that fail. The list follows the hosted job where another
+machine gives a different result.
 """
 
 import argparse
