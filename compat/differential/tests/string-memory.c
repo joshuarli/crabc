@@ -19,6 +19,7 @@ int main(void)
     char copied[4] = { 7, 7, 7, 7 };
     char cat[6] = "ab";
     const char haystack[] = "ababa";
+    const char empty[] = "";
     const unsigned char bytes[] = { 1, 2, 3, 2, 1 };
 
     if (memmove(overlap + 2, overlap, 8) != overlap + 2 ||
@@ -46,6 +47,10 @@ int main(void)
         return fail("strlcat-truncate");
     if (strstr(haystack, "aba") != haystack || strstr(haystack, "bab") != haystack + 1)
         return fail("strstr-overlap");
+    if (strstr(empty, "") != empty || strcasestr(empty, "") != empty ||
+        strcasestr(empty, "a") != NULL || strcasestr(haystack, "") != haystack ||
+        strcasestr(haystack, "BAB") != haystack + 1)
+        return fail("strcasestr-empty");
 
     errno = 0;
     printf("string-memory: errno=%d ok\n", errno);

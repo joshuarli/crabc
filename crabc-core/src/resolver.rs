@@ -300,6 +300,11 @@ fn write_wire_name(name: &[u8], output: &mut [u8]) -> Result<usize> {
     if name.is_empty() || output.is_empty() {
         return Err(invalid());
     }
+    // The root name is one final dot with no labels before it.
+    if name == b"." {
+        output[0] = 0;
+        return Ok(1);
+    }
     let mut written = 0usize;
     let mut label_start = 0usize;
     let mut index = 0usize;

@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 50
+Next: 54
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -118,3 +118,12 @@ Next: 50
 - **Recommendation:** This needs a scope decision. Either provide the four functions again, or replace the workloads that need them and state the reduced coverage. Do not make the loader ignore a missing strong symbol. Acceptance: the complete dynamic gate exits 0 on main.
 - **Fix with:** root-cause
 - **Effort:** S
+
+### CRAB-53 · P2 · Standalone `libc-*` checks fail on main
+
+- **Area:** Qualification
+- **Where:** compat/x86_64/run_libc_*.sh, compat/x86_64/source_runtime_libc.sh
+- **Problem:** Eight of eight sampled `./scripts/dev-x86_64.sh libc-*` commands exit 1 at `9beb7831a`: byte-strings, ctype, dn-expand, inet-address, qsort, resolver-runtime, stateful-byte-strings and strtok. They fail on symbol and link rules before or instead of comparing behavior. For example, the objects refer to Rust's debug precondition checks, or `inet_aton` is no longer weak. No gate runs these commands, and `parity.toml` cites them as native evidence.
+- **Recommendation:** Run all of them once and list which fail. Then retire the ones whose cases an installed-product gate runs, and repair or relabel the rest.
+- **Fix with:** test-audit
+- **Effort:** L

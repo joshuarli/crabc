@@ -102,9 +102,12 @@ static int check_strcasestr(strcasestr_signature function)
     const char haystack[] = "AbC--alphabet--END";
     const char high_haystack[] = { 'x', (char)0xc0, 'y', '\0' };
     const char high_needle[] = { (char)0xe0, '\0' };
+    const char empty[] = "";
 
     if (function(haystack, "") != haystack)
         return 1;
+    if (function(empty, "") != empty || function(empty, "a") != 0)
+        return 7;
     if (function(haystack, "aBc") != haystack)
         return 2;
     if (function(haystack, "ALPHA") != haystack + 5)
