@@ -1,7 +1,7 @@
 # Native scalar math conformance corrections
 
 The native x86 math providers translate the released musl 1.2.6 source-port
-authority and correct demonstrated result and exception defects in six source
+authority and correct demonstrated result and exception defects in seven source
 bodies. This is C ABI compatibility machinery within the mature-algorithms
 policy in `AGENTS.md`, not a new math implementation or a numerical-support
 limitation. The active native x86-64 oracle is a separate musl 1.2.6 snapshot;
@@ -36,6 +36,7 @@ selection remain unchanged.
 | `src/math/fmaf.c` (baseline generic path of `src/math/x86_64/fmaf.c`) | David Schultz's FreeBSD binary64 product/add with residual correction; BSD-2-Clause notice | `math_scalar_completion.rs` / `scalar_completion` |
 | `src/math/fmal.c`, `add_and_denormalize` | David Schultz's FreeBSD scaled Dekker double-double arithmetic and sticky-bit adjustment; BSD-2-Clause notice | `math_elementary_long_double.rs` / `elementary_long_double` |
 | `src/math/{pow,powf}.c` | Arm logarithm/exponential table kernels; MIT notice | `math_pow.rs` / `pow` |
+| `src/math/powl.c`, general path | Stephen Moshier's Cephes extended-precision power; notice retained in the assembly | `math_elementary_long_double.rs` / `elementary_long_double` |
 | `src/math/x86_64/expl.s` | Musl's x87 `F2XM1`/`FSCALE` exponential; musl MIT license | `math_x87_extended.rs`, corrected in place |
 | `src/math/nextafterl.c`, binary80 branch | Musl's representation-based adjacent-value stepping; musl MIT license | `math_special.rs` / `special` |
 
@@ -148,7 +149,14 @@ The C consumer independently checks all four modes and both empty and seeded
 exception flags. This focused source proof does not claim installed-product
 or public-target qualification.
 
-## Binary80 `expl` range
+## Binary80 `powl` sign and `expl` range
+
+The released `powl` applies the sign of a negative base with an odd exponent
+only at the end of its general path. Its overflow and underflow exits return
+before that, so `powl(-31.999L, 20943.0L)` gave `+inf` and the reciprocal gave
+`+0`. Both exits now negate one factor before the product, which also keeps
+directed rounding right. The integer path for small exponents was already
+right.
 
 The released `expl` decides from the exponent field which arguments need the
 full computation. That window ended at magnitude 16384. Beyond it the entry
@@ -156,9 +164,11 @@ scales one by the argument, so `expl(x)` for `x` from `-16384` down to `-16445`
 returned the subnormal `2^x` without underflow, not zero. The window now ends
 at 65536, where scaling gives zero or infinity with the right flags.
 
-The active snapshot already has this correction; its results and exception
-flags are the reference. `compat/differential/tests/foundational.c` checks it on
-the installed static and dynamic products.
+The active snapshot already has both corrections; its results and exception
+flags are the reference. The edited assembly and the `powl` source anchors
+agree by review, since the generator has not been rerun against the release
+archive. `compat/differential/tests/foundational.c` checks both cases on the
+installed static and dynamic products.
 
 ## Evidence boundaries and reproduction
 

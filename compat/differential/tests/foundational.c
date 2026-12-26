@@ -18,12 +18,23 @@
 
 static int long_double_range(void) {
     volatile long double tiny = -16400.0L;
+    volatile long double base = -31.999L;
+    volatile long double odd = 20943.0L;
     long double result;
 
     feclearexcept(FE_ALL_EXCEPT);
     result = expl(tiny);
     if (result != 0 || signbit(result) || !fetestexcept(FE_UNDERFLOW))
         return 14;
+    result = powl(base, odd);
+    if (!isinf(result) || !signbit(result))
+        return 15;
+    result = powl(base, -odd);
+    if (result != 0 || !signbit(result))
+        return 16;
+    result = powl(base, odd + 1);
+    if (!isinf(result) || signbit(result))
+        return 17;
     return 0;
 }
 
