@@ -1,0 +1,25 @@
+# check	why it fails
+libc-allocator-observability	mold cannot link the LTO object that the check gives it
+libc-allocator-runtime	its hand-picked archive members lack `__crabc_allocator_environ`, so the link fails
+libc-allocator-string-duplication	its hand-picked archive members lack `__crabc_allocator_environ`, so the link fails
+libc-clock-gettime	the pinned musl program itself fails the clock query here, before Crabc runs; not tried on another machine
+libc-descriptor-lifecycle	the call graph check does not find a path from `read` to its system call
+libc-descriptor-pipeline	the program pulls in `pthread_create`, which the check forbids
+libc-directory-streams	the pinned musl program itself exits 111 here, before Crabc runs; not tried on another machine
+libc-environment	the check reports that the pinned musl program bypassed the allocator it selects
+libc-fenv-rounding	the archive now exports `exp10l`, which the check forbids
+libc-filesystem-directory	the pinned musl program itself exits 111 here, before Crabc runs; not tried on another machine
+libc-filesystem-extensions	its hand-picked archive members lack `__crabc_allocator_environ`, so the link fails
+libc-header-layouts-baseline	the program contains `__cxa_atexit`, which the check forbids
+libc-interface-discovery	the pinned musl program itself exits 27 here, before Crabc runs; not tried on another machine
+libc-legacy-misc	the program does not contain `__errno_location`, which the check requires
+libc-math-elementary-fenv-sensitive	the archive now exports `exp10l`, which the check forbids
+libc-native-mimalloc-shadow-pthread-teardown	the build audit reports runtime members missing from the archive
+libc-posix-spawn-file-actions	its hand-picked archive members lack `__crabc_allocator_environ`, so the link fails
+libc-scandir	its hand-picked archive members lack `__crabc_allocator_environ`, so the link fails
+libc-static-tls-v1	the program has a PT_PHDR segment, and the check is for a program without one
+libc-stdio-fixed-suppressed-character-scan	the check does not find the scanner state that it expects
+libc-stdio-fixed-suppressed-count-scan	the check does not find the scanner state that it expects
+libc-sysv-semaphore	the pinned musl program itself exits 18 here, before Crabc runs; not tried on another machine
+libc-temporary-names	its hand-picked archive members lack `__crabc_allocator_environ`, so the link fails
+libc-uio-cxx-linkage	the program contains a runtime helper that the check forbids

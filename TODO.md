@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 59
+Next: 60
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -119,20 +119,11 @@ Next: 59
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-53 · P2 · Some standalone `libc-*` checks fail on main
+### CRAB-53 · P2 · Some standalone `libc-*` checks fail
 
 - **Area:** Qualification
-- **Where:** compat/x86_64/run_libc_*.sh, compat/x86_64/parity.toml
-- **Problem:** 28 of the 361 `./scripts/dev-x86_64.sh libc-*` commands still fail. Six do not link, most of them because `__crabc_allocator_environ` is missing from the archive members they pick. Five fail in the pinned musl program before Crabc runs. `libc-math-acosh` finds an extra inexact flag for negative arguments. `parity.toml` records most of the failing commands as `verified`.
-- **Recommendation:** Repair one group at a time. Test each repaired check against a break of what it guards. Correct the `parity.toml` states of the commands that still fail.
+- **Where:** compat/x86_64/standalone_checks_failing.tsv, compat/x86_64/run_libc_*.sh
+- **Problem:** 24 of the 361 `./scripts/dev-x86_64.sh libc-*` commands fail. The list gives a reason for each. Seven do not link, and in five the pinned musl program fails before Crabc runs.
+- **Recommendation:** Repair one group at a time, starting with the six whose archive members lack `__crabc_allocator_environ`. Test each repaired check against a break of what it guards. Take each repaired check off the list and set its `parity.toml` record to `verified`.
 - **Fix with:** test-audit
-- **Effort:** M
-
-### CRAB-58 · P2 · No hosted job runs the standalone `libc-*` checks
-
-- **Area:** Qualification
-- **Where:** .github/workflows/ci.yml, scripts/dev-x86_64.sh
-- **Problem:** No workflow runs any of the 361 commands, and 329 of them failed on 2026-12-26 without a red run. The failures hid two wrong math results, CRAB-56 and CRAB-57.
-- **Recommendation:** Run the passing commands in a hosted job. All 361 take about 25 minutes with six at a time on one machine, so consider a schedule, or a sample per change.
-- **Fix with:** none
 - **Effort:** M

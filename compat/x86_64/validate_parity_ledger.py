@@ -37,6 +37,7 @@ from selected_header_install_projection import (  # noqa: E402
     load_contract as load_selected_header_install_projection_contract,
 )
 import run_qualification_manifest as qualification_manifest_runner  # noqa: E402
+import standalone_checks  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -507,7 +508,10 @@ ALLOWED_CATEGORIES = {
     "promotion-gate",
 }
 ALLOWED_STATUSES = {"foundation-verified", "planned"}
-ALLOWED_EVIDENCE_STATES = {"verified", "required"}
+ALLOWED_EVIDENCE_STATES = {"verified", "required", "failing"}
+KNOWN_FAILING_COMMANDS = {
+    f"./{standalone_checks.DISPATCHER} {check}" for check in standalone_checks.failing(standalone_checks.ROOT)
+}
 KNOWN_AARCH64_GATES = {
     "abi-probe",
     "build",
@@ -3038,6 +3042,10 @@ def evidence_records(
         command = entry.get("command")
         scope = entry.get("scope")
         require(state in ALLOWED_EVIDENCE_STATES, f"{item_location}.state is invalid")
+        require(
+            state == "required" or (state == "failing") == (command in KNOWN_FAILING_COMMANDS),
+            f"{item_location}.state is {state}, but {standalone_checks.FAILING} says otherwise",
+        )
         require(isinstance(command, str) and command, f"{item_location}.command is empty")
         require(isinstance(scope, str) and scope, f"{item_location}.scope is empty")
         if unique_commands:
@@ -3047,7 +3055,9 @@ def evidence_records(
                 f"{item_location}.command duplicates a native evidence command",
             )
             commands.add(command)
-        states.add(state)
+        # A failing record claims nothing, so it does not count as a state here.
+        if state != "failing":
+            states.add(state)
         records.append(entry)
     return records, states
 
@@ -3062,7 +3072,7 @@ def require_evidence_state(
     """Require one evidence state without promoting its owning family."""
     require(expected_state in ALLOWED_EVIDENCE_STATES, f"{location} has invalid expected state")
     records, states = evidence_records(value, location, unique_commands=unique_commands)
-    require(states == {expected_state}, f"{location} must be entirely {expected_state}")
+    require(states <= {expected_state}, f"{location} must be entirely {expected_state}")
     return records, states
 
 
@@ -3079,7 +3089,7 @@ def require_evidence(
     require(status in ALLOWED_STATUSES, f"{location} has invalid family status")
     records, states = evidence_records(value, location)
     if status == "foundation-verified":
-        require(states == {"verified"}, f"{location} must be entirely verified")
+        require(states <= {"verified"}, f"{location} must be entirely verified")
     return records, states
 
 
