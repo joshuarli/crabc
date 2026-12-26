@@ -35,8 +35,10 @@
 //! surviving TLS-root adoption around those same libc owners. With the native
 //! allocator selected, full `fork` then drains every allocator owner as the
 //! last step before the syscall and repairs vanished owners first in the
-//! child, so child hooks and the child may allocate normally; `_Fork` and
-//! clone take the unprepared allocator image. Foreign threads, AIO, and
+//! child, so child hooks and the child may allocate normally; with the C
+//! allocator it waits instead until no thread is inside an allocator lock
+//! (allocator_fork_gate.rs). `_Fork` and clone take the unprepared allocator
+//! image. Foreign threads, AIO, and
 //! arbitrary application locks remain excluded. No user callback may recurse
 //! into `fork`, `pthread_atfork`, `exit`, `atexit`, or `__funcs_on_exit`;
 //! callbacks must return normally. Dynamic fork preserves the surviving FS
@@ -69,6 +71,27 @@ use crabc_mimalloc::__crabc_runtime::{
     begin_native_allocator_raw_fork_copy, NativeAllocatorForkQuiescence,
     NativeAllocatorRawForkCopyGuard,
 };
+
+// The C allocator's fork phases (allocator_fork_gate.rs). As with musl's
+// `weak_alias(dummy, __malloc_atfork)`, a statically linked program without the
+// allocator forks with an inert body instead of extracting it.
+#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+unsafe extern "C" {
+    fn __crabc_allocator_atfork(phase: c_int);
+}
+#[cfg(all(
+    crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow"),
+    crabc_owned_static_sysroot, not(crabc_x86_dynamic_runtime),
+))]
+core::arch::global_asm!(
+    ".text",
+    ".p2align 4",
+    "crabc_x86_allocator_atfork_dummy:",
+    "ret",
+    ".hidden __crabc_allocator_atfork",
+    ".weak __crabc_allocator_atfork",
+    ".set __crabc_allocator_atfork, crabc_x86_allocator_atfork_dummy",
+);
 
 #[cfg(not(crabc_x86_owned_runtime))]
 const ATFORK_CAPACITY: usize = 32;
@@ -396,6 +419,12 @@ static_archive_member! { fork_source {
         // SAFETY: this private fork transaction restores the exact one-word mask
         // on every parent, child, and raw-error completion path below.
         unsafe { signal_execution::block_application_signals(&mut saved_signal_mask) };
+        // Allocator setup needs the pthread-key lock taken below, so another
+        // task must not be able to start it once this fork holds that lock.
+        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+        if prepared_image && pthread_create_join::fork_has_other_runtime_tasks() {
+            unsafe { __crabc_allocator_atfork(-2) };
+        }
         #[cfg(crabc_x86_dynamic_runtime)]
         let loader_callback_lock = pthread_create_join::fork_has_other_runtime_tasks();
         #[cfg(crabc_x86_dynamic_runtime)]
@@ -606,7 +635,7 @@ impl NativeAllocatorCopy {
 /// [`NativeAllocatorCopy`] and [`is_raw_fork_image_caller`]).
 #[cfg(crabc_x86_owned_runtime)]
 unsafe fn fork_without_handlers(
-    #[cfg_attr(not(feature = "native-mimalloc-shadow"), allow(unused_variables))]
+    #[allow(unused_variables)]
     prepared_allocator: bool,
 ) -> i64 {
     let mut saved = 0_u64;
@@ -625,8 +654,15 @@ unsafe fn fork_without_handlers(
         }
         return -EAGAIN;
     };
+    // Last before the copy: the owners of every lock above may allocate.
+    #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+    if prepared_allocator {
+        unsafe { __crabc_allocator_atfork(-1) };
+    }
     let result = unsafe { raw_selected_fork() };
     if result == 0 {
+        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+        unsafe { __crabc_allocator_atfork(1) };
         // Complete the allocator copy first, while the copied caller control
         // and worker registry are unchanged: `adopt_process_child_caller`
         // may discard copied TLS/list roots. Failure may not continue.
@@ -642,6 +678,8 @@ unsafe fn fork_without_handlers(
             super::owned_aio::atfork(1);
         }
     } else {
+        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+        unsafe { __crabc_allocator_atfork(0) };
         #[cfg(feature = "native-mimalloc-shadow")]
         allocator_copy.complete_parent();
         unsafe { super::owned_process_lock::pthread_fork_parent() };
@@ -657,7 +695,7 @@ unsafe fn fork_without_handlers(
 /// only the selected-worker registry/task reset waits for loader completion.
 #[cfg(all(crabc_x86_owned_runtime, crabc_x86_dynamic_runtime))]
 unsafe fn fork_without_handlers_deferred_registry_reset(
-    #[cfg_attr(not(feature = "native-mimalloc-shadow"), allow(unused_variables))]
+    #[allow(unused_variables)]
     prepared_allocator: bool,
 ) -> (i64, Option<pthread_create_join::DeferredProcessChildRegistryReset>) {
     let mut saved = 0_u64;
@@ -677,9 +715,16 @@ unsafe fn fork_without_handlers_deferred_registry_reset(
         }
         return (-EAGAIN, None);
     };
+    // Last before the copy: the owners of every lock above may allocate.
+    #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+    if prepared_allocator {
+        unsafe { __crabc_allocator_atfork(-1) };
+    }
     let result = unsafe { raw_selected_fork() };
     let mut deferred = None;
     if result == 0 {
+        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+        unsafe { __crabc_allocator_atfork(1) };
         #[cfg(feature = "native-mimalloc-shadow")]
         if !unsafe { allocator_copy.complete_child() } {
             unsafe { super::immediate_termination::_Exit(127) }
@@ -692,6 +737,8 @@ unsafe fn fork_without_handlers_deferred_registry_reset(
             super::owned_aio::atfork(1);
         }
     } else {
+        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
+        unsafe { __crabc_allocator_atfork(0) };
         #[cfg(feature = "native-mimalloc-shadow")]
         allocator_copy.complete_parent();
         unsafe { super::owned_process_lock::pthread_fork_parent() };

@@ -1231,7 +1231,10 @@ pub(super) fn collect_other_live_runtime_tasks(self_tid: c_int, targets: &mut [c
 /// Read logical task state under the registry lock, then release this snapshot
 /// before acquiring the outer loader transaction. With no other live task,
 /// no sibling can race a new creation after this observation.
-#[cfg(crabc_x86_dynamic_runtime)]
+#[cfg(any(
+    crabc_x86_dynamic_runtime,
+    all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")),
+))]
 pub(super) fn fork_has_other_runtime_tasks() -> bool {
     let current = pthread_identity::current_thread_pointer() as usize;
     lock_selected_worker_registry();

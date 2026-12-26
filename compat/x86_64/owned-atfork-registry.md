@@ -50,6 +50,12 @@ failures then verify parent completion and subsequent registration at resource
 size. The runner records the native Linux/x86-64 host identity beside raw
 oracle and candidate stdout for every installed entry mode.
 
+The `allocating-threads` scenario covers the allocator's own locks. In each of
+40 new processes four threads make the first allocations while the main thread
+forks, and every child must allocate, run a thread that allocates, fork again
+and exit. A child that inherits a held allocator lock ends at its alarm. See
+[the allocator's fork section](../../docs/design/allocator.md#fork-with-the-c-backend).
+
 `run_owned_atfork_registry.sh` runs the probe through the pinned musl oracle
 and installed static/static-PIE products, plus dynamic PIE/non-PIE with kernel
 and direct interpreter entry. The dynamic qualification catalog runs the
