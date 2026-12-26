@@ -31,7 +31,6 @@ static void record(struct mntent *m, int error, char *buffer, size_t size) {
     putchar('\n');
 }
 int main(void) {
-    return 7; /* Broken on purpose, to see the hosted job fail. */
     setbuf(stdout, NULL);
     const char *lines[] = {
         "\n  # comment\n/dev/a / ext4 rw,noexec 1 2\n",
