@@ -10,6 +10,8 @@
 #include <threads.h>
 #include <sched.h>
 #include <time.h>
+#include <sys/prctl.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 #include "pthread_futex_wait_witness.h"
 
@@ -376,6 +378,41 @@ static int tsd_exit_case(void)
     return 0;
 }
 
+/* The kernel UAPI records behind PR_SET_SECCOMP, spelled out because the
+ * installed product's headers do not carry linux/seccomp.h. */
+struct seccomp_step { uint16_t code; uint8_t if_true, if_false; uint32_t operand; };
+struct seccomp_program { unsigned short length; const struct seccomp_step *steps; };
+
+/* Linux refuses an unmap that would split a mapping when the process is at
+ * its mapping limit. The thread has ended all the same, so a join must give
+ * its result. Refuse every unmap the joining thread makes. */
+static int unmap_refused_case(void)
+{
+    static const struct seccomp_step steps[] = {
+        {0x20, 0, 0, 0},                      /* load the system call number */
+        {0x15, 0, 1, SYS_munmap},
+        {0x06, 0, 0, 0x00050000 | ENOMEM},    /* SECCOMP_RET_ERRNO */
+        {0x06, 0, 0, 0x7fff0000},             /* SECCOMP_RET_ALLOW */
+    };
+    const struct seccomp_program program = {sizeof steps / sizeof *steps, steps};
+    pthread_t timed;
+    void *result = 0;
+
+    if (pthread_create(&target, 0, target_body, 0) ||
+        pthread_create(&timed, 0, target_body, 0)) return 80;
+    if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) ||
+        prctl(PR_SET_SECCOMP, 2 /* SECCOMP_MODE_FILTER */, &program)) return 81;
+    if (syscall(SYS_munmap, 4096, 4096) != -1 || errno != ENOMEM) return 82;
+    atomic_store(&release_target, 1);
+    if (pthread_join(target, &result) || result != (void *)(uintptr_t)37) return 83;
+    struct timespec deadline = realtime_after(10000);
+    result = 0;
+    if (pthread_timedjoin_np(timed, &result, &deadline) ||
+        result != (void *)(uintptr_t)37) return 84;
+    puts("pthread join result when the kernel refuses the unmap: PASS");
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2) return 1;
@@ -384,6 +421,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "timed-exited-invalid")) return timed_exited_invalid_deadline_case();
     if (!strcmp(argv[1], "ownership-transfer")) return ownership_transfer_case();
     if (!strcmp(argv[1], "tsd-exit")) return tsd_exit_case();
+    if (!strcmp(argv[1], "unmap-refused")) return unmap_refused_case();
     if (strcmp(argv[1], "entry") && strcmp(argv[1], "blocked") &&
         strcmp(argv[1], "disabled") && strcmp(argv[1], "masked") &&
         strcmp(argv[1], "cleanup-rejoin") && strcmp(argv[1], "timed-entry") &&
