@@ -195,12 +195,56 @@ static void *controller(void *unused)
     puts("pthread condition cancellation, mutex reacquisition and reuse: PASS");
     return 0;
 }
+/* The other scenarios cancel before entry or after the waiter has parked.
+ * Here another thread cancels while the waiter is still on its way into the
+ * wait, at a point that moves with each round. A lost request leaves the
+ * waiter parked until the runner's deadline. */
+static void approach_release(void *unused)
+{
+    (void)unused;
+    if (pthread_mutex_trylock(&mutex) != EBUSY || pthread_mutex_unlock(&mutex)) _Exit(51);
+}
+static void *approach_body(void *unused)
+{
+    (void)unused;
+    if (pthread_mutex_lock(&mutex)) _Exit(52);
+    pthread_cleanup_push(approach_release, 0);
+#ifdef CRABC_TIMED_CONDITION
+    struct timespec until;
+    if (clock_gettime(CLOCK_MONOTONIC, &until)) _Exit(53);
+    until.tv_sec += 30;
+#endif
+    atomic_store(&ready, 1);
+#ifdef CRABC_TIMED_CONDITION
+    while (!pthread_cond_timedwait(&condition, &mutex, &until)) {}
+#else
+    while (!pthread_cond_wait(&condition, &mutex)) {}
+#endif
+    pthread_cleanup_pop(0);
+    _Exit(54);
+}
+static int cancel_on_approach(void)
+{
+    for (int round = 0; round != 4000; ++round) {
+        void *result = 0;
+        atomic_store(&ready, 0);
+        if (pthread_create(&waiter, 0, approach_body, 0)) return 55;
+        while (!atomic_load(&ready)) {}
+        for (int step = 0; step != round % 800; ++step) atomic_signal_fence(memory_order_seq_cst);
+        if (pthread_cancel(waiter) || pthread_join(waiter, &result) || result != PTHREAD_CANCELED) return 56;
+        if (pthread_mutex_trylock(&mutex) || pthread_mutex_unlock(&mutex)) return 57;
+    }
+    if (pthread_cond_destroy(&condition) || pthread_mutex_destroy(&mutex)) return 58;
+    puts("pthread condition cancellation on the way into the wait: PASS");
+    return 0;
+}
 int main(int argc, char **argv)
 {
     if (argc != 2) return 1;
     if (pthread_key_create(&teardown_key, teardown_destructor)) return 8;
     int initialized = initialize_objects();
     if (initialized) return initialized;
+    if (!strcmp(argv[1], "approach")) return cancel_on_approach();
     main_waiter = !strncmp(argv[1], "main-", 5);
     pending_entry = strstr(argv[1], "entry") != 0;
     signaled = strstr(argv[1], "signaled") != 0;

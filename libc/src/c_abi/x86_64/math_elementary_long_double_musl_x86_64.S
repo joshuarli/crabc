@@ -1658,6 +1658,14 @@ powl:
 	fstp	%st(0)
 	fstp	%st(0)
 	fstp	%st(0)
+	fldt	crabc_x86_math_elementary_long_double_src_math_powl_twom10000(%rip)
+	testl	%ebx, %ebx
+	je	.Lcrabc_x86_math_elementary_long_double_src_math_powl_178
+	fchs
+.Lcrabc_x86_math_elementary_long_double_src_math_powl_178:
+	fldt	crabc_x86_math_elementary_long_double_src_math_powl_twom10000(%rip)
+	fmulp	%st, %st(1)
+	jmp	.Lcrabc_x86_math_elementary_long_double_src_math_powl_152
 .Lcrabc_x86_math_elementary_long_double_src_math_powl_154:
 	fldt	crabc_x86_math_elementary_long_double_src_math_powl_twom10000(%rip)
 	fldt	crabc_x86_math_elementary_long_double_src_math_powl_twom10000(%rip)
@@ -1673,6 +1681,14 @@ powl:
 .Lcrabc_x86_math_elementary_long_double_src_math_powl_175:
 	fstp	%st(0)
 	fstp	%st(0)
+	fldt	.Lcrabc_x86_math_elementary_long_double_src_math_powl_C9(%rip)
+	testl	%ebx, %ebx
+	je	.Lcrabc_x86_math_elementary_long_double_src_math_powl_177
+	fchs
+.Lcrabc_x86_math_elementary_long_double_src_math_powl_177:
+	fldt	.Lcrabc_x86_math_elementary_long_double_src_math_powl_C9(%rip)
+	fmulp	%st, %st(1)
+	jmp	.Lcrabc_x86_math_elementary_long_double_src_math_powl_152
 .Lcrabc_x86_math_elementary_long_double_src_math_powl_80:
 	fldt	.Lcrabc_x86_math_elementary_long_double_src_math_powl_C9(%rip)
 	fmul	%st(0), %st

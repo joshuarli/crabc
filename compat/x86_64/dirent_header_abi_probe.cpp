@@ -29,6 +29,14 @@
 
 #include <stddef.h>
 #include <dirent.h>
+#include <sys/dir.h>
+
+#if !defined(_DIRENT_HAVE_D_RECLEN) || !defined(_DIRENT_HAVE_D_OFF) || \
+    !defined(_DIRENT_HAVE_D_TYPE)
+#error "struct dirent must announce its optional members"
+#endif
+static_assert(__is_same(struct direct, struct dirent),
+    "<sys/dir.h> direct is an alias");
 
 static_assert(sizeof(long) == 8 && sizeof(unsigned long) == 8,
     "x86 LP64 word widths");

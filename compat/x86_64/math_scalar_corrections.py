@@ -76,6 +76,16 @@ def corrected_source(relative: str, source: str) -> str:
 	    (ix & UINT64_C(0x7fffffffffffffff)) < UINT64_C(0x7ff0000000000000))
 		return x;
 ''')
+    if relative == "src/math/powl.c":
+        # A negative base with an odd exponent keeps its sign when the result
+        # leaves the range. The sign goes in before the product, so directed
+        # rounding stays right.
+        source = replace_once(source,
+            "\tif (w > MEXP)\n\t\treturn huge * huge;",
+            "\tif (w > MEXP)\n\t\treturn (nflg ? -huge : huge) * huge;")
+        return replace_once(source,
+            "\tif (w < MNEXP)\n\t\treturn twom10000 * twom10000;",
+            "\tif (w < MNEXP)\n\t\treturn (nflg ? -twom10000 : twom10000) * twom10000;")
     if relative == "src/math/powf.c":
         return replace_once(source,
             '\tix = asuint(x);\n\tiy = asuint(y);\n',

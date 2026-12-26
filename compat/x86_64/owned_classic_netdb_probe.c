@@ -320,7 +320,34 @@ static void dns_record_prefix(void) {
     CHECK(inet_pton(AF_INET,"198.51.100.47",&sa.sin_addr)==1);
     CHECK(!getnameinfo((void*)&sa,sizeof sa,node,sizeof node,0,0,NI_NAMEREQD)&&!strcmp(node,"physical.example.test"));
 }
+/* A TCP reply longer than the caller's buffer fills that buffer, touches
+   nothing after it, and still reports its real length. */
+static void dns_long_reply(void) {
+    enum { PTR_LENGTH=44+40*30, A_LENGTH=35+400*16 };
+    static unsigned char whole[A_LENGTH+1],part[A_LENGTH+1];unsigned char query[512];
+    const char *name="51.100.51.198.in-addr.arpa";
+    int query_length=res_mkquery(0,name,C_IN,T_PTR,0,0,0,query,sizeof query);
+    CHECK(query_length>0&&res_send(query,query_length,whole,sizeof whole)==PTR_LENGTH);
+    const int sizes[]={0,1,12,511,512,513,800,PTR_LENGTH-1,PTR_LENGTH,PTR_LENGTH+1};
+    for(size_t i=0;i<sizeof sizes/sizeof *sizes;i++) {
+        int size=sizes[i],stored=size<PTR_LENGTH?size:PTR_LENGTH;
+        memset(part,0xa5,sizeof part);
+        CHECK(res_send(query,query_length,part,size)==PTR_LENGTH&&!memcmp(part,whole,stored));
+        for(size_t j=stored;j<sizeof part;j++)CHECK(part[j]==0xa5);
+        if(size<12)continue;
+        memset(part,0xa5,sizeof part);
+        CHECK(res_query(name,C_IN,T_PTR,part,size)==PTR_LENGTH&&!memcmp(part+2,whole+2,stored-2));
+        for(size_t j=stored;j<sizeof part;j++)CHECK(part[j]==0xa5);
+    }
+    CHECK(res_query("many.example.test",C_IN,T_A,part,512)==A_LENGTH&&part[6]==1&&part[7]==0x90);
+    /* Forward lookup reads the same reply into less room and keeps its cap. */
+    struct addrinfo hint={.ai_family=AF_INET,.ai_socktype=SOCK_STREAM},*result=0;
+    CHECK(!getaddrinfo("many.example.test","80",&hint,&result)&&result);int count=0;
+    for(struct addrinfo *p=result;p;p=p->ai_next)count++;
+    CHECK(count==48);freeaddrinfo(result);
+}
 static void dns_batch(void) {
+    dns_long_reply();
     struct addrinfo hint={.ai_family=AF_UNSPEC,.ai_socktype=SOCK_STREAM},*result=0;
     CHECK(!getaddrinfo("batch.example.test","80",&hint,&result)&&result);
     int v4=0,v6=0;
@@ -403,6 +430,9 @@ static void reverse_dns(void) {
     CHECK(!gethostbyaddr_r(ip,4,AF_INET,&h,b,sizeof b,&r,&error)&&r==&h&&error==97&&!strcmp(h.h_name,"reverse.example.test"));
     CHECK(inet_pton(AF_INET6,"2001:db8::42",ip)==1);
     CHECK(!gethostbyaddr_r(ip,16,AF_INET6,&h,b,sizeof b,&r,&error)&&r==&h&&!strcmp(h.h_name,"reverse6.example.test"));
+    /* 40 names need TCP. The last one whole in the first 512 bytes wins. */
+    CHECK(inet_pton(AF_INET,"198.51.100.51",ip)==1);
+    CHECK(!gethostbyaddr_r(ip,4,AF_INET,&h,b,sizeof b,&r,&error)&&r==&h&&!strcmp(h.h_name,"n14.example.test"));
     CHECK(inet_pton(AF_INET,"192.0.2.99",ip)==1);
     CHECK(!gethostbyaddr_r(ip,4,AF_INET,&h,b,sizeof b,&r,&error)&&r==&h&&!strcmp(h.h_name,"192.0.2.99"));
     struct sockaddr_in sa={.sin_family=AF_INET};memcpy(&sa.sin_addr,ip,4);

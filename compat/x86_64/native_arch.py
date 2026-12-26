@@ -39,6 +39,8 @@ def native_arch(machine=None):
         "linker": f"/usr/local/bin/crabc-{arch}-mold-gcc",
         "oracle": f"/usr/local/bin/crabc-{arch}-musl-gcc",
         "oracle_prefix": f"{arch}-linux-musl",
+        "musl_interpreter": f"/lib/ld-musl-{arch}.so.1",
+        "musl_libc": f"/lib/libc.musl-{arch}.so.1",
         "work_name": arch,
     }
 

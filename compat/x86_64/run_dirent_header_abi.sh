@@ -277,12 +277,19 @@ check_hidden_declarations() {
     local profile="$2"
     local diagnostic="$3"
     local object="$4"
+    local symbol
+    local -a hidden=()
 
+    profile_has_seek_tell "$profile" || hidden+=(seekdir telldir)
+    profile_has_getdents "$profile" || hidden+=(getdents)
+    profile_has_versionsort "$profile" || hidden+=(versionsort)
     if compile_profile "$tree" "$profile" "$diagnostic" "$object" yes; then
         fail "$tree $profile unexpectedly exposed a hidden dirent declaration"
     fi
-    grep -Eq '(seekdir|telldir|getdents|versionsort)' "$diagnostic" ||
-        fail "$tree $profile hidden dirent diagnostic named no hidden declaration"
+    for symbol in "${hidden[@]}"; do
+        grep -Eq "error: '${symbol}' (undeclared|was not declared)" "$diagnostic" ||
+            fail "$tree $profile exposed hidden $symbol"
+    done
 }
 
 check_cxx_c_linkage() {

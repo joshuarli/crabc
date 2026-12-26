@@ -31,7 +31,7 @@ static complex_double ref_divdc3(double a, double b, double c, double d) {
 }
 static u128 ref_udivti3(u128 a, u128 b) { return a / b; }
 static u128 ref_umodti3(u128 a, u128 b) { return a % b; }
-static u128 ref_udivmodti4(u128 a, u128 b, u128 *r) { *r = a % b; return a / b; }
+static u128 ref_udivmodti4(u128 a, u128 b, u128 *r) { if (r) *r = a % b; return a / b; }
 static i128 ref_divti3(i128 a, i128 b) { return a / b; }
 static i128 ref_modti3(i128 a, i128 b) { return a % b; }
 static i128 ref_divmodti4(i128 a, i128 b, i128 *r) { *r = a % b; return a / b; }
@@ -128,6 +128,10 @@ static int equal_complex(complex_double value, double real, double imaginary) {
 #include "x86_64_binary80_probe.c"
 #undef main
 
+#ifdef __x86_64__
+#include "x86_64_int128_helper_cases.c"
+#endif
+
 int crabc_x86_64_compiler_helper_aggregate_probe(void) {
     const u128 one = 1;
     const u128 word = one << 64;
@@ -166,6 +170,10 @@ int crabc_x86_64_compiler_helper_aggregate_probe(void) {
     int binary32_status = crabc_x86_64_binary32_casts_probe();
     if (binary32_status != 0) return binary32_status;
     if (crabc_x86_64_float_complex_probe()) return 37;
+#ifdef __x86_64__
+    int int128_status = crabc_x86_64_int128_helper_cases();
+    if (int128_status != 0) return int128_status;
+#endif
     return crabc_x86_64_binary80_probe();
 }
 

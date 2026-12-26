@@ -417,7 +417,9 @@ def main() -> int:
     archive = build(output, profile=parsed.profile, runtime_core=parsed.runtime_core, runtime_compiler_builtins=parsed.runtime_compiler_builtins, runtime_libc=parsed.runtime_libc)
     reproducible = None
     if parsed.verify_reproducible:
-        with tempfile.TemporaryDirectory(prefix="crabc-builtins-x86_64-repro-", dir=output.parent) as temporary:
+        # With the first build's cache, kache would return the object it is compared with.
+        with (tempfile.TemporaryDirectory(prefix="crabc-builtins-x86_64-repro-", dir=output.parent) as temporary,
+              native_build_tools.fresh_cache()):
             comparison = Path(temporary) / ARCHIVE_NAME
             reproducible = archive["archive_sha256"] == build(comparison, profile=parsed.profile, runtime_core=parsed.runtime_core, runtime_compiler_builtins=parsed.runtime_compiler_builtins, runtime_libc=parsed.runtime_libc)["archive_sha256"]
             if not reproducible:

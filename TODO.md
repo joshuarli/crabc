@@ -1,20 +1,11 @@
 Prefix: CRAB
-Next: 45
-
-### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
-
-- **Area:** POSIX timers
-- **Where:** compat/x86_64/owned_posix_timers_probe.c:130 (`wait_count_at`) and :731 (fork-child timer exercise)
-- **Problem:** In the fresh `f402e22c6` candidate, `dynamic-products` failed once on `installed/posix-timers`. The dynamic non-PIE fork child exited 1 after the roughly 2 s callback wait. The same binary passed 400 idle reruns and 300 reruns with every CPU saturated in the pinned image. The identical runtime passed the case six times at `c3fd88bab`. The original logs were collected in disposable scratch. `9965c101d` records the caller, counter, observed and target values, and PID/PPID on failure while preserving the wait bound. The diagnostic regression and ordinary sealed static, static PIE, dynamic PIE and non-PIE workloads passed. The roadmap's F2 record still lists the cause as unresolved.
-- **Recommendation:** Capture the diagnostic output on recurrence and stress the fork-child path with `perf sched` or `strace -f` to distinguish a lost callback from a host scheduling stall. Preserve the bound while investigating a possible race.
-- **Fix with:** root-cause
-- **Effort:** M
+Next: 58
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
 - **Area:** Qualification harness tests
-- **Where:** compat/x86_64/tests/test_access_header_abi.py:63–79 and compat/x86_64/tests/test_owned_posix_signals.py:166–168
-- **Problem:** The access header test requires literal phrases in the runner, and the signal test checks that scenario strings appear in the C probe. These assertions fail on equivalent source edits and can pass even if the runner or probe never executes the intended case. AGENTS.md requires behavioral checks. Both examples remain after the harness cleanup in `d8387c2bb`.
+- **Where:** compat/x86_64/tests/test_access_header_abi.py:63–79
+- **Problem:** The access header test requires literal phrases in the runner. Such assertions fail on equivalent source edits and can pass even if the runner never executes the intended case. AGENTS.md requires behavioral checks. The example remains after the harness cleanup in `d8387c2bb`.
 - **Recommendation:** Audit by module: delete assertions that only mirror source text where a compiled header-profile or runtime case already exercises the behavior, and replace the rest with a behavioral run; do this per family as each is touched, preserving checks that establish ABI or dispatch behavior.
 - **Fix with:** test-audit
 - **Effort:** L
@@ -37,15 +28,6 @@ Next: 45
 - **Recommendation:** Coordinate the shared FIFO setup stall with CTRS-20, or repeat the `getset` case on another native arm64 host with the same control and limits. Run the dynamic signal-reentry reproducer against a retained native product.
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
-
-### CRAB-27 · P2 · Dynamic reproducibility build takes the first build's compiled libc from kache
-
-- **Area:** Product reproducibility · qualification
-- **Where:** compat/x86_64/run_materialized_dynamic_sysroot.sh:237–255, scripts/build_x86_64_owned_dynamic_sysroot.py:632, scripts/native_build_tools.py:14–20
-- **Problem:** `dynamic-products` builds `installed` and `second` with the same per-architecture kache directory, then compares their manifests and archives. In the recorded `83e219ecb` run, the second libc build took 18 s on a `local_hit` under the same key `2323d728…` as the first build's 289 s miss. The comparison can pass with only one actual libc compilation. The old static run also observed a miss from a randomized `OUT_DIR` in the source include path. That is a property of that build, not a cache-isolation guarantee.
-- **Recommendation:** For any retained gate that promises independent compilation, isolate the second build's compiler cache or disable the wrapper for that build. Verify that libc compiles again and the products still compare equal. Keep the recorded F3 timing as historical evidence when deciding where this check belongs.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ### CRAB-39 · P2 · Hosted ARM64 qualification lacks the pinned Crabc core image
 
@@ -97,18 +79,9 @@ Next: 45
 - **Area:** Qualification harness
 - **Where:** compat/x86_64/owned_text_math_locale_stdio_family.py:957 and :978, compat/x86_64/owned_regex_component_receipt.py:537, compat/x86_64/crabc_cc_owned_dynamic.py:26, compat/x86_64/crabc_cc_static.py:32, compat/x86_64/run_materialized_dynamic_sysroot.sh:245–246
 - **Problem:** The F3 wall-time findings in PR #26 identified repeat work that carries a qualification obligation. The retained text collector still validates the matrix at entry and again before publication. The regex reader still replays the oracle, the compiler drivers suppress bytecode writes, and the dynamic comparison still builds serially. The old call counts and timings describe the F3 candidate. Current costs for the retained paths are unmeasured here.
-- **Recommendation:** Measure retained steps that affect native consumer acceptance. Before removing any work, identify the receipt, oracle, or publication guarantee it provides and preserve its evidence. Coordinate any change to the dynamic comparison with CRAB-27.
+- **Recommendation:** Measure retained steps that affect native consumer acceptance. Before removing any work, identify the receipt, oracle, or publication guarantee it provides and preserve its evidence. The second dynamic build must keep its private compiler cache.
 - **Fix with:** architect
 - **Effort:** M
-
-### CRAB-36 · P3 · The perf engine fixture sometimes reports zero thread CPU time, so the m9 gate module flakes
-
-- **Area:** Harness tests, allocator perf engine
-- **Where:** compat/allocator/perf-x86_64/engine-fixture.c (per-thread `CLOCK_THREAD_CPUTIME_ID` brackets); compat/allocator/perf_engine_x86_64.py `parse_timed_output`; compat/allocator/tests/test_perf_engine_x86_64.py `FixturePeakHookTests.test_every_timed_driver_pauses_once_at_its_peak_state`, run by compat/allocator/tests/test_x86_64_m9_gate.py
-- **Problem:** At main `e8dbfba3f` in the pinned image on threadripper, the `realloc_grow` peak-hook case fails about one run in three with `fixture batch record must have positive time, CPU time, and operation count: 'batch ns=185143 cpu_ns=0 ops=36'`. The batch is too short for the participant's thread CPU clock to advance. The test checks peak-hook pausing, not timing, but it runs a real timed sample through the strict parser. So `scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all` is not deterministic. It passed twice and failed once in three consecutive runs of the module, once each with and without network.
-- **Recommendation:** Give the peak-hook test batches long enough to register CPU time, or have it parse with the peak-hook grammar alone. Keep the strict positive-CPU check for real measurements. Acceptance: the module passes twenty consecutive runs in the image.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ### CRAB-37 · P3 · Fresh worktrees lack durable package and mimalloc inputs
 
@@ -137,3 +110,20 @@ Next: 45
 - **Fix with:** none
 - **Effort:** M
 
+### CRAB-47 · P2 · The dynamic gate cannot pass because pinned Alpine packages need functions the scope cut removed
+
+- **Area:** Qualification · package corpus
+- **Where:** compat/x86_64/public-surface.toml (`settimeofday`, `shmat`, `shmdt` and `shmget` exclusions), compat/corpus/manifest-x86_64.toml, compat/x86_64/owned_dynamic_qualification.py:128
+- **Problem:** `package-corpus` fails 16 of its 34 workloads, so a complete `materialized-dynamic-sysroot` run exits 1. The loader stops with `reloc` and status 127. Alpine's coreutils 9.11 needs `settimeofday`, and its libcrypto.so.3 needs `shmat`, `shmdt` and `shmget`. The scope cut removed all four from libc. That stops coreutils, curl, openssl and ssh. The other 18 workloads pass. The product at `f0d0f8391` gives the same 34 results.
+- **Recommendation:** This needs a scope decision. Either provide the four functions again, or replace the workloads that need them and state the reduced coverage. Do not make the loader ignore a missing strong symbol. Acceptance: the complete dynamic gate exits 0 on main.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### CRAB-53 · P2 · Standalone `libc-*` checks fail on main
+
+- **Area:** Qualification
+- **Where:** compat/x86_64/run_libc_*.sh, compat/x86_64/source_runtime_libc.sh
+- **Problem:** Eight of eight sampled `./scripts/dev-x86_64.sh libc-*` commands exit 1 at `9beb7831a`: byte-strings, ctype, dn-expand, inet-address, qsort, resolver-runtime, stateful-byte-strings and strtok. They fail on symbol and link rules before or instead of comparing behavior. For example, the objects refer to Rust's debug precondition checks, or `inet_aton` is no longer weak. No gate runs these commands, and `parity.toml` cites them as native evidence.
+- **Recommendation:** Run all of them once and list which fail. Then retire the ones whose cases an installed-product gate runs, and repair or relabel the rest.
+- **Fix with:** test-audit
+- **Effort:** L

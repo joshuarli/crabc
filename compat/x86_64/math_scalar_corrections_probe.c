@@ -11,6 +11,7 @@ static float (*volatile call_fmaf)(float, float, float) = fmaf;
 static long double (*volatile call_fmal)(long double, long double, long double) = fmal;
 static long double (*volatile call_nextafterl)(long double, long double) = nextafterl;
 static float (*volatile call_powf)(float, float) = powf;
+static long double (*volatile call_expl)(long double) = expl;
 
 int math_scalar_corrections_probe(void)
 {
@@ -42,6 +43,10 @@ int math_scalar_corrections_probe(void)
     l = call_fmal(-0x1p-10000L, 0x1.0000000000000002p-6447L, 0x1p-16382L);
     flags = fetestexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW | FE_UNDERFLOW | FE_INEXACT);
     if (l != 0x1p-16382L || flags != (FE_INEXACT | FE_UNDERFLOW)) failures |= 32;
+    /* Between 2^-32 and 2^-31, 1 + x alone is wrong in the last place. */
+    if (call_expl(0x1.8p-32L) != 0x1.0000000180000002p0L ||
+        call_expl(-0x1.8p-32L) != 0x1.fffffffd00000002p-1L ||
+        call_expl(-0x1.cp-32L) != 0x1.fffffffc80000004p-1L) failures |= 64;
     return failures;
 }
 
@@ -51,6 +56,6 @@ int main(void)
 {
     errno = 0x3456;
     int status = math_scalar_corrections_probe();
-    return status ? status : (errno == 0x3456 ? 0 : 64);
+    return status ? status : (errno == 0x3456 ? 0 : 128);
 }
 #endif

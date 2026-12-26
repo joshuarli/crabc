@@ -1798,7 +1798,10 @@ else
     architecture_arguments=()
     if [ "$ARCH" = aarch64 ]; then architecture_arguments=(--architecture aarch64); fi
     python3 "$BUILDER" "${architecture_arguments[@]}" --output "$primary" >"$work_dir/primary-build.json"
-    python3 "$BUILDER" "${architecture_arguments[@]}" --output "$reproduction" >"$work_dir/reproduction-build.json"
+    # An empty cache makes the second build compile everything itself.
+    mkdir "$work_dir/reproduction.kache"
+    CRABC_PRIVATE_KACHE_DIR="$work_dir/reproduction.kache" \
+        python3 "$BUILDER" "${architecture_arguments[@]}" --output "$reproduction" >"$work_dir/reproduction-build.json"
 fi
 audit_installed_tree "$primary"
 audit_installed_tree "$reproduction"
