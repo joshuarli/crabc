@@ -31,9 +31,9 @@ EXPORT = re.compile(
 PATH = re.compile(r"\b(?:compat|include|crt|libc|scripts)/[\w./-]+\w")
 
 
-def roster(dispatcher: str) -> list[str]:
-    """Return the check names that the dispatcher's usage text offers."""
-    return sorted(set(re.findall(r"^  (libc-[a-z0-9-]+)", dispatcher, re.M)))
+def roster(dispatcher: str, family: str = "libc") -> list[str]:
+    """Return the check names of one family that the dispatcher's usage text offers."""
+    return sorted(set(re.findall(rf"^  ({family}-[a-z0-9-]+)", dispatcher, re.M)))
 
 
 def runners(dispatcher: str, command: str) -> set[str]:

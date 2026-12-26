@@ -1,0 +1,17 @@
+# The owned-* commands that don't simply run without arguments.
+# check	arguments, needs or skip	the arguments, or the reason
+owned-package-corpus-input	needs	the pinned Alpine packages for owned-combined-sysroot
+owned-posix-static-products	needs	{work}/static
+owned-loader-inventory	arguments	{dynamic} {work}/loader-inventory.json
+owned-loader-libc-identity	arguments	{dynamic}
+owned-pthread-family-composition	arguments	--static-sysroot {static} {dynamic}
+owned-pthread-signal	arguments	--static-sysroot {static} {dynamic}
+owned-text-locale-numeric-component	arguments	--static-sysroot {static} {dynamic}
+owned-c-abi-compat-family	skip	joins the receipts of a finished static and dynamic qualification
+owned-loader-family	skip	joins the receipts of the loader checks
+owned-posix-family	skip	joins the receipts of a finished static and dynamic qualification
+owned-posix-native	skip	joins the receipts of owned-posix-family and owned-atomic-addressable-profile
+owned-protocol-database	skip	needs six sysroots from two builds and their extracted archives
+owned-pthread-family	skip	joins the receipts of owned-posix-family
+owned-resolver-family	skip	joins the receipts of a finished static and dynamic qualification
+owned-text-math-locale-stdio-family	skip	joins the receipts of the text, math, locale and stdio checks
