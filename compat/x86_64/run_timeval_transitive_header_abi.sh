@@ -5,7 +5,8 @@
 # with only project headers and raw-GCC builtin headers, so an ambient libc
 # cannot conceal a missing public type dependency. This is compile-only
 # evidence: it proves no sys/time callable linkage, runtime, or family
-# completion.
+# completion. --candidate-only runs the same project checks without an
+# oracle; it is not a differential qualification receipt.
 set -euo pipefail
 export LC_ALL=C
 
@@ -199,14 +200,23 @@ check_trace() {
     esac
 }
 
-[ "$#" -eq 0 ] || fail "usage: $0"
+candidate_only=false
+case "$#:${1-}" in
+    0:) ;;
+    1:--candidate-only) candidate_only=true ;;
+    *) fail "usage: $0 [--candidate-only]" ;;
+esac
 require_native_linux_x86_64
 for tool in grep mapfile mktemp realpath sed tr uname; do
     require_tool "$tool"
 done
-[ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
+if ! "$candidate_only"; then
+    [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
+fi
 [ -x "$CANDIDATE_CC" ] || fail "missing raw native candidate compiler"
-[ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
+if ! "$candidate_only"; then
+    [ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
+fi
 [ -d "$PROJECT_INCLUDE" ] || fail "missing project include tree"
 [ -f "$C_PROBE" ] || fail "missing C timeval transitive-header ABI probe"
 [ -f "$CXX_PROBE" ] || fail "missing C++ timeval transitive-header ABI probe"
@@ -217,7 +227,9 @@ done
 [ "$EXPECTED_ROW_COUNT" = "$((EXPECTED_HEADER_COUNT * EXPECTED_PROFILE_COUNT))" ] ||
     fail "row count no longer matches the target/profile cross-product"
 
-bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
+if ! "$candidate_only"; then
+    bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
+fi
 
 candidate_compiler_builtin_include="$(run_compiler "$CANDIDATE_CC" -print-file-name=include)"
 case "$candidate_compiler_builtin_include" in
@@ -232,23 +244,35 @@ candidate_compiler_builtin_include="$(realpath "$candidate_compiler_builtin_incl
 work_dir="$(mktemp -d /tmp/crabc-x86-64-timeval-transitive-header.XXXXXX)"
 trap 'rm -rf -- "$work_dir"' EXIT
 
+declare -A candidate_rows=()
 for index in "${!TARGET_IDS[@]}"; do
     target_id="${TARGET_IDS[$index]}"
     target_header="${TARGET_HEADERS[$index]}"
     target_selector="${TARGET_SELECTORS[$index]}"
     for profile in "${PROFILES[@]}"; do
+        row="$target_id:$profile"
+        [ -z "${candidate_rows[$row]+seen}" ] || fail "duplicate candidate row $row"
         reference_trace="$work_dir/$target_id.$profile.reference.trace"
         candidate_trace="$work_dir/$target_id.$profile.candidate.trace"
-        if ! compile_profile reference "$target_selector" "$profile" "$reference_trace"; then
-            fail "$target_id $profile pinned-musl reference failed: $(first_diagnostic "$reference_trace")"
+        if ! "$candidate_only"; then
+            if ! compile_profile reference "$target_selector" "$profile" "$reference_trace"; then
+                fail "$target_id $profile pinned-musl reference failed: $(first_diagnostic "$reference_trace")"
+            fi
+            check_trace reference "$target_id" "$target_header" "$profile" "$reference_trace"
         fi
-        check_trace reference "$target_id" "$target_header" "$profile" "$reference_trace"
         if ! compile_profile candidate "$target_selector" "$profile" "$candidate_trace"; then
             fail "$target_id $profile project-header candidate failed: $(first_diagnostic "$candidate_trace")"
         fi
         check_trace candidate "$target_id" "$target_header" "$profile" "$candidate_trace"
+        candidate_rows[$row]=1
     done
 done
 
-printf 'x86 pinned-musl/project timeval transitive-header ABI matrix: PASS (%s rows; compile-only)\n' \
-    "$EXPECTED_ROW_COUNT"
+[ "${#candidate_rows[@]}" = "$EXPECTED_ROW_COUNT" ] || fail "candidate row completion drifted"
+if "$candidate_only"; then
+    printf 'x86 project-only timeval transitive-header ABI matrix: PASS (%s rows; compile-only; no oracle)\n' \
+        "${#candidate_rows[@]}"
+else
+    printf 'x86 pinned-musl/project timeval transitive-header ABI matrix: PASS (%s rows; compile-only)\n' \
+        "$EXPECTED_ROW_COUNT"
+fi
