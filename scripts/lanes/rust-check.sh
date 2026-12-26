@@ -5,7 +5,8 @@
 # the x86 feature-profile list; aarch64 builds for aarch64-unknown-linux-musl.
 # Run `scripts/lanes/rust-check.sh cargo fetch --locked` once in a fresh
 # checkout. CRABC_RUST_CHECK_NETWORK selects the container's Docker network
-# (for example `none` for the offline Python modules).
+# (for example `none` for the offline Python modules). An empty
+# CRABC_RUST_CHECK_WRAPPER compiles without the kache compile cache.
 set -u
 root=$(git rev-parse --show-toplevel)
 script_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd) || exit
@@ -53,7 +54,7 @@ in_image() {
         --ulimit core=0:0 \
         --ulimit memlock=67108864:67108864 \
         --env CARGO_INCREMENTAL=0 \
-        --env RUSTC_WRAPPER=/usr/local/bin/kache \
+        --env RUSTC_WRAPPER="${CRABC_RUST_CHECK_WRAPPER-/usr/local/bin/kache}" \
         --env "$linker_variable=$mold_gcc" \
         --env CARGO_HOME="/workspace/.work/$arch/cargo" \
         --env CARGO_TARGET_DIR="/workspace/.work/$arch/target-check" \
