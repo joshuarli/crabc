@@ -34,7 +34,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "compat/x86_64"))
 from native_arch import native_arch
 from native_runtime_profile import NativeRuntimeProfile
-ARCH = native_arch()["arch"]
+ARCHITECTURE = native_arch()
+ARCH = ARCHITECTURE["arch"]
 MANIFEST = Path(__file__).with_name(f"manifest-{ARCH}.toml")
 DEFAULT_INPUT = ROOT / f".work/{ARCH}/owned-package-corpus-input/apks"
 DEFAULT_INDEX = ROOT / f".work/{ARCH}/owned-package-corpus-input/index/main-{ARCH}.APKINDEX.tar.gz"
@@ -55,8 +56,8 @@ COMBINED_PRODUCT_FORMAT = f"crabc-{'x86-64' if ARCH == 'x86_64' else ARCH}-owned
 STATIC_PRODUCT_FORMAT = f"crabc-{'x86-64' if ARCH == 'x86_64' else ARCH}-owned-static-sysroot-v1"
 COMBINED_MODES = ("static-et-exec", "static-pie", "dynamic-pie", "dynamic-non-pie", "dynamic-shared-object")
 PRODUCT_ALIAS = NativeRuntimeProfile.COMPATIBILITY.aliases_for_architecture(ARCH)
-CANONICAL_INTERPRETER = f"/lib/ld-musl-{ARCH}.so.1"
-CANONICAL_LIBC = f"/lib/libc.musl-{ARCH}.so.1"
+CANONICAL_INTERPRETER = ARCHITECTURE["musl_interpreter"]
+CANONICAL_LIBC = ARCHITECTURE["musl_libc"]
 CASE_ENVIRONMENT = {"PATH": "/bin:/usr/bin", "HOME": "/root", "LC_ALL": "C", "LANG": "C", "TZ": "UTC"}
 SUPERVISOR_ENVIRONMENT = {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "LANG": "C", "TZ": "UTC", "PYTHONNOUSERSITE": "1", "PYTHONSAFEPATH": "1"}
 
@@ -655,7 +656,7 @@ def oracle_source_identity() -> dict[str, object]:
     """Bind both the pinned musl declaration and the actual interpreter bytes."""
     root = require_physical_directory(ORACLE_ROOT, "pinned musl root")
     runtime = root / "lib/libc.so"
-    loader = root / f"lib/ld-musl-{ARCH}.so.1"
+    loader = root / CANONICAL_INTERPRETER.lstrip("/")
     try:
         if not loader.is_symlink() or loader.resolve(strict=True) != runtime:
             fail("pinned musl loader does not alias its physical libc")
@@ -1202,7 +1203,7 @@ def copy_runtime(root: Path, side: str, product: Path | None) -> dict[str, objec
             fail("candidate runtime requires a supplied owned dynamic product")
         loader, libc = product / f"lib/ld-crabc-{ARCH}.so.1", product / "usr/lib/libc.so"
     elif side == "oracle":
-        loader, libc = ORACLE_ROOT / f"lib/ld-musl-{ARCH}.so.1", ORACLE_ROOT / "lib/libc.so"
+        loader, libc = ORACLE_ROOT / CANONICAL_INTERPRETER.lstrip("/"), ORACLE_ROOT / "lib/libc.so"
     else:
         fail("unknown runtime side")
     try:
