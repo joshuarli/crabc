@@ -104,7 +104,13 @@ RECORDS: dict[tuple[str, int], tuple[str, bytes | None]] = {
     ("prefix-empty.example.test.", 1): ("callback-prefix-empty", None),
     ("prefix-tcp.example.test.", 1): ("callback-prefix-tcp", None),
     ("47.100.51.198.in-addr.arpa.", 12): ("callback-prefix-ptr", None),
+    # An address with 40 names. Its reply passes the 512-byte UDP limit, so
+    # UDP carries TC and the names arrive over TCP.
+    ("51.100.51.198.in-addr.arpa.", 12): ("tc-many-ptr", None),
 }
+
+# UDP gets an empty TC reply for these; TCP gets the whole answer.
+COMPLETE_OVER_TCP = ("tc-sequence", "callback-prefix-tcp", "tc-many-ptr")
 
 
 def atomic_write_json(path: Path, value: object) -> None:
@@ -307,11 +313,14 @@ def encode_answer(
     if behavior == "nodata":
         flags = 0x8180  # response, recursion available, NOERROR/NODATA
         return struct.pack("!HHHHHH", identifier, flags, 1, 0, 0, 0) + question_bytes
-    if behavior in ("tc-sequence", "callback-prefix-tcp") and not complete:
+    if behavior in COMPLETE_OVER_TCP and not complete:
         # UDP callers receive this packet and must retry the same query over
         # TCP.  TCP callers use the complete answer below.
         flags = 0x8380  # response, recursion available, truncation, NOERROR
         return struct.pack("!HHHHHH", identifier, flags, 1, 0, 0, 0) + question_bytes
+    if behavior == "tc-many-ptr":
+        answers = [answer_record(12, b"\x03n%02d\x07example\x04test\x00" % index) for index in range(40)]
+        return struct.pack("!HHHHHH", identifier, 0x8180, 1, len(answers), 0, 0) + question_bytes + b"".join(answers)
     if behavior.startswith("callback-order-"):
         return callback_order_answer(question_bytes, identifier, behavior, qtype)
     if behavior.startswith("callback-prefix-"):
@@ -416,7 +425,7 @@ class LoopbackDnsServer:
             return []
         valid = encode_answer(
             packet, identifier, name, qtype,
-            complete=behavior in ("tc-sequence", "callback-prefix-tcp") and transport == "tcp",
+            complete=behavior in COMPLETE_OVER_TCP and transport == "tcp",
         )
         if behavior == "malformed-sequence":
             # Three datagrams in one receive order: a short malformed packet,

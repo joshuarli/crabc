@@ -104,7 +104,9 @@ no-callback case retains the received NOERROR/ANCOUNT=1 packet for the raw
 calls while lookup returns source NO_DATA/EAI_NODATA. It also retains
 CNAME-before/after, no-address and 48-address-cap cases. UDP
 datagrams marked `MSG_TRUNC` start TCP only after the selected batch validates
-their bounded copied prefix; TCP frames must remain physically complete. The
+their bounded copied prefix; TCP frames must remain physically complete. A
+reverse lookup accepts a reply of up to 4,800 bytes, so an address with many
+names keeps one: the last name whole in the first 512 bytes, as in musl. The
 unselected non-owned resolver-runtime lookup remains on the strict core path.
 Other resolver behavior remains unqualified; this does not claim family closure.
 The owned adapter distinguishes local socket-creation errno from exhausted
