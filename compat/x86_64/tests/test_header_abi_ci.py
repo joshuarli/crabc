@@ -11,13 +11,15 @@ import header_abi_ci as scope  # noqa: E402
 
 DIRECT = "sys-time-direct"
 TRANSITIVE = "timeval-transitive"
+TCP = "tcp"
 BOTH = [DIRECT, TRANSITIVE]
+ALL = [DIRECT, TCP, TRANSITIVE]
 SELECTOR = Path(scope.__file__).resolve()
 
 
 class HeaderAbiCiTests(unittest.TestCase):
     def test_leaf_inputs_select_only_their_family(self):
-        for case, prefix in ((DIRECT, "sys_time_direct"), (TRANSITIVE, "timeval_transitive")):
+        for case, prefix in ((DIRECT, "sys_time_direct"), (TCP, "tcp"), (TRANSITIVE, "timeval_transitive")):
             for path in (
                 f"compat/x86_64/run_{prefix}_header_abi.sh",
                 f"compat/x86_64/{prefix}_header_abi_probe.c",
@@ -31,7 +33,7 @@ class HeaderAbiCiTests(unittest.TestCase):
             "compat/x86_64/tests/test_timeval_transitive_header_abi.py",
         ]), BOTH)
 
-    def test_common_and_transitive_headers_select_both(self):
+    def test_common_and_transitive_headers_select_all(self):
         for path in (
             "compat/x86_64/header_abi_cases.txt",
             "compat/x86_64/tests/header_abi_dispatch.py",
@@ -60,15 +62,15 @@ class HeaderAbiCiTests(unittest.TestCase):
             "include/new/transitive.h",
         ):
             with self.subTest(path=path):
-                self.assertEqual(scope.selected([path]), BOTH)
+                self.assertEqual(scope.selected([path]), ALL)
 
     def test_unrelated_and_lookalike_inputs_do_not_select(self):
         paths = [
             "README.md",
             "libc/src/c_abi/x86_64/process_exit.rs",
             "compat/x86_64/run_event_descriptors_header_abi.sh",
-            "compat/x86_64/run_tcp_header_abi.sh",
-            "compat/x86_64/tests/test_tcp_header_abi.py",
+            "compat/x86_64/run_tcp_header_abi.sh.bak",
+            "compat/x86_64/tests/test_tcp_header_abi.py.bak",
             "compat/x86_64/tests/test_event_descriptors_header_abi.py",
             "compat/x86_64/run_timeval_transitive_header_abi.sh.bak",
             "compat/x86_64/owned_checks.py",
@@ -79,7 +81,7 @@ class HeaderAbiCiTests(unittest.TestCase):
         ]
         self.assertEqual(scope.selected(paths), [])
         self.assertEqual(scope.selected([]), [])
-        self.assertEqual(scope.selected(paths + ["include/features.h"]), BOTH)
+        self.assertEqual(scope.selected(paths + ["include/features.h"]), ALL)
 
     def test_weekly_and_changed_selection_use_real_git(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -109,7 +111,7 @@ class HeaderAbiCiTests(unittest.TestCase):
                 )
 
             weekly = run("--all")
-            self.assertEqual((weekly.returncode, weekly.stdout), (0, "sys-time-direct\ntimeval-transitive\n"))
+            self.assertEqual((weekly.returncode, weekly.stdout), (0, "sys-time-direct\ntcp\ntimeval-transitive\n"))
             git("init", "-q")
             write("include/sys/time.h", "old\n")
             base = commit()
@@ -126,10 +128,14 @@ class HeaderAbiCiTests(unittest.TestCase):
             transitive = commit()
             result = run("--changed=" + direct)
             self.assertEqual((result.returncode, result.stdout), (0, "timeval-transitive\n"))
+            write("compat/x86_64/tests/test_tcp_header_abi.py", "tcp\n")
+            tcp = commit()
+            result = run("--changed=" + transitive)
+            self.assertEqual((result.returncode, result.stdout), (0, "tcp\n"))
             (root / "include/sys/time.h").rename(root / "renamed.h")
             commit()
-            result = run("--changed=" + transitive)
-            self.assertEqual((result.returncode, result.stdout), (0, "sys-time-direct\ntimeval-transitive\n"))
+            result = run("--changed=" + tcp)
+            self.assertEqual((result.returncode, result.stdout), (0, "sys-time-direct\ntcp\ntimeval-transitive\n"))
             bad = run("--changed=nonexistent-revision")
             self.assertNotEqual(bad.returncode, 0)
             self.assertEqual(bad.stdout, "")
