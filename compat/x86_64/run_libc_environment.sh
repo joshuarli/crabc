@@ -120,7 +120,7 @@ verify_wrapped_allocator_path() {
         # musl gives its allocator a second name at the same address, and the
         # disassembler may print either. Compare the address that is called.
         target="$(nm "$executable" | awk -v symbol="$symbol" '
-            $NF == symbol { sub(/^0+/, "", $1); print $1; exit }')"
+            $NF == symbol && !found++ { sub(/^0+/, "", $1); print $1 }')"
         [ -n "$target" ] || fail "${label} does not contain ${symbol}"
         grep -Eq "(call|jmp)[[:space:]]+${target}[[:space:]]" "$disassembly_path" ||
             fail "${label} environment wrappers bypassed the selected allocator ${symbol}"
