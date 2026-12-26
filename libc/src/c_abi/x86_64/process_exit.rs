@@ -25,59 +25,64 @@ use core::ffi::{c_int, c_void};
 use core::ptr::{addr_of_mut, null_mut};
 use core::sync::atomic::{AtomicI32, Ordering};
 
-static EXIT_OWNER: AtomicI32 = AtomicI32::new(0);
+// musl exit.c's recursion guard. `exit` always needs it, so the installed
+// static archive keeps it out of the registry's member: an application's own
+// `atexit` then doesn't meet this one.
+static_archive_member! { exit_gate {
+    static EXIT_OWNER: AtomicI32 = AtomicI32::new(0);
 
-pub(super) fn enter_exit_gate() {
-    let Some(tid) = exit_task_id() else { crash_exit(); };
-    match EXIT_OWNER.compare_exchange(0, tid, Ordering::SeqCst, Ordering::SeqCst) {
-        Ok(_) => (),
-        Err(owner) if owner == tid => crash_exit(),
-        Err(_) => loop {
-            // SAFETY: pause waits for a signal and takes no arguments.
-            unsafe {
-                #[cfg(target_arch = "x86_64")]
-                core::arch::asm!("syscall", inlateout("rax") 34_i64 => _, lateout("rcx") _, lateout("r11") _, options(nostack));
-                #[cfg(target_arch = "aarch64")]
-                core::arch::asm!("svc 0", in("x8") 73_i64, inlateout("x0") 0_i64 => _, in("x1") 0_i64, in("x2") 0_i64, in("x3") 0_i64, in("x4") 0_i64, options(nostack));
-            }
-        },
-    }
-}
-
-fn exit_task_id() -> Option<c_int> {
-    // Owned fork refreshes the initial task identity before returning to C.
-    // Raw clone tasks with an inherited thread pointer may only use the
-    // async-signal-safe subset, which excludes ordinary exit.
-    #[cfg(crabc_x86_owned_runtime)]
-    {
-        use crate::x86_64_static_c_abi::{pthread_identity, static_tls};
-        if static_tls::is_ready() {
-            let pointer = pthread_identity::current_thread_pointer();
-            if let Some(tid) = static_tls::selected_initial_thread_id(pointer) {
-                return Some(tid);
-            }
+    pub(crate) fn enter_exit_gate() {
+        let Some(tid) = exit_task_id() else { crash_exit(); };
+        match EXIT_OWNER.compare_exchange(0, tid, Ordering::SeqCst, Ordering::SeqCst) {
+            Ok(_) => (),
+            Err(owner) if owner == tid => crash_exit(),
+            Err(_) => loop {
+                // SAFETY: pause waits for a signal and takes no arguments.
+                unsafe {
+                    #[cfg(target_arch = "x86_64")]
+                    core::arch::asm!("syscall", inlateout("rax") 34_i64 => _, lateout("rcx") _, lateout("r11") _, options(nostack));
+                    #[cfg(target_arch = "aarch64")]
+                    core::arch::asm!("svc 0", in("x8") 73_i64, inlateout("x0") 0_i64 => _, in("x1") 0_i64, in("x2") 0_i64, in("x3") 0_i64, in("x4") 0_i64, options(nostack));
+                }
+            },
         }
     }
-    let tid: i64;
-    // SAFETY: gettid takes no arguments and returns the current Linux task ID.
-    unsafe {
-        #[cfg(target_arch = "x86_64")]
-        core::arch::asm!("syscall", inlateout("rax") 186_i64 => tid, lateout("rcx") _, lateout("r11") _, options(nostack));
-        #[cfg(target_arch = "aarch64")]
-        core::arch::asm!("svc 0", in("x8") 178_i64, lateout("x0") tid, options(nostack));
-    }
-    c_int::try_from(tid).ok().filter(|&tid| tid > 0)
-}
 
-fn crash_exit() -> ! {
-    // SAFETY: musl a_crash deliberately terminates recursive exit by signal.
-    unsafe {
-        #[cfg(target_arch = "x86_64")]
-        core::arch::asm!("hlt", options(noreturn));
-        #[cfg(target_arch = "aarch64")]
-        core::arch::asm!("mov x16, #0", "strb wzr, [x16]", "brk #0x3e8", options(noreturn));
+    fn exit_task_id() -> Option<c_int> {
+        // Owned fork refreshes the initial task identity before returning to C.
+        // Raw clone tasks with an inherited thread pointer may only use the
+        // async-signal-safe subset, which excludes ordinary exit.
+        #[cfg(crabc_x86_owned_runtime)]
+        {
+            use crate::x86_64_static_c_abi::{pthread_identity, static_tls};
+            if static_tls::is_ready() {
+                let pointer = pthread_identity::current_thread_pointer();
+                if let Some(tid) = static_tls::selected_initial_thread_id(pointer) {
+                    return Some(tid);
+                }
+            }
+        }
+        let tid: i64;
+        // SAFETY: gettid takes no arguments and returns the current Linux task ID.
+        unsafe {
+            #[cfg(target_arch = "x86_64")]
+            core::arch::asm!("syscall", inlateout("rax") 186_i64 => tid, lateout("rcx") _, lateout("r11") _, options(nostack));
+            #[cfg(target_arch = "aarch64")]
+            core::arch::asm!("svc 0", in("x8") 178_i64, lateout("x0") tid, options(nostack));
+        }
+        c_int::try_from(tid).ok().filter(|&tid| tid > 0)
     }
-}
+
+    fn crash_exit() -> ! {
+        // SAFETY: musl a_crash deliberately terminates recursive exit by signal.
+        unsafe {
+            #[cfg(target_arch = "x86_64")]
+            core::arch::asm!("hlt", options(noreturn));
+            #[cfg(target_arch = "aarch64")]
+            core::arch::asm!("mov x16, #0", "strb wzr, [x16]", "brk #0x3e8", options(noreturn));
+        }
+    }
+}}
 
 // musl atexit.c `static volatile int lock[1]`, which fork reaches through
 // the weak `__atexit_lockptr` so that linking fork never links atexit.o. The

@@ -128,15 +128,6 @@ Next: 71
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### CRAB-66 · P3 · `owned-static-replacement` cannot pass
-
-- **Area:** Qualification
-- **Where:** compat/x86_64/owned-static-replacement-roster.txt, libc/src/c_abi/x86_64/process_exit.rs:242 (`atexit`)
-- **Problem:** The check stops for two reasons, one hiding the other. Its list still names `ecvt`, `fcvt`, `gcvt`, `fanotify_init` and `fanotify_mark`, which the scope cut removed. Without those names, linking fails for a program that defines its own `atexit`: Crabc's `atexit` is in the same archive member as `__cxa_atexit`, so the linker reports a duplicate symbol. musl keeps them apart.
-- **Recommendation:** Give `atexit` its own archive member, as the other replaceable functions have, and take the five names off the list. Acceptance: the check passes.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-68 · P3 · A fork waits for every thread already queued at an allocator lock
 
 - **Area:** Fork · C allocator
