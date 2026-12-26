@@ -36,6 +36,12 @@ CASE_INPUTS = {
         "compat/x86_64/sys_time_direct_header_abi_probe.cpp",
         "compat/x86_64/tests/test_sys_time_direct_header_abi.py",
     }),
+    "tcp": frozenset({
+        "compat/x86_64/run_tcp_header_abi.sh",
+        "compat/x86_64/tcp_header_abi_probe.c",
+        "compat/x86_64/tcp_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_tcp_header_abi.py",
+    }),
     "timeval-transitive": frozenset({
         "compat/x86_64/run_timeval_transitive_header_abi.sh",
         "compat/x86_64/timeval_transitive_header_abi_probe.c",
