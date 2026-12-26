@@ -706,4 +706,4 @@ sources = [
   "compat/x86_64/dirent_header_abi_probe.cpp",
   "compat/x86_64/run_dirent_header_abi.sh",
 ]
-headers = ["include/dirent.h", "include/stddef.h"]
+headers = ["include/dirent.h", "include/stddef.h", "include/sys/dir.h"]

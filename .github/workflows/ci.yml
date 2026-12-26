@@ -52,7 +52,7 @@ jobs:
       - name: Qualification evidence regressions
         run: >-
           python3 -B -m unittest
-          compat.x86_64.tests.test_parity_ledger.X86ParityLedgerTests.test_posix_cohort_joins_equal_product_seals_and_exact_receipts
+          compat.x86_64.tests.test_parity_ledger
           compat.x86_64.tests.test_owned_dynamic_qualification.OwnedDynamicQualificationTests.test_receipt_reuse_revalidates_artifact_at_exit
           compat.x86_64.tests.test_installed_compiler_translation.InstalledCompilerTranslationTests.test_dynamic_helper_is_reread_and_reparsed_when_bytes_change
           compat.x86_64.tests.test_qualification_candidate.ExecutionTests.test_companion_reports_survive_scratch_cleanup_and_resume
@@ -87,9 +87,9 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: The runner, its list of failures and the parity ledger agree
-        run: >-
-          python3 -B -m unittest compat/x86_64/tests/test_standalone_checks.py
-          compat/x86_64/tests/test_linked_symbols.py
+        run: |
+          python3 -B compat/x86_64/validate_parity_ledger.py
+          python3 -B -m unittest compat/x86_64/tests/test_standalone_checks.py compat/x86_64/tests/test_linked_symbols.py
       - name: Select the checks
         id: select
         run: |

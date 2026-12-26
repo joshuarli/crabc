@@ -1157,7 +1157,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         assert isinstance(dirent, dict)
         self.assertEqual(dirent["kind"], "compile-only")
         self.assertEqual(
-            dirent["headers"], ["include/dirent.h", "include/stddef.h"]
+            dirent["headers"], ["include/dirent.h", "include/stddef.h", "include/sys/dir.h"]
         )
         self.assertEqual(
             dirent["sources"],

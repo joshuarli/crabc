@@ -1608,6 +1608,7 @@ source_owners = [
   "include/ctype.h",
   "include/complex.h",
   "include/dirent.h",
+  "include/sys/dir.h",
   "include/features.h",
   "include/arpa/inet.h",
   "include/arpa/nameser.h",
