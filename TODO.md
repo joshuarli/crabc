@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 65
+Next: 68
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -118,3 +118,30 @@ Next: 65
 - **Recommendation:** Repair one group at a time. Test each repaired check against a break of what it guards. Take each repaired check off the list and set its `parity.toml` record to `verified`.
 - **Fix with:** test-audit
 - **Effort:** M
+
+### CRAB-65 · P3 · The native allocator fork check hangs in `synccall-create`
+
+- **Area:** Experimental Rust allocator
+- **Where:** compat/x86_64/owned_native_allocator_fork_probe.c (`synccall_create_scenario`), compat/x86_64/run_owned_native_allocator_fork.sh
+- **Problem:** `owned-native-allocator-fork` never finishes its static `synccall-create` case. On main at `4f40dfa79` it hung in 6 of 6 runs, with and without CRAB-64's change. The case creates threads while others change credentials and send signals. That library contains the experimental Rust allocator. The shipped library finishes the same case, in 0.6 to 9 seconds over 5 runs, and musl in 1.3 to 2.1. The runner allows 30 seconds, so extreme slowness has not been ruled out.
+- **Recommendation:** Run the case without the time limit first, then take the stack of every thread if it still doesn't finish.
+- **Fix with:** lifecycle-concurrency
+- **Effort:** M
+
+### CRAB-66 · P3 · `owned-static-replacement` cannot pass
+
+- **Area:** Qualification
+- **Where:** compat/x86_64/owned-static-replacement-roster.txt, libc/src/c_abi/x86_64/process_exit.rs:242 (`atexit`)
+- **Problem:** The check stops for two reasons, one hiding the other. Its list still names `ecvt`, `fcvt`, `gcvt`, `fanotify_init` and `fanotify_mark`, which the scope cut removed. Without those names, linking fails for a program that defines its own `atexit`: Crabc's `atexit` is in the same archive member as `__cxa_atexit`, so the linker reports a duplicate symbol. musl keeps them apart.
+- **Recommendation:** Give `atexit` its own archive member, as the other replaceable functions have, and take the five names off the list. Acceptance: the check passes.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### CRAB-67 · P2 · No hosted check builds or runs the ARM library before a merge
+
+- **Area:** CI
+- **Where:** .github/workflows/arm64-emulated.yml, .github/workflows/release.yml, .github/workflows/ci.yml
+- **Problem:** A pull request that changes `libc/` is built and tested on x86-64 only. The emulated ARM check covers `crabc-rs`, and the release job builds the ARM library only by hand or when the release files change. A change that breaks ARM shows up at the next release.
+- **Recommendation:** Add an `ubuntu-26.04-arm` job for changes under `libc/`, that builds the static and dynamic library once and runs `owned-atfork-registry` and `owned-named-ipc`. The release job builds the static library twice on that runner in 4 min 39 s in all (run 50855091284), so expect about 5 minutes per pull request, on a runner that is free for public repositories.
+- **Fix with:** none
+- **Effort:** S
