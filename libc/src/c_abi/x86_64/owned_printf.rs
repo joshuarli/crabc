@@ -420,48 +420,68 @@ pub(super) unsafe fn format_stream(stream: *mut StandardStream, format: *const c
     }
 }
 
+/// Musl's vdprintf adapter: an unbuffered FILE with vfprintf's 80-byte
+/// temporary buffer in front of `__stdio_write`.
 struct DescriptorOutput { fd: c_int, buffer: [u8; 80], pending: usize, count: usize, failed: bool, overflowed: bool }
+#[repr(C)]
+struct IoVec { base: *const u8, length: usize }
 impl DescriptorOutput {
-    unsafe fn flush(&mut self, force_empty: bool) {
-        // vfprintf flushes its temporary unbuffered adapter even when printf
-        // emitted no bytes. __stdio_write then diagnoses an invalid descriptor.
-        if force_empty && self.pending == 0 && !self.failed {
-            if c_ssize_status(unsafe { raw_syscall::syscall3(raw_syscall::SYS_WRITE,
-                self.fd as i64, self.buffer.as_ptr() as i64, 0) }) < 0 {
-                self.failed = true;
-            }
-        }
-        let mut written = 0;
-        while written < self.pending && !self.failed {
-            let count = c_ssize_status(unsafe { raw_syscall::syscall3(raw_syscall::SYS_WRITE,
-                self.fd as i64, self.buffer.as_ptr().add(written) as i64, (self.pending - written) as i64) });
+    /// Write the pending bytes and `source` as one record where the kernel
+    /// takes both, so a long conversion is not cut into buffer-sized writes.
+    /// vfprintf's final call has no source and may have nothing pending; that
+    /// empty write still diagnoses an invalid descriptor.
+    unsafe fn write(&mut self, source: *const u8, length: usize) {
+        if self.failed { return; }
+        let mut vectors = [IoVec { base: self.buffer.as_ptr(), length: self.pending }, IoVec { base: source, length }];
+        let mut index = usize::from(self.pending == 0);
+        let mut remaining = self.pending + length;
+        self.pending = 0;
+        loop {
+            let count = c_ssize_status(unsafe { raw_syscall::syscall3(raw_syscall::SYS_WRITEV,
+                self.fd as i64, vectors.as_ptr().add(index) as i64, (2 - index) as i64) });
+            if count >= 0 && count as usize == remaining { return; }
             if count <= 0 {
                 if count == 0 { unsafe { errno::set_errno(5); } }
                 self.failed = true;
-            } else { written += count as usize; }
+                return;
+            }
+            let mut count = count as usize;
+            remaining -= count;
+            if count > vectors[index].length { count -= vectors[index].length; index += 1; }
+            vectors[index].base = vectors[index].base.wrapping_add(count);
+            vectors[index].length -= count;
         }
-        self.pending = 0;
     }
 }
 impl FormatSink for DescriptorOutput {
-    unsafe fn byte(&mut self, byte: u8) {
-        self.count += 1;
-        if self.failed { return; }
-        if self.pending == self.buffer.len() { unsafe { self.flush(false); } }
-        if self.failed { return; }
-        self.buffer[self.pending] = byte;
-        self.pending += 1;
-    }
+    unsafe fn byte(&mut self, byte: u8) { unsafe { self.bytes(&byte, 1) } }
     unsafe fn bytes(&mut self, source: *const u8, length: usize) {
-        for index in 0..length {
-            if self.failed { self.count += length-index; break; }
-            unsafe { self.byte(*source.add(index)); }
+        match self.count.checked_add(length) {
+            Some(next) => self.count = next,
+            None => self.overflowed = true,
         }
+        if self.failed { return; }
+        if length > self.buffer.len() - self.pending { return unsafe { self.write(source, length) }; }
+        // SAFETY: the caller's source is readable for length bytes, which fit
+        // the disjoint private buffer.
+        unsafe { core::ptr::copy_nonoverlapping(source, self.buffer.as_mut_ptr().add(self.pending), length) };
+        self.pending += length;
     }
     unsafe fn repeated(&mut self, byte: u8, length: usize) {
-        for index in 0..length {
-            if self.failed { self.count += length-index; break; }
-            unsafe { self.byte(byte); }
+        // vfprintf's pad emits 256-byte pieces.
+        let padding = [byte; 256];
+        let mut remaining = length;
+        while remaining != 0 {
+            let part = remaining.min(padding.len());
+            unsafe { self.bytes(padding.as_ptr(), part) };
+            remaining -= part;
+            if self.failed || self.overflowed {
+                match self.count.checked_add(remaining) {
+                    Some(next) => self.count = next,
+                    None => self.overflowed = true,
+                }
+                return;
+            }
         }
     }
     fn count(&self) -> usize { self.count }
@@ -485,7 +505,7 @@ static_archive_member! { vdprintf_source {
             let prepared = match prepare(format_string, &mut cursor) { Ok(value) => value, Err(error) => return result(Err(error)) };
             let mut output = DescriptorOutput { fd, buffer: [0; 80], pending: 0, count: 0, failed: false, overflowed: false };
             let value = result(render(&mut output, format_string, &mut cursor, &prepared));
-            output.flush(true);
+            output.write(core::ptr::null(), 0);
             if output.failed { -1 } else { value }
         }
     }

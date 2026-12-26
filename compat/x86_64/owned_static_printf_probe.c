@@ -81,6 +81,32 @@ static int forwarded(char *buffer, size_t capacity, FILE *stream, int fd,
     return count;
 }
 
+/* A packet-mode pipe keeps each write apart, so it shows how dprintf cut its
+ * output: musl's 80-byte adapter gathers short pieces, and a longer one goes out
+ * whole together with what was pending. Another writer on a shared pipe can
+ * only come in between two writes. */
+static int descriptor_records(void)
+{
+    static const ssize_t expected[] = {303, 2, 202, 303, 256, 243, 1};
+    char text[301], record[1024];
+    int pipes[2];
+    memset(text, 'x', sizeof text - 1);
+    text[sizeof text - 1] = 0;
+    if (pipe2(pipes, O_DIRECT | O_NONBLOCK)) return 1;
+    if (dprintf(pipes[1], "ab:%s!\n", text) != 305
+        || dprintf(pipes[1], "ab%.200s-%d-%s", text, 5, text) != 505
+        || dprintf(pipes[1], "%500d", 7) != 500) return 2;
+    for (size_t i = 0; i < sizeof expected / sizeof *expected; i++) {
+        ssize_t length = read(pipes[0], record, sizeof record);
+        if (length != expected[i]) {
+            fprintf(stderr, "dprintf write %zu: %zd bytes, expected %zd\n", i, length, expected[i]);
+            return 3;
+        }
+    }
+    if (read(pipes[0], record, sizeof record) != -1 || errno != EAGAIN) return 4;
+    return close(pipes[0]) || close(pipes[1]) ? 5 : 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2) return 1;
@@ -138,6 +164,7 @@ int main(int argc, char **argv)
     if (dprintf(-1, "") != -1 || errno != EBADF) return 20;
     errno = 0;
     if (dprintf(-1, "%Q") != -1 || errno != EINVAL) return 21;
+    if (descriptor_records()) return 28;
     stream = fopen(argv[1], "w");
     if (!stream || setvbuf(stream, NULL, _IONBF, 0) || close(fileno(stream))) return 22;
     errno = 0;

@@ -579,12 +579,13 @@ struct ThreadControl {
     // base.
     worker_tid: AtomicI32,
     // Once join withdraws this mapping from the registry, a retry after an
-    // unexpected munmap failure must not republish it. The retired mapping is
-    // still safe to reclaim because pthread_exit can no longer find it.
+    // allocator descriptor that was not ready must not republish it. The
+    // retired mapping is still safe to reclaim because pthread_exit can no
+    // longer find it.
     registry_retired: AtomicU8,
     // Static Initial TLS v1 maps the complete final-executable image
-    // separately from this control allocation. A failed later-map reclamation
-    // retry must not unmap the TLS image twice.
+    // separately from this control allocation. Only one reclamation may unmap
+    // it.
     tls_released: AtomicU8,
     // A private worker stack has a lower guard, and its mapping also holds
     // this control page and the worker's initial TLS block above the usable
@@ -2090,7 +2091,11 @@ fn claim_finished_detached_selected_worker() -> Option<*mut ThreadControl> {
 ///
 /// `control` must remain mapped, be withdrawn from the registry, and have a
 /// zero `child_tid` observed after `CLONE_CHILD_CLEARTID`. The caller must not
-/// access it after this function successfully unmaps its control/stack range.
+/// access it afterwards.
+///
+/// Linux refuses an unmap that would split a mapping when the process is at
+/// its mapping limit. Like musl's `pthread_join`, this ignores a refusal: the
+/// range stays mapped and unreachable, and the thread is joined all the same.
 #[inline(always)]
 unsafe fn reclaim_withdrawn_selected_worker(control: *mut ThreadControl) -> Result<(), c_int> {
     // SAFETY: registry withdrawal admits no new wake lease, and an existing
@@ -2127,10 +2132,7 @@ unsafe fn reclaim_withdrawn_selected_worker(control: *mut ThreadControl) -> Resu
         // The caller's zero child-TID observation and prior registry
         // withdrawal prove that neither the worker nor pthread_exit's scan can
         // retain the private Static Initial TLS v1 mapping.
-        let tls_unmap_result = unsafe { static_tls::release_thread(tls_block) };
-        if is_linux_error(tls_unmap_result) {
-            return Err(positive_linux_error(tls_unmap_result));
-        }
+        let _ = unsafe { static_tls::release_thread(tls_block) };
         unsafe { (*control).tls_released.store(1, Ordering::Release) };
     }
     let stack_mapping = unsafe { (*control).stack_mapping };
@@ -2146,10 +2148,7 @@ unsafe fn reclaim_withdrawn_selected_worker(control: *mut ThreadControl) -> Resu
         // stopped. Private stacks are unmapped only after the same clear-tid
         // and registry-withdrawal proof that released the TLS block above.
         if !stack_mapping.is_null() && !control_in_stack {
-            let stack_unmap_result = unsafe { unmap_worker(stack_mapping, stack_mapping_size) };
-            if is_linux_error(stack_unmap_result) {
-                return Err(positive_linux_error(stack_unmap_result));
-            }
+            let _ = unsafe { unmap_worker(stack_mapping, stack_mapping_size) };
         }
         unsafe { (*control).stack_released.store(1, Ordering::Release) };
     }
@@ -2163,14 +2162,11 @@ unsafe fn reclaim_withdrawn_selected_worker(control: *mut ThreadControl) -> Resu
             .load(Ordering::Acquire)
             .is_null()
     };
-    let unmap_result = if control_in_stack {
+    let _ = if control_in_stack {
         unsafe { unmap_worker(stack_mapping, stack_mapping_size) }
     } else {
         unsafe { unmap_worker(control_mapping, CONTROL_REGION_SIZE) }
     };
-    if is_linux_error(unmap_result) {
-        return Err(positive_linux_error(unmap_result));
-    }
     #[cfg(any(
         feature = "native-mimalloc-shadow-test-audit",
         all(feature = "native-mimalloc-shadow", feature = "x86-owned-allocator-lifecycle-test-audit"),
@@ -2186,9 +2182,7 @@ unsafe fn reclaim_withdrawn_selected_worker(control: *mut ThreadControl) -> Resu
 /// This deliberately runs only at later selected lifecycle boundaries. It
 /// gives `pthread_detach`/`thrd_detach` their prompt ownership transition
 /// without asking an exiting worker to unmap the stack and TLS mapping it is
-/// still using. A cold unmap failure is fail-closed: the registry remains
-/// withdrawn and the private mappings are retained rather than republishing a
-/// pointer that might later be reclaimed concurrently.
+/// still using.
 fn reap_finished_detached_selected_workers() {
     while let Some(control) = claim_finished_detached_selected_worker() {
         // SAFETY: the claim withdrew this zero-child-TID control record under
@@ -3985,8 +3979,7 @@ unsafe fn join_selected_worker_inner(
     if registry_retired == 0 {
         // Withdraw under the same lock used by pthread_exit's complete
         // scan-to-publish interval. No raw registry pointer can survive this
-        // call into the following munmap, and a retry after a failed munmap
-        // intentionally leaves the worker withdrawn.
+        // call into the following munmap.
         if !release_selected_worker(control) {
             #[cfg(crabc_x86_owned_runtime)]
             unsafe { pthread_cancel::pthread_setcancelstate(JOIN_CANCEL_DISABLE, core::ptr::null_mut()); }
@@ -4001,9 +3994,8 @@ unsafe fn join_selected_worker_inner(
         SelectedWorkerResultKind::decode(unsafe { (*control).result_kind.load(Ordering::Relaxed) });
     // The zero child-TID observation plus registry withdrawal above prove that
     // neither a running worker nor the selected pthread_exit scan can retain
-    // either private mapping. Once withdrawn, a cold reclaim failure stays
-    // fail-closed: there is no safe public retry path that republishes this
-    // opaque handle.
+    // either private mapping. Only a native allocator descriptor that is not
+    // ready yet reports an error here.
     if let Err(error) = unsafe { reclaim_withdrawn_selected_worker(control) } {
         return Err(error);
     }
