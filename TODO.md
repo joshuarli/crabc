@@ -92,15 +92,6 @@ Next: 48
 - **Fix with:** architect
 - **Effort:** M
 
-### CRAB-36 · P3 · The perf engine fixture sometimes reports zero thread CPU time, so the m9 gate module flakes
-
-- **Area:** Harness tests, allocator perf engine
-- **Where:** compat/allocator/perf-x86_64/engine-fixture.c (per-thread `CLOCK_THREAD_CPUTIME_ID` brackets); compat/allocator/perf_engine_x86_64.py `parse_timed_output`; compat/allocator/tests/test_perf_engine_x86_64.py `FixturePeakHookTests.test_every_timed_driver_pauses_once_at_its_peak_state`, run by compat/allocator/tests/test_x86_64_m9_gate.py
-- **Problem:** At main `e8dbfba3f` in the pinned image on threadripper, the `realloc_grow` peak-hook case fails about one run in three with `fixture batch record must have positive time, CPU time, and operation count: 'batch ns=185143 cpu_ns=0 ops=36'`. The batch is too short for the participant's thread CPU clock to advance. The test checks peak-hook pausing, not timing, but it runs a real timed sample through the strict parser. So `scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all` is not deterministic. It passed twice and failed once in three consecutive runs of the module, once each with and without network.
-- **Recommendation:** Give the peak-hook test batches long enough to register CPU time, or have it parse with the peak-hook grammar alone. Keep the strict positive-CPU check for real measurements. Acceptance: the module passes twenty consecutive runs in the image.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-37 · P3 · Fresh worktrees lack durable package and mimalloc inputs
 
 - **Area:** Worktree preparation, harness inputs
@@ -127,15 +118,6 @@ Next: 48
 - **Recommendation:** Run a sufficiently long bounded workload covering shard 1 on both sides. Retain every terminal event and nonzero exit. Test early load completion and verify 100 alternating pairs per job under continuous load on native ARM.
 - **Fix with:** none
 - **Effort:** M
-
-### CRAB-46 · P3 · The pinned raise-race case hangs on a busy machine
-
-- **Area:** Signal qualification
-- **Where:** compat/x86_64/run_owned_signal_handler_fork.sh:89 and :132, with libc-test `src/regression/raise-race.c`
-- **Problem:** The upstream test checks `child` once, after its raise loop. If a fork signal arrives later, the new child goes on into the parent's `while (c1 < 100)` and spins forever, and its parent waits for it until the runner's 30-second limit. The orphaned children keep spinning and slow the next case. With twelve copies on four processors, pinned musl hung in 27 of 37 runs, `f0d0f8391` in 28 of 35 and the CRAB-6 fix in 28 of 34. It passes on a quiet machine.
-- **Recommendation:** Keep the pinned source. Run this case without other load, or have the runner tell this hang from a product failure by first repeating it with the oracle. End the leftover children after a timeout. Do not accept a timeout as a pass.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ### CRAB-47 · P2 · The dynamic gate cannot pass because pinned Alpine packages need functions the scope cut removed
 

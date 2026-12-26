@@ -1028,10 +1028,26 @@ class PeakHookABTests(unittest.TestCase):
         self.assertEqual(summary["rows_whose_90_percent_interval_excludes_1"]["rust_engine"]["cost"], ["r"])
 
 
+# The clock replaces libc's for the fixture. A kernel may charge a whole short
+# batch to something else and leave the thread CPU clock where it was, which the
+# parser rightly rejects in a measurement. These tests measure nothing, so each
+# read of that clock is 1 us after the thread's last one.
 STUB_BACKEND = """
+#define _GNU_SOURCE
 #include <malloc.h>
 #include <stdlib.h>
+#include <sys/syscall.h>
+#include <time.h>
+#include <unistd.h>
 #include "engine-api.h"
+int clock_gettime(clockid_t clock, struct timespec *value) {
+  static _Thread_local long reads;
+  if (clock != CLOCK_THREAD_CPUTIME_ID) return (int)syscall(SYS_clock_gettime, clock, value);
+  reads++;
+  value->tv_sec = reads / 1000000;
+  value->tv_nsec = reads % 1000000 * 1000;
+  return 0;
+}
 int crabc_allocator_engine_process_init(void) { return 0; }
 int crabc_allocator_engine_thread_init(void) { return 0; }
 int crabc_allocator_engine_thread_done(void) { return 0; }
