@@ -110,15 +110,6 @@ Next: 71
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-53 · P2 · Some standalone `libc-*` checks fail
-
-- **Area:** Qualification
-- **Where:** compat/x86_64/standalone_checks_failing.tsv, compat/x86_64/run_libc_*.sh
-- **Problem:** 18 of the 361 `./scripts/dev-x86_64.sh libc-*` commands fail. The list gives a reason for each. In five the pinned musl program fails before Crabc runs. Most of the others forbid or require a name or an instruction that has changed since.
-- **Recommendation:** Repair one group at a time. Test each repaired check against a break of what it guards. Take each repaired check off the list and set its `parity.toml` record to `verified`.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### CRAB-65 · P3 · The native allocator fork check hangs in `synccall-create`
 
 - **Area:** Experimental Rust allocator

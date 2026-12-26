@@ -213,7 +213,7 @@ fi
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_DESCRIPTOR_PIPELINE_FREESTANDING \
     -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding \
     -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
-    compat/x86_64/libc_descriptor_pipeline_probe.c \
+    -Wl,--gc-sections compat/x86_64/libc_descriptor_pipeline_probe.c \
     compat/x86_64/libc_descriptor_pipeline_start.S "$archive" -o "$candidate"
 
 linked_symbols "$candidate" >"$candidate_symbols"

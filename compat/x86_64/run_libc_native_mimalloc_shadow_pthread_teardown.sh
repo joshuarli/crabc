@@ -325,6 +325,7 @@ fi
 
 work_relative="${work_dir#"$ROOT_DIR/.work/x86_64/"}"
 [ "$work_relative" != "$work_dir" ] || fail "private work directory escapes .work/x86_64"
+source "$ROOT_DIR/compat/x86_64/source_runtime_libc.sh"
 source_runtime_helper="$ROOT_DIR/compat/x86_64/native_static_source_runtime_closure.py"
 source_runtime_primary_work="$work_relative/source-runtime-primary"
 source_runtime_normal_work="$work_relative/source-runtime-normal-main"
@@ -496,7 +497,7 @@ if [ "$physical_process_destroy_only" -eq 0 ]; then
         "$archive" "$crt_output/crtn.o" -o "$internal_allocator_override_candidate"
 fi
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

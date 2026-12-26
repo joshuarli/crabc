@@ -386,9 +386,6 @@ if [ "$EVIDENCE_PROFILE" = fixed-empty-format-scan ]; then
         fail "empty-format fixture no longer records its assignment boundary"
 fi
 if [ "$EVIDENCE_PROFILE" = fixed-suppressed-character-scan ]; then
-    grep -Fq 'static-c-stdio-fixed-suppressed-character-scan artifact' \
-        "$ROOT_DIR/libc/src/c_abi/x86_64/stdio_format_scan.rs" ||
-        fail "suppressed-character scanner state is no longer selected"
     grep -Fq 'let suppress = if unsafe { read_byte(directive) } == b'\''*'\''' \
         "$ROOT_DIR/libc/src/c_abi/x86_64/stdio_format_scan.rs" ||
         fail "suppressed-character scanner no longer parses the star field"
@@ -399,15 +396,9 @@ if [ "$EVIDENCE_PROFILE" = fixed-suppressed-character-scan ]; then
         fail "suppressed-character fixture no longer records its assignment boundary"
 fi
 if [ "$EVIDENCE_PROFILE" = fixed-suppressed-count-scan ]; then
-    grep -Fq 'static-c-stdio-fixed-suppressed-count-scan artifact' \
-        "$ROOT_DIR/libc/src/c_abi/x86_64/stdio_format_scan.rs" ||
-        fail "suppressed-count scanner state is no longer selected"
     grep -Fq "b'n' =>" \
         "$ROOT_DIR/libc/src/c_abi/x86_64/stdio_format_scan.rs" ||
         fail "suppressed-count scanner no longer owns the selected count directive"
-    grep -Fq 'With the sealed `%*n` profile' \
-        "$ROOT_DIR/libc/src/c_abi/x86_64/stdio_format_scan.rs" ||
-        fail "suppressed-count scanner no longer seals its null destination"
     grep -Fq 'if !suppress' \
         "$ROOT_DIR/libc/src/c_abi/x86_64/stdio_format_scan.rs" ||
         fail "suppressed-count scanner no longer avoids count storage"

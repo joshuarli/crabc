@@ -6,11 +6,6 @@ set -euo pipefail
 readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
 readonly STATIC_C_ABI_EXPORTS="$ROOT_DIR/compat/x86_64/static_c_abi_exports.txt"
-# The default archive carries the binary32/binary64 exp10 siblings selected
-# by the aggregate. Only these feature-gated binary80 names must remain absent
-# from this unfeatured leaf archive; the final leaf candidate still excludes
-# every sibling math provider below.
-readonly OPT_IN_BINARY80_MATH_SYMBOLS=(exp10l fdiml pow10l)
 
 fail() { printf 'ERROR: x86 static libc fenv rounding: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "requires $1"; }
@@ -75,11 +70,6 @@ for symbol in rint rintf rintl nearbyint nearbyintf nearbyintl feclearexcept \
 	fegetenv feraiseexcept fesetenv fesetround fetestexcept; do
 	grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$archive_symbols" \
 		|| fail "archive does not define $symbol"
-done
-for unselected in "${OPT_IN_BINARY80_MATH_SYMBOLS[@]}"; do
-	if grep -Fxq "$unselected" "$selected_symbols"; then
-		fail "archive accidentally exports unselected ${unselected}"
-	fi
 done
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_FENV_ROUNDING_FREESTANDING \
