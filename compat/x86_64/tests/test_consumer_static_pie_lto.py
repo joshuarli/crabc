@@ -145,5 +145,54 @@ class RustCompileCommandTests(unittest.TestCase):
         self.assertNotIn("embed-bitcode=yes", command)
 
 
+class LinkTests(unittest.TestCase):
+    def link(self, *, bitcode: bool) -> tuple[list[list[str]], dict[str, object], dict[str, Path]]:
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            names = ("rcrt1.o", "crti.o", "application.o", "helper.rlib", "crabc_rs.rlib", "crabc_core.rlib",
+                     "bitflags.rlib", "libcore-pinned.rlib", "memory.o", "crtn.o", "libcrabc-builtins.a")
+            paths = {name: work / name for name in names}
+            for path in paths.values():
+                path.touch()
+            commands = []
+
+            def linker(command, *, environment):
+                commands.append(command)
+                Path(command[-1]).write_bytes(b".llvmbc" if bitcode else b"native")
+                (work / "map").write_text(str(paths["libcrabc-builtins.a"]))
+                return {"returncode": 0, "stdout": MODULE.stream_record(b""), "stderr": MODULE.stream_record(b"")}
+
+            with mock.patch.object(MODULE, "command_record", linker):
+                record = MODULE.link_closed_image("lane", work, work / "image", work / "map", list(paths.values()),
+                                                  linker_plugin_lto=True, tools={"linker": "cc", "lto_linker": "lld"},
+                                                  environment={})
+            return commands, record, paths
+
+    def test_only_bitcode_inputs_enter_the_partial_link(self) -> None:
+        commands, record, paths = self.link(bitcode=False)
+        partial, final = commands
+        bitcode = [str(paths[name]) for name in
+                   ("application.o", "helper.rlib", "crabc_rs.rlib", "crabc_core.rlib", "bitflags.rlib")]
+        self.assertEqual(partial[:-2], ["lld", "-r", "--lto-O3", *bitcode])
+        self.assertEqual([item["path"] for item in record["lto_inputs"]], bitcode)
+        self.assertEqual([Path(item["path"]).name for item in record["closed_inputs"]],
+                         ["rcrt1.o", "crti.o", "lane-lto-native.o", "libcore-pinned.rlib", "memory.o", "crtn.o",
+                          "libcrabc-builtins.a"])
+        self.assertEqual(final[-9:-2], [item["path"] for item in record["closed_inputs"]])
+
+    def test_bitcode_left_by_the_partial_link_is_rejected(self) -> None:
+        with self.assertRaisesRegex(MODULE.EvidenceError, "retained LLVM bitcode"):
+            self.link(bitcode=True)
+
+    def test_a_library_has_its_own_identity_for_each_output_name(self) -> None:
+        def metadata(output: str) -> list[str]:
+            with mock.patch.object(MODULE, "rustc_command", return_value=["rustc"]):
+                command = MODULE.rust_library_command(crate_name="crabc_core", source=Path("lib.rs"),
+                                                      output=Path(output), linker_plugin_lto=True)
+            return [argument for argument in command if argument.startswith("metadata=")]
+
+        self.assertNotEqual(metadata("libcrabc_core-full-lto.rlib"), metadata("libcrabc_core-facade.rlib"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -150,7 +150,16 @@ if missing:
     raise SystemExit('candidate has no direct transfer to helper(s): ' + ', '.join(missing))
 PY
 readelf -hW "$candidate" | grep -F 'Type:                              EXEC (Executable file)' >/dev/null || fail "candidate is not ET_EXEC"
-readelf -lW "$candidate" | grep -E 'INTERP| TLS ' >/dev/null && fail "candidate has an interpreter or TLS"
+if grep -Eq 'INTERP|DYNAMIC| TLS ' "$WORK_DIR/raw/candidate-program-headers.stdout"; then
+    fail "candidate has an interpreter, dynamic segment or TLS"
+fi
+if grep -Eq 'GNU_STACK.*RWE' "$WORK_DIR/raw/candidate-program-headers.stdout"; then
+    fail "candidate has an executable stack"
+fi
+readelf --relocs --wide "$candidate" >"$WORK_DIR/candidate-relocations.txt"
+if grep -q 'R_X86_64_' "$WORK_DIR/candidate-relocations.txt"; then
+    fail "candidate has runtime relocations"
+fi
 if readelf -dW "$candidate" | grep -E '\((NEEDED|JMPREL|PLTGOT)\)' >/dev/null; then
     fail "candidate has dynamic linkage"
 fi

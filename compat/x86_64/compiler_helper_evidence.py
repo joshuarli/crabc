@@ -56,6 +56,7 @@ MATERIALIZED_DYNAMIC_DOCUMENTATION = Path("compat/x86_64/materialized-dynamic-sy
 ELF_READER = Path("compat/x86_64/loader_debug_abi_evidence.py")
 CAST_PROBE = Path("builtins/fixtures/x86_64_int128_casts_probe.c")
 BINARY32_CAST_PROBE = Path("builtins/fixtures/x86_64_binary32_casts_probe.c")
+INT128_HELPER_CASES = Path("builtins/fixtures/x86_64_int128_helper_cases.c")
 SOURCE_FILES = (*(Path("builtins/fixtures/llvm22_float_complex") / name for name in
                   ("mulsc3.c", "divsc3.c", "LICENSE.TXT", "SHA256SUMS")),
                 Path("builtins/fixtures/x86_64_float_complex_probe.c"), Path("builtins/fixtures/x86_64_float_complex_differential.c"),
@@ -67,7 +68,7 @@ SOURCE_FILES = (*(Path("builtins/fixtures/llvm22_float_complex") / name for name
                   ("floattixf.c", "floatuntixf.c", "fixxfti.c", "fixunsxfti.c", "mulxc3.c", "divxc3.c", "LICENSE.TXT", "SHA256SUMS")),
                 *(Path("builtins/fixtures/musl126_binary80") / name for name in
                   ("fmaxl.c", "logbl.c", "ilogbl.c", "scalbnl.c", "__fpclassifyl.c", "__signbitl.c", "COPYRIGHT", "SHA256SUMS")),
-                CAST_PROBE, BINARY32_CAST_PROBE, CONTRACT, SOURCE, Path("builtins/src/x86_64_complex_classification.rs"), BUILDER, DYNAMIC_BUILDER, DYNAMIC_QUALIFICATION, AGGREGATE_PROBE, AGGREGATE_START, AGGREGATE_RUNNER,
+                CAST_PROBE, BINARY32_CAST_PROBE, INT128_HELPER_CASES, CONTRACT, SOURCE, Path("builtins/src/x86_64_complex_classification.rs"), BUILDER, DYNAMIC_BUILDER, DYNAMIC_QUALIFICATION, AGGREGATE_PROBE, AGGREGATE_START, AGGREGATE_RUNNER,
                 SHARED_PLACEMENT_RUNNER, *SHARED_PLACEMENT_FIXTURES, DYNAMIC_DRIVER,
                 DYNAMIC_PRODUCT_EVIDENCE, READER, DOCUMENTATION,
                 BUILTINS_DOCUMENTATION, MATERIALIZED_DYNAMIC_DOCUMENTATION, ELF_READER)

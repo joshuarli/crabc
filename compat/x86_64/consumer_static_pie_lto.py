@@ -300,7 +300,9 @@ def rust_library_command(
         "-C", "codegen-units=1",
         "-C", "debuginfo=0",
         "-C", "relocation-model=pic",
-        "-C", f"metadata=crabc-x86-consumer-{crate_name}-v1",
+        # kache leaves the output name out of its key and restores a cached crate
+        # under the name it first had, so the name is part of the metadata.
+        "-C", f"metadata=crabc-x86-consumer-{output.stem}-v1",
         "--remap-path-prefix", f"{ROOT}=/crabc",
     ]
     if linker_plugin_lto:
@@ -653,6 +655,80 @@ def inspect_executable(path: Path, tools: Mapping[str, str]) -> dict[str, object
     }
 
 
+def link_closed_image(
+    name: str,
+    work: Path,
+    executable: Path,
+    link_map: Path,
+    inputs: Sequence[Path],
+    *,
+    linker_plugin_lto: bool,
+    tools: Mapping[str, str],
+    environment: Mapping[str, str],
+) -> dict[str, object]:
+    """Link the ordered inputs of closed_link_inputs, builtins last, into a static PIE.
+
+    mold does not run LLVM's LTO, so Rust LLD first turns the bitcode inputs
+    into one native object.
+    """
+
+    lto_materialization = None
+    # Everything between the two startup objects and the pinned libcore.
+    rust_objects = list(inputs[2:7]) if linker_plugin_lto else []
+    final_inputs = list(inputs)
+    if linker_plugin_lto:
+        # The pinned libcore holds native code, so LTO cannot use it. A partial
+        # link would also keep its excluded .llvmbc section, which only a final
+        # link discards. It joins there.
+        materialized = work / f"{name}-lto-native.o"
+        lto_materialization = command_record(
+            [tools["lto_linker"], "-r", "--lto-O3", *map(str, rust_objects), "-o", str(materialized)],
+            environment=environment,
+        )
+        require_success(lto_materialization, f"{name} LLVM LTO materialization")
+        if b".llvmbc" in materialized.read_bytes():
+            raise EvidenceError(f"{name} LTO materialization retained LLVM bitcode")
+        final_inputs = [*inputs[:2], materialized, *inputs[7:]]
+    link_command = [
+        tools["linker"],
+        "-nostdlib",
+        "-nostartfiles",
+        "-pie",
+        "-static",
+        "-Wl,--no-dynamic-linker",
+        "-Wl,--no-undefined",
+        "-Wl,--gc-sections",
+        "-Wl,--build-id=none",
+        "-Wl,-z,noexecstack",
+        "-Wl,-z,relro",
+        "-Wl,-z,now",
+        "-Wl,-e,_start",
+        f"-Wl,-Map={link_map}",
+        "-Wl,--trace-symbol=__udivti3",
+    ]
+    link_command.extend((*(str(path) for path in final_inputs), "-o", str(executable)))
+    link_record = command_record(link_command, environment=environment)
+    require_success(link_record, f"{name} closed final link")
+    link_text = command_text(link_record) + link_map.read_text(encoding="utf-8", errors="replace")
+    rejected = forbidden_runtime_markers(link_text)
+    if rejected:
+        raise EvidenceError(f"{name} link selected a forbidden target runtime: {rejected}")
+    if str(inputs[-1]) not in link_text:
+        raise EvidenceError(f"{name} link trace does not attribute __udivti3 to the owned archive")
+    return {
+        "lto_materialization": lto_materialization,
+        "link": link_record,
+        "closed_inputs": [
+            {"path": str(path), "sha256": sha256(path), "byte_length": path.stat().st_size}
+            for path in final_inputs
+        ],
+        "lto_inputs": [
+            {"path": str(path), "sha256": sha256(path), "byte_length": path.stat().st_size}
+            for path in rust_objects
+        ],
+    }
+
+
 def build_lane(
     *,
     name: str,
@@ -693,64 +769,8 @@ def build_lane(
         memory=memory,
         builtins=builtins,
     )
-    lto_materialization = None
-    materialized_rust_inputs: list[Path] = []
-    final_inputs = inputs
-    if linker_plugin_lto:
-        materialized_rust_inputs = [
-            application,
-            rust_inputs["helper"],
-            rust_inputs["facade"],
-            rust_inputs["core"],
-            rust_inputs["bitflags"],
-            toolchain_core,
-        ]
-        materialized = work / f"{name}-lto-native.o"
-        materialize_command = [
-            tools["lto_linker"], "-r", "--lto-O3",
-            *(str(path) for path in materialized_rust_inputs),
-            "-o", str(materialized),
-        ]
-        lto_materialization = command_record(materialize_command, environment=environment)
-        require_success(lto_materialization, f"{name} LLVM LTO materialization")
-        if b".llvmbc" in materialized.read_bytes():
-            raise EvidenceError(f"{name} LTO materialization retained LLVM bitcode")
-        final_inputs = [
-            crt / "rcrt1.o",
-            crt / "crti.o",
-            materialized,
-            memory,
-            crt / "crtn.o",
-            builtins,
-        ]
-    link_command = [
-        tools["linker"],
-        "-nostdlib",
-        "-nostartfiles",
-        "-pie",
-        "-static",
-        "-Wl,--no-dynamic-linker",
-        "-Wl,--no-undefined",
-        "-Wl,--gc-sections",
-        "-Wl,--build-id=none",
-        "-Wl,-z,noexecstack",
-        "-Wl,-z,relro",
-        "-Wl,-z,now",
-        "-Wl,-e,_start",
-        f"-Wl,-Map={link_map}",
-        "-Wl,--trace-symbol=__udivti3",
-    ]
-    link_command.extend((*(str(path) for path in final_inputs), "-o", str(executable)))
-    link_record = command_record(link_command, environment=environment)
-    require_success(link_record, f"{name} closed final link")
-    link_text = command_text(link_record) + link_map.read_text(encoding="utf-8", errors="replace")
-    rejected = forbidden_runtime_markers(link_text)
-    if rejected:
-        raise EvidenceError(f"{name} link selected a forbidden target runtime: {rejected}")
-    if str(builtins) not in command_text(link_record) and str(builtins) not in link_map.read_text(
-        encoding="utf-8", errors="replace"
-    ):
-        raise EvidenceError(f"{name} link trace does not attribute __udivti3 to the owned archive")
+    link = link_closed_image(name, work, executable, link_map, inputs,
+                             linker_plugin_lto=linker_plugin_lto, tools=tools, environment=environment)
     inspection = inspect_executable(executable, tools)
     executions: list[dict[str, object]] = []
     for _ in range(2):
@@ -778,16 +798,7 @@ def build_lane(
             "sha256": sha256(application),
             "byte_length": application.stat().st_size,
         },
-        "lto_materialization": lto_materialization,
-        "link": link_record,
-        "closed_inputs": [
-            {"path": str(path), "sha256": sha256(path), "byte_length": path.stat().st_size}
-            for path in final_inputs
-        ],
-        "lto_inputs": [
-            {"path": str(path), "sha256": sha256(path), "byte_length": path.stat().st_size}
-            for path in materialized_rust_inputs
-        ],
+        **link,
         "link_map": {"sha256": sha256(link_map), "byte_length": link_map.stat().st_size},
         "inspection": inspection,
         "executions": executions,

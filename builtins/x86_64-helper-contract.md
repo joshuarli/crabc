@@ -63,6 +63,13 @@ a separate pinned-musl C object whose arithmetic, checked-overflow, and bit
 operations are reference operations rather than direct helper calls. The two
 compiled object identities are retained separately in `report.json`.
 
+[`x86_64_int128_helper_cases.c`](fixtures/x86_64_int128_helper_cases.c) holds
+the value cases for the 128-bit shift, bit-count, checked-arithmetic, and
+division helpers, and both objects run them. They cover word boundaries,
+out-of-range shift counts, both overflow directions, every sign combination,
+`INT128_MIN / -1`, and 950 unsigned divisions with and without a remainder
+slot. Zero divisors and invalid result pointers are outside the contract.
+
 [`compiler_helper_evidence.py`](../compat/x86_64/compiler_helper_evidence.py)
 seals the runner source before execution, records each actual command and raw
 stream, retains the pinned musl compiler-wrapper bytes, and reconstructs the
