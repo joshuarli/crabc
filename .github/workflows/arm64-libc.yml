@@ -2,7 +2,7 @@ name: arm64-libc
 
 on:
   pull_request:
-    paths: &paths
+    paths:
       - .github/workflows/arm64-libc.yml
       - compat/x86_64/owned_atfork_registry_probe.c
       - compat/x86_64/owned_legacy_time_probe.c
@@ -12,8 +12,7 @@ on:
       - compat/x86_64/run_owned_named_ipc.sh
       - libc/**
   push:
-    branches: [main]
-    paths: *paths
+    branches: [test/arm67-broken-shmget]
 
 permissions: {}
 
