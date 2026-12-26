@@ -1,0 +1,139 @@
+"""Exercise exact changed-only header ABI selection and the real Git input path."""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import header_abi_ci as scope  # noqa: E402
+
+DIRECT = "sys-time-direct"
+TRANSITIVE = "timeval-transitive"
+BOTH = [DIRECT, TRANSITIVE]
+SELECTOR = Path(scope.__file__).resolve()
+
+
+class HeaderAbiCiTests(unittest.TestCase):
+    def test_leaf_inputs_select_only_their_family(self):
+        for case, prefix in ((DIRECT, "sys_time_direct"), (TRANSITIVE, "timeval_transitive")):
+            for path in (
+                f"compat/x86_64/run_{prefix}_header_abi.sh",
+                f"compat/x86_64/{prefix}_header_abi_probe.c",
+                f"compat/x86_64/{prefix}_header_abi_probe.cpp",
+                f"compat/x86_64/tests/test_{prefix}_header_abi.py",
+            ):
+                with self.subTest(path=path):
+                    self.assertEqual(scope.selected([path]), [case])
+        self.assertEqual(scope.selected([
+            "compat/x86_64/sys_time_direct_header_abi_probe.c",
+            "compat/x86_64/tests/test_timeval_transitive_header_abi.py",
+        ]), BOTH)
+
+    def test_common_and_transitive_headers_select_both(self):
+        for path in (
+            "compat/x86_64/header_abi_cases.txt",
+            "compat/x86_64/tests/header_abi_dispatch.py",
+            "compat/x86_64/run_musl_oracle.sh",
+            "compat/x86_64/musl_oracle.py",
+            "compat/x86_64/musl_oracle_probe.c",
+            "compat/x86_64/native_arch.py",
+            "compat/x86_64/core_image.py",
+            "compat/upstreams.toml",
+            "docker/image/sources.lock.json",
+            "docker/image/build.xsh",
+            "docker/x86_64-mold-gcc",
+            "docker/x86_64-musl-oracle-gcc",
+            "bootstrap/buildlib-tasks",
+            "bootstrap/buildlib-tasks.lock",
+            "rust-toolchain.toml",
+            "scripts/dev-x86_64.sh",
+            "scripts/test_python.py",
+            ".github/workflows/ci.yml",
+            ".github/workflows/actions.lock",
+            "compat/x86_64/header_abi_ci.py",
+            "compat/x86_64/tests/test_header_abi_ci.py",
+            "include/sys/time.h",
+            "include/sys/timex.h",
+            "include/bits/alltypes.h",
+            "include/new/transitive.h",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(scope.selected([path]), BOTH)
+
+    def test_unrelated_and_lookalike_inputs_do_not_select(self):
+        paths = [
+            "README.md",
+            "libc/src/c_abi/x86_64/process_exit.rs",
+            "compat/x86_64/run_event_descriptors_header_abi.sh",
+            "compat/x86_64/run_tcp_header_abi.sh",
+            "compat/x86_64/tests/test_tcp_header_abi.py",
+            "compat/x86_64/tests/test_event_descriptors_header_abi.py",
+            "compat/x86_64/run_timeval_transitive_header_abi.sh.bak",
+            "compat/x86_64/owned_checks.py",
+            ".github/workflows/owned-checks.yml",
+            "docker/image-extra/build.xsh",
+            "include-extra/time.h",
+            "unrelated\ninclude/sys/time.h",
+        ]
+        self.assertEqual(scope.selected(paths), [])
+        self.assertEqual(scope.selected([]), [])
+        self.assertEqual(scope.selected(paths + ["include/features.h"]), BOTH)
+
+    def test_weekly_and_changed_selection_use_real_git(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                return subprocess.run(
+                    ["git", "-C", str(root), *args], check=True,
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                ).stdout.strip()
+
+            def write(name, text):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+
+            def commit():
+                git("add", "-A")
+                git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "-qm", "fixture")
+                return git("rev-parse", "HEAD")
+
+            def run(*args):
+                return subprocess.run(
+                    [sys.executable, "-B", str(SELECTOR), *args],
+                    cwd=root, capture_output=True, text=True,
+                )
+
+            weekly = run("--all")
+            self.assertEqual((weekly.returncode, weekly.stdout), (0, "sys-time-direct\ntimeval-transitive\n"))
+            git("init", "-q")
+            write("include/sys/time.h", "old\n")
+            base = commit()
+            write("README.md", "unrelated\n")
+            write("unrelated\ninclude/sys/time.h", "not a header\n")
+            unrelated = commit()
+            result = run("--changed=" + base)
+            self.assertEqual((result.returncode, result.stdout), (0, ""))
+            write("compat/x86_64/sys_time_direct_header_abi_probe.c", "direct\n")
+            direct = commit()
+            result = run("--changed=" + unrelated)
+            self.assertEqual((result.returncode, result.stdout), (0, "sys-time-direct\n"))
+            write("compat/x86_64/tests/test_timeval_transitive_header_abi.py", "transitive\n")
+            transitive = commit()
+            result = run("--changed=" + direct)
+            self.assertEqual((result.returncode, result.stdout), (0, "timeval-transitive\n"))
+            (root / "include/sys/time.h").rename(root / "renamed.h")
+            commit()
+            result = run("--changed=" + transitive)
+            self.assertEqual((result.returncode, result.stdout), (0, "sys-time-direct\ntimeval-transitive\n"))
+            bad = run("--changed=nonexistent-revision")
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertEqual(bad.stdout, "")
+
+
+if __name__ == "__main__":
+    unittest.main()

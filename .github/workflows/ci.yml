@@ -89,20 +89,22 @@ jobs:
       - name: The runner, its list of failures and the parity ledger agree
         run: |
           python3 -B compat/x86_64/validate_parity_ledger.py
-          python3 -B -m unittest compat/x86_64/tests/test_standalone_checks.py compat/x86_64/tests/test_linked_symbols.py
+          python3 -B -m unittest compat/x86_64/tests/test_standalone_checks.py compat/x86_64/tests/test_linked_symbols.py compat/x86_64/tests/test_header_abi_ci.py
       - name: Select the checks
         id: select
         run: |
           python3 -B compat/x86_64/standalone_checks.py "$SCOPE" --list | tee "$RUNNER_TEMP/checks"
           echo "count=$(grep -c . "$RUNNER_TEMP/checks" || true)" >> "$GITHUB_OUTPUT"
+          python3 -B compat/x86_64/header_abi_ci.py "$SCOPE" | tee "$RUNNER_TEMP/header-checks"
+          echo "headers=$(grep -c . "$RUNNER_TEMP/header-checks" || true)" >> "$GITHUB_OUTPUT"
       - name: Restore native image cache
-        if: steps.select.outputs.count != '0'
+        if: steps.select.outputs.count != '0' || steps.select.outputs.headers != '0'
         uses: actions/cache@v6.1.0
         with:
           path: .work/x86_64/image-cache/image.tar
           key: core-image-${{ runner.os }}-${{ hashFiles('docker/image/**', 'docker/x86_64-mold-gcc', 'docker/x86_64-musl-oracle-gcc', 'compat/x86_64/core_image.py') }}
       - name: Select the containerd image store
-        if: steps.select.outputs.count != '0'
+        if: steps.select.outputs.count != '0' || steps.select.outputs.headers != '0'
         run: |
           if ! docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter; then
             { cat /etc/docker/daemon.json 2>/dev/null || echo '{}'; } | jq '.features["containerd-snapshotter"] = true' > "$RUNNER_TEMP/daemon.json"
@@ -110,8 +112,20 @@ jobs:
             sudo systemctl restart docker
           fi
       - name: Load the pinned core image
-        if: steps.select.outputs.count != '0'
+        if: steps.select.outputs.count != '0' || steps.select.outputs.headers != '0'
         run: ./scripts/dev-x86_64.sh ci-image
+      - name: Selected header ABI checks
+        if: steps.select.outputs.headers != '0'
+        run: |
+          while IFS= read -r header; do
+            case "$header" in
+              sys-time-direct) module=compat/x86_64/tests/test_sys_time_direct_header_abi.py ;;
+              timeval-transitive) module=compat/x86_64/tests/test_timeval_transitive_header_abi.py ;;
+              *) echo "Unknown header ABI check: $header" >&2; exit 1 ;;
+            esac
+            python3 -B scripts/test_python.py --module "$module" < /dev/null
+            ./scripts/dev-x86_64.sh header-abi "$header" < /dev/null
+          done < "$RUNNER_TEMP/header-checks"
       - name: Fetch locked dependencies
         if: steps.select.outputs.count != '0'
         run: scripts/lanes/rust-check.sh cargo fetch --locked
