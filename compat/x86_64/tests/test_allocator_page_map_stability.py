@@ -20,15 +20,21 @@ NATIVE_SPIKE = [
     777, 865, 726, 831, 840, 906, 822, 857, 872, 852,
     859, 900, 998, 781, 846, 839, 894, 856, 823, 858,
 ]
+# Resident MiB of one native static-PIE run: a single step, then level.
+NATIVE_RSS_STEP = [
+    559, 566, 570, 572, 573, 548, 572, 573, 573, 574,
+    588, 613, 634, 637, 637, 531, 636, 637, 638, 638,
+]
 
 
-def soak_output(entries: list[int]) -> str:
+def soak_output(entries: list[int], resident: list[int] | None = None) -> str:
     lines = ["soak seed=0x000000005eed0002 rounds=1200 workers=8 checkpoint_interval=60"]
     for index, count in enumerate(entries, 1):
         lines.append(
             f"checkpoint round={index * 60} allocations={index} frees={index} "
             f"page_map_entries={count} page_map_submaps=3 arenas=1 metadata_high_water=16 "
             "live_threads=1 metadata_live=0 later_theaps=0 abandoned_pages=0 attached_workers=0"
+            + (f" rss_kib={resident[index - 1] * 1024}" if resident else "")
         )
     lines.append("summary allocations=1200 frees=1200 cleanup_runs=9600")
     return "\n".join(lines) + "\n"
@@ -62,6 +68,15 @@ class PageMapStabilityTests(unittest.TestCase):
         _, failures = stability.evaluate_soak_output(soak_output(accumulating), "soak-static-pie")
         self.assertEqual(len(failures), 1)
         self.assertIn("page_map_entries window median grew", failures[0])
+
+    def test_one_step_of_resident_memory_is_no_leak(self) -> None:
+        _, failures = stability.evaluate_soak_output(soak_output(NATIVE_SPIKE, NATIVE_RSS_STEP), "soak-static-pie")
+        self.assertEqual(failures, [])
+        # 11.5 million allocations that each leak 32 bytes, over 20 checkpoints.
+        leaking = [mib + 351 * index // 20 for index, mib in enumerate(NATIVE_RSS_STEP, 1)]
+        _, failures = stability.evaluate_soak_output(soak_output(NATIVE_SPIKE, leaking), "soak-static-pie")
+        self.assertEqual(len(failures), 1)
+        self.assertIn("rss_kib grew", failures[0])
 
     def test_too_few_checkpoints_cannot_establish_a_plateau(self) -> None:
         with self.assertRaisesRegex(ValueError, "at least eight"):

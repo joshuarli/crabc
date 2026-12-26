@@ -43,6 +43,10 @@ EXACT = {"live_threads": 1, "metadata_live": 0, "later_theaps": 0, "abandoned_pa
 # Current RSS is -1 where the execution root mounts no /proc. Its high-water
 # records a transient peak and is reported by the probe without a growth gate.
 BOUNDED = ("page_map_entries", "page_map_submaps", "arenas", "metadata_high_water", "rss_kib")
+# Resident memory moves in steps of about 64 MiB, up and down, in the pinned C
+# allocator too, and shows no trend over 9600 rounds. A leak of 32 bytes in every
+# allocation still exceeds the bound in the usual 1200 rounds.
+RSS_STEP_KIB = 64 * 1024
 
 
 def fields(line: str) -> dict[str, str]:
@@ -85,7 +89,7 @@ def evaluate_soak_output(output: str, label: str) -> tuple[dict[str, object], li
             first = max(entries[:half])
             later = max(entries[half:])
             growth[key] = {"first_half_max": first, "second_half_max": later}
-            if later > first + first // 10:
+            if later > first + first // 10 + (RSS_STEP_KIB if key == "rss_kib" else 0):
                 failures.append(f"{label}: {key} grew from {first} to {later} across equivalent churn")
     record["growth"] = growth
     for point in checkpoints:
