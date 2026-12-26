@@ -4,8 +4,8 @@ Next: 49
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
 - **Area:** Qualification harness tests
-- **Where:** compat/x86_64/tests/test_access_header_abi.py:63–79 and compat/x86_64/tests/test_owned_posix_signals.py:166–168
-- **Problem:** The access header test requires literal phrases in the runner, and the signal test checks that scenario strings appear in the C probe. These assertions fail on equivalent source edits and can pass even if the runner or probe never executes the intended case. AGENTS.md requires behavioral checks. Both examples remain after the harness cleanup in `d8387c2bb`.
+- **Where:** compat/x86_64/tests/test_access_header_abi.py:63–79
+- **Problem:** The access header test requires literal phrases in the runner. Such assertions fail on equivalent source edits and can pass even if the runner never executes the intended case. AGENTS.md requires behavioral checks. The example remains after the harness cleanup in `d8387c2bb`.
 - **Recommendation:** Audit by module: delete assertions that only mirror source text where a compiled header-profile or runtime case already exercises the behavior, and replace the rest with a behavioral run; do this per family as each is touched, preserving checks that establish ABI or dispatch behavior.
 - **Fix with:** test-audit
 - **Effort:** L
