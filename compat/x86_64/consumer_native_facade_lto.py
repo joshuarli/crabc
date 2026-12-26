@@ -216,34 +216,8 @@ def run(report_path: Path) -> dict[str, object]:
             memory=memory,
             builtins=builtins,
         )
-        link_command = [
-            tools["linker"],
-            "-pie",
-            "-static",
-            "--no-dynamic-linker",
-            "--gc-sections",
-            "--build-id=none",
-            "-z", "noexecstack",
-            "-z", "relro",
-            "-z", "now",
-            "-e", "_start",
-            f"-Map={link_map}",
-            "--trace-symbol=__udivti3",
-            "--lto-O3",
-            *(str(path) for path in inputs),
-            "-o", str(executable),
-        ]
-        link_record = BASE.command_record(link_command, environment=environment)
-        BASE.require_success(link_record, "native-facade closed full-LTO link")
-        link_text = BASE.command_text(link_record) + link_map.read_text(
-            encoding="utf-8", errors="replace"
-        )
-        rejected = BASE.forbidden_runtime_markers(link_text)
-        if rejected:
-            raise EvidenceError(f"native-facade link selected a forbidden runtime: {rejected}")
-        if str(builtins) not in BASE.command_text(link_record):
-            raise EvidenceError("native-facade link did not attribute __udivti3 to owned builtins")
-
+        link = BASE.link_closed_image("native-facade-full-lto", work, executable, link_map, inputs,
+                                      linker_plugin_lto=True, tools=tools, environment=environment)
         inspection = inspect_native_facade(executable, tools)
         executions: list[dict[str, object]] = []
         for _ in range(2):
@@ -318,7 +292,7 @@ def run(report_path: Path) -> dict[str, object]:
                     "path": str(Path(tools[name]).resolve()),
                     "sha256": BASE.sha256(Path(tools[name]).resolve()),
                 }
-                for name in ("linker", "nm", "readelf", "objdump", "ar")
+                for name in ("linker", "lto_linker", "nm", "readelf", "objdump", "ar")
             },
             "crt": crt_record,
             "builtins": builtins_record,
@@ -339,15 +313,7 @@ def run(report_path: Path) -> dict[str, object]:
                     "sha256": BASE.sha256(application),
                     "byte_length": application.stat().st_size,
                 },
-                "link": link_record,
-                "closed_inputs": [
-                    {
-                        "path": str(path),
-                        "sha256": BASE.sha256(path),
-                        "byte_length": path.stat().st_size,
-                    }
-                    for path in inputs
-                ],
+                **link,
                 "link_map": {
                     "sha256": BASE.sha256(link_map),
                     "byte_length": link_map.stat().st_size,
