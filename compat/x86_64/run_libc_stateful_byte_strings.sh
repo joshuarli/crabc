@@ -116,7 +116,7 @@ objdump -d "$object" >"$object_disassembly"
 if grep -Eq '[[:space:]](call|syscall)([[:space:]]|$)' "$object_disassembly"; then fail "object unexpectedly performs a call or syscall"; fi
 
 "$ORACLE_CC" -std=c11 -DCRABC_STATEFUL_BYTE_STRINGS_FREESTANDING -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined -Wl,-Map,"$link_map" "$ROOT_DIR/compat/x86_64/libc_stateful_byte_strings_probe.c" "$ROOT_DIR/compat/x86_64/libc_stateful_byte_strings_start.S" "$selected_archive" -o "$candidate"
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

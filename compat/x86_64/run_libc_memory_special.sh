@@ -209,7 +209,7 @@ fi
     -Wl,--gc-sections -Wl,-Map,"$candidate_link_map" "$PROBE" "$START" \
     "$selected_archive" -o "$candidate"
 
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$selected_archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
@@ -261,7 +261,7 @@ assert_dead_wipe_retained "$dead_reference" "$work_dir/reference-dead-wipe-disas
     -nostdlib -static -fno-pie -no-pie -ffreestanding -fno-stack-protector \
     -Wl,-e,_start -Wl,--no-undefined -Wl,--gc-sections "$DEAD_WIPE_PROBE" \
     "$DEAD_WIPE_START" "$selected_archive" -o "$dead_candidate"
-linked_symbols "$dead_candidate" >"$dead_candidate_symbols"
+linked_symbols "$dead_candidate" "$selected_archive" >"$dead_candidate_symbols"
 readelf --program-headers --wide "$dead_candidate" >"$dead_candidate_headers"
 readelf --dynamic --wide "$dead_candidate" >"$dead_candidate_dynamic" || true
 objdump -d "$dead_candidate" >"$dead_candidate_disassembly"

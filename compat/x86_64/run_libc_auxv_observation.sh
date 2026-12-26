@@ -156,7 +156,7 @@ done
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -static -fno-pie -no-pie -fno-builtin \
     -fno-stack-protector -I"$ROOT_DIR/include" \
     compat/x86_64/libc_auxv_observation_probe.c -o "$reference"
-readelf --symbols --wide "$reference" >"$reference_symbols"
+linked_symbols "$reference" "$("$ORACLE_CC" -print-file-name=libc.a)" >"$reference_symbols"
 assert_weak_same_address_alias "$reference_symbols" getauxval __getauxval \
     "pinned-musl static reference"
 if "$reference" >"$work_dir/musl.stdout" 2>"$work_dir/musl.stderr"; then
@@ -197,7 +197,7 @@ fi
     compat/x86_64/libc_auxv_observation_probe.c \
     compat/x86_64/libc_auxv_observation_start.S "$archive" -o "$candidate"
 
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --file-header --wide "$candidate" >"$candidate_file_header"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

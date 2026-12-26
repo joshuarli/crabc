@@ -143,7 +143,7 @@ done
     compat/x86_64/libc_process_globals_getopt_probe.c -o "$reference"
 "$ORACLE_CC" -std=c11 -static -fno-pie -no-pie \
     compat/x86_64/libc_process_globals_empty_argv_launcher.c -o "$empty_argv_launcher"
-readelf --symbols --wide "$reference" >"$reference_symbols"
+linked_symbols "$reference" "$("$ORACLE_CC" -print-file-name=libc.a)" >"$reference_symbols"
 assert_process_global_aliases "$reference_symbols" "pinned-musl static reference"
 if "$reference" >"$reference_trace" 2>"$report_dir/pinned-musl.stderr"; then
     :
@@ -184,7 +184,7 @@ fi
     -Wl,--no-undefined compat/x86_64/libc_process_globals_getopt_probe.c \
     compat/x86_64/libc_process_globals_getopt_start.S "$archive" -o "$candidate"
 
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --file-header --wide "$candidate" >"$candidate_file_header"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

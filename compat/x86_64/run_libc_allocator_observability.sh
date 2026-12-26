@@ -251,7 +251,7 @@ mkdir "$musl_patch_dir"
 grep -F "$builtins_archive(crabc-builtins.o)" "$link_map" | grep -F __popcountdi2 >/dev/null ||
     fail "candidate did not select __popcountdi2 from the owned compiler helper archive"
 
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

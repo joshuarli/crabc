@@ -20,6 +20,14 @@ cc=/usr/local/bin/crabc-x86_64-musl-gcc
 flags=(-std=c11 -I"$root/include" -nostdlib -static -fno-pie -no-pie -ffreestanding
     -fno-builtin -frounding-math -fno-stack-protector -Wl,-e,_start
     -Wl,--no-undefined -Wl,--gc-sections)
+# Bindings and needs are read from the object: a later link sees those, and the
+# final linker makes every name of a static program local.
+readelf -W -s "$work/boundary.o" >"$work/boundary.symbols"
+for symbol in pow powf; do
+    grep -Eq "FUNC[[:space:]]+GLOBAL[[:space:]]+DEFAULT[[:space:]]+[0-9]+[[:space:]]+$symbol$" \
+        "$work/boundary.symbols"
+done
+if awk '$7 == "UND" && NF >= 8 { print }' "$work/boundary.symbols" | grep . >/dev/null; then exit 1; fi
 for corpus in edge huge; do
     corpus_flags=()
     verify_flags=()
@@ -36,16 +44,10 @@ for corpus in edge huge; do
             -o "$work/$corpus.$arm"
         "$work/$corpus.$arm" >"$work/$corpus.$arm.records"
     done
-    readelf -W -s "$work/$corpus.candidate" >"$work/$corpus.candidate.symbols"
     readelf -W -l "$work/$corpus.candidate" >"$work/$corpus.candidate.segments"
     readelf -W -d "$work/$corpus.candidate" >"$work/$corpus.candidate.dynamic"
-    for symbol in pow powf; do
-        grep -Eq "FUNC[[:space:]]+GLOBAL[[:space:]]+DEFAULT[[:space:]]+[0-9]+[[:space:]]+$symbol$" \
-            "$work/$corpus.candidate.symbols"
-    done
     if grep -Eq 'INTERP|TLS|NEEDED' "$work/$corpus.candidate.segments" \
         "$work/$corpus.candidate.dynamic"; then exit 1; fi
-    if awk '$7 == "UND" && NF >= 8 { print }' "$work/$corpus.candidate.symbols" | grep . >/dev/null; then exit 1; fi
     python3 compat/x86_64/verify_math_pow_edges.py \
         "$work/$corpus.oracle.records" "$work/$corpus.candidate.records" \
         "${verify_flags[@]}" | tee "$work/$corpus.summary.txt"

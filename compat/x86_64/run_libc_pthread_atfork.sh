@@ -171,7 +171,7 @@ fi
     -Wl,-u,__ldso_atfork -Wl,-u,__aio_atfork \
     compat/x86_64/libc_pthread_atfork_probe.c \
     compat/x86_64/libc_pthread_atfork_start.S "$archive" -o "$candidate_aio_hook"
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

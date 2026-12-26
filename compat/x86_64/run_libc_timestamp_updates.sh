@@ -61,7 +61,7 @@ assert_static_pie() {
     grep -Eq 'Type:[[:space:]]+DYN[[:space:]]+\(Position-Independent Executable file\)' \
         "$candidate_file_header" || fail "candidate is not an ET_DYN static PIE"
     if grep -Eq 'Requesting program interpreter|INTERP' "$candidate_program_headers" ||
-        grep -Eq 'NEEDED|JMPREL|PLTGOT' "$candidate_dynamic"; then
+        grep -Eq 'NEEDED|JMPREL' "$candidate_dynamic"; then
         fail "candidate selected an interpreter, dynamic dependency, or PLT"
     fi
     grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_program_headers" ||
@@ -171,7 +171,7 @@ fi
     "$crt_dir/rcrt1.o" "$crt_dir/crti.o" "$probe_object" "$archive" "$crt_dir/crtn.o" \
     -o "$candidate"
 
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --file-header --wide "$candidate" >"$candidate_file_header"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

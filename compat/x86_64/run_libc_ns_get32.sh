@@ -169,12 +169,12 @@ selected_member="$(extract_selected_member "$archive" "$selected_members" \
     -Wl,--gc-sections -Wl,--no-undefined compat/x86_64/libc_ns_get32_probe.c \
     compat/x86_64/libc_ns_get32_start.S "$selected_member" -o "$candidate"
 
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d --disassemble=ns_get32 "$candidate" >"$candidate_disassembly"
-grep -Eq '[[:space:]][T][[:space:]]ns_get32$' <(nm -g --defined-only "$candidate") ||
+grep -Eq '[[:space:]]FUNC[[:space:]]+GLOBAL[[:space:]]+DEFAULT[[:space:]]+[0-9]+[[:space:]]ns_get32$' "$candidate_symbols" ||
     fail "archive-free candidate does not retain ns_get32"
 unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols")"
 if [ -n "$unresolved_symbols" ]; then

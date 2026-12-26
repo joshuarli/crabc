@@ -69,11 +69,41 @@ build_source_runtime_libc() {
 # that mold writes for itself in every static link. Three are undefined and one
 # has type TLS, so a check for unresolved symbols or for TLS would take them for
 # the program's own. MOLD_SYNTHETIC_UNDEFINED in static_product_contract.py holds
-# the same three undefined names.
+# the same three undefined names. Row 0, which ELF reserves, is left out too:
+# with --export-dynamic mold gives it another symbol's name.
+#
+# linked_symbols FILE [ARCHIVE]
+#
+# mold also makes every other name of a static program LOCAL. A binding matters
+# to a link, so its authority is the archive. With ARCHIVE, a LOCAL function,
+# object or TLS row that has the name, type and size of a global or weak
+# definition in ARCHIVE shows the binding and visibility from there. A name that
+# ARCHIVE defines both ways shows the strong definition, as a link takes it. A name
+# that is only local there, or has two visibilities, stays LOCAL.
 linked_symbols() {
-    readelf --symbols --wide "$1" |
-        awk '!($5 == "LOCAL" && (($7 == "UND" && ($8 == "_PROCEDURE_LINKAGE_TABLE_" || $8 == "__rela_iplt_start" || $8 == "__rela_iplt_end")) ||
-                                 $8 == "_TLS_MODULE_BASE_"))'
+    {
+        if [ "$#" -gt 1 ]; then readelf --symbols --wide "$2"; fi
+        printf '%s\n' '== linked =='
+        readelf --symbols --wide "$1"
+    } | awk '
+        $0 == "== linked ==" { linked = 1; next }
+        !linked {
+            if (($5 == "GLOBAL" || $5 == "WEAK") && $7 != "UND" && NF == 8) {
+                key = $8 SUBSEP $4 SUBSEP $3
+                here = $5 " " $6
+                if (!(key in binding) || ($5 == "GLOBAL" && binding[key] ~ /^WEAK/)) binding[key] = here
+                else if (binding[key] != here && !($5 == "WEAK" && binding[key] ~ /^GLOBAL/)) binding[key] = "LOCAL"
+            }
+            next
+        }
+        $1 == "0:" { next }
+        $5 == "LOCAL" && (($7 == "UND" && ($8 == "_PROCEDURE_LINKAGE_TABLE_" || $8 == "__rela_iplt_start" || $8 == "__rela_iplt_end")) ||
+                          $8 == "_TLS_MODULE_BASE_") { next }
+        $5 == "LOCAL" && $7 != "UND" && $4 != "NOTYPE" && ($8 SUBSEP $4 SUBSEP $3) in binding && binding[$8 SUBSEP $4 SUBSEP $3] != "LOCAL" {
+            split(binding[$8 SUBSEP $4 SUBSEP $3], from_archive, " ")
+            $5 = from_archive[1]; $6 = from_archive[2]
+        }
+        { print }'
 }
 
 source_runtime_expected_static_surface() {

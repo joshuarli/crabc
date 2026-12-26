@@ -119,14 +119,14 @@ Next: 59
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-53 · P2 · A third of the standalone `libc-*` checks fail on main
+### CRAB-53 · P2 · Some standalone `libc-*` checks fail on main
 
 - **Area:** Qualification
 - **Where:** compat/x86_64/run_libc_*.sh, compat/x86_64/parity.toml
-- **Problem:** 121 of the 361 `./scripts/dev-x86_64.sh libc-*` commands still fail. About 90 ask the linked program for a global or weak name. mold, the final linker since `aca88c62c`, makes every name in a static program local. 11 find an unresolved name; seven of the 361 fail to link; four fail in the pinned musl program before Crabc runs; two reject `exp10l`, which the archive now exports. `parity.toml` records the failing commands as `verified`.
-- **Recommendation:** Repair one group at a time, starting with the binding checks. Test each repaired check against a break of what it guards. Correct the `parity.toml` states of the commands that still fail.
+- **Problem:** 39 of the 361 `./scripts/dev-x86_64.sh libc-*` commands still fail. About ten find an unresolved name, most of them Crabc's own optional weak `__crabc_x86_64_fixed_graph_dlfcn_v1`. Seven fail to link. Five fail in the pinned musl program before Crabc runs. `libc-math-acosh` finds an extra inexact flag for negative arguments. `parity.toml` records 37 of the failing commands as `verified`.
+- **Recommendation:** Repair one group at a time. Test each repaired check against a break of what it guards. Correct the `parity.toml` states of the commands that still fail.
 - **Fix with:** test-audit
-- **Effort:** L
+- **Effort:** M
 
 ### CRAB-58 · P2 · No hosted job runs the standalone `libc-*` checks
 

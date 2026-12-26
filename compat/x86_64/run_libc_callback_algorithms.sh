@@ -50,7 +50,7 @@ assert_static_closure() {
     local relocs_path="$work_dir/${label}-relocations"
     local disassembly_path="$work_dir/${label}-disassembly"
 
-    linked_symbols "$candidate_path" >"$symbols_path"
+    linked_symbols "$candidate_path" "$archive" >"$symbols_path"
     readelf --program-headers --wide "$candidate_path" >"$headers_path"
     readelf --dynamic --wide "$candidate_path" >"$dynamic_path" || true
     readelf --relocs --wide "$candidate_path" >"$relocs_path"
@@ -172,7 +172,8 @@ fi
     -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     "$FREESTANDING_SECTION_GC" \
     compat/x86_64/libc_callback_algorithms_probe.c \
-    compat/x86_64/libc_callback_algorithms_start.S "$archive" -o "$candidate_override"
+    compat/x86_64/libc_callback_algorithms_start.S "$archive" \
+    -Wl,--export-dynamic -o "$candidate_override"
 assert_static_closure "$candidate_override" candidate-override
 override_symbols="$work_dir/candidate-override-symbols"
 grep -Eq '[[:space:]]GLOBAL[[:space:]].*[[:space:]]qsort_r$' "$override_symbols" \

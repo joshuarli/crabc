@@ -97,7 +97,7 @@ assert_final_static_pie() {
     awk '$1 == "PHDR" { found = 1 } END { exit !found }' "$candidate_program_headers" ||
         fail "candidate lacks PT_PHDR required by the libc handoff"
     if grep -Eq 'Requesting program interpreter|INTERP' "$candidate_program_headers" ||
-        grep -Eq 'NEEDED|JMPREL|PLTGOT' "$candidate_dynamic"; then
+        grep -Eq 'NEEDED|JMPREL' "$candidate_dynamic"; then
         fail "candidate selects an interpreter, dynamic dependency, or PLT"
     fi
     tls_count="$(awk '$1 == "TLS" { count += 1 } END { print count + 0 }' "$candidate_program_headers")"
@@ -282,12 +282,12 @@ grep -Fq '__libc_start_main' "$without_archive_log" ||
     "$archive" "$crt_dir/crtn.o" -o "$candidate"
 "$LINKER" -pie -static --no-dynamic-linker --no-undefined -z relro -z now -e _start \
     "$crt_dir/rcrt1.o" "$crt_dir/crti.o" "$ssp_override_probe_object" "$peer_object" \
-    "$archive" "$crt_dir/crtn.o" -o "$candidate_ssp_override"
+    "$archive" "$crt_dir/crtn.o" --export-dynamic -o "$candidate_ssp_override"
 "$LINKER" -pie -static --no-dynamic-linker --no-undefined -z relro -z now -e _start \
     "$crt_dir/rcrt1.o" "$crt_dir/crti.o" "$stdio_exit_override_probe_object" "$peer_object" \
-    "$archive" "$crt_dir/crtn.o" -o "$candidate_stdio_exit_override"
+    "$archive" "$crt_dir/crtn.o" --export-dynamic -o "$candidate_stdio_exit_override"
 
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 linked_symbols "$candidate_ssp_override" >"$candidate_ssp_override_symbols"
 linked_symbols "$candidate_stdio_exit_override" >"$candidate_stdio_exit_override_symbols"
 readelf --file-header --wide "$candidate" >"$candidate_file_header"

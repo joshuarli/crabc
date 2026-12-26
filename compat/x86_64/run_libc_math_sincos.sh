@@ -116,7 +116,7 @@ done
 	-fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
 	-Wl,--gc-sections compat/x86_64/libc_math_sincos_probe.c \
 	compat/x86_64/libc_math_sincos_start.S "$archive" -o "$candidate"
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"
@@ -205,7 +205,7 @@ fi
 	-Wl,-e,_start -Wl,--no-undefined -Wl,--gc-sections \
 	compat/x86_64/libc_math_sincosl_probe.c \
 	compat/x86_64/libc_math_sincosl_start.S "$archive" -o "$work_dir/crabc-sincosl"
-linked_symbols "$work_dir/crabc-sincosl" >"$work_dir/sincosl-symbols"
+linked_symbols "$work_dir/crabc-sincosl" "$archive" >"$work_dir/sincosl-symbols"
 readelf --program-headers --wide "$work_dir/crabc-sincosl" >"$work_dir/sincosl-headers"
 readelf --dynamic --wide "$work_dir/crabc-sincosl" >"$work_dir/sincosl-dynamic" || true
 readelf --relocs --wide "$work_dir/crabc-sincosl" >"$work_dir/sincosl-relocations"

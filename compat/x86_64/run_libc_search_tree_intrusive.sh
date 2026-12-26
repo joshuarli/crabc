@@ -187,7 +187,7 @@ cd "$ROOT_DIR"
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -static -fno-pie -no-pie \
     -fno-builtin -fno-stack-protector -I "$ROOT_DIR/include" \
     "$runtime_fixture" -Wl,--wrap=malloc -Wl,--wrap=free -o "$reference"
-readelf --symbols --wide "$reference" >"$reference_symbols"
+linked_symbols "$reference" "$("$ORACLE_CC" -print-file-name=libc.a)" >"$reference_symbols"
 for symbol in tdelete tdestroy tfind tsearch twalk; do
     assert_strong_function "$reference_symbols" "$symbol" "pinned-musl static reference"
 done
@@ -233,7 +233,7 @@ fi
     -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start \
     -Wl,--no-undefined -Wl,--gc-sections \
     "$runtime_fixture" "$runtime_start" "$archive" -o "$candidate"
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

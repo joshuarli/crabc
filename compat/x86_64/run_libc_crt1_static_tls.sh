@@ -238,7 +238,7 @@ grep -Fq '__libc_start_main' "$without_archive_log" ||
     "$crt_dir/crt1.o" "$crt_dir/crti.o" "$probe_object" "$peer_object" \
     "$archive" "$crt_dir/crtn.o" -o "$candidate"
 
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --file-header --wide "$candidate" >"$candidate_file_header"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
