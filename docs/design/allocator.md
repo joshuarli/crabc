@@ -43,6 +43,24 @@ keeps upstream's case-insensitive environment scan and its original ordering;
 the internal accessor supplies an empty vector in secure execution and the
 live `environ` variable otherwise. The upstream source remains unchanged.
 
+### Fork with the C backend
+
+Upstream v3.5.0 has no fork handling. Its locks are ordinary mutexes, so a
+child copied while another thread held one would wait for it forever, usually
+at its first allocation. The builders therefore compile the C backend with its
+three pthread mutex calls renamed to the wrappers in
+`libc/src/c_abi/x86_64/allocator_fork_gate.rs`. They count the lock operations
+in progress, and `fork` copies the process only while there are none. As with
+musl's allocator lock, this is the last thing `fork` acquires.
+
+The child and its child hooks may then allocate normally. Blocks owned by the
+vanished threads stay valid and can be freed, but their pages are not reused.
+`_Fork` and raw process copies do not wait, so their children keep to
+async-signal-safe functions. One case is left: upstream clears an
+abandoned-page bit for a few instructions without a lock, and a copy made
+exactly there can leave a later free of that page waiting. Closing it needs a
+source change. `owned-atfork-registry` runs the `allocating-threads` scenario.
+
 ### First allocation in a dynamic executable
 
 The native musl loader gives its allocator unused fragments of writable

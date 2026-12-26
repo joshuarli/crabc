@@ -82,6 +82,15 @@ MIMALLOC_LIFECYCLE_C_FLAG = "-DMI_PRIM_HAS_PROCESS_ATTACH=1"
 # libc/src/c_abi/x86_64/memory_mapping.rs and owned_vm_mechanisms.rs define.
 # Musl's free still unmaps through the public munmap; so does this backend.
 MIMALLOC_INTERNAL_VM_C_FLAGS = ("-Dmmap=__mmap", "-Dmadvise=__madvise", "-Dmremap=__mremap", "-Dmprotect=__mprotect")
+# Upstream does nothing at fork, so its locks (`mi_lock_t`, its only use of a
+# pthread mutex) go through the wrappers in
+# libc/src/c_abi/x86_64/allocator_fork_gate.rs, which let `fork` copy the
+# process only while no thread is inside one.
+MIMALLOC_FORK_GATE_C_FLAGS = (
+    "-Dpthread_mutex_lock=__crabc_allocator_mutex_lock",
+    "-Dpthread_mutex_trylock=__crabc_allocator_mutex_trylock",
+    "-Dpthread_mutex_unlock=__crabc_allocator_mutex_unlock",
+)
 # Upstream commits each new arena up front on a system that allows overcommit
 # (the default, MI_DEFAULT_ARENA_EAGER_COMMIT=2).  That maps the whole 1 GiB
 # arena writable at the first allocation, and Linux charges a writable private
@@ -1049,6 +1058,7 @@ def c_allocator_target_flags() -> list[str]:
 
     return ["-nostdinc", "-isystem", str(ROOT / "include"), "-fPIC", "-ftls-model=initial-exec",
             "-fstack-protector-strong", MIMALLOC_LIFECYCLE_C_FLAG, *MIMALLOC_INTERNAL_VM_C_FLAGS,
+            *MIMALLOC_FORK_GATE_C_FLAGS,
             f"-ffile-prefix-map={ROOT}=/crabc"]
 
 
