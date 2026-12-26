@@ -138,8 +138,8 @@ gettimeofday gmtime imaxabs imaxdiv initgroups labs lckpwdf ldiv
 llabs lldiv localtime mktime mq_close mq_getattr mq_notify mq_receive mq_send
 mq_timedreceive mq_timedsend mq_unlink openlog putgrent putpwent putspent
 sem_close sem_unlink semctl setgrent setlogmask
-setpwent setspent strptime syslog time timegm times
-timespec_get ulckpwdf
+setpwent setspent settimeofday shmat shmdt shmget strptime syslog time timegm
+times timespec_get ulckpwdf
 
 # Hand-written assembly: math, fenv, setjmp; dlfcn, mq_open, sem_open, vfork, netdb stubs
 acosl asinl atan2l atanl cimag cimagf cimagl conj conjf conjl copysign

@@ -5,6 +5,12 @@ The owned x86-64 runtime provides `sem_open`, `sem_close`, `sem_unlink`,
 `posix_semaphore` value/waiter/futex protocol. The standalone unnamed archive
 and frozen AArch64 boundary keep their existing scope.
 
+The same gate checks the System V shared-memory calls `shmget`, `shmat` and
+`shmdt`, which Alpine's `libcrypto.so.3` needs. They translate musl's
+`src/ipc/shmget.c`, `shmat.c` and `shmdt.c` in `owned_sysv_shared_memory.rs`.
+`<sys/shm.h>` matches musl's except that it does not declare `shmctl`, which
+the library does not provide.
+
 ## Source and ownership
 
 The oracle is musl 1.2.6, release commit
@@ -87,6 +93,12 @@ filter rejects mapping 300 times to verify failed creation releases every
 reservation without publishing a name. The runner checks all private IPC
 directories are empty afterward, including temporary-file cleanup. Logs,
 object digest, outputs, and products remain below `.work/x86_64/tmp`.
+
+For System V shared memory the fixture covers creation, exclusive creation,
+lookup and size errors, attaching writable, read-only and at a rounded
+address, sharing across `fork`, permission refusals, detaching twice, and use
+of a removed segment until its last detach. It removes its segments through
+the raw system call.
 
 The focused component evidence does not qualify the entire dynamic product or
 expand public x86-64 support. It does not claim every kernel/filesystem error

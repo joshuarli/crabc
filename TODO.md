@@ -110,15 +110,6 @@ Next: 65
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-47 · P2 · The dynamic gate cannot pass because pinned Alpine packages need functions the scope cut removed
-
-- **Area:** Qualification · package corpus
-- **Where:** compat/x86_64/public-surface.toml (`settimeofday`, `shmat`, `shmdt` and `shmget` exclusions), compat/corpus/manifest-x86_64.toml, compat/x86_64/owned_dynamic_qualification.py:128
-- **Problem:** `package-corpus` fails 16 of its 34 workloads, so a complete `materialized-dynamic-sysroot` run exits 1. The loader stops with `reloc` and status 127. Alpine's coreutils 9.11 needs `settimeofday`, and its libcrypto.so.3 needs `shmat`, `shmdt` and `shmget`. The scope cut removed all four from libc. That stops coreutils, curl, openssl and ssh. The other 18 workloads pass. The product at `f0d0f8391` gives the same 34 results.
-- **Recommendation:** This needs a scope decision. Either provide the four functions again, or replace the workloads that need them and state the reduced coverage. Do not make the loader ignore a missing strong symbol. Acceptance: the complete dynamic gate exits 0 on main.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-53 · P2 · Some standalone `libc-*` checks fail
 
 - **Area:** Qualification

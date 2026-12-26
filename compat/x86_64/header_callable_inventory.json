@@ -461,8 +461,12 @@
           "setns",
           "setpwent",
           "setspent",
+          "settimeofday",
           "shm_open",
           "shm_unlink",
+          "shmat",
+          "shmdt",
+          "shmget",
           "srand",
           "statx",
           "strftime",
@@ -8474,7 +8478,8 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/sem.h"
+        "sys/sem.h",
+        "sys/shm.h"
       ]
     },
     {
@@ -19027,6 +19032,27 @@
     {
       "classification": "external",
       "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 35,
+      "name": "settimeofday",
+      "origin_resolution": "physical",
+      "profile": "c11-bsd",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const struct timeval *, const struct timezone *)",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 117,
       "name": "setuid",
@@ -19102,6 +19128,51 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 66,
+      "name": "shmat",
+      "origin_resolution": "physical",
+      "profile": "c11-bsd",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "void *(int, const void *, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 67,
+      "name": "shmdt",
+      "origin_resolution": "physical",
+      "profile": "c11-bsd",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const void *)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 68,
+      "name": "shmget",
+      "origin_resolution": "physical",
+      "profile": "c11-bsd",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (key_t, size_t, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -28218,6 +28289,7 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
+        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -31364,7 +31436,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 40,
+      "line": 41,
       "macro_form": "function-like",
       "name": "timeradd",
       "profile": "c11-bsd",
@@ -31384,7 +31456,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 37,
+      "line": 38,
       "macro_form": "function-like",
       "name": "timerclear",
       "profile": "c11-bsd",
@@ -31404,7 +31476,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 38,
+      "line": 39,
       "macro_form": "function-like",
       "name": "timercmp",
       "profile": "c11-bsd",
@@ -31424,7 +31496,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 36,
+      "line": 37,
       "macro_form": "function-like",
       "name": "timerisset",
       "profile": "c11-bsd",
@@ -31444,7 +31516,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 43,
+      "line": 44,
       "macro_form": "function-like",
       "name": "timersub",
       "profile": "c11-bsd",
@@ -38389,7 +38461,8 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/sem.h"
+        "sys/sem.h",
+        "sys/shm.h"
       ]
     },
     {
@@ -49715,6 +49788,27 @@
     {
       "classification": "external",
       "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 35,
+      "name": "settimeofday",
+      "origin_resolution": "physical",
+      "profile": "c11-gnu",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const struct timeval *, const struct timezone *)",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 117,
       "name": "setuid",
@@ -49790,6 +49884,51 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 66,
+      "name": "shmat",
+      "origin_resolution": "physical",
+      "profile": "c11-gnu",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "void *(int, const void *, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 67,
+      "name": "shmdt",
+      "origin_resolution": "physical",
+      "profile": "c11-gnu",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const void *)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 68,
+      "name": "shmget",
+      "origin_resolution": "physical",
+      "profile": "c11-gnu",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (key_t, size_t, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -58772,7 +58911,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 53,
+      "line": 54,
       "macro_form": "function-like",
       "name": "TIMESPEC_TO_TIMEVAL",
       "profile": "c11-gnu",
@@ -58792,7 +58931,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 49,
+      "line": 50,
       "macro_form": "function-like",
       "name": "TIMEVAL_TO_TIMESPEC",
       "profile": "c11-gnu",
@@ -59716,6 +59855,7 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
+        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -62878,7 +63018,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 40,
+      "line": 41,
       "macro_form": "function-like",
       "name": "timeradd",
       "profile": "c11-gnu",
@@ -62898,7 +63038,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 37,
+      "line": 38,
       "macro_form": "function-like",
       "name": "timerclear",
       "profile": "c11-gnu",
@@ -62918,7 +63058,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 38,
+      "line": 39,
       "macro_form": "function-like",
       "name": "timercmp",
       "profile": "c11-gnu",
@@ -62938,7 +63078,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 36,
+      "line": 37,
       "macro_form": "function-like",
       "name": "timerisset",
       "profile": "c11-gnu",
@@ -62958,7 +63098,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 43,
+      "line": 44,
       "macro_form": "function-like",
       "name": "timersub",
       "profile": "c11-gnu",
@@ -69002,7 +69142,8 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/sem.h"
+        "sys/sem.h",
+        "sys/shm.h"
       ]
     },
     {
@@ -78299,6 +78440,51 @@
     {
       "classification": "external",
       "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 66,
+      "name": "shmat",
+      "origin_resolution": "physical",
+      "profile": "c11-posix-2008",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "void *(int, const void *, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 67,
+      "name": "shmdt",
+      "origin_resolution": "physical",
+      "profile": "c11-posix-2008",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const void *)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 68,
+      "name": "shmget",
+      "origin_resolution": "physical",
+      "profile": "c11-posix-2008",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (key_t, size_t, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
       "declaring_header": "sys/socket.h",
       "line": 383,
       "name": "shutdown",
@@ -86511,6 +86697,7 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
+        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -95077,7 +95264,8 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/sem.h"
+        "sys/sem.h",
+        "sys/shm.h"
       ]
     },
     {
@@ -103458,6 +103646,51 @@
     {
       "classification": "external",
       "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 66,
+      "name": "shmat",
+      "origin_resolution": "physical",
+      "profile": "c11-strict",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "void *(int, const void *, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 67,
+      "name": "shmdt",
+      "origin_resolution": "physical",
+      "profile": "c11-strict",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const void *)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 68,
+      "name": "shmget",
+      "origin_resolution": "physical",
+      "profile": "c11-strict",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (key_t, size_t, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
       "declaring_header": "sys/socket.h",
       "line": 383,
       "name": "shutdown",
@@ -110685,6 +110918,7 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
+        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -119640,7 +119874,8 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/sem.h"
+        "sys/sem.h",
+        "sys/shm.h"
       ]
     },
     {
@@ -129333,6 +129568,51 @@
     {
       "classification": "external",
       "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 66,
+      "name": "shmat",
+      "origin_resolution": "physical",
+      "profile": "c11-xopen-700",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "void *(int, const void *, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 67,
+      "name": "shmdt",
+      "origin_resolution": "physical",
+      "profile": "c11-xopen-700",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const void *)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 68,
+      "name": "shmget",
+      "origin_resolution": "physical",
+      "profile": "c11-xopen-700",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (key_t, size_t, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
       "declaring_header": "sys/socket.h",
       "line": 383,
       "name": "shutdown",
@@ -137878,6 +138158,7 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
+        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -147582,7 +147863,8 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/sem.h"
+        "sys/sem.h",
+        "sys/shm.h"
       ]
     },
     {
@@ -158924,6 +159206,27 @@
     {
       "classification": "external",
       "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 35,
+      "name": "settimeofday",
+      "origin_resolution": "physical",
+      "profile": "cxx17-gnu",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const struct timeval *, const struct timezone *)",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 117,
       "name": "setuid",
@@ -158999,6 +159302,51 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 66,
+      "name": "shmat",
+      "origin_resolution": "physical",
+      "profile": "cxx17-gnu",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "void *(int, const void *, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 67,
+      "name": "shmdt",
+      "origin_resolution": "physical",
+      "profile": "cxx17-gnu",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const void *)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 68,
+      "name": "shmget",
+      "origin_resolution": "physical",
+      "profile": "cxx17-gnu",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (key_t, size_t, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -167921,7 +168269,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 53,
+      "line": 54,
       "macro_form": "function-like",
       "name": "TIMESPEC_TO_TIMEVAL",
       "profile": "cxx17-gnu",
@@ -167941,7 +168289,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 49,
+      "line": 50,
       "macro_form": "function-like",
       "name": "TIMEVAL_TO_TIMESPEC",
       "profile": "cxx17-gnu",
@@ -168805,6 +169153,7 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
+        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -171316,7 +171665,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 40,
+      "line": 41,
       "macro_form": "function-like",
       "name": "timeradd",
       "profile": "cxx17-gnu",
@@ -171336,7 +171685,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 37,
+      "line": 38,
       "macro_form": "function-like",
       "name": "timerclear",
       "profile": "cxx17-gnu",
@@ -171356,7 +171705,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 38,
+      "line": 39,
       "macro_form": "function-like",
       "name": "timercmp",
       "profile": "cxx17-gnu",
@@ -171376,7 +171725,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 36,
+      "line": 37,
       "macro_form": "function-like",
       "name": "timerisset",
       "profile": "cxx17-gnu",
@@ -171396,7 +171745,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 43,
+      "line": 44,
       "macro_form": "function-like",
       "name": "timersub",
       "profile": "cxx17-gnu",
@@ -178251,7 +178600,8 @@
       "type": "key_t (const char *, int)",
       "visible_from_headers": [
         "sys/ipc.h",
-        "sys/sem.h"
+        "sys/sem.h",
+        "sys/shm.h"
       ]
     },
     {
@@ -189593,6 +189943,27 @@
     {
       "classification": "external",
       "declaration_kind": "function",
+      "declaring_header": "sys/time.h",
+      "line": 35,
+      "name": "settimeofday",
+      "origin_resolution": "physical",
+      "profile": "cxx17-strict",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const struct timeval *, const struct timezone *)",
+      "visible_from_headers": [
+        "sys/param.h",
+        "sys/procfs.h",
+        "sys/resource.h",
+        "sys/time.h",
+        "sys/timex.h",
+        "sys/wait.h",
+        "wait.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 117,
       "name": "setuid",
@@ -189668,6 +190039,51 @@
       "type": "int (const char *)",
       "visible_from_headers": [
         "sys/mman.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 66,
+      "name": "shmat",
+      "origin_resolution": "physical",
+      "profile": "cxx17-strict",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "void *(int, const void *, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 67,
+      "name": "shmdt",
+      "origin_resolution": "physical",
+      "profile": "cxx17-strict",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (const void *)",
+      "visible_from_headers": [
+        "sys/shm.h"
+      ]
+    },
+    {
+      "classification": "external",
+      "declaration_kind": "function",
+      "declaring_header": "sys/shm.h",
+      "line": 68,
+      "name": "shmget",
+      "origin_resolution": "physical",
+      "profile": "cxx17-strict",
+      "storage_class": "extern",
+      "tree": "candidate",
+      "type": "int (key_t, size_t, int)",
+      "visible_from_headers": [
+        "sys/shm.h"
       ]
     },
     {
@@ -198590,7 +199006,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 53,
+      "line": 54,
       "macro_form": "function-like",
       "name": "TIMESPEC_TO_TIMEVAL",
       "profile": "cxx17-strict",
@@ -198610,7 +199026,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 49,
+      "line": 50,
       "macro_form": "function-like",
       "name": "TIMEVAL_TO_TIMESPEC",
       "profile": "cxx17-strict",
@@ -199474,6 +199890,7 @@
         "sys/select.h",
         "sys/sem.h",
         "sys/sendfile.h",
+        "sys/shm.h",
         "sys/signal.h",
         "sys/signalfd.h",
         "sys/socket.h",
@@ -201985,7 +202402,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 40,
+      "line": 41,
       "macro_form": "function-like",
       "name": "timeradd",
       "profile": "cxx17-strict",
@@ -202005,7 +202422,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 37,
+      "line": 38,
       "macro_form": "function-like",
       "name": "timerclear",
       "profile": "cxx17-strict",
@@ -202025,7 +202442,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 38,
+      "line": 39,
       "macro_form": "function-like",
       "name": "timercmp",
       "profile": "cxx17-strict",
@@ -202045,7 +202462,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 36,
+      "line": 37,
       "macro_form": "function-like",
       "name": "timerisset",
       "profile": "cxx17-strict",
@@ -202065,7 +202482,7 @@
       "classification": "macro",
       "declaration_kind": "macro",
       "declaring_header": "sys/time.h",
-      "line": 43,
+      "line": 44,
       "macro_form": "function-like",
       "name": "timersub",
       "profile": "cxx17-strict",
@@ -203091,25 +203508,6 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 34,
-      "name": "settimeofday",
-      "profile": "c11-bsd",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -203157,47 +203555,8 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
-      "line": 61,
-      "name": "shmat",
-      "profile": "c11-bsd",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
       "line": 62,
       "name": "shmctl",
-      "profile": "c11-bsd",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 63,
-      "name": "shmdt",
-      "profile": "c11-bsd",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 64,
-      "name": "shmget",
       "profile": "c11-bsd",
       "reference_classification": "external",
       "tree": "comparison",
@@ -204426,25 +204785,6 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 34,
-      "name": "settimeofday",
-      "profile": "c11-gnu",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -204492,47 +204832,8 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
-      "line": 61,
-      "name": "shmat",
-      "profile": "c11-gnu",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
       "line": 62,
       "name": "shmctl",
-      "profile": "c11-gnu",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 63,
-      "name": "shmdt",
-      "profile": "c11-gnu",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 64,
-      "name": "shmget",
       "profile": "c11-gnu",
       "reference_classification": "external",
       "tree": "comparison",
@@ -205354,47 +205655,8 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
-      "line": 61,
-      "name": "shmat",
-      "profile": "c11-posix-2008",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
       "line": 62,
       "name": "shmctl",
-      "profile": "c11-posix-2008",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 63,
-      "name": "shmdt",
-      "profile": "c11-posix-2008",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 64,
-      "name": "shmget",
       "profile": "c11-posix-2008",
       "reference_classification": "external",
       "tree": "comparison",
@@ -206142,47 +206404,8 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
-      "line": 61,
-      "name": "shmat",
-      "profile": "c11-strict",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
       "line": 62,
       "name": "shmctl",
-      "profile": "c11-strict",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 63,
-      "name": "shmdt",
-      "profile": "c11-strict",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 64,
-      "name": "shmget",
       "profile": "c11-strict",
       "reference_classification": "external",
       "tree": "comparison",
@@ -207152,47 +207375,8 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
-      "line": 61,
-      "name": "shmat",
-      "profile": "c11-xopen-700",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
       "line": 62,
       "name": "shmctl",
-      "profile": "c11-xopen-700",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 63,
-      "name": "shmdt",
-      "profile": "c11-xopen-700",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 64,
-      "name": "shmget",
       "profile": "c11-xopen-700",
       "reference_classification": "external",
       "tree": "comparison",
@@ -208373,25 +208557,6 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 34,
-      "name": "settimeofday",
-      "profile": "cxx17-gnu",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -208439,47 +208604,8 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
-      "line": 61,
-      "name": "shmat",
-      "profile": "cxx17-gnu",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
       "line": 62,
       "name": "shmctl",
-      "profile": "cxx17-gnu",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 63,
-      "name": "shmdt",
-      "profile": "cxx17-gnu",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 64,
-      "name": "shmget",
       "profile": "cxx17-gnu",
       "reference_classification": "external",
       "tree": "comparison",
@@ -209708,25 +209834,6 @@
     {
       "classification": "missing",
       "declaration_kind": "function",
-      "declaring_header": "sys/time.h",
-      "line": 34,
-      "name": "settimeofday",
-      "profile": "cxx17-strict",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/param.h",
-        "sys/procfs.h",
-        "sys/resource.h",
-        "sys/time.h",
-        "sys/timex.h",
-        "sys/wait.h",
-        "wait.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
       "declaring_header": "unistd.h",
       "line": 176,
       "name": "setusershell",
@@ -209774,47 +209881,8 @@
       "classification": "missing",
       "declaration_kind": "function",
       "declaring_header": "sys/shm.h",
-      "line": 61,
-      "name": "shmat",
-      "profile": "cxx17-strict",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
       "line": 62,
       "name": "shmctl",
-      "profile": "cxx17-strict",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 63,
-      "name": "shmdt",
-      "profile": "cxx17-strict",
-      "reference_classification": "external",
-      "tree": "comparison",
-      "visible_from_headers": [
-        "sys/shm.h"
-      ]
-    },
-    {
-      "classification": "missing",
-      "declaration_kind": "function",
-      "declaring_header": "sys/shm.h",
-      "line": 64,
-      "name": "shmget",
       "profile": "cxx17-strict",
       "reference_classification": "external",
       "tree": "comparison",
@@ -416403,6 +416471,13 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
+      "header": "sys/shm.h",
+      "profile": "c11-bsd",
+      "status": "ok",
+      "tree": "candidate"
+    },
+    {
+      "detail": "compiler AST and preprocessor records",
       "header": "sys/signal.h",
       "profile": "c11-bsd",
       "status": "ok",
@@ -417663,6 +417738,13 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
+      "header": "sys/shm.h",
+      "profile": "c11-gnu",
+      "status": "ok",
+      "tree": "candidate"
+    },
+    {
+      "detail": "compiler AST and preprocessor records",
       "header": "sys/signal.h",
       "profile": "c11-gnu",
       "status": "ok",
@@ -418923,6 +419005,13 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
+      "header": "sys/shm.h",
+      "profile": "c11-posix-2008",
+      "status": "ok",
+      "tree": "candidate"
+    },
+    {
+      "detail": "compiler AST and preprocessor records",
       "header": "sys/signal.h",
       "profile": "c11-posix-2008",
       "status": "ok",
@@ -420183,6 +420272,13 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
+      "header": "sys/shm.h",
+      "profile": "c11-strict",
+      "status": "ok",
+      "tree": "candidate"
+    },
+    {
+      "detail": "compiler AST and preprocessor records",
       "header": "sys/signal.h",
       "profile": "c11-strict",
       "status": "ok",
@@ -421443,6 +421539,13 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
+      "header": "sys/shm.h",
+      "profile": "c11-xopen-700",
+      "status": "ok",
+      "tree": "candidate"
+    },
+    {
+      "detail": "compiler AST and preprocessor records",
       "header": "sys/signal.h",
       "profile": "c11-xopen-700",
       "status": "ok",
@@ -422703,6 +422806,13 @@
     },
     {
       "detail": "compiler AST and preprocessor records",
+      "header": "sys/shm.h",
+      "profile": "cxx17-gnu",
+      "status": "ok",
+      "tree": "candidate"
+    },
+    {
+      "detail": "compiler AST and preprocessor records",
       "header": "sys/signal.h",
       "profile": "cxx17-gnu",
       "status": "ok",
@@ -423957,6 +424067,13 @@
     {
       "detail": "compiler AST and preprocessor records",
       "header": "sys/sendfile.h",
+      "profile": "cxx17-strict",
+      "status": "ok",
+      "tree": "candidate"
+    },
+    {
+      "detail": "compiler AST and preprocessor records",
+      "header": "sys/shm.h",
       "profile": "cxx17-strict",
       "status": "ok",
       "tree": "candidate"
@@ -433591,8 +433708,12 @@
       "setns",
       "setpwent",
       "setspent",
+      "settimeofday",
       "shm_open",
       "shm_unlink",
+      "shmat",
+      "shmdt",
+      "shmget",
       "sighold",
       "sigignore",
       "sigrelse",
@@ -433655,19 +433776,19 @@
   },
   "summary": {
     "callable_classification_counts": {
-      "external": 18766,
+      "external": 18791,
       "inline": 518,
       "macro": 5188,
-      "missing": 563
+      "missing": 538
     },
     "callable_provider_counts": {
-      "declared_unverified_feature_archives": 279,
+      "declared_unverified_feature_archives": 283,
       "default_static": 1105,
       "unprovided": 11,
       "verified_feature_archives": 38
     },
-    "candidate_external_callable_count": 1433,
-    "candidate_public_header_count": 180,
+    "candidate_external_callable_count": 1437,
+    "candidate_public_header_count": 181,
     "complete": false,
     "incomplete_reasons": [
       "one or more pinned-musl callable names are absent from the candidate inventory",
@@ -433675,10 +433796,10 @@
     ],
     "pinned_public_header_count": 183,
     "profile_run_counts": {
-      "ok": 2540,
+      "ok": 2547,
       "oracle-not-applicable": 1
     },
-    "static_export_complement_count": 328
+    "static_export_complement_count": 332
   },
   "target": "x86_64-unknown-linux-musl"
 }

@@ -481,7 +481,8 @@ rustix harness counts a cut variable as recorded. Nine more groups landed:
 - `strfmon`/`strfmon_l` with `monetary.h`, the owned-strfmon runner and the
   strfmon row of the text/locale numeric receipt;
 - the SysV message-queue and shared-memory calls with `sys/msg.h` and
-  `sys/shm.h`, and the SysV message cancellation probe. `ftok` keeps its own
+  `sys/shm.h`, and the SysV message cancellation probe (all but `shmctl` of
+  the shared-memory calls are back, see below). `ftok` keeps its own
   owner, fixture and `libc-sysv-ftok` runner; `semctl` and `sys/sem.h` are
   untouched.
 
@@ -506,7 +507,8 @@ in a different order; no guest rerun was made on `a3e50e7f…`.
 - `wordexp` and `wordfree` with `<wordexp.h>`; the shell-pattern bridge in
   `owned_pattern.rs` stays, since `fnmatch` and `glob` use it;
 - legacy clock administration: `adjtime`, `adjtimex`, `clock_adjtime`,
-  `settimeofday` and `stime`; `clock_settime` and the `<sys/timex.h>` types stay;
+  `settimeofday` (back, see below) and `stime`; `clock_settime` and the
+  `<sys/timex.h>` types stay;
 - the SysV semaphore calls `semget`, `semop` and `semtimedop`. `semctl` and
   `<sys/sem.h>` stay, with a `semctl`-only probe that creates its set through
   the raw `SYS_semget` syscall; the POSIX `sem_*` calls are not part of the cut;
@@ -568,6 +570,14 @@ Not cut, with the reason:
   `owned_signal_handler_fork_probe.c`, a `thrd_sleep` cancellation case in
   `owned_sleep_wait_cancellation_probe.c` and the `mtx_lock` and `mtx_unlock`
   rows of `owned_static_replacement_probe.c`.
+
+Brought back, on the owner's decision of 2026-12-26 (CRAB-47):
+`settimeofday`, `shmget`, `shmat` and `shmdt`, with `<sys/shm.h>` except its
+`shmctl` declaration. Alpine's coreutils needs the first, and its
+`libcrypto.so.3`, which curl, openssl and ssh load, needs the other three.
+Without them none of those programs started. The rest of both families stays
+cut. For any later cut, the 34 Alpine workloads of `package-corpus` count as
+a consumer beside XSH and Asterinas: a function that one of them needs stays.
 
 **Joint guest qualification, 2026-12-13: steps 1, 2 and 3 pass; step 2 on fresh kernels under KVM.**
 Step 2 passes on a fresh LLVM and Forge kernel pair under KVM and

@@ -13,7 +13,8 @@ headers = [
   "bits/alltypes.h", "bits/dirent.h", "bits/errno.h", "bits/fcntl.h", "bits/fenv.h",
   "bits/hwcap.h", "bits/io.h", "bits/ioctl.h", "bits/ioctl_fix.h", "bits/ipc.h",
   "bits/ipcstat.h", "bits/limits.h", "bits/link.h", "bits/mman.h", "bits/poll.h",
-  "bits/ptrace.h", "bits/reg.h", "bits/sem.h", "bits/setjmp.h", "bits/signal.h",
+  "bits/ptrace.h", "bits/reg.h", "bits/sem.h", "bits/setjmp.h", "bits/shm.h",
+  "bits/signal.h",
   "bits/socket.h", "bits/stat.h", "bits/statfs.h", "bits/stdint.h", "bits/syscall.h",
   "bits/termios.h", "bits/user.h", "byteswap.h", "complex.h", "cpio.h", "ctype.h",
   "daemon.h", "dirent.h", "dlfcn.h", "dn_expand.h", "elf.h", "endian.h", "err.h",
@@ -37,7 +38,8 @@ headers = [
   "sys/mount.h", "sys/mtio.h", "sys/param.h", "sys/personality.h", "sys/poll.h",
   "sys/prctl.h", "sys/procfs.h", "sys/ptrace.h", "sys/quota.h", "sys/random.h",
   "sys/reboot.h", "sys/reg.h", "sys/resource.h", "sys/select.h", "sys/sem.h",
-  "sys/sendfile.h", "sys/signal.h", "sys/signalfd.h", "sys/socket.h", "sys/soundcard.h",
+  "sys/sendfile.h", "sys/shm.h", "sys/signal.h", "sys/signalfd.h", "sys/socket.h",
+  "sys/soundcard.h",
   "sys/stat.h", "sys/statfs.h", "sys/statvfs.h", "sys/stropts.h", "sys/swap.h",
   "sys/syscall.h", "sys/sysinfo.h", "sys/syslog.h", "sys/sysmacros.h", "sys/termios.h",
   "sys/time.h", "sys/timeb.h", "sys/timerfd.h", "sys/times.h", "sys/timex.h",
@@ -243,8 +245,9 @@ callables = [
   "setlinebuf", "setlocale", "setlogmask", "setmntent", "setnetent", "setns", "setpgid",
   "setpgrp", "setpriority", "setprotoent", "setpwent", "setregid", "setresgid",
   "setresuid", "setreuid", "setrlimit", "setservent", "setsid", "setsockopt",
-  "setspent", "setuid", "setvbuf", "setxattr", "shm_open",
-  "shm_unlink", "shutdown", "sigaction", "sigaddset", "sigaltstack", "sigandset",
+  "setspent", "settimeofday", "setuid", "setvbuf", "setxattr", "shm_open",
+  "shm_unlink", "shmat", "shmdt", "shmget", "shutdown", "sigaction", "sigaddset",
+  "sigaltstack", "sigandset",
   "sigdelset", "sigemptyset", "sigfillset", "sighold", "sigignore", "siginterrupt",
   "sigisemptyset", "sigismember", "siglongjmp", "signal", "signalfd", "significand",
   "significandf", "sigorset", "sigpause", "sigpending", "sigprocmask", "sigqueue",
@@ -375,11 +378,9 @@ callables = ["strfmon", "strfmon_l"]
 
 [[exclusion]]
 id = "n3-cut-sysv-message-shared-memory-v1"
-reason = "N3 scope cut: no XSH or Asterinas guest consumer uses SysV message queues or shared memory; ftok and the SysV semaphore calls stay."
-headers = ["sys/msg.h", "sys/shm.h"]
-callables = [
-  "msgctl", "msgget", "msgrcv", "msgsnd", "shmat", "shmctl", "shmdt", "shmget",
-]
+reason = "N3 scope cut: no XSH or Asterinas guest consumer uses SysV message queues or shared memory. shmget, shmat, shmdt and sys/shm.h came back for Alpine's libcrypto.so.3 (CRAB-47); shmctl, which no pinned Alpine workload needs, stays out. ftok and semctl stay."
+headers = ["sys/msg.h"]
+callables = ["msgctl", "msgget", "msgrcv", "msgsnd", "shmctl"]
 
 [[exclusion]]
 id = "n3-cut-crypt-v1"
@@ -406,8 +407,8 @@ declarations = [{ kind = "typedef", name = "wordexp_t" }]
 
 [[exclusion]]
 id = "n3-cut-clock-administration-v1"
-reason = "N3 scope cut: no XSH or Asterinas guest consumer steps or disciplines the system clock; clock_settime stays as the sole clock-setting call and the sys/timex.h types stay."
-callables = ["adjtime", "adjtimex", "clock_adjtime", "settimeofday", "stime"]
+reason = "N3 scope cut: no XSH or Asterinas guest consumer steps or disciplines the system clock; clock_settime and the sys/timex.h types stay. settimeofday came back for Alpine's coreutils (CRAB-47)."
+callables = ["adjtime", "adjtimex", "clock_adjtime", "stime"]
 
 [[exclusion]]
 id = "n3-cut-sysv-semaphore-calls-v1"
