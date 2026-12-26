@@ -13,6 +13,8 @@ set -euo pipefail
 
 readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
+# Weak compiler and personality names that stay local and undefined in a static link.
+readonly TOOLCHAIN_LOCAL_UNDEFINED="_ITM_deregisterTMCloneTable _ITM_registerTMCloneTable __cxa_finalize __deregister_frame_info __register_frame_info"
 
 fail() {
     printf 'ERROR: x86 static libc allocator runtime: %s\n' "$*" >&2
@@ -124,16 +126,19 @@ mapfile -t backend_members < <(ar t "$full_archive" | grep -- '-static\.o$')
 [ "${errno_members[0]}" != "${backend_members[0]}" ] \
     || fail "errno and backend ownership unexpectedly collapsed"
 
+mapfile -t private_members < <(
+    private_member_owners "$full_archive" "${allocator_members[0]}" "${errno_members[0]}" "${backend_members[0]}"
+)
 mkdir "$work_dir/selected-members"
 (
     cd "$work_dir/selected-members"
     ar x "$full_archive" "${allocator_members[0]}" "${errno_members[0]}" \
-        "${backend_members[0]}"
+        "${backend_members[0]}" "${private_members[@]}"
     ar crs "$selected_archive" "${allocator_members[0]}" \
-        "${errno_members[0]}" "${backend_members[0]}"
+        "${errno_members[0]}" "${backend_members[0]}" "${private_members[@]}"
 )
 mapfile -t selected_members < <(ar t "$selected_archive")
-if [ "${selected_members[*]}" != "${allocator_members[0]} ${errno_members[0]} ${backend_members[0]}" ]; then
+if [ "${selected_members[*]}" != "${allocator_members[0]} ${errno_members[0]} ${backend_members[0]} ${private_members[*]}" ]; then
     fail "selected allocator artifact contains an unexpected archive member"
 fi
 
@@ -227,7 +232,7 @@ if grep -Eq 'libc\.a\((aligned_alloc|calloc|free|libc_calloc|lite_malloc|malloc|
     "$link_map"; then
     fail "candidate selected a pinned-musl allocator implementation"
 fi
-if awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols" | grep . >/dev/null; then
+if awk -v allow="$TOOLCHAIN_LOCAL_UNDEFINED" '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && index(" " allow " ", " " $8 " ") > 0) { print }' "$candidate_symbols" | grep . >/dev/null; then
     fail "candidate has unresolved symbols"
 fi
 if grep -Eq 'Requesting program interpreter|INTERP|NEEDED' \

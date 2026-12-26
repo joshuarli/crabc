@@ -163,6 +163,9 @@ mapfile -t selected_members < <(
         "${allocator_members[@]}" "${errno_members[@]}" "${backend_members[@]}" |
         sort -u
 )
+mapfile -t -O "${#selected_members[@]}" selected_members < <(
+    private_member_owners "$archive" "${selected_members[@]}"
+)
 mkdir "$selected_members_dir"
 (
     cd "$selected_members_dir"

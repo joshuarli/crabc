@@ -11,6 +11,8 @@ set -euo pipefail
 
 readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
+# Weak compiler and personality names that stay local and undefined in a static link.
+readonly TOOLCHAIN_LOCAL_UNDEFINED="_ITM_deregisterTMCloneTable _ITM_registerTMCloneTable __cxa_finalize __deregister_frame_info __register_frame_info"
 
 fail() {
     printf 'ERROR: x86 static libc allocator string duplication: %s\n' "$*" >&2
@@ -111,13 +113,17 @@ mapfile -t backend_members < <(ar t "$full_archive" | grep -- '-static\.o$')
 [ "${strdup_members[0]}" != "${errno_members[0]}" ] \
     || fail "string duplication and errno ownership unexpectedly share one object"
 
+mapfile -t private_members < <(
+    private_member_owners "$full_archive" "${strdup_members[0]}" "${allocator_members[0]}" \
+        "${errno_members[0]}" "${backend_members[0]}"
+)
 mkdir "$work_dir/selected-members"
 (
     cd "$work_dir/selected-members"
     ar x "$full_archive" "${strdup_members[0]}" "${allocator_members[0]}" \
-        "${errno_members[0]}" "${backend_members[0]}"
+        "${errno_members[0]}" "${backend_members[0]}" "${private_members[@]}"
     ar crs "$selected_archive" "${strdup_members[0]}" \
-        "${allocator_members[0]}" "${errno_members[0]}" "${backend_members[0]}"
+        "${allocator_members[0]}" "${errno_members[0]}" "${backend_members[0]}" "${private_members[@]}"
 )
 
 mapfile -t duplication_symbols < <(
@@ -169,7 +175,7 @@ if grep -Eq 'libc\.a\((strdup|strndup|aligned_alloc|calloc|free|malloc|memalign|
     "$link_map"; then
     fail "candidate selected a pinned-musl duplication or allocator implementation"
 fi
-if awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols" | grep . >/dev/null; then
+if awk -v allow="$TOOLCHAIN_LOCAL_UNDEFINED" '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && index(" " allow " ", " " $8 " ") > 0) { print }' "$candidate_symbols" | grep . >/dev/null; then
     fail "candidate has unresolved symbols"
 fi
 if grep -Eq 'Requesting program interpreter|INTERP|NEEDED' \

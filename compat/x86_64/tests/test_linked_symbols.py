@@ -80,6 +80,25 @@ class LinkedSymbolsTests(unittest.TestCase):
             script = f'#!/bin/sh\n[ "$3" != {failing} ] || exit 3\n'
             self.assertEqual(self.linked_symbols(script, "candidate archive.a").returncode, 3, failing)
 
+    def test_private_member_owners_follow_only_private_names(self):
+        rows = (
+            "libc.a[client.o]: strdup T 0 8", "libc.a[client.o]: malloc U",
+            "libc.a[client.o]: __crabc_vector U", "libc.a[client.o]: __crabc_musl_only U",
+            "libc.a[vector.o]: __crabc_vector T 0 8", "libc.a[vector.o]: _RNvSecure U",
+            "libc.a[secure.o]: _RNvSecure B 0 1", "libc.a[secure.o]: environ U",
+            "libc.a[malloc.o]: malloc T 0 8", "libc.a[environ.o]: environ B 0 8",
+            "libc.a[local.o]: __crabc_musl_only t 0 8",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            tool = Path(directory, "nm")
+            tool.write_text("#!/bin/sh\ncat <<'EOF'\n%s\nEOF\n" % "\n".join(rows))
+            tool.chmod(0o755)
+            result = subprocess.run(
+                ["bash", "-c", 'set -euo pipefail; . "$1"; private_member_owners libc.a client.o', "bash", str(HELPER)],
+                env={**os.environ, "PATH": f"{directory}:{os.environ['PATH']}"}, text=True, capture_output=True,
+            )
+        self.assertEqual((result.returncode, result.stdout.split()), (0, ["vector.o", "secure.o"]), result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
