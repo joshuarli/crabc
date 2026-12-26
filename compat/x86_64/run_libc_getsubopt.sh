@@ -103,16 +103,16 @@ done
 "$ORACLE_CC" -std=c11 -D_POSIX_C_SOURCE=200809L -static -fno-pie -no-pie \
     -fno-builtin -fno-stack-protector \
     -I"$ROOT_DIR/include" compat/x86_64/libc_getsubopt_probe.c -o "$reference"
-readelf --file-header "$reference" | grep -Eq 'Type:[[:space:]]+EXEC' ||
+readelf --file-header "$reference" | grep -E 'Type:[[:space:]]+EXEC' >/dev/null ||
     fail "pinned-musl reference is not a static ET_EXEC"
 if readelf --program-headers --wide "$reference" |
-    grep -Eq 'INTERP|Requesting program interpreter'; then
+    grep -E 'INTERP|Requesting program interpreter' >/dev/null; then
     fail "pinned-musl reference unexpectedly requires an interpreter"
 fi
-if readelf --dynamic --wide "$reference" | grep -Eq 'NEEDED'; then
+if readelf --dynamic --wide "$reference" | grep -E 'NEEDED' >/dev/null; then
     fail "pinned-musl reference unexpectedly requires a shared library"
 fi
-nm --defined-only "$reference" | grep -Eq '[[:space:]][TtW][[:space:]]getsubopt$' ||
+nm --defined-only "$reference" | grep -E '[[:space:]][TtW][[:space:]]getsubopt$' >/dev/null ||
     fail "pinned-musl static reference does not define getsubopt"
 env -i LC_ALL=C TZ=UTC "$reference" || fail "pinned-musl getsubopt fixture failed"
 

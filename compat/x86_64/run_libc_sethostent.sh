@@ -222,8 +222,8 @@ fi
     -Wl,--gc-sections -Wl,-Map,"$candidate_link_map" "$PROBE" "$START" \
     "$selected_archive" -o "$candidate"
 assert_static_candidate_closure "$candidate" candidate
-host_address="$(nm --defined-only --format=posix "$candidate" | awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow " ", " " n " ")} $1 == "sethostent" && ($2 == "T" || ($2 == "t" && listed($1))) { print $3; exit }')"
-net_address="$(nm --defined-only --format=posix "$candidate" | awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow " ", " " n " ")} $1 == "setnetent" && ($2 == "W" || ($2 != "T" && $2 != "W" && listed($1))) { print $3; exit }')"
+host_address="$(nm --defined-only --format=posix "$candidate" | awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow " ", " " n " ")} $1 == "sethostent" && ($2 == "T" || ($2 == "t" && listed($1))) && !found++ { print $3 }')"
+net_address="$(nm --defined-only --format=posix "$candidate" | awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow " ", " " n " ")} $1 == "setnetent" && ($2 == "W" || ($2 != "T" && $2 != "W" && listed($1))) && !found++ { print $3 }')"
 [ -n "$host_address" ] || fail "candidate lacks strong sethostent"
 [ -n "$net_address" ] || fail "candidate lacks weak setnetent"
 [ "$host_address" = "$net_address" ] ||
@@ -245,8 +245,8 @@ fi
     -Wl,-Map,"$candidate_link_map" "$PROBE" "$START" "$selected_archive" \
     -o "$override_candidate"
 assert_static_candidate_closure "$override_candidate" override
-override_host_address="$(nm --defined-only --format=posix "$override_candidate" | awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow " ", " " n " ")} $1 == "sethostent" && ($2 == "T" || ($2 == "t" && listed($1))) { print $3; exit }')"
-override_net_address="$(nm --defined-only --format=posix "$override_candidate" | awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow " ", " " n " ")} $1 == "setnetent" && ($2 == "T" || ($2 == "t" && listed($1))) { print $3; exit }')"
+override_host_address="$(nm --defined-only --format=posix "$override_candidate" | awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow " ", " " n " ")} $1 == "sethostent" && ($2 == "T" || ($2 == "t" && listed($1))) && !found++ { print $3 }')"
+override_net_address="$(nm --defined-only --format=posix "$override_candidate" | awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow " ", " " n " ")} $1 == "setnetent" && ($2 == "T" || ($2 == "t" && listed($1))) && !found++ { print $3 }')"
 [ -n "$override_host_address" ] || fail "override candidate lacks archive sethostent"
 [ -n "$override_net_address" ] || fail "caller strong setnetent did not override the archive weak binding"
 [ "$override_host_address" != "$override_net_address" ] ||

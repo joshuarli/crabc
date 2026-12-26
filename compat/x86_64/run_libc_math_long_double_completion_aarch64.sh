@@ -84,7 +84,7 @@ cp "$archive" "$link_archive"
 ar t "$link_archive" | grep -E '^compiler_builtins-.+\.rcgu\.o$' > "$work/stock-compiler-builtins-members" ||
     fail 'source-runtime archive lacks stock compiler_builtins members'
 xargs ar d "$link_archive" < "$work/stock-compiler-builtins-members"
-if ar t "$link_archive" | grep -Eq '^compiler_builtins-'; then
+if ar t "$link_archive" | grep '^compiler_builtins-' >/dev/null; then
     fail 'stock compiler_builtins members remain in the linked source-runtime archive'
 fi
 nm -A --defined-only "$archive" > "$work/archive-symbols"
