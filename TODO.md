@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 48
+Next: 49
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -46,15 +46,6 @@ Next: 48
 - **Recommendation:** Capture the failed directory syscall, effective identity, path and permissions at the point of failure during native nested runs. Keep the original fixture and require the unmodified test to pass on both providers. Coordinate path diagnostics with XSH.
 - **Fix with:** root-cause
 - **Effort:** M
-
-### CRAB-45 · P3 · The helper archive's reproducibility check can compare a cached object with itself
-
-- **Area:** Compiler helpers · qualification
-- **Where:** builtins/build_x86_64.py:419 (`--verify-reproducible`)
-- **Problem:** The check compiles the same source twice with one kache directory, and the second compile is a `local_hit`. Every build at `f0d0f8391` showed it, with key `0947c93b…`. The provenance still records `"reproducible": true`. The static, dynamic and combined gates compile the helpers again in their second build, so their products are covered. The standalone `builtins/run_x86_64_*.sh` checks are not.
-- **Recommendation:** Give the comparison build a private cache with `CRABC_PRIVATE_KACHE_DIR`. That directory must be below `.work`, and some callers write their output elsewhere, so choose its place first. Verify that the second compile is a `miss` and the archives still match.
-- **Fix with:** root-cause
-- **Effort:** S
 
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
 
@@ -127,3 +118,12 @@ Next: 48
 - **Recommendation:** This needs a scope decision. Either provide the four functions again, or replace the workloads that need them and state the reduced coverage. Do not make the loader ignore a missing strong symbol. Acceptance: the complete dynamic gate exits 0 on main.
 - **Fix with:** root-cause
 - **Effort:** S
+
+### CRAB-48 · P3 · Twelve standalone compiler-helper checks cannot pass with mold
+
+- **Area:** Compiler helpers · qualification
+- **Where:** builtins/run_x86_64_{addoti4,ashlti3,ashrti3,clzti2,ctzti2,divmodti4,ffsti2,lshrti3,muloti4,signed_int128,suboti4,udivmodti4}.sh
+- **Problem:** Each script links with `-Wl,-t`. The pinned image links with mold 2.39.1, which rejects `-t`, so the script exits 1 and prints nothing. With `--trace` instead, eleven of them stop at `candidate retains unresolved symbols`, which are only names mold leaves for itself (`_PROCEDURE_LINKAGE_TABLE_`, `__rela_iplt_start`, `__rela_iplt_end`), and `signed_int128` stops because the link trace doesn't name the archive. No gate or `dev-x86_64.sh` command runs these scripts, so nobody saw it. `./scripts/dev-x86_64.sh` does run the aggregate check, which already uses `--trace`.
+- **Recommendation:** Compare each script with what the aggregate check covers. Remove the scripts it makes redundant, together with their notes, and repair the rest for mold.
+- **Fix with:** test-audit
+- **Effort:** M

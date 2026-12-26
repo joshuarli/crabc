@@ -25,6 +25,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts import native_build_tools
 from scripts.rust_toolchain import pinned_toolchain
 CRT_ROOT = ROOT / "crt"
 BUILDER = CRT_ROOT / "build_x86_64.py"
@@ -200,7 +201,8 @@ def build_bundle(args: argparse.Namespace) -> dict[str, Any]:
     ) as second_temp:
         primary, comparison = Path(first_temp), Path(second_temp)
         primary_report = run_build(primary, args.llvm_objdump)
-        comparison_report = run_build(comparison, args.llvm_objdump)
+        with native_build_tools.fresh_cache():
+            comparison_report = run_build(comparison, args.llvm_objdump)
         compare_clean_builds(primary, comparison, primary_report, comparison_report)
         return stage_bundle(primary, primary_report, output)
 

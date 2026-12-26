@@ -1,6 +1,9 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import sys
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from compat.x86_64.native_arch import native_arch
@@ -27,6 +30,27 @@ def cache_environment() -> dict[str, str]:
         raise ValueError(f"{PRIVATE_CACHE} must be a physical directory below {WORK}")
     # Producers start one another with this environment, so they pass it on.
     return {"KACHE_CACHE_DIR": private, PRIVATE_CACHE: private}
+
+
+@contextmanager
+def fresh_cache() -> Iterator[Path]:
+    """Compile with an empty private cache, for the second of two compared builds.
+
+    The cache stays beside the shared one, because a builder's own output may
+    be outside WORK, where a private cache is refused.
+    """
+    parent = WORK / ARCHITECTURE["work_name"]
+    parent.mkdir(parents=True, exist_ok=True)
+    previous = os.environ.get(PRIVATE_CACHE)
+    with tempfile.TemporaryDirectory(prefix="second-build.", suffix=".kache", dir=parent) as directory:
+        os.environ[PRIVATE_CACHE] = directory
+        try:
+            yield Path(directory)
+        finally:
+            if previous is None:
+                del os.environ[PRIVATE_CACHE]
+            else:
+                os.environ[PRIVATE_CACHE] = previous
 
 
 def environment() -> dict[str, str]:
