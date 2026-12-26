@@ -317,8 +317,8 @@ expl:
     fldt 8(%rsp)
     mov 16(%rsp), %ax
     or $0x8000, %ax
-    sub $0xbfe0, %ax
-    cmp $46, %ax
+    sub $0xbfdf, %ax
+    cmp $47, %ax
     jbe .Lcrabc_x87_exp_interesting
     test %ax, %ax
     fld1

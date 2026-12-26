@@ -164,8 +164,24 @@ scales one by the argument, so `expl(x)` for `x` from `-16384` down to `-16445`
 returned the subnormal `2^x` without underflow, not zero. The window now ends
 at 65536, where scaling gives zero or infinity with the right flags.
 
-The active snapshot already has both corrections; its results and exception
-flags are the reference. The edited assembly and the `powl` source anchors
+The active snapshot also raised the lower end of the window, from `2^-32` to
+`2^-31`. Crabc keeps the released `2^-32` on purpose. Below the window `expl`
+returns `1 + x`, and between those two bounds `x^2 / 2` can reach one unit in
+the last place above one, or two below it. Against a 128-bit reference, with
+60,000 random arguments of each sign from `2^-32` to `2^-31`, the worst errors
+are:
+
+| Lower end | Positive `x` | Negative `x` |
+| --- | --- | --- |
+| `2^-32` (Crabc) | 0.50 ulp | 0.50 ulp |
+| `2^-31` (active snapshot) | 1.49 ulp | 2.49 ulp |
+
+So Crabc and the active snapshot differ there, and only there.
+`math_scalar_corrections_probe.c` states three exact results in that range,
+which the snapshot fails.
+
+The active snapshot already has both corrections; outside that range its results
+and exception flags are the reference. The edited assembly and the `powl` source anchors
 agree by review, since the generator has not been rerun against the release
 archive. `compat/differential/tests/foundational.c` checks both cases on the
 installed static and dynamic products.
@@ -173,8 +189,8 @@ installed static and dynamic products.
 ## Evidence boundaries and reproduction
 
 `./scripts/dev-x86_64.sh math-scalar-corrections` retains its evidence directory.
-The six isolated regressions run first: a corrected candidate returns zero;
-the active native musl executable returns failure bitmask 62. The stream
+The seven isolated regressions run first: a corrected candidate returns zero;
+the active native musl executable returns failure bitmask 126. The stream
 then checks the deterministic exact-dyadic vector stream across all four rounding
 modes and both clean and pre-existing divide-by-zero/inexact flags. It covers
 signed zeros, quiet/signalling NaNs, infinities, subnormals, normal boundaries,
@@ -205,7 +221,7 @@ complete `fmaf`, `fmal`, `powf`, and `nextafterl` units, compiles shared applica
 objects with isolated installed headers, and links the candidate through the
 sealed driver. Independent fixed-musl links use the same objects. Full output,
 exit status, commands, and candidate link receipts remain available. A separate
-installed regression seeds `errno` and verifies that all six correction vectors
+installed regression seeds `errno` and verifies that the correction vectors
 leave it unchanged. This is a
 focused four-unit static proof, not the full native dynamic libc-test aggregate.
 Global native qualification and final oracle-defect dispositions remain with
