@@ -36,10 +36,12 @@ __attribute__((used)) static access_signature access_cxx_eaccess = eaccess;
 __attribute__((used)) static access_signature access_cxx_euidaccess = euidaccess;
 #endif
 
-/* These opt-in references must fail outside GNU feature selection. */
-#if defined(CRABC_ACCESS_REQUIRE_GNU_HIDDEN)
+/* Probe each hidden declaration separately so one absent name cannot mask a leak of the other. */
+#if defined(CRABC_ACCESS_REQUIRE_EACCESS_HIDDEN)
 __attribute__((used)) static access_signature access_gnu_eaccess_must_be_hidden =
     eaccess;
+#endif
+#if defined(CRABC_ACCESS_REQUIRE_EUIDACCESS_HIDDEN)
 __attribute__((used)) static access_signature access_gnu_euidaccess_must_be_hidden =
     euidaccess;
 #endif
