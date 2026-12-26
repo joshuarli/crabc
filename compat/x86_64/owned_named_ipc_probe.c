@@ -10,6 +10,7 @@
 #include <sys/syscall.h>
 #include "owned_cancellation_proc_witness.h"
 #include <sys/mman.h>
+#include <sys/shm.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -263,6 +264,54 @@ static void failed_mapping_cleanup(void) {
     }
     child_ok(child);
 }
+/* shmctl is not provided, so segments are removed through the raw call. */
+static void remove_segment(int id) { CHECK(syscall(SYS_shmctl,id,IPC_RMID,NULL)==0); }
+static void sysv_shared_memory(void) {
+    void *const failed=(void *)-1;
+    key_t key=0x43520000+getpid();
+    errno=0; CHECK(shmget(key,4096,0600)==-1 && errno==ENOENT);
+    errno=0; CHECK(shmget(key,0,IPC_CREAT|0600)==-1 && errno==EINVAL);
+    errno=0; CHECK(shmget(key,(size_t)-1/2+1,IPC_CREAT|0600)==-1 && errno==EINVAL);
+    int id=shmget(key,5000,IPC_CREAT|IPC_EXCL|0600); CHECK(id>=0);
+    errno=0; CHECK(shmget(key,5000,IPC_CREAT|IPC_EXCL|0600)==-1 && errno==EEXIST);
+    errno=0; CHECK(shmget(key,5001,0600)==-1 && errno==EINVAL);
+    CHECK(shmget(key,0,0600)==id);
+
+    errno=71; int *shared=shmat(id,NULL,0); CHECK(shared!=failed && errno==71);
+    CHECK(((unsigned long)shared&(SHMLBA-1))==0 && shared[0]==0 && shared[1249]==0);
+    shared[0]=11;
+    const int *view=shmat(id,NULL,SHM_RDONLY); CHECK(view!=failed && view!=shared && view[0]==11);
+    pid_t child=fork(); CHECK(child>=0);
+    if(!child) {
+        CHECK(shared[0]==11 && view[0]==11);
+        int *again=shmat(id,NULL,0); CHECK(again!=failed); again[1249]=23;
+        CHECK(shmdt(again)==0 && shmdt(shared)==0 && shmdt(view)==0);
+        CHECK(setgid(65534)==0 && setuid(65534)==0);
+        errno=0; CHECK(shmget(key,0,0600)==-1 && errno==EACCES);
+        errno=0; CHECK(shmat(id,NULL,SHM_RDONLY)==failed && errno==EACCES);
+        _Exit(0);
+    }
+    child_ok(child);
+    CHECK(shared[1249]==23 && view[1249]==23);
+
+    CHECK(shmdt(view)==0);
+    errno=0; CHECK(shmdt(view)==-1 && errno==EINVAL);
+    unsigned char residency; errno=0;
+    CHECK(mincore((void *)view,1,&residency)==-1 && errno==ENOMEM);
+    errno=0; CHECK(shmat(id,(const char *)view+1,0)==failed && errno==EINVAL);
+    CHECK(shmat(id,(const char *)view+1,SHM_RND)==(void *)view && view[0]==11);
+
+    /* A removed segment stays usable until the last detach. */
+    remove_segment(id);
+    errno=0; CHECK(shmget(key,0,0600)==-1 && errno==ENOENT);
+    shared[0]=31; CHECK(view[0]==31);
+    CHECK(shmdt(view)==0 && shmdt(shared)==0);
+    errno=0; CHECK(shmat(id,NULL,0)==failed && (errno==EINVAL||errno==EIDRM));
+    errno=0; CHECK(shmat(-1,NULL,0)==failed && errno==EINVAL);
+    int private=shmget(IPC_PRIVATE,1,0600), other=shmget(IPC_PRIVATE,1,0600);
+    CHECK(private>=0 && other>=0 && private!=other);
+    remove_segment(private); remove_segment(other);
+}
 static sem_t ordinary_local;
 static void *ordinary_post(void *unused) {
     (void)unused; CHECK(sem_post(&ordinary_local)==0); return NULL;
@@ -287,6 +336,7 @@ int main(int argc,char **argv) {
     namespace_rules(); shared_namespace_and_lifetime(); permissions_and_precedence();
     unlink_with_forked_mappings(); races_and_fork(); saturation_and_reuse();
     contended_fork(); blocked_cancellation(); failed_mapping_cleanup();
+    sysv_shared_memory();
     pthread_t thread; void *result; CHECK(pthread_create(&thread,NULL,pending_cancel,NULL)==0);
     CHECK(pthread_join(thread,&result)==0 && result==PTHREAD_CANCELED && cancellation_completed==1);
     puts("owned-named-ipc-ok");

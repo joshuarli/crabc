@@ -1,4 +1,4 @@
-/* Musl and owned-product legacy time and interval-timer differential body. */
+/* Musl and owned-product legacy time, settimeofday and interval-timer body. */
 
 #define _GNU_SOURCE 1
 
@@ -11,11 +11,14 @@
 #include <limits.h>
 #include <signal.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
+#include <sys/prctl.h>
 #include <sys/syscall.h>
 #include <sys/time.h>
 #include <sys/times.h>
 #include <time.h>
+#include <ucontext.h>
 #include <unistd.h>
 
 _Static_assert(sizeof(long) == 8 && sizeof(clock_t) == 8,
@@ -39,6 +42,8 @@ typedef int (*getitimer_signature)(int, struct itimerval *);
 typedef int (*setitimer_signature)(int, const struct itimerval *,
     struct itimerval *);
 typedef unsigned int (*ualarm_signature)(unsigned int, unsigned int);
+typedef int (*settimeofday_signature)(const struct timeval *,
+    const struct timezone *);
 
 _Static_assert(__builtin_types_compatible_p(__typeof__(&times),
     times_signature), "times declaration");
@@ -48,6 +53,8 @@ _Static_assert(__builtin_types_compatible_p(__typeof__(&setitimer),
     setitimer_signature), "setitimer declaration");
 _Static_assert(__builtin_types_compatible_p(__typeof__(&ualarm),
     ualarm_signature), "ualarm declaration");
+_Static_assert(__builtin_types_compatible_p(__typeof__(&settimeofday),
+    settimeofday_signature), "settimeofday declaration");
 
 enum {
     TIMER_GUARD = 16,
@@ -225,6 +232,86 @@ static void run_timer_errors(void)
     disarm_timer(ITIMER_REAL);
 }
 
+static volatile sig_atomic_t refusals;
+static long refused_clock;
+static struct timespec refused_time;
+
+/* Record what a refused clock_settime call was given, and fail it as Linux
+ * does for a caller without the privilege. */
+static void refuse_clock_settime(int number, siginfo_t *info, void *context)
+{
+    ucontext_t *state = context;
+    const struct timespec *request;
+
+    (void)number;
+    if (info->si_syscall != SYS_clock_settime)
+        fail();
+#if defined(__aarch64__)
+    refused_clock = (int)state->uc_mcontext.regs[0];
+    request = (const struct timespec *)(uintptr_t)state->uc_mcontext.regs[1];
+    state->uc_mcontext.regs[0] = (unsigned long)-EPERM;
+#else
+    refused_clock = (int)state->uc_mcontext.gregs[REG_RDI];
+    request = (const struct timespec *)(uintptr_t)
+        state->uc_mcontext.gregs[REG_RSI];
+    state->uc_mcontext.gregs[REG_RAX] = -EPERM;
+#endif
+    if (request)
+        refused_time = *request;
+    refusals++;
+}
+
+/* Every settimeofday call below runs under a filter that stops both
+ * clock-setting syscalls, so no result of this test can set the clock. */
+static void run_settimeofday(void)
+{
+    struct { uint16_t code; uint8_t if_true, if_false; uint32_t value; }
+    filter[] = {
+        { 0x20, 0, 0, 0 },                      /* load the syscall number */
+        { 0x15, 1, 0, SYS_clock_settime },
+        { 0x15, 0, 1, SYS_settimeofday },
+        { 0x06, 0, 0, 0x00030000U },            /* SECCOMP_RET_TRAP */
+        { 0x06, 0, 0, 0x7fff0000U },            /* SECCOMP_RET_ALLOW */
+    };
+    struct { uint16_t length; void *filter; } program = {
+        sizeof(filter) / sizeof(filter[0]), filter,
+    };
+    const struct timezone ignored = { 17, 23 };
+    const struct timeval valid = { 12, 345678 };
+    const struct timeval latest = { 12, 999999 };
+    const struct timeval negative = { 12, -1 };
+    const struct timeval whole_second = { 12, 1000000 };
+    struct sigaction action = { 0 };
+
+    action.sa_sigaction = refuse_clock_settime;
+    action.sa_flags = SA_SIGINFO;
+    CHECK(sigemptyset(&action.sa_mask) == 0);
+    CHECK(sigaction(SIGSYS, &action, NULL) == 0);
+    CHECK(prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == 0);
+    CHECK(prctl(PR_SET_SECCOMP, 2, &program) == 0);
+    /* The filter works: an invalid clock would otherwise give EINVAL. */
+    errno = 0;
+    CHECK(syscall(SYS_clock_settime, -1, NULL) == -1 && errno == EPERM);
+    CHECK(refusals == 1 && refused_clock == -1);
+
+    errno = 71;
+    CHECK(settimeofday(NULL, &ignored) == 0 && errno == 71);
+    CHECK(settimeofday(NULL, NULL) == 0 && errno == 71);
+    errno = 0;
+    CHECK(settimeofday(&negative, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    CHECK(settimeofday(&whole_second, NULL) == -1 && errno == EINVAL);
+    CHECK(refusals == 1);
+
+    errno = 0;
+    CHECK(settimeofday(&valid, &ignored) == -1 && errno == EPERM);
+    CHECK(refusals == 2 && refused_clock == CLOCK_REALTIME);
+    CHECK(refused_time.tv_sec == 12 && refused_time.tv_nsec == 345678000);
+    errno = 0;
+    CHECK(settimeofday(&latest, NULL) == -1 && errno == EPERM);
+    CHECK(refusals == 3 && refused_time.tv_nsec == 999999000);
+}
+
 int main(int argc, char **argv)
 {
     CHECK(argc == 2);
@@ -238,6 +325,8 @@ int main(int argc, char **argv)
         run_ualarm_cancel();
     else if (text_equal(argv[1], "timer-errors"))
         run_timer_errors();
+    else if (text_equal(argv[1], "settimeofday"))
+        run_settimeofday();
     else
         fail();
     return 0;

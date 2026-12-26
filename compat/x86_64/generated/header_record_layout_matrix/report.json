@@ -194831,10 +194831,108 @@
       "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 8,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "shm_perm",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "struct ipc_perm"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_segsz",
+              "offset": 48,
+              "offset_bits": 384,
+              "type": "size_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_atime",
+              "offset": 56,
+              "offset_bits": 448,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_dtime",
+              "offset": 64,
+              "offset_bits": 512,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_ctime",
+              "offset": 72,
+              "offset_bits": 576,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_cpid",
+              "offset": 80,
+              "offset_bits": 640,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_lpid",
+              "offset": 84,
+              "offset_bits": 672,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_nattch",
+              "offset": 88,
+              "offset_bits": 704,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad1",
+              "offset": 96,
+              "offset_bits": 768,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad2",
+              "offset": 104,
+              "offset_bits": 832,
+              "type": "unsigned long"
+            }
+          ],
+          "key": "struct:shmid_ds",
+          "name": "shmid_ds",
+          "size": 112,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "sys/shm.h",
       "profile": "c11-gnu",
       "reference": {
@@ -194928,13 +195026,112 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 8,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "shm_perm",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "struct ipc_perm"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_segsz",
+              "offset": 48,
+              "offset_bits": 384,
+              "type": "size_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_atime",
+              "offset": 56,
+              "offset_bits": 448,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_dtime",
+              "offset": 64,
+              "offset_bits": 512,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_ctime",
+              "offset": 72,
+              "offset_bits": 576,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_cpid",
+              "offset": 80,
+              "offset_bits": 640,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_lpid",
+              "offset": 84,
+              "offset_bits": 672,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_nattch",
+              "offset": 88,
+              "offset_bits": 704,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad1",
+              "offset": 96,
+              "offset_bits": 768,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad2",
+              "offset": 104,
+              "offset_bits": 832,
+              "type": "unsigned long"
+            }
+          ],
+          "key": "struct:shmid_ds",
+          "name": "shmid_ds",
+          "size": 112,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "sys/shm.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -195028,13 +195225,112 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 8,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "shm_perm",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "struct ipc_perm"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_segsz",
+              "offset": 48,
+              "offset_bits": 384,
+              "type": "size_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_atime",
+              "offset": 56,
+              "offset_bits": 448,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_dtime",
+              "offset": 64,
+              "offset_bits": 512,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_ctime",
+              "offset": 72,
+              "offset_bits": 576,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_cpid",
+              "offset": 80,
+              "offset_bits": 640,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_lpid",
+              "offset": 84,
+              "offset_bits": 672,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_nattch",
+              "offset": 88,
+              "offset_bits": 704,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad1",
+              "offset": 96,
+              "offset_bits": 768,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad2",
+              "offset": 104,
+              "offset_bits": 832,
+              "type": "unsigned long"
+            }
+          ],
+          "key": "struct:shmid_ds",
+          "name": "shmid_ds",
+          "size": 112,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "sys/shm.h",
       "profile": "c11-strict",
       "reference": {
@@ -195128,13 +195424,112 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 8,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "shm_perm",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "struct ipc_perm"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_segsz",
+              "offset": 48,
+              "offset_bits": 384,
+              "type": "size_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_atime",
+              "offset": 56,
+              "offset_bits": 448,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_dtime",
+              "offset": 64,
+              "offset_bits": 512,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_ctime",
+              "offset": 72,
+              "offset_bits": 576,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_cpid",
+              "offset": 80,
+              "offset_bits": 640,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_lpid",
+              "offset": 84,
+              "offset_bits": 672,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_nattch",
+              "offset": 88,
+              "offset_bits": 704,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad1",
+              "offset": 96,
+              "offset_bits": 768,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad2",
+              "offset": 104,
+              "offset_bits": 832,
+              "type": "unsigned long"
+            }
+          ],
+          "key": "struct:shmid_ds",
+          "name": "shmid_ds",
+          "size": 112,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "sys/shm.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -195228,13 +195623,112 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 8,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "shm_perm",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "struct ipc_perm"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_segsz",
+              "offset": 48,
+              "offset_bits": 384,
+              "type": "size_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_atime",
+              "offset": 56,
+              "offset_bits": 448,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_dtime",
+              "offset": 64,
+              "offset_bits": 512,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_ctime",
+              "offset": 72,
+              "offset_bits": 576,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_cpid",
+              "offset": 80,
+              "offset_bits": 640,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_lpid",
+              "offset": 84,
+              "offset_bits": 672,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_nattch",
+              "offset": 88,
+              "offset_bits": 704,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad1",
+              "offset": 96,
+              "offset_bits": 768,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad2",
+              "offset": 104,
+              "offset_bits": 832,
+              "type": "unsigned long"
+            }
+          ],
+          "key": "struct:shmid_ds",
+          "name": "shmid_ds",
+          "size": 112,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "sys/shm.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -195328,13 +195822,112 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 8,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "shm_perm",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "struct ipc_perm"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_segsz",
+              "offset": 48,
+              "offset_bits": 384,
+              "type": "size_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_atime",
+              "offset": 56,
+              "offset_bits": 448,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_dtime",
+              "offset": 64,
+              "offset_bits": 512,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_ctime",
+              "offset": 72,
+              "offset_bits": 576,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_cpid",
+              "offset": 80,
+              "offset_bits": 640,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_lpid",
+              "offset": 84,
+              "offset_bits": 672,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_nattch",
+              "offset": 88,
+              "offset_bits": 704,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad1",
+              "offset": 96,
+              "offset_bits": 768,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad2",
+              "offset": 104,
+              "offset_bits": 832,
+              "type": "unsigned long"
+            }
+          ],
+          "key": "struct:shmid_ds",
+          "name": "shmid_ds",
+          "size": 112,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "sys/shm.h",
       "profile": "c11-bsd",
       "reference": {
@@ -195428,13 +196021,112 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 8,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "shm_perm",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "struct ipc_perm"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_segsz",
+              "offset": 48,
+              "offset_bits": 384,
+              "type": "size_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_atime",
+              "offset": 56,
+              "offset_bits": 448,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_dtime",
+              "offset": 64,
+              "offset_bits": 512,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_ctime",
+              "offset": 72,
+              "offset_bits": 576,
+              "type": "time_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_cpid",
+              "offset": 80,
+              "offset_bits": 640,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_lpid",
+              "offset": 84,
+              "offset_bits": 672,
+              "type": "pid_t"
+            },
+            {
+              "applicability": "applicable",
+              "name": "shm_nattch",
+              "offset": 88,
+              "offset_bits": 704,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad1",
+              "offset": 96,
+              "offset_bits": 768,
+              "type": "unsigned long"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__pad2",
+              "offset": 104,
+              "offset_bits": 832,
+              "type": "unsigned long"
+            }
+          ],
+          "key": "struct:shmid_ds",
+          "name": "shmid_ds",
+          "size": 112,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "sys/shm.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -195528,7 +196220,8 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
       "candidate": {
@@ -249743,17 +250436,17 @@
       "flexible-tail": 28,
       "non-addressable-field": 10
     },
-    "candidate_public_header_count": 180,
+    "candidate_public_header_count": 181,
     "candidate_record_categories": {
       "anonymous-only": 445,
       "incomplete": 115
     },
-    "candidate_record_count": 2539,
+    "candidate_record_count": 2546,
     "comparison_counts": {
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1210,
+      "matched": 1217,
       "oracle-not-applicable": 1,
-      "scope-cut": 70
+      "scope-cut": 63
     },
     "complete": false,
     "incomplete_reasons": [
@@ -249782,7 +250475,7 @@
       "anonymous-only": 7,
       "incomplete": 3
     },
-    "scope_cut_record_count": 76
+    "scope_cut_record_count": 69
   },
   "target": "x86_64-unknown-linux-musl"
 }

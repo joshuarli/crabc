@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 65
+Next: 69
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -110,15 +110,6 @@ Next: 65
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-47 · P2 · The dynamic gate cannot pass because pinned Alpine packages need functions the scope cut removed
-
-- **Area:** Qualification · package corpus
-- **Where:** compat/x86_64/public-surface.toml (`settimeofday`, `shmat`, `shmdt` and `shmget` exclusions), compat/corpus/manifest-x86_64.toml, compat/x86_64/owned_dynamic_qualification.py:128
-- **Problem:** `package-corpus` fails 16 of its 34 workloads, so a complete `materialized-dynamic-sysroot` run exits 1. The loader stops with `reloc` and status 127. Alpine's coreutils 9.11 needs `settimeofday`, and its libcrypto.so.3 needs `shmat`, `shmdt` and `shmget`. The scope cut removed all four from libc. That stops coreutils, curl, openssl and ssh. The other 18 workloads pass. The product at `f0d0f8391` gives the same 34 results.
-- **Recommendation:** This needs a scope decision. Either provide the four functions again, or replace the workloads that need them and state the reduced coverage. Do not make the loader ignore a missing strong symbol. Acceptance: the complete dynamic gate exits 0 on main.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-53 · P2 · Some standalone `libc-*` checks fail
 
 - **Area:** Qualification
@@ -126,4 +117,40 @@ Next: 65
 - **Problem:** 18 of the 361 `./scripts/dev-x86_64.sh libc-*` commands fail. The list gives a reason for each. In five the pinned musl program fails before Crabc runs. Most of the others forbid or require a name or an instruction that has changed since.
 - **Recommendation:** Repair one group at a time. Test each repaired check against a break of what it guards. Take each repaired check off the list and set its `parity.toml` record to `verified`.
 - **Fix with:** test-audit
+- **Effort:** M
+
+### CRAB-65 · P3 · The native allocator fork check hangs in `synccall-create`
+
+- **Area:** Experimental Rust allocator
+- **Where:** compat/x86_64/owned_native_allocator_fork_probe.c (`synccall_create_scenario`), compat/x86_64/run_owned_native_allocator_fork.sh
+- **Problem:** `owned-native-allocator-fork` never finishes its static `synccall-create` case. On main at `4f40dfa79` it hung in 6 of 6 runs, with and without CRAB-64's change. The case creates threads while others change credentials and send signals. That library contains the experimental Rust allocator. The shipped library finishes the same case, in 0.6 to 9 seconds over 5 runs, and musl in 1.3 to 2.1. The runner allows 30 seconds, so extreme slowness has not been ruled out.
+- **Recommendation:** Run the case without the time limit first, then take the stack of every thread if it still doesn't finish.
+- **Fix with:** lifecycle-concurrency
+- **Effort:** M
+
+### CRAB-66 · P3 · `owned-static-replacement` cannot pass
+
+- **Area:** Qualification
+- **Where:** compat/x86_64/owned-static-replacement-roster.txt, libc/src/c_abi/x86_64/process_exit.rs:242 (`atexit`)
+- **Problem:** The check stops for two reasons, one hiding the other. Its list still names `ecvt`, `fcvt`, `gcvt`, `fanotify_init` and `fanotify_mark`, which the scope cut removed. Without those names, linking fails for a program that defines its own `atexit`: Crabc's `atexit` is in the same archive member as `__cxa_atexit`, so the linker reports a duplicate symbol. musl keeps them apart.
+- **Recommendation:** Give `atexit` its own archive member, as the other replaceable functions have, and take the five names off the list. Acceptance: the check passes.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### CRAB-67 · P2 · No hosted check builds or runs the ARM library before a merge
+
+- **Area:** CI
+- **Where:** .github/workflows/arm64-emulated.yml, .github/workflows/release.yml, .github/workflows/ci.yml
+- **Problem:** A pull request that changes `libc/` is built and tested on x86-64 only. The emulated ARM check covers `crabc-rs`, and the release job builds the ARM library only by hand or when the release files change. A change that breaks ARM shows up at the next release.
+- **Recommendation:** Add an `ubuntu-26.04-arm` job for changes under `libc/`, that builds the static and dynamic library once and runs `owned-atfork-registry` and `owned-named-ipc`. The release job builds the static library twice on that runner in 4 min 39 s in all (run 50855091284), so expect about 5 minutes per pull request, on a runner that is free for public repositories.
+- **Fix with:** none
+- **Effort:** S
+
+### CRAB-68 · P3 · A fork waits for every thread already queued at an allocator lock
+
+- **Area:** Fork · C allocator
+- **Where:** libc/src/c_abi/x86_64/allocator_fork_gate.rs (`enter`, `close`), docs/design/allocator.md
+- **Problem:** The fork gate counts a thread from before it asks for an allocator lock, so waiting threads count too. With 32 threads that allocate large blocks, free each other's and start threads on 4 processors, the slowest forks take 48 to 75 ms, against 25 to 42 ms before CRAB-64. In most of them all 32 threads were queued at a lock. The last one had been inside for 27 to 68 ms and used about 0.01 ms of processor time. The median and the 99th percentile didn't change, about 11 and 23 ms.
+- **Recommendation:** Count only threads that hold a lock. On its first lock a thread can try without waiting, and leave the count before it sleeps. After it gets the lock it must count itself again, and give the lock back if a fork is waiting. Check what the child inherits: the lock's waiter count then names vanished threads, which costs a needless wake on each unlock. Measure again with 32 threads before keeping it.
+- **Fix with:** lifecycle-concurrency
 - **Effort:** M

@@ -668,6 +668,9 @@ mod clock_settime;
 #[path = "owned_legacy_time.rs"]
 mod owned_legacy_time;
 #[cfg(crabc_x86_owned_runtime)]
+#[path = "owned_sysv_shared_memory.rs"]
+mod owned_sysv_shared_memory;
+#[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_posix_timers.rs"]
 mod owned_posix_timers;
 #[cfg(not(crabc_x86_owned_runtime))]
