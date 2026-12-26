@@ -86,6 +86,15 @@ assert_final_tls_template() {
     fi
 }
 
+drop_pt_phdr() {
+    local offset="$ELF64_PROGRAM_HEADER_TABLE_OFFSET"
+
+    # The ELF format puts PT_PHDR before every PT_LOAD, and mold puts it first.
+    [ "$(od -An -tu4 -j "$offset" -N 4 "$1" | tr -d '[:space:]')" = 6 ] ||
+        fail "the first program header is not a PT_PHDR"
+    printf '\000' | dd of="$1" bs=1 seek="$offset" conv=notrunc status=none
+}
+
 assert_controlled_static_exec_without_pt_phdr() {
     grep -Eq 'Type:[[:space:]]+EXEC[[:space:]]+\(Executable file\)' \
         "$candidate_file_header" ||
@@ -190,6 +199,10 @@ fi
     compat/x86_64/libc_static_tls_v1_probe.c \
     compat/x86_64/libc_static_tls_v1_peer.c \
     compat/x86_64/libc_static_tls_v1_start.S "$archive" -o "$candidate"
+# mold always writes a PT_PHDR. Run that program as it is, then turn the header
+# into a PT_NULL one: the rest of this check is for a program without it.
+"$candidate" || fail "candidate with a PT_PHDR exited $?"
+drop_pt_phdr "$candidate"
 
 linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --file-header --wide "$candidate" >"$candidate_file_header"

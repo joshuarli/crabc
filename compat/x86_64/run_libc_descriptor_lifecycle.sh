@@ -213,8 +213,11 @@ assert_named_syscall __fstat 0x5
 assert_named_syscall __fstatat 0x106
 assert_fcntl_paths
 assert_named_syscall close 0x3
-assert_named_syscall read 0x0
-assert_named_syscall write 0x1
+# read and write are cancellation points. A cancelled thread blocks its signals,
+# wakes its joiner and exits, and the last one runs the exit handlers.
+readonly CANCELLED_THREAD_EXIT=0xe,0x22,0x3c,0xba,0xca,0xe7
+assert_named_syscall read 0x0 "$CANCELLED_THREAD_EXIT"
+assert_named_syscall write 0x1 "$CANCELLED_THREAD_EXIT"
 assert_named_syscall pread 0x11
 assert_named_syscall __lseek 0x8
 assert_named_syscall ftruncate 0x4d
