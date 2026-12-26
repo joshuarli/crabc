@@ -28,19 +28,21 @@ for arm in oracle candidate; do
     status=0
     "$work/$arm.regression" || status=$?
     printf '%s\n' "$status" >"$work/$arm.regression.status"
-    if [ "$arm" = candidate ]; then [ "$status" -eq 0 ]; else [ "$status" -eq 62 ]; fi
+    if [ "$arm" = candidate ]; then [ "$status" -eq 0 ]; else [ "$status" -eq 126 ]; fi
     "$cc" "${flags[@]}" compat/x86_64/math_scalar_corrections_stream.c \
         compat/x86_64/math_scalar_corrections_start.S "${libraries[@]}" -o "$work/$arm.stream"
 done
-readelf -W -s "$work/candidate.stream" >"$work/candidate.symbols"
+# Bindings and needs are read from the object: a later link sees those, and the
+# final linker makes every name of a static program local.
+readelf -W -s "$work/boundary.o" >"$work/boundary.symbols"
 readelf -W -l "$work/candidate.stream" >"$work/candidate.segments"
 readelf -W -d "$work/candidate.stream" >"$work/candidate.dynamic"
 objdump -d "$work/candidate.stream" >"$work/candidate.disassembly"
-for symbol in fmaf fmal powf; do
-    grep -Eq "FUNC[[:space:]]+GLOBAL[[:space:]]+DEFAULT[[:space:]]+[0-9]+[[:space:]]+$symbol$" "$work/candidate.symbols"
+for symbol in fmaf fmal powf expl; do
+    grep -Eq "FUNC[[:space:]]+GLOBAL[[:space:]]+DEFAULT[[:space:]]+[0-9]+[[:space:]]+$symbol$" "$work/boundary.symbols"
 done
 if grep -Eq 'INTERP|TLS|NEEDED' "$work/candidate.segments" "$work/candidate.dynamic"; then exit 1; fi
-if awk '$7 == "UND" && NF >= 8 { print }' "$work/candidate.symbols" | grep . >/dev/null; then exit 1; fi
+if awk '$7 == "UND" && NF >= 8 { print }' "$work/boundary.symbols" | grep . >/dev/null; then exit 1; fi
 if grep -Eq '[[:space:]](v[a-z0-9]+|addp[sd]|subp[sd]|mulp[sd]|divp[sd]|sqrtp[sd])([[:space:]]|$)' "$work/candidate.disassembly"; then exit 1; fi
 python3 compat/x86_64/verify_math_scalar_corrections.py \
     --candidate "$work/candidate.stream" --oracle "$work/oracle.stream" --output "$work/exact"

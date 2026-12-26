@@ -1,7 +1,7 @@
 # Native scalar math conformance corrections
 
 The native x86 math providers translate the released musl 1.2.6 source-port
-authority and correct demonstrated result and exception defects in five source
+authority and correct demonstrated result and exception defects in seven source
 bodies. This is C ABI compatibility machinery within the mature-algorithms
 policy in `AGENTS.md`, not a new math implementation or a numerical-support
 limitation. The active native x86-64 oracle is a separate musl 1.2.6 snapshot;
@@ -36,13 +36,15 @@ selection remain unchanged.
 | `src/math/fmaf.c` (baseline generic path of `src/math/x86_64/fmaf.c`) | David Schultz's FreeBSD binary64 product/add with residual correction; BSD-2-Clause notice | `math_scalar_completion.rs` / `scalar_completion` |
 | `src/math/fmal.c`, `add_and_denormalize` | David Schultz's FreeBSD scaled Dekker double-double arithmetic and sticky-bit adjustment; BSD-2-Clause notice | `math_elementary_long_double.rs` / `elementary_long_double` |
 | `src/math/{pow,powf}.c` | Arm logarithm/exponential table kernels; MIT notice | `math_pow.rs` / `pow` |
+| `src/math/powl.c`, general path | Stephen Moshier's Cephes extended-precision power; notice retained in the assembly | `math_elementary_long_double.rs` / `elementary_long_double` |
+| `src/math/x86_64/expl.s` | Musl's x87 `F2XM1`/`FSCALE` exponential; musl MIT license | `math_x87_extended.rs`, corrected in place |
 | `src/math/nextafterl.c`, binary80 branch | Musl's representation-based adjacent-value stepping; musl MIT license | `math_special.rs` / `special` |
 
 Owners live in `libc/src/c_abi/x86_64/`; generators are
 `compat/x86_64/generate_libc_math_SUFFIX.py`. Source-specific copyright and
 license notices remain in their generated assembly. The corrected bodies are
 explicitly identified as deltas, not byte-identical upstream translations.
-Only these four existing assembly artifacts change.
+Only these four existing assembly artifacts and the `expl` entry change.
 
 ## Binary32 FMA midpoint spacing
 
@@ -147,11 +149,48 @@ The C consumer independently checks all four modes and both empty and seeded
 exception flags. This focused source proof does not claim installed-product
 or public-target qualification.
 
+## Binary80 `powl` sign and `expl` range
+
+The released `powl` applies the sign of a negative base with an odd exponent
+only at the end of its general path. Its overflow and underflow exits return
+before that, so `powl(-31.999L, 20943.0L)` gave `+inf` and the reciprocal gave
+`+0`. Both exits now negate one factor before the product, which also keeps
+directed rounding right. The integer path for small exponents was already
+right.
+
+The released `expl` decides from the exponent field which arguments need the
+full computation. That window ended at magnitude 16384. Beyond it the entry
+scales one by the argument, so `expl(x)` for `x` from `-16384` down to `-16445`
+returned the subnormal `2^x` without underflow, not zero. The window now ends
+at 65536, where scaling gives zero or infinity with the right flags.
+
+The active snapshot also raised the lower end of the window, from `2^-32` to
+`2^-31`. Crabc keeps the released `2^-32` on purpose. Below the window `expl`
+returns `1 + x`, and between those two bounds `x^2 / 2` can reach one unit in
+the last place above one, or two below it. Against a 128-bit reference, with
+60,000 random arguments of each sign from `2^-32` to `2^-31`, the worst errors
+are:
+
+| Lower end | Positive `x` | Negative `x` |
+| --- | --- | --- |
+| `2^-32` (Crabc) | 0.50 ulp | 0.50 ulp |
+| `2^-31` (active snapshot) | 1.49 ulp | 2.49 ulp |
+
+So Crabc and the active snapshot differ there, and only there.
+`math_scalar_corrections_probe.c` states three exact results in that range,
+which the snapshot fails.
+
+The active snapshot already has both corrections; outside that range its results
+and exception flags are the reference. The edited assembly and the `powl` source anchors
+agree by review, since the generator has not been rerun against the release
+archive. `compat/differential/tests/foundational.c` checks both cases on the
+installed static and dynamic products.
+
 ## Evidence boundaries and reproduction
 
 `./scripts/dev-x86_64.sh math-scalar-corrections` retains its evidence directory.
-The six isolated regressions run first: a corrected candidate returns zero;
-the active native musl executable returns failure bitmask 62. The stream
+The seven isolated regressions run first: a corrected candidate returns zero;
+the active native musl executable returns failure bitmask 126. The stream
 then checks the deterministic exact-dyadic vector stream across all four rounding
 modes and both clean and pre-existing divide-by-zero/inexact flags. It covers
 signed zeros, quiet/signalling NaNs, infinities, subnormals, normal boundaries,
@@ -182,7 +221,7 @@ complete `fmaf`, `fmal`, `powf`, and `nextafterl` units, compiles shared applica
 objects with isolated installed headers, and links the candidate through the
 sealed driver. Independent fixed-musl links use the same objects. Full output,
 exit status, commands, and candidate link receipts remain available. A separate
-installed regression seeds `errno` and verifies that all six correction vectors
+installed regression seeds `errno` and verifies that the correction vectors
 leave it unchanged. This is a
 focused four-unit static proof, not the full native dynamic libc-test aggregate.
 Global native qualification and final oracle-defect dispositions remain with
