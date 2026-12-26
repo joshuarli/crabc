@@ -191,16 +191,13 @@ pub(super) unsafe fn request(thread: *mut c_void) -> c_int {
             // condition-barrier access occurs under its target kill lock.
             let state = &*state;
             if state.kind.load(Ordering::Acquire) != super::SLOT_PTHREAD { return super::EINVAL; }
+            // Mark the request once, before the signal, as musl does. A timer
+            // or AIO worker outlives its canceled callback and clears this
+            // word; a later store would cancel that worker's own wait.
             state.pending.store(1,Ordering::Release);
             if tid == 0 || tid == caller_tid { return 0; }
             -raw_syscall::syscall3(raw_syscall::SYS_TGKILL,tgid as i64,tid as i64,SIGCANCEL as i64) as c_int
         }).unwrap_or(super::EINVAL);
-        if result == 0 {
-            // Preserve the older private condition point's independent
-            // registry/barrier lease until that owner replaces it. A target
-            // may already have exited after signal delivery; a miss is benign.
-            super::pthread_create_join::request_selected_pthread_cancellation(thread);
-        }
         drop(mask);
         if thread as *mut u8 == super::super::pthread_identity::current_thread_pointer() {
             if let Some(state) = current_pthread_slot() {

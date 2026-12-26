@@ -1,15 +1,6 @@
 Prefix: CRAB
 Next: 46
 
-### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
-
-- **Area:** POSIX timers
-- **Where:** compat/x86_64/owned_posix_timers_probe.c:130 (`wait_count_at`) and :731 (fork-child timer exercise)
-- **Problem:** In the fresh `f402e22c6` candidate, `dynamic-products` failed once on `installed/posix-timers`. The dynamic non-PIE fork child exited 1 after the roughly 2 s callback wait. The same binary passed 400 idle reruns and 300 reruns with every CPU saturated in the pinned image. The identical runtime passed the case six times at `c3fd88bab`. The original logs were collected in disposable scratch. `9965c101d` records the caller, counter, observed and target values, and PID/PPID on failure while preserving the wait bound. The diagnostic regression and ordinary sealed static, static PIE, dynamic PIE and non-PIE workloads passed. The roadmap's F2 record still lists the cause as unresolved.
-- **Recommendation:** Capture the diagnostic output on recurrence and stress the fork-child path with `perf sched` or `strace -f` to distinguish a lost callback from a host scheduling stall. Preserve the bound while investigating a possible race.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
 - **Area:** Qualification harness tests
