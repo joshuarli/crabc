@@ -236,7 +236,7 @@ static_archive_member! { strcasestr_source {
     ///
     /// Both inputs must designate readable NUL-terminated C byte strings. The
     /// returned pointer aliases `haystack`. As in musl, an empty needle matches
-    /// at the first haystack position, and an empty haystack never matches.
+    /// at the start of any haystack, an empty one included.
     ///
     /// # Safety
     ///
@@ -248,6 +248,9 @@ static_archive_member! { strcasestr_source {
     ) -> *mut c_char {
         // SAFETY: the needle is a readable C string under the public contract.
         let length = unsafe { strlen(needle) };
+        if length == 0 {
+            return haystack.cast_mut();
+        }
         let mut candidate = haystack;
         // SAFETY: every non-NUL observed haystack byte proves the next byte,
         // and each comparison reads at most through either string's NUL.

@@ -119,15 +119,6 @@ Next: 54
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-52 · P3 · strcasestr does not find an empty string in an empty string
-
-- **Area:** Strings
-- **Where:** libc/src/c_abi/x86_64/stateful_byte_strings.rs:245
-- **Problem:** `strcasestr("", "")` returns null. Pinned musl returns the haystack, as `strstr` does.
-- **Recommendation:** Return the haystack for an empty needle.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-53 · P2 · Standalone `libc-*` checks fail on main
 
 - **Area:** Qualification
