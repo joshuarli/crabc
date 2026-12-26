@@ -58,7 +58,6 @@ impl<'buffer, Fd: AsFd> RawDir<'buffer, Fd> {
     /// This is intentionally an inherent method rather than `Iterator::next`:
     /// its result borrows the iterator and therefore cannot remain live while
     /// the underlying buffer is refilled.
-    #[allow(clippy::should_implement_trait)]
     pub fn next(&mut self) -> Option<Result<RawDirEntry<'_>>> {
         if self.failed {
             return None;

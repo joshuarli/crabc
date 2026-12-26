@@ -19,7 +19,6 @@
 //! immediately after each failing call and returns the typed [`Errno`],
 //! whose values are Darwin's.
 #![no_std]
-#![deny(clippy::missing_safety_doc)]
 
 // Runtime-owned features stay behind their own features until their native
 // boundaries exist.

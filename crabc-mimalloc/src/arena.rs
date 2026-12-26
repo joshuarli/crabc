@@ -1531,7 +1531,6 @@ unsafe fn manage_in_place(
 ///
 /// This stays private to arena owners whose retained policy can supply a node
 /// only after the preceding metadata preparation has succeeded.
-#[allow(clippy::too_many_arguments)]
 unsafe fn manage_in_place_with_publisher_and_numa_source<F, N>(
     registry: &ArenaRegistry,
     start: *mut u8,
@@ -2245,7 +2244,6 @@ fn arena_slice_range_is_usable(arena: &Arena, slice_index: usize, slice_count: u
     true
 }
 
-#[allow(clippy::too_many_arguments)]
 unsafe fn prepare_arena_in_place<N>(
     registry: &ArenaRegistry,
     start: *mut u8,

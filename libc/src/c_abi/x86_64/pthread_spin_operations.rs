@@ -20,8 +20,6 @@
 //! test. This module introduces no mutex/condition algorithm, lifecycle,
 //! TLS, cancellation, allocation, or errno state.
 
-#![allow(clippy::missing_safety_doc)]
-
 #[cfg(not(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64"), target_endian = "little")))]
 compile_error!("the x86 pthread spin operations require little-endian Linux/x86-64");
 

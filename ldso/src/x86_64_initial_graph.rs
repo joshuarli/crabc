@@ -8,8 +8,6 @@
 //! installs initial TLS, seals RELRO, and orders lifecycle callbacks.
 //! The runtime registry owns later dlopen transactions.
 
-#![allow(clippy::missing_safety_doc)]
-
 use core::arch::global_asm;
 
 /// The kernel-mapped interpreter base for the current initial transaction.

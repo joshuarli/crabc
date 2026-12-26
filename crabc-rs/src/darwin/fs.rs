@@ -529,7 +529,6 @@ impl<'buffer> Dir<'buffer> {
 
     /// Returns the next entry, an error, or end-of-directory.
     #[inline]
-    #[allow(clippy::should_implement_trait)]
     pub fn next(&mut self) -> Option<Result<DirEntry<'_>>> {
         if self.done {
             return None;

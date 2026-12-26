@@ -1980,7 +1980,6 @@ impl ProcessArenaBacking {
     /// # Safety
     /// Same obligations as [`Self::try_allocate_slices_with_random`]; the
     /// requested arena must be a live parent published by this backing.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) unsafe fn try_allocate_requested_arena_object(
         &self, process: VmProcess<'_>, config: MemoryConfig, search: ArenaSearch,
         size: usize, alignment: usize, align_offset: usize, commit: bool,
@@ -2145,7 +2144,6 @@ impl ProcessArenaBacking {
     /// published ranges, callbacks, and retained failures are retired by
     /// `destroy_all`; no teardown overlaps. Any random image is exclusively
     /// borrowed from the current default Theap.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) unsafe fn reserve_os_memory_for_process(
         &'static self, process: VmProcess<'static>, config: MemoryConfig, size: usize,
         access: MapAccess, allow_large: bool, exclusive: bool, random: crate::os::OsRandom<'_>,
@@ -2166,7 +2164,6 @@ impl ProcessArenaBacking {
     ///
     /// # Safety
     /// As [`Self::reserve_os_memory_for_process`].
-    #[allow(clippy::too_many_arguments)]
     pub(crate) unsafe fn reserve_os_memory_reporting_failure(
         &self, process: VmProcess<'_>, config: MemoryConfig, size: usize,
         access: MapAccess, allow_large: bool, exclusive: bool, random: crate::os::OsRandom<'_>,
@@ -2205,7 +2202,6 @@ impl ProcessArenaBacking {
     /// # Safety
     /// The caller holds `reserve_lock` and satisfies `reserve_automatic_with_guard`'s
     /// process/backing lifetime and random-access obligations.
-    #[allow(clippy::too_many_arguments)]
     unsafe fn reserve_one_locked(
         &self, process: VmProcess<'_>, config: MemoryConfig,
         size: usize, access: MapAccess, allow_large: bool, exclusive: bool,
@@ -6645,7 +6641,6 @@ mod tests {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn lifecycle_claim(
         trace: &mut LifecycleTrace, owner: LifecycleOwner, process: VmProcess<'static>,
         slices: usize, commit: bool, requested: ArenaId, numa_node: i32,
@@ -6694,7 +6689,6 @@ mod tests {
 
     /// Rust receiver of the fixture's `object`: source `_mi_arenas_alloc_aligned`
     /// in a requested arena, committed and allowing pinned memory.
-    #[allow(clippy::too_many_arguments)]
     fn lifecycle_object(
         trace: &mut LifecycleTrace, owner: LifecycleOwner, process: VmProcess<'static>,
         size: usize, alignment: usize, align_offset: usize, requested: ArenaId, numa_node: i32,

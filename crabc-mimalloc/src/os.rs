@@ -2665,7 +2665,6 @@ impl Mapping {
     }
 
     /// [`Self::map_for_process`] with the caller's [`ThpAdvice`].
-    #[allow(clippy::too_many_arguments)]
     fn map_for_process_advised(
         process: VmProcess<'_>,
         config: MemoryConfig,
@@ -2735,7 +2734,6 @@ impl Mapping {
     /// The failed direct candidate or trimmed prefix/suffix is therefore
     /// leaked exactly as pinned C leaks it, and the aligned middle is still
     /// returned as a success. Only a failed overmap has no result.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn map_aligned_for_process(
         process: VmProcess<'_>,
         config: MemoryConfig,
@@ -2898,7 +2896,6 @@ impl Mapping {
         unsafe { warning.huge_warning(SourceFormattedMessage::huge_one_gib_retry(error)) };
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn map_unix_policy(
         policy: &VmPolicy,
         config: MemoryConfig,
@@ -5074,7 +5071,6 @@ impl NormalOsAllocation {
     /// `allow_large` is the exact caller argument from the source call site;
     /// it remains separate from [`VmPolicy::allow_large_os_pages`], which
     /// controls source arena selection before this primitive is reached.
-    #[allow(clippy::too_many_arguments)]
     pub(crate) fn allocate_aligned_for_process(
         process: VmProcess<'_>,
         config: MemoryConfig,
@@ -5459,7 +5455,6 @@ impl NormalOsAllocation {
             .map_err(NormalOsAllocationFailure::from_aligned_failure)
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn allocate_aligned_mapping_for_process(
         process: VmProcess<'_>,
         config: MemoryConfig,
