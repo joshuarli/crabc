@@ -25,6 +25,11 @@ NATIVE_RSS_STEP = [
     559, 566, 570, 572, 573, 548, 572, 573, 573, 574,
     588, 613, 634, 637, 637, 531, 636, 637, 638, 638,
 ]
+# The same probe, keeping one freed block in 2000.
+NATIVE_RSS_LEAK = [
+    593, 568, 649, 561, 645, 626, 707, 665, 730, 739,
+    810, 813, 840, 875, 872, 874, 965, 969, 1006, 1013,
+]
 
 
 def soak_output(entries: list[int], resident: list[int] | None = None) -> str:
@@ -69,12 +74,10 @@ class PageMapStabilityTests(unittest.TestCase):
         self.assertEqual(len(failures), 1)
         self.assertIn("page_map_entries window median grew", failures[0])
 
-    def test_one_step_of_resident_memory_is_no_leak(self) -> None:
+    def test_resident_memory_may_wander_but_not_leak(self) -> None:
         _, failures = stability.evaluate_soak_output(soak_output(NATIVE_SPIKE, NATIVE_RSS_STEP), "soak-static-pie")
         self.assertEqual(failures, [])
-        # 11.5 million allocations that each leak 32 bytes, over 20 checkpoints.
-        leaking = [mib + 351 * index // 20 for index, mib in enumerate(NATIVE_RSS_STEP, 1)]
-        _, failures = stability.evaluate_soak_output(soak_output(NATIVE_SPIKE, leaking), "soak-static-pie")
+        _, failures = stability.evaluate_soak_output(soak_output(NATIVE_SPIKE, NATIVE_RSS_LEAK), "soak-static-pie")
         self.assertEqual(len(failures), 1)
         self.assertIn("rss_kib grew", failures[0])
 
