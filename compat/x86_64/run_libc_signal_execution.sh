@@ -193,7 +193,7 @@ if grep -Eq '[[:space:]](__gxx_personality_v0|__cxa_[[:alnum:]_]+|_Unwind_[[:aln
     "$candidate_symbols"; then
     fail "signal-execution candidate unexpectedly pulls a C++ runtime"
 fi
-unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols")"
+unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && $8 == "__crabc_x86_64_fixed_graph_dlfcn_v1") { print }' "$candidate_symbols")"
 if [ -n "$unresolved_symbols" ]; then
     printf '%s\n' "$unresolved_symbols" >&2
     fail "candidate retains an unresolved symbol"

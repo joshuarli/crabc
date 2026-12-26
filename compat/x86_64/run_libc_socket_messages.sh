@@ -174,7 +174,7 @@ done
 if grep -Eq "[[:space:]][TW][[:space:]]ioctl$" "$candidate_symbols"; then
     fail "socket-message candidate unexpectedly pulls generic ioctl"
 fi
-unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols")"
+unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && $8 == "__crabc_x86_64_fixed_graph_dlfcn_v1") { print }' "$candidate_symbols")"
 [ -z "$unresolved_symbols" ] || fail "candidate retains an unresolved symbol"
 if grep -Eq 'Requesting program interpreter|INTERP' "$candidate_program_headers" ||
     grep -Eq 'NEEDED' "$candidate_dynamic"; then

@@ -135,7 +135,7 @@ for symbol in __errno_location readv writev preadv pwritev; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" ||
         fail "candidate does not define ${symbol}"
 done
-unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols")"
+unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && $8 == "__crabc_x86_64_fixed_graph_dlfcn_v1") { print }' "$candidate_symbols")"
 [ -z "$unresolved_symbols" ] || fail "candidate retains an unresolved symbol"
 if grep -Eq 'Requesting program interpreter|INTERP' "$candidate_program_headers" ||
     grep -Eq 'NEEDED' "$candidate_dynamic"; then

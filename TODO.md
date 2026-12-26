@@ -123,7 +123,7 @@ Next: 59
 
 - **Area:** Qualification
 - **Where:** compat/x86_64/run_libc_*.sh, compat/x86_64/parity.toml
-- **Problem:** 39 of the 361 `./scripts/dev-x86_64.sh libc-*` commands still fail. About ten find an unresolved name, most of them Crabc's own optional weak `__crabc_x86_64_fixed_graph_dlfcn_v1`. Seven fail to link. Five fail in the pinned musl program before Crabc runs. `libc-math-acosh` finds an extra inexact flag for negative arguments. `parity.toml` records 37 of the failing commands as `verified`.
+- **Problem:** 28 of the 361 `./scripts/dev-x86_64.sh libc-*` commands still fail. Six do not link, most of them because `__crabc_allocator_environ` is missing from the archive members they pick. Five fail in the pinned musl program before Crabc runs. `libc-math-acosh` finds an extra inexact flag for negative arguments. `parity.toml` records most of the failing commands as `verified`.
 - **Recommendation:** Repair one group at a time. Test each repaired check against a break of what it guards. Correct the `parity.toml` states of the commands that still fail.
 - **Fix with:** test-audit
 - **Effort:** M
