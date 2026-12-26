@@ -55,6 +55,14 @@ then a thread outside the allocator waits at the gate and one already inside
 passes, so `fork` waits only for operations that have begun. As with musl's
 allocator lock, this is the last thing `fork` acquires.
 
+The count includes threads that wait for a lock, so a fork waits for the whole
+queue. With 32 threads on 4 processors the slowest forks took 48 to 75 ms,
+against 25 to 42 ms without the gate; the median and the 99th percentile did
+not change. Leaving waiting threads out isn't enough to shorten that. A thread
+that gets the mutex before it counts itself holds it for a moment that `fork`
+cannot see, and the child inherits a lock nobody releases. A correct version
+needs a second queue on every contended lock.
+
 The child and its child hooks may then allocate normally. Blocks owned by the
 vanished threads stay valid and can be freed, but their pages are not reused.
 `_Fork` and raw process copies do not wait, so their children keep to

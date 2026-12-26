@@ -33,8 +33,8 @@ sin cos tan exp log pow acosh acoshf erf erfc lgamma tgamma frexp ldexp cabs
 cexp csqrt cpow sinl fmal hypotl
 
 # Wide characters, ctype, locale, iconv and gettext
-bind_textdomain_codeset btowc c16rtomb catclose catgets catopen ecvt fcvt
-freelocale fwprintf fwscanf gcvt gettext iconv iconv_close iconv_open isalnum
+bind_textdomain_codeset btowc c16rtomb catclose catgets catopen freelocale
+fwprintf fwscanf gettext iconv iconv_close iconv_open isalnum
 isalpha isascii isblank iscntrl isdigit isgraph islower isprint ispunct
 isspace isupper iswalnum iswalpha iswblank iswcntrl iswdigit iswgraph
 iswlower iswprint iswpunct iswspace iswupper iswxdigit isxdigit localeconv
@@ -80,7 +80,7 @@ thrd_exit thrd_join thrd_sleep tss_create tss_delete tss_set
 
 # Processes, signals, timers, credentials, memory mapping and system control
 acct at_quick_exit brk capget capset clone confstr daemon delete_module
-execve fanotify_init fanotify_mark fexecve fpathconf get_current_dir_name
+execve fexecve fpathconf get_current_dir_name
 getdomainname getdtablesize getegid getentropy geteuid getgid getgroups
 gethostname getitimer getlogin_r getpagesize getpgid getpgrp getpid getppid
 getpriority getrandom getresgid getresuid getrlimit getrusage getsid getuid
