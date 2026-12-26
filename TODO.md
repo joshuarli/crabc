@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 49
+Next: 50
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -126,4 +126,13 @@ Next: 49
 - **Problem:** Each script links with `-Wl,-t`. The pinned image links with mold 2.39.1, which rejects `-t`, so the script exits 1 and prints nothing. With `--trace` instead, eleven of them stop at `candidate retains unresolved symbols`, which are only names mold leaves for itself (`_PROCEDURE_LINKAGE_TABLE_`, `__rela_iplt_start`, `__rela_iplt_end`), and `signed_int128` stops because the link trace doesn't name the archive. No gate or `dev-x86_64.sh` command runs these scripts, so nobody saw it. `./scripts/dev-x86_64.sh` does run the aggregate check, which already uses `--trace`.
 - **Recommendation:** Compare each script with what the aggregate check covers. Remove the scripts it makes redundant, together with their notes, and repair the rest for mold.
 - **Fix with:** test-audit
+- **Effort:** M
+
+### CRAB-49 · P3 · The static-PIE LTO consumer check stops at retained LLVM bitcode
+
+- **Area:** Consumers · qualification
+- **Where:** compat/x86_64/consumer_static_pie_lto.py (`LTO materialization retained LLVM bitcode`), recorded as verified evidence in compat/x86_64/parity.toml
+- **Problem:** `./scripts/dev-x86_64.sh consumer-static-pie-lto` exits 1. The partial link of the O3/full-LTO inputs still holds a `.llvmbc` section. At `f0d0f8391` the check stopped earlier, because kache restored the memory leaf's comparison object under another name, so this failure was hidden.
+- **Recommendation:** Find which input brings the section into the `rust-lld -r --lto-O3` output, then fix that input or the link. Run `consumer-native-facade-lto` as well, since it shares this module. Do not drop the bitcode check.
+- **Fix with:** root-cause
 - **Effort:** M
