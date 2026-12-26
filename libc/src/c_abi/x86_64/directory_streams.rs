@@ -73,6 +73,8 @@ use super::{
     byte_strings, c_ssize_status, c_status, errno, musl_lock, raw_syscall, stat_compat,
 };
 
+#[cfg(crabc_x86_scandir)]
+const PTHREAD_CANCEL_DISABLE: c_int = 1;
 const DIRECTORY_BUFFER_SIZE: usize = 2_048;
 const DIRECTORY_MAPPING_SIZE: usize = 4_096;
 const LINUX_DIRENT64_HEADER_SIZE: usize = 19;
@@ -781,6 +783,22 @@ unsafe fn scandir_free_partial(names: *mut *mut Dirent, mut count: usize) {
     unsafe { cabi_scandir_free(names.cast()) };
 }
 
+/// Set the calling thread's cancellation state around scandir's private
+/// stream and list, returning the previous state. The standalone feature has no
+/// cancellation owner, so there the state does not exist.
+#[cfg(crabc_x86_scandir)]
+unsafe fn scandir_cancellation_state(state: c_int) -> c_int {
+    let mut previous = 0;
+    #[cfg(crabc_x86_owned_runtime)]
+    // SAFETY: the C ABI takes one pinned state and one writable local int.
+    unsafe {
+        super::pthread_cancel::pthread_setcancelstate(state, &mut previous)
+    };
+    #[cfg(not(crabc_x86_owned_runtime))]
+    let _ = (state, &mut previous);
+    previous
+}
+
 /// Adapt scandir's pointer-to-pointer comparator to the existing musl qsort
 /// worker's context-bearing callback ABI.
 #[cfg(crabc_x86_scandir)]
@@ -808,6 +826,11 @@ static_archive_member! { scandir_source {
     /// every returned record followed by the returned pointer vector through the
     /// same C `free` ABI. A zero-result scan stores a null vector and returns zero.
     ///
+    /// Three points follow later musl instead. Cancellation is off while the
+    /// stream and the list are private, so a cancelled thread cannot lose them.
+    /// `selector` sees the errno from before the scan. A failed close of the
+    /// finished stream does not discard a complete list.
+    ///
     /// # Safety
     ///
     /// `path` must meet `opendir`'s NUL-terminated pathname requirement and
@@ -828,9 +851,11 @@ static_archive_member! { scandir_source {
         // Preserve musl's initialization order: opendir owns its direct failure
         // errno, while a successful scan restores the errno observed immediately
         // after opening.
+        let cancellation = unsafe { scandir_cancellation_state(PTHREAD_CANCEL_DISABLE) };
         let directory = unsafe { opendir(path) };
         let saved_errno = unsafe { errno::get_errno() };
         if directory.is_null() {
+            unsafe { scandir_cancellation_state(cancellation) };
             return -1;
         }
 
@@ -849,6 +874,7 @@ static_archive_member! { scandir_source {
             if let Some(select) = selector {
                 // SAFETY: the live directory stream supplies this transient,
                 // validated record for the callback's duration only.
+                unsafe { errno::set_errno(saved_errno) };
                 if unsafe { select(entry.cast_const()) } == 0 {
                     continue;
                 }
@@ -890,11 +916,16 @@ static_archive_member! { scandir_source {
             count = count.wrapping_add(1);
         }
 
-        // Musl deliberately lets closedir's errno participate in the final error
-        // decision, so do not preserve or replace its return value here.
+        // Every exit from the loop leaves its own error in errno, or zero at the
+        // end of the directory.
+        let error = unsafe { errno::get_errno() };
         let _ = unsafe { closedir(directory) };
-        if unsafe { errno::get_errno() } != 0 {
-            unsafe { scandir_free_partial(names, count) };
+        unsafe { scandir_cancellation_state(cancellation) };
+        if error != 0 {
+            unsafe {
+                scandir_free_partial(names, count);
+                errno::set_errno(error);
+            }
             return -1;
         }
         unsafe { errno::set_errno(saved_errno) };

@@ -377,6 +377,68 @@ static void *traversal_worker(void *ignored)
     return (void *)(uintptr_t)1;
 }
 
+static int scandir_selector_error;
+
+static int errno_reading_select(const struct dirent *entry)
+{
+    if (errno != E2BIG)
+        scandir_selector_error = errno ? errno : -1;
+    errno = EIO;
+    return entry->d_name[0] != '.';
+}
+
+/* scandir's stream and list are private until it returns. Musl keeps a pending
+ * cancellation away from both, so the request must reach the thread's next
+ * cancellation point with the whole list in hand. */
+static void *scandir_worker(void *ignored)
+{
+    struct dirent **entries = NULL;
+    int count;
+
+    (void)ignored;
+    pthread_cleanup_push(traversal_cleanup, NULL);
+    pthread_cancel(pthread_self());
+    count = scandir("/work/traversal", &entries, NULL, alphasort);
+    if (count != 4 || strcmp(entries[2]->d_name, "root") != 0 ||
+        strcmp(entries[3]->d_name, "sub") != 0)
+        atomic_store(&cancellation_worker_failure, 1);
+    else
+        atomic_store(&cancellation_release, 1);
+    while (count > 0)
+        free(entries[--count]);
+    free(entries);
+    pthread_testcancel();
+    pthread_cleanup_pop(0);
+    return (void *)(uintptr_t)1;
+}
+
+static int scandir_case(void)
+{
+    struct dirent **entries = NULL;
+    void *worker_result = NULL;
+    pthread_t worker;
+
+    /* A selector sees the caller's errno, and what it leaves there is not an
+     * error of the scan. */
+    scandir_selector_error = 0;
+    errno = E2BIG;
+    CHECK(scandir("/work/traversal", &entries, errno_reading_select, alphasort) == 2);
+    CHECK(errno == E2BIG && scandir_selector_error == 0);
+    free(entries[0]);
+    free(entries[1]);
+    free(entries);
+
+    atomic_store(&cancellation_release, 0);
+    atomic_store(&cancellation_cleanup, 0);
+    atomic_store(&cancellation_worker_failure, 0);
+    CHECK(pthread_create(&worker, NULL, scandir_worker, NULL) == 0);
+    CHECK(pthread_join(worker, &worker_result) == 0);
+    CHECK(worker_result == PTHREAD_CANCELED && atomic_load(&cancellation_cleanup) == 1 &&
+          atomic_load(&cancellation_release) == 1 &&
+          atomic_load(&cancellation_worker_failure) == 0);
+    return 0;
+}
+
 static int traversal_case(void)
 {
     pthread_t worker;
@@ -430,6 +492,8 @@ static int traversal_case(void)
     CHECK(pthread_join(worker, &worker_result) == 0);
     CHECK(worker_result == PTHREAD_CANCELED && atomic_load(&cancellation_cleanup) == 1 &&
           atomic_load(&cancellation_worker_failure) == 0);
+    if (scandir_case() != 0)
+        return -1;
     puts("traversal ok");
     return 0;
 }
