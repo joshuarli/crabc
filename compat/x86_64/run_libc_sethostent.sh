@@ -70,7 +70,7 @@ assert_static_candidate_closure() {
     local relocations="$work_dir/$label-relocations"
     local disassembly="$work_dir/$label-disassembly"
 
-    readelf --symbols --wide "$candidate_path" >"$symbols"
+    linked_symbols "$candidate_path" >"$symbols"
     readelf --program-headers --wide "$candidate_path" >"$headers"
     readelf --sections --wide "$candidate_path" >"$sections"
     readelf --dynamic --wide "$candidate_path" >"$dynamic" || true

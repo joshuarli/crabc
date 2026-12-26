@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 58
+Next: 59
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -119,11 +119,20 @@ Next: 58
 - **Fix with:** root-cause
 - **Effort:** S
 
-### CRAB-53 · P2 · Standalone `libc-*` checks fail on main
+### CRAB-53 · P2 · A third of the standalone `libc-*` checks fail on main
 
 - **Area:** Qualification
-- **Where:** compat/x86_64/run_libc_*.sh, compat/x86_64/source_runtime_libc.sh
-- **Problem:** Eight of eight sampled `./scripts/dev-x86_64.sh libc-*` commands exit 1 at `9beb7831a`: byte-strings, ctype, dn-expand, inet-address, qsort, resolver-runtime, stateful-byte-strings and strtok. They fail on symbol and link rules before or instead of comparing behavior. For example, the objects refer to Rust's debug precondition checks, or `inet_aton` is no longer weak. No gate runs these commands, and `parity.toml` cites them as native evidence.
-- **Recommendation:** Run all of them once and list which fail. Then retire the ones whose cases an installed-product gate runs, and repair or relabel the rest.
+- **Where:** compat/x86_64/run_libc_*.sh, compat/x86_64/parity.toml
+- **Problem:** 121 of the 361 `./scripts/dev-x86_64.sh libc-*` commands still fail. About 90 ask the linked program for a global or weak name. mold, the final linker since `aca88c62c`, makes every name in a static program local. 11 find an unresolved name; seven of the 361 fail to link; four fail in the pinned musl program before Crabc runs; two reject `exp10l`, which the archive now exports. `parity.toml` records the failing commands as `verified`.
+- **Recommendation:** Repair one group at a time, starting with the binding checks. Test each repaired check against a break of what it guards. Correct the `parity.toml` states of the commands that still fail.
 - **Fix with:** test-audit
 - **Effort:** L
+
+### CRAB-58 · P2 · No hosted job runs the standalone `libc-*` checks
+
+- **Area:** Qualification
+- **Where:** .github/workflows/ci.yml, scripts/dev-x86_64.sh
+- **Problem:** No workflow runs any of the 361 commands, and 329 of them failed on 2026-12-26 without a red run. The failures hid two wrong math results, CRAB-56 and CRAB-57.
+- **Recommendation:** Run the passing commands in a hosted job. All 361 take about 25 minutes with six at a time on one machine, so consider a schedule, or a sample per change.
+- **Fix with:** none
+- **Effort:** M

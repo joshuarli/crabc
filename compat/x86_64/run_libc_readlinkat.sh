@@ -63,7 +63,7 @@ assert_static_closure() {
     local disassembly_path="$work_dir/candidate-disassembly"
     local errno_disassembly="$work_dir/candidate-errno-disassembly"
 
-    readelf --symbols --wide "$candidate_path" >"$symbols_path"
+    linked_symbols "$candidate_path" >"$symbols_path"
     readelf --program-headers --wide "$candidate_path" >"$headers_path"
     readelf --dynamic --wide "$candidate_path" >"$dynamic_path" || true
     readelf --relocs --wide "$candidate_path" >"$relocs_path"

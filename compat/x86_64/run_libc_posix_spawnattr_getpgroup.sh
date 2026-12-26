@@ -183,7 +183,7 @@ fi
     compat/x86_64/libc_posix_spawnattr_getpgroup_start.S "$selected_archive" \
     -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

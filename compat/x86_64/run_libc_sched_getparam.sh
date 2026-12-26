@@ -158,7 +158,7 @@ assert_musl_enosys_boundary "$archive" "$work_dir/archive-sched-getparam-disasse
     compat/x86_64/libc_sched_getparam_probe.c \
     compat/x86_64/libc_sched_getparam_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

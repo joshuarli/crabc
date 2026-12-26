@@ -126,7 +126,7 @@ build_candidate "$synthetic_at_secure_cleared" \
     -DCRABC_SECURE_ENVIRONMENT_SYNTHETIC \
     -DCRABC_SECURE_ENVIRONMENT_SYNTHETIC_AT_SECURE_CLEARED
 
-readelf --symbols --wide "$candidate" >"$work_dir/candidate-symbols"
+linked_symbols "$candidate" >"$work_dir/candidate-symbols"
 readelf --program-headers --wide "$candidate" >"$work_dir/candidate-program-headers"
 readelf --dynamic --wide "$candidate" >"$work_dir/candidate-dynamic" || true
 readelf --relocs --wide "$candidate" >"$work_dir/candidate-relocations"

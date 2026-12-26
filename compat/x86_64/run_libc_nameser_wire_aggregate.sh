@@ -198,7 +198,7 @@ selected_member="$(extract_selected_member "$archive" "$selected_members" \
     compat/x86_64/libc_nameser_wire_aggregate_start.S "$selected_member" "$archive" \
     -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

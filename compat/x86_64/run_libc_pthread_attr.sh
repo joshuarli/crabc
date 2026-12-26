@@ -159,7 +159,7 @@ PY_BOUNDARY
     compat/x86_64/libc_pthread_attr_probe.c \
     compat/x86_64/libc_pthread_attr_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
@@ -224,7 +224,7 @@ cp "$worker_start" "$work_dir/worker-start.S"
     "$worker_source" "$worker_start" "$archive" -o "$worker_candidate"
 readelf --file-header --program-headers --wide "$worker_reference" >"$work_dir/worker-musl-elf.txt"
 readelf --file-header --program-headers --wide "$worker_candidate" >"$work_dir/worker-crabc-elf.txt"
-readelf --symbols --wide "$worker_candidate" >"$work_dir/worker-crabc-symbols.txt"
+linked_symbols "$worker_candidate" >"$work_dir/worker-crabc-symbols.txt"
 readelf --dynamic --wide "$worker_candidate" >"$work_dir/worker-crabc-dynamic.txt" || true
 if grep -Eq 'Requesting program interpreter|INTERP' "$work_dir/worker-crabc-elf.txt" ||
     grep -Eq 'NEEDED' "$work_dir/worker-crabc-dynamic.txt"; then

@@ -161,7 +161,7 @@ assert_affinity_boundary "$archive" "$work_dir/archive-sched-setaffinity-disasse
     compat/x86_64/libc_sched_setaffinity_probe.c \
     compat/x86_64/libc_sched_setaffinity_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

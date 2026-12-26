@@ -225,7 +225,7 @@ candidate_link=("$ORACLE_CC" -fuse-ld=bfd -std=c11 -D_GNU_SOURCE -DCRABC_MATH_LO
 	compat/x86_64/libc_math_long_double_completion_start.S "$archive" -o "$candidate")
 record_math_argv "$work_dir/consumer-link.argv.json" "${candidate_link[@]}"
 "${candidate_link[@]}"
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 awk '$4 == "FUNC" && ($5 == "GLOBAL" || $5 == "WEAK") { print $8 }' \
 	"$candidate_symbols" | LC_ALL=C sort -u >"$candidate_functions"
 printf '%s\n' "${CANDIDATE_FUNCTIONS[@]}" | LC_ALL=C sort -u >"$expected_candidate_functions"
@@ -303,7 +303,7 @@ record_math_argv "$work_dir/aggregate-link.argv.json" "${aggregate_link[@]}"
 aggregate_localize=(objcopy --wildcard '--localize-symbol=_R*' '--localize-symbol=_ZN*' "$aggregate_candidate")
 record_math_argv "$work_dir/aggregate-localize.argv.json" "${aggregate_localize[@]}"
 "${aggregate_localize[@]}"
-readelf --symbols --wide "$aggregate_candidate" >"$aggregate_symbols"
+linked_symbols "$aggregate_candidate" >"$aggregate_symbols"
 readelf --program-headers --wide "$aggregate_candidate" >"$aggregate_headers"
 readelf --dynamic --wide "$aggregate_candidate" >"$aggregate_dynamic" || true
 readelf --relocs --wide "$aggregate_candidate" >"$aggregate_relocs"

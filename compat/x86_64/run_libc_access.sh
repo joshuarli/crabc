@@ -66,7 +66,7 @@ assert_static_closure() {
     local disassembly_path="$work_dir/${label}-disassembly"
     local errno_disassembly="$work_dir/${label}-errno-disassembly"
 
-    readelf --symbols --wide "$candidate_path" >"$symbols_path"
+    linked_symbols "$candidate_path" >"$symbols_path"
     readelf --program-headers --wide "$candidate_path" >"$headers_path"
     readelf --dynamic --wide "$candidate_path" >"$dynamic_path" || true
     readelf --relocs --wide "$candidate_path" >"$relocs_path"
@@ -219,7 +219,7 @@ fi
     compat/x86_64/libc_access_probe.c compat/x86_64/libc_access_start.S \
     "$archive" -o "$candidate"
 assert_static_closure "$candidate" candidate
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 for symbol in __errno_location access faccessat euidaccess eaccess; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" ||
         fail "candidate lacks ${symbol}"
@@ -243,7 +243,7 @@ grep -Fq '%r10' "$faccessat_disassembly" ||
     compat/x86_64/libc_access_probe.c compat/x86_64/libc_access_start.S \
     "$archive" -o "$candidate_override"
 assert_static_closure "$candidate_override" candidate-override
-readelf --symbols --wide "$candidate_override" >"$override_symbols"
+linked_symbols "$candidate_override" >"$override_symbols"
 assert_strong_eaccess_override "$override_symbols" candidate-override
 "$candidate_override" || fail "freestanding eaccess override fixture failed"
 

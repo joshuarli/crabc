@@ -168,6 +168,9 @@ DERIVED_PROFILE: dict[str, object] = {
 SUPPORTED_EXTERN_MODIFIERS = {(), ("priv",), ("noprelude", "nounused")}
 # Unmerged codegen-unit ceiling for the dev profile; see build().
 DEV_CODEGEN_UNITS = 65536
+# The checks that use this archive read its machine code and its symbols, so it is
+# optimized unless a caller's environment asks for another level.
+DEV_OPT_LEVEL = "2"
 
 
 class ClosureError(RuntimeError):
@@ -1464,6 +1467,7 @@ def build(arguments: argparse.Namespace, *, c_allocator_flags: Sequence[str] | N
         # member per module; rustc never splits a module to reach it.
         "CARGO_PROFILE_DEV_CODEGEN_UNITS": str(DEV_CODEGEN_UNITS),
         "CARGO_PROFILE_DEV_DEBUG": "0",
+        "CARGO_PROFILE_DEV_OPT_LEVEL": base_environment.get("CARGO_PROFILE_DEV_OPT_LEVEL", DEV_OPT_LEVEL),
         "CARGO_TARGET_DIR": str(target),
         "CARGO_TERM_COLOR": "never",
         "CARGO_ENCODED_RUSTFLAGS": "\x1f".join(flags),

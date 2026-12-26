@@ -266,7 +266,7 @@ fi
     -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding \
     -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     "$FIXTURE_SOURCE" "$START_SOURCE" "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"
+linked_symbols "$candidate" >"$symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"

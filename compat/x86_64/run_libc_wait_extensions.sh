@@ -118,7 +118,7 @@ fi
     -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     compat/x86_64/libc_wait_extensions_probe.c \
     compat/x86_64/libc_wait_extensions_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"
+linked_symbols "$candidate" >"$symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocations"

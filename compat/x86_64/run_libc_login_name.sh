@@ -84,7 +84,7 @@ done
 
 symbols="$work_dir/candidate-symbols"; headers="$work_dir/program-headers"
 dynamic="$work_dir/dynamic"; relocs="$work_dir/relocations"; disassembly="$work_dir/disassembly"
-readelf --symbols --wide "$candidate" >"$symbols"
+linked_symbols "$candidate" >"$symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"

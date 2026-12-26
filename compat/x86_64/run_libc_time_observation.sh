@@ -108,7 +108,7 @@ fi
     -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     compat/x86_64/libc_time_observation_probe.c \
     compat/x86_64/libc_time_observation_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$work_dir/candidate-symbols"
+linked_symbols "$candidate" >"$work_dir/candidate-symbols"
 readelf --program-headers --wide "$candidate" >"$work_dir/candidate-program-headers"
 readelf --dynamic --wide "$candidate" >"$work_dir/candidate-dynamic" || true
 readelf --relocs --wide "$candidate" >"$work_dir/candidate-relocations"

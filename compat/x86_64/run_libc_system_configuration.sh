@@ -92,7 +92,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|
 fi
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_SYSTEM_CONFIGURATION_FREESTANDING -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined compat/x86_64/libc_system_configuration_probe.c compat/x86_64/libc_system_configuration_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$work_dir/candidate-symbols"
+linked_symbols "$candidate" >"$work_dir/candidate-symbols"
 readelf --program-headers --wide "$candidate" >"$work_dir/candidate-program-headers"
 readelf --dynamic --wide "$candidate" >"$work_dir/candidate-dynamic" || true
 readelf --relocs --wide "$candidate" >"$work_dir/candidate-relocations"

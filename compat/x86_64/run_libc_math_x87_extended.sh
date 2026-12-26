@@ -89,7 +89,7 @@ done
 	-Wl,--gc-sections \
 	compat/x86_64/libc_math_x87_extended_probe.c \
 	compat/x86_64/libc_math_x87_extended_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"
+linked_symbols "$candidate" >"$symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"

@@ -65,6 +65,17 @@ build_source_runtime_libc() {
     rm -rf -- "$private"
 }
 
+# Print `readelf --symbols --wide` of a linked file, without the four LOCAL rows
+# that mold writes for itself in every static link. Three are undefined and one
+# has type TLS, so a check for unresolved symbols or for TLS would take them for
+# the program's own. MOLD_SYNTHETIC_UNDEFINED in static_product_contract.py holds
+# the same three undefined names.
+linked_symbols() {
+    readelf --symbols --wide "$1" |
+        awk '!($5 == "LOCAL" && (($7 == "UND" && ($8 == "_PROCEDURE_LINKAGE_TABLE_" || $8 == "__rela_iplt_start" || $8 == "__rela_iplt_end")) ||
+                                 $8 == "_TLS_MODULE_BASE_"))'
+}
+
 source_runtime_expected_static_surface() {
     local contract="$1" output="$2" arch="$3"
     {

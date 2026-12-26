@@ -230,7 +230,7 @@ mapfile -t resolver_data_members < <(archive_members_for_symbol "$resolver_archi
     -Wl,--gc-sections -Wl,-Map,"$candidate_map" "$PROBE" "$START" \
     "$featured_archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

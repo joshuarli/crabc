@@ -177,7 +177,7 @@ python3 "$source_runtime_helper" audit-final-link \
     --receipt "$source_runtime_receipt" --candidate "$candidate" \
     --link-map "$link_map" --trace "$link_trace" --label legacy-misc
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"
 readelf --sections --wide "$candidate" >"$candidate_sections"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

@@ -144,7 +144,7 @@ grep -Eq '[[:space:]]W[[:space:]]pow10f$' "$archive_symbols" ||
 	-fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
 	-Wl,--gc-sections compat/x86_64/libc_math_exp10f_probe.c \
 	compat/x86_64/libc_math_exp10f_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"

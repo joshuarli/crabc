@@ -181,8 +181,8 @@ fi
     compat/x86_64/libc_pthread_create_join_tls_start.S "$archive" \
     -o "$candidate_membarrier_override"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
-readelf --symbols --wide "$candidate_membarrier_override" >"$candidate_membarrier_override_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate_membarrier_override" >"$candidate_membarrier_override_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"

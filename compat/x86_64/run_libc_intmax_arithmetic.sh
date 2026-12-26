@@ -55,7 +55,7 @@ for symbol in imaxabs imaxdiv; do grep -Eq "[[:space:]][TW][[:space:]]${symbol}$
 # `strtoimax`/`strtoumax` belong to the separately selected integer-parsing
 # artifact in this shared archive, rather than to this intmax-arithmetic fixture.
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_INTMAX_ARITHMETIC_FREESTANDING -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined compat/x86_64/libc_intmax_arithmetic_probe.c compat/x86_64/libc_intmax_arithmetic_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"; readelf --dynamic --wide "$candidate" >"$dynamic" || true; readelf --relocs --wide "$candidate" >"$relocs"; objdump -d "$candidate" >"$disassembly"
+linked_symbols "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"; readelf --dynamic --wide "$candidate" >"$dynamic" || true; readelf --relocs --wide "$candidate" >"$relocs"; objdump -d "$candidate" >"$disassembly"
 for symbol in imaxabs imaxdiv; do grep -Eq "[[:space:]]${symbol}$" "$symbols" || fail "candidate lacks $symbol"; done
 if awk '$7 == "UND" && NF >= 8 { print }' "$symbols" | grep . >/dev/null; then fail "candidate has unresolved symbols"; fi
 if grep -Eq 'Requesting program interpreter|INTERP|NEEDED' "$headers" "$dynamic"; then fail "candidate is dynamic"; fi

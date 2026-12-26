@@ -287,9 +287,9 @@ grep -Fq '__libc_start_main' "$without_archive_log" ||
     "$crt_dir/rcrt1.o" "$crt_dir/crti.o" "$stdio_exit_override_probe_object" "$peer_object" \
     "$archive" "$crt_dir/crtn.o" -o "$candidate_stdio_exit_override"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
-readelf --symbols --wide "$candidate_ssp_override" >"$candidate_ssp_override_symbols"
-readelf --symbols --wide "$candidate_stdio_exit_override" >"$candidate_stdio_exit_override_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate_ssp_override" >"$candidate_ssp_override_symbols"
+linked_symbols "$candidate_stdio_exit_override" >"$candidate_stdio_exit_override_symbols"
 readelf --file-header --wide "$candidate" >"$candidate_file_header"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

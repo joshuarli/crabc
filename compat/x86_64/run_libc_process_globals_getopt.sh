@@ -184,7 +184,7 @@ fi
     -Wl,--no-undefined compat/x86_64/libc_process_globals_getopt_probe.c \
     compat/x86_64/libc_process_globals_getopt_start.S "$archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --file-header --wide "$candidate" >"$candidate_file_header"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true

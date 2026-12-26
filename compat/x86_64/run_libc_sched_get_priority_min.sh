@@ -170,7 +170,7 @@ mkdir "$work_dir/owner"
     compat/x86_64/libc_sched_get_priority_min_probe.c \
     compat/x86_64/libc_sched_get_priority_min_start.S "$selected_archive" -o "$candidate"
 
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocations"

@@ -44,7 +44,7 @@ assert_selected_c_abi_surface() {
 assert_static_closure() {
     local candidate_path="$1"
 
-    readelf --symbols --wide "$candidate_path" >"$symbols"
+    linked_symbols "$candidate_path" >"$symbols"
     readelf --program-headers --wide "$candidate_path" >"$headers"
     readelf --dynamic --wide "$candidate_path" >"$dynamic" || true
     readelf --relocs --wide "$candidate_path" >"$relocs"

@@ -119,7 +119,7 @@ done
 	-fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
 	-Wl,--gc-sections compat/x86_64/libc_math_pow_probe.c \
 	compat/x86_64/libc_math_pow_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$headers"
 readelf --dynamic --wide "$candidate" >"$dynamic" || true
 readelf --relocs --wide "$candidate" >"$relocs"
@@ -202,7 +202,7 @@ edge_flags=(-std=c11 -D_GNU_SOURCE -I"$ROOT_DIR/include" -nostdlib -static
 	-o "$edge_reference"
 "$ORACLE_CC" "${edge_flags[@]}" compat/x86_64/libc_math_pow_edges_probe.c \
 	compat/x86_64/libc_math_pow_edges_start.S "$archive" -o "$edge_candidate"
-readelf --symbols --wide "$edge_candidate" >"$work_dir/edge-candidate-symbols"
+linked_symbols "$edge_candidate" >"$work_dir/edge-candidate-symbols"
 readelf --program-headers --wide "$edge_candidate" >"$work_dir/edge-candidate-program-headers"
 readelf --dynamic --wide "$edge_candidate" >"$work_dir/edge-candidate-dynamic" || true
 readelf --relocs --wide "$edge_candidate" >"$work_dir/edge-candidate-relocations"

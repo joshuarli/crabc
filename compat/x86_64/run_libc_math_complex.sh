@@ -62,7 +62,7 @@ done
 # The shared archive ratchet selects `sin` and `sinf` independently. The
 # candidate closure checks below remain the private boundary for this fixture.
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_MATH_COMPLEX_FREESTANDING -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined -Wl,--gc-sections compat/x86_64/libc_math_complex_probe.c compat/x86_64/libc_math_complex_start.S "$archive" -o "$candidate"
-readelf --symbols --wide "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"; readelf --dynamic --wide "$candidate" >"$dynamic" || true; readelf --relocs --wide "$candidate" >"$relocs"; objdump -d "$candidate" >"$disassembly"
+linked_symbols "$candidate" >"$symbols"; readelf --program-headers --wide "$candidate" >"$headers"; readelf --dynamic --wide "$candidate" >"$dynamic" || true; readelf --relocs --wide "$candidate" >"$relocs"; objdump -d "$candidate" >"$disassembly"
 for symbol in __fpclassify __fpclassifyf __fpclassifyl __signbit __signbitf \
 	__signbitl creal crealf creall cimag cimagf cimagl conj conjf conjl \
 	cproj cprojf cprojl; do
