@@ -33,8 +33,11 @@ fi
 # static and dynamic final link below consumes these unchanged object bytes.
 "$provided_dynamic/bin/crabc-cc-dynamic" --dynamic-pie -std=c11 -fno-builtin -c "$ROOT/compat/x86_64/owned_mount_table_probe.c" -o "$work/workload.o"
 sha256sum "$ROOT/compat/x86_64/owned_mount_table_probe.c" "$work/workload.o" >"$work/input.sha256"
+source "$ROOT/compat/x86_64/source_runtime_libc.sh"
 assert_symbols() {
-    readelf --wide "$2" "$1" >"$3"
+    # mold makes every name in a static program local, so read its binding from
+    # the archive that the program was linked with.
+    if [ -n "${4:-}" ]; then linked_symbols "$1" "$4" >"$3"; else readelf --wide "$2" "$1" >"$3"; fi
     python3 -B - "$3" <<'PY'
 from pathlib import Path
 import sys
@@ -53,13 +56,14 @@ run_probe() {
     timeout 30 env -i PATH="$PATH" chroot "$work/root" "$@"
 }
 /usr/local/bin/crabc-x86_64-musl-gcc -static -fno-pie -no-pie "$work/workload.o" -o "$work/root/oracle"
-assert_symbols "$work/root/oracle" --syms "$work/oracle-symbols.txt"
+assert_symbols "$work/root/oracle" --syms "$work/oracle-symbols.txt" /opt/musl-1.2.6/lib/libc.a
 run_probe /oracle >"$work/oracle.stdout" 2>"$work/oracle.stderr"
 if [ "$build_static" -eq 1 ]; then
     assert_symbols "$work/static-sysroot/usr/lib/libc.a" --syms "$work/archive-symbols.txt"
     for mode in static static-pie; do
         "$work/static-sysroot/bin/crabc-cc" "-$mode" "$work/workload.o" -o "$work/root/$mode"
-        assert_symbols "$work/root/$mode" --syms "$work/$mode-symbols.txt"
+        assert_symbols "$work/root/$mode" --syms "$work/$mode-symbols.txt" \
+            "$work/static-sysroot/usr/lib/libc.a"
         run_probe "/$mode" >"$work/$mode.stdout" 2>"$work/$mode.stderr"
         cmp "$work/oracle.stdout" "$work/$mode.stdout"
         cmp "$work/oracle.stderr" "$work/$mode.stderr"
