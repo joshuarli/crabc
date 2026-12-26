@@ -128,15 +128,6 @@ Next: 71
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### CRAB-68 · P3 · A fork waits for every thread already queued at an allocator lock
-
-- **Area:** Fork · C allocator
-- **Where:** libc/src/c_abi/x86_64/allocator_fork_gate.rs (`enter`, `close`), docs/design/allocator.md
-- **Problem:** The fork gate counts a thread from before it asks for an allocator lock, so waiting threads count too. With 32 threads that allocate large blocks, free each other's and start threads on 4 processors, the slowest forks take 48 to 75 ms, against 25 to 42 ms before CRAB-64. In most of them all 32 threads were queued at a lock. The last one had been inside for 27 to 68 ms and used about 0.01 ms of processor time. The median and the 99th percentile didn't change, about 11 and 23 ms.
-- **Recommendation:** Count only threads that hold a lock. On its first lock a thread can try without waiting, and leave the count before it sleeps. After it gets the lock it must count itself again, and give the lock back if a fork is waiting. Check what the child inherits: the lock's waiter count then names vanished threads, which costs a needless wake on each unlock. Measure again with 32 threads before keeping it.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
-
 ### CRAB-69 · P3 · The compile cache dies of a bus error now and then
 
 - **Area:** Tooling · kache 1.0.0
