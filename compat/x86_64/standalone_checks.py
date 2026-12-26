@@ -137,7 +137,8 @@ def main() -> int:
     with ThreadPoolExecutor(arguments.jobs) as pool:
         for command, status, tail in pool.map(lambda name: run(name, logs), commands):
             if (status != 0) == (command in known):
-                print(f"{'ok  ' if status == 0 else 'known failure'} {command}", flush=True)
+                # Print why, so the list can be compared with what this machine saw.
+                print(f"ok   {command}" if status == 0 else f"known failure {command}\n{tail}\n", flush=True)
                 continue
             wrong += 1
             if status == 0:
