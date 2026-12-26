@@ -107,10 +107,12 @@ RECORDS: dict[tuple[str, int], tuple[str, bytes | None]] = {
     # An address with 40 names. Its reply passes the 512-byte UDP limit, so
     # UDP carries TC and the names arrive over TCP.
     ("51.100.51.198.in-addr.arpa.", 12): ("tc-many-ptr", None),
+    # 400 addresses pass the 4,800-byte buffer of a forward lookup.
+    ("many.example.test.", 1): ("tc-many-a", None),
 }
 
 # UDP gets an empty TC reply for these; TCP gets the whole answer.
-COMPLETE_OVER_TCP = ("tc-sequence", "callback-prefix-tcp", "tc-many-ptr")
+COMPLETE_OVER_TCP = ("tc-sequence", "callback-prefix-tcp", "tc-many-ptr", "tc-many-a")
 
 
 def atomic_write_json(path: Path, value: object) -> None:
@@ -320,6 +322,9 @@ def encode_answer(
         return struct.pack("!HHHHHH", identifier, flags, 1, 0, 0, 0) + question_bytes
     if behavior == "tc-many-ptr":
         answers = [answer_record(12, b"\x03n%02d\x07example\x04test\x00" % index) for index in range(40)]
+        return struct.pack("!HHHHHH", identifier, 0x8180, 1, len(answers), 0, 0) + question_bytes + b"".join(answers)
+    if behavior == "tc-many-a":
+        answers = [answer_record(1, bytes((198, 51, 101 + index // 200, 1 + index % 200))) for index in range(400)]
         return struct.pack("!HHHHHH", identifier, 0x8180, 1, len(answers), 0, 0) + question_bytes + b"".join(answers)
     if behavior.startswith("callback-order-"):
         return callback_order_answer(question_bytes, identifier, behavior, qtype)

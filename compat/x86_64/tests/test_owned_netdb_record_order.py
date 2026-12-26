@@ -132,6 +132,15 @@ class OwnedNetdbRecordOrderTests(unittest.TestCase):
         self.assertIn(b"n14", tcp[:494])
         self.assertEqual(tcp[494:496], b"\xc0\x0c", "the record after n14 crosses byte 512")
 
+    def test_many_addresses_pass_the_forward_lookup_buffer(self):
+        server = server_module()
+        request = query("many.example.test.", 1)
+        udp = server.encode_answer(request, 0x5411, "many.example.test.", 1)
+        self.assertEqual((udp[2] & 2, udp[6:8]), (2, b"\0\0"))
+        tcp = server.encode_answer(request, 0x5411, "many.example.test.", 1, complete=True)
+        self.assertEqual((tcp[2] & 2, tcp[6:8]), (0, b"\x01\x90"))
+        self.assertGreater(len(tcp), 4800)
+
     def test_selected_batch_keeps_bounded_prefix_before_msg_trunc_tcp_and_exact_echo(self):
         server = server_module()
         mixed = query("batch-mixed.example.test.", 1)

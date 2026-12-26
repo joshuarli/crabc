@@ -389,6 +389,7 @@ def validate_events(events: object, arms: int) -> None:
         ("batch-mixed.example.test.", 1, "tcp"), ("batch-mixed.example.test.", 28, "udp"),
         ("wrong-association.example.test.", 1, "udp"), ("refused.example.test.", 1, "udp"),
         ("47.100.51.198.in-addr.arpa.", 12, "udp"), ("51.100.51.198.in-addr.arpa.", 12, "tcp"),
+        ("many.example.test.", 1, "tcp"),
     )
     for name, qtype, transport in expected:
         count = sum(event.get("name") == name and event.get("qtype") == qtype and event.get("transport") == transport
