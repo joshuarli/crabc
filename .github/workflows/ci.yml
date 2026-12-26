@@ -112,6 +112,22 @@ jobs:
       - name: Load the pinned core image
         if: steps.select.outputs.count != '0'
         run: ./scripts/dev-x86_64.sh ci-image
+      - name: Fetch locked dependencies
+        if: steps.select.outputs.count != '0'
+        run: scripts/lanes/rust-check.sh cargo fetch --locked
+      # The checks build Crabc offline from this directory.
+      - name: Vendor the locked dependencies
+        if: steps.select.outputs.count != '0'
+        run: >-
+          scripts/lanes/rust-check.sh cargo vendor --locked --offline --versioned-dirs
+          /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor > /dev/null
+      # Checks that run side by side would each download it to one file.
+      - name: Fetch the pinned mimalloc archive
+        if: steps.select.outputs.count != '0'
+        run: >-
+          python3 -B -c 'import perf_x86_64 as perf; perf.fetch_archive(perf.load_pin(), offline=False)'
+        env:
+          PYTHONPATH: compat/allocator
       - name: Run the checks
         if: steps.select.outputs.count != '0'
         run: python3 -B compat/x86_64/standalone_checks.py "$SCOPE"
