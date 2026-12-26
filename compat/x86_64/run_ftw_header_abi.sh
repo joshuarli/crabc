@@ -4,7 +4,8 @@
 # Pinned musl 1.2.6 is the declaration/layout oracle. Its ftw declaration is
 # unconditional, and this runner proves the project header retains that
 # visibility alongside nftw's declaration and C++ C linkage. It does not link
-# a crabc archive or claim runtime support.
+# a crabc archive or claim runtime support. --candidate-only runs the same
+# project-header checks without an oracle; it is not a differential receipt.
 set -euo pipefail
 export LC_ALL=C
 
@@ -15,6 +16,7 @@ readonly CANDIDATE_CC=/usr/bin/gcc
 readonly PROJECT_INCLUDE="$ROOT_DIR/include"
 readonly C_PROBE="$ROOT_DIR/compat/x86_64/ftw_header_abi_probe.c"
 readonly CXX_PROBE="$ROOT_DIR/compat/x86_64/ftw_header_abi_probe.cpp"
+readonly EXPECTED_PROFILE_COUNT=9
 readonly -a PROFILES=(c11-gnu cxx17-gnu c11-gnu-largefile cxx17-gnu-largefile c11-strict c11-posix-2008 c11-xopen-700 c11-bsd cxx17-strict)
 
 fail() {
@@ -119,12 +121,23 @@ check_cxx_linkage() {
     fi
 }
 
-[ "$#" -eq 0 ] || fail "usage: $0"
+candidate_only=false
+case "$#:${1-}" in
+    0:) ;;
+    1:--candidate-only) candidate_only=true ;;
+    *) fail "usage: $0 [--candidate-only]" ;;
+esac
 [ "$(uname -s)" = Linux ] || fail "requires native Linux"
 case "$(uname -m)" in x86_64|amd64) ;; *) fail "requires native x86-64" ;; esac
 for tool in env grep mapfile mktemp nm realpath sed uname; do require_tool "$tool"; done
-[ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
+trees=(reference candidate)
+if "$candidate_only"; then
+    trees=(candidate)
+else
+    [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
+fi
 [ -f "$C_PROBE" ] && [ -f "$CXX_PROBE" ] || fail "missing ftw header probe"
+[ "${#PROFILES[@]}" = "$EXPECTED_PROFILE_COUNT" ] || fail "profile roster drifted"
 
 builtin_include="$(run_compiler "$CANDIDATE_CC" -print-file-name=include)"
 case "$builtin_include" in /*) ;; *) fail "raw compiler did not report an absolute builtin include directory" ;; esac
@@ -134,8 +147,9 @@ builtin_include="$(realpath "$builtin_include")"
 work_dir="$(mktemp -d /tmp/crabc-x86-64-ftw-header.XXXXXX)"
 trap 'rm -rf -- "$work_dir"' EXIT
 
+completed=0
 for profile in "${PROFILES[@]}"; do
-    for tree in reference candidate; do
+    for tree in "${trees[@]}"; do
         diagnostic="$work_dir/$tree-$profile.trace"
         object="$work_dir/$tree-$profile.o"
         compile_profile "$tree" "$profile" "$diagnostic" "$object" ||
@@ -144,7 +158,15 @@ for profile in "${PROFILES[@]}"; do
         if profile_is_cxx "$profile"; then
             check_cxx_linkage "$object"
         fi
+        if [ "$tree" = candidate ]; then
+            completed=$((completed + 1))
+        fi
     done
 done
 
-printf 'x86 pinned-musl/project C/C++ ftw header ABI: PASS (9 profiles; unconditional ftw visibility)\n'
+[ "$completed" = "$EXPECTED_PROFILE_COUNT" ] || fail "candidate profile completion drifted"
+if "$candidate_only"; then
+    printf 'x86 project-only C/C++ ftw header ABI: PASS (%s profiles; compile-only; no oracle)\n' "$completed"
+else
+    printf 'x86 pinned-musl/project C/C++ ftw header ABI: PASS (9 profiles; unconditional ftw visibility)\n'
+fi
