@@ -9,7 +9,8 @@
 //!   entries to `FPATAN` and the x87 square-root construction;
 //! - `src/math/x86_64/{exp2l,expl,expm1l}.s` map the exponential block to the
 //!   x87 `F2XM1`/`FSCALE` algorithms, including musl's range and underflow
-//!   handling;
+//!   handling. `expl` carries the range correction in
+//!   `compat/x86_64/math-scalar-corrections.md`;
 //! - `src/math/x86_64/{logl,log1pl,log2l,log10l}.s` map the logarithm block to
 //!   `FYL2X`/`FYL2XP1` with musl's near-zero `log1pl` selection;
 //! - `src/math/x86_64/{floorl,ceill,truncl}.s`, `lrintl.c`, and `llrintl.c`
@@ -316,8 +317,8 @@ expl:
     fldt 8(%rsp)
     mov 16(%rsp), %ax
     or $0x8000, %ax
-    sub $0xbfdf, %ax
-    cmp $45, %ax
+    sub $0xbfe0, %ax
+    cmp $46, %ax
     jbe .Lcrabc_x87_exp_interesting
     test %ax, %ax
     fld1

@@ -33,7 +33,7 @@ from native_arch import native_arch
 
 CASES = ("foundational", "string-memory", "allocator", "fd-filesystem", "stdio-fdopen")
 REQUIRED_HEADERS = {
-    "foundational": ("errno.h", "limits.h", "stdio.h", "stdlib.h", "string.h", "unistd.h"),
+    "foundational": ("errno.h", "fenv.h", "limits.h", "math.h", "stdio.h", "stdlib.h", "string.h", "unistd.h"),
     "string-memory": ("errno.h", "stdio.h", "string.h"),
     "allocator": ("errno.h", "stdio.h", "stdlib.h", "string.h"),
     "fd-filesystem": ("errno.h", "fcntl.h", "stdio.h", "string.h", "sys/stat.h", "unistd.h"),
