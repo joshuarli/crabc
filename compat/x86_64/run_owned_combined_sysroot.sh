@@ -30,9 +30,10 @@ readonly work
 chmod 0755 "$work"
 readonly builder="$ROOT/scripts/build_x86_64_owned_combined_sysroot.py"
 printf 'owned combined sysroot evidence: %s\n' "$work"
-for label in installed second; do
-    python3 -B "$builder" build "$work/$label"
-done
+python3 -B "$builder" build "$work/installed"
+# An empty cache makes the second build compile everything itself.
+mkdir "$work/second.kache"
+CRABC_PRIVATE_KACHE_DIR="$work/second.kache" python3 -B "$builder" build "$work/second"
 python3 -B "$builder" compare "$work/installed" "$work/second"
 python3 -B "$builder" package "$work/installed" "$work/runtime.tar"
 python3 -B "$builder" package "$work/second" "$work/second-runtime.tar"

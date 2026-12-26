@@ -1,14 +1,5 @@
 Prefix: CRAB
-Next: 45
-
-### CRAB-6 · P2 · Unreproduced fork-child SIGEV_THREAD timer wait failure
-
-- **Area:** POSIX timers
-- **Where:** compat/x86_64/owned_posix_timers_probe.c:130 (`wait_count_at`) and :731 (fork-child timer exercise)
-- **Problem:** In the fresh `f402e22c6` candidate, `dynamic-products` failed once on `installed/posix-timers`. The dynamic non-PIE fork child exited 1 after the roughly 2 s callback wait. The same binary passed 400 idle reruns and 300 reruns with every CPU saturated in the pinned image. The identical runtime passed the case six times at `c3fd88bab`. The original logs were collected in disposable scratch. `9965c101d` records the caller, counter, observed and target values, and PID/PPID on failure while preserving the wait bound. The diagnostic regression and ordinary sealed static, static PIE, dynamic PIE and non-PIE workloads passed. The roadmap's F2 record still lists the cause as unresolved.
-- **Recommendation:** Capture the diagnostic output on recurrence and stress the fork-child path with `perf sched` or `strace -f` to distinguish a lost callback from a host scheduling stall. Preserve the bound while investigating a possible race.
-- **Fix with:** root-cause
-- **Effort:** M
+Next: 48
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -38,15 +29,6 @@ Next: 45
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### CRAB-27 · P2 · Dynamic reproducibility build takes the first build's compiled libc from kache
-
-- **Area:** Product reproducibility · qualification
-- **Where:** compat/x86_64/run_materialized_dynamic_sysroot.sh:237–255, scripts/build_x86_64_owned_dynamic_sysroot.py:632, scripts/native_build_tools.py:14–20
-- **Problem:** `dynamic-products` builds `installed` and `second` with the same per-architecture kache directory, then compares their manifests and archives. In the recorded `83e219ecb` run, the second libc build took 18 s on a `local_hit` under the same key `2323d728…` as the first build's 289 s miss. The comparison can pass with only one actual libc compilation. The old static run also observed a miss from a randomized `OUT_DIR` in the source include path. That is a property of that build, not a cache-isolation guarantee.
-- **Recommendation:** For any retained gate that promises independent compilation, isolate the second build's compiler cache or disable the wrapper for that build. Verify that libc compiles again and the products still compare equal. Keep the recorded F3 timing as historical evidence when deciding where this check belongs.
-- **Fix with:** root-cause
-- **Effort:** S
-
 ### CRAB-39 · P2 · Hosted ARM64 qualification lacks the pinned Crabc core image
 
 - **Area:** Native qualification
@@ -64,6 +46,15 @@ Next: 45
 - **Recommendation:** Capture the failed directory syscall, effective identity, path and permissions at the point of failure during native nested runs. Keep the original fixture and require the unmodified test to pass on both providers. Coordinate path diagnostics with XSH.
 - **Fix with:** root-cause
 - **Effort:** M
+
+### CRAB-45 · P3 · The helper archive's reproducibility check can compare a cached object with itself
+
+- **Area:** Compiler helpers · qualification
+- **Where:** builtins/build_x86_64.py:419 (`--verify-reproducible`)
+- **Problem:** The check compiles the same source twice with one kache directory, and the second compile is a `local_hit`. Every build at `f0d0f8391` showed it, with key `0947c93b…`. The provenance still records `"reproducible": true`. The static, dynamic and combined gates compile the helpers again in their second build, so their products are covered. The standalone `builtins/run_x86_64_*.sh` checks are not.
+- **Recommendation:** Give the comparison build a private cache with `CRABC_PRIVATE_KACHE_DIR`. That directory must be below `.work`, and some callers write their output elsewhere, so choose its place first. Verify that the second compile is a `miss` and the archives still match.
+- **Fix with:** root-cause
+- **Effort:** S
 
 ### CRAB-26 · P3 · Ledger receipt replay depends on .work/<arch>/tmp and fails in promotion-closure
 
@@ -97,7 +88,7 @@ Next: 45
 - **Area:** Qualification harness
 - **Where:** compat/x86_64/owned_text_math_locale_stdio_family.py:957 and :978, compat/x86_64/owned_regex_component_receipt.py:537, compat/x86_64/crabc_cc_owned_dynamic.py:26, compat/x86_64/crabc_cc_static.py:32, compat/x86_64/run_materialized_dynamic_sysroot.sh:245–246
 - **Problem:** The F3 wall-time findings in PR #26 identified repeat work that carries a qualification obligation. The retained text collector still validates the matrix at entry and again before publication. The regex reader still replays the oracle, the compiler drivers suppress bytecode writes, and the dynamic comparison still builds serially. The old call counts and timings describe the F3 candidate. Current costs for the retained paths are unmeasured here.
-- **Recommendation:** Measure retained steps that affect native consumer acceptance. Before removing any work, identify the receipt, oracle, or publication guarantee it provides and preserve its evidence. Coordinate any change to the dynamic comparison with CRAB-27.
+- **Recommendation:** Measure retained steps that affect native consumer acceptance. Before removing any work, identify the receipt, oracle, or publication guarantee it provides and preserve its evidence. The second dynamic build must keep its private compiler cache.
 - **Fix with:** architect
 - **Effort:** M
 
@@ -137,3 +128,20 @@ Next: 45
 - **Fix with:** none
 - **Effort:** M
 
+### CRAB-46 · P3 · The pinned raise-race case hangs on a busy machine
+
+- **Area:** Signal qualification
+- **Where:** compat/x86_64/run_owned_signal_handler_fork.sh:89 and :132, with libc-test `src/regression/raise-race.c`
+- **Problem:** The upstream test checks `child` once, after its raise loop. If a fork signal arrives later, the new child goes on into the parent's `while (c1 < 100)` and spins forever, and its parent waits for it until the runner's 30-second limit. The orphaned children keep spinning and slow the next case. With twelve copies on four processors, pinned musl hung in 27 of 37 runs, `f0d0f8391` in 28 of 35 and the CRAB-6 fix in 28 of 34. It passes on a quiet machine.
+- **Recommendation:** Keep the pinned source. Run this case without other load, or have the runner tell this hang from a product failure by first repeating it with the oracle. End the leftover children after a timeout. Do not accept a timeout as a pass.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### CRAB-47 · P2 · The dynamic gate cannot pass because pinned Alpine packages need functions the scope cut removed
+
+- **Area:** Qualification · package corpus
+- **Where:** compat/x86_64/public-surface.toml (`settimeofday`, `shmat`, `shmdt` and `shmget` exclusions), compat/corpus/manifest-x86_64.toml, compat/x86_64/owned_dynamic_qualification.py:128
+- **Problem:** `package-corpus` fails 16 of its 34 workloads, so a complete `materialized-dynamic-sysroot` run exits 1. The loader stops with `reloc` and status 127. Alpine's coreutils 9.11 needs `settimeofday`, and its libcrypto.so.3 needs `shmat`, `shmdt` and `shmget`. The scope cut removed all four from libc. That stops coreutils, curl, openssl and ssh. The other 18 workloads pass. The product at `f0d0f8391` gives the same 34 results.
+- **Recommendation:** This needs a scope decision. Either provide the four functions again, or replace the workloads that need them and state the reduced coverage. Do not make the loader ignore a missing strong symbol. Acceptance: the complete dynamic gate exits 0 on main.
+- **Fix with:** root-cause
+- **Effort:** S

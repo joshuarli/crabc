@@ -22,7 +22,7 @@ compile_and_check_companions() {
     local -a defines scenarios
     for variant in timed-private shared timed-shared fork-shared; do
         defines=()
-        scenarios=(main-entry main-blocked worker-entry worker-blocked main-disabled worker-disabled main-masked worker-masked main-signaled worker-signaled)
+        scenarios=(main-entry main-blocked worker-entry worker-blocked main-disabled worker-disabled main-masked worker-masked main-signaled worker-signaled approach)
         local source="$ROOT/compat/x86_64/owned_pthread_cond_cancel_probe.c"
         case "$variant" in
             timed-private) defines=(-DCRABC_TIMED_CONDITION) ;;

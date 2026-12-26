@@ -3,6 +3,7 @@
 #include <dlfcn.h>
 #include <sys/resource.h>
 #include <pthread.h>
+#include <sched.h>
 #include <signal.h>
 #include <stdatomic.h>
 #include <stdint.h>
@@ -478,6 +479,62 @@ static void kernel_timer(int ordinary_only)
     puts("kernel none/signal/thread-id: lifecycle, delivery, raw-delete errno");
 }
 
+/*
+ * A cancellation request ends one notification. The timer keeps its thread,
+ * so the request must not reach the next notification. On one CPU the woken
+ * notification thread usually finishes its cleanup before pthread_cancel
+ * returns, which exposes a runtime that marks the request again afterwards.
+ */
+static atomic_int canceled_calls, canceled_cleanups, canceled_returns;
+static pthread_t canceled_worker;
+static int canceled_pipe[2];
+static void canceled_cleanup(void *unused) { (void)unused; atomic_fetch_add(&canceled_cleanups, 1); }
+static void canceled_notify(union sigval value)
+{
+    (void)value;
+    pthread_cleanup_push(canceled_cleanup, NULL);
+    if (atomic_load(&canceled_calls) == 0) {
+        canceled_worker = pthread_self();
+        atomic_store(&canceled_calls, 1);
+        char byte; read(canceled_pipe[0], &byte, 1); CHECK(0);
+    }
+    pthread_testcancel();
+    atomic_fetch_add(&canceled_returns, 1);
+    pthread_cleanup_pop(1);
+}
+static void *cancel_notification(void *unused)
+{
+    CHECK(pthread_cancel(canceled_worker) == 0);
+    return unused;
+}
+static void canceled_notification_contract(void)
+{
+    cpu_set_t previous, one;
+    CHECK(sched_getaffinity(0, sizeof previous, &previous) == 0);
+    CPU_ZERO(&one); CPU_SET(sched_getcpu(), &one);
+    CHECK(sched_setaffinity(0, sizeof one, &one) == 0);
+    CHECK(pipe(canceled_pipe) == 0);
+    struct sigevent event = {.sigev_notify = SIGEV_THREAD, .sigev_notify_function = canceled_notify};
+    struct itimerspec arm = {.it_value = {0, 100000}};
+    for (int round = 0; round < 20; ++round) {
+        atomic_store(&canceled_calls, 0); atomic_store(&canceled_cleanups, 0); atomic_store(&canceled_returns, 0);
+        timer_t timer; pthread_t canceler;
+        CHECK(timer_create(CLOCK_MONOTONIC, &event, &timer) == 0);
+        CHECK(timer_settime(timer, 0, &arm, NULL) == 0);
+        wait_count(&canceled_calls, 1);
+        CHECK(pthread_create(&canceler, NULL, cancel_notification, NULL) == 0);
+        CHECK(pthread_join(canceler, NULL) == 0);
+        wait_count(&canceled_cleanups, 1);
+        CHECK(timer_settime(timer, 0, &arm, NULL) == 0);
+        wait_count(&canceled_cleanups, 2);
+        CHECK(atomic_load(&canceled_returns) == 1);
+        CHECK(timer_delete(timer) == 0);
+    }
+    CHECK(close(canceled_pipe[0]) == 0 && close(canceled_pipe[1]) == 0);
+    CHECK(sched_setaffinity(0, sizeof previous, &previous) == 0);
+    puts("canceled notification: the next one on the same thread is not canceled");
+}
+
 /* A thread-directed timer must stay pending on its selected task while that
  * task blocks the signal. A second timer reuses that live task and accumulates
  * periodic overruns before the task accepts its notification. */
@@ -722,11 +779,13 @@ int main(int argc, char **argv)
         overlapping_timer_workers();
         thread_timer_contract();
         pending_delete_contract();
+        canceled_notification_contract();
         puts("owned-posix-timers-ordinary-ok");
         return 0;
     }
     creator_cancellation();
     kernel_timer(0); directed_timer_delivery(); thread_timer(); overlapping_timer_workers(); thread_timer_contract(); pending_delete_contract();
+    canceled_notification_contract();
     pid_t child = fork(); CHECK(child >= 0);
     if (!child) { kernel_timer(0); thread_timer(); _Exit(0); }
     int status; CHECK(waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0);
