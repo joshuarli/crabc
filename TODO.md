@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 71
+Next: 72
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -110,15 +110,6 @@ Next: 71
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-65 · P3 · The native allocator fork check hangs in `synccall-create`
-
-- **Area:** Experimental Rust allocator
-- **Where:** compat/x86_64/owned_native_allocator_fork_probe.c (`synccall_create_scenario`), compat/x86_64/run_owned_native_allocator_fork.sh
-- **Problem:** `owned-native-allocator-fork` never finishes its static `synccall-create` case. On main at `4f40dfa79` it hung in 6 of 6 runs, with and without CRAB-64's change. The case creates threads while others change credentials and send signals. That library contains the experimental Rust allocator. The shipped library finishes the same case, in 0.6 to 9 seconds over 5 runs, and musl in 1.3 to 2.1. The runner allows 30 seconds, so extreme slowness has not been ruled out.
-- **Recommendation:** Run the case without the time limit first, then take the stack of every thread if it still doesn't finish.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
-
 ### CRAB-69 · P3 · The compile cache dies of a bus error now and then
 
 - **Area:** Tooling · kache 1.0.0
@@ -135,4 +126,13 @@ Next: 71
 - **Problem:** BusyBox 1.37.0-r31 imports 13 functions that the scope cut removed, so `/bin/busybox` ends with `reloc` and status 127: `adjtimex`, `crypt`, `ether_aton_r`, `ether_hostton`, `getusershell`, `msgctl`, `msgget`, `ns_initparse`, `ns_name_uncompress`, `ns_parserr`, `semget`, `semop` and `shmctl`. BusyBox is Alpine's shell and most of its basic commands, so an ordinary Alpine system can't run on Crabc. None of the 34 pinned workloads runs it. Every other pinned package has what it needs.
 - **Recommendation:** This needs a scope decision by the owner. Either bring the 13 back as musl has them, which adds password hashing and message queues again, or state in `docs/scope.md` that Crabc doesn't support Alpine's BusyBox.
 - **Fix with:** none
+- **Effort:** M
+
+### CRAB-71 · P2 · Many `owned-*` checks run nowhere automatically
+
+- **Area:** Qualification
+- **Where:** scripts/dev-x86_64.sh (the `owned-*` commands), .github/workflows/
+- **Problem:** The usage text offers 103 `owned-*` checks. 49 of them are neither in a hosted job nor in the dynamic product set. Run once on 2026-12-26, seven were broken themselves: two could not start, one stopped a slow run as a hang, and four misread or never loaded the reader for mold's symbol table. `owned-static-replacement` had hidden a link failure in the library (CRAB-66). Nobody noticed any of them.
+- **Recommendation:** Run the 30 or so that need no input on a schedule, or for changes to `libc/` and their own files, as the standalone checks do. Together they took 52 minutes of run time on a busy machine with 4 processors. Five more only need a static and a dynamic sysroot, which one build can give them. Leave out what a hosted runner can't do: `owned-calendar-component` downloads the IANA archives, and `owned-resolver-network` needs IPv6.
+- **Fix with:** test-audit
 - **Effort:** M
