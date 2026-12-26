@@ -164,6 +164,21 @@ exec {rustc} "$@"
                 consumer.build_crt(self.scratch, consumer.deterministic_environment(Path(objdump).parent))
             self.assertEqual(results, ["local_hit"] * 5 + ["miss"] * 5)
 
+    def test_the_memory_leaf_is_compared_with_a_second_compile(self) -> None:
+        cache = self.scratch / "cache"
+        cache.mkdir()
+        with mock.patch.dict(os.environ, {tools.PRIVATE_CACHE: str(cache)}):
+            environment = consumer.deterministic_environment(Path("/usr/bin"))
+            results, recorded = self.recorder(consumer.command_record, 1)
+            for first in ("miss", "local_hit"):
+                work = self.scratch / first
+                work.mkdir()
+                results.clear()
+                with mock.patch.object(consumer, "command_record", recorded):
+                    # The symbol inspections after the two compiles run no compiler.
+                    consumer.build_memory_leaf(work, environment, {"nm": helpers.tool("llvm-nm")})
+                self.assertEqual(results[:2], [first, "miss"])
+
 
 if __name__ == "__main__":
     unittest.main()

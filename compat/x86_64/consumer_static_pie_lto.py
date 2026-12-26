@@ -17,6 +17,7 @@ with mold, inspected, and executed natively. It cannot promote
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -466,7 +467,8 @@ def build_memory_leaf(
     """Build the already-selected crabc C bulk-memory leaf as one closed object."""
 
     primary = work / "crabc-memory.o"
-    comparison = work / "crabc-memory-comparison.o"
+    comparison = work / "memory-comparison" / primary.name
+    comparison.parent.mkdir()
     commands: list[dict[str, object]] = []
     for output in (primary, comparison):
         command = [
@@ -487,7 +489,9 @@ def build_memory_leaf(
             str(MEMORY_PROBE),
             "-o", str(output),
         ]
-        record = command_record(command, environment=environment)
+        # Only an empty cache makes the comparison a second compile.
+        with native_build_tools.fresh_cache() if output == comparison else contextlib.nullcontext():
+            record = command_record(command, environment={**environment, **native_build_tools.environment()})
         require_success(record, "crabc x86 bulk-memory leaf")
         commands.append(record)
     if primary.read_bytes() != comparison.read_bytes():
