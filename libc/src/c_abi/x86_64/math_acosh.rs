@@ -13,7 +13,9 @@
 //! - `src/math/acosh.c` and `src/math/acoshf.c` retain musl's distinct
 //!   binary64/binary32 raw classification, below-one domain, near-one
 //!   `log1p`/square-root, middle-range logarithmic, and large-input paths
-//!   without promoting the public `float` boundary.
+//!   without promoting the public `float` boundary. One edit departs from the
+//!   release, as in the later musl snapshot: a negative argument returns NaN at
+//!   once, so it raises invalid without inexact.
 //! - `src/math/{log,logf,log1p,log1pf,sqrt,sqrtf}.c` provide the exact
 //!   logarithm, near-one reconstruction, and square-root calls made by the
 //!   public entries.

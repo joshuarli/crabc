@@ -49,6 +49,8 @@ acosh:
 	movq	%xmm0, %rax
 	subq	$24, %rsp
 	movapd	%xmm0, %xmm1
+	testq	%rax, %rax
+	js	.Lcrabc_x86_math_acosh_src_math_acosh_8
 	shrq	$52, %rax
 	testb	$4, %ah
 	je	.Lcrabc_x86_math_acosh_src_math_acosh_6
@@ -87,6 +89,11 @@ acosh:
 	subsd	%xmm1, %xmm2
 	movapd	%xmm2, %xmm0
 	jmp	crabc_x86_math_acosh_provider_log@PLT
+.Lcrabc_x86_math_acosh_src_math_acosh_8:
+	subsd	%xmm0, %xmm0
+	divsd	%xmm0, %xmm0
+	addq	$24, %rsp
+	ret
 	.size	acosh, .-acosh
 	.section	.rodata.cst8.crabc_x86_math_acosh_src_math_acosh,"aM",@progbits,8
 	.align 8
@@ -107,6 +114,8 @@ acoshf:
 	movd	%xmm0, %eax
 	subq	$24, %rsp
 	movaps	%xmm0, %xmm1
+	testl	%eax, %eax
+	js	.Lcrabc_x86_math_acosh_src_math_acoshf_8
 	testl	$1073741824, %eax
 	je	.Lcrabc_x86_math_acosh_src_math_acoshf_6
 	cmpl	$1166016511, %eax
@@ -143,6 +152,11 @@ acoshf:
 	subss	%xmm1, %xmm2
 	movaps	%xmm2, %xmm0
 	jmp	crabc_x86_math_acosh_provider_logf@PLT
+.Lcrabc_x86_math_acosh_src_math_acoshf_8:
+	subss	%xmm0, %xmm0
+	divss	%xmm0, %xmm0
+	addq	$24, %rsp
+	ret
 	.size	acoshf, .-acoshf
 	.section	.rodata.cst4.crabc_x86_math_acosh_src_math_acoshf,"aM",@progbits,4
 	.align 4
