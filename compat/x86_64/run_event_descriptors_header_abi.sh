@@ -8,7 +8,8 @@
 # here is the immediate <fcntl.h> AT_EMPTY_PATH GNU/BSD spelling. This is
 # artifact-local compile-only evidence; it proves no runtime event-descriptor
 # behavior, installed-header completion, family promotion, or public x86
-# support.
+# support. --candidate-only runs the same project checks without an oracle;
+# it is not a differential qualification receipt.
 set -euo pipefail
 export LC_ALL=C
 
@@ -243,14 +244,23 @@ check_cxx_symbols() {
     fi
 }
 
-[ "$#" -eq 0 ] || fail "usage: $0"
+candidate_only=false
+case "$#:${1-}" in
+    0:) ;;
+    1:--candidate-only) candidate_only=true ;;
+    *) fail "usage: $0 [--candidate-only]" ;;
+esac
 require_native_linux_x86_64
 for tool in grep mapfile mktemp nm realpath sed tr uname; do
     require_tool "$tool"
 done
-[ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
+if ! "$candidate_only"; then
+    [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
+fi
 [ -x "$CANDIDATE_CC" ] || fail "missing raw native candidate compiler"
-[ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
+if ! "$candidate_only"; then
+    [ -d "$MUSL_ROOT/include" ] || fail "missing pinned musl include tree"
+fi
 [ -d "$PROJECT_INCLUDE" ] || fail "missing project include tree"
 [ -f "$C_PROBE" ] || fail "missing C eventfd/inotify ABI probe"
 [ -f "$CXX_PROBE" ] || fail "missing C++ eventfd/inotify ABI probe"
@@ -260,7 +270,9 @@ done
 [ "${#AT_EMPTY_PATH_HIDDEN_PROFILES[@]}" = "$EXPECTED_AT_EMPTY_PATH_HIDDEN_PROFILE_COUNT" ] ||
     fail "AT_EMPTY_PATH hidden profile roster drifted"
 
-bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
+if ! "$candidate_only"; then
+    bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
+fi
 
 candidate_compiler_builtin_include="$(run_compiler "$CANDIDATE_CC" -print-file-name=include)"
 case "$candidate_compiler_builtin_include" in
@@ -275,42 +287,60 @@ candidate_compiler_builtin_include="$(realpath "$candidate_compiler_builtin_incl
 work_dir="$(mktemp -d /tmp/crabc-x86-64-event-descriptor-header.XXXXXX)"
 trap 'rm -rf -- "$work_dir"' EXIT
 
+normal_completed=0
 for profile in "${PROFILES[@]}"; do
     reference_trace="$work_dir/$profile.reference.trace"
     candidate_trace="$work_dir/$profile.candidate.trace"
     reference_object="$work_dir/$profile.reference.o"
     candidate_object="$work_dir/$profile.candidate.o"
-    if ! compile_profile reference "$profile" normal "$reference_trace" "$reference_object"; then
-        fail "$profile pinned-musl reference failed: $(first_diagnostic "$reference_trace")"
+    if ! "$candidate_only"; then
+        if ! compile_profile reference "$profile" normal "$reference_trace" "$reference_object"; then
+            fail "$profile pinned-musl reference failed: $(first_diagnostic "$reference_trace")"
+        fi
+        check_trace reference "$profile" "$reference_trace"
     fi
-    check_trace reference "$profile" "$reference_trace"
     if ! compile_profile candidate "$profile" normal "$candidate_trace" "$candidate_object"; then
         fail "$profile project-header candidate failed: $(first_diagnostic "$candidate_trace")"
     fi
     check_trace candidate "$profile" "$candidate_trace"
     case "$profile" in
         cxx17-*)
-            check_cxx_symbols reference "$profile" "$reference_object"
+            if ! "$candidate_only"; then
+                check_cxx_symbols reference "$profile" "$reference_object"
+            fi
             check_cxx_symbols candidate "$profile" "$candidate_object"
             ;;
     esac
+    normal_completed=$((normal_completed + 1))
 done
 
+hidden_completed=0
 for profile in "${AT_EMPTY_PATH_HIDDEN_PROFILES[@]}"; do
     reference_trace="$work_dir/$profile.reference.at-empty-path-hidden.trace"
     candidate_trace="$work_dir/$profile.candidate.at-empty-path-hidden.trace"
     reference_object="$work_dir/$profile.reference.at-empty-path-hidden.o"
     candidate_object="$work_dir/$profile.candidate.at-empty-path-hidden.o"
-    if ! compile_profile reference "$profile" at-empty-path-hidden "$reference_trace" "$reference_object"; then
-        fail "$profile pinned-musl reference did not hide AT_EMPTY_PATH: $(first_diagnostic "$reference_trace")"
+    if ! "$candidate_only"; then
+        if ! compile_profile reference "$profile" at-empty-path-hidden "$reference_trace" "$reference_object"; then
+            fail "$profile pinned-musl reference did not hide AT_EMPTY_PATH: $(first_diagnostic "$reference_trace")"
+        fi
+        check_trace reference "$profile" "$reference_trace"
     fi
-    check_trace reference "$profile" "$reference_trace"
     if ! compile_profile candidate "$profile" at-empty-path-hidden "$candidate_trace" "$candidate_object"; then
         fail "$profile project header did not hide AT_EMPTY_PATH: $(first_diagnostic "$candidate_trace")"
     fi
     check_trace candidate "$profile" "$candidate_trace"
+    hidden_completed=$((hidden_completed + 1))
 done
 
-printf 'x86 pinned-musl/project C/C++ eventfd/inotify ABI matrix: PASS (%s profiles; AT_EMPTY_PATH GNU/BSD=%s strict/POSIX/XOPEN=%s; compile-only)\n' \
-    "$EXPECTED_PROFILE_COUNT" "$EXPECTED_AT_EMPTY_PATH_VISIBLE_PROFILE_COUNT" \
-    "$EXPECTED_AT_EMPTY_PATH_HIDDEN_PROFILE_COUNT"
+[ "$normal_completed" = "$EXPECTED_PROFILE_COUNT" ] || fail "candidate normal profile completion drifted"
+[ "$hidden_completed" = "$EXPECTED_AT_EMPTY_PATH_HIDDEN_PROFILE_COUNT" ] ||
+    fail "candidate hidden profile completion drifted"
+if "$candidate_only"; then
+    printf 'x86 project-only C/C++ eventfd/inotify ABI matrix: PASS (%s profiles; AT_EMPTY_PATH GNU/BSD=%s strict/POSIX/XOPEN=%s; compile-only; no oracle)\n' \
+        "$normal_completed" "$EXPECTED_AT_EMPTY_PATH_VISIBLE_PROFILE_COUNT" "$hidden_completed"
+else
+    printf 'x86 pinned-musl/project C/C++ eventfd/inotify ABI matrix: PASS (%s profiles; AT_EMPTY_PATH GNU/BSD=%s strict/POSIX/XOPEN=%s; compile-only)\n' \
+        "$EXPECTED_PROFILE_COUNT" "$EXPECTED_AT_EMPTY_PATH_VISIBLE_PROFILE_COUNT" \
+        "$EXPECTED_AT_EMPTY_PATH_HIDDEN_PROFILE_COUNT"
+fi
