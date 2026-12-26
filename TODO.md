@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 47
+Next: 48
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -134,5 +134,14 @@ Next: 47
 - **Where:** compat/x86_64/run_owned_signal_handler_fork.sh:89 and :132, with libc-test `src/regression/raise-race.c`
 - **Problem:** The upstream test checks `child` once, after its raise loop. If a fork signal arrives later, the new child goes on into the parent's `while (c1 < 100)` and spins forever, and its parent waits for it until the runner's 30-second limit. The orphaned children keep spinning and slow the next case. With twelve copies on four processors, pinned musl hung in 27 of 37 runs, `f0d0f8391` in 28 of 35 and the CRAB-6 fix in 28 of 34. It passes on a quiet machine.
 - **Recommendation:** Keep the pinned source. Run this case without other load, or have the runner tell this hang from a product failure by first repeating it with the oracle. End the leftover children after a timeout. Do not accept a timeout as a pass.
+- **Fix with:** root-cause
+- **Effort:** S
+
+### CRAB-47 · P2 · The dynamic gate cannot pass because pinned Alpine packages need functions the scope cut removed
+
+- **Area:** Qualification · package corpus
+- **Where:** compat/x86_64/public-surface.toml (`settimeofday`, `shmat`, `shmdt` and `shmget` exclusions), compat/corpus/manifest-x86_64.toml, compat/x86_64/owned_dynamic_qualification.py:128
+- **Problem:** `package-corpus` fails 16 of its 34 workloads, so a complete `materialized-dynamic-sysroot` run exits 1. The loader stops with `reloc` and status 127. Alpine's coreutils 9.11 needs `settimeofday`, and its libcrypto.so.3 needs `shmat`, `shmdt` and `shmget`. The scope cut removed all four from libc. That stops coreutils, curl, openssl and ssh. The other 18 workloads pass. The product at `f0d0f8391` gives the same 34 results.
+- **Recommendation:** This needs a scope decision. Either provide the four functions again, or replace the workloads that need them and state the reduced coverage. Do not make the loader ignore a missing strong symbol. Acceptance: the complete dynamic gate exits 0 on main.
 - **Fix with:** root-cause
 - **Effort:** S
