@@ -3210,6 +3210,21 @@ unsafe fn virtual_range_in_executable_load(phdr: *const u8, phnum: usize, addres
     false
 }
 
+/// Whether `address` lies in an executable segment of `owner` or of any other
+/// loaded object. A constructor or destructor entry can name a global function,
+/// and then the program or an earlier library may provide it, as lvm does for
+/// libdevmapper's. musl calls whatever address the relocation left there.
+///
+/// # Safety
+/// The program headers of `owner` and of every object must be mapped.
+unsafe fn callback_in_executable_load(objects: &[Object], owner: &Object, address: usize) -> bool {
+    core::iter::once(owner).chain(objects).any(|object| {
+        (address as u64).checked_sub(object.base).is_some_and(|offset| {
+            address != 0 && unsafe { virtual_range_in_executable_load(object.phdr, object.phnum, offset, 1) }
+        })
+    })
+}
+
 impl SymbolLookupTable {
     fn symbol_count(self) -> usize {
         match self {
