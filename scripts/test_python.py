@@ -5,7 +5,8 @@ The runner deliberately has a small surface: select every tracked
 ``test_*.py`` and ``test-*.xsh`` module, a directory of them, or one or more
 files, then each ordinary file gets one worker process. An XSH module sits
 directly in a ``tests/`` directory, runs under the ``xsht`` of a crabc image,
-and is skipped with the reason elsewhere. Modules listed in CASE_SHARDED_MODULES
+and is skipped with the reason elsewhere. The tests of the image's own build
+tools run outside the image, under ``bootstrap/xsht``. Modules listed in CASE_SHARDED_MODULES
 are bounded into selected-case workers by default. This keeps module globals,
 patches, and ``tempfile`` state from leaking between tests without making the
 suite depend on a test framework.
@@ -55,6 +56,9 @@ LOG_TAIL_BYTES: Final = 64 * 1024
 PYTHON_TEST_PATTERN: Final = "test_*.py"
 XSH_TEST_PATTERN: Final = "test-*.xsh"
 XSH_TEST_DIRECTORY: Final = "tests"
+# These tools build the image, so they use the XSH that bootstrap/ pins and not
+# the older one inside the image.
+IMAGE_TOOLS: Final = REPOSITORY_ROOT / "docker/image"
 RESULT_PREFIX: Final = "CRABC_PYTHON_TEST_RESULT "
 PROGRESS_PREFIX: Final = "CRABC_PYTHON_TEST_PROGRESS "
 PARITY_LEDGER_TEST_MODULE: Final = "compat/x86_64/tests/test_parity_ledger.py"
@@ -366,7 +370,7 @@ def required_environment(module: Path) -> TestEnvironment | None:
     """Read a module's top-level TEST_ENVIRONMENT literal without importing it."""
 
     if module.suffix == ".xsh":
-        return TestEnvironment.CRABC_IMAGE
+        return TestEnvironment.HOST if module.is_relative_to(IMAGE_TOOLS) else TestEnvironment.CRABC_IMAGE
     try:
         tree = ast.parse(module.read_bytes(), filename=relative_to_repository(module))
     except (OSError, SyntaxError) as error:
@@ -1283,7 +1287,8 @@ def run_xsh_module(module: Path) -> int:
     # xsht discovers `tests/` below its working directory and matches the
     # filter as a path prefix, so this selects exactly one file.
     command = [
-        "xsht", "test", "--jobs", "1", "--events-jsonl", str(events),
+        str(REPOSITORY_ROOT / "bootstrap/xsht") if module.is_relative_to(IMAGE_TOOLS) else "xsht",
+        "test", "--jobs", "1", "--events-jsonl", str(events),
         f"{module.parent.name}/{module.name}",
     ]
     try:

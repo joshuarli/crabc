@@ -707,6 +707,12 @@ class StoppedSelectionTests(unittest.TestCase):
         with self.assertRaisesRegex(RUNNER_MODULE.TestPythonError, "runs whole"):
             RUNNER_MODULE.select_jobs(selected_case, EVERY_ENVIRONMENT)
 
+    def test_the_image_build_tools_are_tested_outside_the_image(self) -> None:
+        self.assertIs(
+            RUNNER_MODULE.required_environment(ROOT / "docker/image/tests/test-image.xsh"),
+            RUNNER_MODULE.TestEnvironment.HOST,
+        )
+
     def test_an_xsh_module_outside_a_tests_directory_fails_selection(self) -> None:
         module = self.write_module("test-stray.xsh", "test stray {\n  assert true\n}\n")
 
