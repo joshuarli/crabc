@@ -3,6 +3,11 @@
 
 from __future__ import annotations
 
+import os
+import platform
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -72,6 +77,95 @@ class DirentHeaderAbiTests(unittest.TestCase):
         assert_header_abi_dispatches(
             self, ROOT, "dirent", "run_dirent_header_abi.sh"
         )
+
+
+@unittest.skipUnless(platform.system() == "Linux" and platform.machine() in ("x86_64", "amd64"),
+                     "requires native Linux/x86-64 project-header compiler")
+class DirentLargefileVisibilityTests(unittest.TestCase):
+    def test_project_largefile_aliases_are_opt_in(self) -> None:
+        # The existing project header puts all nine aliases behind the same
+        # _LARGEFILE64_SOURCE guard. Check names without expanding their values.
+        aliases = (
+            ("dirent64", "dirent"),
+            ("readdir64", "readdir"),
+            ("readdir64_r", "readdir_r"),
+            ("scandir64", "scandir"),
+            ("alphasort64", "alphasort"),
+            ("versionsort64", "versionsort"),
+            ("off64_t", "off_t"),
+            ("ino64_t", "ino_t"),
+            ("getdents64", "getdents"),
+        )
+        missing_checks = tuple(aliases[index] for index in (2, 3, 4, 6, 7))
+        profiles = (
+            ("c", "gnu", False), ("c++", "gnu", False),
+            ("c", "strict", False), ("c", "posix", False),
+            ("c", "xopen", False), ("c", "bsd", False),
+            ("c++", "strict", False),
+            ("c", "gnu", True), ("c++", "gnu", True),
+            ("c", "strict", True), ("c++", "strict", True),
+        )
+        features = {
+            "gnu": ["-D_GNU_SOURCE"],
+            "strict": ["-U_GNU_SOURCE"],
+            "posix": ["-U_GNU_SOURCE", "-D_POSIX_C_SOURCE=200809L"],
+            "xopen": ["-U_GNU_SOURCE", "-D_XOPEN_SOURCE=700"],
+            "bsd": ["-U_GNU_SOURCE", "-D_BSD_SOURCE"],
+        }
+        env = {key: value for key, value in os.environ.items() if key not in (
+            "CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "LIBRARY_PATH",
+            "GCC_EXEC_PREFIX", "GCC_SPECS", "COMPILER_PATH",
+        )}
+        env["LC_ALL"] = "C"
+        compiler = "/usr/bin/gcc"
+        builtin = Path(subprocess.check_output(
+            [compiler, "-print-file-name=include"], env=env, text=True,
+        ).strip())
+        self.assertTrue(builtin.is_absolute() and builtin.is_dir())
+        variants = [("clean", ()), *((name, ((name, target),)) for name, target in missing_checks),
+                    ("all five", missing_checks)]
+
+        with tempfile.TemporaryDirectory() as directory:
+            include = Path(directory) / "include"
+            shutil.copytree(ROOT / "include", include)
+            header = include / "dirent.h"
+            original = header.read_text(encoding="utf-8")
+            self.assertEqual(original.count(LARGEFILE_GUARD), 1)
+            for label, leaks in variants:
+                injection = ("#ifndef _LARGEFILE64_SOURCE\n"
+                             + "".join(f"#define {name} {target}\n" for name, target in leaks)
+                             + "#endif\n")
+                try:
+                    header.write_text(original.replace(LARGEFILE_GUARD, injection + LARGEFILE_GUARD)
+                                      if leaks else original, encoding="utf-8")
+                    for language, feature, largefile in profiles:
+                        with self.subTest(variant=label, language=language, feature=feature, largefile=largefile):
+                            expected = {name for name, _ in leaks} if not largefile else set()
+                            source = "#include <dirent.h>\n" + "".join(
+                                f"#if defined({name}) != {int(largefile)}\n"
+                                f'#error "CRABC_ALIAS_VISIBILITY_{name}"\n#endif\n'
+                                for name, _ in aliases
+                            )
+                            arguments = ["-x", language,
+                                         "-std=c++17" if language == "c++" else "-std=c11",
+                                         "-nostdinc"]
+                            if language == "c++":
+                                arguments.append("-nostdinc++")
+                            arguments += ["-I", str(include), "-isystem", str(builtin),
+                                          "-fno-builtin", *features[feature],
+                                          "-D_LARGEFILE64_SOURCE" if largefile else "-U_LARGEFILE64_SOURCE",
+                                          "-fsyntax-only", "-"]
+                            result = subprocess.run([compiler, *arguments], input=source,
+                                                    env=env, capture_output=True, text=True, check=False)
+                            if expected:
+                                self.assertNotEqual(result.returncode, 0, result.stdout)
+                            else:
+                                self.assertEqual(result.returncode, 0, result.stderr)
+                            observed = {name for name, _ in aliases
+                                        if f'"CRABC_ALIAS_VISIBILITY_{name}"' in result.stderr}
+                            self.assertEqual(observed, expected, result.stderr)
+                finally:
+                    header.write_text(original, encoding="utf-8")
 
 
 if __name__ == "__main__":
