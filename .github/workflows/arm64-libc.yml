@@ -7,6 +7,7 @@ on:
       - compat/atomic-builtins/**
       - compat/math-compare/**
       - compat/pthread-stress/**
+      - compat/realloc-growth/**
       - compat/x86_64/crabc_cc_*.py
       - compat/x86_64/owned_atfork_registry_probe.c
       - compat/x86_64/owned_legacy_time_probe.c
@@ -60,6 +61,8 @@ jobs:
         run: compat/atomic-builtins/run.sh "$STATIC" "${DYNAMIC#/workspace/}"
       - name: Math functions on random and special arguments
         run: compat/math-compare/run.sh "$STATIC"
+      - name: One large block that grows and shrinks
+        run: compat/realloc-growth/run.sh "$STATIC" "${DYNAMIC#/workspace/}"
       - name: Semaphores, shared memory and cancellation
         run: ./scripts/dev-x86_64.sh owned-named-ipc "$DYNAMIC"
       - name: Timers and clock setting

@@ -72,6 +72,11 @@ jobs:
       - name: Allocator data limit after startup, installed static product
         timeout-minutes: 30
         run: ./scripts/dev-x86_64.sh owned-allocator-data-limit
+      # On the products that the owned-rand step built.
+      - name: One large block that grows and shrinks
+        run: |
+          products=(.work/x86_64/tmp/owned-rand.*)
+          compat/realloc-growth/run.sh "${products[0]}/static-sysroot" "${products[0]}/dynamic-sysroot"
   harness-tests:
     name: harness tests
     if: github.event_name != 'schedule'

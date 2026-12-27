@@ -27,6 +27,29 @@ const MUSL_MALLOCNG_UNIT: usize = 16;
 const MIMALLOC_MALLOC_ALIGNMENT: usize = MUSL_MALLOCNG_UNIT;
 const MUSL_MALLOCNG_MAX_ALIGNMENT: usize = (1usize << 31) * MUSL_MALLOCNG_UNIT;
 
+/// The block size from which `realloc` reserves room when it grows a block.
+const REALLOC_RESERVE_FROM: usize = 1 << 20;
+
+/// How much to ask the backend for when a block of `usable` bytes becomes
+/// `new_size`: more than `new_size` when a large block grows, and exactly
+/// `new_size` otherwise or when the sum has no valid object size.
+///
+/// The backend copies a large block at nearly every step of a growing buffer,
+/// where musl's mallocng moves its pages with `mremap`. A quarter of spare room
+/// makes the copies few: growing to 500 MB in 4 MB steps copies about 2 GB
+/// instead of 31. The room is untouched memory at the end of the block, so it
+/// costs addresses and no pages, and `malloc_usable_size` reports it, as it may.
+#[inline]
+fn realloc_growth_reserve(usable: usize, new_size: usize) -> usize {
+    if usable < REALLOC_RESERVE_FROM || new_size <= usable {
+        return new_size;
+    }
+    match new_size.checked_add(new_size / 4) {
+        Some(reserved) if reserved <= isize::MAX as usize => reserved,
+        _ => new_size,
+    }
+}
+
 #[inline]
 fn mimalloc_is_power_of_two(value: usize) -> bool {
     value != 0 && (value & (value - 1)) == 0
@@ -182,6 +205,14 @@ static_archive_member! { realloc_source {
         // result. C realloc must remain suitable for every fundamental C type,
         // including after shrink, so retain the wrapper's natural alignment.
         mimalloc_allocation(|| unsafe {
+            let reserved = realloc_growth_reserve(mimalloc_c::mi_usable_size(ptr), new_size);
+            if reserved > new_size {
+                let grown = mimalloc_c::mi_realloc_aligned(ptr, reserved, MIMALLOC_MALLOC_ALIGNMENT);
+                if !grown.is_null() {
+                    return grown;
+                }
+                // The old block is whole, so the exact size gets its own try.
+            }
             mimalloc_c::mi_realloc_aligned(ptr, new_size, MIMALLOC_MALLOC_ALIGNMENT)
         })
     }
