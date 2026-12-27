@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 73
+Next: 74
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
