@@ -36,6 +36,12 @@ CASE_INPUTS = {
         "compat/x86_64/memfd_create_header_abi_probe.cpp",
         "compat/x86_64/tests/test_memfd_create_header_abi.py",
     }),
+    "memory-locking": frozenset({
+        "compat/x86_64/run_memory_locking_header_abi.sh",
+        "compat/x86_64/memory_locking_header_abi_probe.c",
+        "compat/x86_64/memory_locking_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_memory_locking_header_abi.py",
+    }),
     "sys-time-direct": frozenset({
         "compat/x86_64/run_sys_time_direct_header_abi.sh",
         "compat/x86_64/sys_time_direct_header_abi_probe.c",

@@ -33,8 +33,9 @@ _Static_assert(MLOCK_ONFAULT == 0x01U, "GNU MLOCK_ONFAULT value");
 #error "MLOCK_ONFAULT must remain hidden outside the GNU profile"
 #endif
 #ifdef CRABC_MEMORY_LOCKING_REQUIRE_GNU_HIDDEN
-static CRABC_MEMORY_LOCK2_TYPE crabc_memory_locking_mlock2_must_be_hidden =
-    mlock2;
+/* Name visibility is independent of the function signature. */
+static __typeof__(&mlock2) crabc_memory_locking_mlock2_must_be_hidden =
+    &mlock2;
 #endif
 #endif
 
