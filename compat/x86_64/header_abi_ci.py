@@ -30,6 +30,12 @@ COMMON_INPUTS = frozenset({
 })
 COMMON_PREFIXES = ("include/", "docker/image/")
 CASE_INPUTS = {
+    "child-reaping": frozenset({
+        "compat/x86_64/run_child_reaping_header_abi.sh",
+        "compat/x86_64/child_reaping_header_abi_probe.c",
+        "compat/x86_64/child_reaping_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_child_reaping_header_abi.py",
+    }),
     "ctype": frozenset({
         "compat/x86_64/run_ctype_header_abi.sh",
         "compat/x86_64/ctype_header_abi_probe.c",
@@ -54,6 +60,18 @@ CASE_INPUTS = {
         "compat/x86_64/filesystem_capacity_header_abi_probe.cpp",
         "compat/x86_64/tests/test_filesystem_capacity_header_abi.py",
     }),
+    "locale-multibyte": frozenset({
+        "compat/x86_64/run_locale_multibyte_header_abi.sh",
+        "compat/x86_64/locale_multibyte_header_abi_probe.c",
+        "compat/x86_64/locale_multibyte_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_locale_multibyte_header_abi.py",
+    }),
+    "math-complex": frozenset({
+        "compat/x86_64/run_math_complex_header_abi.sh",
+        "compat/x86_64/math_complex_header_abi_probe.c",
+        "compat/x86_64/math_complex_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_math_complex_header_abi.py",
+    }),
     "memfd-create": frozenset({
         "compat/x86_64/run_memfd_create_header_abi.sh",
         "compat/x86_64/memfd_create_header_abi_probe.c",
@@ -65,6 +83,24 @@ CASE_INPUTS = {
         "compat/x86_64/memory_locking_header_abi_probe.c",
         "compat/x86_64/memory_locking_header_abi_probe.cpp",
         "compat/x86_64/tests/test_memory_locking_header_abi.py",
+    }),
+    "sched-cpu-macros": frozenset({
+        "compat/x86_64/run_sched_cpu_macros_header_abi.sh",
+        "compat/x86_64/sched_cpu_macros_header_abi_probe.c",
+        "compat/x86_64/sched_cpu_macros_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_sched_cpu_macros_header_abi.py",
+    }),
+    "select": frozenset({
+        "compat/x86_64/run_select_header_abi.sh",
+        "compat/x86_64/select_header_abi_probe.c",
+        "compat/x86_64/select_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_select_header_abi.py",
+    }),
+    "stddef": frozenset({
+        "compat/x86_64/run_stddef_header_abi.sh",
+        "compat/x86_64/stddef_header_abi_probe.c",
+        "compat/x86_64/stddef_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_stddef_header_abi.py",
     }),
     "stdio-permanent-fileno": frozenset({
         "compat/x86_64/run_stdio_permanent_fileno_header_abi.sh",
@@ -113,6 +149,12 @@ CASE_INPUTS = {
         "compat/x86_64/timeval_transitive_header_abi_probe.c",
         "compat/x86_64/timeval_transitive_header_abi_probe.cpp",
         "compat/x86_64/tests/test_timeval_transitive_header_abi.py",
+    }),
+    "types": frozenset({
+        "compat/x86_64/run_types_header_abi.sh",
+        "compat/x86_64/types_header_abi_probe.c",
+        "compat/x86_64/types_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_types_header_abi.py",
     }),
     "vector-io": frozenset({
         "compat/x86_64/run_vector_io_header_abi.sh",

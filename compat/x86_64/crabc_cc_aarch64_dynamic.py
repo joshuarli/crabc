@@ -153,7 +153,7 @@ def execute(arguments):
         for index, source in enumerate(sources):
             obj = output if invocation.compile_only else Path(temporary) / f"{index}.o"
             dynamic_shared.run([shared.compiler(), "-nostdinc", *(v for path in quote_dirs for v in ("-iquote", str(path))),
-                                "-isystem", str(root / "usr/include"), *shared.HOSTED_TRANSLATION_FLAGS,
+                                "-isystem", str(root / "usr/include"), *shared.HOSTED_TRANSLATION_FLAGS, shared.AARCH64_ATOMICS_FLAG,
                                 *invocation.compiler_flags, *(["-frounding-math"] if rounding else []),
                                 *(["-MD", "-MF", str(dependency_output)] if dependency_output is not None else []),
                    "-fPIC" if mode == "shared" else "-fPIE" if mode == "pie" else "-fno-pie", "-c", str(source), "-o", str(obj)], temporary)

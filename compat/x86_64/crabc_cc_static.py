@@ -1146,6 +1146,10 @@ def linker(root: Path) -> str:
 # host GCC was configured. Callers may still append admitted `-fno-` flags.
 HOSTED_TRANSLATION_FLAGS = ("-fstack-protector-strong",)
 
+# GCC otherwise calls a helper for each atomic operation on AArch64. The
+# compiler-helper archive has the ones Rust needs, not GCC's `_sync` variants.
+AARCH64_ATOMICS_FLAG = "-mno-outline-atomics"
+
 
 def compile_source(root: Path, mode: StaticMode, source: Path, output: Path, flags: Sequence[str]) -> None:
     run_checked(
@@ -1266,7 +1270,7 @@ def execute_aarch64(root: Path, arguments: Sequence[str], manifest: dict) -> Non
         objects = list(inputs)
         for index, source in enumerate(sources):
             obj = output if invocation.compile_only else Path(temporary) / f"application-{index}.o"
-            run_checked(["/usr/local/bin/crabc-aarch64-mold-gcc", "-nostdinc", "-isystem", str(root / "usr/include"), "-fstack-protector-strong", *invocation.compiler_flags, "-fPIE" if static_pie else "-fno-pie", "-c", str(source), "-o", str(obj)])
+            run_checked(["/usr/local/bin/crabc-aarch64-mold-gcc", "-nostdinc", "-isystem", str(root / "usr/include"), *HOSTED_TRANSLATION_FLAGS, AARCH64_ATOMICS_FLAG, *invocation.compiler_flags, "-fPIE" if static_pie else "-fno-pie", "-c", str(source), "-o", str(obj)])
             objects.append(obj)
         if invocation.compile_only:
             return

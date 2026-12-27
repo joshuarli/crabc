@@ -4,7 +4,10 @@ on:
   pull_request:
     paths: &paths
       - .github/workflows/arm64-libc.yml
+      - compat/atomic-builtins/**
+      - compat/math-compare/**
       - compat/pthread-stress/**
+      - compat/x86_64/crabc_cc_*.py
       - compat/x86_64/owned_atfork_registry_probe.c
       - compat/x86_64/owned_legacy_time_probe.c
       - compat/x86_64/owned_named_ipc_probe.c
@@ -45,12 +48,17 @@ jobs:
         run: scripts/lanes/rust-check.sh cargo fetch --locked
       # Each check links one object against Crabc and against musl and compares
       # what they do. The first builds the static and the dynamic library, and
-      # the other two run on its dynamic one.
+      # the others run on one of them.
       - name: Fork, exit hooks and allocation in forked children
         run: |
           ./scripts/dev-x86_64.sh owned-atfork-registry
-          products=(.work/aarch64/tmp/owned-atfork-registry.*/dynamic-sysroot)
-          echo "DYNAMIC=/workspace/${products[0]}" >> "$GITHUB_ENV"
+          products=(.work/aarch64/tmp/owned-atfork-registry.*)
+          echo "DYNAMIC=/workspace/${products[0]}/dynamic-sysroot" >> "$GITHUB_ENV"
+          echo "STATIC=${products[0]}/static-sysroot" >> "$GITHUB_ENV"
+      - name: The compiler's atomic operations
+        run: compat/atomic-builtins/run.sh "$STATIC" "${DYNAMIC#/workspace/}"
+      - name: Math functions on random and special arguments
+        run: compat/math-compare/run.sh "$STATIC"
       - name: Semaphores, shared memory and cancellation
         run: ./scripts/dev-x86_64.sh owned-named-ipc "$DYNAMIC"
       - name: Timers and clock setting

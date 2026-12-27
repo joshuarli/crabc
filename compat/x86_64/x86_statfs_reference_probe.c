@@ -128,6 +128,31 @@ static int expected_error(struct call_result result, int error)
     return result.value == -1 && result.error == error;
 }
 
+static int compare_calls(const char *path, int fd)
+{
+    struct statfs libc_path;
+    struct statfs raw_path;
+    struct statfs libc_fd;
+    struct statfs raw_fd;
+    struct statvfs path_vfs;
+    struct statvfs fd_vfs;
+
+    if (libc_statfs(path, &libc_path).value != 0 ||
+        libc_fstatfs(fd, &libc_fd).value != 0)
+        return 4;
+    if (raw_statfs(path, &raw_path).value != 0 ||
+        raw_fstatfs(fd, &raw_fd).value != 0 ||
+        !same_statfs(&libc_path, &raw_path) || !same_statfs(&libc_fd, &raw_fd) ||
+        !same_statfs(&libc_path, &libc_fd))
+        return 5;
+    if (statvfs(path, &path_vfs) != 0 || fstatvfs(fd, &fd_vfs) != 0 ||
+        !statvfs_matches_statfs(&path_vfs, &libc_path) ||
+        !statvfs_matches_statfs(&fd_vfs, &libc_fd) ||
+        !same_statvfs(&path_vfs, &fd_vfs))
+        return 6;
+    return 0;
+}
+
 int main(void)
 {
     char template[] = "/tmp/crabc-x86-statfs-XXXXXX";
@@ -136,8 +161,6 @@ int main(void)
     struct statfs raw_path;
     struct statfs libc_fd;
     struct statfs raw_fd;
-    struct statvfs path_vfs;
-    struct statvfs fd_vfs;
     struct call_result result;
     int fd = -1;
     int closed_fd = -1;
@@ -151,25 +174,15 @@ int main(void)
         goto cleanup;
     }
 
-    result = libc_statfs(template, &libc_path);
-    if (result.value != 0 || libc_fstatfs(fd, &libc_fd).value != 0) {
-        status = 4;
-        goto cleanup;
+    /* The free counts change between two calls while another process writes to
+       the filesystem. A wrong field differs in every attempt. */
+    for (int attempt = 0; attempt < 1000; ++attempt) {
+        status = compare_calls(template, fd);
+        if (status == 0)
+            break;
     }
-    result = raw_statfs(template, &raw_path);
-    if (result.value != 0 || raw_fstatfs(fd, &raw_fd).value != 0 ||
-        !same_statfs(&libc_path, &raw_path) || !same_statfs(&libc_fd, &raw_fd) ||
-        !same_statfs(&libc_path, &libc_fd)) {
-        status = 5;
+    if (status != 0)
         goto cleanup;
-    }
-    if (statvfs(template, &path_vfs) != 0 || fstatvfs(fd, &fd_vfs) != 0 ||
-        !statvfs_matches_statfs(&path_vfs, &libc_path) ||
-        !statvfs_matches_statfs(&fd_vfs, &libc_fd) ||
-        !same_statvfs(&path_vfs, &fd_vfs)) {
-        status = 6;
-        goto cleanup;
-    }
 
     errno = 0;
     if (!expected_error(libc_statfs(missing, &libc_path), ENOENT)) {

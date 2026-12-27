@@ -26,7 +26,7 @@ probe="$work_dir/x86-statfs-reference"
     "$ROOT_DIR/compat/x86_64/x86_statfs_reference_probe.c" \
     -o "$probe"
 expected='statfs=137 fstatfs=138 struct-size=120 struct-align=8 offsets=proved path=regular-file fd=matches raw=matches-musl statvfs=invariants flags=NOATIME:1024,NODIRATIME:2048,RELATIME:4096 missing=ENOENT closed-fd=EBADF'
-actual="$("$probe")"
+actual="$("$probe")" || fail "the probe exited $?"
 [ "$actual" = "$expected" ] || {
     printf 'ERROR: x86 statfs reference output mismatch\nexpected: %s\nactual: %s\n' \
         "$expected" "$actual" >&2

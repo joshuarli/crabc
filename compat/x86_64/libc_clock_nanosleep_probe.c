@@ -149,7 +149,8 @@ static int raw_clock_gettime(int clock_id, struct timespec *value)
 /* Fixture-only timer delivery; this is not a selected C setitimer ABI. */
 static int raw_arm_alarm(long microseconds)
 {
-    struct raw_itimerval value = { { 0, 0 }, { 0, microseconds } };
+    /* Repeats, so a signal that comes before the sleep begins isn't the only one. */
+    struct raw_itimerval value = { { 0, microseconds }, { 0, microseconds } };
 
     return raw_syscall3(SYS_setitimer, 0, (long)(void *)&value, 0) == 0 ? 0 : -1;
 }
@@ -306,7 +307,8 @@ static int check_relative_interruption(int clock_id, const char *interrupted_lab
         goto cleanup;
     }
     result = clock_nanosleep(clock_id, 0, &requested, &remaining);
-    if (result != EINTR || !signal_delivered || !positive_remainder(&remaining) ||
+    if (raw_arm_alarm(0) != 0 || result != EINTR ||
+        !signal_delivered || !positive_remainder(&remaining) ||
         !less_than_request(&remaining, &requested) ||
         errno != preserved_errno)
         status = 3;
@@ -352,7 +354,8 @@ static int check_absolute_interruption(int clock_id,
     }
     result = clock_nanosleep(clock_id, TIMER_ABSTIME, &requested,
         &remaining);
-    if (result != EINTR || !signal_delivered || errno != preserved_errno ||
+    if (raw_arm_alarm(0) != 0 || result != EINTR ||
+        !signal_delivered || errno != preserved_errno ||
         remaining.tv_sec != 123 || remaining.tv_nsec != 456)
         status = 4;
     if (!status && emit(interrupted_label) != 0)
@@ -471,7 +474,7 @@ static int check_nanosleep(void)
     }
     errno = ERANGE;
     result = nanosleep(&requested, &remaining);
-    if (result != -1 || errno != EINTR || !signal_delivered ||
+    if (raw_arm_alarm(0) != 0 || result != -1 || errno != EINTR || !signal_delivered ||
         !positive_remainder(&remaining) ||
         !less_than_request(&remaining, &requested)) {
         status = 8;

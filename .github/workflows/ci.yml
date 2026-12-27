@@ -166,12 +166,18 @@ jobs:
         run: |
           while IFS= read -r header; do
             case "$header" in
+              child-reaping) module=compat/x86_64/tests/test_child_reaping_header_abi.py ;;
               ctype) module=compat/x86_64/tests/test_ctype_header_abi.py ;;
               dirent) module=compat/x86_64/tests/test_dirent_header_abi.py ;;
               epoll) module=compat/x86_64/tests/test_epoll_header_abi.py ;;
               filesystem-capacity) module=compat/x86_64/tests/test_filesystem_capacity_header_abi.py ;;
+              locale-multibyte) module=compat/x86_64/tests/test_locale_multibyte_header_abi.py ;;
+              math-complex) module=compat/x86_64/tests/test_math_complex_header_abi.py ;;
               memfd-create) module=compat/x86_64/tests/test_memfd_create_header_abi.py ;;
               memory-locking) module=compat/x86_64/tests/test_memory_locking_header_abi.py ;;
+              sched-cpu-macros) module=compat/x86_64/tests/test_sched_cpu_macros_header_abi.py ;;
+              select) module=compat/x86_64/tests/test_select_header_abi.py ;;
+              stddef) module=compat/x86_64/tests/test_stddef_header_abi.py ;;
               stdio-permanent-fileno) module=compat/x86_64/tests/test_stdio_permanent_fileno_header_abi.py ;;
               syncfs) module=compat/x86_64/tests/test_syncfs_header_abi.py ;;
               sys-time-direct) module=compat/x86_64/tests/test_sys_time_direct_header_abi.py ;;
@@ -180,6 +186,7 @@ jobs:
               termios) module=compat/x86_64/tests/test_termios_header_abi.py ;;
               time) module=compat/x86_64/tests/test_time_header_abi.py ;;
               timeval-transitive) module=compat/x86_64/tests/test_timeval_transitive_header_abi.py ;;
+              types) module=compat/x86_64/tests/test_types_header_abi.py ;;
               vector-io) module=compat/x86_64/tests/test_vector_io_header_abi.py ;;
               wait-extensions) module=compat/x86_64/tests/test_wait_extensions_header_abi.py ;;
               *) echo "Unknown header ABI check: $header" >&2; exit 1 ;;
