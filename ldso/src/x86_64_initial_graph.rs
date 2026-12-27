@@ -63,6 +63,8 @@ mod x86_64_debugger;
 mod x86_64_library_search;
 #[path = "x86_64_direct_entry.rs"]
 mod x86_64_direct_entry;
+#[path = "x86_64_startup_failure.rs"]
+mod x86_64_startup_failure;
 use x86_64_initial_graph_state::ObjectIdentity;
 
 // The RuntimeV1 record is addressed only by the loader's exact relocation

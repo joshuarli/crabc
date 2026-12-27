@@ -127,7 +127,7 @@ unsafe fn address_line(address: u64) {
     unsafe { write(b" (0x"); write(&digits[start..]); write(b")\n"); }
 }
 
-pub(super) unsafe fn list_and_exit(objects: &[Object], ldso_base: usize) {
+pub(super) unsafe fn list_and_exit(objects: &[Object], ldso_base: usize, status: i64) {
     if !unsafe { LIST } { return; }
     unsafe {
         write(b"\t"); write(x86_64_library_search::interpreter_name());
@@ -140,7 +140,7 @@ pub(super) unsafe fn list_and_exit(objects: &[Object], ldso_base: usize) {
             write(b"\t"); write(requested); write(b" => "); write(name);
             address_line(object.base);
         }
-        syscall1(SYS_EXIT, 0);
+        syscall1(SYS_EXIT, status);
     }
     loop {}
 }

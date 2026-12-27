@@ -86,10 +86,14 @@ these with pinned musl.
 Evidence uses separate installed candidate and pinned-musl roots. Candidate
 execution contains only the materialized owned runtime and explicitly built
 application inputs. It never invokes musl, host libc, or a host loader as a
-fallback. `run_general_dynamic_cli.sh` runs 46 process cases per arm across PIE and
+fallback. `run_general_dynamic_cli.sh` runs 54 process cases per arm across PIE and
 non-PIE: ordinary entry, `--`, separated/equal/repeated options, command path
 over environment, preloading, listing and `ldd`, relocated prefix discovery,
-invalid options/operands/files and missing dependencies. Listing comparisons
+invalid options/operands/files, and missing or broken dependencies and missing
+symbols. For these it compares the reason on stderr with musl's. The loader
+names every missing library with its requester, or else every missing symbol
+with its object; after a missing library musl also names each symbol that the
+library would have had, and crabc doesn't. Listing comparisons
 preserve both sides of `=>` for short names, pathname preloads, pathname
 `DT_NEEDED`, and a preload later found by a short-name alias. The pathname
 `DT_NEEDED` fixture explicitly replaces one same-length dynamic string in an

@@ -661,8 +661,8 @@ _FEATURES: tuple[dict[str, object], ...] = (
     },
     {
         "name": "installed_conventional_startup",
-        "description": "The installed loader selects conventional startup, direct entry, and owned library search sources.",
-        "sources": ("ldso/src/x86_64_conventional_startup_v1.rs", "ldso/src/x86_64_direct_entry.rs", "ldso/src/x86_64_library_search.rs"),
+        "description": "The installed loader selects conventional startup, direct entry, startup failure, and owned library search sources.",
+        "sources": ("ldso/src/x86_64_conventional_startup_v1.rs", "ldso/src/x86_64_direct_entry.rs", "ldso/src/x86_64_startup_failure.rs", "ldso/src/x86_64_library_search.rs"),
         "targets": ("compat/x86_64/run_owned_loader_synthetic.sh",),
     },
     {
