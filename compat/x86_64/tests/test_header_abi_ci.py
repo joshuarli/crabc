@@ -12,14 +12,16 @@ import header_abi_ci as scope  # noqa: E402
 DIRECT = "sys-time-direct"
 TRANSITIVE = "timeval-transitive"
 TCP = "tcp"
+MEMFD = "memfd-create"
 BOTH = [DIRECT, TRANSITIVE]
-ALL = [DIRECT, TCP, TRANSITIVE]
+ALL = [MEMFD, DIRECT, TCP, TRANSITIVE]
 SELECTOR = Path(scope.__file__).resolve()
 
 
 class HeaderAbiCiTests(unittest.TestCase):
     def test_leaf_inputs_select_only_their_family(self):
-        for case, prefix in ((DIRECT, "sys_time_direct"), (TCP, "tcp"), (TRANSITIVE, "timeval_transitive")):
+        for case, prefix in ((DIRECT, "sys_time_direct"), (TCP, "tcp"), (TRANSITIVE, "timeval_transitive"),
+                             (MEMFD, "memfd_create")):
             for path in (
                 f"compat/x86_64/run_{prefix}_header_abi.sh",
                 f"compat/x86_64/{prefix}_header_abi_probe.c",
@@ -70,6 +72,8 @@ class HeaderAbiCiTests(unittest.TestCase):
             "libc/src/c_abi/x86_64/process_exit.rs",
             "compat/x86_64/run_event_descriptors_header_abi.sh",
             "compat/x86_64/run_tcp_header_abi.sh.bak",
+            "compat/x86_64/run_memfd_create_header_abi.sh.bak",
+            "compat/x86_64/tests/test_memfd_create_header_abi.py.bak",
             "compat/x86_64/tests/test_tcp_header_abi.py.bak",
             "compat/x86_64/tests/test_event_descriptors_header_abi.py",
             "compat/x86_64/run_timeval_transitive_header_abi.sh.bak",
@@ -111,7 +115,7 @@ class HeaderAbiCiTests(unittest.TestCase):
                 )
 
             weekly = run("--all")
-            self.assertEqual((weekly.returncode, weekly.stdout), (0, "sys-time-direct\ntcp\ntimeval-transitive\n"))
+            self.assertEqual((weekly.returncode, weekly.stdout), (0, "memfd-create\nsys-time-direct\ntcp\ntimeval-transitive\n"))
             git("init", "-q")
             write("include/sys/time.h", "old\n")
             base = commit()
@@ -132,10 +136,14 @@ class HeaderAbiCiTests(unittest.TestCase):
             tcp = commit()
             result = run("--changed=" + transitive)
             self.assertEqual((result.returncode, result.stdout), (0, "tcp\n"))
+            write("compat/x86_64/tests/test_memfd_create_header_abi.py", "memfd\n")
+            memfd = commit()
+            result = run("--changed=" + tcp)
+            self.assertEqual((result.returncode, result.stdout), (0, "memfd-create\n"))
             (root / "include/sys/time.h").rename(root / "renamed.h")
             commit()
-            result = run("--changed=" + tcp)
-            self.assertEqual((result.returncode, result.stdout), (0, "sys-time-direct\ntcp\ntimeval-transitive\n"))
+            result = run("--changed=" + memfd)
+            self.assertEqual((result.returncode, result.stdout), (0, "memfd-create\nsys-time-direct\ntcp\ntimeval-transitive\n"))
             bad = run("--changed=nonexistent-revision")
             self.assertNotEqual(bad.returncode, 0)
             self.assertEqual(bad.stdout, "")
