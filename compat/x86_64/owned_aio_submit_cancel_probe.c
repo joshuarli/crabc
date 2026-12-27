@@ -14,6 +14,7 @@
 
 #include <aio.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdatomic.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -125,6 +126,12 @@ int main(int argc, char **argv)
 				return 25;
 			continue;
 		}
+		/* The same defect, seen from musl's I/O thread: it blocks its signals
+		 * and reads its arguments after the canceled submitter's stack is
+		 * gone. The attempt shows nothing about the submitter, so try again. */
+		if (expect_source_defect && WIFSIGNALED(status) && WTERMSIG(status) == SIGSEGV)
+			continue;
+		fprintf(stderr, "attempt %d ended with wait status %#x\n", attempt_index, status);
 		return 26;
 	}
 	if (expect_source_defect) {
