@@ -1102,11 +1102,25 @@ pub(super) unsafe fn attach_worker_tls(guard: &RuntimeGuard, tp: *mut u8) -> Opt
     unsafe { attach_grown_worker_tls(guard, tp) }
 }
 
-/// Slow path for a worker attach after runtime TLS growth.
+/// Slow path for a worker attach after runtime TLS growth. The worker already
+/// has the initial modules, so only the later ones are collected: copying every
+/// loaded object cost each new thread more than starting it.
 unsafe fn attach_grown_worker_tls(guard: &RuntimeGuard, tp: *mut u8) -> Option<()> {
     let registry = unsafe { &*REGISTRY.0.get() };
-    let snapshot = unsafe { ObjectSnapshot::collect(registry, &UnpublishedObjects::new()) }?;
-    unsafe { x86_64_runtime_tls_view::PreparedTlsView::prepare(tp, snapshot.objects.as_slice())?.publish(tp); }
+    let grown = registry.tls_count.checked_sub(registry.initial_tls_count)?;
+    let mut modules = LoaderBuffer::new(grown, EMPTY_OBJECT)?;
+    let mut count = 0;
+    let mut node = registry.head;
+    while !node.is_null() {
+        let object = unsafe { (*node).object() }?;
+        if object.tls_module_id > registry.initial_tls_count {
+            *modules.as_mut_slice().get_mut(count)? = *object;
+            count += 1;
+        }
+        node = unsafe { (*node).next };
+    }
+    if count != grown { return None; }
+    unsafe { x86_64_runtime_tls_view::PreparedTlsView::prepare(tp, modules.as_slice())?.publish(tp); }
     let _ = guard;
     Some(())
 }

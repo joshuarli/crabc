@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 
 #define CHECK(test) do { if (!(test)) { \
     fprintf(stderr, "runtime TLS check failed at line %d: %s\n", __LINE__, #test); \
@@ -294,6 +295,39 @@ static void wait_workers(unsigned index)
     CHECK(pthread_mutex_unlock(&lock) == 0);
 }
 
+static void *idle(void *argument) { return argument; }
+
+/* Pages that 32 threads, started one after the other, bring in. */
+static long worker_faults(void)
+{
+    struct rusage before, after;
+    CHECK(getrusage(RUSAGE_SELF, &before) == 0);
+    for (int round = 0; round != 32; ++round) {
+        pthread_t thread;
+        CHECK(pthread_create(&thread, 0, idle, 0) == 0);
+        CHECK(pthread_join(thread, 0) == 0);
+    }
+    CHECK(getrusage(RUSAGE_SELF, &after) == 0);
+    return after.ru_minflt - before.ru_minflt;
+}
+
+/* A new thread needs the loaded libraries that have thread variables. The
+ * number of other libraries doesn't make it start slower. */
+static void many_plain_libraries(void)
+{
+    char path[4096];
+    (void)worker_faults();
+    long few = worker_faults();
+    for (int index = 0; index != 200; ++index) {
+        CHECK(snprintf(path, sizeof path, "%s/%d.so", getenv("PLAIN_LIBRARIES"), index) > 0);
+        CHECK(dlopen(path, RTLD_NOW) != 0);
+    }
+    (void)worker_faults();
+    long many = worker_faults();
+    if (many > few + 32 * 4) fprintf(stderr, "32 threads: %ld pages, then %ld\n", few, many);
+    CHECK(many <= few + 32 * 4);
+}
+
 int main(void)
 {
     pthread_t early, late, canceled;
@@ -361,7 +395,8 @@ int main(void)
         CHECK(plugins[0].get() == 131 && plugins[1].get() == 231);
     }
     CHECK(pthread_key_delete(retirement_key) == 0);
+    many_plain_libraries();
     CHECK(dlclose(plugins[1].handle) == 0 && dlclose(plugins[0].handle) == 0);
-    puts("runtime TLS: two growth generations, retained reopen, successor workers, cancellation and allocating TSD cleanup");
+    puts("runtime TLS: two growth generations, retained reopen, successor workers, cancellation, allocating TSD cleanup and 200 plain libraries");
     return 0;
 }

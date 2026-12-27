@@ -57,7 +57,12 @@ for entry in "${dialects[@]}"; do
         readelf -lW "$case/libowned-runtime-tls-$name.so" >"$case/$name.segments"
         grep -Eq ' TLS ' "$case/$name.segments"
     done
+    # 200 libraries without a thread variable.
+    printf 'int plain(void) { return 1; }\n' >"$case/plain.c"
+    "$oracle_cc" -fPIC -shared -nostdlib "$case/plain.c" -Wl,-z,now -o "$case/plain.so"
     cp -a "$installed" "$case/execution-root"
+    mkdir "$case/execution-root/plain"
+    for ((index = 0; index < 200; index++)); do cp "$case/plain.so" "$case/execution-root/plain/$index.so"; done
     cp "$case"/libowned-runtime-tls-*.so "$case/execution-root/usr/lib/"
     for mode in --dynamic-pie --dynamic-non-pie; do
         name="consumer${mode#--dynamic}"
@@ -69,9 +74,9 @@ for entry in "${dialects[@]}"; do
         grep -Fq "$interpreter" "$case/$name.segments"
         cp "$case/$name" "$case/execution-root/$name"
         candidate=0 oracle=0
-        timeout 30 chroot "$case/execution-root" "/$name" >"$case/$name.candidate.stdout" \
+        PLAIN_LIBRARIES=/plain timeout 30 chroot "$case/execution-root" "/$name" >"$case/$name.candidate.stdout" \
             2>"$case/$name.candidate.stderr" || candidate=$?
-        LD_LIBRARY_PATH="$case/oracle" timeout 30 "$case/oracle/$name" \
+        PLAIN_LIBRARIES="$case/execution-root/plain" LD_LIBRARY_PATH="$case/oracle" timeout 30 "$case/oracle/$name" \
             >"$case/$name.oracle.stdout" 2>"$case/$name.oracle.stderr" || oracle=$?
         if [ "$candidate" -ne 0 ] || [ "$oracle" -ne 0 ] ||
            ! cmp -s "$case/$name.oracle.stdout" "$case/$name.candidate.stdout" ||
