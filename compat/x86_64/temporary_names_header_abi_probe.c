@@ -28,8 +28,13 @@ static const char *const p_tmpdir_value = P_tmpdir;
 
 /* This branch is deliberately compiled only for C negative-profile checks. */
 #if defined(CRABC_REQUIRE_TEMPNAM_HIDDEN)
-static tempnam_signature tempnam_must_be_hidden = tempnam;
-static const char *const p_tmpdir_must_be_hidden = P_tmpdir;
+/* Function visibility is independent of the signature or macro presence. */
+static __typeof__(&tempnam) tempnam_must_be_hidden = &tempnam;
+#endif
+
+#if defined(CRABC_REQUIRE_P_TMPDIR_HIDDEN) && defined(P_tmpdir)
+/* Do not expand the macro: even a malformed definition is visible. */
+#error "P_tmpdir must remain hidden"
 #endif
 
 int crabc_x86_64_temporary_names_header_abi_probe(void)
@@ -41,7 +46,6 @@ int crabc_x86_64_temporary_names_header_abi_probe(void)
 #endif
 #if defined(CRABC_REQUIRE_TEMPNAM_HIDDEN)
     (void)tempnam_must_be_hidden;
-    (void)p_tmpdir_must_be_hidden;
 #endif
     return 0;
 }

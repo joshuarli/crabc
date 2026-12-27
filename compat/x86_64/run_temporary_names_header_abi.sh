@@ -9,6 +9,7 @@
 # This compile-only gate selects neither a temporary-name implementation nor
 # any file-creation policy.
 set -euo pipefail
+export LC_ALL=C
 
 readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
@@ -64,12 +65,25 @@ reject_c_tempnam() {
     for tree in oracle project; do
         local -a include_args=()
         [ "$tree" = project ] && include_args=(-I "$ROOT_DIR/include")
+        local diagnostic="$work_dir/$tree.$profile.c.out"
         if "$ORACLE_CC" -std=c11 -U_GNU_SOURCE \
             -DCRABC_REQUIRE_TEMPNAM_HIDDEN \
             -Werror=implicit-function-declaration -fno-builtin "$@" \
             "${include_args[@]}" -fsyntax-only "$C_PROBE" \
-            >"$work_dir/$tree.$profile.c.out" 2>&1; then
-            fail "$tree C $profile profile unexpectedly exposes tempnam/P_tmpdir"
+            >"$diagnostic" 2>&1; then
+            fail "$tree C $profile profile unexpectedly exposes tempnam"
+        fi
+        grep -Eq "'tempnam' undeclared" "$diagnostic" || {
+            sed -n '1,80p' "$diagnostic" >&2
+            fail "$tree C $profile hidden tempnam diagnostic did not report the name absent"
+        }
+
+        if ! "$ORACLE_CC" -std=c11 -U_GNU_SOURCE \
+            -DCRABC_REQUIRE_P_TMPDIR_HIDDEN -fno-builtin "$@" \
+            "${include_args[@]}" -fsyntax-only "$C_PROBE" \
+            >"$diagnostic" 2>&1; then
+            sed -n '1,80p' "$diagnostic" >&2
+            fail "$tree C $profile P_tmpdir absence check failed"
         fi
     done
 }
