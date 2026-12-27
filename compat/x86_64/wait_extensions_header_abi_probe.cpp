@@ -42,16 +42,14 @@ int crabc_x86_64_wait_extensions_header_abi_probe_cpp()
         ? 0 : 1;
 }
 
-#elif defined(CRABC_WAIT_EXTENSIONS_EXPECT_HIDDEN)
+#elif defined(CRABC_WAIT_EXTENSIONS_EXPECT_WAIT3_HIDDEN)
 
-/* Strict and POSIX C++ must not see these GNU/BSD extension declarations. */
-int crabc_x86_64_wait_extensions_header_hidden_probe_cpp()
-{
-    return wait3(static_cast<int *>(nullptr), WNOHANG,
-               static_cast<struct rusage *>(nullptr)) +
-        wait4(static_cast<pid_t>(-1), static_cast<int *>(nullptr), WNOHANG,
-            static_cast<struct rusage *>(nullptr));
-}
+/* Each hidden name is tested independently, irrespective of its signature. */
+static decltype(&wait3) crabc_wait3_must_be_hidden = &wait3;
+
+#elif defined(CRABC_WAIT_EXTENSIONS_EXPECT_WAIT4_HIDDEN)
+
+static decltype(&wait4) crabc_wait4_must_be_hidden = &wait4;
 
 #else
 #error "the runner must select visible or hidden wait-extension coverage"

@@ -17,8 +17,9 @@ MEMORY_LOCKING = "memory-locking"
 SYNCFS = "syncfs"
 VECTOR_IO = "vector-io"
 FILENO = "stdio-permanent-fileno"
+WAIT_EXTENSIONS = "wait-extensions"
 BOTH = [DIRECT, TRANSITIVE]
-ALL = [MEMFD, MEMORY_LOCKING, FILENO, SYNCFS, DIRECT, TCP, TRANSITIVE, VECTOR_IO]
+ALL = [MEMFD, MEMORY_LOCKING, FILENO, SYNCFS, DIRECT, TCP, TRANSITIVE, VECTOR_IO, WAIT_EXTENSIONS]
 SELECTOR = Path(scope.__file__).resolve()
 
 
@@ -26,7 +27,8 @@ class HeaderAbiCiTests(unittest.TestCase):
     def test_leaf_inputs_select_only_their_family(self):
         for case, prefix in ((DIRECT, "sys_time_direct"), (TCP, "tcp"), (TRANSITIVE, "timeval_transitive"),
                              (MEMFD, "memfd_create"), (MEMORY_LOCKING, "memory_locking"), (SYNCFS, "syncfs"),
-                             (VECTOR_IO, "vector_io"), (FILENO, "stdio_permanent_fileno")):
+                             (VECTOR_IO, "vector_io"), (FILENO, "stdio_permanent_fileno"),
+                             (WAIT_EXTENSIONS, "wait_extensions")):
             for path in (
                 f"compat/x86_64/run_{prefix}_header_abi.sh",
                 f"compat/x86_64/{prefix}_header_abi_probe.c",
@@ -82,6 +84,8 @@ class HeaderAbiCiTests(unittest.TestCase):
             "compat/x86_64/run_syncfs_header_abi.sh.bak",
             "compat/x86_64/run_vector_io_header_abi.sh.bak",
             "compat/x86_64/run_stdio_permanent_fileno_header_abi.sh.bak",
+            "compat/x86_64/run_wait_extensions_header_abi.sh.bak",
+            "compat/x86_64/tests/test_wait_extensions_header_abi.py.bak",
             "compat/x86_64/tests/test_stdio_permanent_fileno_header_abi.py.bak",
             "compat/x86_64/tests/test_vector_io_header_abi.py.bak",
             "compat/x86_64/tests/test_syncfs_header_abi.py.bak",
@@ -128,7 +132,7 @@ class HeaderAbiCiTests(unittest.TestCase):
                 )
 
             weekly = run("--all")
-            self.assertEqual((weekly.returncode, weekly.stdout), (0, "memfd-create\nmemory-locking\nstdio-permanent-fileno\nsyncfs\nsys-time-direct\ntcp\ntimeval-transitive\nvector-io\n"))
+            self.assertEqual((weekly.returncode, weekly.stdout), (0, "memfd-create\nmemory-locking\nstdio-permanent-fileno\nsyncfs\nsys-time-direct\ntcp\ntimeval-transitive\nvector-io\nwait-extensions\n"))
             git("init", "-q")
             write("include/sys/time.h", "old\n")
             base = commit()
@@ -169,10 +173,14 @@ class HeaderAbiCiTests(unittest.TestCase):
             fileno = commit()
             result = run("--changed=" + vector_io)
             self.assertEqual((result.returncode, result.stdout), (0, "stdio-permanent-fileno\n"))
+            write("compat/x86_64/tests/test_wait_extensions_header_abi.py", "wait-extensions\n")
+            wait_extensions = commit()
+            result = run("--changed=" + fileno)
+            self.assertEqual((result.returncode, result.stdout), (0, "wait-extensions\n"))
             (root / "include/sys/time.h").rename(root / "renamed.h")
             commit()
-            result = run("--changed=" + fileno)
-            self.assertEqual((result.returncode, result.stdout), (0, "memfd-create\nmemory-locking\nstdio-permanent-fileno\nsyncfs\nsys-time-direct\ntcp\ntimeval-transitive\nvector-io\n"))
+            result = run("--changed=" + wait_extensions)
+            self.assertEqual((result.returncode, result.stdout), (0, "memfd-create\nmemory-locking\nstdio-permanent-fileno\nsyncfs\nsys-time-direct\ntcp\ntimeval-transitive\nvector-io\nwait-extensions\n"))
             bad = run("--changed=nonexistent-revision")
             self.assertNotEqual(bad.returncode, 0)
             self.assertEqual(bad.stdout, "")

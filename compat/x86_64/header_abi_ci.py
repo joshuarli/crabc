@@ -78,6 +78,12 @@ CASE_INPUTS = {
         "compat/x86_64/vector_io_header_abi_probe.cpp",
         "compat/x86_64/tests/test_vector_io_header_abi.py",
     }),
+    "wait-extensions": frozenset({
+        "compat/x86_64/run_wait_extensions_header_abi.sh",
+        "compat/x86_64/wait_extensions_header_abi_probe.c",
+        "compat/x86_64/wait_extensions_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_wait_extensions_header_abi.py",
+    }),
 }
 
 
