@@ -1,0 +1,1 @@
+for m in 0 1 2 3 4 5 6 8; do timeout 30 /work/syn $m 2 12 0 || echo "exit $? $m t"; timeout 30 /work/syn $m 2 0 8 || echo "exit $? $m p"; done; timeout 30 /work/syn 1 2 12 0 pi||echo x; timeout 30 /work/syn 1 2 0 8 pi||echo x; timeout 30 /work/syn 8 2 64 0||echo x; timeout 60 /work/syn 9 1 0 0||echo x; timeout 60 /work/syn 10 1 0 0||echo x

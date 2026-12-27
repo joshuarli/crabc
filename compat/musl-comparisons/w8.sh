@@ -1,0 +1,11 @@
+cd /tmp; t(){ :; }
+printf "debug=1\nlog_stderror=yes\nchildren=2\nmodparam(\"x\",\"y\",1)\n" >/dev/null
+printf 'children=2\nlisten=udp:127.0.0.1:15060\nloadmodule "/usr/lib/kamailio/modules/kex.so"\nloadmodule "/usr/lib/kamailio/modules/sl.so"\nrequest_route { sl_send_reply("200","OK"); }\n' > k.cfg
+ls /usr/lib/kamailio/modules | wc -l; mkdir -p /run/kamailio; kamailio -DD -E -Y /tmp -f k.cfg > k.log 2>&1 & p=$!; sleep 3
+python3 -c "
+import socket
+s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);s.settimeout(3);s.bind(('127.0.0.1',15061));s.sendto(b'OPTIONS sip:a@127.0.0.1 SIP/2.0\r\nVia: SIP/2.0/UDP 127.0.0.1:15061;branch=z9hG4bK1\r\nFrom: <sip:a@b>;tag=1\r\nTo: <sip:a@b>\r\nCall-ID: 1\r\nCSeq: 1 OPTIONS\r\nContent-Length: 0\r\n\r\n',('127.0.0.1',15060));print(s.recv(999).split(b'\r\n')[0])" 2>&1 | tail -1
+kill $p; wait $p 2>/dev/null; echo kam $?; grep -iE "error|crit" k.log | head -4 | cut -c1-200
+turnserver -n -L 127.0.0.1 -p 13478 --allow-loopback-peers -a -u u:p -r x --cli-password=q --log-file stdout > tu.log 2>&1 & p=$!; sleep 2; turnutils_stunclient -p 13478 127.0.0.1 2>&1 | grep -c "UDP reflexive"; turnutils_uclient -u u -w p -p 13478 -e 127.0.0.1 -y -n 5 127.0.0.1 2>&1 | grep -oE "tot_send_msgs=[0-9]*, tot_recv_msgs=[0-9]*" | tail -1; kill $p; wait $p; echo turn $?; grep -iE "error" tu.log | head -3
+mkdir -p ast/etc ast/run; printf "[directories]\nastetcdir => /tmp/ast/etc\nastmoddir => /usr/lib/asterisk/modules\nastvarlibdir => /tmp/ast\nastdbdir => /tmp/ast\nastkeydir => /tmp/ast\nastdatadir => /usr/share/asterisk\nastspooldir => /tmp/ast\nastrundir => /tmp/ast/run\nastlogdir => /tmp/ast\n" > ast/etc/asterisk.conf; printf "[modules]\nautoload=no\nload=pbx_config.so\nload=res_timing_timerfd.so\nload=app_verbose.so\nload=func_strings.so\nload=func_math.so\n" > ast/etc/modules.conf; printf "[default]\nexten => 1,1,NoOp(hi)\n" > ast/etc/extensions.conf
+A="asterisk -C /tmp/ast/etc/asterisk.conf"; $A -f > ast/out 2>&1 & p=$!; sleep 6; $A -rx "core show version" | cut -c1-16; $A -rx "module show" | tail -1; $A -rx "dialplan show default" | head -3 | cut -c1-60; $A -rx 'core show channels' | tail -2;  $A -rx "core stop now"; wait $p; echo ast $?; grep -iE "error" ast/out | head -3 | cut -c1-200

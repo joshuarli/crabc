@@ -1,0 +1,2 @@
+cd /work; rm -f x.log; Xvfb :7 -screen 0 640x480x24 >x.log 2>&1 & p=$!; export DISPLAY=:7; i=0; while [ ! -S /tmp/.X11-unix/X7 ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i+1)); done
+xdpyinfo | grep -E "version|dimensions|GLX|number of ext"; glxinfo -B 2>&1 | grep -E "render|version string" | head -5; xprop -root | wc -l; xterm -e 'echo in xterm > /work/xt.out' ; cat /work/xt.out; rm -f /work/xt.out; xclock & q=$!; sleep 1; xdotool search --name xclock | wc -l; kill $q; timeout 5 glxgears -info 2>&1 | grep -c frames; kill $p; wait $p; echo "x $?"; sort x.log | uniq | head -5
