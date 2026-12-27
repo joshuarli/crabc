@@ -225,6 +225,13 @@ unsafe fn run_with_initial_tls(
         };
         unsafe { discover_needed(graph, objects, 0) }
     };
+    if discovered == Some(false) {
+        if let Ok((graph, objects)) = state.graph_and_objects_mut() {
+            unsafe { x86_64_direct_entry::list_and_exit(&objects[..graph.object_count()], ldso_base, 127); }
+        }
+        rollback_initial_tls_state(&mut state, GeneralInitialPreparationStage::Discovery);
+        return Err(b"");
+    }
     if discovered.is_none() || state.finish_discovery().is_err() {
         rollback_initial_tls_state(&mut state, GeneralInitialPreparationStage::Discovery);
         return Err(b"graph\n");
@@ -294,8 +301,10 @@ unsafe fn run_with_initial_tls(
             super::x86_64_general_relocation::relocate_initial_graph_with_debugger(graph, objects, &debugger)
         };
         if relocation.is_none() {
+            let named = unsafe { super::x86_64_general_relocation::name_missing_symbols(graph, objects) };
+            if named { unsafe { x86_64_direct_entry::list_and_exit(&objects[..graph.object_count()], ldso_base, 127); } }
             rollback_initial_tls_state(&mut state, GeneralInitialPreparationStage::Relocation);
-            return Err(b"reloc\n");
+            return Err(if named { b"" } else { b"reloc\n" });
         }
     }
     if state.mark_relocated().is_err() {
@@ -361,7 +370,7 @@ unsafe fn run_with_initial_tls(
         }
     };
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
-    unsafe { x86_64_direct_entry::list_and_exit(&objects[..state.object_count()], ldso_base); }
+    unsafe { x86_64_direct_entry::list_and_exit(&objects[..state.object_count()], ldso_base, 0); }
 
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
     let runtime_registry = match unsafe {
@@ -718,11 +727,13 @@ fn canonical_initial_libc_from_aliases(
 /// parsed and admitted before its dependencies. The installed runtime walks
 /// admitted objects breadth-first, as musl load_deps does: a main dependency
 /// must win first-load identity before any grandchild with the same name.
+/// `Some(false)` means that a library was missing. Every missing one is then
+/// already named on stderr, as musl does.
 unsafe fn discover_needed(
     graph: &mut InitialGraphState,
     objects: &mut ObjectTable,
     parent_index: usize,
-) -> Option<()> {
+) -> Option<bool> {
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
     {
         if parent_index != 0 { return None; }
@@ -732,18 +743,19 @@ unsafe fn discover_needed(
         let preloads = x86_64_library_search::preloads();
         // C isspace includes vertical tab; Rust ASCII whitespace does not.
         for name in preloads.split(|byte| matches!(byte, b':' | b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c)).filter(|name| !name.is_empty()) {
-            if let Some(index) = load_initial_library(graph, objects, None, name).ok()? {
+            if let InitialLibrary::Loaded(index) = load_initial_library(graph, objects, None, name).ok()? {
                 if !graph.edges(0)?.contains(&index) { graph.attach_needed(0, index).ok()?; }
             }
         }
+        let mut complete = true;
         let mut index = 0;
         while index < graph.object_count() {
-            discover_object_needed(graph, objects, index)?;
+            complete &= discover_object_needed(graph, objects, index)?;
             // Main's completion is owned by finish_discovery on the state.
             if index != 0 { graph.finish_discovery(index).ok()?; }
             index += 1;
         }
-        Some(())
+        Some(complete)
     }
 }
 
@@ -752,17 +764,23 @@ unsafe fn discover_object_needed(
     graph: &mut InitialGraphState,
     objects: &mut ObjectTable,
     parent_index: usize,
-) -> Option<()> {
+) -> Option<bool> {
     let parent = *objects.get(parent_index)?;
+    let mut complete = true;
     for needed_index in 0..parent.needed_count {
         let offset = needed_name_offset(&parent, needed_index)?;
         let name = parent.strtab.add(offset);
         let length = bounded_nul(name, parent.strsz.checked_sub(offset)?)?;
-        let child = load_initial_library(graph, objects, Some(parent_index),
-            core::slice::from_raw_parts(name, length)).ok()??;
-        graph.attach_needed(parent_index, child).ok()?;
+        let name = core::slice::from_raw_parts(name, length);
+        match load_initial_library(graph, objects, Some(parent_index), name).ok()? {
+            InitialLibrary::Loaded(child) => graph.attach_needed(parent_index, child).ok()?,
+            InitialLibrary::Unavailable(errno) => {
+                x86_64_startup_failure::missing_library(name, errno, &parent);
+                complete = false;
+            }
+        }
     }
-    Some(())
+    Some(complete)
 }
 
 /// Whether this interpreter is also the libc half: the merged link carries
@@ -903,6 +921,9 @@ pub(crate) unsafe fn canonical_libc_path(path: &[u8]) -> bool {
     false
 }
 
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+enum InitialLibrary { Loaded(usize), Unavailable(i32) }
+
 /// A missing/unmappable library is optional only for load_preload. Structural
 /// transaction failures cannot be mistaken for an ignored preload. Every
 /// admitted map immediately enters the common rollback owner before more I/O.
@@ -912,7 +933,7 @@ unsafe fn load_initial_library(
     objects: &mut ObjectTable,
     requester: Option<usize>,
     name: &[u8],
-) -> Result<Option<usize>, ()> {
+) -> Result<InitialLibrary, ()> {
     if cfg!(crabc_hardened) && name.contains(&b'/') && !name.starts_with(b"/") { return Err(()); }
     let short_name = !name.contains(&b'/');
     if short_name {
@@ -920,7 +941,7 @@ unsafe fn load_initial_library(
             if !object.search_short_name { return false; }
             let stored = object.search_name.bytes();
             loaded_path_matches_short_name(stored, name)
-        }) { return Ok(Some(index)); }
+        }) { return Ok(InitialLibrary::Loaded(index)); }
     }
     let self_name = reserved_runtime_name(name)
         || name == unsafe { x86_64_library_search::interpreter_name() }
@@ -960,7 +981,7 @@ unsafe fn load_initial_library(
                     }
                 }
             }
-            return Ok(Some(index));
+            return Ok(InitialLibrary::Loaded(index));
         }
     }
     let mut ancestor = requester;
@@ -971,29 +992,31 @@ unsafe fn load_initial_library(
     });
     let (fd, search_name) = match x86_64_library_search::open(name, chain) {
         Ok(opened) => opened,
-        Err(_) => return Ok(None),
+        Err(errno) => return Ok(InitialLibrary::Unavailable(errno)),
     };
     let Some((status, identity)) = FileStatus::of_fd(fd).ok()
         .and_then(|status| status.identity().map(|identity| (status, identity)))
-    else { syscall1(SYS_CLOSE, fd); return Ok(None); };
+    else { syscall1(SYS_CLOSE, fd); return Ok(InitialLibrary::Unavailable(ENOEXEC)); };
     if let Some(self_index) = objects[..graph.object_count()]
         .iter().position(|object| object.interpreter_self)
     {
         if unsafe { self_identity_matches(identity) } {
             syscall1(SYS_CLOSE, fd);
             objects[self_index].search_short_name |= short_name;
-            return Ok(Some(self_index));
+            return Ok(InitialLibrary::Loaded(self_index));
         }
     }
     if let Some(index) = graph.find(identity) {
         syscall1(SYS_CLOSE, fd);
         objects[index].search_short_name |= short_name;
-        return Ok(Some(index));
+        return Ok(InitialLibrary::Loaded(index));
     }
-    let object = map_elf_with_status(fd, &status, false, true, ObjectRole::Library).ok();
+    let object = map_elf_with_status(fd, &status, false, true, ObjectRole::Library);
     syscall1(SYS_CLOSE, fd);
-    let Some(mut object) = object else {
-        return if cfg!(crabc_hardened) { Err(()) } else { Ok(None) };
+    let mut object = match object {
+        Ok(object) => object,
+        Err(_) if cfg!(crabc_hardened) => return Err(()),
+        Err(errno) => return Ok(InitialLibrary::Unavailable(errno)),
     };
     if unsafe { mapped_soname_is_libc(&object) } {
         if objects[..graph.object_count()].iter().any(|object| object.interpreter_self) {
@@ -1025,7 +1048,7 @@ unsafe fn load_initial_library(
         unmap_object(&object);
         return Err(());
     }
-    Ok(Some(index))
+    Ok(InitialLibrary::Loaded(index))
 }
 
 /// Compare a slash-free requested name with a retained path's final component.

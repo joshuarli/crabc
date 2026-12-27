@@ -110,6 +110,7 @@ expect_rejected() {
         exit 1
     }
 }
+left_rejected='Error loading shared library left.so: Exec format error (needed by /fixtures/candidate)'
 for malformed in ZERO DATA; do
     build_node left 71 left_anchor -DHAS_DEPENDENCY -D"BAD_FINI_$malformed" \
         -L"$fixtures" -Wl,--no-as-needed -l:shared.so
@@ -119,12 +120,12 @@ done
 build_node left 71 left_anchor -DHAS_DEPENDENCY -DBAD_LEGACY_FINI \
     -L"$fixtures" -Wl,--no-as-needed -l:shared.so
 build_applications left right
-expect_rejected graph ctorplan
+expect_rejected "$left_rejected" ctorplan
 build_node left 71 left_anchor -DHAS_DEPENDENCY -L"$fixtures" -Wl,--no-as-needed -l:shared.so
 cp "$fixtures/left.so" "$work/left-valid.so"
 for malformed in unpaired zero-size oversized unaligned outside-load unreadable; do
     python3 "$FIXTURES/general_loader_lifecycle_malformed.py" \
         "$work/left-valid.so" "$fixtures/left.so" "$malformed"
-    expect_rejected graph ctorplan
+    expect_rejected "$left_rejected" ctorplan
 done
 printf '%s\n' 'installed dependency lifecycle: PASS (musl differential order, malformed metadata rejection)'

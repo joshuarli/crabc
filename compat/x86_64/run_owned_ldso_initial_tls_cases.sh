@@ -291,20 +291,21 @@ load_memsz="$(od -An -tu8 -j$((load_header_offset + 40)) -N8 "$shared_binary" | 
 (( tls_filesz < tls_memsz )) || fail 'fixture lacks a tbss range for unreadable-prefix testing'
 (( tls_align > 1 && (tls_align & (tls_align - 1)) == 0 )) || fail 'fixture lacks a phase-sensitive TLS alignment'
 (( load_memsz > load_filesz )) || fail 'fixture PT_LOAD has no BSS boundary'
+shared_rejected='Error loading shared library libshared.so: Exec format error (needed by /fixtures/consumer/libconsumer.so)'
 
 cp "$shared_binary" "$shared_binary.valid"
 write_u64_le "$shared_binary" $((tls_header_offset + 32)) $((tls_memsz + 1))
-expect_candidate_rejection_before_fs graph p-filesz-greater-than-p-memsz
+expect_candidate_rejection_before_fs "$shared_rejected" p-filesz-greater-than-p-memsz
 mv "$shared_binary.valid" "$shared_binary"
 
 cp "$shared_binary" "$shared_binary.valid"
 write_u64_le "$shared_binary" $((tls_header_offset + 48)) 3
-expect_candidate_rejection_before_fs graph non-power-of-two-align
+expect_candidate_rejection_before_fs "$shared_rejected" non-power-of-two-align
 mv "$shared_binary.valid" "$shared_binary"
 
 cp "$shared_binary" "$shared_binary.valid"
 write_u64_le "$shared_binary" $((tls_header_offset + 8)) $((tls_file_offset + 1))
-expect_candidate_rejection_before_fs graph vaddr-offset-phase
+expect_candidate_rejection_before_fs "$shared_rejected" vaddr-offset-phase
 mv "$shared_binary.valid" "$shared_binary"
 
 cp "$shared_binary" "$shared_binary.valid"
@@ -312,17 +313,17 @@ write_u64_le "$shared_binary" $((tls_header_offset + 8)) $((load_file_offset + l
 write_u64_le "$shared_binary" $((tls_header_offset + 16)) $((load_virtual_address + load_filesz))
 write_u64_le "$shared_binary" $((tls_header_offset + 32)) 1
 write_u64_le "$shared_binary" $((tls_header_offset + 40)) 1
-expect_candidate_rejection_before_fs graph unreadable-initialized-prefix
+expect_candidate_rejection_before_fs "$shared_rejected" unreadable-initialized-prefix
 mv "$shared_binary.valid" "$shared_binary"
 
 cp "$shared_binary" "$shared_binary.valid"
 write_u32_le "$shared_binary" "$stack_header_offset" 7
-expect_candidate_rejection_before_fs graph duplicate-pt-tls
+expect_candidate_rejection_before_fs "$shared_rejected" duplicate-pt-tls
 mv "$shared_binary.valid" "$shared_binary"
 
 cp "$shared_binary" "$shared_binary.valid"
 printf '\377\377\377\377\377\377\377\177' | dd of="$shared_binary" bs=1 seek=$((tls_header_offset + 40)) conv=notrunc status=none
-expect_candidate_rejection_before_fs graph tls-overflow
+expect_candidate_rejection_before_fs "$shared_rejected" tls-overflow
 mv "$shared_binary.valid" "$shared_binary"
 
 module_kind=16
@@ -366,7 +367,9 @@ build_capacity_chain() {
 build_capacity_chain
 cp "$left_dir/libleft.so" "$left_dir/libleft.so.valid"
 cp "$work/capacity/libleft.so" "$left_dir/libleft.so"
-expect_candidate_rejection_before_fs graph object-capacity
+expect_candidate_rejection_before_fs \
+    'Error loading shared library libcap01.so: No such file or directory (needed by /fixtures/left/libleft.so)' \
+    object-capacity
 mv "$left_dir/libleft.so.valid" "$left_dir/libleft.so"
 
 printf '%s\n' 'installed initial GNU-dynamic TLS: PASS (product TLS diamond, pinned musl value oracle, pre-FS malformed rejection)'

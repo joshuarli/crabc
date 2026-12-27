@@ -12,12 +12,13 @@ readonly source="$ROOT/compat/x86_64/general_dynamic_cli.c"
 trap 'printf "direct interpreter FAIL arm=%s mode=%s case=%s; evidence: %s\n" "${arm:-setup}" "${mode:-setup}" "${test:-build}" "$work" >&2' ERR
 for arm in oracle candidate; do
     root="$work/$arm"
-    mkdir -p "$root/lib" "$root/usr/lib" "$root/plugins" "$root/override" "$root/prefix/lib" "$root/prefix/etc" "$root/p"
+    mkdir -p "$root/lib" "$root/usr/lib" "$root/plugins" "$root/override" "$root/broken" "$root/without-symbols" "$root/prefix/lib" "$root/prefix/etc" "$root/p"
     if [ "$arm" = candidate ]; then
         cp -a "$installed/." "$root/"
         cc=("$installed/bin/crabc-cc-dynamic")
         "${cc[@]}" --dynamic-shared-object -DCLI_LIBRARY=7 "$source" -o "$root/plugins/libcli.so"
         "${cc[@]}" --dynamic-shared-object -DCLI_LIBRARY=9 "$source" -o "$root/override/libcli.so"
+        "${cc[@]}" --dynamic-shared-object -DCLI_LIBRARY=9 -DCLI_WITHOUT_SYMBOLS "$source" -o "$root/without-symbols/libcli.so"
         interpreter=/lib/ld-crabc-${arch}.so.1
     else
         cp /opt/musl-1.2.6/lib/libc.so "$root/lib/ld-musl-${arch}.so.1"
@@ -25,11 +26,13 @@ for arm in oracle candidate; do
         cc=("$oracle")
         "${cc[@]}" -fPIC -shared -DCLI_LIBRARY=7 "$source" -Wl,-soname,libcli.so -o "$root/plugins/libcli.so"
         "${cc[@]}" -fPIC -shared -DCLI_LIBRARY=9 "$source" -Wl,-soname,libcli.so -o "$root/override/libcli.so"
+        "${cc[@]}" -fPIC -shared -DCLI_LIBRARY=9 -DCLI_WITHOUT_SYMBOLS "$source" -Wl,-soname,libcli.so -o "$root/without-symbols/libcli.so"
         interpreter=/lib/ld-musl-${arch}.so.1
     fi
     cp "$root$interpreter" "$root/prefix/lib/loader"
     cp "$root$interpreter" "$root/ldd"
     printf invalid >"$root/invalid"
+    printf invalid >"$root/broken/libcli.so"
     printf '/override:/usr/lib' >"$root/prefix/etc/ld-musl-${arch}.path"
     cp "$root/plugins/libcli.so" "$root/p/libc.so"
     case_count=0
@@ -74,7 +77,7 @@ assert len(selected) == 1
 elf[selected[0]:selected[0] + 10] = b'p/libc.so\0'
 output.write_bytes(elf)
 PYTHON
-        for test in ordinary separator argv0 argv0-equals library-path library-path-equals preload preload-equals list unknown missing-value missing-program malformed missing-file prefix ldd combined library-over-environment missing-dependency invalid-executable list-preload list-path-needed list-preload-alias; do
+        for test in ordinary separator argv0 argv0-equals library-path library-path-equals preload preload-equals list unknown missing-value missing-program malformed missing-file prefix ldd combined library-over-environment missing-dependency invalid-executable list-preload list-path-needed list-preload-alias missing-dependency-kernel broken-dependency missing-symbols list-missing-symbols; do
             [ -z "${CRABC_GENERAL_DYNAMIC_CLI_CASE:-}" ] || [ "$test" = "$CRABC_GENERAL_DYNAMIC_CLI_CASE" ] || continue
             case_count=$((case_count + 1))
             selected_interpreter="$interpreter"
@@ -86,6 +89,10 @@ PYTHON
                 combined) options=(--argv0 first --argv0=replacement --library-path=/plugins --library-path /override);;
                 library-over-environment) environment_path=/override; options=(--library-path=/plugins);;
                 missing-dependency) program=(/system argument); expected=127;;
+                missing-dependency-kernel) selected_interpreter=/system; program=(argument); expected=127;;
+                broken-dependency) options=(--library-path=/broken); expected=127;;
+                missing-symbols) options=(--library-path=/without-symbols); expected=127;;
+                list-missing-symbols) options=(--list --library-path=/without-symbols); expected=127;;
                 invalid-executable) program=(/invalid); expected=1;;
                 prefix) selected_interpreter=/prefix/lib/loader; program=(/system argument);;
                 ldd) selected_interpreter=/ldd;;
@@ -109,6 +116,15 @@ PYTHON
             status=0
             CLI_ENV=preserved LD_LIBRARY_PATH="$environment_path" timeout 20 chroot "$root" "$selected_interpreter" "${options[@]}" "${program[@]}" >"$work/$arm-$mode-$test.stdout" 2>"$work/$arm-$mode-$test.stderr" || status=$?
             [ "$status" -eq "$expected" ]
+            if [ "$expected" -eq 127 ]; then
+                # The linkers order relocations differently. After a missing
+                # library musl also names every symbol that it would have had.
+                sort -u "$work/$arm-$mode-$test.stderr" >"$work/$arm-$mode-$test.reason"
+                ! grep -q '^Error loading' "$work/$arm-$mode-$test.reason" ||
+                    sed -i '/^Error relocating/d' "$work/$arm-$mode-$test.reason"
+                [ -s "$work/$arm-$mode-$test.reason" ]
+                [ "$arm" = oracle ] || cmp "$work/oracle-$mode-$test.reason" "$work/$arm-$mode-$test.reason"
+            fi
             if [[ "$test" = list* ]] || [ "$test" = ldd ]; then
                 ! grep -Eq 'initialized|application entered' "$work/$arm-$mode-$test.stdout"
                 python3 -B - "$work/$arm-$mode-$test.stdout" "$arch" >"$work/$arm-$mode-$test.names" <<'PYTHON'

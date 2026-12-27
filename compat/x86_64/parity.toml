@@ -18749,6 +18749,7 @@ source_owners = [
   "ldso/src/x86_64_runtime_lock.rs",
   "ldso/src/x86_64_runtime_registry.rs",
   "ldso/src/x86_64_direct_entry.rs",
+  "ldso/src/x86_64_startup_failure.rs",
   "ldso/src/x86_64_library_search.rs",
   "ldso/src/x86_64_conventional_startup_v1.rs",
   "ldso/src/x86_64_debugger.rs",

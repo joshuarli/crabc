@@ -215,6 +215,12 @@ expect_candidate_rejection() {
     fi
 }
 
+expect_library_rejection() {
+    local library="$1" requester="$2" label="$3"
+    expect_candidate_rejection \
+        "Error loading shared library $library: Exec format error (needed by $requester)" "$label"
+}
+
 expect_candidate_acceptance() {
     local label="$1"
     set +e
@@ -244,7 +250,7 @@ for ((index = 0; index < program_header_count; index++)); do
 done
 [ -n "$executable_load_header_offset" ] || fail 'fixture has no executable PT_LOAD header'
 printf '\000\000\020\000\000\000\000\000' | dd of="$fixtures/libmid.so" bs=1 seek=$((executable_load_header_offset + 8)) conv=notrunc status=none
-expect_candidate_rejection graph 'midmap file-range PT_LOAD'
+expect_library_rejection libmid.so /fixtures/main-crabc 'midmap file-range PT_LOAD'
 mv "$work/libmid-valid.so" "$fixtures/libmid.so"
 
 dynamic_entry_offset() {
@@ -305,17 +311,17 @@ rela_dynamic_entry="$(dynamic_entry_offset "$fixtures/libleaf.so" 00000000000000
 
 cp "$fixtures/libleaf.so" "$work/libleaf-valid.so"
 printf '\000\000\000\160\000\000\000\000' | dd of="$fixtures/libleaf.so" bs=1 seek="$relrent_dynamic_entry" conv=notrunc status=none
-expect_candidate_rejection graph 'incomplete DT_RELR triple'
+expect_library_rejection libleaf.so /fixtures/libmid.so 'incomplete DT_RELR triple'
 mv "$work/libleaf-valid.so" "$fixtures/libleaf.so"
 
 cp "$fixtures/libleaf.so" "$work/libleaf-valid.so"
 printf '\020\000\000\000\000\000\000\000' | dd of="$fixtures/libleaf.so" bs=1 seek=$((relrent_dynamic_entry + 8)) conv=notrunc status=none
-expect_candidate_rejection graph 'DT_RELRENT wrong size'
+expect_library_rejection libleaf.so /fixtures/libmid.so 'DT_RELRENT wrong size'
 mv "$work/libleaf-valid.so" "$fixtures/libleaf.so"
 
 cp "$fixtures/libleaf.so" "$work/libleaf-valid.so"
 printf '\377\377\377\377\377\377\377\177' | dd of="$fixtures/libleaf.so" bs=1 seek=$((relr_dynamic_entry + 8)) conv=notrunc status=none
-expect_candidate_rejection graph 'DT_RELR outside PT_LOAD'
+expect_library_rejection libleaf.so /fixtures/libmid.so 'DT_RELR outside PT_LOAD'
 mv "$work/libleaf-valid.so" "$fixtures/libleaf.so"
 
 cp "$fixtures/libleaf.so" "$work/libleaf-valid.so"
@@ -381,7 +387,7 @@ for ((index = 0; index < program_header_count; index++)); do
 done
 [ -n "$stack_header_offset" ] || fail 'fixture has no disposable PT_GNU_STACK header'
 printf '\007\000\000\000' | dd of="$fixtures/libleaf.so" bs=1 seek="$stack_header_offset" conv=notrunc status=none
-expect_candidate_rejection graph 'PT_GNU_STACK retagged as PT_TLS'
+expect_library_rejection libleaf.so /fixtures/libmid.so 'PT_GNU_STACK retagged as PT_TLS'
 mv "$work/libleaf-valid.so" "$fixtures/libleaf.so"
 
 cp "$fixtures/libmid.so" "$work/libmid-valid.so"
@@ -401,26 +407,26 @@ cp "$fixtures/libmid.so" "$work/libmid-valid.so"
 rela_dynamic_entry="$(dynamic_entry_offset "$fixtures/libmid.so" 0000000000000007 || true)"
 [ -n "$rela_dynamic_entry" ] || fail 'fixture has no DT_RELA entry to mutate'
 printf '\377\377\377\377\377\377\377\177' | dd of="$fixtures/libmid.so" bs=1 seek=$((rela_dynamic_entry + 8)) conv=notrunc status=none
-expect_candidate_rejection graph 'DT_RELA address outside PT_LOAD'
+expect_library_rejection libmid.so /fixtures/main-crabc 'DT_RELA address outside PT_LOAD'
 mv "$work/libmid-valid.so" "$fixtures/libmid.so"
 
 cp "$fixtures/libmid.so" "$work/libmid-valid.so"
 flags_dynamic_entry="$(dynamic_entry_offset "$fixtures/libmid.so" 000000000000001e || true)"
 [ -n "$flags_dynamic_entry" ] || fail 'fixture has no disposable DT_FLAGS entry'
 printf '\044\000\000\000\000\000\000\000' | dd of="$fixtures/libmid.so" bs=1 seek="$flags_dynamic_entry" conv=notrunc status=none
-expect_candidate_rejection graph 'lone DT_RELR'
+expect_library_rejection libmid.so /fixtures/main-crabc 'lone DT_RELR'
 mv "$work/libmid-valid.so" "$fixtures/libmid.so"
 
 cp "$fixtures/libmid.so" "$work/libmid-valid.so"
 flags_dynamic_entry="$(dynamic_entry_offset "$fixtures/libmid.so" 000000000000001e || true)"
 printf '\026\000\000\000\000\000\000\000' | dd of="$fixtures/libmid.so" bs=1 seek="$flags_dynamic_entry" conv=notrunc status=none
-expect_candidate_rejection graph 'DT_TEXTREL'
+expect_library_rejection libmid.so /fixtures/main-crabc 'DT_TEXTREL'
 mv "$work/libmid-valid.so" "$fixtures/libmid.so"
 
 cp "$fixtures/libmid.so" "$work/libmid-valid.so"
 flags_dynamic_entry="$(dynamic_entry_offset "$fixtures/libmid.so" 000000000000001e || true)"
 printf '\020\000\000\000\000\000\000\000' | dd of="$fixtures/libmid.so" bs=1 seek=$((flags_dynamic_entry + 8)) conv=notrunc status=none
-expect_candidate_rejection graph 'DF_STATIC_TLS'
+expect_library_rejection libmid.so /fixtures/main-crabc 'DF_STATIC_TLS'
 mv "$work/libmid-valid.so" "$fixtures/libmid.so"
 
 cp "$fixtures/main-crabc" "$work/main-crabc-valid"

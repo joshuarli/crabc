@@ -86,6 +86,7 @@ pub(super) unsafe fn initialize(sp: usize) {
 /// Kernel-mapped application name for dladdr, dl_iterate_phdr and link maps.
 /// Direct loader entry names its main object by the opened program path.
 pub(super) unsafe fn application_name() -> *const u8 { unsafe { APPLICATION_NAME } }
+pub(super) unsafe fn application() -> &'static [u8] { unsafe { c_string(APPLICATION_NAME) } }
 
 pub(super) unsafe fn command_interpreter(name: *const u8) {
     unsafe {

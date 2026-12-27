@@ -931,6 +931,45 @@ unsafe fn relocate_initial_graph_inner(
     Some(())
 }
 
+/// After a failed relocation of the initial graph, name every reference that
+/// has no definition, in musl's order: libraries first, the program last.
+/// Returns whether there was one.
+///
+/// # Safety
+/// Same graph and objects as the failed `relocate_initial_graph_with_debugger`.
+#[cfg(feature = "x86_64-owned-dynamic-runtime")]
+pub(super) unsafe fn name_missing_symbols(graph: &InitialGraphState, objects: &[Object]) -> bool {
+    let Some(initial_scope) = InitialSymbolScope::from_graph(graph) else { return false; };
+    let scope = initial_scope.view();
+    let mut named = false;
+    for owner in (1..scope.indices.len()).chain(core::iter::once(0)) {
+        let object = &objects[owner];
+        if preflight_relocation_table_layout(object).is_none() { continue; }
+        for (table, bytes) in [(object.jmprel, object.pltrelsz), (object.rela, object.relasz)] {
+            if table.is_null() { continue; }
+            for index in 0..bytes / ELF64_RELA_SIZE {
+                let info = unsafe { read_u64(table.add(index * ELF64_RELA_SIZE + 8)) };
+                let kind = info as u32;
+                let symbol = (info >> 32) as usize;
+                if kind == R_NONE || symbol == 0 { continue; }
+                let Some(name) = (unsafe { symbol_name(object, symbol) }) else { continue; };
+                if is_private_runtime_symbol(name) || x86_64_initial_worker_tls::runtime_function(name).is_some() {
+                    continue;
+                }
+                let tls = matches!(kind, R_X86_64_DTPMOD64 | R_X86_64_DTPOFF64 | R_X86_64_TPOFF64)
+                    || (cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC);
+                let found = unsafe { lookup_result(&scope, objects, owner, symbol, tls,
+                    kind == R_COPY, kind == R_X86_64_JUMP_SLOT) };
+                if matches!(found, Some(SymbolLookup::MissingStrong)) {
+                    unsafe { x86_64_startup_failure::missing_symbol(object, name); }
+                    named = true;
+                }
+            }
+        }
+    }
+    named
+}
+
 /// The canonical libc identity grants this one data publication boundary.
 /// Name presence alone never grants another DSO a loader-state receiver.
 /// Like musl's symbol resolution, the slot is libc's hash-table definition of

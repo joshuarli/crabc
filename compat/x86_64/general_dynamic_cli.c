@@ -8,8 +8,10 @@
 #include <dlfcn.h>
 
 #ifdef CLI_LIBRARY
+#ifndef CLI_WITHOUT_SYMBOLS
 int cli_value(void) { return CLI_LIBRARY; }
 int cli_global = 13;
+#endif
 __attribute__((constructor)) static void constructor(void) { puts("dependency initialized"); }
 #else
 extern int cli_value(void);
