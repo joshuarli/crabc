@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 74
+Next: 76
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -100,3 +100,12 @@ Next: 74
 - **Recommendation:** Run the 30 or so that need no input on a schedule, or for changes to `libc/` and their own files, as the standalone checks do. Together they took 52 minutes of run time on a busy machine with 4 processors. Five more only need a static and a dynamic sysroot, which one build can give them. Leave out what a hosted runner can't do: `owned-calendar-component` downloads the IANA archives, and `owned-resolver-network` needs IPv6.
 - **Fix with:** test-audit
 - **Effort:** M
+
+### CRAB-75 · P2 · A program that frees much memory keeps it until its next allocation
+
+- **Area:** Allocator defaults
+- **Where:** pinned mimalloc 3.5.0, `src/options.c:140,149` (`purge_delay` 1000, `arena_purge_mult` 4) and `src/arena.c:2389`; `scripts/build_x86_64_owned_sysroot.py` (`c_allocator_compile_command`)
+- **Problem:** mimalloc returns freed memory to the kernel four seconds after it was freed, and only when the program calls the allocator again. A program that frees 400 MB and then waits keeps all of it for as long as it waits; musl keeps at most 39 MB. Under constant load it settles far above the live amount: about 700 MB where musl holds 30 to 115 MB, and about 160 MB where musl holds 12 MB. It is no leak: the amount stays level over 150 rounds, and it is the same on x86-64 and arm64. With `MIMALLOC_PURGE_DELAY=0` these become 33 MB or less, 35 to 127 MB, and 31 to 39 MB. A delay of 100 ms helps little under load: about 500 MB instead of 700.
+- **Recommendation:** Owner's choice. Keep upstream's defaults, or return memory at once. Returning it at once made four of the five loads 1.5 to 2.5 times as slow. That is still as fast as musl or faster, except with 400 MB of 100-byte blocks (1.8 s, musl 1.5 s). `purge_delay` has no configuration macro, so the builder would need another way to set it.
+- **Fix with:** none
+- **Effort:** S
