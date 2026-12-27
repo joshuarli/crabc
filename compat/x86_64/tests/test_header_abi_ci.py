@@ -13,15 +13,16 @@ DIRECT = "sys-time-direct"
 TRANSITIVE = "timeval-transitive"
 TCP = "tcp"
 MEMFD = "memfd-create"
+MEMORY_LOCKING = "memory-locking"
 BOTH = [DIRECT, TRANSITIVE]
-ALL = [MEMFD, DIRECT, TCP, TRANSITIVE]
+ALL = [MEMFD, MEMORY_LOCKING, DIRECT, TCP, TRANSITIVE]
 SELECTOR = Path(scope.__file__).resolve()
 
 
 class HeaderAbiCiTests(unittest.TestCase):
     def test_leaf_inputs_select_only_their_family(self):
         for case, prefix in ((DIRECT, "sys_time_direct"), (TCP, "tcp"), (TRANSITIVE, "timeval_transitive"),
-                             (MEMFD, "memfd_create")):
+                             (MEMFD, "memfd_create"), (MEMORY_LOCKING, "memory_locking")):
             for path in (
                 f"compat/x86_64/run_{prefix}_header_abi.sh",
                 f"compat/x86_64/{prefix}_header_abi_probe.c",
@@ -73,6 +74,8 @@ class HeaderAbiCiTests(unittest.TestCase):
             "compat/x86_64/run_event_descriptors_header_abi.sh",
             "compat/x86_64/run_tcp_header_abi.sh.bak",
             "compat/x86_64/run_memfd_create_header_abi.sh.bak",
+            "compat/x86_64/run_memory_locking_header_abi.sh.bak",
+            "compat/x86_64/tests/test_memory_locking_header_abi.py.bak",
             "compat/x86_64/tests/test_memfd_create_header_abi.py.bak",
             "compat/x86_64/tests/test_tcp_header_abi.py.bak",
             "compat/x86_64/tests/test_event_descriptors_header_abi.py",
@@ -115,7 +118,7 @@ class HeaderAbiCiTests(unittest.TestCase):
                 )
 
             weekly = run("--all")
-            self.assertEqual((weekly.returncode, weekly.stdout), (0, "memfd-create\nsys-time-direct\ntcp\ntimeval-transitive\n"))
+            self.assertEqual((weekly.returncode, weekly.stdout), (0, "memfd-create\nmemory-locking\nsys-time-direct\ntcp\ntimeval-transitive\n"))
             git("init", "-q")
             write("include/sys/time.h", "old\n")
             base = commit()
@@ -140,10 +143,14 @@ class HeaderAbiCiTests(unittest.TestCase):
             memfd = commit()
             result = run("--changed=" + tcp)
             self.assertEqual((result.returncode, result.stdout), (0, "memfd-create\n"))
+            write("compat/x86_64/tests/test_memory_locking_header_abi.py", "memory-locking\n")
+            memory_locking = commit()
+            result = run("--changed=" + memfd)
+            self.assertEqual((result.returncode, result.stdout), (0, "memory-locking\n"))
             (root / "include/sys/time.h").rename(root / "renamed.h")
             commit()
-            result = run("--changed=" + memfd)
-            self.assertEqual((result.returncode, result.stdout), (0, "memfd-create\nsys-time-direct\ntcp\ntimeval-transitive\n"))
+            result = run("--changed=" + memory_locking)
+            self.assertEqual((result.returncode, result.stdout), (0, "memfd-create\nmemory-locking\nsys-time-direct\ntcp\ntimeval-transitive\n"))
             bad = run("--changed=nonexistent-revision")
             self.assertNotEqual(bad.returncode, 0)
             self.assertEqual(bad.stdout, "")

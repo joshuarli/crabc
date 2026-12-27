@@ -35,7 +35,8 @@ __attribute__((used)) static memory_lock2_type crabc_memory_locking_cxx_mlock2 =
 #error "MLOCK_ONFAULT must remain hidden outside the GNU profile"
 #endif
 #ifdef CRABC_MEMORY_LOCKING_REQUIRE_GNU_HIDDEN
-static memory_lock2_type crabc_memory_locking_mlock2_must_be_hidden = mlock2;
+/* Name visibility is independent of the function signature. */
+static decltype(&mlock2) crabc_memory_locking_mlock2_must_be_hidden = &mlock2;
 #endif
 #endif
 

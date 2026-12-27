@@ -120,6 +120,7 @@ jobs:
           while IFS= read -r header; do
             case "$header" in
               memfd-create) module=compat/x86_64/tests/test_memfd_create_header_abi.py ;;
+              memory-locking) module=compat/x86_64/tests/test_memory_locking_header_abi.py ;;
               sys-time-direct) module=compat/x86_64/tests/test_sys_time_direct_header_abi.py ;;
               tcp) module=compat/x86_64/tests/test_tcp_header_abi.py ;;
               timeval-transitive) module=compat/x86_64/tests/test_timeval_transitive_header_abi.py ;;
