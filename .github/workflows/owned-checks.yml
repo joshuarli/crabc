@@ -61,6 +61,19 @@ jobs:
           PYTHONPATH: compat/allocator
       - name: Run every owned check
         run: python3 -B compat/x86_64/owned_checks.py
+      # The container's root user owns the cases' own logs.
+      - name: Keep the logs
+        if: failure()
+        run: |
+          sudo find .work/x86_64/owned-checks/logs .work/x86_64/tmp -name '*.log' -size -20M -print0 |
+            sudo tar --create --gzip --null --files-from=- --file "$RUNNER_TEMP/owned-checks-logs.tar.gz"
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: owned-checks-logs
+          path: ${{ runner.temp }}/owned-checks-logs.tar.gz
+          retention-days: 14
+          if-no-files-found: error
       - name: Disk space left
         if: always()
         run: df -h .

@@ -1,9 +1,11 @@
 # The owned-* commands that don't simply run without arguments.
 # check	arguments, needs or skip	the arguments, or the reason
-owned-package-corpus-input	needs	the pinned Alpine packages for owned-combined-sysroot
+owned-package-corpus-input	needs	the pinned Alpine packages for owned-package-corpus and owned-combined-sysroot
 owned-posix-static-products	needs	{work}/static
 owned-loader-inventory	arguments	{dynamic} {work}/loader-inventory.json
 owned-loader-libc-identity	arguments	{dynamic}
+owned-loader-synthetic	arguments	{container_dynamic}
+owned-package-corpus	arguments	--dynamic-sysroot {container_dynamic}
 owned-pthread-family-composition	arguments	--static-sysroot {static} {dynamic}
 owned-pthread-signal	arguments	--static-sysroot {static} {dynamic}
 owned-text-locale-numeric-component	arguments	--static-sysroot {static} {dynamic}

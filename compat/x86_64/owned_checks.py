@@ -24,6 +24,8 @@ SYSROOTS = {
     "work": f"{ROOT}/{WORK}",
     "static": f"{ROOT}/{WORK}/static/products/primary",
     "dynamic": f"{ROOT}/{WORK}/dynamic/installed",
+    # The same product for the commands that hand their arguments on unchanged.
+    "container_dynamic": f"/workspace/{WORK}/dynamic/installed",
 }
 # Not an owned-* command, but the only one that leaves a dynamic sysroot behind.
 DYNAMIC = ("materialized-dynamic-sysroot", ["--work", f"{ROOT}/{WORK}/dynamic", "--prepare"])
@@ -88,6 +90,9 @@ def main() -> int:
             print(f"skip {command}: {reason}")
         return 0
     logs = ROOT / WORK / "logs"
+    if (ROOT / WORK).exists():
+        # The products in there may be older than the checkout.
+        parser.error(f"remove {WORK} of the last run first")
     logs.mkdir(parents=True)
     failed = []
 

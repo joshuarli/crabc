@@ -47,7 +47,8 @@ class OwnedChecksTests(unittest.TestCase):
         work = f"{self.root}/{checks.WORK}"
         for patch in (mock.patch.object(checks, "ROOT", self.root),
                       mock.patch.object(checks, "SYSROOTS", {
-                          "work": work, "static": f"{work}/static", "dynamic": f"{work}/dynamic/installed"})):
+                          "work": work, "static": f"{work}/static", "dynamic": f"{work}/dynamic/installed",
+                          "container_dynamic": f"{work}/dynamic/installed"})):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -85,6 +86,12 @@ class OwnedChecksTests(unittest.TestCase):
         path.write_text(DISPATCHER.replace("exit 3", "exit 0"))
         status, output = self.run_checks()
         self.assertEqual(status, 0, output)
+
+    def test_a_second_run_does_not_reuse_the_products_of_the_first(self):
+        self.run_checks()
+        with contextlib.redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit):
+            self.run_checks()
+        self.assertIn(f"remove {checks.WORK} of the last run first", error.getvalue())
 
     def test_the_table_rejects_a_stale_name_and_a_missing_reason(self):
         with self.assertRaisesRegex(ValueError, "no such check: owned-gone"):
