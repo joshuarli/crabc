@@ -7,7 +7,7 @@ readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
 readonly ORACLE_CC="$oracle"
 readonly PROBE="$ROOT/compat/x86_64/owned_pthread_mutex_probe.c"
-readonly -a SCENARIOS=(recursive errorcheck timed robust robust-handoff recursive-condition c11 pi pi-condition-lifecycle attributes c11-condition)
+readonly -a SCENARIOS=(recursive errorcheck timed robust robust-handoff recursive-condition c11 pi pi-condition-lifecycle attributes c11-condition many-threads)
 
 # Aggregate dynamic gates supply an already built installed or extracted
 # product. The focused command builds and checks both static entries; the
@@ -111,4 +111,4 @@ for mode in pie non-pie; do
     done
 done
 
-printf 'owned pthread mutexes: PASS (musl + installed static ET_EXEC/static-PIE and dynamic PIE/non-PIE recursive, error-checking, timed, robust-owner, parked-waiter handoff, condition, C11, and PI behavior; dynamic PT_INTERP and direct-loader entries)\n'
+printf 'owned pthread mutexes: PASS (musl + installed static ET_EXEC/static-PIE and dynamic PIE/non-PIE recursive, error-checking, timed, robust-owner, parked-waiter handoff, condition, C11, and PI behavior, and lock cost beside many threads; dynamic PT_INTERP and direct-loader entries)\n'
