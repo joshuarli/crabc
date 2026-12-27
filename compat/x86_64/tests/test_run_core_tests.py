@@ -28,6 +28,15 @@ sys.path.insert(0, str(HELPER.parent))
 import run_core_tests  # noqa: E402
 
 
+def process_ended(pid: int) -> bool:
+    """A process can go between a look for its /proc entry and the read."""
+    try:
+        state = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    except (FileNotFoundError, ProcessLookupError):
+        return True
+    return state.rpartition(")")[2].split()[0] in {"Z", "X"}
+
+
 class CachedCoreTests(unittest.TestCase):
     """Run only fake Cargo/test children below the checkout-local `.work` tree."""
 
@@ -320,15 +329,10 @@ time.sleep(60)
             self.invoke_helper(cargo, environment={"FAKE_CHILD_PID": str(child_pid)}, timeout=5.0)
 
         deadline = time.monotonic() + 10.0
-        status = Path(f"/proc/{child_pid.read_text(encoding='utf-8')}/stat")
-        while status.exists() and time.monotonic() < deadline:
-            try:
-                if status.read_text(encoding="utf-8").rsplit(")", 1)[1].split()[0] == "Z":
-                    break
-            except (IndexError, OSError):
-                break
+        pid = int(child_pid.read_text(encoding="utf-8"))
+        while not process_ended(pid) and time.monotonic() < deadline:
             time.sleep(0.02)
-        self.assertFalse(status.exists() and " Z " not in status.read_text(encoding="utf-8"))
+        self.assertTrue(process_ended(pid))
 
     def test_sigint_reaps_owned_test_descendants_and_retains_private_artifacts(self) -> None:
         grandchild_pid = self.fixture_root / "grandchild.pid"
@@ -410,16 +414,11 @@ time.sleep(60)
                 process.communicate()
 
         self.assertEqual(process.returncode, 130, stdout.decode() + stderr.decode())
-        status = Path(f"/proc/{grandchild_pid.read_text(encoding='utf-8')}/stat")
+        pid = int(grandchild_pid.read_text(encoding="utf-8"))
         deadline = time.monotonic() + 2.0
-        while status.exists() and time.monotonic() < deadline:
-            try:
-                if status.read_text(encoding="utf-8").rsplit(")", 1)[1].split()[0] == "Z":
-                    break
-            except (IndexError, OSError):
-                break
+        while not process_ended(pid) and time.monotonic() < deadline:
             time.sleep(0.02)
-        self.assertFalse(status.exists() and " Z " not in status.read_text(encoding="utf-8"))
+        self.assertTrue(process_ended(pid))
         runs = list((self.state_root / "runs").iterdir())
         self.assertEqual(len(runs), 1)
         self.assertTrue((runs[0] / "crabc-core-tests").is_file())
