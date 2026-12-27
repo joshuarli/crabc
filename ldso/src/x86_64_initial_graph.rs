@@ -170,12 +170,11 @@ const DT_VERNEED: i64 = 0x6fff_fffe;
 const DT_VERNEEDNUM: i64 = 0x6fff_ffff;
 const DT_FLAGS_1: i64 = 0x6fff_fffb;
 
+const DF_ORIGIN: u64 = 0x1;
 const DF_BIND_NOW: u64 = 0x8;
 const DF_STATIC_TLS: u64 = 0x10;
 const DF_SYMBOLIC: u64 = 0x2;
 const DF_1_NOW: u64 = 0x1;
-const DF_1_PIE: u64 = 0x0800_0000;
-const DF_1_NODELETE: u64 = 0x8;
 
 const ELF64_RELA: u64 = 7;
 // musl 1.2.6 arch/aarch64/reloc.h selects the AArch64 ELF relocation set.
@@ -1620,23 +1619,18 @@ unsafe fn parse_mapped(
             // the older fixed IE sibling keeps its one-leaf restriction.
             DT_FLAGS => {
                 { object.bind_now |= value & DF_BIND_NOW != 0; }
-                if value & DF_SYMBOLIC != 0 && (!general_initial_graph || !mapped) {
-                    return None;
-                }
-                if value & !(DF_BIND_NOW | DF_STATIC_TLS | DF_SYMBOLIC) != 0 {
+                // DF_ORIGIN and DF_SYMBOLIC change nothing, as in musl. A
+                // program with text relocations is refused.
+                if value & !(DF_ORIGIN | DF_BIND_NOW | DF_STATIC_TLS | DF_SYMBOLIC) != 0 {
                     return None;
                 }
                 {
                     dynamic_static_tls |= value & DF_STATIC_TLS != 0;
                 }
             }
-            DT_FLAGS_1 if value & !(DF_1_NOW | DF_1_PIE | DF_1_NODELETE) != 0 => return None,
-            DT_FLAGS_1 => {
-                if value & DF_1_NODELETE != 0 && (!general_initial_graph || !mapped) {
-                    return None;
-                }
-                object.bind_now |= value & DF_1_NOW != 0;
-            }
+            // The other bits are hints, and musl ignores them too. Libraries
+            // are never unmapped, so DF_1_NODELETE always holds.
+            DT_FLAGS_1 => { object.bind_now |= value & DF_1_NOW != 0; }
             24 => { object.bind_now = true; } // DT_BIND_NOW has no value.
             // These imply relocation, finalization, hash, or initialization
             // semantics outside the closed fixture ABI.  Reject before any
@@ -4330,8 +4324,8 @@ mod owned_dynamic_symbolic_tag_tests {
     fn source_inert_symbolic_metadata_is_singleton_and_does_not_admit_textrel() {
         let ordinary = ParserImage::new(&[
             (DT_SYMBOLIC, 0),
-            (DT_FLAGS, DF_SYMBOLIC | DF_BIND_NOW),
-            (DT_FLAGS_1, DF_1_NOW | DF_1_NODELETE),
+            (DT_FLAGS, DF_ORIGIN | DF_SYMBOLIC | DF_BIND_NOW),
+            (DT_FLAGS_1, u64::MAX),
         ]);
         assert!(ordinary.parse().is_some());
 
@@ -4344,11 +4338,8 @@ mod owned_dynamic_symbolic_tag_tests {
         let textrel_flag = ParserImage::new(&[(DT_FLAGS, 0x4)]);
         assert!(textrel_flag.parse().is_none());
 
-        let unapproved_flags = ParserImage::new(&[(DT_FLAGS, DF_SYMBOLIC | 0x1)]);
-        assert!(unapproved_flags.parse().is_none());
-
-        let unapproved_flags_one = ParserImage::new(&[(DT_FLAGS_1, 0x2)]);
-        assert!(unapproved_flags_one.parse().is_none());
+        let undefined_flag = ParserImage::new(&[(DT_FLAGS, 0x20)]);
+        assert!(undefined_flag.parse().is_none());
     }
 
     #[test]
