@@ -54,6 +54,18 @@ CASE_INPUTS = {
         "compat/x86_64/filesystem_capacity_header_abi_probe.cpp",
         "compat/x86_64/tests/test_filesystem_capacity_header_abi.py",
     }),
+    "locale-multibyte": frozenset({
+        "compat/x86_64/run_locale_multibyte_header_abi.sh",
+        "compat/x86_64/locale_multibyte_header_abi_probe.c",
+        "compat/x86_64/locale_multibyte_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_locale_multibyte_header_abi.py",
+    }),
+    "math-complex": frozenset({
+        "compat/x86_64/run_math_complex_header_abi.sh",
+        "compat/x86_64/math_complex_header_abi_probe.c",
+        "compat/x86_64/math_complex_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_math_complex_header_abi.py",
+    }),
     "memfd-create": frozenset({
         "compat/x86_64/run_memfd_create_header_abi.sh",
         "compat/x86_64/memfd_create_header_abi_probe.c",
@@ -65,6 +77,12 @@ CASE_INPUTS = {
         "compat/x86_64/memory_locking_header_abi_probe.c",
         "compat/x86_64/memory_locking_header_abi_probe.cpp",
         "compat/x86_64/tests/test_memory_locking_header_abi.py",
+    }),
+    "sched-cpu-macros": frozenset({
+        "compat/x86_64/run_sched_cpu_macros_header_abi.sh",
+        "compat/x86_64/sched_cpu_macros_header_abi_probe.c",
+        "compat/x86_64/sched_cpu_macros_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_sched_cpu_macros_header_abi.py",
     }),
     "stdio-permanent-fileno": frozenset({
         "compat/x86_64/run_stdio_permanent_fileno_header_abi.sh",
