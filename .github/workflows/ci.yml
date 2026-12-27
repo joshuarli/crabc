@@ -175,6 +175,7 @@ jobs:
               memfd-create) module=compat/x86_64/tests/test_memfd_create_header_abi.py ;;
               memory-locking) module=compat/x86_64/tests/test_memory_locking_header_abi.py ;;
               sched-cpu-macros) module=compat/x86_64/tests/test_sched_cpu_macros_header_abi.py ;;
+              select) module=compat/x86_64/tests/test_select_header_abi.py ;;
               stddef) module=compat/x86_64/tests/test_stddef_header_abi.py ;;
               stdio-permanent-fileno) module=compat/x86_64/tests/test_stdio_permanent_fileno_header_abi.py ;;
               syncfs) module=compat/x86_64/tests/test_syncfs_header_abi.py ;;

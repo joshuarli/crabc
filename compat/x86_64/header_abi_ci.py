@@ -84,6 +84,12 @@ CASE_INPUTS = {
         "compat/x86_64/sched_cpu_macros_header_abi_probe.cpp",
         "compat/x86_64/tests/test_sched_cpu_macros_header_abi.py",
     }),
+    "select": frozenset({
+        "compat/x86_64/run_select_header_abi.sh",
+        "compat/x86_64/select_header_abi_probe.c",
+        "compat/x86_64/select_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_select_header_abi.py",
+    }),
     "stddef": frozenset({
         "compat/x86_64/run_stddef_header_abi.sh",
         "compat/x86_64/stddef_header_abi_probe.c",
