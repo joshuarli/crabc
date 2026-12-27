@@ -85,7 +85,8 @@ static long raw_syscall3(long number, long argument1, long argument2,
 /* Fixture-only timer delivery; this is not a selected C setitimer ABI. */
 static int raw_arm_alarm(long microseconds)
 {
-    struct raw_itimerval value = { { 0, 0 }, { 0, microseconds } };
+    /* Repeats, so a signal that comes before the sleep begins isn't the only one. */
+    struct raw_itimerval value = { { 0, microseconds }, { 0, microseconds } };
 
     return raw_syscall3(SYS_setitimer, 0, (long)(void *)&value, 0) == 0 ? 0 : -1;
 }
