@@ -30,6 +30,12 @@ COMMON_INPUTS = frozenset({
 })
 COMMON_PREFIXES = ("include/", "docker/image/")
 CASE_INPUTS = {
+    "child-reaping": frozenset({
+        "compat/x86_64/run_child_reaping_header_abi.sh",
+        "compat/x86_64/child_reaping_header_abi_probe.c",
+        "compat/x86_64/child_reaping_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_child_reaping_header_abi.py",
+    }),
     "ctype": frozenset({
         "compat/x86_64/run_ctype_header_abi.sh",
         "compat/x86_64/ctype_header_abi_probe.c",
