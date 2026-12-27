@@ -1046,6 +1046,81 @@ static int c11_condition_case(int validate_invalid_deadlines)
     return 0;
 }
 
+/* A mutex that records its owner has to find the calling thread. That must
+ * cost the same whether or not many other threads are alive. */
+enum { IDLE_THREADS = 512, LOCK_ROUNDS = 20000 };
+static atomic_int measure, measured;
+static double lock_cost[2][2];
+
+static void *idle_thread(void *argument)
+{
+    pthread_mutex_t *gate = argument;
+    pthread_mutex_lock(gate);
+    pthread_mutex_unlock(gate);
+    return 0;
+}
+
+static double lock_nanoseconds(pthread_mutex_t *subject)
+{
+    double best = 0;
+    for (int attempt = 0; attempt != 5; ++attempt) {
+        struct timespec before, after;
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &before);
+        for (int round = 0; round != LOCK_ROUNDS; ++round)
+            if (pthread_mutex_lock(subject) || pthread_mutex_unlock(subject)) return -1;
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &after);
+        double cost = ((after.tv_sec - before.tv_sec) * 1e9 + after.tv_nsec - before.tv_nsec) / LOCK_ROUNDS;
+        if (!attempt || cost < best) best = cost;
+    }
+    return best;
+}
+
+static void *measuring_thread(void *argument)
+{
+    pthread_mutex_t *subjects = argument;
+    for (int crowd = 0; crowd != 2; ++crowd) {
+        while (atomic_load(&measure) != crowd + 1) sched_yield();
+        for (int kind = 0; kind != 2; ++kind)
+            lock_cost[crowd][kind] = lock_nanoseconds(&subjects[kind]);
+        atomic_store(&measured, crowd + 1);
+    }
+    return 0;
+}
+
+static int many_threads_case(void)
+{
+    static pthread_t idle[IDLE_THREADS];
+    static pthread_mutex_t subjects[2];
+    pthread_mutex_t gate = PTHREAD_MUTEX_INITIALIZER;
+    pthread_mutexattr_t attributes;
+    pthread_t measuring;
+    if (pthread_mutexattr_init(&attributes) ||
+        pthread_mutexattr_settype(&attributes, PTHREAD_MUTEX_RECURSIVE) ||
+        pthread_mutex_init(&subjects[0], &attributes) ||
+        pthread_mutexattr_settype(&attributes, PTHREAD_MUTEX_NORMAL) ||
+        pthread_mutexattr_setrobust(&attributes, PTHREAD_MUTEX_ROBUST) ||
+        pthread_mutex_init(&subjects[1], &attributes)) return 140;
+    if (pthread_mutex_lock(&gate) ||
+        pthread_create(&measuring, 0, measuring_thread, subjects)) return 141;
+    atomic_store(&measure, 1);
+    wait_for(&measured);
+    for (int index = 0; index != IDLE_THREADS; ++index)
+        if (pthread_create(&idle[index], 0, idle_thread, &gate)) return 142;
+    atomic_store(&measure, 2);
+    while (atomic_load(&measured) != 2) sched_yield();
+    if (pthread_mutex_unlock(&gate) || pthread_join(measuring, 0)) return 143;
+    for (int index = 0; index != IDLE_THREADS; ++index)
+        if (pthread_join(idle[index], 0)) return 144;
+    for (int kind = 0; kind != 2; ++kind) {
+        fprintf(stderr, "%s mutex: %.0f ns alone, %.0f ns beside %d threads\n",
+            kind ? "robust" : "recursive", lock_cost[0][kind], lock_cost[1][kind], IDLE_THREADS);
+        if (lock_cost[0][kind] < 0 || lock_cost[1][kind] < 0) return 145;
+        if (lock_cost[1][kind] > 8 * lock_cost[0][kind] + 100) return 146;
+    }
+    puts("mutex cost beside many threads: PASS");
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 2 && !strcmp(argv[1], "pi-condition-lifecycle"))
@@ -1060,6 +1135,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "c11")) return c11_case();
     if (!strcmp(argv[1], "pi")) return pi_case();
     if (!strcmp(argv[1], "attributes")) return attribute_case();
+    if (!strcmp(argv[1], "many-threads")) return many_threads_case();
     if (!strcmp(argv[1], "c11-condition")) return c11_condition_case(1);
     if (!strcmp(argv[1], "c11-condition-ordinary")) return c11_condition_case(0);
     return 81;

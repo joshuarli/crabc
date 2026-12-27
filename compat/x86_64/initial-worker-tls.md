@@ -36,7 +36,8 @@ claim to translate musl's internal struct pthread allocation scheme:
   `__tls_get_addr` symbol without a second resolver implementation.
 
 `x86_64_initial_worker_tls.rs` places its registry node in a reserved prefix of
-the allocation itself. A short atomic lock protects the owned linked list; no
+the allocation itself. A fixed table of linked lists, chosen by thread pointer,
+keeps a lookup short with many workers. A short atomic lock protects it; no
 libc allocation or callback is called while held. There is no additional fixed
 worker ceiling. These calls are not async-signal-safe. The caller must provide
 valid token storage and must prove clear-child-TID plus withdrawal/quiescence

@@ -413,6 +413,42 @@ static int unmap_refused_case(void)
     return 0;
 }
 
+/* Joining a thread must cost the same whether or not many others are still
+ * waiting to be joined. The oldest thread is joined first. */
+enum { FEW_THREADS = 200, MANY_THREADS = 1600 };
+
+static void *short_body(void *argument) { return argument; }
+
+static double join_nanoseconds(int count)
+{
+    static pthread_t threads[MANY_THREADS];
+    double best = 0;
+    for (int attempt = 0; attempt != 3; ++attempt) {
+        struct timespec before, after;
+        for (int index = 0; index != count; ++index)
+            if (pthread_create(&threads[index], 0, short_body, &threads[index])) return -1;
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &before);
+        for (int index = 0; index != count; ++index) {
+            void *result = 0;
+            if (pthread_join(threads[index], &result) || result != &threads[index]) return -1;
+        }
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &after);
+        double cost = ((after.tv_sec - before.tv_sec) * 1e9 + after.tv_nsec - before.tv_nsec) / count;
+        if (!attempt || cost < best) best = cost;
+    }
+    return best;
+}
+
+static int many_threads_case(void)
+{
+    double few = join_nanoseconds(FEW_THREADS), many = join_nanoseconds(MANY_THREADS);
+    if (few < 0 || many < 0) return 90;
+    fprintf(stderr, "join: %.0f ns with %d threads, %.0f ns with %d\n", few, FEW_THREADS, many, MANY_THREADS);
+    if (many > 4 * few + 5000) return 91;
+    puts("pthread join cost with many threads: PASS");
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2) return 1;
@@ -422,6 +458,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "ownership-transfer")) return ownership_transfer_case();
     if (!strcmp(argv[1], "tsd-exit")) return tsd_exit_case();
     if (!strcmp(argv[1], "unmap-refused")) return unmap_refused_case();
+    if (!strcmp(argv[1], "many-threads")) return many_threads_case();
     if (strcmp(argv[1], "entry") && strcmp(argv[1], "blocked") &&
         strcmp(argv[1], "disabled") && strcmp(argv[1], "masked") &&
         strcmp(argv[1], "cleanup-rejoin") && strcmp(argv[1], "timed-entry") &&

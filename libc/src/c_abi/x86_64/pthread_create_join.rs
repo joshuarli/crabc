@@ -615,6 +615,12 @@ struct ThreadControl {
     // artifact-only fixed worker ceiling without an allocator or side table.
     registry_previous: *mut ThreadControl,
     registry_next: *mut ThreadControl,
+    // The next control whose thread pointer falls into the same bucket.
+    registry_bucket_next: *mut ThreadControl,
+    // The next detached control that has committed to exit and waits for a
+    // reaper, and whether this control is on that list.
+    reap_next: *mut ThreadControl,
+    reap_queued: bool,
     cancellation: pthread_cancel::SelectedWorkerCancellation,
     start: SelectedWorkerStart,
     argument: *mut c_void,
@@ -662,6 +668,17 @@ enum NativeMimallocAttachWait {
 // The head changes only while the registry lock is held. It is atomic solely
 // to avoid `static mut`; it does not make lock-free traversal permissible.
 static SELECTED_WORKER_REGISTRY_HEAD: AtomicUsize = AtomicUsize::new(0);
+
+// Every linked control is also on the chain that its thread pointer selects,
+// so a handle lookup doesn't read every other thread's control page. Changed
+// and read only while the registry lock is held.
+const SELECTED_WORKER_BUCKET_BITS: u32 = 9;
+static SELECTED_WORKER_BUCKETS: [AtomicUsize; 1 << SELECTED_WORKER_BUCKET_BITS] =
+    [const { AtomicUsize::new(0) }; 1 << SELECTED_WORKER_BUCKET_BITS];
+
+// Detached controls whose task has committed to exit, newest first. The
+// reaper reads only these. Changed and read only under the registry lock.
+static SELECTED_DETACHED_EXITED_HEAD: AtomicUsize = AtomicUsize::new(0);
 
 // The lock covers every registry mutation and the complete scan-to-publish
 // interval. It is deliberately held only for bounded local atomics: never
@@ -1091,12 +1108,7 @@ fn selected_worker_is_final_runtime_task(control: *mut ThreadControl) -> bool {
     lock_selected_worker_registry();
     // SAFETY: current-worker identity retains this linked control mapping
     // until its calling task invokes SYS_exit.
-    unsafe {
-        (*control).task_state.store(
-            SelectedRuntimeTaskState::EXIT_COMMITTED,
-            Ordering::Release,
-        )
-    };
+    unsafe { commit_selected_worker_exit_locked(control) };
     if SELECTED_INITIAL_THREAD_TASK_STATE.load(Ordering::Acquire)
         == SelectedRuntimeTaskState::ACTIVE
     {
@@ -1319,6 +1331,10 @@ impl DeferredProcessChildRegistryReset {
     /// its paired loader child repair before consuming it.
     pub(super) unsafe fn complete(self) {
         SELECTED_WORKER_REGISTRY_HEAD.store(0, Ordering::Release);
+        for bucket in &SELECTED_WORKER_BUCKETS {
+            bucket.store(0, Ordering::Relaxed);
+        }
+        SELECTED_DETACHED_EXITED_HEAD.store(0, Ordering::Release);
         SELECTED_INITIAL_THREAD_TASK_STATE.store(SelectedRuntimeTaskState::ACTIVE, Ordering::Release);
         SELECTED_INITIAL_THREAD_RUNNING.store(1, Ordering::Release);
         SELECTED_WORKER_REGISTRY_LOCK.store(0, Ordering::Release);
@@ -1488,9 +1504,90 @@ fn publish_selected_worker(control: *mut ThreadControl) {
         if !previous_head.is_null() {
             (*previous_head).registry_previous = control;
         }
+        let bucket = selected_worker_bucket((*control).tls_block.thread_pointer() as usize);
+        (*control).registry_bucket_next = bucket.load(Ordering::Relaxed) as *mut ThreadControl;
+        bucket.store(control as usize, Ordering::Release);
     }
     SELECTED_WORKER_REGISTRY_HEAD.store(control as usize, Ordering::Release);
     unlock_selected_worker_registry();
+}
+
+/// Select the chain for one opaque thread pointer.
+///
+/// Worker mappings differ by whole pages, so the product's high bits spread
+/// thread pointers that share their low bits.
+fn selected_worker_bucket(thread_pointer: usize) -> &'static AtomicUsize {
+    let hash = (thread_pointer as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    &SELECTED_WORKER_BUCKETS[(hash >> (u64::BITS - SELECTED_WORKER_BUCKET_BITS)) as usize]
+}
+
+/// Commit one linked worker to exit, and leave a detached one to the reaper.
+///
+/// # Safety
+///
+/// The caller holds the registry lock, and `control` is linked.
+unsafe fn commit_selected_worker_exit_locked(control: *mut ThreadControl) {
+    // SAFETY: the caller's lock and list membership keep the control mapped.
+    unsafe {
+        (*control)
+            .task_state
+            .store(SelectedRuntimeTaskState::EXIT_COMMITTED, Ordering::Release);
+        queue_exited_detached_worker_locked(control);
+    }
+}
+
+/// Put a detached worker that has committed to exit on the reaper's list.
+///
+/// Its exit commit and its detach both call this under the registry lock, so
+/// whichever comes second queues it.
+///
+/// # Safety
+///
+/// The caller holds the registry lock, and `control` is linked.
+unsafe fn queue_exited_detached_worker_locked(control: *mut ThreadControl) {
+    // SAFETY: as in the caller's contract. Only holders of the registry lock
+    // touch the reaper's links.
+    unsafe {
+        if (*control).reap_queued
+            || (*control).lifecycle.load(Ordering::Acquire)
+                != SelectedWorkerLifecycleState::Detached.encode()
+            || (*control).task_state.load(Ordering::Acquire)
+                != SelectedRuntimeTaskState::EXIT_COMMITTED
+        {
+            return;
+        }
+        (*control).reap_queued = true;
+        (*control).reap_next = SELECTED_DETACHED_EXITED_HEAD.load(Ordering::Relaxed) as *mut ThreadControl;
+    }
+    SELECTED_DETACHED_EXITED_HEAD.store(control as usize, Ordering::Release);
+}
+
+/// Take a control off the reaper's list before it leaves the registry.
+///
+/// # Safety
+///
+/// The caller holds the registry lock, and `control` is linked.
+unsafe fn dequeue_exited_detached_worker_locked(control: *mut ThreadControl) {
+    // SAFETY: every queued control is still linked, so the lock keeps the
+    // whole list mapped.
+    unsafe {
+        if !(*control).reap_queued {
+            return;
+        }
+        let mut previous: *mut ThreadControl = core::ptr::null_mut();
+        let mut cursor = SELECTED_DETACHED_EXITED_HEAD.load(Ordering::Acquire) as *mut ThreadControl;
+        while cursor != control {
+            previous = cursor;
+            cursor = (*cursor).reap_next;
+        }
+        if previous.is_null() {
+            SELECTED_DETACHED_EXITED_HEAD.store((*control).reap_next as usize, Ordering::Release);
+        } else {
+            (*previous).reap_next = (*control).reap_next;
+        }
+        (*control).reap_next = core::ptr::null_mut();
+        (*control).reap_queued = false;
+    }
 }
 
 /// Remove a known linked selected control while the registry lock is held.
@@ -1499,13 +1596,25 @@ fn publish_selected_worker(control: *mut ThreadControl) {
 /// beyond the lock. The caller may then reclaim it after its separate kernel
 /// child-TID lifetime proof. A missing node is retained fail-closed.
 fn release_selected_worker_locked(control: *mut ThreadControl) -> bool {
-    let mut cursor = SELECTED_WORKER_REGISTRY_HEAD.load(Ordering::Acquire) as *mut ThreadControl;
+    // SAFETY: every caller owns this control's lifecycle, so it is mapped
+    // whether or not it is still linked.
+    let bucket = selected_worker_bucket(unsafe { (*control).tls_block.thread_pointer() as usize });
+    let mut bucket_previous: *mut ThreadControl = core::ptr::null_mut();
+    let mut cursor = bucket.load(Ordering::Acquire) as *mut ThreadControl;
     while !cursor.is_null() {
         if cursor == control {
             // SAFETY: the lock keeps every traversed control mapped. The
             // predecessor/successor fields are changed only in this function
             // or `publish_selected_worker`, under the same lock.
             unsafe {
+                dequeue_exited_detached_worker_locked(control);
+                let bucket_next = (*control).registry_bucket_next;
+                if bucket_previous.is_null() {
+                    bucket.store(bucket_next as usize, Ordering::Release);
+                } else {
+                    (*bucket_previous).registry_bucket_next = bucket_next;
+                }
+                (*control).registry_bucket_next = core::ptr::null_mut();
                 let previous = (*control).registry_previous;
                 let next = (*control).registry_next;
                 if previous.is_null() {
@@ -1522,7 +1631,8 @@ fn release_selected_worker_locked(control: *mut ThreadControl) -> bool {
             return true;
         }
         // SAFETY: cursor is a still-linked mapping for the lock duration.
-        cursor = unsafe { (*cursor).registry_next };
+        bucket_previous = cursor;
+        cursor = unsafe { (*cursor).registry_bucket_next };
     }
     false
 }
@@ -1533,14 +1643,14 @@ fn release_selected_worker_locked(control: *mut ThreadControl) -> bool {
 /// releases that lock unless it has independently claimed the lifecycle or is
 /// the currently running worker with a positive child-TID.
 fn selected_worker_by_thread_pointer_locked(thread_pointer: usize) -> Option<*mut ThreadControl> {
-    let mut control = SELECTED_WORKER_REGISTRY_HEAD.load(Ordering::Acquire) as *mut ThreadControl;
+    let mut control = selected_worker_bucket(thread_pointer).load(Ordering::Acquire) as *mut ThreadControl;
     while !control.is_null() {
         // SAFETY: list membership under the lock proves the control mapping is
         // live; the TLS block's opaque token exposes only its thread pointer.
         if unsafe { (*control).tls_block.thread_pointer() as usize } == thread_pointer {
             return Some(control);
         }
-        control = unsafe { (*control).registry_next };
+        control = unsafe { (*control).registry_bucket_next };
     }
     None
 }
@@ -1981,9 +2091,10 @@ fn claim_selected_worker_by_thread_pointer(
                     Ordering::AcqRel,
                     Ordering::Acquire,
                 )
-                .is_ok()
-                .then_some(control)
+                .ok()?;
+            queue_exited_detached_worker_locked(control);
         }
+        Some(control)
     });
     unlock_selected_worker_registry();
     claimed
@@ -2039,7 +2150,7 @@ unsafe fn wait_for_cancellation_wake_leases(control: *mut ThreadControl) {
 /// Claim one exited detached worker while its control mapping remains linked.
 fn claim_finished_detached_selected_worker() -> Option<*mut ThreadControl> {
     lock_selected_worker_registry();
-    let mut control = SELECTED_WORKER_REGISTRY_HEAD.load(Ordering::Acquire) as *mut ThreadControl;
+    let mut control = SELECTED_DETACHED_EXITED_HEAD.load(Ordering::Acquire) as *mut ThreadControl;
     let mut claimed = None;
     while !control.is_null() {
         // SAFETY: list membership keeps this mapping live for the complete
@@ -2082,7 +2193,7 @@ fn claim_finished_detached_selected_worker() -> Option<*mut ThreadControl> {
                 };
             }
         }
-        control = unsafe { (*control).registry_next };
+        control = unsafe { (*control).reap_next };
     }
     unlock_selected_worker_registry();
     claimed
@@ -2206,14 +2317,48 @@ fn reap_finished_detached_selected_workers() {
 /// mapping before it exits.
 #[inline(always)]
 fn current_selected_worker_control() -> Option<*mut ThreadControl> {
-    let thread_pointer = pthread_identity::current_thread_pointer() as usize;
-    if thread_pointer == 0 {
-        return None;
+    #[cfg(crabc_x86_owned_runtime)]
+    {
+        if static_tls::is_initial_thread_pointer(pthread_identity::current_thread_pointer()) {
+            return None;
+        }
+        let cancellation = pthread_identity::current_selected_cancellation_state();
+        if cancellation.is_null() {
+            return None;
+        }
+        // SAFETY: an owned worker's FS+32 word is null or names the
+        // cancellation state inside its own control, which stays mapped until
+        // the task exits.
+        let control = unsafe {
+            cancellation.cast::<u8>().sub(core::mem::offset_of!(ThreadControl, cancellation))
+                as *mut ThreadControl
+        };
+        // SAFETY: as above.
+        return unsafe { selected_worker_is_live(control) }.then_some(control);
     }
-    lock_selected_worker_registry();
-    let current = current_selected_worker_control_locked(thread_pointer);
-    unlock_selected_worker_registry();
-    current
+    #[cfg(not(crabc_x86_owned_runtime))]
+    {
+        let thread_pointer = pthread_identity::current_thread_pointer() as usize;
+        if thread_pointer == 0 {
+            return None;
+        }
+        lock_selected_worker_registry();
+        let current = current_selected_worker_control_locked(thread_pointer);
+        unlock_selected_worker_registry();
+        current
+    }
+}
+
+/// Whether a worker has published its Linux TID and still runs.
+///
+/// # Safety
+///
+/// The control is mapped for the call.
+unsafe fn selected_worker_is_live(control: *mut ThreadControl) -> bool {
+    unsafe {
+        let worker_tid = (*control).worker_tid.load(Ordering::Acquire);
+        worker_tid > 0 && (*control).child_tid.load(Ordering::Acquire) == worker_tid
+    }
 }
 
 /// Resolve one current selected control while the caller owns the registry.
@@ -2226,10 +2371,7 @@ fn current_selected_worker_control_locked(thread_pointer: usize) -> Option<*mut 
         // SAFETY: lock-protected membership makes this identity observation
         // valid; the positive child-TID retains the current mapping after the
         // lock is released.
-        unsafe {
-            let worker_tid = (**control).worker_tid.load(Ordering::Acquire);
-            worker_tid > 0 && (**control).child_tid.load(Ordering::Acquire) == worker_tid
-        }
+        unsafe { selected_worker_is_live(*control) }
     })
 }
 
@@ -2727,7 +2869,9 @@ fn commit_unstarted_worker_exit(control: *mut ThreadControl) {
             8,
         );
         super::owned_synccall::lock_thread_list();
-        (*control).task_state.store(SelectedRuntimeTaskState::EXIT_COMMITTED, Ordering::Release);
+        lock_selected_worker_registry();
+        commit_selected_worker_exit_locked(control);
+        unlock_selected_worker_registry();
         super::owned_synccall::unlock_thread_list();
     }
 }
@@ -3153,6 +3297,9 @@ unsafe fn create_selected_worker_with_attributes(
                 condition_waiter: pthread_cond::SelectedPthreadConditionWaiter::new(),
                 registry_previous: core::ptr::null_mut(),
                 registry_next: core::ptr::null_mut(),
+                registry_bucket_next: core::ptr::null_mut(),
+                reap_next: core::ptr::null_mut(),
+                reap_queued: false,
                 cancellation: pthread_cancel::SelectedWorkerCancellation::new(matches!(
                     start,
                     SelectedWorkerStart::Pthread(_)

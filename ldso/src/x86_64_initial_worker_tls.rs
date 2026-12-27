@@ -36,10 +36,26 @@ const _: () = assert!(core::mem::size_of::<WorkerTlsAllocation>() == 32);
 // in libc heap storage. There is no second fixed thread/allocation ceiling.
 #[repr(C)]
 struct AllocationNode { token: WorkerTlsAllocation, next: *mut AllocationNode }
-struct AllocationRegistry(UnsafeCell<*mut AllocationNode>);
+const REGISTRY_BUCKET_BITS: u32 = 9;
+// One list for each bucket of thread pointers, so a lookup doesn't read the
+// blocks of every other live worker.
+struct AllocationRegistry(UnsafeCell<[*mut AllocationNode; 1 << REGISTRY_BUCKET_BITS]>);
 // Access is serialized by RuntimeGuard; no pointer/reference escapes the lock.
 unsafe impl Sync for AllocationRegistry {}
-static REGISTRY: AllocationRegistry = AllocationRegistry(UnsafeCell::new(core::ptr::null_mut()));
+static REGISTRY: AllocationRegistry = AllocationRegistry(
+    UnsafeCell::new([core::ptr::null_mut(); 1 << REGISTRY_BUCKET_BITS]));
+
+/// Return the list head that `thread_pointer` selects. RuntimeGuard is held
+/// while the result is used. Blocks differ by whole pages, so the product's
+/// high bits spread thread pointers that share their low bits.
+fn registry_bucket(thread_pointer: *mut u8) -> *mut *mut AllocationNode {
+    let hash = (thread_pointer as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    // SAFETY: the shift leaves an index below the array's length.
+    unsafe {
+        REGISTRY.0.get().cast::<*mut AllocationNode>()
+            .add((hash >> (u64::BITS - REGISTRY_BUCKET_BITS)) as usize)
+    }
+}
 static NEXT_ID: AtomicUsize = AtomicUsize::new(1);
 // The initial population is immutable after attachment, so its validated
 // layout is computed once. RuntimeGuard serializes the one writer.
@@ -63,13 +79,13 @@ fn active_main_thread_pointer() -> Option<*mut u8> {
 /// future workers receive new tokens and fresh relocated ELF templates.
 pub(super) unsafe fn adopt_after_fork(thread_pointer: *mut u8) {
     ADOPTED_MAIN.store(thread_pointer as usize, Ordering::Release);
-    unsafe { *REGISTRY.0.get() = core::ptr::null_mut(); }
+    unsafe { *REGISTRY.0.get() = [core::ptr::null_mut(); 1 << REGISTRY_BUCKET_BITS]; }
 }
 
 /// The mutation guard excludes withdrawal while fork validates its caller.
 pub(super) unsafe fn contains_thread(_guard: &Guard, thread_pointer: *mut u8) -> bool {
     if active_main_thread_pointer() == Some(thread_pointer) { return true; }
-    let mut node = unsafe { *REGISTRY.0.get() };
+    let mut node = unsafe { *registry_bucket(thread_pointer) };
     while !node.is_null() {
         if unsafe { (*node).token.thread_pointer } == thread_pointer { return true; }
         node = unsafe { (*node).next };
@@ -86,10 +102,12 @@ pub(super) unsafe fn visit_registered_threads(
 ) -> Option<()> {
     let main = active_main_thread_pointer()?;
     visit(main)?;
-    let mut node = unsafe { *REGISTRY.0.get() };
-    while !node.is_null() {
-        visit(unsafe { (*node).token.thread_pointer })?;
-        node = unsafe { (*node).next };
+    for bucket in unsafe { &*REGISTRY.0.get() } {
+        let mut node = *bucket;
+        while !node.is_null() {
+            visit(unsafe { (*node).token.thread_pointer })?;
+            node = unsafe { (*node).next };
+        }
     }
     Some(())
 }
@@ -203,9 +221,10 @@ unsafe fn worker_block_layout(objects: &[Object]) -> Option<&'static InitialTlsB
 /// RuntimeGuard is held; `node` is writable block-prefix storage, disjoint from
 /// every live registered node and the TLS/TCB/DTV ranges.
 unsafe fn register_allocation(node: *mut AllocationNode, token: WorkerTlsAllocation) {
+    let bucket = registry_bucket(token.thread_pointer);
     unsafe {
-        core::ptr::write(node, AllocationNode { token, next: *REGISTRY.0.get() });
-        *REGISTRY.0.get() = node;
+        core::ptr::write(node, AllocationNode { token, next: *bucket });
+        *bucket = node;
     }
 }
 
@@ -451,7 +470,7 @@ pub unsafe extern "C" fn release(token: *const WorkerTlsAllocation) -> i64 {
     let token = unsafe { core::ptr::read(token) };
     if token.allocation_id == 0 { return -22; }
     let _guard = Guard::acquire();
-    let mut link = REGISTRY.0.get();
+    let mut link = registry_bucket(token.thread_pointer);
     loop {
         let node = unsafe { *link };
         if node.is_null() { return -22; }
