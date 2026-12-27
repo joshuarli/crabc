@@ -2,6 +2,50 @@
 
 ## Status
 
+### Handoff, 2026-12-27
+
+The fleet mission stopped on 2026-12-27 at 18:22 UTC, on the owner's word. Nothing is running. This section is what the next person needs for the Crabc part.
+
+**Done on 26 and 27 December.** Real Alpine programs ran on Crabc beside musl, and every difference that was a fault got a fix and a test. The last code merge is [PR 146](https://github.com/joshuarli/crabc/pull/146), `949b244cc27808354cd1d6710cfe1049a2af227a`. On main since then:
+
+- programs start that did not: Go, with and without C, Mesa, lvm, rustc, and programs with no library; a program that can't start names what it lacks;
+- a forked child can allocate and use the locale; threads start and are found quickly in large programs; `realloc` of large blocks reserves room;
+- name lookups follow musl for long replies, letter case, the AD bit and a changed `resolv.conf`;
+- pull requests build and run the ARM library, and [`owned-checks`](../.github/workflows/owned-checks.yml) runs every owned check on Saturdays at 06:17 UTC.
+
+**Open pull requests.** The fleet's coordinator, a Claude session, read all four and found no fault. No person has read them. Merge in this order, each with every GitHub check green:
+
+| PR | Head | What | State |
+| --- | --- | --- | --- |
+| [140](https://github.com/joshuarli/crabc/pull/140) | `47b50069c82a791948fe2e810598fcc177091cea` | tests: run the check scripts that no job used | five checks green; the two hour `owned checks` job was still running at 18:32 UTC |
+| [147](https://github.com/joshuarli/crabc/pull/147) | `a3674961937542a33fa28864d6aa19010f5e2411` | tests: run probe scenarios that no list named | all checks green |
+| [148](https://github.com/joshuarli/crabc/pull/148) | `6684b65bf58068e8c1fa174ba28d461388b0305a` | `localtime` and `mktime` as fast as musl | all checks green |
+| [149](https://github.com/joshuarli/crabc/pull/149) | `cc6cddeb8e062981490d59b9cff27d1d8d180149` | the same lock change for fork and spawn; holds 148's commit | all checks green, library set not finished |
+
+PR 36, PR 150 and the `dot/*` and `test-*` branches belong to others.
+
+**Tested.** The full library set, `./scripts/dev-x86_64.sh materialized-dynamic-sysroot`, passed 219 of 219 on main joined with 140, 147 and 148 (tree `41a6e200693d0772733dc48b9895026a39f73906`, before this text). With 149 added it was stopped at 195 of 219, with no failure until then.
+
+**Not tested.**
+
+- The library set on main itself after these merges.
+- `owned-resolver-network` since PR 146, and `owned-calendar-component` for PR 148: the first needs IPv6 and the second a download from IANA. The Saturday job runs both.
+- ARM only in GitHub's jobs and in emulation. No physical ARM machine, and no real machine of the owner's.
+- No release was made. The release workflow is started by hand.
+
+**Next step.** Merge 140, 147 and 148. Run the library set once on main with 149 joined, then merge 149. If a check fails, find its cause before running it again.
+
+**Open choices for the owner.** Nothing is built for any of them. The details are in [TODO.md](../TODO.md).
+
+- CRAB-70: bring back the C functions that were cut on 13 December and that 204 of 5,342 Alpine programs and libraries need. Either `random`, `crypt` and `getpass` with their relatives, or all of the list, or none.
+- CRAB-72: accept names such as `LANG=en_US.UTF-8`, as musl does, or ask for `C.UTF-8`.
+- CRAB-75: keep mimalloc's late return of freed memory, or return it at once, which made four of five loads 1.5 to 2.5 times as slow.
+- CRAB-77: let `iconv` read Latin-1 and other older encodings, or keep the Unicode-only profile.
+
+CRAB-78, growing large blocks without a copy, needs the proofs in its ticket first. `Next:` in `TODO.md` still says 78, but the next free number is 79.
+
+**Branches.** [`wip/musl-comparisons`](https://github.com/joshuarli/crabc/tree/wip/musl-comparisons) (`ba7605c002413cbdd0c2f7b5b203ba5b1712ad65`) holds the programs that compared Crabc with musl. It is unfinished, unreviewed and not meant for main. `test/arm67-broken-shmget` was a deliberate failure to prove the ARM job. GitHub refused to let the agent delete it, so removing it is left to the owner.
+
 ### Consumer-owned static runtime (P0)
 
 Start this narrow slice now, in parallel with the existing joint guest replay.
