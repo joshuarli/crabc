@@ -25,8 +25,11 @@ FILESYSTEM_CAPACITY = "filesystem-capacity"
 TIME = "time"
 EPOLL = "epoll"
 TERMIOS = "termios"
+LOCALE_MULTIBYTE = "locale-multibyte"
+MATH_COMPLEX = "math-complex"
+SCHED_CPU_MACROS = "sched-cpu-macros"
 BOTH = [DIRECT, TRANSITIVE]
-ALL = [CTYPE, DIRENT, EPOLL, FILESYSTEM_CAPACITY, MEMFD, MEMORY_LOCKING, FILENO, SYNCFS, DIRECT, TCP, TEMPORARY_NAMES, TERMIOS, TIME, TRANSITIVE, VECTOR_IO, WAIT_EXTENSIONS]
+ALL = [CTYPE, DIRENT, EPOLL, FILESYSTEM_CAPACITY, LOCALE_MULTIBYTE, MATH_COMPLEX, MEMFD, MEMORY_LOCKING, SCHED_CPU_MACROS, FILENO, SYNCFS, DIRECT, TCP, TEMPORARY_NAMES, TERMIOS, TIME, TRANSITIVE, VECTOR_IO, WAIT_EXTENSIONS]
 SELECTOR = Path(scope.__file__).resolve()
 
 
@@ -38,7 +41,9 @@ class HeaderAbiCiTests(unittest.TestCase):
                              (WAIT_EXTENSIONS, "wait_extensions"), (TEMPORARY_NAMES, "temporary_names"),
                              (CTYPE, "ctype"), (DIRENT, "dirent"),
                              (FILESYSTEM_CAPACITY, "filesystem_capacity"), (TIME, "time"),
-                             (EPOLL, "epoll"), (TERMIOS, "termios")):
+                             (EPOLL, "epoll"), (TERMIOS, "termios"),
+                             (LOCALE_MULTIBYTE, "locale_multibyte"), (MATH_COMPLEX, "math_complex"),
+                             (SCHED_CPU_MACROS, "sched_cpu_macros")):
             for path in (
                 f"compat/x86_64/run_{prefix}_header_abi.sh",
                 f"compat/x86_64/{prefix}_header_abi_probe.c",
@@ -100,6 +105,12 @@ class HeaderAbiCiTests(unittest.TestCase):
             "compat/x86_64/run_dirent_header_abi.sh.bak",
             "compat/x86_64/run_filesystem_capacity_header_abi.sh.bak",
             "compat/x86_64/run_epoll_header_abi.sh.bak",
+            "compat/x86_64/run_locale_multibyte_header_abi.sh.bak",
+            "compat/x86_64/tests/test_locale_multibyte_header_abi.py.bak",
+            "compat/x86_64/run_math_complex_header_abi.sh.bak",
+            "compat/x86_64/run_sched_cpu_macros_header_abi.sh.bak",
+            "compat/x86_64/tests/test_sched_cpu_macros_header_abi.py.bak",
+            "compat/x86_64/tests/test_math_complex_header_abi.py.bak",
             "compat/x86_64/tests/test_epoll_header_abi.py.bak",
             "compat/x86_64/run_termios_header_abi.sh.bak",
             "compat/x86_64/tests/test_termios_header_abi.py.bak",
@@ -156,7 +167,7 @@ class HeaderAbiCiTests(unittest.TestCase):
                 )
 
             weekly = run("--all")
-            self.assertEqual((weekly.returncode, weekly.stdout), (0, "ctype\ndirent\nepoll\nfilesystem-capacity\nmemfd-create\nmemory-locking\nstdio-permanent-fileno\nsyncfs\nsys-time-direct\ntcp\ntemporary-names\ntermios\ntime\ntimeval-transitive\nvector-io\nwait-extensions\n"))
+            self.assertEqual((weekly.returncode, weekly.stdout), (0, "ctype\ndirent\nepoll\nfilesystem-capacity\nlocale-multibyte\nmath-complex\nmemfd-create\nmemory-locking\nsched-cpu-macros\nstdio-permanent-fileno\nsyncfs\nsys-time-direct\ntcp\ntemporary-names\ntermios\ntime\ntimeval-transitive\nvector-io\nwait-extensions\n"))
             git("init", "-q")
             write("include/sys/time.h", "old\n")
             base = commit()
@@ -229,10 +240,22 @@ class HeaderAbiCiTests(unittest.TestCase):
             termios = commit()
             result = run("--changed=" + epoll)
             self.assertEqual((result.returncode, result.stdout), (0, "termios\n"))
+            write("compat/x86_64/tests/test_locale_multibyte_header_abi.py", "locale-multibyte\n")
+            locale_multibyte = commit()
+            result = run("--changed=" + termios)
+            self.assertEqual((result.returncode, result.stdout), (0, "locale-multibyte\n"))
+            write("compat/x86_64/tests/test_math_complex_header_abi.py", "math-complex\n")
+            math_complex = commit()
+            result = run("--changed=" + locale_multibyte)
+            self.assertEqual((result.returncode, result.stdout), (0, "math-complex\n"))
+            write("compat/x86_64/tests/test_sched_cpu_macros_header_abi.py", "sched-cpu-macros\n")
+            sched_cpu_macros = commit()
+            result = run("--changed=" + math_complex)
+            self.assertEqual((result.returncode, result.stdout), (0, "sched-cpu-macros\n"))
             (root / "include/sys/time.h").rename(root / "renamed.h")
             commit()
-            result = run("--changed=" + termios)
-            self.assertEqual((result.returncode, result.stdout), (0, "ctype\ndirent\nepoll\nfilesystem-capacity\nmemfd-create\nmemory-locking\nstdio-permanent-fileno\nsyncfs\nsys-time-direct\ntcp\ntemporary-names\ntermios\ntime\ntimeval-transitive\nvector-io\nwait-extensions\n"))
+            result = run("--changed=" + sched_cpu_macros)
+            self.assertEqual((result.returncode, result.stdout), (0, "ctype\ndirent\nepoll\nfilesystem-capacity\nlocale-multibyte\nmath-complex\nmemfd-create\nmemory-locking\nsched-cpu-macros\nstdio-permanent-fileno\nsyncfs\nsys-time-direct\ntcp\ntemporary-names\ntermios\ntime\ntimeval-transitive\nvector-io\nwait-extensions\n"))
             bad = run("--changed=nonexistent-revision")
             self.assertNotEqual(bad.returncode, 0)
             self.assertEqual(bad.stdout, "")

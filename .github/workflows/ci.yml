@@ -170,8 +170,11 @@ jobs:
               dirent) module=compat/x86_64/tests/test_dirent_header_abi.py ;;
               epoll) module=compat/x86_64/tests/test_epoll_header_abi.py ;;
               filesystem-capacity) module=compat/x86_64/tests/test_filesystem_capacity_header_abi.py ;;
+              locale-multibyte) module=compat/x86_64/tests/test_locale_multibyte_header_abi.py ;;
+              math-complex) module=compat/x86_64/tests/test_math_complex_header_abi.py ;;
               memfd-create) module=compat/x86_64/tests/test_memfd_create_header_abi.py ;;
               memory-locking) module=compat/x86_64/tests/test_memory_locking_header_abi.py ;;
+              sched-cpu-macros) module=compat/x86_64/tests/test_sched_cpu_macros_header_abi.py ;;
               stdio-permanent-fileno) module=compat/x86_64/tests/test_stdio_permanent_fileno_header_abi.py ;;
               syncfs) module=compat/x86_64/tests/test_syncfs_header_abi.py ;;
               sys-time-direct) module=compat/x86_64/tests/test_sys_time_direct_header_abi.py ;;
