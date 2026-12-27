@@ -157,3 +157,33 @@ pub(super) unsafe fn publish(_: Reservation, installed: InstalledInitialTls) {
         (*record).state.store(READY, Ordering::Release);
     }
 }
+
+/// Let the libc in this image set up the initial thread before the main image
+/// runs, as musl's `__dls3` does. A main with its own entry point (every cgo
+/// program that Go links itself) never calls `__libc_start_main`, yet expects
+/// `pthread_create`, `getenv` and the rest to work.
+///
+/// The reference is weak because loader-only roots link no libc.
+///
+/// # Safety
+/// Call once on the initial task, after [`publish`] and before the main image,
+/// with the initial stack that the main image receives.
+pub(super) unsafe fn prepare_libc(sp: usize) {
+    let function: usize;
+    unsafe {
+        #[cfg(target_arch = "x86_64")]
+        core::arch::asm!(
+            ".weak __crabc_x86_64_libc_prepare_process_v1",
+            "mov {}, qword ptr [rip + __crabc_x86_64_libc_prepare_process_v1@GOTPCREL]",
+            out(reg) function, options(nostack, readonly, preserves_flags));
+        #[cfg(target_arch = "aarch64")]
+        core::arch::asm!(
+            ".weak __crabc_x86_64_libc_prepare_process_v1",
+            "adrp {0}, :got:__crabc_x86_64_libc_prepare_process_v1",
+            "ldr {0}, [{0}, :got_lo12:__crabc_x86_64_libc_prepare_process_v1]",
+            out(reg) function, options(nostack, readonly, preserves_flags));
+        if function != 0 {
+            core::mem::transmute::<usize, unsafe extern "C" fn(*const usize)>(function)(sp as *const usize);
+        }
+    }
+}

@@ -25,6 +25,10 @@ const AT_RANDOM: usize = 25;
 const VACANT: u8 = 0;
 const STARTING: u8 = 1;
 const READY: u8 = 2;
+/// The loader ran [`__crabc_x86_64_libc_prepare_process_v1`] and the main
+/// image has not (or not yet) entered `__libc_start_main`.
+#[cfg(crabc_x86_dynamic_runtime)]
+const PREPARED: u8 = 3;
 
 type MainFunction = unsafe extern "C" fn(c_int, *const *const c_char, *const *const c_char) -> c_int;
 type LifecycleFunction = unsafe extern "C" fn();
@@ -117,6 +121,73 @@ unsafe fn startup_vectors(argc: c_int, argv: *const *const c_char) -> Option<Sta
     None
 }
 
+/// Publish the process state that libc functions read, as musl's `__dls3`
+/// does before it enters any main image. Every write is repeatable.
+///
+/// # Safety
+/// The loader's TCB must be installed and `vectors` must come from
+/// [`startup_vectors`] over the retained initial stack.
+unsafe fn publish_vectors(vectors: &StartupVectors, guard: usize) {
+    unsafe {
+        core::ptr::write(core::ptr::addr_of_mut!(__stack_chk_guard), guard);
+        #[cfg(target_arch = "x86_64")]
+        core::arch::asm!("mov qword ptr fs:[40], {guard}", guard = in(reg) guard, options(nostack));
+        #[cfg(target_arch = "aarch64")]
+        {
+            let tp: usize;
+            core::arch::asm!("mrs {}, tpidr_el0", out(reg) tp, options(nostack));
+            core::ptr::write((tp - super::super::aarch64_tls_layout::CANARY_OFFSET_BELOW_TP) as *mut usize, guard);
+        }
+        environment::install_initial(vectors.envp);
+        auxv_observation::install_initial(vectors.auxv);
+        startup_security::install_initial(vectors.auxv);
+    }
+}
+
+/// Same kernel-entropy copy and second-byte masking as static TLS and musl
+/// 1.2.6 src/env/__stack_chk_fail.c; no PRNG or fallback seed.
+unsafe fn stack_guard(vectors: &StartupVectors) -> usize {
+    unsafe { core::ptr::read_unaligned(vectors.random) & !0xff00 }
+}
+
+/// Make libc usable by a conventional main image that never calls
+/// `__libc_start_main`.
+///
+/// A program may carry its own entry point and still import libc: Go's
+/// internal linker does this for every cgo program. musl's loader sets up the
+/// initial thread, `environ`, and the auxiliary vector before it enters any
+/// main image, so such a program can create threads and read its environment.
+/// The merged loader calls this at the same point. It runs no constructor;
+/// like musl's, those still wait for `__libc_start_main`.
+///
+/// # Safety
+/// The loader calls this once on the initial task, after it published the
+/// conventional startup record and before it enters the main image. `sp` is
+/// the initial stack that the main image receives.
+#[cfg(crabc_x86_dynamic_runtime)]
+#[no_mangle]
+pub unsafe extern "C" fn __crabc_x86_64_libc_prepare_process_v1(sp: *const usize) {
+    if !matches!(
+        unsafe { super::conventional_startup::select() },
+        Some(super::conventional_startup::Selection::Conventional(_))
+    ) {
+        return;
+    }
+    let Ok(argc) = c_int::try_from(unsafe { core::ptr::read(sp) }) else { return };
+    let argv = unsafe { sp.add(1) }.cast::<*const c_char>();
+    let Some(vectors) = (unsafe { startup_vectors(argc, argv) }) else { return };
+    let guard = unsafe { stack_guard(&vectors) };
+    if guard == 0 { return; }
+    // A failure below leaves STARTING, which `__libc_start_main` rejects.
+    if PROCESS_STATE.compare_exchange(VACANT, STARTING, Ordering::AcqRel, Ordering::Acquire).is_err() {
+        return;
+    }
+    unsafe { publish_vectors(&vectors, guard) };
+    if unsafe { super::prepare(argc, argv) } {
+        PROCESS_STATE.store(PREPARED, Ordering::Release);
+    }
+}
+
 /// Enter selected dynamic startup after its explicit CRT/loader handoff.
 ///
 /// # Safety
@@ -160,32 +231,26 @@ pub unsafe extern "C" fn __libc_start_main(
         }
         None => immediate_termination::_Exit(127),
     };
-    if PROCESS_STATE.compare_exchange(VACANT, STARTING, Ordering::AcqRel, Ordering::Acquire).is_err() {
-        immediate_termination::_Exit(127);
+    #[cfg(crabc_x86_dynamic_runtime)]
+    let prepared = PROCESS_STATE
+        .compare_exchange(PREPARED, STARTING, Ordering::AcqRel, Ordering::Acquire).is_ok();
+    #[cfg(not(crabc_x86_dynamic_runtime))]
+    let prepared = false;
+    if !prepared {
+        if PROCESS_STATE.compare_exchange(VACANT, STARTING, Ordering::AcqRel, Ordering::Acquire).is_err() {
+            immediate_termination::_Exit(127);
+        }
+        // Conventional mode reached this only after its receiver validated the
+        // loader-installed TCB/DTV. The owned Scrt1 route retains its established
+        // main-only attachment proof before entering this function.
+        if unsafe { errno::get_errno() } != 0 {
+            immediate_termination::_Exit(127);
+        }
     }
-    // Conventional mode reached this only after its receiver validated the
-    // loader-installed TCB/DTV. The owned Scrt1 route retains its established
-    // main-only attachment proof before entering this function.
-    if unsafe { errno::get_errno() } != 0 {
-        immediate_termination::_Exit(127);
-    }
-    // Same kernel-entropy copy and second-byte masking as static TLS and
-    // musl 1.2.6 src/env/__stack_chk_fail.c; no PRNG or fallback seed.
-    let guard = unsafe { core::ptr::read_unaligned(vectors.random) } & !0xff00;
+    let guard = unsafe { stack_guard(&vectors) };
     if guard == 0 { immediate_termination::_Exit(127); }
     unsafe {
-        core::ptr::write(core::ptr::addr_of_mut!(__stack_chk_guard), guard);
-        #[cfg(target_arch = "x86_64")]
-        core::arch::asm!("mov qword ptr fs:[40], {guard}", guard = in(reg) guard, options(nostack));
-        #[cfg(target_arch = "aarch64")]
-        {
-            let tp: usize;
-            core::arch::asm!("mrs {}, tpidr_el0", out(reg) tp, options(nostack));
-            core::ptr::write((tp - super::super::aarch64_tls_layout::CANARY_OFFSET_BELOW_TP) as *mut usize, guard);
-        }
-        environment::install_initial(vectors.envp);
-        auxv_observation::install_initial(vectors.auxv);
-        startup_security::install_initial(vectors.auxv);
+        publish_vectors(&vectors, guard);
         match lifecycle {
             LifecycleOwner::Owned { executable_fini, loader_fini, .. } => {
                 core::ptr::write(core::ptr::addr_of_mut!(EXECUTABLE_FINI), Some(executable_fini));
@@ -199,7 +264,7 @@ pub unsafe extern "C" fn __libc_start_main(
         }
     }
     #[cfg(crabc_x86_dynamic_runtime)]
-    if !unsafe { super::prepare(argc, argv) } { immediate_termination::_Exit(127); }
+    if !prepared && !unsafe { super::prepare(argc, argv) } { immediate_termination::_Exit(127); }
     PROCESS_STATE.store(READY, Ordering::Release);
     match lifecycle {
         LifecycleOwner::Owned { executable_init, .. } => unsafe { executable_init() },

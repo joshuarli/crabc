@@ -458,7 +458,10 @@ unsafe fn run_with_initial_tls(
     unsafe { runtime_registry.publish(ldso_base); }
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
     if let Some(reservation) = conventional_startup {
-        unsafe { super::x86_64_conventional_startup_v1::publish(reservation, installed); }
+        unsafe {
+            super::x86_64_conventional_startup_v1::publish(reservation, installed);
+            super::x86_64_conventional_startup_v1::prepare_libc(sp);
+        }
     }
     #[cfg(feature = "x86_64-owned-dynamic-runtime")]
     if let Some(reservation) = owned_startup {

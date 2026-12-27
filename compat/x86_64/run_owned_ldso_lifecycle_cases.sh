@@ -148,4 +148,20 @@ link_no_library "/lib/ld-musl-$arch.so.1" "$oracle_fixtures/no-library"
 # The list holds the interpreter alone, as musl's does.
 [ "$(chroot "$oracle_root" "/lib/ld-musl-$arch.so.1" --list /fixtures/no-library | wc -l)" -eq 1 ]
 [ "$(chroot "$root" "/lib/ld-crabc-$arch.so.1" --list /fixtures/no-library | wc -l)" -eq 1 ]
-printf '%s\n' 'installed dependency lifecycle: PASS (musl differential order, malformed metadata rejection, a program without libraries)'
+# A program with its own entry point never calls __libc_start_main. The loader
+# makes libc ready for it, and leaves out the library's constructor, as musl's
+# does.
+"$ORACLE_CC" -O2 -fPIE -c "$FIXTURES/ldso_own_entry_main.c" -o "$work/own-entry.o"
+link_own_entry() {
+    cc -nostdlib -fPIE -pie -Wl,-E -Wl,--dynamic-linker,"$1" -Wl,-rpath,/fixtures \
+        "$work/own-entry.o" -L"$fixtures" -Wl,--no-as-needed -l:shared.so \
+        -L"$2" -l:libc.so -o "$3"
+}
+link_own_entry "/lib/ld-crabc-$arch.so.1" "$PRODUCT/usr/lib" "$fixtures/own-entry"
+link_own_entry "/lib/ld-musl-$arch.so.1" "${MUSL_LIBC%/*}" "$oracle_fixtures/own-entry"
+own_entry="$(OWN_ENTRY=yes chroot "$oracle_root" /fixtures/own-entry x)"
+[ "$own_entry" = $'own entry\nexit handler' ]
+[ "$(OWN_ENTRY=yes chroot "$oracle_root" "/lib/ld-musl-$arch.so.1" /fixtures/own-entry x)" = "$own_entry" ]
+[ "$(OWN_ENTRY=yes chroot "$root" /fixtures/own-entry x)" = "$own_entry" ]
+[ "$(OWN_ENTRY=yes chroot "$root" "/lib/ld-crabc-$arch.so.1" /fixtures/own-entry x)" = "$own_entry" ]
+printf '%s\n' 'installed dependency lifecycle: PASS (musl differential order, malformed metadata rejection, a program without libraries, one with its own entry)'
