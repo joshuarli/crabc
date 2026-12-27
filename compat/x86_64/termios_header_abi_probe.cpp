@@ -28,6 +28,8 @@ static_assert(sizeof(cc_t) == 1 && sizeof(speed_t) == 4 &&
     sizeof(tcflag_t) == 4, "C++ termios scalar widths");
 static_assert(NCCS == 32 && sizeof(struct termios) == 60 &&
     alignof(struct termios) == 4, "C++ public termios layout");
+static_assert(__is_same(decltype(((struct termios *)0)->c_cc), cc_t[NCCS]),
+    "termios c_cc array type and extent");
 static_assert(__builtin_offsetof(struct termios, c_iflag) == 0 &&
     __builtin_offsetof(struct termios, c_cc) == 17 &&
     __builtin_offsetof(struct termios, __c_ispeed) == 52 &&
