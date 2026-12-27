@@ -120,6 +120,7 @@ jobs:
           while IFS= read -r header; do
             case "$header" in
               ctype) module=compat/x86_64/tests/test_ctype_header_abi.py ;;
+              dirent) module=compat/x86_64/tests/test_dirent_header_abi.py ;;
               memfd-create) module=compat/x86_64/tests/test_memfd_create_header_abi.py ;;
               memory-locking) module=compat/x86_64/tests/test_memory_locking_header_abi.py ;;
               stdio-permanent-fileno) module=compat/x86_64/tests/test_stdio_permanent_fileno_header_abi.py ;;
@@ -132,7 +133,12 @@ jobs:
               wait-extensions) module=compat/x86_64/tests/test_wait_extensions_header_abi.py ;;
               *) echo "Unknown header ABI check: $header" >&2; exit 1 ;;
             esac
-            python3 -B scripts/test_python.py --module "$module" < /dev/null
+            # This module also exercises the pinned oracle against mutated headers.
+            if [ "$header" = dirent ]; then
+              scripts/lanes/rust-check.sh python3 -B "$module" -v < /dev/null
+            else
+              python3 -B scripts/test_python.py --module "$module" < /dev/null
+            fi
             ./scripts/dev-x86_64.sh header-abi "$header" < /dev/null
           done < "$RUNNER_TEMP/header-checks"
       - name: Fetch locked dependencies
