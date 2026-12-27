@@ -3,8 +3,12 @@
 
 from __future__ import annotations
 
+import os
+import platform
+import shutil
 import stat
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -90,6 +94,74 @@ class StddefHeaderAbiTests(unittest.TestCase):
             "pinned-musl/project C/C++ <stddef.h> ABI",
         ):
             self.assertIn(phrase, runner)
+
+
+@unittest.skipUnless(platform.system() == "Linux" and platform.machine() in ("x86_64", "amd64"),
+                     "requires native Linux/x86-64 project-header compiler")
+class StddefOffsetBehaviorTests(unittest.TestCase):
+    def test_offsetof_keeps_size_t_and_full_width_nested_offsets(self) -> None:
+        env = {key: value for key, value in os.environ.items() if key not in (
+            "CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "LIBRARY_PATH",
+            "GCC_EXEC_PREFIX", "GCC_SPECS", "COMPILER_PATH",
+        )}
+        env["LC_ALL"] = "C"
+        compiler = "/usr/bin/gcc"
+        builtin = Path(subprocess.check_output(
+            [compiler, "-print-file-name=include"], env=env, text=True,
+        ).strip())
+        self.assertTrue(builtin.is_absolute() and builtin.is_dir())
+        profiles = (
+            ("c", ["-D__STRICT_ANSI__"]), ("c", ["-D_POSIX_C_SOURCE=200809L"]),
+            ("c", ["-D_XOPEN_SOURCE=700"]), ("c", ["-D_GNU_SOURCE"]),
+            ("c", ["-D_BSD_SOURCE=1"]), ("c++", ["-D__STRICT_ANSI__"]),
+            ("c++", ["-D_GNU_SOURCE"]),
+        )
+        variants = (
+            ("clean", "", set()),
+            ("unsigned int type and width", "((unsigned int)__builtin_offsetof(type, member))",
+             {"type", "wide"}),
+            ("unsigned int truncation", "((size_t)(unsigned int)__builtin_offsetof(type, member))",
+             {"wide"}),
+            ("unsigned short truncation", "((size_t)(unsigned short)__builtin_offsetof(type, member))",
+             {"nested", "wide"}),
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            include = Path(directory) / "include"
+            shutil.copytree(ROOT / "include", include)
+            header = include / "stddef.h"
+            original = header.read_text(encoding="utf-8")
+            # Keep the literal builtin spelling present. A later definition must
+            # not evade the executable offset checks just because that text exists.
+            final_guard = original.rfind("#endif")
+            self.assertNotEqual(final_guard, -1)
+            for label, replacement, expected in variants:
+                text = original
+                if replacement:
+                    text = (original[:final_guard] + "#undef offsetof\n#define offsetof(type, member) "
+                            + replacement + "\n\n" + original[final_guard:])
+                try:
+                    header.write_text(text, encoding="utf-8")
+                    for language, features in profiles:
+                        with self.subTest(variant=label, language=language, features=features):
+                            is_cxx = language == "c++"
+                            arguments = ["-x", language, "-std=c++17" if is_cxx else "-std=c11", "-nostdinc"]
+                            arguments += ["-nostdinc++"] if is_cxx else ["-Werror=implicit-function-declaration"]
+                            arguments += ["-I", str(include), "-idirafter", str(builtin),
+                                          "-U_GNU_SOURCE", "-U_BSD_SOURCE", "-U_DEFAULT_SOURCE",
+                                          "-U_XOPEN_SOURCE", "-U_POSIX_C_SOURCE", "-fno-builtin", *features,
+                                          "-fsyntax-only", str(CXX_PROBE if is_cxx else C_PROBE)]
+                            result = subprocess.run([compiler, *arguments], env=env, cwd=ROOT,
+                                                    capture_output=True, text=True, check=False)
+                            if expected:
+                                self.assertNotEqual(result.returncode, 0, result.stdout)
+                            else:
+                                self.assertEqual(result.returncode, 0, result.stderr)
+                            observed = {name for name in ("type", "nested", "wide")
+                                        if f"offsetof contract: {name}" in result.stderr}
+                            self.assertEqual(observed, expected, result.stderr)
+                finally:
+                    header.write_text(original, encoding="utf-8")
 
 
 if __name__ == "__main__":
