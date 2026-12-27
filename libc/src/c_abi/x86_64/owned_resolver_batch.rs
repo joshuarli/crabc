@@ -342,8 +342,10 @@ impl Batch<'_> {
             || packet[4] != 0 || packet[5] != 1 { return false; }
         let Some(request_end) = question_end(request, 12) else { return false; };
         let Some(reply_end) = question_end(packet, 12) else { return false; };
+        // Names ignore ASCII case (RFC 4343), and a server may echo its own.
         request_end + 4 <= request.len() && reply_end + 4 <= packet.len()
-            && request[12..request_end + 4] == packet[12..reply_end + 4]
+            && request[12..request_end].eq_ignore_ascii_case(&packet[12..reply_end])
+            && request[request_end..request_end + 4] == packet[reply_end..reply_end + 4]
     }
 
     fn source_server(&self, source: &[u8; 28], source_length: u32) -> Option<usize> {

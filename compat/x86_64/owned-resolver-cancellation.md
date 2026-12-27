@@ -133,6 +133,16 @@ outside an I/O callback. An arbitrary kernel/seccomp `ECANCELED` is not
 classified as MASKED cancellation: the adapter also requires the actual
 MASKED-to-DISABLE state transition around that syscall.
 
+## Replies that do not repeat the question
+
+Musl accepts any reply that carries the right ID and comes from a configured
+server. This resolver also requires the one question it asked: the same type
+and class, and the same name with ASCII case ignored, because a server may
+echo the name in its own case (RFC 4343). A reply without the question, with
+another one or with only a header is ignored, and the lookup continues until
+its deadline. That is on purpose: without the question a forged or late reply
+needs only to match a 16-bit ID.
+
 ## Concrete operation signatures and TCP transition
 
 The strict core entry is `exchange_with_transport(config, query, query_id,
