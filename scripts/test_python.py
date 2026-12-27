@@ -117,6 +117,9 @@ class TestEnvironment(enum.Enum):
         }[self]
 
 
+HOST_ENVIRONMENTS: Final = (TestEnvironment.HOST, TestEnvironment.LINUX_HOST)
+
+
 @dataclass(frozen=True)
 class HostEnvironment:
     """The facts that decide which TestEnvironment values this process satisfies."""
@@ -508,6 +511,8 @@ def select_jobs(
     selected = select_modules(args)
     if args.case_ids and (args.directory is not None or args.all or len(selected) != 1):
         raise TestPythonError("selected cases require exactly one --module selection")
+    if args.host_only:
+        selected = [module for module in selected if required_environment(module) in HOST_ENVIRONMENTS]
     modules, skipped = partition_by_environment(selected, host)
     return jobs_for_modules(args, modules), skipped
 
@@ -1398,6 +1403,11 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
         action="append",
         default=[],
         help="repository-relative test file; may be repeated",
+    )
+    parser.add_argument(
+        "--host-only",
+        action="store_true",
+        help="of the selected modules, only those that need a host outside the pinned image",
     )
     parser.add_argument(
         "--case",
