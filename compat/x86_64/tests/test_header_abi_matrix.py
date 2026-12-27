@@ -40,6 +40,15 @@ MATRIX = load_module("header_abi_matrix_test", MATRIX_PATH)
 SURFACE = load_module("public_surface_abi_test", ROOT / "compat" / "x86_64" / "public_surface.py")
 
 
+def process_ended(pid: int) -> bool:
+    """A process can go between a look for its /proc entry and the read."""
+    try:
+        state = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+    except (FileNotFoundError, ProcessLookupError):
+        return True
+    return state.rpartition(")")[2].split()[0] in {"Z", "X"}
+
+
 class HeaderAbiMatrixTests(unittest.TestCase):
     def matrix_test_work_root(self) -> Path:
         """Keep synthetic compiler-collection state inside this checkout."""
@@ -802,13 +811,11 @@ class HeaderAbiMatrixTests(unittest.TestCase):
             child_pid = int(pid_path.read_text(encoding="utf-8"))
             deadline = time.monotonic() + 10
             while time.monotonic() < deadline:
-                state_path = Path(f"/proc/{child_pid}/stat")
-                if not state_path.exists() or state_path.read_text(encoding="utf-8").split()[2] == "Z":
+                if process_ended(child_pid):
                     break
                 time.sleep(0.02)
-            state_path = Path(f"/proc/{child_pid}/stat")
             self.assertTrue(
-                not state_path.exists() or state_path.read_text(encoding="utf-8").split()[2] == "Z",
+                process_ended(child_pid),
                 "timed-out compiler descendant remained live",
             )
 
@@ -966,13 +973,11 @@ class HeaderAbiMatrixTests(unittest.TestCase):
                 child_pid = int(pid_path.read_text(encoding="utf-8"))
                 deadline = time.monotonic() + 2
                 while time.monotonic() < deadline:
-                    state_path = Path(f"/proc/{child_pid}/stat")
-                    if not state_path.exists() or state_path.read_text(encoding="utf-8").split()[2] == "Z":
+                    if process_ended(child_pid):
                         break
                     time.sleep(0.02)
-                state_path = Path(f"/proc/{child_pid}/stat")
                 self.assertTrue(
-                    not state_path.exists() or state_path.read_text(encoding="utf-8").split()[2] == "Z",
+                    process_ended(child_pid),
                     "cancelled compiler descendant remained live",
                 )
             finally:
