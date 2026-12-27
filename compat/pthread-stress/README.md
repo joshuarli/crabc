@@ -103,4 +103,5 @@ trials. `--include-signal` remains accepted for existing invocations.
 
 `--dynamic-sysroot` takes an installed dynamic product and runs the same
 fixture in a root made of it, through its own loader. `--signal-only` leaves
-out the real-time scenarios. The `arm64-libc` job runs both on native ARM.
+out the real-time scenarios. The `arm64-libc` job runs every scenario on native
+ARM with the dynamic product.

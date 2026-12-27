@@ -20,15 +20,6 @@ Next: 72
 - **Effort:** L
 - **Design:** docs/rfc/CRAB-8-linux-aarch64-feature-completion.md
 
-### CRAB-11 · P2 · Native AArch64 TSD progress and dynamic signal reentry need verification
-
-- **Area:** Thread-specific data
-- **Where:** libc/src/c_abi/x86_64/pthread_tsd.rs:428 (`pthread_getspecific`) and :458 (`pthread_setspecific`), docs/rfc/CRAB-8-linux-aarch64-feature-completion.md:260 (CTRS-20)
-- **Problem:** The original TSD and worker-registry spins could livelock under SCHED_FIFO; `3b7e26327` and `dc8b2094b` replaced them with futex-backed locks. Signal reentry previously deadlocked in both main and worker handlers (6/6 each on AArch64). Current-thread get/set now use the owned thread's atomic slots without either lock. On native AArch64, six trials each of `signal`, `signal-worker`, `delete`, and `registry` completed, including signal-handler get/set concurrent with key creation/deletion. The dynamic reproducer remains unrun. The separate `getset` setup stall is not specific to crabc: under the same pinned-image watchdog, SCHED_FIFO priorities and CPU affinity, the pinned-musl control also stayed in setup with zero waiter rounds until RLIMIT_RTTIME killed it; its owner had already executed billions of operations. A crabc trial showed the same state. Both implementations can also complete in this environment. The observation does not establish the underlying VM scheduling cause or rule out other crabc defects.
-- **Recommendation:** Coordinate the shared FIFO setup stall with CTRS-20, or repeat the `getset` case on another native arm64 host with the same control and limits. Run the dynamic signal-reentry reproducer against a retained native product.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
-
 ### CRAB-43 · P2 · Nested ARM filesystem replay loses the path of a directory permission failure
 
 - **Area:** XSH qualification
