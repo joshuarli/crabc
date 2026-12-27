@@ -100,11 +100,13 @@ class SchedCpuMacrosHeaderAbiTests(unittest.TestCase):
                             compiled = subprocess.run([self.compiler, *arguments], input=SOURCE,
                                                       env=self.env, capture_output=True, text=True, check=False)
                             self.assertEqual(compiled.returncode, 0, compiled.stderr)
-                            # No allocator, scheduler, affinity, or other external
+                            # Preserve the toolchain's optional stack protector;
+                            # no allocator, scheduler, affinity, or other external
                             # calls are allowed in the test object's operations.
                             undefined = subprocess.check_output(["nm", "--undefined-only", str(obj)],
                                                                 env=self.env, text=True)
-                            self.assertEqual(undefined.strip(), "")
+                            references = [line.split() for line in undefined.splitlines() if line.strip()]
+                            self.assertIn(references, ([], [["U", "__stack_chk_fail"]]), undefined)
                             linked = subprocess.run([self.compiler, str(obj), "-o", str(executable)],
                                                     env=self.env, capture_output=True, text=True, check=False)
                             self.assertEqual(linked.returncode, 0, linked.stderr)

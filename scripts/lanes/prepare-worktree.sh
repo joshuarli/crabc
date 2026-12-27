@@ -2,8 +2,9 @@
 # Prepare a fresh lane worktree for offline native runs: fetch and vendor the
 # locked Cargo closures, seed the pinned source oracles and Lua archive, and
 # write the qualification inputs. Pinned allocator and corpus caches are also
-# copied from the primary checkout when available; their consumers recheck
-# archive hashes and authenticate the package index before use.
+# copied from the primary checkout when available, and what it lacks is fetched
+# from its pinned source; their consumers recheck archive hashes and
+# authenticate the package index before use.
 set -eu
 root=$(git rev-parse --show-toplevel)
 arch_config=$(python3 -B "$root/compat/x86_64/native_arch.py" "$(uname -m)")
@@ -196,18 +197,19 @@ def digest(path):
     return value.hexdigest()
 
 
-def seed_mallocng(pin):
-    relative = Path("compat/allocator/.cache") / f"musl-native-{pin['fallback_revision']}.tar.gz"
+def seed_archive(pin, name, label):
+    """Take a pinned archive from the primary checkout, or else its source."""
+    relative = Path("compat/allocator/.cache") / name
     archive = root / relative
     source = primary / relative
     cache = archive.parent
     if not cache.exists() and not cache.is_symlink():
         cache.mkdir(parents=True)
-    physical_directory(cache, "mallocng source cache")
+    physical_directory(cache, f"{label} source cache")
     if archive.exists() or archive.is_symlink():
         require(not archive.is_symlink() and archive.is_file(),
-                f"mallocng archive is not a regular file: {archive}")
-        require(digest(archive) == pin["sha256"], f"mallocng archive differs from its pin: {archive}")
+                f"{label} archive is not a regular file: {archive}")
+        require(digest(archive) == pin["sha256"], f"{label} archive differs from its pin: {archive}")
         return
 
     staging = None
@@ -215,15 +217,16 @@ def seed_mallocng(pin):
         with tempfile.NamedTemporaryFile("wb", dir=cache, prefix=f".{archive.name}.", delete=False) as output:
             staging = Path(output.name)
             if source.exists() or source.is_symlink():
-                physical_directory(source.parent, "primary mallocng source cache")
+                physical_directory(source.parent, f"primary {label} source cache")
                 require(not source.is_symlink() and source.is_file(),
-                        f"primary mallocng archive is not a regular file: {source}")
+                        f"primary {label} archive is not a regular file: {source}")
                 with source.open("rb") as stream:
                     shutil.copyfileobj(stream, output)
             else:
                 with urllib.request.urlopen(pin["source"], timeout=30) as response:
                     shutil.copyfileobj(response, output)
-        require(digest(staging) == pin["sha256"], "staged mallocng archive differs from its pin")
+        require(digest(staging) == pin["sha256"], f"staged {label} archive differs from its pin")
+        staging.chmod(0o644)
         os.replace(staging, archive)
     finally:
         if staging is not None:
@@ -231,7 +234,8 @@ def seed_mallocng(pin):
 
 
 if work_name == "x86_64":
-    seed_mallocng(pins["musl_native"])
+    seed_archive(pins["musl_native"], f"musl-native-{pins['musl_native']['fallback_revision']}.tar.gz", "mallocng")
+seed_archive(pins["mimalloc"], f"mimalloc-{pins['mimalloc']['version']}.tar.gz", "mimalloc")
 
 
 if lua_archive.exists() or lua_archive.is_symlink():

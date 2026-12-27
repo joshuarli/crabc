@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 LUA_ARCHIVE = b"pinned Lua source archive fixture\n"
 MALLOCNG_ARCHIVE = b"pinned mallocng source archive fixture\n"
 MALLOCNG_REVISION = "1234567890abcdef1234567890abcdef12345678"
+MIMALLOC_ARCHIVE = b"pinned mimalloc source archive fixture\n"
+MIMALLOC_CACHE_PATH = Path("compat/allocator/.cache/mimalloc-3.5.0.tar.gz")
 MALLOCNG_CACHE_PATH = Path("compat/allocator/.cache") / f"musl-native-{MALLOCNG_REVISION}.tar.gz"
 
 
@@ -103,6 +105,8 @@ class PrepareWorktreeTests(unittest.TestCase):
             oracle_repositories.append((section, self._create_oracle(repository), repository))
         self.mallocng_source = self.scratch / "mallocng-source.tar.gz"
         self.mallocng_source.write_bytes(MALLOCNG_ARCHIVE)
+        self.mimalloc_source = self.scratch / "mimalloc-source.tar.gz"
+        self.mimalloc_source.write_bytes(MIMALLOC_ARCHIVE)
         (primary / "compat/upstreams.toml").write_text(
             "\n".join(
                 f'[{section}]\nrevision = "{revision}"\nrepository = {json.dumps(str(repository))}'
@@ -110,7 +114,10 @@ class PrepareWorktreeTests(unittest.TestCase):
             ) + "\n[musl_native]\n"
             f'fallback_revision = "{MALLOCNG_REVISION}"\n'
             f'source = "{self.mallocng_source.as_uri()}"\n'
-            f'sha256 = "{hashlib.sha256(MALLOCNG_ARCHIVE).hexdigest()}"\n',
+            f'sha256 = "{hashlib.sha256(MALLOCNG_ARCHIVE).hexdigest()}"\n'
+            '[mimalloc]\nversion = "3.5.0"\n'
+            f'source = "{self.mimalloc_source.as_uri()}"\n'
+            f'sha256 = "{hashlib.sha256(MIMALLOC_ARCHIVE).hexdigest()}"\n',
             encoding="utf-8",
         )
 
@@ -222,6 +229,27 @@ class PrepareWorktreeTests(unittest.TestCase):
         self.assertEqual(prepared.returncode, 1)
         self.assertIn("staged mallocng archive differs from its pin", prepared.stderr)
         self.assertEqual(list((self.lane / MALLOCNG_CACHE_PATH).parent.iterdir()), [])
+
+    def test_takes_mimalloc_from_the_primary_cache_or_its_pinned_source(self) -> None:
+        prepared = self._prepare()
+        self.assertEqual(prepared.returncode, 0, prepared.stderr)
+        self.assertEqual((self.lane / MIMALLOC_CACHE_PATH).read_bytes(), MIMALLOC_ARCHIVE)
+
+        (self.lane / MIMALLOC_CACHE_PATH).unlink()
+        self.mimalloc_source.unlink()
+        cached = self.primary / MIMALLOC_CACHE_PATH
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_bytes(MIMALLOC_ARCHIVE)
+        prepared = self._prepare()
+        self.assertEqual(prepared.returncode, 0, prepared.stderr)
+        self.assertEqual((self.lane / MIMALLOC_CACHE_PATH).read_bytes(), MIMALLOC_ARCHIVE)
+
+    def test_rejects_a_mimalloc_archive_that_differs_from_its_pin(self) -> None:
+        self.mimalloc_source.write_bytes(b"wrong archive")
+        prepared = self._prepare()
+        self.assertEqual(prepared.returncode, 1)
+        self.assertIn("staged mimalloc archive differs from its pin", prepared.stderr)
+        self.assertFalse((self.lane / MIMALLOC_CACHE_PATH).exists())
 
     def test_clones_verified_primary_oracle_with_different_owner(self) -> None:
         repository = self.scratch / "libc-test"

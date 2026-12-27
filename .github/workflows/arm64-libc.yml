@@ -4,6 +4,7 @@ on:
   pull_request:
     paths: &paths
       - .github/workflows/arm64-libc.yml
+      - compat/pthread-stress/**
       - compat/x86_64/owned_atfork_registry_probe.c
       - compat/x86_64/owned_legacy_time_probe.c
       - compat/x86_64/owned_named_ipc_probe.c
@@ -54,3 +55,7 @@ jobs:
         run: ./scripts/dev-x86_64.sh owned-named-ipc "$DYNAMIC"
       - name: Timers and clock setting
         run: ./scripts/dev-x86_64.sh owned-legacy-time "$DYNAMIC"
+      # musl runs the same program as the control. A trial that stops for 300 ms
+      # is a deadlock.
+      - name: Thread-specific data under preemption and from a signal handler
+        run: compat/pthread-stress/run_tsd_fifo_progress.sh --dynamic-sysroot "${DYNAMIC#/workspace/}" --include-registry --repeat 6
