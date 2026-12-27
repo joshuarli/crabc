@@ -127,6 +127,7 @@ jobs:
               tcp) module=compat/x86_64/tests/test_tcp_header_abi.py ;;
               timeval-transitive) module=compat/x86_64/tests/test_timeval_transitive_header_abi.py ;;
               vector-io) module=compat/x86_64/tests/test_vector_io_header_abi.py ;;
+              wait-extensions) module=compat/x86_64/tests/test_wait_extensions_header_abi.py ;;
               *) echo "Unknown header ABI check: $header" >&2; exit 1 ;;
             esac
             python3 -B scripts/test_python.py --module "$module" < /dev/null

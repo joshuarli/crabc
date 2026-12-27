@@ -42,16 +42,14 @@ int crabc_x86_64_wait_extensions_header_abi_probe(void)
         ? 0 : 1;
 }
 
-#elif defined(CRABC_WAIT_EXTENSIONS_EXPECT_HIDDEN)
+#elif defined(CRABC_WAIT_EXTENSIONS_EXPECT_WAIT3_HIDDEN)
 
-/* The runner expects this translation unit to fail in strict/POSIX profiles.
- * A declaration leak makes either reference compile, which is precisely the
- * feature-test regression this branch catches. */
-int crabc_x86_64_wait_extensions_header_hidden_probe(void)
-{
-    return wait3((int *)0, WNOHANG, (struct rusage *)0) +
-        wait4((pid_t)-1, (int *)0, WNOHANG, (struct rusage *)0);
-}
+/* Each hidden name is tested independently, irrespective of its signature. */
+static __typeof__(&wait3) crabc_wait3_must_be_hidden = &wait3;
+
+#elif defined(CRABC_WAIT_EXTENSIONS_EXPECT_WAIT4_HIDDEN)
+
+static __typeof__(&wait4) crabc_wait4_must_be_hidden = &wait4;
 
 #else
 #error "the runner must select visible or hidden wait-extension coverage"
