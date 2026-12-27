@@ -12,6 +12,14 @@
 
 _Static_assert(sizeof(epoll_data_t) == 8 && _Alignof(epoll_data_t) == 8,
                "x86 epoll data union ABI");
+_Static_assert(__builtin_types_compatible_p(__typeof__(((epoll_data_t *)0)->ptr),
+    void *), "epoll_data_t member type: ptr");
+_Static_assert(__builtin_types_compatible_p(__typeof__(((epoll_data_t *)0)->fd),
+    int), "epoll_data_t member type: fd");
+_Static_assert(__builtin_types_compatible_p(__typeof__(((epoll_data_t *)0)->u32),
+    uint32_t), "epoll_data_t member type: u32");
+_Static_assert(__builtin_types_compatible_p(__typeof__(((epoll_data_t *)0)->u64),
+    uint64_t), "epoll_data_t member type: u64");
 _Static_assert(sizeof(struct epoll_event) == 12 && _Alignof(struct epoll_event) == 1,
                "x86 packed epoll event ABI");
 _Static_assert(offsetof(struct epoll_event, events) == 0 &&

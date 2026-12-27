@@ -168,6 +168,7 @@ jobs:
             case "$header" in
               ctype) module=compat/x86_64/tests/test_ctype_header_abi.py ;;
               dirent) module=compat/x86_64/tests/test_dirent_header_abi.py ;;
+              epoll) module=compat/x86_64/tests/test_epoll_header_abi.py ;;
               filesystem-capacity) module=compat/x86_64/tests/test_filesystem_capacity_header_abi.py ;;
               memfd-create) module=compat/x86_64/tests/test_memfd_create_header_abi.py ;;
               memory-locking) module=compat/x86_64/tests/test_memory_locking_header_abi.py ;;
@@ -176,14 +177,15 @@ jobs:
               sys-time-direct) module=compat/x86_64/tests/test_sys_time_direct_header_abi.py ;;
               tcp) module=compat/x86_64/tests/test_tcp_header_abi.py ;;
               temporary-names) module=compat/x86_64/tests/test_temporary_names_header_abi.py ;;
+              termios) module=compat/x86_64/tests/test_termios_header_abi.py ;;
               time) module=compat/x86_64/tests/test_time_header_abi.py ;;
               timeval-transitive) module=compat/x86_64/tests/test_timeval_transitive_header_abi.py ;;
               vector-io) module=compat/x86_64/tests/test_vector_io_header_abi.py ;;
               wait-extensions) module=compat/x86_64/tests/test_wait_extensions_header_abi.py ;;
               *) echo "Unknown header ABI check: $header" >&2; exit 1 ;;
             esac
-            # This module also exercises the pinned oracle against mutated headers.
-            if [ "$header" = dirent ]; then
+            # These modules also exercise the pinned oracle against mutated headers.
+            if [ "$header" = dirent ] || [ "$header" = epoll ]; then
               scripts/lanes/rust-check.sh python3 -B "$module" -v < /dev/null
             else
               python3 -B scripts/test_python.py --module "$module" < /dev/null

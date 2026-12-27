@@ -16,6 +16,9 @@ _Static_assert(sizeof(cc_t) == 1, "x86 cc_t width");
 _Static_assert(sizeof(speed_t) == 4 && sizeof(tcflag_t) == 4,
     "x86 termios scalar widths");
 _Static_assert(NCCS == 32, "x86 public termios NCCS");
+_Static_assert(__builtin_types_compatible_p(
+    __typeof__(((struct termios *)0)->c_cc), cc_t[NCCS]),
+    "termios c_cc array type and extent");
 _Static_assert(sizeof(struct termios) == 60 && _Alignof(struct termios) == 4,
     "x86 public termios layout");
 _Static_assert(offsetof(struct termios, c_iflag) == 0,

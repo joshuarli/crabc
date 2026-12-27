@@ -42,6 +42,12 @@ CASE_INPUTS = {
         "compat/x86_64/dirent_header_abi_probe.cpp",
         "compat/x86_64/tests/test_dirent_header_abi.py",
     }),
+    "epoll": frozenset({
+        "compat/x86_64/run_epoll_header_abi.sh",
+        "compat/x86_64/epoll_header_abi_probe.c",
+        "compat/x86_64/epoll_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_epoll_header_abi.py",
+    }),
     "filesystem-capacity": frozenset({
         "compat/x86_64/run_filesystem_capacity_header_abi.sh",
         "compat/x86_64/filesystem_capacity_header_abi_probe.c",
@@ -89,6 +95,12 @@ CASE_INPUTS = {
         "compat/x86_64/temporary_names_header_abi_probe.c",
         "compat/x86_64/temporary_names_header_abi_probe.cpp",
         "compat/x86_64/tests/test_temporary_names_header_abi.py",
+    }),
+    "termios": frozenset({
+        "compat/x86_64/run_termios_header_abi.sh",
+        "compat/x86_64/termios_header_abi_probe.c",
+        "compat/x86_64/termios_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_termios_header_abi.py",
     }),
     "time": frozenset({
         "compat/x86_64/run_time_header_abi.sh",
