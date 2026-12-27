@@ -66,6 +66,12 @@ CASE_INPUTS = {
         "compat/x86_64/timeval_transitive_header_abi_probe.cpp",
         "compat/x86_64/tests/test_timeval_transitive_header_abi.py",
     }),
+    "vector-io": frozenset({
+        "compat/x86_64/run_vector_io_header_abi.sh",
+        "compat/x86_64/vector_io_header_abi_probe.c",
+        "compat/x86_64/vector_io_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_vector_io_header_abi.py",
+    }),
 }
 
 
