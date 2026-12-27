@@ -119,8 +119,13 @@ jobs:
         run: |
           while IFS= read -r header; do
             case "$header" in
+              memfd-create) module=compat/x86_64/tests/test_memfd_create_header_abi.py ;;
+              memory-locking) module=compat/x86_64/tests/test_memory_locking_header_abi.py ;;
+              syncfs) module=compat/x86_64/tests/test_syncfs_header_abi.py ;;
               sys-time-direct) module=compat/x86_64/tests/test_sys_time_direct_header_abi.py ;;
+              tcp) module=compat/x86_64/tests/test_tcp_header_abi.py ;;
               timeval-transitive) module=compat/x86_64/tests/test_timeval_transitive_header_abi.py ;;
+              vector-io) module=compat/x86_64/tests/test_vector_io_header_abi.py ;;
               *) echo "Unknown header ABI check: $header" >&2; exit 1 ;;
             esac
             python3 -B scripts/test_python.py --module "$module" < /dev/null

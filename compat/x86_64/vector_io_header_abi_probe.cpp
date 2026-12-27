@@ -107,8 +107,8 @@ __attribute__((used)) static positioned_signature vector_io_cxx_pwritev64 = pwri
 #endif
 
 #ifdef CRABC_VECTOR_IO_REQUIRE_POSITIONED_HIDDEN
-static ssize_t (*vector_io_positioned_must_be_hidden)(int,
-    const struct iovec *, int, long) = preadv;
+/* Name visibility is independent of the function signature. */
+static decltype(&preadv) vector_io_positioned_must_be_hidden = &preadv;
 #endif
 
 #ifdef CRABC_VECTOR_IO_REQUIRE_GNU_V2_HIDDEN

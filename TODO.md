@@ -29,15 +29,6 @@ Next: 72
 - **Fix with:** lifecycle-concurrency
 - **Effort:** M
 
-### CRAB-39 · P2 · Hosted ARM64 qualification lacks the pinned Crabc core image
-
-- **Area:** Native qualification
-- **Where:** compat/x86_64/core_image.py, scripts/lanes/rust-check.sh, https://github.com/joshuarli/crabc/actions/runs/49571063953/job/152636436183
-- **Problem:** On ubuntu-26.04-arm, scripts/lanes/rust-check.sh cargo fetch --locked exited 1 because Docker could not inspect sha256:5b5a51f07a5c71474d2c5b6ca827cd8f0eb549de8c070b0eaee9db942daf1d53. The x86 ci-image loader excludes ARM64. The runner cannot start the sealed XSH comparison or establish any Forge result.
-- **Recommendation:** Make an export of the pinned image from the native Crabc guest available to the ARM runner with its manifest intact. Verify identity and linux/arm64 before repeating the failed command and running the paired XSH suites.
-- **Fix with:** none
-- **Effort:** M
-
 ### CRAB-43 · P2 · Nested ARM filesystem replay loses the path of a directory permission failure
 
 - **Area:** XSH qualification
@@ -64,15 +55,6 @@ Next: 72
 - **Recommendation:** On recurrence, capture the blocked process state and correlate it with host stalls before changing any deadline. Check whether the corpus's 12 s limit is a correctness requirement or a hung-process guard. Preserve the AIO observation and the paired resolver control when investigating a possible runtime race.
 - **Fix with:** root-cause
 - **Effort:** M
-
-### CRAB-29 · P3 · Product builds pin CARGO_BUILD_JOBS=2 without a recorded reason
-
-- **Area:** Product build
-- **Where:** scripts/build_x86_64_owned_sysroot.py:1216, scripts/build_x86_64_owned_dynamic_sysroot.py:633 and :734, parked branch `perf/product-builds` at `eb17e0272`
-- **Problem:** `2170211dc` bounded the producers' Cargo concurrency and gave no reason. Two from-scratch static mallocng builds with empty kache directories, at 2 and at 8 jobs, produced byte-identical products (1,172 files, same `libc.a` and manifest) in 121.6 s and 82.3 s at load 11–15. `eb17e0272` switches the three sites to the process's CPU count. It was not merged: the dynamic sites have no identity build of their own, and the three dynamic product chains run in parallel beside timing-limited cases, so more build threads raise contention exactly there.
-- **Recommendation:** Record the memory or contention reason if the bound is still needed. Before changing it, compare two-job and higher-concurrency builds of the current dynamic product for identity and measure contention with timing-limited cases. Use the parked branch as historical evidence for the static comparison.
-- **Fix with:** none
-- **Effort:** S
 
 ### CRAB-30 · P3 · Repeated qualification work that only a contract change can remove
 

@@ -18,16 +18,16 @@ typedef int (*syncfs_signature)(int);
 
 _Static_assert(SYS_syncfs == 306, "x86 syncfs syscall number");
 
-#if defined(CRABC_SYNCFS_REQUIRE_GNU) || \
-    defined(CRABC_SYNCFS_REQUIRE_GNU_HIDDEN)
+#if defined(CRABC_SYNCFS_REQUIRE_GNU)
 _Static_assert(__builtin_types_compatible_p(__typeof__(&syncfs),
     syncfs_signature), "GNU syncfs declaration");
 #endif
 
 /* This opt-in reference must fail outside GNU feature selection. */
 #if defined(CRABC_SYNCFS_REQUIRE_GNU_HIDDEN)
-__attribute__((used)) static syncfs_signature crabc_syncfs_must_be_hidden =
-    syncfs;
+/* Name visibility is independent of the function signature. */
+__attribute__((used)) static __typeof__(&syncfs) crabc_syncfs_must_be_hidden =
+    &syncfs;
 #endif
 
 int crabc_x86_64_syncfs_header_abi_probe(void)

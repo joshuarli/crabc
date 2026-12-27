@@ -13,8 +13,7 @@ using memfd_create_signature = int (*)(const char *, unsigned);
 
 static_assert(SYS_memfd_create == 319, "x86 memfd_create syscall number");
 
-#if defined(CRABC_MEMFD_CREATE_REQUIRE_GNU) || \
-    defined(CRABC_MEMFD_CREATE_REQUIRE_GNU_HIDDEN)
+#if defined(CRABC_MEMFD_CREATE_REQUIRE_GNU)
 static_assert(__is_same(decltype(&memfd_create), memfd_create_signature),
     "GNU C++ memfd_create declaration");
 static_assert(MFD_CLOEXEC == 0x0001U && MFD_ALLOW_SEALING == 0x0002U &&
@@ -35,8 +34,9 @@ __attribute__((used)) static memfd_create_signature
 
 /* This opt-in reference must fail outside GNU feature selection. */
 #if defined(CRABC_MEMFD_CREATE_REQUIRE_GNU_HIDDEN)
-__attribute__((used)) static memfd_create_signature
-    crabc_memfd_create_must_be_hidden = memfd_create;
+/* Name visibility is independent of the signature and GNU flag presence. */
+__attribute__((used)) static decltype(&memfd_create)
+    crabc_memfd_create_must_be_hidden = &memfd_create;
 #endif
 
 int crabc_x86_64_memfd_create_header_abi_probe_cpp()
