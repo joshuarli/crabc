@@ -85,9 +85,12 @@ instead of a quarter took 1,700 ms, and a half 930 ms with twice the reserve.
 The reserve is memory that nothing has touched, so it costs addresses and no
 pages. The peak falls, because fewer old copies wait to be given back: from
 1,067 to 948 MiB for one block of 300 MiB, and from 971 to 872 MiB for 64
-threads with 5 MiB each. A block can keep up to a quarter more memory only when
-its reserve lies on pages that the allocator held already. A block that shrinks
-below half of what it holds is still copied to a smaller one.
+threads with 5 MiB each. A block can keep up to a quarter more memory only
+when its reserve lies on pages that the allocator held already. It also does
+under `mlockall` with `MCL_FUTURE`, which brings in every page of a new
+mapping, and under strict overcommit the reserve counts against the commit
+limit. A block that shrinks below half of what it holds is still copied to a
+smaller one.
 [compat/realloc-growth](../../compat/realloc-growth/run.sh) checks all of this
 on x86-64 and arm64. Moving the pages would be faster again; CRAB-78 says what
 that needs.

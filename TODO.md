@@ -87,20 +87,21 @@ Next: 78
 
 - **Area:** Scope decision · package compatibility
 - **Where:** compat/x86_64/public-surface.toml (exclusions), docs/roadmap.md, COMPATIBILITY-PROFILE.md
-- **Problem:** The scope cut of 2026-12-13 removed functions that 161 of 3,474 programs and libraries from Alpine 3.24 need. A program that misses one ends before `main`. By group, with the number of files:
-  - `random`, `srandom`, `initstate`, `setstate` (64): nginx, HAProxy, lighttpd, Redis, Valkey, PostgreSQL, wget, socat, bc, Emacs, fontconfig, libuuid, libGL, .NET, CUPS, Exim, OpenVPN, Varnish, chrony, wpa_supplicant
-  - `crypt`, `crypt_r` (30): Perl, Ruby, nginx, HAProxy, MariaDB, doas, sshd, OpenLDAP, Squid, PAM, BusyBox, Exim, CUPS, Samba
-  - `getpass` (17): MariaDB's commands, rsync, `ip`, msmtp
-  - `shmctl`, the message queue calls, `semget`, `semop` (24): Java, PostgreSQL, Perl, Cairo, ImageMagick, FFmpeg, ALSA, BusyBox, libGL, libEGL, Xvfb, NSS, Berkeley DB, Unbound
+- **Problem:** The scope cut of 2026-12-13 removed functions that 204 of 5,342 programs and libraries from Alpine 3.24 need. A program that misses one ends before `main`. By group, with the number of files:
+  - `random`, `srandom`, `initstate`, `setstate` (85): nginx, HAProxy, lighttpd, Redis, Valkey, PostgreSQL, wget, socat, bc, Emacs, fontconfig, libuuid, libGL, .NET, CUPS, Exim, OpenVPN, Varnish, chrony, wpa_supplicant, Asterisk, Kamailio, Transmission
+  - `crypt`, `crypt_r` (35): Perl, Ruby, nginx, HAProxy, MariaDB, doas, sshd, OpenLDAP, Squid, PAM, BusyBox, Exim, CUPS, Samba, Asterisk, Apache's `htpasswd`
+  - `getpass` (19): MariaDB's commands, rsync, `ip`, msmtp, Apache
+  - `shmctl`, the message queue calls, `semget`, `semop`, `semtimedop` (35): Qt 5 and 6, SDL 2, Apache, mpv, JACK, Java, PostgreSQL, Perl, Cairo, ImageMagick, FFmpeg, ALSA, BusyBox, libGL, libEGL, Xvfb, NSS, Berkeley DB, Unbound
   - login records, `getutxent` and relatives (13): Java, coreutils, sudo, Emacs, PAM, xterm, Samba
   - `ether_*` (9): `ip`, tcpdump, iptables, BusyBox
-  - `drand48` and relatives (21): libuuid, libfdisk, Graphviz, SASL, zsh, .NET, Varnish, mutt, `mkfs.btrfs`
-  - `name_to_handle_at`, `open_by_handle_at`, `iopl`, `adjtimex`, `fanotify_*` (8): `ip`, `ss`, nsenter, hwclock, libmount, BusyBox, chrony
+  - `drand48` and relatives (25): libuuid, libfdisk, Graphviz, SASL, zsh, .NET, Varnish, mutt, `mkfs.btrfs`
+  - `name_to_handle_at`, `open_by_handle_at`, `iopl`, `adjtimex`, `fanotify_*` (10): `ip`, `ss`, nsenter, hwclock, libmount, BusyBox, chrony
   - `ns_initparse`, `ns_parserr`, `ns_name_uncompress` (4): Kerberos, BusyBox, msmtp
   - `getusershell` and relatives (3): sudo, BusyBox, xterm
-  - `hsearch_r` and relatives, `gcvt`, `cuserid`, `l64a`, `lfind` (5): Java's debugger, crun, Perl, libsubid
+  - `hsearch_r` and relatives, `gcvt`, `cuserid`, `l64a`, `lfind` (6): Java's debugger, crun, Perl, libsubid
+  - `strfmon_l` (1): Boost's locale library, and through it all of LibreOffice
 
-  The first three groups alone complete 83 of the 161. tig also needs `wordexp`, which stays out. With all of them supplied by a test library, the programs that were run gave the same results as with musl, apart from CRAB-72 and CRAB-77.
+  The first three groups alone complete 106 of the 204. tig and Sway also need `wordexp`, which stays out. With all of them supplied by a test library, the programs that were run gave the same results as with musl, apart from CRAB-72 and CRAB-77.
 - **Recommendation:** This needs a scope decision by the owner: bring back the first three groups, bring back everything above, or state in `docs/scope.md` that these programs are out of scope. If `crypt` returns, RustCrypto's `sha-crypt` did the work before the cut and no cryptography was written here. It covered `$5$` and `$6$`, not MD5, bcrypt or DES, which musl has. It also always wrote `rounds=5000` into its answer, so it could not check an ordinary password from `/etc/shadow`, and it refused salts that aren't canonical base64. A returning `crypt` must check such a password, with a test against musl.
 - **Fix with:** none
 - **Effort:** L
