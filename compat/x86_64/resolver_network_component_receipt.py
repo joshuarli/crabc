@@ -77,6 +77,7 @@ EXPECTED_STDOUT = (
     b"resolver.nodata=NO_DATA\n"
     b"resolver.malformed-wrong-id=accepted-valid\n"
     b"resolver.source-spoof=accepted-valid-source\n"
+    b"resolver.question-case=ignored\n"
     b"resolver.cname=target.example.test\n"
     b"resolver.cname-chain=final.example.test\n"
     b"resolver.tc-tcp=accepted-over-tcp\n"
@@ -100,7 +101,7 @@ EXPECTED_STDOUT = (
 REQUIRED_SERVER_NAMES = {
     "a.example.test.", "aaaa.example.test.", "nxdomain.example.test.",
     "nodata.example.test.", "malformed.example.test.", "source-spoof.example.test.", "alias.example.test.",
-    "chain.example.test.",
+    "mixed-case.example.test.", "chain.example.test.",
     "tc.example.test.", "tc-failover.example.test.", "searchhost.search.test.", "fallback.example.test.",
 }
 SOURCE_PATHS = {

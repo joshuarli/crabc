@@ -88,7 +88,7 @@ fn x86_64_udp_ignores_short_wrong_id_malformed_and_oversized_packets_before_an_a
         let mut question_mismatch =
             dns_answer(request, identifier, 0x8180, [198, 51, 100, 10]);
         assert!(question_mismatch[12] > 0, "fixture query has a first label");
-        question_mismatch[13] ^= 0x20;
+        question_mismatch[13] ^= 0x01;
         server
             .send_to(&question_mismatch, peer)
             .expect("send question-mismatched packet");
@@ -130,6 +130,27 @@ fn x86_64_udp_ignores_short_wrong_id_malformed_and_oversized_packets_before_an_a
     assert_eq!(
         exchange_a(one_server_config(port), b"wrong-id.example.test", 0x4101),
         [198, 51, 100, 42]
+    );
+    worker.join().expect("DNS fixture completed");
+}
+
+#[test]
+fn x86_64_udp_accepts_a_question_echoed_in_another_case() {
+    let server = UdpSocket::bind("127.0.0.1:0").expect("bind local DNS fixture");
+    let port = server.local_addr().expect("fixture address").port();
+    let worker = thread::spawn(move || {
+        let mut request = [0u8; 512];
+        let (length, peer) = server.recv_from(&mut request).expect("receive DNS query");
+        let identifier = u16::from_be_bytes([request[0], request[1]]);
+        assert!(request[12..length - 4].iter().any(u8::is_ascii_uppercase), "query keeps its case");
+        request[12..length - 4].make_ascii_lowercase();
+        let answer = dns_answer(&request[..length], identifier, 0x8180, [198, 51, 100, 56]);
+        server.send_to(&answer, peer).expect("send lower-case question");
+    });
+
+    assert_eq!(
+        exchange_a(one_server_config(port), b"MiXeD-Case.example.test", 0x4102),
+        [198, 51, 100, 56]
     );
     worker.join().expect("DNS fixture completed");
 }
