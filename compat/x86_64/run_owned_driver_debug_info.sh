@@ -71,7 +71,7 @@ if "$work/dynamic-product/bin/crabc-cc-dynamic" --dynamic-shared-object -g -gz=z
     "$work/dso.c" -o "$work/rejected.o" >"$work/rejected.stdout" 2>"$work/rejected.stderr"; then
     fail 'dynamic driver accepted compressed debug data'
 fi
-grep -Fq 'compressed debug data is unsupported' "$work/rejected.stderr" ||
+grep -Fq 'requires uncompressed debug data' "$work/rejected.stderr" ||
     fail 'compressed-debug rejection diagnostic drifted'
 
 readelf -hW "$work/dynamic-debug.o" >"$work/dynamic-debug.object-header.txt"

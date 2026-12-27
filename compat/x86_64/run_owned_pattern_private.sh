@@ -53,6 +53,9 @@ rustup run "$TOOLCHAIN" cargo rustc --locked -p crabc-libc --lib --release \
     -C relocation-model=pic -C code-model=small -C panic=abort -Ztls-model=initial-exec \
     --remap-path-prefix "$ROOT_DIR=/crabc"
 
+# The static-product builder compiles the C allocator, so take it from there.
+(cd "$work" && ar x "$work/static-product/usr/lib/libc.a" mimalloc-v3.5.0-static.o && mv mimalloc-v3.5.0-static.o mimalloc.o)
+
 # The sealed driver correctly rejects a modified installed archive. Keep its
 # manifest and normal product payload intact; this fixture-only link instead
 # compiles one C object and uses the same installed CRT/builtins with the raw
@@ -66,6 +69,7 @@ rustup run "$TOOLCHAIN" cargo rustc --locked -p crabc-libc --lib --release \
     "$work/static-product/usr/lib/crti.o" \
     "$work/owned-pattern-private.o" \
     "$work/cargo/$TARGET/release/libc.a" \
+    "$work/mimalloc.o" \
     "$work/static-product/usr/lib/libcrabc-builtins.a" \
     "$work/static-product/usr/lib/crtn.o" \
     -o "$work/owned-pattern-private"

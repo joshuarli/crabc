@@ -5,10 +5,13 @@ owned-posix-static-products	needs	{work}/static
 owned-loader-inventory	arguments	{dynamic} {work}/loader-inventory.json
 owned-loader-libc-identity	arguments	{dynamic}
 owned-loader-runtime-tls	arguments	{container_dynamic}
+owned-loader-scope-graph	arguments	{container_dynamic}
 owned-loader-synthetic	arguments	{container_dynamic}
+owned-os-test-ttyname-proc	arguments	{container_dynamic}
 owned-package-corpus	arguments	--dynamic-sysroot {container_dynamic}
 owned-pthread-family-composition	arguments	--static-sysroot {static} {dynamic}
 owned-pthread-signal	arguments	--static-sysroot {static} {dynamic}
+owned-stdio-format-scan	arguments	{container_static} {container_dynamic}
 owned-text-locale-numeric-component	arguments	--static-sysroot {static} {dynamic}
 owned-c-abi-compat-family	skip	joins the receipts of a finished static and dynamic qualification
 owned-loader-family	skip	joins the receipts of the loader checks
