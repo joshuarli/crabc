@@ -14,6 +14,7 @@ ulimit -c 0
 
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
+source "$ROOT/compat/x86_64/source_runtime_libc.sh"
 readonly oracle_cc="$oracle"
 readonly probe="$ROOT/compat/x86_64/owned_error_reporting_probe.c"
 readonly crabc_interpreter="/lib/ld-crabc-$arch.so.1"
@@ -123,7 +124,13 @@ audit_consumer() {
     readelf -lW "$candidate" >"$candidate.segments"
     readelf -dW "$candidate" >"$candidate.dynamic"
     readelf -sW "$candidate" >"$candidate.symbols"
-    readelf -sW "$provider" >"$candidate.provider-symbols"
+    if [ "$family" = static ]; then
+        # mold makes every name in a static program local, so read its binding
+        # from the archive that the program was linked with.
+        linked_symbols "$candidate" "$provider" >"$candidate.provider-symbols"
+    else
+        readelf -sW "$provider" >"$candidate.provider-symbols"
+    fi
     python3 -B - "$ROOT" "$family" "$mode" "$candidate" "$receipt" "$candidate.provider-symbols" "$arch" <<'PY'
 import hashlib
 import json
@@ -274,7 +281,7 @@ link_static_candidate() {
         "$product/bin/crabc-cc" "-$mode" --link-receipt "$(basename "$receipt")" \
             "$work/base.o" -o "$candidate"
     )
-    audit_consumer static "$mode" "$candidate" "$receipt" "$candidate"
+    audit_consumer static "$mode" "$candidate" "$receipt" "$product/usr/lib/libc.a"
     prepare_static_root "$work/$label-root"
     cp "$candidate" "$work/$label-root/consumer"
     run_base "$work/$label-root" /consumer "$label" kernel ''
