@@ -1043,17 +1043,24 @@ fn none_relocation_has_no_destination_or_symbol_access() {
 }
 
 #[test]
-fn ordinary_symbol_type_and_full_definition_extent_are_checked_before_write() {
+fn full_definition_extent_is_checked_before_write_and_reference_type_is_not() {
     let mut main = Image::new(); let mut provider = Image::new();
     main.data[0] = 0xaaaa;
     main.symbol(1, 1, 1, 0, 0, 0, 8);
     main.rela(0x1000, R_64, 1, 0);
     let mut objects = [EMPTY_OBJECT; TEST_OBJECTS];
     objects[0] = main.object(false); objects[1] = provider.object(true);
-    for (kind, address, size) in [(2, 0x1000, 8), (1, 0x11f8, 16), (1, 0x1000, u64::MAX)] {
-        provider.symbol(1, kind, 1, 0, 1, address, size);
+    for (address, size) in [(0x11f8, 16), (0x1000, u64::MAX)] {
+        provider.symbol(1, 1, 1, 0, 1, address, size);
         assert!(unsafe { relocate_initial_graph(&graph(2), &objects) }.is_none());
         assert_eq!(main.data[0], 0xaaaa);
+    }
+    for (requested, defined) in [(1, 2), (2, 1), (5, 2), (0, 2)] {
+        main.symbol(1, requested, 1, 0, 0, 0, 0);
+        provider.symbol(1, defined, 1, 0, 1, 0x1000, 8);
+        main.data[0] = 0xaaaa;
+        assert!(unsafe { relocate_initial_graph(&graph(2), &objects) }.is_some());
+        assert_eq!(main.data[0], objects[1].base + 0x1000);
     }
 }
 

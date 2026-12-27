@@ -4,6 +4,11 @@ extern int leaf_initializer_state;
 extern int leaf_relro_write_signal(void);
 int mid_initializer_state;
 
+#if defined(CRABC_SWAPPED_REFERENCE_TYPES)
+/* Go's linker calls every imported function an object. */
+__asm__(".type leaf_value, %object\n.type leaf_data, %function");
+#endif
+
 #if defined(CRABC_OWNED_CRT_HANDOFF)
 extern void crabc_owned_crt_record_dependency(char);
 #endif

@@ -124,6 +124,12 @@ cc -fPIC -shared -nostdlib -Wl,--hash-style=sysv -Wl,-z,now -Wl,-z,pack-relative
 cc -fPIC -shared -nostdlib -Wl,--hash-style=sysv -Wl,-z,now -Wl,-soname,libmid.so \
     -Wl,-rpath,/fixtures "$MID" -L"$fixtures" -Wl,--no-as-needed -l:libleaf.so \
     -o "$fixtures/libmid.so"
+# An empty libleaf.so at link time keeps the types that the reference has.
+mkdir "$work/untyped"
+cc -fPIC -shared -nostdlib -Wl,-soname,libleaf.so -x c /dev/null -o "$work/untyped/libleaf.so"
+cc -DCRABC_SWAPPED_REFERENCE_TYPES=1 -fPIC -shared -nostdlib -Wl,--hash-style=sysv -Wl,-z,now -Wl,-soname,libmid.so \
+    -Wl,-rpath,/fixtures "$MID" -L"$work/untyped" -Wl,--no-as-needed -l:libleaf.so \
+    -o "$fixtures/libmid-swapped-types.so"
 
 # The installed product materializes the main thread's initial TLS before the
 # application entry.  Give this otherwise TLS-free graph one ordinary main TLS
@@ -396,6 +402,17 @@ for library in linker-end hints; do
     cp "$work/libleaf-valid.so" "$fixtures/libleaf.so"
     cp "$work/libleaf-valid.so" "$oracle_fixtures/libleaf.so"
 done
+# The type of an undefined reference need not match the definition.
+readelf --dyn-syms -W "$fixtures/libmid-swapped-types.so" |
+    awk '$7 == "UND" && (($8 == "leaf_value" && $4 == "OBJECT") || ($8 == "leaf_data" && $4 == "FUNC")) { found++ }
+         END { exit found != 2 }' || fail 'the references lost their swapped types'
+cp "$fixtures/libmid.so" "$work/libmid-valid.so"
+cp "$fixtures/libmid-swapped-types.so" "$fixtures/libmid.so"
+cp "$fixtures/libmid.so" "$oracle_fixtures/libmid.so"
+run_oracle
+expect_candidate_acceptance 'references with swapped types'
+cp "$work/libmid-valid.so" "$fixtures/libmid.so"
+mv "$work/libmid-valid.so" "$oracle_fixtures/libmid.so"
 readelf -dW "$fixtures/main-crabc-hints" | grep -F ORIGIN >/dev/null || fail 'the linker recorded no hints'
 chroot "$oracle_root" /fixtures/main-musl-hints
 cp "$fixtures/main-crabc" "$work/main-crabc-valid"

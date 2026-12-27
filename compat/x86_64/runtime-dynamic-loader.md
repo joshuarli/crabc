@@ -105,6 +105,16 @@ after dependency postorder; its fini node is registered before any constructor
 and finalizes in the same reverse order. Musl `dynlink.c` does not dispatch a
 main `DT_PREINIT_ARRAY`, so this path does not add one.
 
+A conventional main may have its own entry point and never call
+`__libc_start_main`; Go's internal linker makes every cgo program so. musl's
+`__dls3` has set up the initial thread and `environ` by then, so such a
+program can use libc. After it publishes the record, ldso therefore calls the
+in-image `__crabc_x86_64_libc_prepare_process_v1` with the main image's
+initial stack. That call attaches the initial thread and publishes the
+environment, auxiliary vector and stack guard, and runs no constructor. A
+later `__libc_start_main` keeps the attached thread and runs the
+constructors. The owned `Scrt1.o` path never makes this call.
+
 The ELF source mapping is musl 1.2.6 `ldso/dynlink.c::{decode_dyn,count_syms,
 gnu_lookup_filtered,find_sym,do_init_fini}` and
 `crt/crt1.c` with `src/env/__libc_start_main.c`, under musl's MIT license.
