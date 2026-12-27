@@ -416,6 +416,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-assert  test installed C assertion diagnostics and termination
   owned-exit-gate   qualify concurrent and recursive exit against musl
   owned-quick-exit  qualify installed C11 at_quick_exit/quick_exit semantics against musl
+  owned-loader-runtime-tls DYNAMIC_SYSROOT  compare thread variables of libraries loaded at run time, and what they cost a new thread, with musl
   owned-legacy-time [DYNAMIC_SYSROOT]  qualify installed legacy times, settimeofday and interval-timer C behavior
   owned-environment-lifecycle [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed POSIX environment lifecycle against musl
   owned-process-globals [--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT]  qualify the frozen process.globals roster and provider closure against musl
@@ -6344,7 +6345,7 @@ case "$command" in
     owned-system-cancellation) ;;
     owned-rand|downstream-consumer|downstream-consumer-fetch) ;;
     owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-c-abi-compat|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
-    owned-assert|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-native-allocator-dso) ;;
+    owned-assert|owned-loader-runtime-tls|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-native-allocator-dso) ;;
     owned-process-globals) ;;
     owned-debug-spawn) ;;
     owned-pthread-spin) ;;
@@ -7982,6 +7983,10 @@ PY
         [ "$#" -eq 0 ] || fail "owned-quick-exit takes no arguments"
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_quick_exit.sh
+        ;;
+    owned-loader-runtime-tls)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/owned_loader_runtime_tls_run.sh "$@"
         ;;
     owned-legacy-time)
         ensure_image

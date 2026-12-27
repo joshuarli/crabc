@@ -77,6 +77,10 @@ jobs:
         run: |
           products=(.work/x86_64/tmp/owned-rand.*)
           compat/realloc-growth/run.sh "${products[0]}/static-sysroot" "${products[0]}/dynamic-sysroot"
+      - name: Thread variables of libraries loaded at run time
+        run: |
+          products=(.work/x86_64/tmp/owned-rand.*)
+          ./scripts/dev-x86_64.sh owned-loader-runtime-tls "/workspace/${products[0]}/dynamic-sysroot"
   harness-tests:
     name: harness tests
     if: github.event_name != 'schedule'

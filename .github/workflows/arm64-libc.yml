@@ -11,6 +11,7 @@ on:
       - compat/x86_64/crabc_cc_*.py
       - compat/x86_64/owned_atfork_registry_probe.c
       - compat/x86_64/owned_legacy_time_probe.c
+      - compat/x86_64/owned_loader_runtime_tls_*
       - compat/x86_64/owned_named_ipc_probe.c
       - compat/x86_64/run_owned_atfork_registry.sh
       - compat/x86_64/run_owned_legacy_time.sh
@@ -65,6 +66,8 @@ jobs:
         run: compat/realloc-growth/run.sh "$STATIC" "${DYNAMIC#/workspace/}"
       - name: Semaphores, shared memory and cancellation
         run: ./scripts/dev-x86_64.sh owned-named-ipc "$DYNAMIC"
+      - name: Thread variables of libraries loaded at run time
+        run: ./scripts/dev-x86_64.sh owned-loader-runtime-tls "$DYNAMIC"
       - name: Timers and clock setting
         run: ./scripts/dev-x86_64.sh owned-legacy-time "$DYNAMIC"
       # musl runs the same program as the control. A trial that stops for 300 ms

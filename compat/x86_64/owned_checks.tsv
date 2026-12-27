@@ -4,6 +4,7 @@ owned-package-corpus-input	needs	the pinned Alpine packages for owned-package-co
 owned-posix-static-products	needs	{work}/static
 owned-loader-inventory	arguments	{dynamic} {work}/loader-inventory.json
 owned-loader-libc-identity	arguments	{dynamic}
+owned-loader-runtime-tls	arguments	{container_dynamic}
 owned-loader-synthetic	arguments	{container_dynamic}
 owned-package-corpus	arguments	--dynamic-sysroot {container_dynamic}
 owned-pthread-family-composition	arguments	--static-sysroot {static} {dynamic}

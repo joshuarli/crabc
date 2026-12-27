@@ -23,11 +23,15 @@
 #include <locale.h>
 #include <pthread.h>
 #include <sched.h>
+#include <signal.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#if defined(__x86_64__)
+#include <ucontext.h>
+#endif
 #include <unistd.h>
 #include <wchar.h>
 
@@ -539,34 +543,54 @@ static int first_thread_in_callback(void)
         fclose(state.stream) != 0;
 }
 
-/* CPU nanoseconds for one fgetc, the least of several passes. */
-static double byte_cost(const char *path)
+#if defined(__x86_64__)
+static volatile sig_atomic_t stepped, atomics;
+
+/* Runs before each instruction while the trap flag is set. */
+static void step(int number, siginfo_t *info, void *context)
 {
-    enum { PASSES = 9, BYTES = 65536 };
-    static char content[BYTES];
-    double best = -1;
-    FILE *stream = fopen(path, "w+");
-    if (stream == NULL || fwrite(content, 1, BYTES, stream) != BYTES)
-        return -1;
-    for (int pass = 0; pass != PASSES; ++pass) {
-        struct timespec before, after;
-        rewind(stream);
-        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &before);
-        for (int index = 0; index != BYTES; ++index)
-            if (fgetc(stream) != 0)
-                return -1;
-        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &after);
-        double cost = ((after.tv_sec - before.tv_sec) * 1e9 + after.tv_nsec - before.tv_nsec) / BYTES;
-        if (best < 0 || cost < best)
-            best = cost;
+    const unsigned char *code =
+        (const unsigned char *)((ucontext_t *)context)->uc_mcontext.gregs[REG_RIP];
+    (void)number;
+    (void)info;
+    ++stepped;
+    while (*code == 0x64 || *code == 0x65 || *code == 0x66 || *code == 0xf2 || *code == 0xf3)
+        ++code;
+    if (*code == 0xf0) {
+        ++atomics;
+        return;
     }
-    return fclose(stream) == 0 && unlink(path) == 0 ? best : -1;
+    if ((*code & 0xf0) == 0x40)
+        ++code;
+    /* xchg with memory locks the bus without a prefix. */
+    if ((*code == 0x86 || *code == 0x87) && code[1] < 0xc0)
+        ++atomics;
 }
+
+/* Atomic instructions in a few fgetc calls that find their byte buffered. */
+static int byte_atomics(const char *path)
+{
+    enum { TRAP_FLAG = 0x100, BYTES = 4 };
+    struct sigaction action = { .sa_sigaction = step, .sa_flags = SA_SIGINFO }, previous;
+    int bytes[BYTES], failed;
+    FILE *stream = fopen(path, "w+");
+    if (stream == NULL || fputs("012345", stream) < 0 || fseek(stream, 0, SEEK_SET) != 0 ||
+        fgetc(stream) != '0' || sigaction(SIGTRAP, &action, &previous) != 0)
+        return -1;
+    stepped = atomics = 0;
+    __builtin_ia32_writeeflags_u64(__builtin_ia32_readeflags_u64() | TRAP_FLAG);
+    for (int index = 0; index != BYTES; ++index)
+        bytes[index] = fgetc(stream);
+    __builtin_ia32_writeeflags_u64(__builtin_ia32_readeflags_u64() & ~(unsigned long long)TRAP_FLAG);
+    failed = stepped < 4 * BYTES || memcmp(bytes, (int[]){ '1', '2', '3', '4' }, sizeof bytes) != 0;
+    return sigaction(SIGTRAP, &previous, NULL) == 0 && fclose(stream) == 0 && unlink(path) == 0 && !failed
+        ? atomics : -1;
+}
+#endif
 
 int main(int argc, char **argv)
 {
     pthread_t worker;
-    double alone, threaded;
     void *worker_result = NULL;
     int result = -1;
     FILE *pending;
@@ -584,16 +608,15 @@ int main(int argc, char **argv)
         return 83;
     if (memory_cookie_composition(17) != 0 || short_write_composition(17) != 0 || fixed_write_capacity() != 0)
         return 84;
-    alone = byte_cost(argv[1]);
+#if defined(__x86_64__)
+    /* A process with one thread needs no atomic operation to read a byte. */
+    if (byte_atomics(argv[1]) != 0)
+        return 90;
+#endif
     if (first_thread_in_callback() != 0)
         return 89;
-    threaded = byte_cost(argv[1]);
-    if (alone < 0 || threaded < 0)
-        return 90;
 #if defined(__x86_64__)
-    /* A process with one thread needs no atomic operation to read a byte.
-     * AArch64 runs in emulation too, where the two costs say nothing. */
-    if (4 * alone > 3 * threaded)
+    if (byte_atomics(argv[1]) <= 0)
         return 91;
 #endif
     if (pthread_create(&worker, NULL, callback_worker, &result) != 0 ||
