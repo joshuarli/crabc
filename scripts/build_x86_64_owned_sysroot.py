@@ -201,6 +201,11 @@ def write_json(path: Path, value: object) -> None:
     path.chmod(0o644)
 
 
+# The library crate alone takes half the build, so more jobs save at most a few
+# seconds and give the same bytes. Two leave processors to the checks beside it.
+PRODUCER_CARGO_JOBS = "2"
+
+
 def deterministic_environment() -> dict[str, str]:
     """Return the complete producer environment, never a filtered caller copy.
 
@@ -1234,7 +1239,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
     accepted_c = allocator_backend == "accepted-c"
     c_flags = c_allocator_target_flags()
     environment = deterministic_environment()
-    environment["CARGO_BUILD_JOBS"] = "2"
+    environment["CARGO_BUILD_JOBS"] = PRODUCER_CARGO_JOBS
     selected_feature = "x86-owned-static-runtime" if accepted_c else "x86-owned-static-native-shadow"
     # The explicit scalar lifecycle audit mirrors the dynamic producer's
     # development flag. It selects no allocator and exposes no pointer.
