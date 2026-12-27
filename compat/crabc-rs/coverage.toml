@@ -1721,7 +1721,7 @@ rationale = "Anonymous and file-backed mapping, protection, and unmapping are na
 [[capability]]
 id = "time.clock-calendar"
 kind = "semantic"
-symbols = ["asctime", "asctime_r", "ctime", "ctime_r", "localtime", "localtime_r", "mktime", "strftime", "strftime_l", "strptime", "tzset"]
+symbols = ["asctime", "asctime_r", "ctime", "ctime_r", "localtime", "localtime_r", "mktime", "settimeofday", "strftime", "strftime_l", "strptime", "tzset"]
 classification = "abi-only"
 status = "documented"
 why_no_native_operation = "The remaining C calendar surface mixes TZ-global discovery and locale formatting/parsing. The useful native pieces are already explicit UTC calendar values and caller-supplied immutable timezone rules; a global-time facade would violate the scope boundary."
@@ -2810,7 +2810,7 @@ rationale = "The C pthread/C11 ABI remains compatibility work, while crabc-rs ke
 [[capability]]
 id = "ipc"
 kind = "semantic"
-symbols = ["aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "ftok", "lio_listio", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_setattr", "mq_timedreceive", "mq_timedsend", "mq_unlink", "sem_close", "sem_destroy", "sem_getvalue", "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink", "sem_wait", "semctl"]
+symbols = ["aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "ftok", "lio_listio", "mq_close", "mq_getattr", "mq_notify", "mq_open", "mq_receive", "mq_send", "mq_setattr", "mq_timedreceive", "mq_timedsend", "mq_unlink", "sem_close", "sem_destroy", "sem_getvalue", "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink", "sem_wait", "semctl", "shmat", "shmdt", "shmget"]
 classification = "native-safe"
 status = "verified"
 rust_api = ["ipc::{MessageQueue, QueueAttributes, MessagePriority, OpenFlags, CreateFlags}::{open, create, unlink, attributes, set_nonblocking, send, receive, send_until, receive_until}"]
