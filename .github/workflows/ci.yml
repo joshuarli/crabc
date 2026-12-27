@@ -117,7 +117,7 @@ jobs:
       - name: What the failed ones printed
         if: failure()
         run: >-
-          sudo grep -rlE '^(ERROR|FAIL|FAILED|[A-Za-z]*Error)\b' --include='std*.log' .work/python-test-runs/*/modules
+          sudo grep -rlE '^(ERROR|FAIL|FAILED|[A-Za-z]*Error)\b' --include='std*.log' .work/python-test-runs
           | xargs -r sudo tail -n 60
   standalone-checks:
     name: standalone libc checks
