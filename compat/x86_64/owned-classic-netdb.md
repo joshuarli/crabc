@@ -82,9 +82,10 @@ callback interpretation order.
 The existing `DnsResponse::rdata_at` interface and ordinary native
 `exchange` retain complete-record validation for their existing callers. The
 owned x86 C paths instead receive an opaque `QuestionMatchedReply`: it proves
-the response header and exact echoed question, plus a complete UDP datagram or
-length-prefixed TCP frame, but does not assert that every declared RR fits.
-That exact-question association is deliberately stronger than musl's source
+the response header and the echoed question (its name without ASCII case, its
+type and class exactly), plus a complete UDP datagram or length-prefixed TCP
+frame, but does not assert that every declared RR fits. That question
+association is deliberately stronger than musl's source
 reply association. It is a private C-ABI seam, not a parser or transport
 policy surface. `source_ordered_answers` and `source_ordered_ptr` then walk
 the complete answer prefix in the exact `__dns_parse` callback order. The
@@ -216,7 +217,7 @@ python3 -B compat/x86_64/owned_classic_netdb_component_receipt.py validate \
   --require-static
 ```
 
-Validation is read-only. The one named `dns-batch` exact-question association
+Validation is read-only. The one named `dns-batch` question association
 difference is retained as its own pinned musl/candidate transcript for every
 candidate cell; no other output mismatch is accepted.
 
