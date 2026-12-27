@@ -22,12 +22,15 @@ from __future__ import annotations
 
 import argparse
 import ast
+import compileall
 import enum
 import fnmatch
+import importlib.util
 import json
 import math
 import os
 import platform
+import py_compile
 import resource
 import shutil
 import signal
@@ -46,6 +49,7 @@ from typing import Final
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[1]
 WORK_ROOT_NAME: Final = ".work"
 RUN_ROOT_NAME: Final = "python-test-runs"
+BYTECODE_ROOT: Final = REPOSITORY_ROOT / WORK_ROOT_NAME / "python-test-bytecode"
 SHARED_SCRATCH_ROOTS: Final = (Path("tmp"), Path("x86_64/tmp"))
 DEFAULT_JOBS_CAP: Final = 4
 MAX_JOBS: Final = 8
@@ -587,6 +591,7 @@ def worker_environment(paths: WorkerPaths, run_root: Path) -> dict[str, str]:
     environment.update(
         {
             "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONPYCACHEPREFIX": str(BYTECODE_ROOT),
             "PYTHONUNBUFFERED": "1",
             "TMPDIR": str(paths.temporary),
             "TEMP": str(paths.temporary),
@@ -601,6 +606,26 @@ def worker_environment(paths: WorkerPaths, run_root: Path) -> dict[str, str]:
         }
     )
     return environment
+
+
+def compile_tracked_modules() -> None:
+    """Compile every tracked module once, for all workers to read.
+
+    Many tests load a module hundreds of times, and workers write no bytecode.
+    Python checks the source's hash, so a changed module is never read stale.
+    """
+
+    previous, sys.pycache_prefix = sys.pycache_prefix, str(BYTECODE_ROOT)
+    try:
+        for module in tracked_modules("*.py"):
+            cached = Path(importlib.util.cache_from_source(str(module)))
+            # A hash-checked file holds the magic number, the flags and the hash.
+            header = importlib.util.MAGIC_NUMBER + b"\x03\0\0\0" + importlib.util.source_hash(module.read_bytes())
+            if cached.is_file() and cached.read_bytes().startswith(header):
+                continue
+            compileall.compile_file(module, quiet=2, invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH)
+    finally:
+        sys.pycache_prefix = previous
 
 
 def start_worker(index: int, job: TestJob, paths: WorkerPaths, run_root: Path) -> ActiveWorker:
@@ -1502,6 +1527,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
         jobs_to_run, skipped = select_jobs(args, HostEnvironment.detect())
         run_root = new_run_root()
         started_at = time.monotonic()
+        if len(jobs_to_run) > 1:
+            compile_tracked_modules()
         results, interrupted_by = run_modules(jobs_to_run, args.jobs, args.timeout, run_root)
         if interrupted_by is not None:
             print(

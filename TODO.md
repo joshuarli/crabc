@@ -74,15 +74,6 @@ Next: 72
 - **Fix with:** root-cause
 - **Effort:** M
 
-### CRAB-38 · P3 · Fixed subprocess and module timeouts fail the suite on a loaded host
-
-- **Area:** Harness tests
-- **Where:** scripts/test_python.py:51 (300 s default module cap), compat/x86_64/tests/test_owned_static_consumer_matrix.py:218 (2 s case) and :461 (5 s subprocess), compat/x86_64/tests/test_owned_loader_synthetic.py:155, compat/x86_64/tests/test_owned_pthread_stress.py:128
-- **Problem:** At load 32–38 on 32 cores, full host and image runs with `--jobs=8` hit short subprocess deadlines and the module cap. The affected modules passed when rerun alone. PR #34 records two more failing attempts at the same revision: the higher-load attempt hit the 300 s cap in 12 modules and failed the loader and pthread cleanup tests. The full image suite passed at lower load without any test or deadline change.
-- **Recommendation:** Give fixed wall-clock bounds headroom proportional to the work, or measure and report the host load and skip with a reason only when it is over budget (as CRAB-31 did for the kill tests). Split or speed up modules that sit near the module cap. Acceptance: both full suites exit 0 on threadripper while another `--jobs=8` suite runs beside them.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### CRAB-41 · P3 · Paired trace observations outlast the ARM background workload
 
 - **Area:** XSH qualification

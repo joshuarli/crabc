@@ -524,7 +524,11 @@ class EvidenceContractTests(unittest.TestCase):
         self.assertTrue(RUNNER.suite_passed(0, {"case.out": {}}, ["case.out"], [{"state": "finished"}]))
 
     def test_timeout_kills_the_complete_make_process_group(self) -> None:
-        status, stdout, stderr = RUNNER.run_make(["/bin/sh", "-c", "printf started; sleep 30"], 0.1)
+        # A busy machine may need longer to start the shell.
+        for limit in (0.1, 2, 20):
+            status, stdout, stderr = RUNNER.run_make(["/bin/sh", "-c", "printf started; sleep 30"], limit)
+            if stdout:
+                break
         self.assertEqual(status, "TIMEOUT")
         self.assertEqual(stdout, b"started")
         self.assertEqual(stderr, b"")
