@@ -166,7 +166,7 @@ class PageMapSoakReaderTests(unittest.TestCase):
         self.assertTrue(result["exceeds_ten_percent"])
         self.assertEqual(result["page_map_stability"]["first_window_median"], 846)
         self.assertEqual(result["page_map_stability"]["last_window_median"], 821)
-        self.assertFalse(result["page_map_stability"]["exceeds_ten_percent"])
+        self.assertFalse(result["page_map_stability"]["exceeds_twenty_percent"])
 
     def test_class_snapshots_match_the_two_registered_entry_peaks(self) -> None:
         result = soak.parse_soak(output(classes=True), require_class_snapshot=True)

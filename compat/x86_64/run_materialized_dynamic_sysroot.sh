@@ -290,8 +290,12 @@ suite_failures=()
 for label in installed second extracted; do
     wait "${suite_pids[$label]}" || suite_failures+=("$label")
 done
+# The product that failed comes last, because a caller may show only the end.
 for label in installed second extracted; do
-    cat "$suite_streams/$label.log"
+    if grep -q '^runtime suites stopped before' "$suite_streams/$label.log"; then cat "$suite_streams/$label.log"; fi
+done
+for label in installed second extracted; do
+    if ! grep -q '^runtime suites stopped before' "$suite_streams/$label.log"; then cat "$suite_streams/$label.log"; fi
 done
 rm -rf -- "$suite_streams"
 corpus_failed=0

@@ -149,7 +149,15 @@ PYTHON
 assert_owned_vm_wait() {
     local binary="$1" symbol="$2" disassembly
     disassembly="$work/${symbol}-owned-vmlock-disassembly.txt"
-    objdump -d --disassemble="$symbol" "$binary" >"$disassembly"
+    # musl gives mmap a second name at the same address, and objdump finds a
+    # function only by the name it prints, so select the code by its address.
+    local address size
+    read -r address size < <(nm -S "$binary" | awk -v symbol="$symbol" '$4 == symbol { print $1, $2 }') || true
+    [ -n "${size:-}" ] || {
+        printf 'owned VM mechanisms: %s is not in the program\n' "$symbol" >&2
+        return 1
+    }
+    objdump -d --start-address="0x$address" --stop-address="$((0x$address + 0x$size))" "$binary" >"$disassembly"
     local futex_pattern='\$0xca(,|[[:space:]]|$)' syscall_pattern='[[:space:]]syscall([[:space:]]|$)'
     if [ "$arch" = aarch64 ]; then futex_pattern='(0x62|#98)'; syscall_pattern='[[:space:]]svc[[:space:]]'; fi
     grep -Eq "$futex_pattern" "$disassembly" || {

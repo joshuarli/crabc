@@ -53,8 +53,8 @@ env -u CPATH -u C_INCLUDE_PATH -u CPLUS_INCLUDE_PATH -u LIBRARY_PATH \
     -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding \
     -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined \
     -Wl,--gc-sections "$fixture" "$start" "$archive" -o "$candidate"
-if readelf -l "$candidate" | grep -q INTERP ||
-   readelf -d "$candidate" 2>/dev/null | grep -q NEEDED; then
+if readelf -l "$candidate" | grep INTERP >/dev/null ||
+   readelf -d "$candidate" 2>/dev/null | grep NEEDED >/dev/null; then
     fail "candidate selected a dynamic runtime"
 fi
 if (cd "$work_dir/candidate-work" && timeout 20s "$candidate"); then
