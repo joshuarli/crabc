@@ -397,9 +397,8 @@ unsafe fn lookup_result_at<T>(
                 || (tls && found.kind != 6)
                 || (!tls && !matches!(found.kind, 0 | 1 | 2 | 5))
             { continue; }
-            if (matches!(requested.kind, 1 | 5) && found.kind == 2)
-                || (requested.kind == 2 && matches!(found.kind, 1 | 5))
-            { return None; }
+            // The type of an undefined reference says nothing about the
+            // definition: Go's linker calls every imported function an object.
             return resolve(found).map(SymbolLookup::Defined);
         }
     }
