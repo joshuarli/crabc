@@ -47,7 +47,8 @@ CRABC_STDIO_FILENO_ASSERT(crabc_stdio_permanent_fileno_declaration,
 
 /* The runner expects this strict compile to fail because fileno is POSIX-only. */
 #if defined(CRABC_STDIO_PERMANENT_FILENO_REQUIRE_HIDDEN)
-static int (*crabc_stdio_permanent_fileno_hidden)(FILE *) = fileno;
+/* Name visibility is independent of the function signature. */
+static __typeof__(&fileno) crabc_stdio_permanent_fileno_hidden = &fileno;
 #endif
 
 int crabc_x86_64_stdio_permanent_fileno_header_abi_probe(void)
