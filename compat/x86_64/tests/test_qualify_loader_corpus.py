@@ -117,9 +117,10 @@ class LoaderCorpusCaseTests(unittest.TestCase):
             real_git = qualify.git
 
             def changed_workloads(*arguments: str) -> str:
-                if arguments[0] == "hash-object":
-                    return "0" * 40
-                return real_git(*arguments)
+                output = real_git(*arguments)
+                if arguments[0] == "show":
+                    return output.replace('id = "', 'id = "other-', 1)
+                return output
 
             with mock.patch.object(qualify, "git", side_effect=changed_workloads):
                 status, _stdout, stderr = self.run_main()
