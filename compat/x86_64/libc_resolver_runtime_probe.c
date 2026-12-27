@@ -384,7 +384,7 @@ static int check_resolver_runtime(struct in_addr fixture_address)
         return 38;
     query_length = res_mkquery(QUERY, "dns.fixture.test", C_IN, T_A, 0, 0,
         0, query, sizeof(query));
-    if (query_length < 12 || query[2] != 1 || query[5] != 1)
+    if (query_length < 12 || query[2] != 1 || query[3] != 0x20 || query[5] != 1)
         return 6;
     errno = E2BIG;
     if (dn_comp("dns.fixture.test", compressed, sizeof(compressed), 0, 0) !=
