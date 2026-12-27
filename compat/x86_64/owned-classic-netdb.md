@@ -8,6 +8,11 @@ The owned native Linux/x86-64 products provide `gethostbyname`,
 archive implementations, Rust facade snapshots and public AArch64 boundary
 retain their existing contracts.
 
+`res_send` and its callers read `/etc/resolv.conf` through the same reader for
+every exchange, so a running program follows a change of network. As in musl,
+they never look at the caller-visible `__res_state`, and `res_mkquery` numbers
+each question from the clock.
+
 These are conventional Unix/C ABI interfaces. Host lookup reads `/etc/hosts`
 and fresh `/etc/resolv.conf` state; service lookup reads `/etc/services`.
 No NSS, nscd, provider plugins, general network database, global DNS cache,
