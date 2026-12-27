@@ -66,7 +66,15 @@ __attribute__((constructor)) static void leaf_initializer(void) {
 #endif
 }
 
+#if defined(CRABC_LINKER_END)
+/* The linker defines _end with no size, at the end of the last load. */
+extern char _end[];
+#endif
+
 int leaf_value(void) {
+#if defined(CRABC_LINKER_END)
+    if ((char *)&leaf_initializer_state >= _end) return 0;
+#endif
     int relative_sum = 0;
 #if defined(CRABC_RELR_RECORD_OVER_CAP) && defined(CRABC_RELR_ZERO_BIT_OVER_CAP)
     /* The zero-bit over-cap fixture deliberately leaves its sparse slots

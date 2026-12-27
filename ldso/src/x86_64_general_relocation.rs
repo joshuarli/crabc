@@ -466,11 +466,11 @@ unsafe fn ordinary_address(
     }
     if !symbol_address_candidate(symbol, false) || symbol.section >= 0xff00 { return None; }
     let object = &objects[symbol.owner];
-    let length = symbol.size.max(1);
     let admitted = if symbol.kind == 2 {
-        unsafe { function_extent_in_executable_load(object, symbol.owner, symbol.value, length, cache) }
+        unsafe { function_extent_in_executable_load(object, symbol.owner, symbol.value, symbol.size.max(1), cache) }
     } else {
-        unsafe { virtual_range_in_load(object.phdr, object.phnum, symbol.value, length) }
+        // A size of zero may name the end of a load, as `_end` does.
+        unsafe { virtual_range_in_load(object.phdr, object.phnum, symbol.value, symbol.size) }
     };
     if !admitted { return None; }
     runtime_address(object.base, symbol.value)

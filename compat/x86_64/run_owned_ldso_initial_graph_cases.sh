@@ -115,6 +115,12 @@ cc -DCRABC_RELR_RECORD_OVER_CAP=1 -fPIC -shared -nostdlib -Wl,--hash-style=sysv 
     "$LEAF" -o "$fixtures/libleaf-record-overcap.so"
 cc -DCRABC_RELR_RECORD_OVER_CAP=1 -DCRABC_RELR_ZERO_BIT_OVER_CAP=1 -fPIC -shared -nostdlib -Wl,--hash-style=sysv -Wl,-z,now -Wl,-z,pack-relative-relocs -Wl,-soname,libleaf.so \
     "$LEAF" -o "$fixtures/libleaf-zero-bit-overcap.so"
+# Linker options that leave only a hint in DT_FLAGS and DT_FLAGS_1.
+hints=(-Wl,-z,origin -Wl,-z,nodelete -Wl,-z,global -Wl,-z,initfirst -Wl,-z,interpose -Wl,-Bsymbolic)
+cc -DCRABC_LINKER_END=1 -fPIC -shared -nostdlib -Wl,--hash-style=sysv -Wl,-z,now -Wl,-z,pack-relative-relocs -Wl,-soname,libleaf.so \
+    "$LEAF" -o "$fixtures/libleaf-linker-end.so"
+cc -fPIC -shared -nostdlib -Wl,--hash-style=sysv -Wl,-z,now -Wl,-z,pack-relative-relocs -Wl,-soname,libleaf.so \
+    "${hints[@]}" "$LEAF" -o "$fixtures/libleaf-hints.so"
 cc -fPIC -shared -nostdlib -Wl,--hash-style=sysv -Wl,-z,now -Wl,-soname,libmid.so \
     -Wl,-rpath,/fixtures "$MID" -L"$fixtures" -Wl,--no-as-needed -l:libleaf.so \
     -o "$fixtures/libmid.so"
@@ -132,17 +138,23 @@ cc -O2 -fPIE -c "$ORACLE_MAIN" -o "$work/oracle-main.o"
 
 attachment=("$PRODUCT/usr/lib/crabc-dynamic-attach.o")
 if [ "$arch" = aarch64 ]; then attachment=(); fi
-cc -nostdlib -fPIE -pie -ftls-model=global-dynamic -Wl,--hash-style=sysv -Wl,-z,now \
-    -Wl,--dynamic-linker,/lib/ld-crabc-${arch}.so.1 -Wl,-rpath,/fixtures -Wl,-rpath-link,"$fixtures" \
-    "$PRODUCT/usr/lib/Scrt1.o" "$PRODUCT/usr/lib/crti.o" \
-    "$work/main.o" "$work/main-tls.o" "${attachment[@]}" \
-    -L"$PRODUCT/usr/lib" -lc "$PRODUCT/usr/lib/libcrabc-builtins.a" "$PRODUCT/usr/lib/crtn.o" \
-    -L"$fixtures" -Wl,--no-as-needed -l:libmid.so -o "$fixtures/main-crabc"
+link_mains() {
+    local suffix="$1"
+    shift
+    cc -nostdlib -fPIE -pie -ftls-model=global-dynamic -Wl,--hash-style=sysv -Wl,-z,now "$@" \
+        -Wl,--dynamic-linker,/lib/ld-crabc-${arch}.so.1 -Wl,-rpath,/fixtures -Wl,-rpath-link,"$fixtures" \
+        "$PRODUCT/usr/lib/Scrt1.o" "$PRODUCT/usr/lib/crti.o" \
+        "$work/main.o" "$work/main-tls.o" "${attachment[@]}" \
+        -L"$PRODUCT/usr/lib" -lc "$PRODUCT/usr/lib/libcrabc-builtins.a" "$PRODUCT/usr/lib/crtn.o" \
+        -L"$fixtures" -Wl,--no-as-needed -l:libmid.so -o "$fixtures/main-crabc$suffix"
 
-"$ORACLE_CC" -O2 -fPIE -pie -Wl,--hash-style=sysv -Wl,-z,now \
-    -Wl,--dynamic-linker,/lib/ld-musl-${arch}.so.1 -Wl,-rpath,/fixtures -Wl,-rpath-link,"$fixtures" \
-    "$work/oracle-main.o" -L"$fixtures" -Wl,--no-as-needed -l:libmid.so \
-    -o "$fixtures/main-musl"
+    "$ORACLE_CC" -O2 -fPIE -pie -Wl,--hash-style=sysv -Wl,-z,now "$@" \
+        -Wl,--dynamic-linker,/lib/ld-musl-${arch}.so.1 -Wl,-rpath,/fixtures -Wl,-rpath-link,"$fixtures" \
+        "$work/oracle-main.o" -L"$fixtures" -Wl,--no-as-needed -l:libmid.so \
+        -o "$fixtures/main-musl$suffix"
+}
+link_mains ''
+link_mains -hints "${hints[@]}"
 
 cp -a "$fixtures/." "$oracle_fixtures/"
 
@@ -367,6 +379,23 @@ record_overcap_relr_size="$(relr_section_size "$fixtures/libleaf.so")"
 run_oracle
 expect_candidate_acceptance 'zero-bit over-cap RELR leaf'
 cp "$work/libleaf-valid.so" "$fixtures/libleaf.so"
+
+# Hints that the linker records, and a symbol at the end of the last load.
+for library in linker-end hints; do
+    cp "$fixtures/libleaf.so" "$work/libleaf-valid.so"
+    cp "$fixtures/libleaf-$library.so" "$fixtures/libleaf.so"
+    cp "$fixtures/libleaf.so" "$oracle_fixtures/libleaf.so"
+    run_oracle
+    expect_candidate_acceptance "$library leaf"
+    cp "$work/libleaf-valid.so" "$fixtures/libleaf.so"
+    cp "$work/libleaf-valid.so" "$oracle_fixtures/libleaf.so"
+done
+readelf -dW "$fixtures/main-crabc-hints" | grep -F ORIGIN >/dev/null || fail 'the linker recorded no hints'
+chroot "$oracle_root" /fixtures/main-musl-hints
+cp "$fixtures/main-crabc" "$work/main-crabc-valid"
+cp "$fixtures/main-crabc-hints" "$fixtures/main-crabc"
+expect_candidate_acceptance 'program with linker hints'
+mv "$work/main-crabc-valid" "$fixtures/main-crabc"
 
 cp "$fixtures/libleaf.so" "$work/libleaf-valid.so"
 program_header_count="$(od -An -tu2 -j56 -N2 "$fixtures/libleaf.so" | tr -d '[:space:]')"
