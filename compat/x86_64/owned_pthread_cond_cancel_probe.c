@@ -229,7 +229,11 @@ static int cancel_on_approach(void)
         void *result = 0;
         atomic_store(&ready, 0);
         if (pthread_create(&waiter, 0, approach_body, 0)) return 55;
-        while (!atomic_load(&ready)) {}
+        /* A waiter with a processor of its own is ready within the spins. One
+         * that has to share this processor gets it now, not when the time
+         * slice ends: 4,000 slices alone outlast the runner's deadline. */
+        for (int spins = 0; !atomic_load(&ready); ++spins)
+            if (spins >= 100000) sched_yield();
         for (int step = 0; step != round % 800; ++step) atomic_signal_fence(memory_order_seq_cst);
         if (pthread_cancel(waiter) || pthread_join(waiter, &result) || result != PTHREAD_CANCELED) return 56;
         if (pthread_mutex_trylock(&mutex) || pthread_mutex_unlock(&mutex)) return 57;
