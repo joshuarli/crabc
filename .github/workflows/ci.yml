@@ -119,6 +119,7 @@ jobs:
         run: |
           while IFS= read -r header; do
             case "$header" in
+              ctype) module=compat/x86_64/tests/test_ctype_header_abi.py ;;
               memfd-create) module=compat/x86_64/tests/test_memfd_create_header_abi.py ;;
               memory-locking) module=compat/x86_64/tests/test_memory_locking_header_abi.py ;;
               stdio-permanent-fileno) module=compat/x86_64/tests/test_stdio_permanent_fileno_header_abi.py ;;
