@@ -65,15 +65,6 @@ Next: 72
 - **Fix with:** architect
 - **Effort:** M
 
-### CRAB-37 · P3 · Fresh worktrees lack durable package and mimalloc inputs
-
-- **Area:** Worktree preparation, harness inputs
-- **Where:** scripts/lanes/prepare-worktree.sh:29–40 and :342–349, compat/corpus/fetch_x86.py:85–133, compat/allocator/tests/test_x86_64_source_map.py:62, compat/upstreams.toml:57–67
-- **Problem:** The December 14 fresh-worktree run hit upstream 404s for pinned corpus APKs. Native repins (`0333ed3c9`, `db3eb2f5a`) addressed earlier archive expiry, but preparation still relies on local seeds or the manifest URL and currently warns when the fetch fails. The fetcher supports an explicit mirror that preparation does not supply. Preparation copies mimalloc only from a populated primary cache. The source-map test reported UNVERIFIED without the archive, which was fetched manually and matched the pin. PR #30 seeds mallocng and leaves the mimalloc path as a cache copy.
-- **Recommendation:** Wire a durable source for the exact pinned APKs into preparation and seed the pinned mimalloc archive when no local copy is available. On a host with an empty cache, verify that preparation materializes all pinned APKs and the image source-map check verifies against the archive.
-- **Fix with:** root-cause
-- **Effort:** M
-
 ### CRAB-41 · P3 · Paired trace observations outlast the ARM background workload
 
 - **Area:** XSH qualification
