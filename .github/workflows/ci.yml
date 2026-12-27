@@ -166,6 +166,7 @@ jobs:
         run: |
           while IFS= read -r header; do
             case "$header" in
+              child-reaping) module=compat/x86_64/tests/test_child_reaping_header_abi.py ;;
               ctype) module=compat/x86_64/tests/test_ctype_header_abi.py ;;
               dirent) module=compat/x86_64/tests/test_dirent_header_abi.py ;;
               epoll) module=compat/x86_64/tests/test_epoll_header_abi.py ;;
