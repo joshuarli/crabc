@@ -128,7 +128,7 @@ impl GeneralInitialLifecycle {
         // Validate every callback and size the copy before writing any of it.
         let mut length = 0usize;
         for (index, is_main) in planned() {
-            let (initializers, finalizers) = unsafe { object_callback_counts(objects.get(index)?, index, is_main) }?;
+            let (initializers, finalizers) = unsafe { object_callback_counts(objects, index, is_main) }?;
             length = length.checked_add(initializers)?.checked_add(finalizers)?;
         }
         let mut plan = Self {
@@ -192,7 +192,9 @@ impl GeneralInitialLifecycle {
 /// Validate one object's lifecycle shape and every callback address, and
 /// return its initializer and finalizer counts. `main` is explicit so a
 /// conventional CRT cannot accidentally be selected merely by dynamic tags.
-unsafe fn object_callback_counts(object: &Object, index: usize, main: bool) -> Option<(usize, usize)> {
+unsafe fn object_callback_counts(objects: &[Object], index: usize, main: bool) -> Option<(usize, usize)> {
+    let object = objects.get(index)?;
+    let checked_callback = |address| unsafe { callback_in_executable_load(objects, object, address) }.then_some(());
     if (!main && (object.role == ObjectRole::Main || index == 0))
         || (main && (object.role != ObjectRole::Main || index != 0))
         || (object.init_count != 0 && object.init_array.is_null())
@@ -202,18 +204,18 @@ unsafe fn object_callback_counts(object: &Object, index: usize, main: bool) -> O
     }
     let mut initializers = object.init_count;
     if object.general_init != 0 {
-        unsafe { checked_callback(object, object.general_init)? };
+        checked_callback(object.general_init)?;
         initializers = initializers.checked_add(1)?;
     }
     for offset in 0..object.init_count {
-        unsafe { checked_callback(object, *object.init_array.add(offset))? };
+        checked_callback(unsafe { *object.init_array.add(offset) })?;
     }
     for offset in 0..object.general_fini_count {
-        unsafe { checked_callback(object, *object.general_fini_array.add(offset))? };
+        checked_callback(unsafe { *object.general_fini_array.add(offset) })?;
     }
     let mut finalizers = object.general_fini_count;
     if object.general_fini != 0 {
-        unsafe { checked_callback(object, object.general_fini)? };
+        checked_callback(object.general_fini)?;
         finalizers = finalizers.checked_add(1)?;
     }
     Some((initializers, finalizers))
@@ -256,16 +258,6 @@ unsafe fn append_object_lifecycle(
         state: AtomicU8::new(QUEUED),
     })?;
     Some(next)
-}
-
-unsafe fn checked_callback(object: &Object, address: usize) -> Option<()> {
-    let virtual_address = address.checked_sub(object.base as usize)? as u64;
-    if address == 0 || !unsafe {
-        virtual_range_in_executable_load(object.phdr, object.phnum, virtual_address, 1)
-    } {
-        return None;
-    }
-    Some(())
 }
 
 unsafe fn invoke(address: usize) {

@@ -895,7 +895,7 @@ unsafe fn load_one(
     Ok(node)
 }
 
-unsafe fn preflight_runtime_callbacks(node: *mut RuntimeObject) -> Option<()> {
+unsafe fn preflight_runtime_callbacks(node: *mut RuntimeObject, objects: &[Object]) -> Option<()> {
     let object = *unsafe { (*node).object() }?;
     let init_count = object.init_count.checked_add(usize::from(object.general_init != 0))?;
     let fini_count = object.general_fini_count.checked_add(usize::from(object.general_fini != 0))?;
@@ -914,8 +914,7 @@ unsafe fn preflight_runtime_callbacks(node: *mut RuntimeObject) -> Option<()> {
         if object.general_fini != 0 { fini[object.general_fini_count] = object.general_fini; }
     }
     for &address in callbacks.as_slice() {
-        let offset = (address as u64).checked_sub(object.base)?;
-        if address == 0 || !unsafe { virtual_range_in_executable_load(object.phdr, object.phnum, offset, 1) } { return None; }
+        if !unsafe { callback_in_executable_load(objects, &object, address) } { return None; }
     }
     unsafe { (*node).adopt_callbacks(Some(callbacks), init_count) }
 }
@@ -1022,7 +1021,7 @@ unsafe fn open_transaction(guard: &RuntimeGuard, filename: &[u8], flags: i32, di
     };
     for index in registry.count..snapshot.objects.as_slice().len() {
         let object = &snapshot.objects.as_slice()[index];
-        if unsafe { preflight_runtime_callbacks(snapshot.nodes.as_slice()[index]) }.is_none()
+        if unsafe { preflight_runtime_callbacks(snapshot.nodes.as_slice()[index], snapshot.objects.as_slice()) }.is_none()
             || unsafe { protect_segments(object) }.is_none()
         {
             load_failure(diagnostic, ENOEXEC);

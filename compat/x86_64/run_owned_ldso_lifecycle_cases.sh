@@ -128,6 +128,25 @@ for malformed in unpaired zero-size oversized unaligned outside-load unreadable;
         "$work/left-valid.so" "$fixtures/left.so" "$malformed"
     expect_rejected "$left_rejected" ctorplan
 done
+# A library's constructor entry can name a function that the program provides.
+# musl runs that one, for a library that was there from the start and for one
+# that is opened late.
+"$ORACLE_CC" -DLIBRARY -fPIC -shared "$FIXTURES/ldso_interposed_constructor.c" \
+    -Wl,-soname,libinterposed.so -o "$oracle_fixtures/libinterposed.so"
+cp "$oracle_fixtures/libinterposed.so" "$fixtures/"
+readelf -rW "$fixtures/libinterposed.so" | grep interposed_init >/dev/null
+for variant in linked opened plain; do
+    flags=() libraries=()
+    [ "$variant" = plain ] || flags=(-DINTERPOSE -Wl,-E)
+    [ "$variant" != linked ] ||
+        libraries=(-Wl,--no-as-needed -Wl,-rpath,/fixtures "$fixtures/libinterposed.so")
+    "$ORACLE_CC" "${flags[@]}" -fPIE -pie "$FIXTURES/ldso_interposed_constructor.c" \
+        "${libraries[@]}" -o "$oracle_fixtures/interposed-$variant"
+    cp "$oracle_fixtures/interposed-$variant" "$fixtures/"
+    expected="$(chroot "$oracle_root" "/fixtures/interposed-$variant")"
+    [ "$(grep -c 'program init' <<<"$expected")" -eq "$([ "$variant" = plain ] && echo 0 || echo 2)" ]
+    [ "$(chroot "$root" "/lib/ld-crabc-$arch.so.1" "/fixtures/interposed-$variant")" = "$expected" ]
+done
 # A program without a single DT_NEEDED entry still starts, with its own
 # relocations and TLS image done.
 cc -O2 -fPIE -ftls-model=initial-exec -c "$FIXTURES/ldso_no_library_main.c" -o "$work/no-library.o"
