@@ -81,7 +81,8 @@ about one second per trial.
 
 ```text
 scripts/build_x86_64_owned_sysroot.py --architecture ARCH --output /workspace/.work/ARCH/NAME   # in the pinned image
-compat/pthread-stress/run_tsd_fifo_progress.sh --sysroot .work/ARCH/NAME [--repeat N] [--include-registry] [--include-signal]
+compat/pthread-stress/run_tsd_fifo_progress.sh --sysroot .work/ARCH/NAME [--repeat N] [--include-registry] [--include-signal] [--signal-only]
+compat/pthread-stress/run_tsd_fifo_progress.sh --dynamic-sysroot .work/ARCH/NAME [the same options]
 ```
 
 The container needs only `--cap-add SYS_NICE` and `--network none`. The runner
@@ -99,3 +100,7 @@ policy, a second thread sends SIGUSR1 while the victim exercises TSD access and
 key creation and deletion. The handler reads and writes its current value.
 Both the installed product and the pinned-musl control must complete these
 trials. `--include-signal` remains accepted for existing invocations.
+
+`--dynamic-sysroot` takes an installed dynamic product and runs the same
+fixture in a root made of it, through its own loader. `--signal-only` leaves
+out the real-time scenarios. The `arm64-libc` job runs both on native ARM.
