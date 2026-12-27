@@ -241,10 +241,30 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-# Masking a large selected source is quadratic-looking in practice (tens of
-# seconds for the runtime file), and every analysis of one source repeats it
-# on identical text, so the pure result is memoized by source text.
-@functools.lru_cache(maxsize=32)
+# Everything that can't start a comment, a string or a character literal.
+PLAIN_RUST = re.compile(r"""[^/'"]+""")
+NOT_NEWLINE = re.compile(r"[^\n]")
+WHITESPACE = re.compile(r"\s*")
+WHITESPACE_COMMA = re.compile(r"\s*,")
+CFG_BLOCK_ITEM = re.compile(
+    r"(?:pub(?:\([^)]*\))?\s+)?"
+    r"(?:(?:unsafe|async|const|extern)\s+)*"
+    r"(?:fn|mod|impl|trait|struct|enum|union)\b"
+)
+# `Type::Variant` paths also start with an identifier and a colon; only a
+# single colon introduces a field declaration.
+CFG_FIELD = re.compile(r"(?:pub(?:\([^)]*\))?\s+)?[A-Za-z_][A-Za-z0-9_]*\s*:(?!:)")
+CFG_VARIANT_OR_ARM = re.compile(
+    r"(?:pub(?:\([^)]*\))?\s+)?"
+    r"(?!async\b|const\b|extern\b|fn\b|impl\b|let\b|mod\b|static\b|trait\b|type\b|use\b)"
+    r"[A-Za-z_][A-Za-z0-9_]*"
+)
+
+
+# Every analysis of one source repeats the masking on identical text, so the
+# pure result is memoized by source text. The selected sources and their
+# attributes number in the hundreds.
+@functools.lru_cache(maxsize=2048)
 def strip_rust_comments(source: str, *, mask_literals: bool = True) -> str:
     """Mask comments while preserving line numbers for simple source anchors.
 
@@ -295,7 +315,11 @@ def strip_rust_comments(source: str, *, mask_literals: bool = True) -> str:
                 escaped = False
             index += 1
             continue
-        if character == "/" and following == "/":
+        plain = PLAIN_RUST.match(source, index)
+        if plain is not None:
+            result.append(plain.group())
+            index = plain.end()
+        elif character == "/" and following == "/":
             in_line_comment = True
             result.extend((" ", " "))
             index += 2
@@ -339,9 +363,7 @@ def matching_rust_delimiter(source: str, opening: int, left: str, right: str) ->
 
 
 def mask_source_range(source: str, start: int, end: int) -> str:
-    return source[:start] + "".join(
-        "\n" if character == "\n" else " " for character in source[start:end]
-    ) + source[end:]
+    return source[:start] + NOT_NEWLINE.sub(" ", source[start:end]) + source[end:]
 
 
 def mask_source_ranges(source: str, ranges: list[tuple[int, int]]) -> str:
@@ -368,9 +390,7 @@ def mask_source_ranges(source: str, ranges: list[tuple[int, int]]) -> str:
     cursor = 0
     for start, end in merged:
         parts.append(source[cursor:start])
-        parts.append(
-            "".join("\n" if character == "\n" else " " for character in source[start:end])
-        )
+        parts.append(NOT_NEWLINE.sub(" ", source[start:end]))
         cursor = end
     parts.append(source[cursor:])
     return "".join(parts)
@@ -404,19 +424,14 @@ def excluded_cfg_item_end(source: str, attribute_end: int) -> int:
 
     cursor = attribute_end
     while True:
-        whitespace = re.match(r"\s*", source[cursor:])
+        whitespace = WHITESPACE.match(source, cursor)
         assert whitespace is not None
-        cursor += whitespace.end()
+        cursor = whitespace.end()
         if not source.startswith("#[", cursor):
             break
         cursor = matching_rust_delimiter(source, cursor + 1, "[", "]") + 1
 
-    block_item = re.match(
-        r"(?:pub(?:\([^)]*\))?\s+)?"
-        r"(?:(?:unsafe|async|const|extern)\s+)*"
-        r"(?:fn|mod|impl|trait|struct|enum|union)\b",
-        source[cursor:],
-    )
+    block_item = CFG_BLOCK_ITEM.match(source, cursor)
     if block_item is not None or source.startswith("{", cursor):
         opening = source.find("{", cursor)
         semicolon = source.find(";", cursor)
@@ -468,13 +483,13 @@ def excluded_cfg_item_end(source: str, attribute_end: int) -> int:
                 return None
             elif not nesting and source.startswith("=>", index):
                 body = index + 2
-                whitespace = re.match(r"\s*", source[body:])
+                whitespace = WHITESPACE.match(source, body)
                 assert whitespace is not None
-                body += whitespace.end()
+                body = whitespace.end()
                 if source.startswith("{", body):
                     end = matching_rust_delimiter(source, body, "{", "}") + 1
-                    trailing = re.match(r"\s*,", source[end:])
-                    return end + trailing.end() if trailing is not None else end
+                    trailing = WHITESPACE_COMMA.match(source, end)
+                    return trailing.end() if trailing is not None else end
                 return None
             index += 1
         return None
@@ -483,9 +498,7 @@ def excluded_cfg_item_end(source: str, attribute_end: int) -> int:
     if arm_end is not None:
         return arm_end
 
-    # `Type::Variant` paths also start with an identifier and a colon; only a
-    # single colon introduces a field declaration.
-    field = re.match(r"(?:pub(?:\([^)]*\))?\s+)?[A-Za-z_][A-Za-z0-9_]*\s*:(?!:)", source[cursor:])
+    field = CFG_FIELD.match(source, cursor)
     if field is not None:
         return delimited_end({",", ";"}) or len(source)
 
@@ -493,12 +506,7 @@ def excluded_cfg_item_end(source: str, attribute_end: int) -> int:
     # outer comma as the item's boundary before the generic statement fallback
     # below; otherwise `#[cfg(test)] TestOnly, Production` masks the following
     # production variant through the next unrelated block.
-    variant_or_arm = re.match(
-        r"(?:pub(?:\([^)]*\))?\s+)?"
-        r"(?!async\b|const\b|extern\b|fn\b|impl\b|let\b|mod\b|static\b|trait\b|type\b|use\b)"
-        r"[A-Za-z_][A-Za-z0-9_]*",
-        source[cursor:],
-    )
+    variant_or_arm = CFG_VARIANT_OR_ARM.match(source, cursor)
     if variant_or_arm is not None:
         comma_or_end = delimited_end({","})
         semicolon = source.find(";", cursor)
@@ -633,7 +641,7 @@ def production_rust_source(
     )
 
 
-@functools.lru_cache(maxsize=64)
+@functools.lru_cache(maxsize=512)
 def _production_rust_source(source: str, cfg_key: str, mask_comments: bool) -> str:
     """Mask cfg-excluded Rust while preserving positions and optional comments.
 
@@ -674,6 +682,7 @@ def selected_rust_functions(
     code = production_rust_source(path.read_text(encoding="utf-8"), cfg_environment)
     functions: list[RustFunction] = []
     cursor = 0
+    counted, line = 0, 1
     while True:
         match = RUST_FUNCTION_HEADER.search(code, cursor)
         if match is None:
@@ -681,7 +690,8 @@ def selected_rust_functions(
         opening = code.find("{", match.start("header"), match.end("header"))
         closing = matching_rust_delimiter(code, opening, "{", "}")
         name = match.group("name")
-        line = code.count("\n", 0, match.start("header")) + 1
+        line += code.count("\n", counted, match.start("header"))
+        counted = match.start("header")
         functions.append(
             RustFunction(
                 node=f"{relative_path}:{line}:{name}",
@@ -689,7 +699,7 @@ def selected_rust_functions(
                 name=name,
                 line=line,
                 public=bool(re.search(r"\bpub(?:\([^)]*\))?\s+", match.group("header"))),
-                body_line=code.count("\n", 0, opening + 1) + 1,
+                body_line=line + code.count("\n", counted, opening + 1),
                 body=code[opening + 1 : closing],
             )
         )

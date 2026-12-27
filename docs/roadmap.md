@@ -343,8 +343,7 @@ Every product build with a `compile_error!` probe in each of those files
 passed. They were deleted in `a70829c31` and `bd4430dd9`, and `libc.a` stayed
 byte-identical on x86-64 (`263cf8df…`) and AArch64 (`d69258ea…`). The
 Python suite now passes from a fresh checkout (`ecb891775`) and on a Linux
-host outside the image (`f8ffd98a5`–`d43248107`). Its remaining
-determinism gaps are CRAB-37 and CRAB-38.
+host outside the image (`f8ffd98a5`–`d43248107`).
 
 Open decisions: whether to merge Asterinas PRs #16 and #17, and whether to
 switch Laputa's `mdevd-rs` recipe to a static build.

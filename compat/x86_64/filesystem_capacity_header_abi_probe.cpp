@@ -58,6 +58,20 @@ static_assert(__builtin_offsetof(struct statvfs, f_bsize) == 0 &&
     __builtin_offsetof(struct statvfs, __reserved) == 92,
     "x86 struct statvfs field offsets");
 
+/* Size and offsets alone cannot distinguish signed from unsigned counters. */
+static_assert(__is_same(decltype(((struct statvfs *)0)->f_blocks), fsblkcnt_t),
+    "statvfs member type: f_blocks");
+static_assert(__is_same(decltype(((struct statvfs *)0)->f_bfree), fsblkcnt_t),
+    "statvfs member type: f_bfree");
+static_assert(__is_same(decltype(((struct statvfs *)0)->f_bavail), fsblkcnt_t),
+    "statvfs member type: f_bavail");
+static_assert(__is_same(decltype(((struct statvfs *)0)->f_files), fsfilcnt_t),
+    "statvfs member type: f_files");
+static_assert(__is_same(decltype(((struct statvfs *)0)->f_ffree), fsfilcnt_t),
+    "statvfs member type: f_ffree");
+static_assert(__is_same(decltype(((struct statvfs *)0)->f_favail), fsfilcnt_t),
+    "statvfs member type: f_favail");
+
 static_assert(ST_RDONLY == 1 && ST_NOSUID == 2 && ST_NODEV == 4 &&
     ST_NOEXEC == 8 && ST_SYNCHRONOUS == 16 && ST_MANDLOCK == 64 &&
     ST_WRITE == 128 && ST_APPEND == 256 && ST_IMMUTABLE == 512 &&

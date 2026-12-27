@@ -6,6 +6,7 @@
 # with GNU or BSD source selection; this runner makes both halves observable
 # for C and C++ before the static archive is considered.
 set -euo pipefail
+export LC_ALL=C
 
 readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
@@ -16,20 +17,31 @@ fail() {
 }
 
 expect_hidden() {
-    local language="$1" profile="$2" include_path="$3"
-    shift 3
+    local language="$1" profile="$2" include_path="$3" symbol="$4"
+    shift 4
+    local mode diagnostic="$work_dir/hidden.trace"
 
+    case "$symbol" in
+        wait3) mode=CRABC_WAIT_EXTENSIONS_EXPECT_WAIT3_HIDDEN ;;
+        wait4) mode=CRABC_WAIT_EXTENSIONS_EXPECT_WAIT4_HIDDEN ;;
+        *) fail "unknown hidden wait-extension name: $symbol" ;;
+    esac
     if "$ORACLE_CC" "$@" -Werror=implicit-function-declaration \
-        -DCRABC_WAIT_EXTENSIONS_EXPECT_HIDDEN $include_path \
-        -fsyntax-only "$language" >/dev/null 2>&1; then
-        fail "${profile} unexpectedly exposes wait3/wait4 for ${include_path:-pinned musl}"
+        -D"$mode" $include_path \
+        -fsyntax-only "$language" >/dev/null 2>"$diagnostic"; then
+        fail "${profile} unexpectedly exposes $symbol for ${include_path:-pinned musl}"
     fi
+    grep -Eq "'$symbol' (undeclared|was not declared)" "$diagnostic" || {
+        sed -n '1,80p' "$diagnostic" >&2
+        fail "${profile} hidden $symbol diagnostic did not report the name absent"
+    }
 }
 
 [ "$(uname -s)" = Linux ] || fail "requires native Linux"
 case "$(uname -m)" in x86_64|amd64) ;; *) fail "requires native x86-64" ;; esac
 [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
 command -v nm >/dev/null 2>&1 || fail "requires nm"
+command -v grep >/dev/null 2>&1 || fail "requires grep"
 bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
 
 c_probe="$ROOT_DIR/compat/x86_64/wait_extensions_header_abi_probe.c"
@@ -46,15 +58,17 @@ for profile in strict posix; do
         strict) feature_args=() ;;
         posix) feature_args=(-D_POSIX_C_SOURCE=200809L) ;;
     esac
-    expect_hidden "$c_probe" "$profile C" "" -std=c11 -U_GNU_SOURCE \
-        -U_BSD_SOURCE -fno-builtin "${feature_args[@]}"
-    expect_hidden "$c_probe" "$profile project C" "-I $ROOT_DIR/include" \
-        -std=c11 -U_GNU_SOURCE -U_BSD_SOURCE -fno-builtin "${feature_args[@]}"
-    expect_hidden "$cxx_probe" "$profile C++" "" -std=c++17 -x c++ \
-        -U_GNU_SOURCE -U_BSD_SOURCE -fno-builtin "${feature_args[@]}"
-    expect_hidden "$cxx_probe" "$profile project C++" "-I $ROOT_DIR/include" \
-        -std=c++17 -x c++ -U_GNU_SOURCE -U_BSD_SOURCE -fno-builtin \
-        "${feature_args[@]}"
+    for symbol in wait3 wait4; do
+        expect_hidden "$c_probe" "$profile C" "" "$symbol" -std=c11 -U_GNU_SOURCE \
+            -U_BSD_SOURCE -fno-builtin "${feature_args[@]}"
+        expect_hidden "$c_probe" "$profile project C" "-I $ROOT_DIR/include" "$symbol" \
+            -std=c11 -U_GNU_SOURCE -U_BSD_SOURCE -fno-builtin "${feature_args[@]}"
+        expect_hidden "$cxx_probe" "$profile C++" "" "$symbol" -std=c++17 -x c++ \
+            -U_GNU_SOURCE -U_BSD_SOURCE -fno-builtin "${feature_args[@]}"
+        expect_hidden "$cxx_probe" "$profile project C++" "-I $ROOT_DIR/include" "$symbol" \
+            -std=c++17 -x c++ -U_GNU_SOURCE -U_BSD_SOURCE -fno-builtin \
+            "${feature_args[@]}"
+    done
 done
 
 # GNU and BSD must expose the exact C signatures and the rusage ABI used as

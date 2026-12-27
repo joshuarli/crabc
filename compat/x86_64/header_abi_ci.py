@@ -30,6 +30,30 @@ COMMON_INPUTS = frozenset({
 })
 COMMON_PREFIXES = ("include/", "docker/image/")
 CASE_INPUTS = {
+    "ctype": frozenset({
+        "compat/x86_64/run_ctype_header_abi.sh",
+        "compat/x86_64/ctype_header_abi_probe.c",
+        "compat/x86_64/ctype_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_ctype_header_abi.py",
+    }),
+    "dirent": frozenset({
+        "compat/x86_64/run_dirent_header_abi.sh",
+        "compat/x86_64/dirent_header_abi_probe.c",
+        "compat/x86_64/dirent_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_dirent_header_abi.py",
+    }),
+    "epoll": frozenset({
+        "compat/x86_64/run_epoll_header_abi.sh",
+        "compat/x86_64/epoll_header_abi_probe.c",
+        "compat/x86_64/epoll_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_epoll_header_abi.py",
+    }),
+    "filesystem-capacity": frozenset({
+        "compat/x86_64/run_filesystem_capacity_header_abi.sh",
+        "compat/x86_64/filesystem_capacity_header_abi_probe.c",
+        "compat/x86_64/filesystem_capacity_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_filesystem_capacity_header_abi.py",
+    }),
     "memfd-create": frozenset({
         "compat/x86_64/run_memfd_create_header_abi.sh",
         "compat/x86_64/memfd_create_header_abi_probe.c",
@@ -41,6 +65,12 @@ CASE_INPUTS = {
         "compat/x86_64/memory_locking_header_abi_probe.c",
         "compat/x86_64/memory_locking_header_abi_probe.cpp",
         "compat/x86_64/tests/test_memory_locking_header_abi.py",
+    }),
+    "stdio-permanent-fileno": frozenset({
+        "compat/x86_64/run_stdio_permanent_fileno_header_abi.sh",
+        "compat/x86_64/stdio_permanent_fileno_header_abi_probe.c",
+        "compat/x86_64/stdio_permanent_fileno_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_stdio_permanent_fileno_header_abi.py",
     }),
     "syncfs": frozenset({
         "compat/x86_64/run_syncfs_header_abi.sh",
@@ -60,6 +90,24 @@ CASE_INPUTS = {
         "compat/x86_64/tcp_header_abi_probe.cpp",
         "compat/x86_64/tests/test_tcp_header_abi.py",
     }),
+    "temporary-names": frozenset({
+        "compat/x86_64/run_temporary_names_header_abi.sh",
+        "compat/x86_64/temporary_names_header_abi_probe.c",
+        "compat/x86_64/temporary_names_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_temporary_names_header_abi.py",
+    }),
+    "termios": frozenset({
+        "compat/x86_64/run_termios_header_abi.sh",
+        "compat/x86_64/termios_header_abi_probe.c",
+        "compat/x86_64/termios_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_termios_header_abi.py",
+    }),
+    "time": frozenset({
+        "compat/x86_64/run_time_header_abi.sh",
+        "compat/x86_64/time_header_abi_probe.c",
+        "compat/x86_64/time_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_time_header_abi.py",
+    }),
     "timeval-transitive": frozenset({
         "compat/x86_64/run_timeval_transitive_header_abi.sh",
         "compat/x86_64/timeval_transitive_header_abi_probe.c",
@@ -71,6 +119,12 @@ CASE_INPUTS = {
         "compat/x86_64/vector_io_header_abi_probe.c",
         "compat/x86_64/vector_io_header_abi_probe.cpp",
         "compat/x86_64/tests/test_vector_io_header_abi.py",
+    }),
+    "wait-extensions": frozenset({
+        "compat/x86_64/run_wait_extensions_header_abi.sh",
+        "compat/x86_64/wait_extensions_header_abi_probe.c",
+        "compat/x86_64/wait_extensions_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_wait_extensions_header_abi.py",
     }),
 }
 

@@ -90,4 +90,22 @@ if "$ORACLE_CC" -std=c11 -Werror=implicit-function-declaration \
     fail "project ctype.h exposes isascii/toascii/_tolower/_toupper outside feature selectors"
 fi
 
+# Strict-C declaration checks must fail independently for each absent name.
+for name in isascii toascii; do
+    for tree in oracle project; do
+        include_args=()
+        if [ "$tree" = project ]; then
+            include_args=(-I "$ROOT_DIR/include")
+        fi
+        diagnostic="$work_dir/$tree-strict-$name-hidden.out"
+        if LC_ALL=C "$ORACLE_CC" -std=c11 -Werror=implicit-function-declaration \
+            "${strict_definitions[@]}" "-DCRABC_REQUIRE_${name^^}_HIDDEN" \
+            "${include_args[@]}" -fsyntax-only "$c_probe" >"$diagnostic" 2>&1; then
+            fail "$tree strict C exposes $name outside feature selectors"
+        fi
+        grep -Eq "'$name' undeclared" "$diagnostic" ||
+            fail "$tree strict $name hidden compile did not report the absent declaration"
+    done
+done
+
 printf 'x86 pinned-musl/project C/C++ <ctype.h> ABI: PASS\n'

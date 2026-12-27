@@ -107,10 +107,32 @@ class PythonTestRunnerTests(unittest.TestCase):
     def assert_stopped(self, pid: int, message: str) -> None:
         state_path = Path(f"/proc/{pid}/stat")
         for _ in range(40):
-            if not state_path.exists() or state_path.read_text(encoding="utf-8").split()[2] == "Z":
+            try:
+                if state_path.read_text(encoding="utf-8").split()[2] == "Z":
+                    return
+            except (FileNotFoundError, ProcessLookupError):
                 return
             time.sleep(0.05)
         self.fail(message)
+
+    def test_modules_are_compiled_once_and_checked_by_their_source(self) -> None:
+        root = self.fixture_root / "bytecode"
+        module = self.write_module("compiled.py", "VALUE = 1\n")
+        with mock.patch.object(RUNNER_MODULE, "BYTECODE_ROOT", root), \
+                mock.patch.object(RUNNER_MODULE, "tracked_modules", return_value=[module]):
+            RUNNER_MODULE.compile_tracked_modules()
+            with mock.patch.object(RUNNER_MODULE.compileall, "compile_file") as again:
+                RUNNER_MODULE.compile_tracked_modules()
+            again.assert_not_called()
+        self.assertEqual(len(list(root.rglob("compiled.*.pyc"))), 1)
+        stamp = module.stat().st_mtime_ns
+        module.write_text("VALUE = 2\n", encoding="utf-8")
+        os.utime(module, ns=(stamp, stamp))
+        value = subprocess.run(
+            [sys.executable, "-c", "import compiled; print(compiled.VALUE)"], text=True, capture_output=True, check=True,
+            env={**os.environ, "PYTHONPATH": str(module.parent), "PYTHONPYCACHEPREFIX": str(root)},
+        ).stdout
+        self.assertEqual(value, "2\n")
 
     def test_directory_workers_overlap_and_receive_private_checkout_roots(self) -> None:
         suite = self.fixture_root / "parallel"
@@ -706,6 +728,25 @@ class StoppedSelectionTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(RUNNER_MODULE.TestPythonError, "runs whole"):
             RUNNER_MODULE.select_jobs(selected_case, EVERY_ENVIRONMENT)
+
+    def test_the_image_build_tools_are_tested_outside_the_image(self) -> None:
+        self.assertIs(
+            RUNNER_MODULE.required_environment(ROOT / "docker/image/tests/test-image.xsh"),
+            RUNNER_MODULE.TestEnvironment.HOST,
+        )
+
+    def test_host_only_leaves_the_rest_to_the_image(self) -> None:
+        suite = self.fixture_root / "host" / "tests"
+        suite.mkdir(parents=True)
+        for name, text in {"test_host.py": 'TEST_ENVIRONMENT = "linux-host"\n',
+                           "test_image.py": 'TEST_ENVIRONMENT = "image"\n', "test_any.py": ""}.items():
+            (suite / name).write_text(text, encoding="utf-8")
+        arguments = RUNNER_MODULE.parse_args(["--directory", self.relative(suite), "--host-only"])
+
+        jobs, skipped = RUNNER_MODULE.select_jobs(arguments, EVERY_ENVIRONMENT)
+
+        self.assertEqual([job.module.name for job in jobs], ["test_host.py"])
+        self.assertEqual(skipped, [])
 
     def test_an_xsh_module_outside_a_tests_directory_fails_selection(self) -> None:
         module = self.write_module("test-stray.xsh", "test stray {\n  assert true\n}\n")

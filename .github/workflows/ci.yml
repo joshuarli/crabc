@@ -72,6 +72,53 @@ jobs:
       - name: Allocator data limit after startup, installed static product
         timeout-minutes: 30
         run: ./scripts/dev-x86_64.sh owned-allocator-data-limit
+  harness-tests:
+    name: harness tests
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      # Some tests read files of older commits.
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Restore native image cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: .work/x86_64/image-cache/image.tar
+          key: core-image-${{ runner.os }}-${{ hashFiles('docker/image/**', 'docker/x86_64-mold-gcc', 'docker/x86_64-musl-oracle-gcc', 'compat/x86_64/core_image.py') }}
+      - name: Select the containerd image store
+        run: |
+          if ! docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter; then
+            { cat /etc/docker/daemon.json 2>/dev/null || echo '{}'; } | jq '.features["containerd-snapshotter"] = true' > "$RUNNER_TEMP/daemon.json"
+            sudo install -m 644 "$RUNNER_TEMP/daemon.json" /etc/docker/daemon.json
+            sudo systemctl restart docker
+          fi
+      - name: Load the pinned core image
+        run: ./scripts/dev-x86_64.sh ci-image
+      - name: Fetch the locked dependencies and the pinned mimalloc archive
+        run: |
+          scripts/lanes/rust-check.sh cargo fetch --locked
+          PYTHONPATH=compat/allocator python3 -B -c 'import perf_x86_64 as perf; perf.fetch_archive(perf.load_pin(), offline=False)'
+      # First, because the image's root user then owns the folder of the runs.
+      - name: The test files that need a host
+        run: python3 -B scripts/test_python.py --all --host-only --jobs 4
+      - name: Every test file that runs in the pinned image
+        if: ${{ !cancelled() }}
+        run: scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all --jobs 4
+      - name: The ones that need the image without a network
+        if: ${{ !cancelled() }}
+        run: >-
+          CRABC_RUST_CHECK_NETWORK=none scripts/lanes/rust-check.sh
+          python3 -B scripts/test_python.py --module compat/x86_64/tests/test_owned_resolver_cancellation_reply_order.py
+      - name: What the failed ones printed
+        if: failure()
+        run: >-
+          sudo grep -rlE '^(ERROR|FAIL|FAILED|[A-Za-z]*Error)\b' --include='std*.log' .work/python-test-runs
+          | xargs -r sudo tail -n 60
   standalone-checks:
     name: standalone libc checks
     runs-on: ubuntu-26.04
@@ -119,16 +166,30 @@ jobs:
         run: |
           while IFS= read -r header; do
             case "$header" in
+              ctype) module=compat/x86_64/tests/test_ctype_header_abi.py ;;
+              dirent) module=compat/x86_64/tests/test_dirent_header_abi.py ;;
+              epoll) module=compat/x86_64/tests/test_epoll_header_abi.py ;;
+              filesystem-capacity) module=compat/x86_64/tests/test_filesystem_capacity_header_abi.py ;;
               memfd-create) module=compat/x86_64/tests/test_memfd_create_header_abi.py ;;
               memory-locking) module=compat/x86_64/tests/test_memory_locking_header_abi.py ;;
+              stdio-permanent-fileno) module=compat/x86_64/tests/test_stdio_permanent_fileno_header_abi.py ;;
               syncfs) module=compat/x86_64/tests/test_syncfs_header_abi.py ;;
               sys-time-direct) module=compat/x86_64/tests/test_sys_time_direct_header_abi.py ;;
               tcp) module=compat/x86_64/tests/test_tcp_header_abi.py ;;
+              temporary-names) module=compat/x86_64/tests/test_temporary_names_header_abi.py ;;
+              termios) module=compat/x86_64/tests/test_termios_header_abi.py ;;
+              time) module=compat/x86_64/tests/test_time_header_abi.py ;;
               timeval-transitive) module=compat/x86_64/tests/test_timeval_transitive_header_abi.py ;;
               vector-io) module=compat/x86_64/tests/test_vector_io_header_abi.py ;;
+              wait-extensions) module=compat/x86_64/tests/test_wait_extensions_header_abi.py ;;
               *) echo "Unknown header ABI check: $header" >&2; exit 1 ;;
             esac
-            python3 -B scripts/test_python.py --module "$module" < /dev/null
+            # These modules also exercise the pinned oracle against mutated headers.
+            if [ "$header" = dirent ] || [ "$header" = epoll ]; then
+              scripts/lanes/rust-check.sh python3 -B "$module" -v < /dev/null
+            else
+              python3 -B scripts/test_python.py --module "$module" < /dev/null
+            fi
             ./scripts/dev-x86_64.sh header-abi "$header" < /dev/null
           done < "$RUNNER_TEMP/header-checks"
       - name: Fetch locked dependencies

@@ -60,6 +60,26 @@ _Static_assert(offsetof(struct statvfs, f_bsize) == 0 &&
     offsetof(struct statvfs, __reserved) == 92,
     "x86 struct statvfs field offsets");
 
+/* Size and offsets alone cannot distinguish signed from unsigned counters. */
+_Static_assert(__builtin_types_compatible_p(
+    __typeof__(((struct statvfs *)0)->f_blocks), fsblkcnt_t),
+    "statvfs member type: f_blocks");
+_Static_assert(__builtin_types_compatible_p(
+    __typeof__(((struct statvfs *)0)->f_bfree), fsblkcnt_t),
+    "statvfs member type: f_bfree");
+_Static_assert(__builtin_types_compatible_p(
+    __typeof__(((struct statvfs *)0)->f_bavail), fsblkcnt_t),
+    "statvfs member type: f_bavail");
+_Static_assert(__builtin_types_compatible_p(
+    __typeof__(((struct statvfs *)0)->f_files), fsfilcnt_t),
+    "statvfs member type: f_files");
+_Static_assert(__builtin_types_compatible_p(
+    __typeof__(((struct statvfs *)0)->f_ffree), fsfilcnt_t),
+    "statvfs member type: f_ffree");
+_Static_assert(__builtin_types_compatible_p(
+    __typeof__(((struct statvfs *)0)->f_favail), fsfilcnt_t),
+    "statvfs member type: f_favail");
+
 _Static_assert(ST_RDONLY == 1 && ST_NOSUID == 2 && ST_NODEV == 4 &&
     ST_NOEXEC == 8 && ST_SYNCHRONOUS == 16 && ST_MANDLOCK == 64 &&
     ST_WRITE == 128 && ST_APPEND == 256 && ST_IMMUTABLE == 512 &&

@@ -5,7 +5,8 @@ The runner deliberately has a small surface: select every tracked
 ``test_*.py`` and ``test-*.xsh`` module, a directory of them, or one or more
 files, then each ordinary file gets one worker process. An XSH module sits
 directly in a ``tests/`` directory, runs under the ``xsht`` of a crabc image,
-and is skipped with the reason elsewhere. Modules listed in CASE_SHARDED_MODULES
+and is skipped with the reason elsewhere. The tests of the image's own build
+tools run outside the image, under ``bootstrap/xsht``. Modules listed in CASE_SHARDED_MODULES
 are bounded into selected-case workers by default. This keeps module globals,
 patches, and ``tempfile`` state from leaking between tests without making the
 suite depend on a test framework.
@@ -21,12 +22,15 @@ from __future__ import annotations
 
 import argparse
 import ast
+import compileall
 import enum
 import fnmatch
+import importlib.util
 import json
 import math
 import os
 import platform
+import py_compile
 import resource
 import shutil
 import signal
@@ -45,6 +49,7 @@ from typing import Final
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[1]
 WORK_ROOT_NAME: Final = ".work"
 RUN_ROOT_NAME: Final = "python-test-runs"
+BYTECODE_ROOT: Final = REPOSITORY_ROOT / WORK_ROOT_NAME / "python-test-bytecode"
 SHARED_SCRATCH_ROOTS: Final = (Path("tmp"), Path("x86_64/tmp"))
 DEFAULT_JOBS_CAP: Final = 4
 MAX_JOBS: Final = 8
@@ -55,6 +60,9 @@ LOG_TAIL_BYTES: Final = 64 * 1024
 PYTHON_TEST_PATTERN: Final = "test_*.py"
 XSH_TEST_PATTERN: Final = "test-*.xsh"
 XSH_TEST_DIRECTORY: Final = "tests"
+# These tools build the image, so they use the XSH that bootstrap/ pins and not
+# the older one inside the image.
+IMAGE_TOOLS: Final = REPOSITORY_ROOT / "docker/image"
 RESULT_PREFIX: Final = "CRABC_PYTHON_TEST_RESULT "
 PROGRESS_PREFIX: Final = "CRABC_PYTHON_TEST_PROGRESS "
 PARITY_LEDGER_TEST_MODULE: Final = "compat/x86_64/tests/test_parity_ledger.py"
@@ -111,6 +119,9 @@ class TestEnvironment(enum.Enum):
                 "the runner that supplies its installed product; it never runs in the suite"
             ),
         }[self]
+
+
+HOST_ENVIRONMENTS: Final = (TestEnvironment.HOST, TestEnvironment.LINUX_HOST)
 
 
 @dataclass(frozen=True)
@@ -366,7 +377,7 @@ def required_environment(module: Path) -> TestEnvironment | None:
     """Read a module's top-level TEST_ENVIRONMENT literal without importing it."""
 
     if module.suffix == ".xsh":
-        return TestEnvironment.CRABC_IMAGE
+        return TestEnvironment.HOST if module.is_relative_to(IMAGE_TOOLS) else TestEnvironment.CRABC_IMAGE
     try:
         tree = ast.parse(module.read_bytes(), filename=relative_to_repository(module))
     except (OSError, SyntaxError) as error:
@@ -504,6 +515,8 @@ def select_jobs(
     selected = select_modules(args)
     if args.case_ids and (args.directory is not None or args.all or len(selected) != 1):
         raise TestPythonError("selected cases require exactly one --module selection")
+    if args.host_only:
+        selected = [module for module in selected if required_environment(module) in HOST_ENVIRONMENTS]
     modules, skipped = partition_by_environment(selected, host)
     return jobs_for_modules(args, modules), skipped
 
@@ -578,6 +591,7 @@ def worker_environment(paths: WorkerPaths, run_root: Path) -> dict[str, str]:
     environment.update(
         {
             "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONPYCACHEPREFIX": str(BYTECODE_ROOT),
             "PYTHONUNBUFFERED": "1",
             "TMPDIR": str(paths.temporary),
             "TEMP": str(paths.temporary),
@@ -592,6 +606,26 @@ def worker_environment(paths: WorkerPaths, run_root: Path) -> dict[str, str]:
         }
     )
     return environment
+
+
+def compile_tracked_modules() -> None:
+    """Compile every tracked module once, for all workers to read.
+
+    Many tests load a module hundreds of times, and workers write no bytecode.
+    Python checks the source's hash, so a changed module is never read stale.
+    """
+
+    previous, sys.pycache_prefix = sys.pycache_prefix, str(BYTECODE_ROOT)
+    try:
+        for module in tracked_modules("*.py"):
+            cached = Path(importlib.util.cache_from_source(str(module)))
+            # A hash-checked file holds the magic number, the flags and the hash.
+            header = importlib.util.MAGIC_NUMBER + b"\x03\0\0\0" + importlib.util.source_hash(module.read_bytes())
+            if cached.is_file() and cached.read_bytes().startswith(header):
+                continue
+            compileall.compile_file(module, quiet=2, invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH)
+    finally:
+        sys.pycache_prefix = previous
 
 
 def start_worker(index: int, job: TestJob, paths: WorkerPaths, run_root: Path) -> ActiveWorker:
@@ -1283,7 +1317,8 @@ def run_xsh_module(module: Path) -> int:
     # xsht discovers `tests/` below its working directory and matches the
     # filter as a path prefix, so this selects exactly one file.
     command = [
-        "xsht", "test", "--jobs", "1", "--events-jsonl", str(events),
+        str(REPOSITORY_ROOT / "bootstrap/xsht") if module.is_relative_to(IMAGE_TOOLS) else "xsht",
+        "test", "--jobs", "1", "--events-jsonl", str(events),
         f"{module.parent.name}/{module.name}",
     ]
     try:
@@ -1395,6 +1430,11 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
         help="repository-relative test file; may be repeated",
     )
     parser.add_argument(
+        "--host-only",
+        action="store_true",
+        help="of the selected modules, only those that need a host outside the pinned image",
+    )
+    parser.add_argument(
         "--case",
         dest="case_ids",
         action="append",
@@ -1487,6 +1527,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
         jobs_to_run, skipped = select_jobs(args, HostEnvironment.detect())
         run_root = new_run_root()
         started_at = time.monotonic()
+        if len(jobs_to_run) > 1:
+            compile_tracked_modules()
         results, interrupted_by = run_modules(jobs_to_run, args.jobs, args.timeout, run_root)
         if interrupted_by is not None:
             print(

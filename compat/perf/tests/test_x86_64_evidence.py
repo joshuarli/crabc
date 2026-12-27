@@ -2236,8 +2236,11 @@ class CorrectnessAdmissionTests(unittest.TestCase):
     def test_host_repeated_interrupt_finishes_cleanup_and_preserves_primary_error(self) -> None:
         child_code = (
             "import signal\n"
-            "signal.signal(signal.SIGTERM, lambda *_: print('term', flush=True))\n"
+            # Blocked, so a SIGTERM that comes before the wait isn't lost.
+            "signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})\n"
             "print('ready', flush=True)\n"
+            "signal.sigwait({signal.SIGTERM})\n"
+            "print('term', flush=True)\n"
             "while True: signal.pause()\n"
         )
         for primary in (KeyboardInterrupt(), OSError("reader failed"),

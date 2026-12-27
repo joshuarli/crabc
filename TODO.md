@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 72
+Next: 73
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -19,15 +19,6 @@ Next: 72
 - **Fix with:** single-source-of-truth
 - **Effort:** L
 - **Design:** docs/rfc/CRAB-8-linux-aarch64-feature-completion.md
-
-### CRAB-11 · P2 · Native AArch64 TSD progress and dynamic signal reentry need verification
-
-- **Area:** Thread-specific data
-- **Where:** libc/src/c_abi/x86_64/pthread_tsd.rs:428 (`pthread_getspecific`) and :458 (`pthread_setspecific`), docs/rfc/CRAB-8-linux-aarch64-feature-completion.md:260 (CTRS-20)
-- **Problem:** The original TSD and worker-registry spins could livelock under SCHED_FIFO; `3b7e26327` and `dc8b2094b` replaced them with futex-backed locks. Signal reentry previously deadlocked in both main and worker handlers (6/6 each on AArch64). Current-thread get/set now use the owned thread's atomic slots without either lock. On native AArch64, six trials each of `signal`, `signal-worker`, `delete`, and `registry` completed, including signal-handler get/set concurrent with key creation/deletion. The dynamic reproducer remains unrun. The separate `getset` setup stall is not specific to crabc: under the same pinned-image watchdog, SCHED_FIFO priorities and CPU affinity, the pinned-musl control also stayed in setup with zero waiter rounds until RLIMIT_RTTIME killed it; its owner had already executed billions of operations. A crabc trial showed the same state. Both implementations can also complete in this environment. The observation does not establish the underlying VM scheduling cause or rule out other crabc defects.
-- **Recommendation:** Coordinate the shared FIFO setup stall with CTRS-20, or repeat the `getset` case on another native arm64 host with the same control and limits. Run the dynamic signal-reentry reproducer against a retained native product.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** M
 
 ### CRAB-43 · P2 · Nested ARM filesystem replay loses the path of a directory permission failure
 
@@ -65,24 +56,6 @@ Next: 72
 - **Fix with:** architect
 - **Effort:** M
 
-### CRAB-37 · P3 · Fresh worktrees lack durable package and mimalloc inputs
-
-- **Area:** Worktree preparation, harness inputs
-- **Where:** scripts/lanes/prepare-worktree.sh:29–40 and :342–349, compat/corpus/fetch_x86.py:85–133, compat/allocator/tests/test_x86_64_source_map.py:62, compat/upstreams.toml:57–67
-- **Problem:** The December 14 fresh-worktree run hit upstream 404s for pinned corpus APKs. Native repins (`0333ed3c9`, `db3eb2f5a`) addressed earlier archive expiry, but preparation still relies on local seeds or the manifest URL and currently warns when the fetch fails. The fetcher supports an explicit mirror that preparation does not supply. Preparation copies mimalloc only from a populated primary cache. The source-map test reported UNVERIFIED without the archive, which was fetched manually and matched the pin. PR #30 seeds mallocng and leaves the mimalloc path as a cache copy.
-- **Recommendation:** Wire a durable source for the exact pinned APKs into preparation and seed the pinned mimalloc archive when no local copy is available. On a host with an empty cache, verify that preparation materializes all pinned APKs and the image source-map check verifies against the archive.
-- **Fix with:** root-cause
-- **Effort:** M
-
-### CRAB-38 · P3 · Fixed subprocess and module timeouts fail the suite on a loaded host
-
-- **Area:** Harness tests
-- **Where:** scripts/test_python.py:51 (300 s default module cap), compat/x86_64/tests/test_owned_static_consumer_matrix.py:218 (2 s case) and :461 (5 s subprocess), compat/x86_64/tests/test_owned_loader_synthetic.py:155, compat/x86_64/tests/test_owned_pthread_stress.py:128
-- **Problem:** At load 32–38 on 32 cores, full host and image runs with `--jobs=8` hit short subprocess deadlines and the module cap. The affected modules passed when rerun alone. PR #34 records two more failing attempts at the same revision: the higher-load attempt hit the 300 s cap in 12 modules and failed the loader and pthread cleanup tests. The full image suite passed at lower load without any test or deadline change.
-- **Recommendation:** Give fixed wall-clock bounds headroom proportional to the work, or measure and report the host load and skip with a reason only when it is over budget (as CRAB-31 did for the kill tests). Split or speed up modules that sit near the module cap. Acceptance: both full suites exit 0 on threadripper while another `--jobs=8` suite runs beside them.
-- **Fix with:** test-audit
-- **Effort:** M
-
 ### CRAB-41 · P3 · Paired trace observations outlast the ARM background workload
 
 - **Area:** XSH qualification
@@ -99,6 +72,15 @@ Next: 72
 - **Problem:** 9 of 418 hosted lint runs stopped at "could not compile" for some `crabc-mimalloc` test. Run 52008205489 names the signal, SIGBUS. `kache` itself died: when the compiler dies of a signal, `kache` exits with status 1 instead. The only file it maps that can change is the shared part of its SQLite index, `index.db-shm`, and the first process that opens the index cuts that file to 3 bytes. Hosted lint now runs without `kache`. Other hosted jobs and local builds still use it.
 - **Recommendation:** Reproduce it in the `kache` repository with many processes that open one new index at once. Look for a second open of `index.db-shm` in one process, which drops the POSIX locks that keep the file from being cut while others map it.
 - **Fix with:** lifecycle-concurrency
+- **Effort:** M
+
+### CRAB-72 · P2 · An ordinary `LANG` turns UTF-8 off
+
+- **Area:** Scope decision · locale
+- **Where:** libc/src/c_abi/x86_64/locale_multibyte.rs (`named_locale_mode`), libc/src/c_abi/x86_64/locale_objects.rs (`newlocale`), compat/x86_64/owned-locale-environment.md
+- **Problem:** With `LANG=en_US.UTF-8`, `setlocale(LC_ALL, "")` returns null and the program stays in the ASCII C locale: `MB_CUR_MAX` is 1, `nl_langinfo(CODESET)` is `ASCII`, and `é` reads as one byte at a time. In pinned musl the same call returns `en_US.UTF-8` with `MB_CUR_MAX` 4 and `UTF-8`. `de_DE`, `en_US.utf8` and `LC_CTYPE=en_US.UTF-8` behave the same way. Only an unset `LANG`, `C`, `POSIX` and `C.UTF-8` work. The documents call this the fixed locale profile, so it is on purpose, but most systems set such a `LANG`. In a comparison of 760 answers from system calls, limits, names and error paths, this was the only difference from musl.
+- **Recommendation:** This needs a scope decision by the owner. Either take any other name as musl does, with the C.UTF-8 data under the given name, or state in `docs/scope.md` that a program needs `LANG=C.UTF-8`.
+- **Fix with:** none
 - **Effort:** M
 
 ### CRAB-70 · P3 · Alpine's BusyBox can't start with Crabc
