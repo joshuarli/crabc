@@ -35,6 +35,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 from typing import Any, Sequence
 
 # Qualification cases run with PYTHONSAFEPATH=1, which omits this script's
@@ -79,6 +80,14 @@ def git(*arguments: str) -> str:
     ).stdout.strip()
 
 
+def corpus_workloads(text: str) -> dict[str, object]:
+    """The workloads without package versions: Alpine withdraws old archives."""
+
+    manifest = tomllib.loads(text)
+    manifest["packages"] = [package["name"] for package in manifest["packages"]]
+    return manifest
+
+
 def require_frozen_rosters() -> dict[str, object]:
     """Refuse a synthetic or package roster that is not the frozen one."""
 
@@ -91,13 +100,13 @@ def require_frozen_rosters() -> dict[str, object]:
     require(synthetic == FROZEN_SYNTHETIC_CASES, "synthetic loader roster differs from the frozen ldso gate")
     require(len(corpus) == FROZEN_CORPUS_CASE_COUNT, "package corpus roster differs from the frozen 34 workloads")
     commit = ROSTER_COMMIT
-    observed = git("hash-object", "--", CORPUS_WORKLOADS)
     require(
-        observed == git("rev-parse", f"{commit}:{CORPUS_WORKLOADS}"),
+        corpus_workloads((ROOT / CORPUS_WORKLOADS).read_text(encoding="utf-8"))
+        == corpus_workloads(git("show", f"{commit}:{CORPUS_WORKLOADS}")),
         f"{CORPUS_WORKLOADS} differs from the frozen baseline commit {commit}",
     )
     return {"synthetic_cases": len(synthetic), "package_cases": len(corpus),
-            "corpus_workloads_blob": observed, "frozen_commit": commit}
+            "corpus_workloads_blob": git("hash-object", "--", CORPUS_WORKLOADS), "frozen_commit": commit}
 
 
 def published_cohort() -> Path:
