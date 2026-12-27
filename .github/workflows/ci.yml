@@ -190,6 +190,20 @@ jobs:
             # These modules also exercise the pinned oracle against mutated headers.
             if [ "$header" = dirent ] || [ "$header" = epoll ]; then
               scripts/lanes/rust-check.sh python3 -B "$module" -v < /dev/null
+            elif [ "$header" = sched-cpu-macros ]; then
+              status=0
+              output=$(python3 -B scripts/test_python.py --module "$module" < /dev/null 2>&1) || status=$?
+              printf '%s\n' "$output"
+              if [ "$status" -ne 0 ]; then
+                log=$(printf '%s\n' "$output" | sed -nE 's@^  FAILED compat/x86_64/tests/test_sched_cpu_macros_header_abi\.py \(.*logs: \.work/python-test-runs/run-[A-Za-z0-9_-]+/modules/[0-9]+-test-sched-cpu-macros-header-abi/stdout\.log, (\.work/python-test-runs/run-[A-Za-z0-9_-]+/modules/[0-9]+-test-sched-cpu-macros-header-abi/stderr\.log)\)$@\1@p' | tail -n1)
+                if [ -n "$log" ] && [ -f "$log" ] && [ -s "$log" ] &&
+                  [ "$(realpath -e -- "$log")" = "$PWD/$log" ]; then
+                  tail -n100 -- "$log" || true
+                else
+                  python3 -B "$module" -v < /dev/null || true
+                fi
+                exit "$status"
+              fi
             else
               python3 -B scripts/test_python.py --module "$module" < /dev/null
             fi
