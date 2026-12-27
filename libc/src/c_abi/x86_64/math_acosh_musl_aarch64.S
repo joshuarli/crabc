@@ -50,6 +50,7 @@
 	.type	acosh, %function
 acosh:
 	fmov	x0, d0
+	tbnz	x0, 63, .Lcrabc_x86_math_acosh_src_math_acosh_8
 	str	x30, [sp, -32]!
 	fmov	d31, d0
 	lsr	x0, x0, 52
@@ -89,6 +90,10 @@ acosh:
 	fdiv	d0, d30, d0
 	fsub	d0, d29, d0
 	b	crabc_x86_math_acosh_provider_log
+.Lcrabc_x86_math_acosh_src_math_acosh_8:
+	fsub	d0, d0, d0
+	fdiv	d0, d0, d0
+	ret
 	.size	acosh, .-acosh
 	.section	.rodata.cst8.crabc_x86_math_acosh_src_math_acosh,"aM",@progbits,8
 	.align	3
@@ -105,6 +110,7 @@ acosh:
 	.type	acoshf, %function
 acoshf:
 	fmov	w0, s0
+	tbnz	w0, 31, .Lcrabc_x86_math_acosh_src_math_acoshf_8
 	str	x30, [sp, -32]!
 	fmov	s31, s0
 	tbz	x0, 30, .Lcrabc_x86_math_acosh_src_math_acoshf_6
@@ -144,6 +150,10 @@ acoshf:
 	fdiv	s0, s30, s0
 	fsub	s0, s29, s0
 	b	crabc_x86_math_acosh_provider_logf
+.Lcrabc_x86_math_acosh_src_math_acoshf_8:
+	fsub	s0, s0, s0
+	fdiv	s0, s0, s0
+	ret
 	.size	acoshf, .-acoshf
 
 /* musl-1.2.6/src/math/log.c */
