@@ -755,6 +755,16 @@ unsafe fn discover_needed(
             if index != 0 { graph.finish_discovery(index).ok()?; }
             index += 1;
         }
+        // A program that needs no library, such as a Go program built as a
+        // PIE, never names libc. This image is libc all the same: musl
+        // sets it up for every program, and so does this graph. `--list`
+        // tells it from a requested libc by its missing requester and name.
+        if !objects[..index].iter().any(|object| object.interpreter_self) {
+            if let Some(libc) = admit_interpreter_self(graph, objects, None, b"libc.so", false).ok()? {
+                graph.attach_needed(0, libc).ok()?;
+                graph.finish_discovery(libc).ok()?;
+            }
+        }
         Some(complete)
     }
 }

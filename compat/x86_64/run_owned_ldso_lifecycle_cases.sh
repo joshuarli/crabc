@@ -128,4 +128,24 @@ for malformed in unpaired zero-size oversized unaligned outside-load unreadable;
         "$work/left-valid.so" "$fixtures/left.so" "$malformed"
     expect_rejected "$left_rejected" ctorplan
 done
-printf '%s\n' 'installed dependency lifecycle: PASS (musl differential order, malformed metadata rejection)'
+# A program without a single DT_NEEDED entry still starts, with its own
+# relocations and TLS image done.
+cc -O2 -fPIE -ftls-model=initial-exec -c "$FIXTURES/ldso_no_library_main.c" -o "$work/no-library.o"
+cc -O2 -fPIE -c "$FIXTURES/ldso_initial_graph_start.S" -o "$work/no-library-start.o"
+link_no_library() {
+    cc -nostdlib -fPIE -pie -Wl,--no-relax -Wl,--dynamic-linker,"$1" \
+        "$work/no-library-start.o" "$work/no-library.o" -o "$2"
+    if readelf -dW "$2" | grep '(NEEDED)' >/dev/null; then
+        printf '%s\n' 'ERROR: the program without libraries needs one' >&2
+        exit 1
+    fi
+}
+link_no_library "/lib/ld-crabc-$arch.so.1" "$fixtures/no-library"
+link_no_library "/lib/ld-musl-$arch.so.1" "$oracle_fixtures/no-library"
+[ "$(chroot "$oracle_root" /fixtures/no-library x)" = 'no library' ]
+[ "$(chroot "$root" /fixtures/no-library x)" = 'no library' ]
+[ "$(chroot "$root" "/lib/ld-crabc-$arch.so.1" /fixtures/no-library x)" = 'no library' ]
+# The list holds the interpreter alone, as musl's does.
+[ "$(chroot "$oracle_root" "/lib/ld-musl-$arch.so.1" --list /fixtures/no-library | wc -l)" -eq 1 ]
+[ "$(chroot "$root" "/lib/ld-crabc-$arch.so.1" --list /fixtures/no-library | wc -l)" -eq 1 ]
+printf '%s\n' 'installed dependency lifecycle: PASS (musl differential order, malformed metadata rejection, a program without libraries)'

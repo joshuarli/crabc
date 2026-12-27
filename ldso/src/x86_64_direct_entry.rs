@@ -133,6 +133,8 @@ pub(super) unsafe fn list_and_exit(objects: &[Object], ldso_base: usize, status:
         write(b"\t"); write(x86_64_library_search::interpreter_name());
         address_line(ldso_base as u64);
         for object in objects.iter().skip(1) {
+            // Nothing asked for this libc, so musl doesn't list it.
+            if object.interpreter_self && object.needed_by.is_none() && !object.initial_load_name_is_short { continue; }
             let name = object.search_name.bytes();
             let requested = if object.initial_load_name_is_short {
                 name.iter().rposition(|byte| *byte == b'/').map_or(name, |index| &name[index + 1..])
