@@ -26,6 +26,19 @@ struct crabc_stddef_layout {
     long value;
 };
 
+/* Layout-only types: no object or allocation of these large types is needed. */
+struct crabc_stddef_nested_layout {
+    char padding[65536];
+    struct {
+        char tag;
+        long value[3];
+    } inner;
+};
+struct crabc_stddef_wide_layout {
+    char padding[4294967296ULL];
+    char tail;
+};
+
 static void *const crabc_stddef_null_pointer = NULL;
 
 static_assert(__is_same(size_t, unsigned long),
@@ -42,6 +55,12 @@ static_assert(__is_same(decltype(NULL), decltype(nullptr)),
     "musl C++17 NULL is nullptr");
 static_assert(offsetof(crabc_stddef_layout, value) == 8,
     "musl offsetof builtin spelling");
+static_assert(__is_same(decltype(offsetof(crabc_stddef_nested_layout, inner.value[2])), size_t),
+    "offsetof contract: type");
+static_assert(offsetof(crabc_stddef_nested_layout, inner.value[2]) == 65560,
+    "offsetof contract: nested");
+static_assert(offsetof(crabc_stddef_wide_layout, tail) == 4294967296ULL,
+    "offsetof contract: wide");
 
 int crabc_x86_64_stddef_header_abi_probe_cpp()
 {

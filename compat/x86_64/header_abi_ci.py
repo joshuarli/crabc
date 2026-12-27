@@ -84,6 +84,12 @@ CASE_INPUTS = {
         "compat/x86_64/sched_cpu_macros_header_abi_probe.cpp",
         "compat/x86_64/tests/test_sched_cpu_macros_header_abi.py",
     }),
+    "stddef": frozenset({
+        "compat/x86_64/run_stddef_header_abi.sh",
+        "compat/x86_64/stddef_header_abi_probe.c",
+        "compat/x86_64/stddef_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_stddef_header_abi.py",
+    }),
     "stdio-permanent-fileno": frozenset({
         "compat/x86_64/run_stdio_permanent_fileno_header_abi.sh",
         "compat/x86_64/stdio_permanent_fileno_header_abi_probe.c",
@@ -131,6 +137,12 @@ CASE_INPUTS = {
         "compat/x86_64/timeval_transitive_header_abi_probe.c",
         "compat/x86_64/timeval_transitive_header_abi_probe.cpp",
         "compat/x86_64/tests/test_timeval_transitive_header_abi.py",
+    }),
+    "types": frozenset({
+        "compat/x86_64/run_types_header_abi.sh",
+        "compat/x86_64/types_header_abi_probe.c",
+        "compat/x86_64/types_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_types_header_abi.py",
     }),
     "vector-io": frozenset({
         "compat/x86_64/run_vector_io_header_abi.sh",
