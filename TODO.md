@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 76
+Next: 77
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -83,14 +83,27 @@ Next: 76
 - **Fix with:** none
 - **Effort:** M
 
-### CRAB-70 · P3 · Alpine's BusyBox can't start with Crabc
+### CRAB-70 · P2 · Many common Alpine programs can't start with Crabc
 
 - **Area:** Scope decision · package compatibility
-- **Where:** compat/x86_64/public-surface.toml (exclusions), docs/roadmap.md
-- **Problem:** BusyBox 1.37.0-r31 imports 13 functions that the scope cut removed, so `/bin/busybox` ends with `reloc` and status 127: `adjtimex`, `crypt`, `ether_aton_r`, `ether_hostton`, `getusershell`, `msgctl`, `msgget`, `ns_initparse`, `ns_name_uncompress`, `ns_parserr`, `semget`, `semop` and `shmctl`. BusyBox is Alpine's shell and most of its basic commands, so an ordinary Alpine system can't run on Crabc. None of the 34 pinned workloads runs it. Every other pinned package has what it needs.
-- **Recommendation:** This needs a scope decision by the owner. Either bring the 13 back as musl has them, which adds password hashing and message queues again, or state in `docs/scope.md` that Crabc doesn't support Alpine's BusyBox.
+- **Where:** compat/x86_64/public-surface.toml (exclusions), docs/roadmap.md, COMPATIBILITY-PROFILE.md
+- **Problem:** The scope cut of 2026-12-13 removed functions that 103 of 2,396 programs and libraries from Alpine 3.24 need. A program that misses one ends before `main`. By group, with the number of files:
+  - `random`, `srandom`, `initstate`, `setstate` (32): nginx, HAProxy, lighttpd, Redis, Valkey, PostgreSQL, wget, socat, bc, Emacs, fontconfig, libuuid
+  - `crypt`, `crypt_r` (26): Perl, Ruby, nginx, HAProxy, MariaDB, doas, sshd, OpenLDAP, Squid, PAM, BusyBox
+  - `getpass` (13): MariaDB's commands, rsync, `ip`
+  - `shmctl`, the message queue calls, `semget`, `semop` (16): Java, PostgreSQL, Perl, Cairo, ImageMagick, FFmpeg, ALSA, BusyBox
+  - login records, `getutxent` and relatives (10): Java, coreutils, sudo, Emacs, PAM
+  - `ether_*` (9): `ip`, tcpdump, iptables, BusyBox
+  - `drand48` and relatives (8): libuuid, libfdisk, Graphviz, SASL, zsh
+  - `name_to_handle_at`, `open_by_handle_at`, `iopl`, `adjtimex`, `fanotify_*` (7): `ip`, `ss`, nsenter, hwclock, libmount, BusyBox
+  - `ns_initparse`, `ns_parserr`, `ns_name_uncompress` (2): Kerberos, BusyBox
+  - `getusershell` and relatives (2): sudo, BusyBox
+  - `hsearch_r` and relatives, `gcvt`, `cuserid` (3): Java's debugger, Perl
+
+  The first three groups alone complete 54 of the 103. With all of them supplied by a test library, the programs that were run gave the same results as with musl.
+- **Recommendation:** This needs a scope decision by the owner: bring back the first three groups, bring back everything above, or state in `docs/scope.md` that these programs are out of scope. If `crypt` returns, RustCrypto's `sha-crypt` did the work before the cut and no cryptography was written here. It covered `$5$` and `$6$`, not MD5, bcrypt or DES, which musl has. It also always wrote `rounds=5000` into its answer, so it could not check an ordinary password from `/etc/shadow`, and it refused salts that aren't canonical base64. A returning `crypt` must check such a password, with a test against musl.
 - **Fix with:** none
-- **Effort:** M
+- **Effort:** L
 
 ### CRAB-75 · P2 · A program that frees much memory keeps it until its next allocation
 
@@ -100,3 +113,12 @@ Next: 76
 - **Recommendation:** Owner's choice. Keep upstream's defaults, or return memory at once. Returning it at once made four of the five loads 1.5 to 2.5 times as slow. That is still as fast as musl or faster, except with 400 MB of 100-byte blocks (1.8 s, musl 1.5 s). `purge_delay` has no configuration macro, so the builder would need another way to set it.
 - **Fix with:** none
 - **Effort:** S
+
+### CRAB-76 · P3 · Every program that allocates starts later than with musl
+
+- **Area:** Allocator startup
+- **Where:** pinned mimalloc 3.5.0, `src/init.c`, `src/arena.c` and `src/prim/unix/prim.c`; `libc/src/c_abi/x86_64/allocator_mimalloc_lifecycle.rs`
+- **Problem:** The first `malloc` of a process takes about 140 microseconds, against less than one with musl. It touches 55 new pages and makes about 20 system calls: three opens, five NUMA probes, two calls to `getrandom` and the first arena. Without an allocation a program starts 20 to 40 microseconds later than with musl. A shell script that runs `echo a | sed s/a/b/` 300 times takes 209 ms instead of 122, and `/usr/bin/env true` 300 times 447 instead of 327. A `configure` script takes 4 percent longer.
+- **Recommendation:** Find out which of the 55 pages a small program needs. A smaller first arena (`MIMALLOC_ARENA_RESERVE=65536`) saves 30 of them and about 30 microseconds, but changed none of the scripts above by more than the noise. Weigh any change together with CRAB-75.
+- **Fix with:** none
+- **Effort:** M
