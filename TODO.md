@@ -123,6 +123,20 @@ Next: 78
 - **Fix with:** none
 - **Effort:** S
 
+### CRAB-78 · P3 · A large block that grows is copied, where musl moves its pages
+
+- **Area:** Allocator
+- **Where:** `realloc` in `libc/src/allocator_mimalloc.rs`; pinned mimalloc 3.5.0, `src/alloc.c` and `src/arena.c`
+- **Problem:** `realloc` reserves a quarter of spare room when a block of 1 MiB or more grows, and copies the block when the room is used up. musl moves the pages with `mremap` and copies nothing. Growing a block to 500 MB in 4 MB steps takes 1.2 s against 0.24, to 100 MB in 1 MB steps 160 ms against 46, and to 10 MB in 64 KB steps 27 ms against 5.
+- **Recommendation:** Build nothing until the points below are shown. A trial that allocated the new block with the same reserve and moved the old pages into it with `mremap(MREMAP_MAYMOVE | MREMAP_FIXED | MREMAP_DONTUNMAP)` took 251 ms, 51 and 14, with a reserve of an eighth 260 ms, 44 and 6. It takes pages away from under the allocator, whose record of what is mapped, committed and zero must stay true, and a mistake there corrupts memory without a sign. Show first:
+  - the freed block's pages read as zero or are never counted as zero, and its commit and purge bits still hold, in an arena and in a mapping of its own;
+  - memory locked with `mlock` or `mlockall`, huge pages, guard pages and a kernel older than 5.7, which has no `MREMAP_DONTUNMAP` for private memory, all fall back to the copy;
+  - the shadow memory of the address and thread checkers follows the move, or those programs copy;
+  - a failed move leaves both blocks whole, also when the process has reached its limit of mappings;
+  - a check fails if an allocator update changes any record that the move relies on.
+- **Fix with:** none
+- **Effort:** L
+
 ### CRAB-76 · P3 · Every program that allocates starts later than with musl
 
 - **Area:** Allocator startup

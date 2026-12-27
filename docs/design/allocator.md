@@ -61,6 +61,37 @@ then each aligned request maps too much and trims it. That made 40 MiB blocks
 with a large alignment 14 to 17 percent slower and added four system calls to
 the start of every program.
 
+### A large block that grows
+
+Upstream's `realloc` allocates, copies and frees whenever a block outgrows its
+pages, so a buffer that grows in small steps is copied at nearly every step.
+musl's allocator moves the pages of a large block with `mremap` instead. The C
+wrapper in `libc/src/allocator_mimalloc.rs` therefore asks for a quarter more
+than `realloc` was given when a block of 1 MiB or more grows. Every other
+entry, a first `realloc` from null and a block that shrinks keep their exact
+size. Where the larger request fails or has no valid size, the wrapper asks for
+the exact one before it reports `ENOMEM`.
+
+| Growth | Before | With the reserve | musl |
+| --- | --- | --- | --- |
+| to 10 MB in 64 KB steps | 36 ms | 27 ms | 5 ms |
+| to 100 MB in 1 MB steps | 330 ms | 160 ms | 46 ms |
+| to 300 MB in 256 KB steps | 4,403 ms | 659 ms | 144 ms |
+| to 500 MB in 4 MB steps | 8,498 ms | 1,212 ms | 241 ms |
+
+These are medians of three on one x86-64 machine. For the last row an eighth
+instead of a quarter took 1,700 ms, and a half 930 ms with twice the reserve.
+
+The reserve is memory that nothing has touched, so it costs addresses and no
+pages. The peak falls, because fewer old copies wait to be given back: from
+1,067 to 948 MiB for one block of 300 MiB, and from 971 to 872 MiB for 64
+threads with 5 MiB each. A block can keep up to a quarter more memory only when
+its reserve lies on pages that the allocator held already. A block that shrinks
+below half of what it holds is still copied to a smaller one.
+[compat/realloc-growth](../../compat/realloc-growth/run.sh) checks all of this
+on x86-64 and arm64. Moving the pages would be faster again; CRAB-78 says what
+that needs.
+
 ### Fork with the C backend
 
 Upstream v3.5.0 has no fork handling. Its locks are ordinary mutexes, so a
