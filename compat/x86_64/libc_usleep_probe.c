@@ -133,8 +133,10 @@ static int raw_replace_action(const struct kernel_sigaction *action,
 
 static int raw_arm_alarm(unsigned long microseconds)
 {
+    /* Repeats, so a signal that comes before the sleep begins isn't the only one. */
     const struct raw_itimerval timer = {
-        { 0, 0 },
+        { (long)(microseconds / 1000000UL),
+          (long)(microseconds % 1000000UL) },
         { (long)(microseconds / 1000000UL),
           (long)(microseconds % 1000000UL) },
     };
