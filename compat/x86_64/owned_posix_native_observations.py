@@ -90,6 +90,16 @@ def keys(value, expected, description):
     return value
 
 
+def below(path, parent):
+    """The names that lead from parent to path, or None outside it.
+
+    The same answer as is_relative_to and relative_to, which build every parent
+    of the path. One report asks this hundreds of thousands of times.
+    """
+    names, start = path.parts, parent.parts
+    return names[len(start):] if names[:len(start)] == start else None
+
+
 def physical(path, *, directory=False):
     path = Path(path)
     require('..' not in path.parts, 'physical path has parent traversal')
@@ -148,22 +158,24 @@ class Reader:
 
     def recorded(self, path):
         path = Path(path).absolute()
-        require(path.is_relative_to(self.root) and '..' not in path.parts, 'recorded artifact escapes checkout')
-        return str(self.mount / path.relative_to(self.root))
+        names = below(path, self.root)
+        require(names is not None and '..' not in names, 'recorded artifact escapes checkout')
+        return str(self.mount.joinpath(*names))
 
     def local(self, value, *, within=None):
         require(isinstance(value, str) and str(Path(value)) == value and '..' not in Path(value).parts,
                 'invalid recorded artifact path')
         path = Path(value)
-        require(path.is_relative_to(self.mount), 'recorded artifact is outside source mount')
-        result = self.root / path.relative_to(self.mount)
-        require(result.is_relative_to(within or self.leaf), 'recorded artifact escapes its evidence owner')
+        names = below(path, self.mount)
+        require(names is not None, 'recorded artifact is outside source mount')
+        result = self.root.joinpath(*names)
+        require(below(result, within or self.leaf) is not None, 'recorded artifact escapes its evidence owner')
         return physical(result)
 
     def artifact(self, value, *, within=None, raw=False):
         path = self.local(value['path'], within=within)
         data = read_bytes(path)
-        identity = self._identity(path, data, source=not path.is_relative_to(self.leaf), raw=raw)
+        identity = self._identity(path, data, source=below(path, self.leaf) is None, raw=raw)
         same(value, {'path': self.recorded(path), 'sha256': identity['sha256']}, 'retained artifact')
         return identity
 
@@ -191,7 +203,9 @@ class Reader:
         return self._identity(path, read_bytes(path), source=source, raw=raw)
 
     def _identity(self, path, data, *, source=False, raw=False):
-        result = {'path': Path(path).relative_to(self.root if source else self.leaf).as_posix(),
+        names = below(Path(path), self.root if source else self.leaf)
+        require(names is not None, 'artifact is outside its evidence owner')
+        result = {'path': '/'.join(names),
                   'sha256': hashlib.sha256(data).hexdigest(), 'byte_length': len(data)}
         if raw:
             result['base64'] = base64.b64encode(data).decode('ascii')

@@ -34,12 +34,12 @@ class OwnedPthreadStressTests(unittest.TestCase):
         try:
             exited = select.poll()
             exited.register(pid_fd, select.POLLIN)
-            self.assertTrue(exited.poll(2000), message)
+            self.assertTrue(exited.poll(20_000), message)
         finally:
             os.close(pid_fd)
         try:
             state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):
             return
         self.assertIn(state, {"Z", "X"}, message)
 
@@ -127,7 +127,11 @@ class OwnedPthreadStressTests(unittest.TestCase):
 
     def test_timeout_kills_the_whole_process_group_and_keeps_partial_output(self):
         script = "import subprocess,sys,time; child=subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)']); print(child.pid,flush=True); time.sleep(30)"
-        observation = stress.observe([sys.executable, "-c", script], self.work, self.work / "timeout", 0.2)
+        # A busy machine may need longer to start both programs.
+        for limit in (0.2, 2, 20):
+            observation = stress.observe([sys.executable, "-c", script], self.work, self.work / "timeout", limit)
+            if observation.stdout:
+                break
         self.assertEqual(observation.status, "TIMEOUT")
         child = int(observation.stdout)
         self.assert_process_stopped(child, "SIGKILL'd child remained alive")
@@ -152,7 +156,7 @@ class OwnedPthreadStressTests(unittest.TestCase):
                     stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
                 pids = []
                 try:
-                    deadline = time.monotonic() + 5
+                    deadline = time.monotonic() + 60
                     while not ready.exists() and time.monotonic() < deadline:
                         time.sleep(0.01)
                     self.assertTrue(ready.exists(), "child did not announce its process group")

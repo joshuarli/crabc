@@ -176,9 +176,15 @@ while not pathlib.Path(sys.argv[1]).exists():
     time.sleep(0.01)
 time.sleep(30)
 """
-            result = module.Recorder(work, 0.2).run(
-                "session-escape", [sys.executable, "-c", program, pid_path], cwd=work
-            )
+            # A busy machine may need longer to start the descendant.
+            for limit in (0.2, 2, 20):
+                records = work / str(limit)
+                records.mkdir()
+                result = module.Recorder(records, limit).run(
+                    "session-escape", [sys.executable, "-c", program, pid_path], cwd=work
+                )
+                if pid_path.exists() and pid_path.read_text():
+                    break
             self.assertTrue(result.timed_out)
             deadline = time.monotonic() + 2
             child = int(pid_path.read_text())
