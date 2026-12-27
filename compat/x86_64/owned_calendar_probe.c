@@ -9,6 +9,9 @@
 #include <limits.h>
 #include <unistd.h>
 #include <pthread.h>
+#include <sys/prctl.h>
+#include <sys/syscall.h>
+#include <sys/wait.h>
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "calendar:%d errno=%d\n", __LINE__, errno); exit(1); } } while (0)
 /* Fixed records exclude pointers/padding and retain the full observable tm. */
@@ -149,6 +152,31 @@ static void *timezone_setup_worker(void *unused) {
         value.tm_isdst == 0 && value.tm_hour == 19);
     return NULL;
 }
+/* Nobody else waits for the timezone, so no conversion wakes anyone. The child
+ * dies at its first futex call. */
+static void conversions_without_wakes(void) {
+    pid_t child = fork(); CHECK(child >= 0);
+    if (!child) {
+        /* Linux 5.10 seccomp/filter UAPI, local to this fixture. */
+        struct instruction { unsigned short code; unsigned char yes, no; unsigned int value; };
+        struct program { unsigned short length; struct instruction *instructions; };
+        struct instruction instructions[] = {
+            { 0x20, 0, 0, 0 }, { 0x15, 0, 1, SYS_futex },
+            { 0x06, 0, 0, 0x80000000 }, { 0x06, 0, 0, 0x7fff0000 },
+        };
+        struct program filter = { sizeof instructions / sizeof *instructions, instructions };
+        if (syscall(SYS_prctl, PR_SET_NO_NEW_PRIVS, 1L, 0L, 0L, 0L) ||
+            syscall(SYS_seccomp, 1L, 0L, &filter)) _exit(2);
+        time_t now = 1609459200; struct tm tm; char text[64];
+        tzset();
+        if (!localtime_r(&now, &tm) || mktime(&tm) != now ||
+            !strftime(text, sizeof text, "%c %Z", &tm)) _exit(3);
+        _exit(0);
+    }
+    int status;
+    CHECK(waitpid(child, &status, 0) == child);
+    CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+}
 int main(int argc, char **argv) {
     CHECK(argc == 2); /* Private TZif pathname, never a shared fixture. */
     pthread_t setup;
@@ -206,6 +234,7 @@ int main(int argc, char **argv) {
     CHECK(utc && utc != localtime(&epoch));
     char *shared = asctime(utc);
     CHECK(shared && !strcmp(shared, "Thu Jan  1 00:00:00 1970\n") && ctime(&epoch) == shared);
+    conversions_without_wakes();
     pthread_t threads[2];
     CHECK(!pthread_create(threads, NULL, calendar_worker, NULL));
     CHECK(!pthread_create(threads+1, NULL, calendar_worker, NULL));

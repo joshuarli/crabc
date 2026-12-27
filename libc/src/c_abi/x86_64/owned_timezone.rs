@@ -13,7 +13,7 @@
 
 use core::{ffi::{c_char, c_int, c_long}, ptr,
     sync::atomic::{AtomicI32, Ordering}};
-use super::{environment, errno, raw_syscall as sys, startup_security, timegm};
+use super::{environment, errno, musl_lock, raw_syscall as sys, startup_security, timegm};
 
 #[no_mangle]
 pub static mut __timezone: c_long = 0;
@@ -47,17 +47,13 @@ struct ZoneFile {
 struct TimezoneGuard;
 impl TimezoneGuard {
     fn acquire() -> Self {
-        while LOCK.compare_exchange(0, 1, Ordering::Acquire, Ordering::Relaxed).is_err() {
-            unsafe { sys::syscall4(sys::SYS_FUTEX, LOCK.as_ptr() as i64, 128, 1, 0); }
-        }
+        musl_lock::lock(&LOCK);
         Self
     }
 }
 impl Drop for TimezoneGuard {
-    fn drop(&mut self) {
-        LOCK.store(0, Ordering::Release);
-        unsafe { sys::syscall3(sys::SYS_FUTEX, LOCK.as_ptr() as i64, 129, 1); }
-    }
+    // Wakes only when a thread waits: every localtime and mktime runs this.
+    fn drop(&mut self) { musl_lock::unlock(&LOCK); }
 }
 /// Acquire the __timezone_lockptr position after stdio/syslog in musl fork order.
 /// # Safety
