@@ -143,6 +143,62 @@ class SysTimeDirectHeaderAbiTests(unittest.TestCase):
                     finally:
                         header.write_text(original, encoding="utf-8")
 
+    @unittest.skipUnless(
+        platform.system() == "Linux" and platform.machine() in ("x86_64", "amd64"),
+        "real C++ project-header compiler evidence requires native Linux x86-64",
+    )
+    def test_cxx_hidden_futimes_probe_depends_on_name_visibility_not_signature(self) -> None:
+        env = os.environ.copy()
+        for key in ("CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "LIBRARY_PATH",
+                    "GCC_EXEC_PREFIX", "GCC_SPECS", "COMPILER_PATH"):
+            env.pop(key, None)
+        env["LC_ALL"] = "C"
+        compiler = "/usr/bin/gcc"
+        builtin = Path(subprocess.run(
+            [compiler, "-print-file-name=include"], env=env, check=True,
+            capture_output=True, text=True,
+        ).stdout.strip())
+        self.assertTrue(builtin.is_absolute() and builtin.is_dir(), builtin)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def compile_hidden(include: Path) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    [compiler, "-x", "c++", "-std=c++17", "-nostdinc++", "-nostdinc",
+                     "-I", str(include), "-isystem", str(builtin), "-H", "-fno-builtin",
+                     "-U_GNU_SOURCE", "-DCRABC_SYS_TIME_REQUIRE_GNU_BSD_HIDDEN",
+                     "-c", "-o", str(root / "hidden.o"), str(CXX_PROBE)],
+                    env=env, capture_output=True, text=True, check=False,
+                )
+
+            hidden = compile_hidden(ROOT / "include")
+            self.assertNotEqual(hidden.returncode, 0, hidden.stdout)
+            self.assertIn("'futimes' was not declared", hidden.stderr)
+            self.assertNotIn("invalid conversion", hidden.stderr)
+
+            include = root / "include"
+            shutil.copytree(ROOT / "include", include)
+            header = include / "sys/time.h"
+            original = header.read_text(encoding="utf-8")
+            anchor = "int gettimeofday(struct timeval *__restrict, void *__restrict);"
+            self.assertEqual(original.count(anchor), 1)
+            for result_type in ("int", "long"):
+                with self.subTest(result_type=result_type):
+                    # C++-only strict-profile leaks must make the probe compile
+                    # even if the exposed function has an incorrect return type.
+                    leak = (
+                        "\n#if defined(__cplusplus) && !defined(_GNU_SOURCE) && !defined(_BSD_SOURCE)\n"
+                        f"{result_type} futimes(int, const struct timeval [2]);\n#endif"
+                    )
+                    try:
+                        header.write_text(original.replace(anchor, anchor + leak), encoding="utf-8")
+                        result = compile_hidden(include)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertIn(str(header), result.stderr)
+                    finally:
+                        header.write_text(original, encoding="utf-8")
+
     def test_dispatcher_exposes_the_direct_sys_time_header_gate(self) -> None:
         assert_header_abi_dispatches(
             self, ROOT, "sys-time-direct", "run_sys_time_direct_header_abi.sh"
