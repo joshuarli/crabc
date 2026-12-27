@@ -110,6 +110,14 @@ static int required_tolower = _tolower('A');
 static int required_toupper = _toupper('a');
 #endif
 
+/* A single declaration leak must not be masked by another absent name. */
+#if defined(CRABC_REQUIRE_ISASCII_HIDDEN)
+typedef __typeof__(&isascii) crabc_hidden_isascii;
+#endif
+#if defined(CRABC_REQUIRE_TOASCII_HIDDEN)
+typedef __typeof__(&toascii) crabc_hidden_toascii;
+#endif
+
 /* Musl intentionally exposes the fast-path implementation only to C. */
 #if defined(CRABC_REQUIRE_C_FAST_CTYPE_HIDDEN)
 #ifdef __isspace
