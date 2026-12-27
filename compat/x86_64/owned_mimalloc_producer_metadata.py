@@ -443,13 +443,13 @@ def _validate_contract(value: object) -> dict[str, Any]:
     require(static_flags == [
         "-nostdinc", "-isystem", "$CRABC_SOURCE/include", "-fPIC", "-ftls-model=initial-exec",
         "-fstack-protector-strong", "-DMI_PRIM_HAS_PROCESS_ATTACH=1",
-        "-Dmmap=__mmap", "-Dmadvise=__madvise", "-Dmremap=__mremap", "-Dmprotect=__mprotect",
+        "-Dmmap=__crabc_allocator_mmap", "-Dmadvise=__madvise", "-Dmremap=__mremap", "-Dmprotect=__mprotect",
         "-ffile-prefix-map=$CRABC_SOURCE=/crabc",
     ], "static allocator build flags differ")
     require(shared_flags == [
         "-nostdinc", "-isystem", "$SOURCE/include", "-fPIC", "-ftls-model=initial-exec",
         "-fstack-protector-strong", "-DMI_PRIM_HAS_PROCESS_ATTACH=1",
-        "-Dmmap=__mmap", "-Dmadvise=__madvise", "-Dmremap=__mremap", "-Dmprotect=__mprotect",
+        "-Dmmap=__crabc_allocator_mmap", "-Dmadvise=__madvise", "-Dmremap=__mremap", "-Dmprotect=__mprotect",
         "-ffile-prefix-map=$SOURCE=/crabc",
     ], "shared allocator build flags differ")
     lifecycle = mapping(

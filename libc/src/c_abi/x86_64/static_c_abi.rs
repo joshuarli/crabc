@@ -995,6 +995,12 @@ mod allocator_mimalloc_lifecycle;
 ))]
 #[path = "allocator_fork_gate.rs"]
 mod allocator_fork_gate;
+#[cfg(all(
+    crabc_owned_mimalloc_lifecycle,
+    not(feature = "native-mimalloc-shadow"),
+))]
+#[path = "allocator_address_hint.rs"]
+mod allocator_address_hint;
 
 // The allocator is opt-in until the complete x86 runtime can own its C
 // backend and lifecycle. Its C contract is shared verbatim with AArch64; only

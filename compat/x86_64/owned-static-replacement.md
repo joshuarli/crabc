@@ -119,7 +119,8 @@ position back, and so does the owned scanner (`unread_scanned_byte`), so
 and requires that no allocation from process start reaches it: musl's
 allocator maps through its internal `__mmap`, and the builders compile the C
 mimalloc backend with the same `mmap`/`madvise`/`mremap`/`mprotect`
-redirection (`MIMALLOC_INTERNAL_VM_C_FLAGS`). Musl frees individual mappings
+redirection (`MIMALLOC_INTERNAL_VM_C_FLAGS`), its `mmap` by way of the
+wrapper in `allocator_address_hint.rs`. Musl frees individual mappings
 through the public `munmap`, and so does the backend.
 
 ## Standard I/O roles
