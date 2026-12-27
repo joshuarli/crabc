@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 72
+Next: 73
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -81,6 +81,15 @@ Next: 72
 - **Problem:** 9 of 418 hosted lint runs stopped at "could not compile" for some `crabc-mimalloc` test. Run 52008205489 names the signal, SIGBUS. `kache` itself died: when the compiler dies of a signal, `kache` exits with status 1 instead. The only file it maps that can change is the shared part of its SQLite index, `index.db-shm`, and the first process that opens the index cuts that file to 3 bytes. Hosted lint now runs without `kache`. Other hosted jobs and local builds still use it.
 - **Recommendation:** Reproduce it in the `kache` repository with many processes that open one new index at once. Look for a second open of `index.db-shm` in one process, which drops the POSIX locks that keep the file from being cut while others map it.
 - **Fix with:** lifecycle-concurrency
+- **Effort:** M
+
+### CRAB-72 · P2 · An ordinary `LANG` turns UTF-8 off
+
+- **Area:** Scope decision · locale
+- **Where:** libc/src/c_abi/x86_64/locale_multibyte.rs (`named_locale_mode`), libc/src/c_abi/x86_64/locale_objects.rs (`newlocale`), compat/x86_64/owned-locale-environment.md
+- **Problem:** With `LANG=en_US.UTF-8`, `setlocale(LC_ALL, "")` returns null and the program stays in the ASCII C locale: `MB_CUR_MAX` is 1, `nl_langinfo(CODESET)` is `ASCII`, and `é` reads as one byte at a time. In pinned musl the same call returns `en_US.UTF-8` with `MB_CUR_MAX` 4 and `UTF-8`. `de_DE`, `en_US.utf8` and `LC_CTYPE=en_US.UTF-8` behave the same way. Only an unset `LANG`, `C`, `POSIX` and `C.UTF-8` work. The documents call this the fixed locale profile, so it is on purpose, but most systems set such a `LANG`. In a comparison of 760 answers from system calls, limits, names and error paths, this was the only difference from musl.
+- **Recommendation:** This needs a scope decision by the owner. Either take any other name as musl does, with the C.UTF-8 data under the given name, or state in `docs/scope.md` that a program needs `LANG=C.UTF-8`.
+- **Fix with:** none
 - **Effort:** M
 
 ### CRAB-70 · P3 · Alpine's BusyBox can't start with Crabc
