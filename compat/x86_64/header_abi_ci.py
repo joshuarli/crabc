@@ -42,6 +42,12 @@ CASE_INPUTS = {
         "compat/x86_64/memory_locking_header_abi_probe.cpp",
         "compat/x86_64/tests/test_memory_locking_header_abi.py",
     }),
+    "stdio-permanent-fileno": frozenset({
+        "compat/x86_64/run_stdio_permanent_fileno_header_abi.sh",
+        "compat/x86_64/stdio_permanent_fileno_header_abi_probe.c",
+        "compat/x86_64/stdio_permanent_fileno_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_stdio_permanent_fileno_header_abi.py",
+    }),
     "syncfs": frozenset({
         "compat/x86_64/run_syncfs_header_abi.sh",
         "compat/x86_64/syncfs_header_abi_probe.c",
