@@ -1067,12 +1067,12 @@ pub fn exchange_with_transport(
 /// Opaque length of a question-correlated DNS reply for the private x86 C
 /// resolver callback seam.
 ///
-/// This proves only that the header and exact echoed question matched and that
+/// This proves only that the header and the echoed question matched and that
 /// a complete UDP datagram or complete TCP frame was received. It does not
 /// assert that every declared resource record fits. The x86 C lookup,
 /// reverse PTR lookup, and raw resolver callers use their source-shaped
 /// callback parsers to retain a complete answer prefix before a late malformed
-/// record. It deliberately keeps the core's stronger exact-question
+/// record. It deliberately keeps the core's stronger question
 /// correlation, and is not a public DNS parsing interface.
 #[doc(hidden)]
 pub struct QuestionMatchedReply {
