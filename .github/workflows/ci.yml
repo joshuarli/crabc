@@ -103,16 +103,22 @@ jobs:
         run: |
           scripts/lanes/rust-check.sh cargo fetch --locked
           PYTHONPATH=compat/allocator python3 -B -c 'import perf_x86_64 as perf; perf.fetch_archive(perf.load_pin(), offline=False)'
+      # First, because the image's root user then owns the folder of the runs.
+      - name: The test files that need a host
+        run: python3 -B scripts/test_python.py --all --host-only --jobs 4
       - name: Every test file that runs in the pinned image
+        if: ${{ !cancelled() }}
         run: scripts/lanes/rust-check.sh python3 -B scripts/test_python.py --all --jobs 4
       - name: The ones that need the image without a network
         if: ${{ !cancelled() }}
         run: >-
           CRABC_RUST_CHECK_NETWORK=none scripts/lanes/rust-check.sh
           python3 -B scripts/test_python.py --module compat/x86_64/tests/test_owned_resolver_cancellation_reply_order.py
-      - name: The ones that need a host
-        if: ${{ !cancelled() }}
-        run: python3 -B scripts/test_python.py --all --host-only --jobs 4
+      - name: What the failed ones printed
+        if: failure()
+        run: >-
+          sudo grep -rlE '^(ERROR|FAIL|FAILED|[A-Za-z]*Error)\b' --include='std*.log' .work/python-test-runs/*/modules
+          | xargs -r sudo tail -n 60
   standalone-checks:
     name: standalone libc checks
     runs-on: ubuntu-26.04
