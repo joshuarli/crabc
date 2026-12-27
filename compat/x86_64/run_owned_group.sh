@@ -38,7 +38,7 @@ chmod a+rx "$work"
 printf 'owned group evidence: %s\n' "$work"
 
 readonly cases=(
-    lookup duplicate-cursor ranges enumeration stream output memberships memberships-missing
+    refresh-interleaved lookup duplicate-cursor ranges enumeration stream output memberships memberships-missing
     memberships-not-directory initgroups missing directory not-directory
     read-error open-error local-only
     threads fork cancellation allocation

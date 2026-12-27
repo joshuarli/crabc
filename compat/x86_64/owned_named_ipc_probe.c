@@ -336,7 +336,7 @@ int main(int argc,char **argv) {
     namespace_rules(); shared_namespace_and_lifetime(); permissions_and_precedence();
     unlink_with_forked_mappings(); races_and_fork(); saturation_and_reuse();
     contended_fork(); blocked_cancellation(); failed_mapping_cleanup();
-    sysv_shared_memory();
+    sysv_shared_memory(); ordinary_lifetimes();
     pthread_t thread; void *result; CHECK(pthread_create(&thread,NULL,pending_cancel,NULL)==0);
     CHECK(pthread_join(thread,&result)==0 && result==PTHREAD_CANCELED && cancellation_completed==1);
     puts("owned-named-ipc-ok");

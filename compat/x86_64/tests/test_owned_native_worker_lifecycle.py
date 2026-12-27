@@ -107,7 +107,7 @@ class OwnedNativeWorkerLifecycleTests(unittest.TestCase):
         cases = [arguments[i+1].split('=')[0] for i, item in enumerate(arguments) if item == '--case']
         modes = ('oracle', 'static', 'static-pie', 'kernel-pie', 'direct-pie', 'kernel-non-pie', 'direct-non-pie')
         for mode in modes:
-            for scenario in ('main', 'final', 'deferred', 'tsd-four'):
+            for scenario in ('main', 'final', 'deferred', 'tsd-four', 'cancel-state'):
                 self.assertIn(mode + '-' + scenario, cases)
 
 

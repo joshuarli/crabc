@@ -32,6 +32,9 @@ zero/short timeouts returning EAGAIN, invalid `tv_nsec` returning EINVAL, and
 EINTR restart after an unselected handled signal interrupts `sigtimedwait` or
 `sigwait`. Its cancellation behavior stays with `io-cancellation`.
 
+The additional `ordinary-lifecycle` scenario follows one handler through
+`raise`, `sigqueue`, and a blocked then released signal, on an alternate stack.
+
 The existing `pthread-signal` and `posix-timers` cases remain additional positive
 evidence for worker and timer delivery. Signal operations used by spawn, process,
 PTY, fcntl, and other cases remain supporting evidence as described in
