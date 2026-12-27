@@ -17,6 +17,15 @@ static_assert(offsetof(struct timespec, tv_sec) == 0, "timespec tv_sec");
 static_assert(offsetof(struct timespec, tv_nsec) == 8, "timespec tv_nsec");
 static_assert(sizeof(struct itimerspec) == 32, "x86 itimerspec size");
 static_assert(sizeof(struct tm) == 56, "x86 tm size");
+static_assert(offsetof(struct tm, tm_sec) == 0, "tm layout offset: tm_sec");
+static_assert(offsetof(struct tm, tm_min) == 4, "tm layout offset: tm_min");
+static_assert(offsetof(struct tm, tm_hour) == 8, "tm layout offset: tm_hour");
+static_assert(offsetof(struct tm, tm_mday) == 12, "tm layout offset: tm_mday");
+static_assert(offsetof(struct tm, tm_mon) == 16, "tm layout offset: tm_mon");
+static_assert(offsetof(struct tm, tm_year) == 20, "tm layout offset: tm_year");
+static_assert(offsetof(struct tm, tm_wday) == 24, "tm layout offset: tm_wday");
+static_assert(offsetof(struct tm, tm_yday) == 28, "tm layout offset: tm_yday");
+static_assert(offsetof(struct tm, tm_isdst) == 32, "tm layout offset: tm_isdst");
 static_assert(offsetof(struct tm, tm_gmtoff) == 40, "tm_gmtoff");
 static_assert(offsetof(struct tm, tm_zone) == 48, "tm_zone");
 

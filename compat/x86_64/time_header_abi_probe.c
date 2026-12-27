@@ -31,6 +31,13 @@ _Static_assert(offsetof(struct itimerspec, it_value) == 16,
 
 _Static_assert(sizeof(struct tm) == 56, "x86 tm size");
 _Static_assert(offsetof(struct tm, tm_sec) == 0, "tm_sec");
+_Static_assert(offsetof(struct tm, tm_min) == 4, "tm layout offset: tm_min");
+_Static_assert(offsetof(struct tm, tm_hour) == 8, "tm layout offset: tm_hour");
+_Static_assert(offsetof(struct tm, tm_mday) == 12, "tm layout offset: tm_mday");
+_Static_assert(offsetof(struct tm, tm_mon) == 16, "tm layout offset: tm_mon");
+_Static_assert(offsetof(struct tm, tm_year) == 20, "tm layout offset: tm_year");
+_Static_assert(offsetof(struct tm, tm_wday) == 24, "tm layout offset: tm_wday");
+_Static_assert(offsetof(struct tm, tm_yday) == 28, "tm layout offset: tm_yday");
 _Static_assert(offsetof(struct tm, tm_isdst) == 32, "tm_isdst");
 _Static_assert(offsetof(struct tm, tm_gmtoff) == 40, "tm_gmtoff");
 _Static_assert(offsetof(struct tm, tm_zone) == 48, "tm_zone");

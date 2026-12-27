@@ -90,6 +90,12 @@ CASE_INPUTS = {
         "compat/x86_64/temporary_names_header_abi_probe.cpp",
         "compat/x86_64/tests/test_temporary_names_header_abi.py",
     }),
+    "time": frozenset({
+        "compat/x86_64/run_time_header_abi.sh",
+        "compat/x86_64/time_header_abi_probe.c",
+        "compat/x86_64/time_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_time_header_abi.py",
+    }),
     "timeval-transitive": frozenset({
         "compat/x86_64/run_timeval_transitive_header_abi.sh",
         "compat/x86_64/timeval_transitive_header_abi_probe.c",
