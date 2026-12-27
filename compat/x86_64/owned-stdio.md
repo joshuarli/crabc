@@ -25,10 +25,11 @@ policy. Separate memory and cookie streams compose allocator calls, callback
 TLS and nested stream writes on the main thread and a joined worker.
 
 Until the first `pthread_create`, a stream lock is a plain load and store, as
-in musl's unlocked single-thread path. The object checks that `fgetc` then costs
-less CPU time than in the same process after its first thread (x86-64 only),
-and that a first thread started inside a stream callback is woken when it waits
-for that stream.
+in musl's unlocked single-thread path. The object steps through `fgetc` with the
+trap flag (x86-64 only): it runs no atomic instruction before the first thread,
+and at least one in the same process after it. The object also checks that a
+first thread started inside a stream callback is woken when it waits for that
+stream.
 
 The component excludes wide printf/scanf grammar, arbitrary locale maps,
 legacy encodings and general stdio completion.
