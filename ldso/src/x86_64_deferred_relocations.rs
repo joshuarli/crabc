@@ -36,7 +36,7 @@ impl PendingRelocations {
 /// valid. Only initial modules have retained initial-exec TLS placement.
 pub(in super::super) unsafe fn relocate_new(objects: &[Object], indices: &[usize], first_new: usize,
     static_tls_count: usize, lazy: bool,
-    #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+    #[cfg(crabc_general_initial_tls_materialization_v1)]
     descriptors: &mut [*mut [usize; 2]],
 ) -> Option<PendingRelocations> {
     if first_new == 0 || first_new > objects.len() || indices.iter().any(|index| *index >= objects.len()) { return None; }
@@ -61,7 +61,7 @@ pub(in super::super) unsafe fn relocate_new(objects: &[Object], indices: &[usize
     let mut start = 0;
     for (owner, &end) in (first_new..objects.len()).zip(ends.iter()) {
         let object = &objects[owner];
-        #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+        #[cfg(crabc_general_initial_tls_materialization_v1)]
         let mut descriptor_index = 0usize;
         for &word in &words[start..end] {
             let PreparedWord { address, offset, kind, symbol, addend, value } = word;
@@ -69,7 +69,7 @@ pub(in super::super) unsafe fn relocate_new(objects: &[Object], indices: &[usize
                 pending.push(DeferredRelocation { owner, offset, kind, symbol, addend })?;
                 continue;
             };
-            #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+            #[cfg(crabc_general_initial_tls_materialization_v1)]
             if kind == R_X86_64_TLSDESC {
                 // SAFETY: Preflight validated the relocation and symbol scope.
                 if let Some(coordinates) = unsafe { dynamic_tlsdesc_coordinates(
@@ -131,9 +131,8 @@ pub(in super::super) unsafe fn diagnose_new<'a>(objects: &'a [Object], indices: 
                 let name = if symbol == 0 { &[][..] } else { unsafe { symbol_name(object, symbol) }.unwrap_or(&[]) };
                 let mut definer = None;
                 if symbol != 0 {
-                    let tls = matches!(kind, R_X86_64_DTPMOD64 | R_X86_64_DTPOFF64 | R_X86_64_TPOFF64);
-                    #[cfg(target_arch = "aarch64")]
-                    let tls = tls || kind == R_X86_64_TLSDESC;
+                    let tls = matches!(kind, R_X86_64_DTPMOD64 | R_X86_64_DTPOFF64 | R_X86_64_TPOFF64
+                        | R_X86_64_TLSDESC);
                     match unsafe { lookup_result(&scope, objects, owner, symbol, tls, kind == R_COPY, kind == R_X86_64_JUMP_SLOT) } {
                         Some(SymbolLookup::MissingStrong) => {
                             if deferrable && matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT) { continue; }
@@ -149,16 +148,8 @@ pub(in super::super) unsafe fn diagnose_new<'a>(objects: &'a [Object], indices: 
                         return Some(RelocationFailure::InitialExecTls { owner, symbol: name, definer: module });
                     }
                 }
-                #[cfg(target_arch = "x86_64")]
                 if !matches!(kind, R_64 | R_X86_64_PC32 | R_COPY | R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT | R_X86_64_RELATIVE
-                    | R_X86_64_DTPMOD64 | R_X86_64_DTPOFF64 | R_X86_64_TPOFF64)
-                {
-                    return Some(RelocationFailure::UnsupportedType { owner, kind });
-                }
-                #[cfg(target_arch = "aarch64")]
-                if !matches!(kind, R_64 | R_X86_64_PC32 | R_COPY | R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT | R_X86_64_RELATIVE
-                    | R_X86_64_DTPMOD64 | R_X86_64_DTPOFF64 | R_X86_64_TPOFF64)
-                    && kind != R_X86_64_TLSDESC
+                    | R_X86_64_DTPMOD64 | R_X86_64_DTPOFF64 | R_X86_64_TPOFF64 | R_X86_64_TLSDESC)
                 {
                     return Some(RelocationFailure::UnsupportedType { owner, kind });
                 }
@@ -289,7 +280,7 @@ mod tests {
         provider.symbol(1, 2, 1, 0, 1, 0x1010, 1);
         let objects = [main.object(false), plugin.object(true), provider.object(true)];
         let pending = unsafe { relocate_new(&objects[..2], &[0, 1], 1, 0, true,
-            #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+            #[cfg(crabc_general_initial_tls_materialization_v1)]
             &mut [core::ptr::null_mut(); 2]) }.unwrap();
         assert_eq!(pending.count, 1);
         assert_eq!(plugin.data[0], 0xfeed);
@@ -323,7 +314,7 @@ mod tests {
             plugin.rela(0x1008, kind, 1, 0);
             let objects = [main.object(false), Object { bind_now, ..plugin.object(true) }];
             assert!(unsafe { relocate_new(&objects, &[0, 1], 1, 0, true,
-                #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+                #[cfg(crabc_general_initial_tls_materialization_v1)]
                 &mut [core::ptr::null_mut(); 2]) }.is_none());
             assert_eq!(plugin.data[0], 0xfeed);
         }
@@ -369,7 +360,7 @@ mod tests {
             relro_virtual_address: 0x1000, relro_byte_len: PAGE, ..plugin.object(true)
         }, provider.object(true)];
         let pending = unsafe { relocate_new(&objects[..2], &[0, 1], 1, 0, true,
-            #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+            #[cfg(crabc_general_initial_tls_materialization_v1)]
             &mut [core::ptr::null_mut(); 2]) }.unwrap();
         assert!(unsafe { apply_relro(&objects[1]) }.is_some());
         assert!(unsafe { write_faults(address) });

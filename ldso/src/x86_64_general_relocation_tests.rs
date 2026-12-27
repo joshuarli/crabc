@@ -745,7 +745,7 @@ unsafe fn relocate_runtime(
     // SAFETY: These fixtures own their new mappings and use no dynamic TLS descriptors.
     unsafe { deferred::relocate_new(
         objects, indices, first_new, static_tls_count, false,
-        #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+        #[cfg(crabc_general_initial_tls_materialization_v1)]
         &mut [],
     ) }
 }
@@ -1021,10 +1021,10 @@ fn runtime_pc32_relocation_commits_four_bytes_only_after_all_new_objects_preflig
     first.rela(0x1001, R_X86_64_PC32, 1, -4);
     late.rela(0x1000 + IMAGE_DATA_BYTES as u64 - 2, R_X86_64_PC32, 0, 0);
     let objects = [main.object(false), first.object(true), late.object(true)];
-    assert!(unsafe { deferred::relocate_new(&objects, &[0, 1, 2], 1, 0, false, #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))] &mut []) }.is_none());
+    assert!(unsafe { deferred::relocate_new(&objects, &[0, 1, 2], 1, 0, false, #[cfg(crabc_general_initial_tls_materialization_v1)] &mut []) }.is_none());
     assert_eq!(first.data[0], 0xaabbccdd11223344);
 
-    assert!(unsafe { deferred::relocate_new(&objects[..2], &[0, 1], 1, 0, false, #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))] &mut []) }.is_some());
+    assert!(unsafe { deferred::relocate_new(&objects[..2], &[0, 1], 1, 0, false, #[cfg(crabc_general_initial_tls_materialization_v1)] &mut []) }.is_some());
     let displacement = (main.object(false).base + 0x1000).wrapping_sub(4)
         .wrapping_sub(first.object(true).base + 0x1001) as u32;
     let mut expected = 0xaabbccdd11223344u64.to_le_bytes();
@@ -1503,7 +1503,21 @@ fn initial_exec_and_dynamic_offsets_share_retained_module_coordinates_and_checke
     assert!(unsafe { word_value(&scope, &objects, 0, R_X86_64_TPOFF64, 1, 0) }.is_none());
 }
 
-#[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+/// Enter a descriptor's resolver as compiled code does: the descriptor's
+/// address goes in, and comes back out as an offset, in one register.
+#[cfg(crabc_general_initial_tls_materialization_v1)]
+unsafe fn call_descriptor(descriptor: *const usize) -> usize {
+    let mut register = descriptor as usize;
+    unsafe {
+        #[cfg(target_arch = "x86_64")]
+        core::arch::asm!("call qword ptr [rax]", inout("rax") register);
+        #[cfg(target_arch = "aarch64")]
+        core::arch::asm!("ldr x1, [x0]", "blr x1", inout("x0") register, out("x1") _, out("lr") _);
+    }
+    register
+}
+
+#[cfg(crabc_general_initial_tls_materialization_v1)]
 #[test]
 fn tlsdesc_static_checks_both_words_and_returns_tp_offset() {
     let mut image = Image::new();
@@ -1517,14 +1531,13 @@ fn tlsdesc_static_checks_both_words_and_returns_tp_offset() {
     unsafe {
         relocate_initial_graph(&graph(1), &[object]).unwrap();
         let descriptor = (object.base as usize + IMAGE_DATA) as *const usize;
-        let resolver: unsafe extern "C" fn(*const usize) -> usize = core::mem::transmute(*descriptor);
-        assert_eq!(resolver(descriptor), 36);
+        assert_eq!(call_descriptor(descriptor), if cfg!(target_arch = "aarch64") { 36 } else { (-28isize) as usize });
         image.relocations[0][0] = (IMAGE_DATA + IMAGE_DATA_BYTES - 8) as u64;
         assert!(preflight_object(&scope, &[object], 0).is_none());
     }
 }
 
-#[cfg(target_arch = "aarch64")]
+#[cfg(crabc_general_initial_tls_materialization_v1)]
 #[test]
 fn runtime_tlsdesc_uses_dynamic_descriptor() {
     let mut image = Image::new();
@@ -1542,7 +1555,7 @@ fn runtime_tlsdesc_uses_dynamic_descriptor() {
     assert_eq!(record, [1, 4]);
 }
 
-#[cfg(target_arch = "aarch64")]
+#[cfg(crabc_general_initial_tls_materialization_v1)]
 #[test]
 fn tlsdesc_is_not_an_unsupported_dlopen_relocation() {
     let mut image = Image::new();
@@ -1586,7 +1599,7 @@ fn runtime_relative_relocation_commits_only_after_all_new_objects_preflight() {
     assert_eq!(first.data[0], first.object(true).base + 0x1010);
 }
 
-#[cfg(target_arch = "aarch64")]
+#[cfg(crabc_general_initial_tls_materialization_v1)]
 #[test]
 fn tlsdesc_requires_complete_relro_in_hardened_profile() {
     let mut image = Image::new();

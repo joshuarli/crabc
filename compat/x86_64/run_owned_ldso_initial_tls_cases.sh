@@ -205,6 +205,35 @@ main_musl_interpreter="$(readelf -lW "$fixtures/main-musl" | sed -n 's/.*Request
 chroot "$oracle_root" /fixtures/main-musl >/dev/null
 chroot "$root" /fixtures/main-crabc >/dev/null
 
+# The same graph through TLS descriptors, as Mesa's OpenGL libraries use them.
+descriptor_dialect=-mtls-dialect=gnu2
+descriptor_relocation=R_X86_64_TLSDESC
+if [ "$arch" = aarch64 ]; then
+    descriptor_dialect=-mtls-dialect=desc
+    descriptor_relocation=R_AARCH64_TLSDESC
+fi
+build_descriptor_library() {
+    local name="$1" library="$fixtures/$1/lib$1.so"
+    shift
+    cp "$library" "$work/lib$name.so.valid"
+    cc -fPIC -shared -nostdlib -ftls-model=global-dynamic "$descriptor_dialect" \
+        -Wl,--hash-style=sysv -Wl,-z,now -Wl,-soname,"lib$name.so" -Wl,-rpath,/fixtures/shared \
+        "$@" -o "$library"
+    readelf -rW "$library" | grep "$descriptor_relocation" >/dev/null ||
+        fail "lib$name.so has no TLS descriptor"
+    cp "$library" "$oracle_fixtures/$name/"
+}
+build_descriptor_library shared "$SHARED"
+build_descriptor_library left "$LEFT" -L"$shared_dir" -Wl,--no-as-needed -l:libshared.so
+build_descriptor_library right "$RIGHT" -L"$shared_dir" -Wl,--no-as-needed -l:libshared.so
+build_descriptor_library consumer "$CONSUMER" -L"$shared_dir" -Wl,--no-as-needed -l:libshared.so
+chroot "$oracle_root" /fixtures/main-musl >/dev/null
+chroot "$root" /fixtures/main-crabc >/dev/null
+for name in shared left right consumer; do
+    mv "$work/lib$name.so.valid" "$fixtures/$name/lib$name.so"
+    cp "$fixtures/$name/lib$name.so" "$oracle_fixtures/$name/"
+done
+
 cc -D_GNU_SOURCE -std=c11 -static "$TRACE" -o "$root/fixtures/no-arch-set-fs-trace"
 expect_candidate_rejection_before_fs() {
     local expected_message="$1" case_name="$2" output status
@@ -327,7 +356,7 @@ expect_candidate_rejection_before_fs "$shared_rejected" tls-overflow
 mv "$shared_binary.valid" "$shared_binary"
 
 module_kind=16
-mutations=(unsupported:65535 tpoff32:23 tlsdesc:36)
+mutations=(unsupported:65535 tpoff32:23 tlsdesc-instruction:35)
 if [ "$arch" = aarch64 ]; then module_kind=1028; mutations=(unsupported:65535 abs32:258 tlsdesc-instruction:562); fi
 rela_info_offset="$(rela_info_offset_for_type "$shared_binary" "$module_kind")" || fail 'fixture has no DTPMOD64 relocation to mutate'
 for mutation in "${mutations[@]}"; do
@@ -372,4 +401,4 @@ expect_candidate_rejection_before_fs \
     object-capacity
 mv "$left_dir/libleft.so.valid" "$left_dir/libleft.so"
 
-printf '%s\n' 'installed initial GNU-dynamic TLS: PASS (product TLS diamond, pinned musl value oracle, pre-FS malformed rejection)'
+printf '%s\n' 'installed initial GNU-dynamic TLS: PASS (product TLS diamond, TLS descriptors, pinned musl value oracle, pre-FS malformed rejection)'
