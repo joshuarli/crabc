@@ -55,7 +55,7 @@
 //! this stream engine's lifecycle or positioning paths.
 
 use core::{ffi::{c_char, c_int, c_void}, ptr, sync::atomic::{AtomicI32, AtomicUsize, Ordering}};
-use super::{byte_scan, c_off_status, c_ssize_status, c_status, errno, raw_syscall};
+use super::{byte_scan, c_off_status, c_ssize_status, c_status, errno, pthread_create_join::process_became_threaded, raw_syscall};
 
 #[path = "owned_stdio_backends.rs"]
 mod owned_stdio_backends;
@@ -318,6 +318,27 @@ unsafe fn futex_lock(lock: &AtomicI32) {
     }
 }
 
+// Acquire a FILE's futex word. Until the process has created a thread, only
+// this task and its signal handlers use it, so a load and a store are enough.
+// A handler that interrupts them leaves the word as it found it.
+unsafe fn lock_word(lock: &AtomicI32) {
+    if !process_became_threaded() && lock.load(Ordering::Relaxed) == FREE {
+        lock.store(LOCKED, Ordering::Relaxed);
+        return;
+    }
+    unsafe { futex_lock(lock); }
+}
+
+// Release a FILE's futex word. A stream callback may have created the first
+// thread meanwhile, and that thread may be waiting.
+unsafe fn unlock_word(lock: &AtomicI32) {
+    if process_became_threaded() {
+        unsafe { futex_unlock(lock); }
+    } else {
+        lock.store(FREE, Ordering::Relaxed);
+    }
+}
+
 // Release a futex word; wake only when a waiter may be sleeping.
 unsafe fn futex_unlock(lock: &AtomicI32) {
     if lock.swap(FREE, Ordering::Release) == CONTENDED {
@@ -392,7 +413,7 @@ fn current_holder() -> usize {
 
 unsafe fn lock_stream(stream: *mut StandardStream, holder: usize) {
     unsafe {
-        futex_lock(&(*stream).lock);
+        lock_word(&(*stream).lock);
         (*stream).holder.store(holder, Ordering::Relaxed);
         initialize_buffer(stream);
     }
@@ -412,7 +433,7 @@ unsafe fn lock_internal(stream: *mut StandardStream) -> bool {
 unsafe fn unlock_internal(stream: *mut StandardStream) {
     unsafe {
         (*stream).holder.store(0, Ordering::Relaxed);
-        futex_unlock(&(*stream).lock);
+        unlock_word(&(*stream).lock);
     }
 }
 

@@ -22,9 +22,12 @@
 #include <fcntl.h>
 #include <locale.h>
 #include <pthread.h>
+#include <sched.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 #include <wchar.h>
 
@@ -492,9 +495,78 @@ static ssize_t exit_write(void *opaque, const char *bytes, size_t count)
     return (ssize_t)count;
 }
 
+/* The first thread of a process may start inside a stream callback, while the
+ * calling thread is still inside that stream. A thread that then waits for the
+ * stream has to be woken. */
+struct first_thread {
+    FILE *stream;
+    pthread_t thread;
+    atomic_int waiting;
+    int failed;
+};
+
+static void *first_thread_main(void *opaque)
+{
+    struct first_thread *state = opaque;
+    atomic_store(&state->waiting, 1);
+    flockfile(state->stream);
+    funlockfile(state->stream);
+    return opaque;
+}
+
+static ssize_t first_thread_write(void *opaque, const char *bytes, size_t count)
+{
+    struct first_thread *state = opaque;
+    const struct timespec pause = { 0, 50000000 };
+    (void)bytes;
+    if (count != 0) {
+        state->failed = pthread_create(&state->thread, NULL, first_thread_main, state);
+        while (!state->failed && !atomic_load(&state->waiting))
+            sched_yield();
+        nanosleep(&pause, NULL);
+    }
+    return (ssize_t)count;
+}
+
+static int first_thread_in_callback(void)
+{
+    static struct first_thread state;
+    cookie_io_functions_t functions = { NULL, first_thread_write, NULL, NULL };
+    void *result = NULL;
+    state.stream = fopencookie(&state, "w", functions);
+    return state.stream == NULL || fputc('x', state.stream) != 'x' || fflush(state.stream) != 0 ||
+        state.failed || pthread_join(state.thread, &result) != 0 || result != &state ||
+        fclose(state.stream) != 0;
+}
+
+/* CPU nanoseconds for one fgetc, the least of several passes. */
+static double byte_cost(const char *path)
+{
+    enum { PASSES = 9, BYTES = 65536 };
+    static char content[BYTES];
+    double best = -1;
+    FILE *stream = fopen(path, "w+");
+    if (stream == NULL || fwrite(content, 1, BYTES, stream) != BYTES)
+        return -1;
+    for (int pass = 0; pass != PASSES; ++pass) {
+        struct timespec before, after;
+        rewind(stream);
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &before);
+        for (int index = 0; index != BYTES; ++index)
+            if (fgetc(stream) != 0)
+                return -1;
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &after);
+        double cost = ((after.tv_sec - before.tv_sec) * 1e9 + after.tv_nsec - before.tv_nsec) / BYTES;
+        if (best < 0 || cost < best)
+            best = cost;
+    }
+    return fclose(stream) == 0 && unlink(path) == 0 ? best : -1;
+}
+
 int main(int argc, char **argv)
 {
     pthread_t worker;
+    double alone, threaded;
     void *worker_result = NULL;
     int result = -1;
     FILE *pending;
@@ -510,8 +582,21 @@ int main(int argc, char **argv)
         return 82;
     if (wide_stream(argv[3]) != 0)
         return 83;
-    if (memory_cookie_composition(17) != 0 || short_write_composition(17) != 0 || fixed_write_capacity() != 0 ||
-        pthread_create(&worker, NULL, callback_worker, &result) != 0 ||
+    if (memory_cookie_composition(17) != 0 || short_write_composition(17) != 0 || fixed_write_capacity() != 0)
+        return 84;
+    alone = byte_cost(argv[1]);
+    if (first_thread_in_callback() != 0)
+        return 89;
+    threaded = byte_cost(argv[1]);
+    if (alone < 0 || threaded < 0)
+        return 90;
+#if defined(__x86_64__)
+    /* A process with one thread needs no atomic operation to read a byte.
+     * AArch64 runs in emulation too, where the two costs say nothing. */
+    if (4 * alone > 3 * threaded)
+        return 91;
+#endif
+    if (pthread_create(&worker, NULL, callback_worker, &result) != 0 ||
         pthread_join(worker, &worker_result) != 0 || worker_result != &result ||
         result != 0 || callback_tls != 17)
         return 84;
