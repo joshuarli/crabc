@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 77
+Next: 78
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -87,23 +87,32 @@ Next: 77
 
 - **Area:** Scope decision · package compatibility
 - **Where:** compat/x86_64/public-surface.toml (exclusions), docs/roadmap.md, COMPATIBILITY-PROFILE.md
-- **Problem:** The scope cut of 2026-12-13 removed functions that 103 of 2,396 programs and libraries from Alpine 3.24 need. A program that misses one ends before `main`. By group, with the number of files:
-  - `random`, `srandom`, `initstate`, `setstate` (32): nginx, HAProxy, lighttpd, Redis, Valkey, PostgreSQL, wget, socat, bc, Emacs, fontconfig, libuuid
-  - `crypt`, `crypt_r` (26): Perl, Ruby, nginx, HAProxy, MariaDB, doas, sshd, OpenLDAP, Squid, PAM, BusyBox
-  - `getpass` (13): MariaDB's commands, rsync, `ip`
-  - `shmctl`, the message queue calls, `semget`, `semop` (16): Java, PostgreSQL, Perl, Cairo, ImageMagick, FFmpeg, ALSA, BusyBox
-  - login records, `getutxent` and relatives (10): Java, coreutils, sudo, Emacs, PAM
+- **Problem:** The scope cut of 2026-12-13 removed functions that 161 of 3,474 programs and libraries from Alpine 3.24 need. A program that misses one ends before `main`. By group, with the number of files:
+  - `random`, `srandom`, `initstate`, `setstate` (64): nginx, HAProxy, lighttpd, Redis, Valkey, PostgreSQL, wget, socat, bc, Emacs, fontconfig, libuuid, libGL, .NET, CUPS, Exim, OpenVPN, Varnish, chrony, wpa_supplicant
+  - `crypt`, `crypt_r` (30): Perl, Ruby, nginx, HAProxy, MariaDB, doas, sshd, OpenLDAP, Squid, PAM, BusyBox, Exim, CUPS, Samba
+  - `getpass` (17): MariaDB's commands, rsync, `ip`, msmtp
+  - `shmctl`, the message queue calls, `semget`, `semop` (24): Java, PostgreSQL, Perl, Cairo, ImageMagick, FFmpeg, ALSA, BusyBox, libGL, libEGL, Xvfb, NSS, Berkeley DB, Unbound
+  - login records, `getutxent` and relatives (13): Java, coreutils, sudo, Emacs, PAM, xterm, Samba
   - `ether_*` (9): `ip`, tcpdump, iptables, BusyBox
-  - `drand48` and relatives (8): libuuid, libfdisk, Graphviz, SASL, zsh
-  - `name_to_handle_at`, `open_by_handle_at`, `iopl`, `adjtimex`, `fanotify_*` (7): `ip`, `ss`, nsenter, hwclock, libmount, BusyBox
-  - `ns_initparse`, `ns_parserr`, `ns_name_uncompress` (2): Kerberos, BusyBox
-  - `getusershell` and relatives (2): sudo, BusyBox
-  - `hsearch_r` and relatives, `gcvt`, `cuserid` (3): Java's debugger, Perl
+  - `drand48` and relatives (21): libuuid, libfdisk, Graphviz, SASL, zsh, .NET, Varnish, mutt, `mkfs.btrfs`
+  - `name_to_handle_at`, `open_by_handle_at`, `iopl`, `adjtimex`, `fanotify_*` (8): `ip`, `ss`, nsenter, hwclock, libmount, BusyBox, chrony
+  - `ns_initparse`, `ns_parserr`, `ns_name_uncompress` (4): Kerberos, BusyBox, msmtp
+  - `getusershell` and relatives (3): sudo, BusyBox, xterm
+  - `hsearch_r` and relatives, `gcvt`, `cuserid`, `l64a`, `lfind` (5): Java's debugger, crun, Perl, libsubid
 
-  The first three groups alone complete 54 of the 103. With all of them supplied by a test library, the programs that were run gave the same results as with musl.
+  The first three groups alone complete 83 of the 161. tig also needs `wordexp`, which stays out. With all of them supplied by a test library, the programs that were run gave the same results as with musl, apart from CRAB-72 and CRAB-77.
 - **Recommendation:** This needs a scope decision by the owner: bring back the first three groups, bring back everything above, or state in `docs/scope.md` that these programs are out of scope. If `crypt` returns, RustCrypto's `sha-crypt` did the work before the cut and no cryptography was written here. It covered `$5$` and `$6$`, not MD5, bcrypt or DES, which musl has. It also always wrote `rounds=5000` into its answer, so it could not check an ordinary password from `/etc/shadow`, and it refused salts that aren't canonical base64. A returning `crypt` must check such a password, with a test against musl.
 - **Fix with:** none
 - **Effort:** L
+
+### CRAB-77 · P2 · iconv doesn't know Latin-1 or any other older text encoding
+
+- **Area:** Scope decision · text encodings
+- **Where:** libc/src/c_abi/x86_64/iconv.rs, docs/scope.md (the encoding profile)
+- **Problem:** `iconv_open` takes ASCII, UTF-8, UTF-16LE/BE, UTF-32LE/BE and `WCHAR_T`. musl also takes `ISO-8859-1` to `-16`, the Windows and DOS code pages, KOI8, the Chinese, Japanese and Korean encodings, and plain `UTF-16`, `UTF-32` and `UCS-2`. `docs/scope.md` leaves them out on purpose. Programs that read older text then fail or show it wrong: git prints a commit message that is stored as Latin-1 as broken bytes, GLib's `g_convert` from `ISO-8859-1` fails, and Samba reports that the DOS charset `CP850` is unavailable. 93 of 3,474 programs and libraries from Alpine 3.24 call `iconv_open`, among them mutt, Vim, wget, tar, libarchive, FFmpeg, libxml2 and GnuPG. In a comparison of about 40 servers and tools this was the only new difference from musl.
+- **Recommendation:** This needs a scope decision by the owner: add the one-byte encodings and the three plain Unicode names, whose tables take 5 KB in musl, add everything that musl has, about 140 KB of tables, or keep the profile as it is.
+- **Fix with:** none
+- **Effort:** M
 
 ### CRAB-75 · P2 · A program that frees much memory keeps it until its next allocation
 
