@@ -198,7 +198,7 @@ pub(super) unsafe fn configuration() -> Result<Config,c_int> {
     Ok(conf)
 }
 
-fn initial_query_id() -> u16 {
+pub(super) fn initial_query_id() -> u16 {
     const CLOCK_REALTIME: c_int = 0;
     let mut time = KernelTimespec { tv_sec: 0, tv_nsec: 0 };
     // SAFETY: time is a writable Linux timespec for the duration of the clock read.

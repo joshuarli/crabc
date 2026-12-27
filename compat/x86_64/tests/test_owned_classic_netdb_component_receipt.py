@@ -40,7 +40,7 @@ class OwnedClassicNetdbComponentReceiptTests(unittest.TestCase):
         cls.receipt = load_module()
 
     def test_component_contract_closes_only_the_named_resolver_slice(self) -> None:
-        self.assertEqual(len(self.receipt.CASES), 23)
+        self.assertEqual(len(self.receipt.CASES), 24)
         report = {
             "component": "classic-netdb",
             "scope": ["libc.resolver"],

@@ -45,7 +45,7 @@ DYNAMIC_MODE = "dynamic-only-four-cell-development"
 CASES = (
     "host-numeric", "host-local", "host-buffers", "host-many", "host-dns",
     "dns-record-order", "dns-record-prefix", "dns-batch", "search-precedence",
-    "mixed-family", "reverse-local", "reverse-dns", "services", "service-buffers",
+    "mixed-family", "reverse-local", "reverse-dns", "services", "service-buffers", "query-domain",
     "open-errors", "read-errors", "access-errors", "socket-error", "fcntl-error",
     "empty-reporting", "addrinfo", "threads-fork", "allocation",
 )
@@ -61,6 +61,7 @@ BEHAVIOR_ROSTER = {
     "dns-record-prefix": "physical late-record boundaries",
     "dns-batch": "batch association, retry, fallback and TCP",
     "search-precedence": "search suffix and DNS failure precedence",
+    "query-domain": "question construction, joined names, and per-query configuration",
     "mixed-family": "AF_UNSPEC failure precedence",
     "reverse-local": "reverse hosts and services files",
     "reverse-dns": "PTR and numeric fallback",

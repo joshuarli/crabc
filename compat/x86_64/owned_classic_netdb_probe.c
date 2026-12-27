@@ -192,6 +192,26 @@ static void query_domain_answers(void) {
     freeaddrinfo(alias);
 }
 
+static void query_follows_configuration(void) {
+    unsigned char question[512],answer[512];
+    CHECK(res_query("a.example.test",C_IN,T_A,answer,sizeof answer)>12);
+    /* Every exchange reads the file, so a running program follows a change of
+       network. No server answers on this address. */
+    const char moved[]="nameserver 127.0.0.4\noptions timeout:1 attempts:1\n";
+    file("/etc/resolv.conf",moved,sizeof moved-1);h_errno=96;
+    CHECK(res_query("a.example.test",C_IN,T_A,answer,sizeof answer)==-1&&h_errno==TRY_AGAIN);
+    setup();
+    CHECK(res_query("a.example.test",C_IN,T_A,answer,sizeof answer)>12);
+    /* The caller-visible resolver state never selects the servers. */
+    CHECK(!res_init());memset(&_res,0,sizeof _res);_res.options=RES_INIT;
+    int length=res_mkquery(QUERY,"a.example.test",C_IN,T_A,0,0,0,question,sizeof question);
+    CHECK(length>12&&res_send(question,length,answer,sizeof answer)>12&&!memcmp(question,answer,2));
+    /* Questions carry changing numbers. */
+    unsigned char first[2]={question[0],question[1]};unsigned same=0;
+    for(;same<1000&&!memcmp(first,question,2);same++)
+        CHECK(res_mkquery(QUERY,"a.example.test",C_IN,T_A,0,0,0,question,sizeof question)==length);
+    CHECK(same<1000);
+}
 static void *dns_composition_worker(void *argument) {
     (void)argument;
     char *first=malloc(4096),*second=malloc(4096);
@@ -675,7 +695,7 @@ static void allocation_failure(void) {
 }
 int main(int argc,char **argv) {
     CHECK(argc==2);setup();const char *s=argv[1];
-    if(!strcmp(s,"query-domain")){query_domain_construction();query_domain_answers();dns_composition();}else if(!strcmp(s,"dns-composition"))dns_composition();else if(!strcmp(s,"host-numeric"))host_numeric();else if(!strcmp(s,"host-local"))host_local();else if(!strcmp(s,"host-buffers"))host_buffers();else if(!strcmp(s,"host-many"))host_many();else if(!strcmp(s,"host-dns"))host_dns();else if(!strcmp(s,"dns-record-order"))dns_record_order();else if(!strcmp(s,"dns-record-prefix"))dns_record_prefix();else if(!strcmp(s,"dns-batch"))dns_batch();else if(!strcmp(s,"search-precedence"))search_precedence();
+    if(!strcmp(s,"query-domain")){query_domain_construction();query_domain_answers();query_follows_configuration();dns_composition();}else if(!strcmp(s,"dns-composition"))dns_composition();else if(!strcmp(s,"host-numeric"))host_numeric();else if(!strcmp(s,"host-local"))host_local();else if(!strcmp(s,"host-buffers"))host_buffers();else if(!strcmp(s,"host-many"))host_many();else if(!strcmp(s,"host-dns"))host_dns();else if(!strcmp(s,"dns-record-order"))dns_record_order();else if(!strcmp(s,"dns-record-prefix"))dns_record_prefix();else if(!strcmp(s,"dns-batch"))dns_batch();else if(!strcmp(s,"search-precedence"))search_precedence();
     else if(!strcmp(s,"mixed-family"))mixed_family_precedence();else if(!strcmp(s,"reverse-local"))reverse_local();else if(!strcmp(s,"reverse-dns"))reverse_dns();else if(!strcmp(s,"services")){services();protocols();service_ownership();}else if(!strcmp(s,"service-ownership"))service_ownership();else if(!strcmp(s,"service-buffers"))service_buffers();else if(!strcmp(s,"empty-reporting"))empty_and_reporting();else if(!strcmp(s,"addrinfo"))addrinfo();else if(!strcmp(s,"threads-fork"))threads_and_fork();else if(!strcmp(s,"allocation"))allocation_failure();else if(!strcmp(s,"socket-error"))socket_error();else if(!strcmp(s,"fcntl-error"))fcntl_error();else io_errors(s);
     puts("classic netdb scenario passed");return 0;
 }
