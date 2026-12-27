@@ -764,7 +764,12 @@ static_archive_member! { res_mkquery_source {
         #[cfg(crabc_x86_owned_runtime)]
         let prior_errno = unsafe { errno::get_errno() };
         match unsafe { make_query(operation, name, class, type_, answer, answer_length as usize) } {
-            Ok(length) => length,
+            Ok(length) => {
+                // As in musl, the AD bit asks a validating server to say
+                // whether it checked the answer. Address lookups leave it out.
+                unsafe { *answer.add(3) = 0x20 };
+                length
+            }
             Err(error) => {
                 #[cfg(not(crabc_x86_owned_runtime))]
                 unsafe { set_errno(error) };

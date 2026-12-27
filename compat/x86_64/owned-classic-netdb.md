@@ -108,7 +108,9 @@ datagrams marked `MSG_TRUNC` start TCP only after the selected batch validates
 their bounded copied prefix. A TCP stream must deliver its whole frame or fill
 the caller's buffer. As in musl, a longer frame is accepted: lookups use the
 part that fits, and `res_send` and `res_query` return the real length so that a
-caller can retry with a larger buffer. The
+caller can retry with a larger buffer. As in musl, `res_mkquery` and `res_query`
+set the AD bit in the question, so a validating server says in its answer
+whether it checked the records; address and name lookups leave it out. The
 unselected non-owned resolver-runtime lookup remains on the strict core path.
 Other resolver behavior remains unqualified; this does not claim family closure.
 The owned adapter distinguishes local socket-creation errno from exhausted

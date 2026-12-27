@@ -273,6 +273,9 @@ static void dns_record_prefix(void) {
     unsigned char query[512],answer[512];
     int query_length=res_mkquery(0,"prefix-a.example.test",C_IN,T_A,0,0,0,query,sizeof query);
     CHECK(query_length>0);
+    /* One question, with recursion desired and AD: a validating server may
+     * say in its answer that it checked the records. */
+    CHECK(query[2]==1&&query[3]==0x20&&query[5]==1);
     int full_length=res_send(query,query_length,answer,sizeof answer);
     CHECK(full_length>16&&answer[6]==0&&answer[7]==3);
     unsigned char short_answer[18];memset(short_answer,0xa5,sizeof short_answer);
