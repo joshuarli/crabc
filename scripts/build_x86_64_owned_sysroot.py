@@ -81,7 +81,9 @@ MIMALLOC_LIFECYCLE_C_FLAG = "-DMI_PRIM_HAS_PROCESS_ATTACH=1"
 # backend the same way against the hidden bodies that
 # libc/src/c_abi/x86_64/memory_mapping.rs and owned_vm_mechanisms.rs define.
 # Musl's free still unmaps through the public munmap; so does this backend.
-MIMALLOC_INTERNAL_VM_C_FLAGS = ("-Dmmap=__mmap", "-Dmadvise=__madvise", "-Dmremap=__mremap", "-Dmprotect=__mprotect")
+# Its mmap goes through libc/src/c_abi/x86_64/allocator_address_hint.rs, which
+# moves upstream's address hints out of the checkers' shadow ranges.
+MIMALLOC_INTERNAL_VM_C_FLAGS = ("-Dmmap=__crabc_allocator_mmap", "-Dmadvise=__madvise", "-Dmremap=__mremap", "-Dmprotect=__mprotect")
 # Upstream does nothing at fork, so its locks (`mi_lock_t`, its only use of a
 # pthread mutex) go through the wrappers in
 # libc/src/c_abi/x86_64/allocator_fork_gate.rs, which let `fork` copy the

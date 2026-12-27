@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# RLIMIT_DATA after allocator startup, on the installed static product.
+# RLIMIT_DATA after allocator startup and the addresses of the allocator's
+# memory, on the installed static product.
 #
 # The probe starts the allocator, sets RLIMIT_DATA the way XSH's fuzz worker
 # does, and allocates to the limit.  It runs first with pinned musl
@@ -8,6 +9,10 @@
 # The product must reach almost the whole budget, as musl does: an allocator
 # whose startup reservation is writable spends the budget before the program
 # allocates.
+#
+# A second probe checks where that memory lies: outside the ranges that the
+# compilers' address and thread checkers need, and still in reach once a
+# program holds more than the allocator's own range.
 #
 # usage: run_owned_allocator_data_limit.sh [--static-sysroot STATIC_SYSROOT]
 # Without a supplied sysroot the runner builds the static product itself.
@@ -19,6 +24,7 @@ eval "$(python3 -B "$ROOT_DIR/compat/x86_64/native_arch.py")"
 readonly ORACLE_CC="$oracle"
 readonly BUILDER="$ROOT_DIR/scripts/build_x86_64_owned_sysroot.py"
 readonly PROBE="$ROOT_DIR/compat/x86_64/owned_allocator_data_limit_probe.c"
+readonly ADDRESS_PROBE="$ROOT_DIR/compat/x86_64/owned_allocator_address_probe.c"
 # XSH's worker limit, and one well below the allocator's 1 GiB arena.
 readonly -a LIMITS_MIB=(1024 256)
 
@@ -46,6 +52,7 @@ for tool in python3 realpath timeout mktemp; do
 done
 [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
 [ -f "$PROBE" ] || fail "missing allocator data-limit probe"
+[ -f "$ADDRESS_PROBE" ] || fail "missing allocator address probe"
 [ -n "${TMPDIR:-}" ] && [ -d "$TMPDIR" ] || fail "requires repository-local TMPDIR"
 checkout_physical="$(realpath -e "$ROOT_DIR")" || fail "cannot resolve checkout root"
 tmpdir_physical="$(realpath -e "$TMPDIR")" || fail "cannot resolve TMPDIR"
@@ -93,14 +100,31 @@ run_probe() {
     done
 }
 
+run_address_probe() {
+    local label="$1" program="$2" case_name
+    for case_name in range beyond; do
+        timeout 120 env -i "$program" "$case_name" >"$work_dir/output" 2>&1 || {
+            cat "$work_dir/output" >&2
+            fail "$label failed the address case $case_name"
+        }
+        printf '%s addresses: %s\n' "$label" "$(tail -n 1 "$work_dir/output")"
+    done
+}
+
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -fno-builtin -fno-stack-protector \
     -I"$ROOT_DIR/include" "$PROBE" -o "$work_dir/musl"
 run_probe musl "$work_dir/musl"
+"$ORACLE_CC" -std=c11 -fno-builtin -fno-stack-protector -pthread \
+    -I"$ROOT_DIR/include" "$ADDRESS_PROBE" -o "$work_dir/musl-address"
+run_address_probe musl "$work_dir/musl-address"
 
 for mode in -static -static-pie; do
     "$sysroot/bin/crabc-cc" "$mode" -std=c11 -D_GNU_SOURCE -fno-builtin \
         -fno-stack-protector "$PROBE" -o "$work_dir/crabc$mode"
     run_probe "crabc $mode" "$work_dir/crabc$mode"
+    "$sysroot/bin/crabc-cc" "$mode" -std=c11 -fno-builtin -fno-stack-protector \
+        "$ADDRESS_PROBE" -o "$work_dir/crabc$mode-address"
+    run_address_probe "crabc $mode" "$work_dir/crabc$mode-address"
 done
 
-printf '%s\n' 'x86 owned allocator data limit: PASS (musl and installed ET_EXEC/static-PIE allocate to RLIMIT_DATA after startup)'
+printf '%s\n' 'x86 owned allocator data limit: PASS (musl and installed ET_EXEC/static-PIE allocate to RLIMIT_DATA after startup, outside the checkers'"'"' ranges)'

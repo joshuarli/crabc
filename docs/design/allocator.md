@@ -43,6 +43,24 @@ keeps upstream's case-insensitive environment scan and its original ordering;
 the internal accessor supplies an empty vector in secure execution and the
 live `environ` variable otherwise. The upstream source remains unchanged.
 
+### Addresses of the C backend
+
+Upstream asks the kernel for memory between 2 and 30 TiB, already aligned, so
+that an arena needs one mapping and no trimming. The address and thread
+checkers of GCC and Clang need those addresses for their shadow memory, and a
+program built with `-fsanitize=address` or `-fsanitize=thread` ended before
+`main`. The builders therefore compile the C backend with its `mmap` renamed to
+the wrapper in `libc/src/c_abi/x86_64/allocator_address_hint.rs`. It moves each
+hint to 122 to 126 TiB on x86-64 and to 252 to 254 TiB on arm64, which both
+checkers leave to the program's own mappings from GCC 14 and Clang 18 on. The
+thread checker of GCC 13 and Clang 17 keeps its own heap at 123 to 124 TiB on
+x86-64, so a program built with it may still not start.
+
+Upstream's own switch, `MI_NO_ALIGNED_HINT`, also lets the checkers start, but
+then each aligned request maps too much and trims it. That made 40 MiB blocks
+with a large alignment 14 to 17 percent slower and added four system calls to
+the start of every program.
+
 ### Fork with the C backend
 
 Upstream v3.5.0 has no fork handling. Its locks are ordinary mutexes, so a
