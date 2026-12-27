@@ -528,14 +528,14 @@ unsafe fn word_resolution(
     private_imports: Option<&mut InitialPrivateImports>,
 ) -> Option<Option<u64>> {
     if cfg!(target_arch = "aarch64") && kind == R_X86_64_PC32 { return None; }
-    #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+    #[cfg(crabc_general_initial_tls_materialization_v1)]
     // SAFETY: The caller provides the validated scope and relocation records.
     if kind == R_X86_64_TLSDESC
         && unsafe { dynamic_tlsdesc_coordinates(scope, objects, owner, index, addend) }?.is_some()
     {
         return Some(Some(0));
     }
-    let kind = if cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC {
+    let kind = if kind == R_X86_64_TLSDESC {
         R_X86_64_TPOFF64
     } else { kind };
     let object = &objects[owner];
@@ -651,7 +651,26 @@ unsafe fn word_resolution(
     Some(Some(value))
 }
 
-#[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+/// How many descriptors an object holds, and so how many retained records
+/// [`deferred::relocate_new`] can need for it. A malformed table counts none,
+/// because the relocation preflight rejects the object.
+///
+/// # Safety
+/// The object's parsed relocation tables must be mapped.
+#[cfg(crabc_general_initial_tls_materialization_v1)]
+pub(super) unsafe fn tlsdesc_count(object: &Object) -> usize {
+    if preflight_relocation_table_layout(object).is_none() { return 0; }
+    let mut count = 0;
+    for (table, bytes) in [(object.rela, object.relasz), (object.jmprel, object.pltrelsz)] {
+        for index in 0..bytes / ELF64_RELA_SIZE {
+            let info = unsafe { read_u64(table.add(index * ELF64_RELA_SIZE + 8)) };
+            count += usize::from(info as u32 == R_X86_64_TLSDESC);
+        }
+    }
+    count
+}
+
+#[cfg(crabc_general_initial_tls_materialization_v1)]
 unsafe fn dynamic_tlsdesc_coordinates(
     scope: &SymbolScope<'_>, objects: &[Object], owner: usize, index: usize, addend: i64,
 ) -> Option<Option<[usize; 2]>> {
@@ -766,10 +785,10 @@ unsafe fn preflight_object_words(
             if cfg!(crabc_hardened) {
                 let binding = matches!(kind, R_X86_64_GLOB_DAT | R_X86_64_JUMP_SLOT
                     | R_X86_64_DTPMOD64 | R_X86_64_DTPOFF64 | R_X86_64_TPOFF64)
-                    || (cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC)
+                    || kind == R_X86_64_TLSDESC
                     || (symbol != 0 && matches!(kind, R_64 | R_X86_64_PC32));
                 let width = if kind == R_X86_64_PC32 { 4 }
-                    else if cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC { 16 }
+                    else if kind == R_X86_64_TLSDESC { 16 }
                     else { 8 };
                 if binding && !relro_covers(object, offset, width) { return None; }
             }
@@ -802,7 +821,7 @@ unsafe fn preflight_object_words(
                 private_imports.as_deref_mut(),
             ) }?;
             let length = if kind == R_X86_64_PC32 { 4 }
-                else if cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC { 16 }
+                else if kind == R_X86_64_TLSDESC { 16 }
                 else { 8 };
             let address = unsafe { admitted_target(object, &mut writable, offset, length, kind != R_X86_64_PC32) }?;
             record_word(PreparedWord { address, offset, kind, symbol, addend, value })?;
@@ -818,6 +837,8 @@ unsafe extern "C" fn tlsdesc_static() {
     core::arch::naked_asm!("ldr x0, [x0, #8]", "ret");
 }
 
+/// Every live thread's DTV already holds the module's block when a descriptor
+/// can first be used, so the lookup never has to allocate.
 #[cfg(target_arch = "aarch64")]
 #[unsafe(naked)]
 unsafe extern "C" fn tlsdesc_dynamic() {
@@ -829,8 +850,36 @@ unsafe extern "C" fn tlsdesc_dynamic() {
     );
 }
 
+/// The descriptor call keeps every register but RAX and the flags.
+#[cfg(target_arch = "x86_64")]
+#[unsafe(naked)]
+unsafe extern "C" fn tlsdesc_static() {
+    // musl 1.2.6 src/ldso/x86_64/tlsdesc.s::__tlsdesc_static.
+    core::arch::naked_asm!("mov rax, qword ptr [rax + 8]", "ret");
+}
+
+/// musl 1.2.6 src/ldso/x86_64/tlsdesc.s::__tlsdesc_dynamic, with one more step.
+/// musl moves FS:8 to each new DTV. Here FS:8 keeps the initial DTV for
+/// RuntimeV1, and the current one is behind the thread's runtime TLS view, as
+/// in `__tls_get_addr`. A thread without a view has every module in its
+/// initial DTV.
+#[cfg(all(target_arch = "x86_64", crabc_general_initial_tls_materialization_v1))]
+#[unsafe(naked)]
+unsafe extern "C" fn tlsdesc_dynamic() {
+    core::arch::naked_asm!(
+        "mov rax, qword ptr [rax + 8]", "push rdx", "push rcx",
+        "mov rdx, qword ptr fs:[{view}]", "test rdx, rdx", "jz 2f",
+        "mov rdx, qword ptr [rdx + {dtv}]", "3:",
+        "mov rcx, qword ptr [rax]", "mov rax, qword ptr [rax + 8]",
+        "add rax, qword ptr [rdx + 8*rcx]", "sub rax, qword ptr fs:[0]",
+        "pop rcx", "pop rdx", "ret",
+        "2:", "mov rdx, qword ptr fs:[8]", "jmp 3b",
+        view = const x86_64_runtime_tls_view::CURRENT_VIEW_TCB_OFFSET,
+        dtv = const x86_64_runtime_tls_view::VIEW_DTV_OFFSET,
+    );
+}
+
 unsafe fn write_resolved_word(address: u64, kind: u32, value: u64) {
-    #[cfg(target_arch = "aarch64")]
     if kind == R_X86_64_TLSDESC {
         // SAFETY: Preflight admitted both aligned descriptor words in a writable load.
         unsafe {
@@ -957,7 +1006,7 @@ pub(super) unsafe fn name_missing_symbols(graph: &InitialGraphState, objects: &[
                     continue;
                 }
                 let tls = matches!(kind, R_X86_64_DTPMOD64 | R_X86_64_DTPOFF64 | R_X86_64_TPOFF64)
-                    || (cfg!(target_arch = "aarch64") && kind == R_X86_64_TLSDESC);
+                    || kind == R_X86_64_TLSDESC;
                 let found = unsafe { lookup_result(&scope, objects, owner, symbol, tls,
                     kind == R_COPY, kind == R_X86_64_JUMP_SLOT) };
                 if matches!(found, Some(SymbolLookup::MissingStrong)) {

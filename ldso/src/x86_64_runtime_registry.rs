@@ -101,7 +101,7 @@ struct RuntimeObject {
     // either. Musl's ELF arrays have no length bound, so this is sized to the
     // object; rollback releases it with the node and published nodes retain it.
     callbacks: Option<LoaderBuffer<usize>>,
-    #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+    #[cfg(crabc_general_initial_tls_materialization_v1)]
     tlsdesc_records: Option<LoaderBuffer<[usize; 2]>>,
     initializer_count: usize,
     finalizer_count: usize,
@@ -123,7 +123,7 @@ impl RuntimeObject {
             next: core::ptr::null_mut(), previous: core::ptr::null_mut(), symbol_next: core::ptr::null_mut(), fini_next: core::ptr::null_mut(), needed_by: core::ptr::null_mut(), global: false, short_name,
             needed: LoaderVec::new(), dependency_scope: None, name: name.as_ref().map_or(ObjectName::EMPTY, LoadedName::view), owned_name: name,
             callbacks: None,
-            #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+            #[cfg(crabc_general_initial_tls_materialization_v1)]
             tlsdesc_records: None,
             initializer_count: 0, finalizer_count: 0,
             callback_state: AtomicI32::new(0), callback_waiters: AtomicBool::new(false) });
@@ -990,16 +990,16 @@ unsafe fn open_transaction(guard: &RuntimeGuard, filename: &[u8], flags: i32, di
         report(diagnostic, DIAGNOSTIC_FORK, 0, &[unsafe { node_name(snapshot.nodes.as_slice()[abandoned]) }]);
         return Err(());
     }
-    #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+    #[cfg(crabc_general_initial_tls_materialization_v1)]
     let mut descriptors = {
         let Some(mut pointers) = LoaderBuffer::new(snapshot.objects.as_slice().len(), core::ptr::null_mut()) else {
             memory(diagnostic); return Err(());
         };
         for index in registry.count..snapshot.objects.as_slice().len() {
             let object = &snapshot.objects.as_slice()[index];
-            let Some(count) = (object.relasz / ELF64_RELA_SIZE).checked_add(object.pltrelsz / ELF64_RELA_SIZE) else {
-                memory(diagnostic); return Err(());
-            };
+            // SAFETY: The snapshot retains the mapping of every new object.
+            let count = unsafe { super::x86_64_general_relocation::tlsdesc_count(object) };
+            if count == 0 { continue; }
             let Some(mut records) = LoaderBuffer::new(count, [0usize; 2]) else {
                 memory(diagnostic); return Err(());
             };
@@ -1011,7 +1011,7 @@ unsafe fn open_transaction(guard: &RuntimeGuard, filename: &[u8], flags: i32, di
     };
     let deferred = match unsafe { deferred::relocate_new(snapshot.objects.as_slice(), scope.as_slice(), registry.count,
         registry.initial_tls_count, lazy,
-        #[cfg(all(target_arch = "aarch64", crabc_general_initial_tls_materialization_v1))]
+        #[cfg(crabc_general_initial_tls_materialization_v1)]
         descriptors.as_mut_slice()) } {
         Some(deferred) => deferred,
         None => {

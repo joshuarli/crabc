@@ -28,6 +28,10 @@ pub(super) struct RuntimeTlsView {
     sizes: *mut usize,
 }
 
+/// Where a TLS descriptor's resolver finds the current DTV in a view.
+#[cfg(target_arch = "x86_64")]
+pub(super) const VIEW_DTV_OFFSET: usize = core::mem::offset_of!(RuntimeTlsView, dtv);
+
 /// An unpublished generation owns only its own mapping. Dropping preparation
 /// never follows `previous`, which still belongs to the live thread.
 pub(super) struct PreparedTlsView { view: *mut RuntimeTlsView }
