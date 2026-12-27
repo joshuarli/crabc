@@ -30,6 +30,12 @@ COMMON_INPUTS = frozenset({
 })
 COMMON_PREFIXES = ("include/", "docker/image/")
 CASE_INPUTS = {
+    "memfd-create": frozenset({
+        "compat/x86_64/run_memfd_create_header_abi.sh",
+        "compat/x86_64/memfd_create_header_abi_probe.c",
+        "compat/x86_64/memfd_create_header_abi_probe.cpp",
+        "compat/x86_64/tests/test_memfd_create_header_abi.py",
+    }),
     "sys-time-direct": frozenset({
         "compat/x86_64/run_sys_time_direct_header_abi.sh",
         "compat/x86_64/sys_time_direct_header_abi_probe.c",
