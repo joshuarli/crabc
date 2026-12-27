@@ -1,5 +1,7 @@
 #define _GNU_SOURCE
 #include <errno.h>
+#include <libintl.h>
+#include <locale.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -236,7 +238,47 @@ static int allocating_threads(void) {
     puts("allocating-threads-ok");
     return 0;
 }
+/*
+ * The same for the locks of the locale and of the gettext domains: a child
+ * that inherited one held never returns from its first call. Each kind has
+ * rounds of its own, so its threads hold only the lock that is asked for.
+ */
+#define LOCALE_ROUNDS 200
+static int locale_stop;
+static void use_locale(void) { CHECK(setlocale(LC_ALL, "C.UTF-8") != 0); }
+static void use_domain(void) { CHECK(bindtextdomain("probe", "/probe") != 0); }
+static void *locale_worker(void *argument) {
+    void (*use)(void) = *(void (**)(void))argument;
+    while (!__atomic_load_n(&locale_stop, __ATOMIC_RELAXED)) use();
+    return 0;
+}
+static int locale_threads(void) {
+    static void (*uses[])(void) = {use_locale, use_domain};
+    for (int kind = 0; kind < 2; kind++) {
+        pthread_t workers[ALLOCATING_THREADS];
+        locale_stop = 0;
+        for (int i = 0; i < ALLOCATING_THREADS; i++)
+            CHECK(pthread_create(&workers[i], 0, locale_worker, &uses[kind]) == 0);
+        for (int i = 0; i < LOCALE_ROUNDS; i++) {
+            pid_t child = fork();
+            CHECK(child >= 0);
+            if (child == 0) {
+                alarm(5);
+                uses[kind]();
+                _exit(0);
+            }
+            wait_child(child);
+        }
+        __atomic_store_n(&locale_stop, 1, __ATOMIC_RELAXED);
+        for (int i = 0; i < ALLOCATING_THREADS; i++) CHECK(pthread_join(workers[i], 0) == 0);
+    }
+    CHECK(!strcmp(setlocale(LC_CTYPE, 0), "C.UTF-8"));
+    CHECK(!strcmp(bindtextdomain("probe", 0), "/probe"));
+    puts("locale-threads-ok");
+    return 0;
+}
 int main(int argc, char **argv) {
+    if (argc == 2 && !strcmp(argv[1], "locale-threads")) return locale_threads();
     if (argc == 2 && !strcmp(argv[1], "exit-hooks")) return exit_hooks();
     if (argc == 2 && !strcmp(argv[1], "allocating-threads")) return allocating_threads();
     ordinary_round(); /* Empty-registry prepare/completion must stay paired. */
