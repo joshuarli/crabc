@@ -707,6 +707,25 @@ class StoppedSelectionTests(unittest.TestCase):
         with self.assertRaisesRegex(RUNNER_MODULE.TestPythonError, "runs whole"):
             RUNNER_MODULE.select_jobs(selected_case, EVERY_ENVIRONMENT)
 
+    def test_the_image_build_tools_are_tested_outside_the_image(self) -> None:
+        self.assertIs(
+            RUNNER_MODULE.required_environment(ROOT / "docker/image/tests/test-image.xsh"),
+            RUNNER_MODULE.TestEnvironment.HOST,
+        )
+
+    def test_host_only_leaves_the_rest_to_the_image(self) -> None:
+        suite = self.fixture_root / "host" / "tests"
+        suite.mkdir(parents=True)
+        for name, text in {"test_host.py": 'TEST_ENVIRONMENT = "linux-host"\n',
+                           "test_image.py": 'TEST_ENVIRONMENT = "image"\n', "test_any.py": ""}.items():
+            (suite / name).write_text(text, encoding="utf-8")
+        arguments = RUNNER_MODULE.parse_args(["--directory", self.relative(suite), "--host-only"])
+
+        jobs, skipped = RUNNER_MODULE.select_jobs(arguments, EVERY_ENVIRONMENT)
+
+        self.assertEqual([job.module.name for job in jobs], ["test_host.py"])
+        self.assertEqual(skipped, [])
+
     def test_an_xsh_module_outside_a_tests_directory_fails_selection(self) -> None:
         module = self.write_module("test-stray.xsh", "test stray {\n  assert true\n}\n")
 

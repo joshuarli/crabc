@@ -421,7 +421,7 @@ if child == 0:
                 os.mkfifo(ready_fifo)
                 ready_fd = os.open(ready_fifo, os.O_RDWR | os.O_NONBLOCK)
                 second_target = f"""
-import os, signal
+import os, signal, time
 fifo = {str(ready_fifo)!r}
 log = {str(log)!r}
 marker = {str(terminated_prefix)!r}
@@ -431,14 +431,22 @@ def stop(_signum, _frame):
     with open(marker + "." + str(os.getpid()), "w") as output:
         output.write("terminated")
     raise SystemExit(0)
+def wait_for_signal():
+    # A signal just before `signal.pause()` would be missed.
+    while True:
+        time.sleep(0.01)
 signal.signal(signal.SIGTERM, stop)
+forked, running = os.pipe()
 child = os.fork()
 if child == 0:
-    signal.pause()
+    # Python drops a signal that arrives before the new process runs its code.
+    os.write(running, b"x")
+    wait_for_signal()
+os.read(forked, 1)
 fd = os.open(fifo, os.O_WRONLY)
 os.write(fd, (str(os.getpid()) + " " + str(child) + "\\n").encode())
 os.close(fd)
-signal.pause()
+wait_for_signal()
 """
                 first_target = (
                     "print('test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; "
