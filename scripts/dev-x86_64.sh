@@ -3345,10 +3345,6 @@ ci_image() {
         python3 -B "$ROOT_DIR/compat/x86_64/core_image.py" --load-aarch64
         return
     fi
-    # An image ID is the OCI manifest digest only under the containerd image
-    # store; the classic store reports the config digest instead.
-    docker info --format '{{.DriverStatus}}' | grep -Fq io.containerd.snapshotter ||
-        fail "the Docker image store is not containerd's; image IDs would not be OCI manifest digests"
     local archive="$WORK_DIR/image-cache/image.tar"
     local builder build_root archived loaded
     if [ ! -f "$archive" ]; then
@@ -3372,7 +3368,8 @@ print(manifests[0]["digest"] if len(manifests) == 1 else "")
         fail "image archive holds ${archived:-no single manifest}; the pinned core image is $PINNED_IMAGE"
     fi
     docker load --input "$archive" >/dev/null
-    loaded="$(docker image inspect --format '{{.Id}}' "$PINNED_IMAGE")" ||
+    # A classic image store reports only the config digest and fails here.
+    loaded="$(docker image inspect --format "$image_inspect_format" "$PINNED_IMAGE")" ||
         fail "loading the archive did not provide $PINNED_IMAGE"
     [ "$loaded" = "$PINNED_IMAGE" ] || fail "loaded image $loaded is not the pinned core image $PINNED_IMAGE"
     printf 'pinned core image %s loaded\n' "$loaded"
