@@ -308,7 +308,6 @@ static int ordinary_worker_actions(const char *directory)
         !close(fd) && !unlink(path));
     snprintf(path,sizeof path,"%s/ready-input",directory);
     CHECK(!unlink(path) && !rmdir(directory));
-    puts("owned-spawn-worker-actions-ok");
     return 0;
 }
 static int action_failure_cases(const char *missing, char **arguments) {
@@ -349,10 +348,16 @@ static int action_failure_cases(const char *missing, char **arguments) {
 }
 int main(int argc, char **argv) {
     if (argc>=2 && !strcmp(argv[1],"child")) return child(argc,argv);
-    if (argc==3 && !strcmp(argv[1],"ordinary-worker-actions"))
-        return ordinary_worker_actions(argv[2]);
+    if (argc==3 && !strcmp(argv[1],"ordinary-worker-actions")) {
+        CHECK(!ordinary_worker_actions(argv[2]));
+        puts("owned-spawn-worker-actions-ok");
+        return 0;
+    }
     CHECK(argc==2); alarm(30);
     struct rlimit no_core={0,0}; CHECK(!setrlimit(RLIMIT_CORE,&no_core));
+    char worker_directory[4096];
+    snprintf(worker_directory,sizeof worker_directory,"%s-worker",argv[1]);
+    CHECK(!ordinary_worker_actions(worker_directory));
     CHECK(!mkdir(argv[1],0700));
     char executable[4096], marker[4096], output[4096], missing[4096], text_file[4096];
     snprintf(executable,sizeof executable,"%s/spawn-image",argv[1]);

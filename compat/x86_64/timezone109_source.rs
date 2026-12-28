@@ -38,6 +38,7 @@ mod raw_syscall {
 }
 #[path="../../libc/src/c_abi/x86_64/timegm.rs"] mod timegm;
 #[path="../../libc/src/c_abi/x86_64/gmtime_r.rs"] mod gmtime_r;
+#[path="../../libc/src/c_abi/x86_64/musl_lock.rs"] mod musl_lock;
 #[path="../../libc/src/c_abi/x86_64/owned_timezone.rs"] mod owned_timezone;
 #[path="../../libc/src/c_abi/x86_64/owned_calendar.rs"] mod owned_calendar;
 static TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());

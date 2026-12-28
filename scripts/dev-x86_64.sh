@@ -416,6 +416,16 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-assert  test installed C assertion diagnostics and termination
   owned-exit-gate   qualify concurrent and recursive exit against musl
   owned-quick-exit  qualify installed C11 at_quick_exit/quick_exit semantics against musl
+  owned-driver-pthread  compare the installed drivers' thread and language modes with the pinned musl compiler
+  owned-driver-debug-info  check the debug information that the installed drivers write and refuse
+  owned-strptime [DYNAMIC_SYSROOT]  compare installed strptime with musl
+  owned-wide-conversion [DYNAMIC_SYSROOT]  compare installed bounded wide conversions and wcsdup with musl
+  owned-stdio-format-scan STATIC_SYSROOT DYNAMIC_SYSROOT  compare installed printf and scanf results with musl
+  owned-loader-scope-graph DYNAMIC_SYSROOT  compare symbol lookup across many library roots with musl
+  owned-regex-compiler  check the compiled form of regular expressions
+  owned-regex-execution  check how compiled regular expressions run
+  owned-pattern-private  check the shell quoting that glob keeps to itself
+  owned-os-test-ttyname-proc DYNAMIC_SYSROOT  run os-test's ttyname cases with and without /proc, beside musl
   owned-loader-runtime-tls DYNAMIC_SYSROOT  compare thread variables of libraries loaded at run time, and what they cost a new thread, with musl
   owned-legacy-time [DYNAMIC_SYSROOT]  qualify installed legacy times, settimeofday and interval-timer C behavior
   owned-environment-lifecycle [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed POSIX environment lifecycle against musl
@@ -759,6 +769,9 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-math-trunc  run the static x86 trunc/truncf scalar slice
   libc-math-fmod  run the static x86 fmod/fmodf scalar remainder slice
   libc-math-cbrt  run the static x86 cbrt/cbrtf scalar cube-root slice
+  libc-math-exp2-edges  compare static exp2 and exp2f with musl near their limits
+  libc-math-pic  link every math function into a position-independent object
+  libc-private-archive-members  compare the static library's hidden entries with musl
   libc-math-exp2  run the static x86 exp2/exp2f scalar base-two exponential slice
   libc-math-expm1  run the static x86 expm1/expm1f scalar exponential-minus-one slice
   libc-math-log10  run the static x86 log10/log10f scalar base-ten logarithm slice
@@ -6323,6 +6336,7 @@ case "$command" in
     general-dynamic-dlopen) ;;
     general-dynamic-failed-open) ;;
     libc-math-special) ;;
+    libc-math-exp2-edges|libc-math-pic|libc-private-archive-members) ;;
     libc-math-exp2|libc-math-expm1|libc-math-log10|libc-math-exp10|libc-math-log|libc-math-sin|libc-math-tan|libc-math-tanh|libc-math-atanh|libc-math-acosh|libc-math-sincos|libc-math-pow) ;;
     libc-network-byte-order|libc-dn-skipname|libc-dn-expand|libc-ns-flagdata|libc-ns-get16|libc-ns-get32|libc-ns-skiprr|libc-nameser-wire-aggregate) ;;
     libc-fenv-rounding) ;;
@@ -6345,6 +6359,7 @@ case "$command" in
     owned-system-cancellation) ;;
     owned-rand|downstream-consumer|downstream-consumer-fetch) ;;
     owned-pthread-signal|owned-dynamic-spawn|owned-atfork-registry|owned-c-abi-compat|owned-process-trio|owned-underscore-fork|owned-native-allocator-fork|owned-native-worker-lifecycle|owned-native-allocator-stress|owned-native-allocator-worker-transfer|owned-allocator-override|owned-native-allocator-policy|owned-aio|owned-process-control|owned-signal-helpers|owned-posix-signals|owned-pty|owned-passwd|owned-account-files|owned-locale|owned-stdio|owned-stdio-file-engine|owned-numeric-calendar|owned-math-fenv-all-entry|owned-calendar-component|owned-text-locale-numeric-component|owned-posix-filesystem|owned-nftw-relative-base|owned-unix-mechanisms|owned-posix-composition|owned-regex) ;;
+    owned-driver-pthread|owned-driver-debug-info|owned-strptime|owned-wide-conversion|owned-stdio-format-scan|owned-loader-scope-graph|owned-regex-compiler|owned-regex-execution|owned-pattern-private|owned-os-test-ttyname-proc) ;;
     owned-assert|owned-loader-runtime-tls|owned-legacy-time|owned-environment-lifecycle|owned-linux-control|owned-kernel-residual|owned-exit-gate|owned-quick-exit|owned-filesystem-mechanisms|owned-credentials-profile|owned-vm-mechanisms|owned-group|owned-mount-table|owned-pattern|owned-glob-sequence|owned-wcsftime|owned-native-allocator-dso) ;;
     owned-process-globals) ;;
     owned-debug-spawn) ;;
@@ -7983,6 +7998,46 @@ PY
         [ "$#" -eq 0 ] || fail "owned-quick-exit takes no arguments"
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_quick_exit.sh
+        ;;
+    owned-driver-pthread)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_driver_pthread.sh "$@"
+        ;;
+    owned-driver-debug-info)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_driver_debug_info.sh "$@"
+        ;;
+    owned-strptime)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_strptime.sh "$@"
+        ;;
+    owned-wide-conversion)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_wide_conversion.sh "$@"
+        ;;
+    owned-stdio-format-scan)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/owned_stdio_format_scan_differential.sh "$@"
+        ;;
+    owned-loader-scope-graph)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/owned_loader_scope_graph.sh "$@"
+        ;;
+    owned-regex-compiler)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_regex_compiler.sh "$@"
+        ;;
+    owned-regex-execution)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_regex_execution.sh "$@"
+        ;;
+    owned-pattern-private)
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_pattern_private.sh "$@"
+        ;;
+    owned-os-test-ttyname-proc)
+        ensure_image
+        run_in_dynamic_loader_mount_container sh /workspace/compat/x86_64/run_owned_os_test_ttyname_proc.sh "$@"
         ;;
     owned-loader-runtime-tls)
         ensure_image
@@ -9712,6 +9767,21 @@ PY
         [ "$#" -eq 0 ] || fail "libc-math-cbrt takes no arguments"
         ensure_image
         run_libc_math_cbrt_probe
+        ;;
+    libc-math-exp2-edges)
+        [ "$#" -eq 0 ] || fail "libc-math-exp2-edges takes no arguments"
+        ensure_image
+        run_in_container bash /workspace/compat/x86_64/run_libc_math_exp2_edges.sh
+        ;;
+    libc-math-pic)
+        [ "$#" -eq 0 ] || fail "libc-math-pic takes no arguments"
+        ensure_image
+        run_in_container bash /workspace/compat/x86_64/run_libc_math_pic.sh
+        ;;
+    libc-private-archive-members)
+        [ "$#" -eq 0 ] || fail "libc-private-archive-members takes no arguments"
+        ensure_image
+        run_in_container bash /workspace/compat/x86_64/run_libc_private_archive_members.sh
         ;;
     libc-math-exp2)
         [ "$#" -eq 0 ] || fail "libc-math-exp2 takes no arguments"

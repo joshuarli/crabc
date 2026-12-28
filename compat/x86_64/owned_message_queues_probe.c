@@ -383,7 +383,7 @@ int main(int argc,char **argv) {
         return 0;
     }
     CHECK(argc==1);
-    names_attributes_transfer(); deadline_and_creation_bounds(); inherited_unlinked_queue();
+    ordinary_transfer(); names_attributes_transfer(); deadline_and_creation_bounds(); inherited_unlinked_queue();
     pending_transfer_cancellation(); direct_error_translation();
     for(int send=0;send<2;send++) for(int timed=0;timed<2;timed++) for(int completion=0;completion<3;completion++) blocking_transfer(send,timed,completion);
     signal_notifications();

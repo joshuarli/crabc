@@ -255,6 +255,7 @@ run_build "$work/oracle-link.stdout" "$oracle_cc" -pthread "$work/probe.o" -o "$
 run_build "$work/oracle-tls-link.stdout" "$oracle_cc" -shared "$work/tls.o" -o "$work/oracle-tls.so"
 run_capture "$work/oracle-ordinary.stdout" "$work/oracle" ordinary
 run_capture "$work/oracle-dynamic.stdout" "$work/oracle" dynamic "$work/oracle-tls.so"
+run_capture "$work/oracle-allocation.stdout" "$work/oracle" allocation-isolation
 
 # Isolate musl's startup cancellation race in fresh processes. Retain the
 # hung parent's actual syscall/task state, then reap only our child.
@@ -330,6 +331,8 @@ if [ -n "$static_product" ]; then
         validate_sealed_link "$static_product" "$work/probe.o" "$work/$mode" "$receipt" "$mode"
         run_capture "$work/$mode-ordinary.stdout" "$work/$mode" ordinary
         compare_oracle "$work/oracle-ordinary" "$work/$mode-ordinary" "$mode/ordinary"
+        run_capture "$work/$mode-allocation.stdout" "$work/$mode" allocation-isolation
+        compare_oracle "$work/oracle-allocation" "$work/$mode-allocation" "$mode/allocation"
         run_reclamation "$work/$mode-failure.stdout" "$work/$mode" failure
     done
 fi
@@ -351,6 +354,9 @@ for mode in pie non-pie; do
     run_capture "$work/direct-$mode-ordinary.stdout" \
         chroot "$work/execution-root" "$interpreter" "/consumer-$mode" dynamic
     compare_oracle "$work/oracle-dynamic" "$work/direct-$mode-ordinary" "dynamic-$mode/direct"
+    run_capture "$work/dynamic-$mode-allocation.stdout" \
+        chroot "$work/execution-root" "/consumer-$mode" allocation-isolation
+    compare_oracle "$work/oracle-allocation" "$work/dynamic-$mode-allocation" "dynamic-$mode/allocation"
     run_reclamation "$work/dynamic-$mode-failure.stdout" \
         chroot "$work/execution-root" "/consumer-$mode" failure
     run_reclamation "$work/direct-$mode-failure.stdout" \

@@ -107,7 +107,7 @@ class ObservationsTests(unittest.TestCase):
             'signal-full': ('sets', 'initial-handler-mask', 'threaded-handler-mask', 'actions-masks',
                             'queue-delivery', 'suspend-delivery', 'sigpause-cancellation',
                             'sigsuspend-cancellation', 'interrupt-bookkeeping', 'alternate-stack',
-                            'alternate-minimum', 'signalfd', 'waits'),
+                            'alternate-minimum', 'signalfd', 'waits', 'ordinary-lifecycle'),
             'signal-helpers': ('actions', 'fork-action-mask', 'interrupt', 'failed-interrupt',
                                'restart', 'partial-action', 'pause-query-failure', 'pause-threaded',
                                'cancellation', 'reporting', 'partial-reporting'),
