@@ -349,7 +349,9 @@ static void repeat_scenario(void) {
     dprintf(1, "repeat children %d\n", REPEATS);
 }
 
+#ifndef CREATIONS
 #define CREATIONS 300
+#endif
 static int stop_credentials;
 static int creators_done;
 
