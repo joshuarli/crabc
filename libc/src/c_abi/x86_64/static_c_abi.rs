@@ -597,6 +597,11 @@ mod posix_spawnattr_getschedparam;
 #[cfg(not(crabc_x86_dynamic_runtime))]
 #[path = "static_startup.rs"]
 mod static_startup;
+#[cfg(all(
+    feature = "owned-bitmap-allocator",
+    any(crabc_x86_dynamic_runtime, crabc_owned_mimalloc_lifecycle, feature = "x86-owned-static-runtime"),
+))]
+compile_error!("owned-bitmap-allocator requires an independent static build without C mimalloc");
 // Native shadow selection requires the owned startup and worker lifecycle.
 // Dynamic selection additionally names the loader/libc ownership seam: the
 // loader retains its raw mappings, while libc owns the sole native allocator
@@ -1015,6 +1020,7 @@ mod allocator {
 
     use super::errno;
 
+    #[cfg(not(feature = "owned-bitmap-allocator"))]
     pub(super) mod mimalloc_c {
         use core::ffi::c_void;
 
@@ -1131,6 +1137,9 @@ mod allocator {
     /// ownership and allocation lifetime.
     #[cfg(crabc_x86_owned_runtime)]
     pub(super) unsafe fn allocate_internal(size: usize) -> *mut c_void {
+        #[cfg(feature = "owned-bitmap-allocator")]
+        return crabc_allocator::abi::malloc(size);
+        #[cfg(not(feature = "owned-bitmap-allocator"))]
         unsafe { mimalloc_allocation(|| unsafe {
             mimalloc_c::mi_malloc_aligned(size, MIMALLOC_MALLOC_ALIGNMENT)
         }) }
@@ -1157,6 +1166,10 @@ mod allocator {
     /// boundaries, just as the selected public wrapper does.
     #[cfg(crabc_x86_owned_runtime)]
     pub(super) unsafe fn deallocate_internal(pointer: *mut c_void) {
+        #[cfg(feature = "owned-bitmap-allocator")]
+        // SAFETY: private libc allocations always belong to the selected backend.
+        unsafe { crabc_allocator::abi::free(pointer) };
+        #[cfg(not(feature = "owned-bitmap-allocator"))]
         if !pointer.is_null() {
             let saved_errno = cabi_allocator_errno();
             unsafe { mimalloc_c::mi_free(pointer) };
@@ -1315,6 +1328,7 @@ mod pthread_mutex_prioceiling_query;
 mod allocator_observability {
     use core::ffi::c_void;
 
+    #[cfg(not(feature = "owned-bitmap-allocator"))]
     use super::allocator::mimalloc_c;
 
     include!("../../allocator_observability_mimalloc.rs");

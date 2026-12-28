@@ -1,0 +1,29 @@
+[workspace]
+
+[package]
+name = "crabc-allocator"
+version = "0.0.1"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+doctest = false
+
+[lints]
+rust.unexpected_cfgs = { level = "warn", check-cfg = ["cfg(bun_asan)", "cfg(bun_debug)", "cfg(bun_hardened)"] }
+
+[dependencies]
+crabc-core = { path = "../crabc-core" }
+
+[profile.release]
+panic = "abort"
+
+[[test]]
+name = "fork"
+harness = false
+
+[[test]]
+name = "vanished"
+harness = false

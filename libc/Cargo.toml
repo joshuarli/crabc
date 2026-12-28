@@ -33,6 +33,8 @@ x86-allocator-string-duplication = ["x86-allocator-runtime"]
 # remain gated here so default and older private fixture archives keep their
 # exact contracts.
 x86-owned-static-runtime = ["x86-owned-static-runtime-core"]
+# Static qualification only. The installed product keeps its selected backend.
+owned-bitmap-allocator = ["x86-owned-static-runtime-core", "dep:crabc-allocator"]
 # Owned C runtime source closure shared by the private composition gates.
 x86-owned-static-runtime-core = [
     "x86-allocator-runtime",
@@ -126,6 +128,7 @@ native-mimalloc-shadow-process-done-exit-test-audit = [
 
 [target.'cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64"), target_endian = "little"))'.dependencies]
 crabc-core = { path = "../crabc-core", optional = true }
+crabc-allocator = { path = "../crabc-allocator", optional = true }
 crabc-mimalloc = { path = "../crabc-mimalloc", optional = true }
 rand_pcg = { version = "=0.10.2", default-features = false, optional = true }
 

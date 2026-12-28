@@ -2,7 +2,49 @@
 
 ## Status
 
-### Handoff, 2026-12-27
+### Owned Linux sysroot, 2026-12-28
+
+The owner reopened allocator adaptation and the Forge Linux sysroot work.
+This authorizes those parts of N1 and N2 alongside consumer evidence collection.
+Keep other investment decisions, production switches and the stopped fleet
+mission separate. The [completion gate](completion-requirements.md#owned-linux-runtime)
+now requires zero compiled C/C++ through the final executable.
+
+The [private static allocator](../crabc-allocator/README.md#native-tests)
+passed its fixtures as static ET_EXEC and PIE on native Linux arm64 and
+x86-64, including allocation in a child forked from a threaded process.
+That child reuses the partly free pages of the threads it did not inherit.
+The seven exported arm64 inputs reproduced their hashes. With
+[Forge's abort profile](https://github.com/laputa-systems/forge/tree/fc4b875da48a8196a74dbafa32cd00465631c576/scripts/linux)
+the arm64 XTTY executable passed PTY, frame, headless and Sway checks.
+The compiler ran on Darwin. Follow XTTY's `scripts/build-forge.sh` for
+the consumer link. Keep this provider opt-in. XSH, pre-TLS,
+dynamic ownership, guest memory pressure and workload costs are open. The released archive still contains mimalloc.
+
+1. **P0, Forge and Crabc.** Forge owns compiler selection, source-built std,
+   feature selection and cache keys. Crabc owns CRT, libc, loader, compiler
+   helpers and runtime ABI. Qualify abort without backtraces first. Compare
+   clean and reused builds with the same inputs and deliberately change each
+   provider. Require explicit failure on a missing provider or unsupported
+   codegen. Keep LLVM as a labelled comparison only.
+2. **P0, allocation.** Adapt [XSH's allocator](https://github.com/laputa-systems/xsh/tree/29e03d431bf5031b24408b0bde174b6e385ee957/crates/xsh-allocator)
+   in Crabc. Follow the [allocator contract](#allocator-xsh-first-asterinas-aware)
+   and reuse the allocator corpus. Cover C allocation and Rust System, alignment,
+   overflow, errno, usable size, bootstrap, TLS teardown, remote free, threaded
+   fork, loader ownership, OOM, reclamation and fragmentation. Compare XSH and
+   XTTY workloads with shipping mimalloc before switching XSH to the same core
+   and removing its copy. Leave the Rust mimalloc port parked.
+3. **P1, runtime closure.** Extend the [owned x86 provider](../unwinder/README.md)
+   and cleanup matrix to consumers requiring unwinding and to AArch64. Audit
+   builtins and remove remaining foreign objects. Start with XSH and XTTY.
+   In XTTY run `make test-crabc` on both native targets. Its pinned d783a643
+   reference still uses C mimalloc and Rust's bundled libunwind. Retain the
+   musl comparison, PTY, Sway, physical audio and four-terminal gates.
+4. **P2, Buildlib.** Only after both native proofs, distribute qualified profiles
+   with exact compiler, target, runtime and std identities. Recheck cache
+   invalidation and the executable closure per fleet consumer before adoption.
+
+### Historical handoff, 2026-12-27
 
 The fleet mission stopped on 2026-12-27 at 18:22 UTC, on the owner's word. Nothing is running. This section is what the next person needs for the Crabc part.
 

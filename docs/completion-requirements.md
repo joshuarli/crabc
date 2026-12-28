@@ -1,5 +1,31 @@
 # Completion requirements
 
+## Owned Linux runtime
+
+Completion requires **zero compiled C or C++** in the shipped runtime and
+its linked application closure on native x86-64 and AArch64 Linux. This includes
+CRT, loader, libc, allocation, compiler helpers, Rust std, unwinding and objects
+inside archives or merged by LTO. C ABI exports are fine. Account separately
+for host tools, test oracles, assembly and retained Zig. An unclassified input
+blocks acceptance.
+
+For each profile and target, retain exact source revisions and toolchain,
+build commands and features, archive members, compiler and linker input traces,
+map and final executable digest. Check the executable's headers, imports,
+relocations and symbol providers. Check the loaded closure for dynamic consumers.
+Repeat cold and cached builds and test the **same executable**. A map alone cannot
+identify source language or the contents of an LTO object. Reject unexpected
+providers even if their symbols resolve. Keep a failing control for each gate.
+
+The abort profile must work without external unwinding or a hidden backtrace
+dependency. Where stack walking or unwinding is required, exercise real stack
+walks, Rust recovery and destructor execution, mixed Rust/Zig frames and each
+retained foreign or forced unwind path. Reject unsupported crossings explicitly.
+Never satisfy live references with no-op definitions.
+
+The [active roadmap](roadmap.md#status) owns promotion. The following criteria
+describe historical campaigns.
+
 > **2026-12-12 native campaign:** [the roadmap](roadmap.md) is the governing
 > owner direction. The historical F0–F3 compatibility contracts below are
 > retained for old evidence and validator migration only; they do not authorize
