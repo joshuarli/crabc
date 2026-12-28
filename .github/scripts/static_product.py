@@ -1,4 +1,4 @@
-"""Package and verify the sealed static Crabc products published by the release workflow."""
+"""Package and verify the static and shared Crabc sysroots published together."""
 
 import hashlib
 import io
@@ -7,12 +7,13 @@ from pathlib import Path
 import stat
 import sys
 import tarfile
+from typing import Literal
 
 
-def asset_name(arch: str) -> str:
+def asset_name(arch: str, kind: Literal["static", "dynamic"] = "static") -> str:
     if arch not in {"x86_64", "aarch64"}:
         raise SystemExit(f"unsupported architecture: {arch}")
-    return f"crabc-static-{arch}-unknown-linux-musl"
+    return f"crabc-{kind}-{arch}-unknown-linux-musl"
 
 
 def entries(product: Path, unwinder: Path) -> list[tuple[str, Path]]:
@@ -54,6 +55,19 @@ def archive(name: str, members: list[tuple[str, Path]]) -> bytes:
 def package(arch: str, work: Path, dist: Path) -> Path:
     name = asset_name(arch)
     data = archive(name, entries(work / "products/primary", work / "unwind/libcrabc-unwind.a"))
+    return write_product(name, data, dist)
+
+
+def package_dynamic(arch: str, runtime: Path, dist: Path) -> Path:
+    name = asset_name(arch, "dynamic")
+    data = runtime.read_bytes()
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
+        if f"lib/ld-crabc-{arch}.so.1" not in tar.getnames():
+            raise SystemExit(f"{runtime} lacks the {arch} Crabc interpreter")
+    return write_product(name, lzma.compress(data), dist)
+
+
+def write_product(name: str, data: bytes, dist: Path) -> Path:
     dist.mkdir(parents=True, exist_ok=True)
     output = dist / f"{name}.tar.xz"
     output.write_bytes(data)
@@ -66,11 +80,12 @@ def package(arch: str, work: Path, dist: Path) -> Path:
 def verify(dist: Path) -> None:
     lines = []
     for arch in ("aarch64", "x86_64"):
-        output = dist / f"{asset_name(arch)}.tar.xz"
-        line = (dist / f"{output.name}.sha256").read_text()
-        if line != f"{hashlib.sha256(output.read_bytes()).hexdigest()}  {output.name}\n":
-            raise SystemExit(f"{output.name} does not match its checksum")
-        lines.append(line)
+        for kind in ("static", "dynamic"):
+            output = dist / f"{asset_name(arch, kind)}.tar.xz"
+            line = (dist / f"{output.name}.sha256").read_text()
+            if line != f"{hashlib.sha256(output.read_bytes()).hexdigest()}  {output.name}\n":
+                raise SystemExit(f"{output.name} does not match its checksum")
+            lines.append(line)
     (dist / "SHA256SUMS").write_text("".join(lines))
 
 
@@ -78,7 +93,9 @@ if __name__ == "__main__":
     match sys.argv[1:]:
         case ["package", arch, work, dist]:
             package(arch, Path(work), Path(dist))
+        case ["dynamic", arch, runtime, dist]:
+            package_dynamic(arch, Path(runtime), Path(dist))
         case ["verify", dist]:
             verify(Path(dist))
         case _:
-            raise SystemExit("usage: static_product.py package ARCH WORK DIST | verify DIST")
+            raise SystemExit("usage: static_product.py package ARCH WORK DIST | dynamic ARCH RUNTIME.tar DIST | verify DIST")
