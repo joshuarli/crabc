@@ -1,6 +1,8 @@
 """Exercise a private bitmap-backed Crabc static link in the pinned Linux arm64 VM."""
 
+import argparse
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -8,9 +10,23 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import build_x86_64_owned_sysroot as static
+from compat.x86_64 import owned_static_sysroot_package as package
+from compat.x86_64 import run_core_tests as child
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Example: %(prog)s --output .work/aarch64/sysroot. Ctrl-C cancels the current "
+               "step and discards unpublished files (status 130). A second interrupt can force exit.",
+    )
+    parser.add_argument("--output", type=Path, metavar="NEW_DIRECTORY",
+                        help="keep the tested static link inputs under NEW_DIRECTORY/usr/lib")
+    output = parser.parse_args().output
+    if output is not None:
+        output = package.prospective_path(output, "sysroot output")
+        if output.exists():
+            parser.error(f"sysroot output already exists: {output}")
     arch = static.native_arch()
     if sys.platform != "linux" or arch["arch"] != "aarch64":
         raise SystemExit("requires native Linux arm64")
@@ -24,7 +40,14 @@ def main() -> None:
     tools = runtime / "bin"
 
     def run(*cmd: str | Path, timeout: int | None = None) -> None:
-        subprocess.run(cmd, cwd=ROOT, env=env, check=True, timeout=timeout)
+        with subprocess.Popen(cmd, cwd=ROOT, env=env, start_new_session=True) as process:
+            try:
+                status = process.wait(timeout=timeout)
+            except BaseException:
+                child.terminate_owned_group(process)
+                raise
+            if status:
+                raise subprocess.CalledProcessError(status, cmd)
 
     with tempfile.TemporaryDirectory(dir=work, prefix="bitmap-") as temp:
         stage = Path(temp)
@@ -87,6 +110,23 @@ def main() -> None:
                     print(entry, probe, *flags, *args, flush=True)
                     run(binary, *args, timeout=90)
 
+        if output is not None:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=output.parent, prefix=".bitmap-") as directory:
+                root = Path(directory) / "sysroot"
+                for source in (library, helpers, *(crt / name for name in static.CRT_OBJECTS)):
+                    static.copy_artifact(source, root / "usr/lib" / source.name)
+                package.publish_noreplace(root, output, "sysroot output")
+            print(f"Retained static link inputs in {output / 'usr/lib'}")
+
 
 if __name__ == "__main__":
-    main()
+    try:
+        with child.cancellation_handlers():
+            main()
+    except child.CoreTestInterrupted as error:
+        print("Interrupted. Rerun to repeat qualification.", file=sys.stderr)
+        signal.signal(error.signal_number, signal.SIG_DFL)
+        signal.raise_signal(error.signal_number)
+    except package.PackageError as error:
+        raise SystemExit(str(error)) from error
