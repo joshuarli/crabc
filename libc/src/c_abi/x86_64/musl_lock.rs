@@ -16,7 +16,7 @@
 //! would add a process-global threading-state owner here.
 //!
 //! Directory streams use one word per `DIR`; the syslog, quick-exit, atexit,
-//! named-semaphore, locale, and gettext owners each lock one static word. Each
+//! named-semaphore, locale, gettext, and timezone owners each lock one static word. Each
 //! owner keeps its own fork-child reset. This adds no reusable mutex, fork
 //! protocol, poisoning, or recursion. A word must be zero-initialized, stay at
 //! one address while any task can reach it, and be released only by the task
