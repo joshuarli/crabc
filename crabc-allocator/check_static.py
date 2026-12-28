@@ -96,7 +96,9 @@ def main() -> None:
             ("compat/x86_64/owned_allocator_data_limit_probe", (), (("128",),)),
             ("compat/x86_64/owned_allocator_override_probe", (), ((),)),
             ("compat/x86_64/owned_allocator_override_probe", ("-DFULL_OVERRIDE",), ((),)),
-            ("compat/x86_64/owned_native_allocator_fork_probe", (), (
+            # With the default 300 creations synccall-create took a hosted runner five minutes. musl
+            # is as slow on two processors. run_owned_native_allocator_fork.sh runs all of them.
+            ("compat/x86_64/owned_native_allocator_fork_probe", ("-DCREATIONS=30",), (
                 ("initial",), ("worker",), ("joined",), ("repeat",), ("underscore",),
                 ("registration-retained",), ("synccall-create",))),
         )
@@ -117,7 +119,8 @@ def main() -> None:
                     raise SystemExit(f"{probe} was not linked as static {kind}")
                 for args in scenarios:
                     print(entry, probe, *flags, *args, flush=True)
-                    run(binary, *args, timeout=90)
+                    # The limit is only for a real hang.
+                    run(binary, *args, timeout=300)
 
         if output is not None:
             output.parent.mkdir(parents=True, exist_ok=True)
