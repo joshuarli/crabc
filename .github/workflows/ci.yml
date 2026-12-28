@@ -65,7 +65,8 @@ jobs:
       - name: Fetch locked dependencies
         run: scripts/lanes/rust-check.sh cargo fetch --locked
       - name: Private bitmap allocator, alone and in a static libc
-        run: sh bootstrap/buildlib-tasks crabc-allocator/check.xsh
+        working-directory: crabc-allocator
+        run: sh ../bootstrap/xsht test --timeout none --jobs 1 --nocapture
       - name: Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)
         timeout-minutes: 30
         run: |
