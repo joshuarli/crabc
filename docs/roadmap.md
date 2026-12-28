@@ -18,8 +18,8 @@ The seven exported arm64 inputs reproduced their hashes. With
 [Forge's abort profile](https://github.com/laputa-systems/forge/tree/fc4b875da48a8196a74dbafa32cd00465631c576/scripts/linux)
 the arm64 XTTY executable passed PTY, frame, headless and Sway checks.
 The compiler ran on Darwin. Follow XTTY's `scripts/build-forge.sh` for
-the consumer link. Keep this provider opt-in. Static programs
-cannot allocate before TLS. XSH, dynamic loader ownership, guest memory
+the consumer link. Keep this provider opt-in. Programs with Crabc's static
+startup cannot allocate before TLS. XSH, dynamic loader ownership, guest memory
 pressure and workload costs are open. The released archive still contains mimalloc.
 
 1. **P0, Forge and Crabc.** Forge owns compiler selection, source-built std,

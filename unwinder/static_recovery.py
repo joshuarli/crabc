@@ -55,13 +55,17 @@ def main() -> int:
     parser.add_argument("--sysroot", type=Path, required=True, help="Crabc sysroot, the parent of usr/lib")
     parser.add_argument("--provider", type=Path, required=True, help="libcrabc-unwind.a from unwinder/build.py")
     parser.add_argument("--output", type=Path, required=True, help="new directory for the programs")
-    parser.add_argument("--arch", choices=("x86_64", "aarch64"), default=platform.machine().replace("arm64", "aarch64"))
+    parser.add_argument("--arch", choices=("x86_64", "aarch64"), default=platform.machine().replace("arm64", "aarch64"),
+                        help="target architecture; default: this host's")
     parser.add_argument("--linker", help="mold or LLD command; default: the first on PATH")
     parser.add_argument("--rustc-arg", action="append", default=[], help="extra rustc argument, repeatable")
     parser.add_argument("--frame", type=Path, help="object defining crabc_unwind_call_through; default: gcc on frame.c")
     parser.add_argument("--runner", default="", help="command prefix that runs a program by its absolute path")
     options = parser.parse_args()
 
+    provider = options.provider.resolve(strict=True)
+    library = (options.sysroot / "usr/lib").resolve(strict=True)
+    linker = options.linker or default_linker()
     output = options.output.resolve()
     output.mkdir(parents=True)
     frame = options.frame
@@ -69,10 +73,7 @@ def main() -> int:
         frame = output / "frame.o"
         subprocess.run(["gcc", "-O2", "-fPIC", "-fexceptions", "-fasynchronous-unwind-tables", "-c",
                         str(FIXTURES / "cross_dso/frame.c"), "-o", str(frame)], check=True)
-    provider = options.provider.resolve(strict=True)
-    library = (options.sysroot / "usr/lib").resolve(strict=True)
-    environment = {**os.environ, LINK_ENV: os.pathsep.join(
-        [options.linker or default_linker(), str(library), str(provider)])}
+    environment = {**os.environ, LINK_ENV: os.pathsep.join([linker, str(library), str(provider)])}
 
     failed = False
     for name, expected in EXPECTED.items():
