@@ -45,12 +45,6 @@ jobs:
         run: ./scripts/dev-x86_64.sh ci-image
       - name: test
         run: make test
-      - name: Private bitmap allocator
-        run: scripts/lanes/rust-check.sh cargo test --locked --release --target x86_64-unknown-linux-musl --manifest-path crabc-allocator/Cargo.toml -- --test-threads=1
-      - name: Fetch locked dependencies
-        run: scripts/lanes/rust-check.sh cargo fetch --locked
-      - name: Private bitmap allocator as a static libc's
-        run: scripts/lanes/rust-check.sh python3 -B crabc-allocator/check_static.py
       - uses: laputa-systems/buildlib/setup@v0.16.1
         with:
           tools: cpython
@@ -70,6 +64,8 @@ jobs:
         run: python3 -B compat/x86_64/source_image_toolchain_check.py
       - name: Fetch locked dependencies
         run: scripts/lanes/rust-check.sh cargo fetch --locked
+      - name: Private bitmap allocator, alone and in a static libc
+        run: sh bootstrap/buildlib-tasks crabc-allocator/check.xsh
       - name: Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)
         timeout-minutes: 30
         run: |
