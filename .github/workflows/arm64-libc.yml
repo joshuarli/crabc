@@ -16,6 +16,7 @@ on:
       - compat/x86_64/run_owned_atfork_registry.sh
       - compat/x86_64/run_owned_legacy_time.sh
       - compat/x86_64/run_owned_named_ipc.sh
+      - crabc-allocator/**
       - ldso/**
       - libc/**
   push:
@@ -49,6 +50,10 @@ jobs:
           echo "CRABC_AARCH64_CORE_IMAGE=$ref" >> "$GITHUB_ENV"
       - name: Fetch locked dependencies
         run: scripts/lanes/rust-check.sh cargo fetch --locked
+      - name: Private bitmap allocator
+        run: |
+          scripts/lanes/rust-check.sh cargo test --locked --release --target aarch64-unknown-linux-musl --manifest-path crabc-allocator/Cargo.toml -- --test-threads=1
+          scripts/lanes/rust-check.sh python3 -B crabc-allocator/check_static.py
       # Each check links one object against Crabc and against musl and compares
       # what they do. The first builds the static and the dynamic library, and
       # the others run on one of them.

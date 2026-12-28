@@ -45,6 +45,11 @@ jobs:
         run: ./scripts/dev-x86_64.sh ci-image
       - name: test
         run: make test
+      - name: Private bitmap allocator
+        run: |
+          scripts/lanes/rust-check.sh cargo fetch --locked
+          scripts/lanes/rust-check.sh cargo test --locked --release --target x86_64-unknown-linux-musl --manifest-path crabc-allocator/Cargo.toml -- --test-threads=1
+          scripts/lanes/rust-check.sh python3 -B crabc-allocator/check_static.py
       - uses: laputa-systems/buildlib/setup@v0.16.1
         with:
           tools: cpython
