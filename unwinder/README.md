@@ -97,6 +97,26 @@ count, and repeats this on a worker thread. Receipts land in
 `.work/x86_64/unwinder-cleanup-runs/run-*`. This is standalone pinned-musl
 evidence only.
 
+## Static recovery check
+
+`static_recovery.xsh` links three fixtures as static PIEs against a Crabc
+sysroot and provider archive, runs them, and compares their output. Rust's own
+libc and libunwind never reach the linker. It runs natively on x86-64 and
+AArch64, in the repository's pinned Linux image, which holds the pinned XSH:
+
+```sh
+python3 -B unwinder/build.py --output .work/recovery/unwind
+xsh unwinder/static_recovery.xsh -- DIR/sysroot \
+  .work/recovery/unwind/libcrabc-unwind.a .work/recovery/programs
+```
+
+It needs mold or LLD: GNU `ld` omits `PT_PHDR` from static PIEs, and
+`rcrt1.o` then exits with status 127. To check another compiler, such as
+Forge, repeat `--rustc-arg` for its `--sysroot` and `-Zcodegen-backend`. To
+check a Zig frame, build `fixtures/cross_dso/frame.zig` with
+`zig build-obj -funwind-tables -fPIC` and pass the object as `--frame`. To
+cross-build, set `--arch`, `--linker` and a `--runner` command prefix.
+
 ## Owned-product cleanup consumer
 
 `unwinder-owned-cleanup` takes caller-supplied physical inputs; it is not an
