@@ -57,3 +57,33 @@ no interpreter and no needed shared objects.
 This witness does not exercise KVM or boot a guest. [Promotion](../roadmap.md#joint-guest-qualification)
 still requires the sealed Forge provider pair, matched native x86-64 and
 AArch64 runs and replay of identical guest bytes on Linux and Asterinas.
+
+## Process-scoped KVM wakeups
+
+The same witness passed on Threadripper with
+[XSH 36f449da](https://github.com/laputa-systems/xsh/commit/36f449daa25588025879bb5f668b62ad1d86fc28)
+and the same pinned Crabc archive. The tested XSH matched the executable
+beside its link trace. Each distribution executable linked 1,719 members
+from the pinned libc. The XSH trace contained no other libc archive.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| XSH | `62e7d9c74d9fcb696af19acd791809eb8f06e095b85989c06226db550fd23dd0` |
+| XSH link trace | `8173443d31d26f160b6f5e264ee36c01d597cb25d8fa7a8e3e72ba371079e4c9` |
+| XSHT | `54ccb565a9b510fa6af06cb2cebc0171b22e055abb5a2eb2d217178ae1ccd452` |
+
+Build at this revision with `cargo dev dist --docker always` and eight Cargo
+jobs. This local qualification build omitted `XSH_SOURCE_REVISION`. Identify
+the tested bytes by digest. Repeat the link checks and the Crabc witness
+above. In the XSH checkout, run the separate native tests with KVM available.
+
+```sh
+export XSH_TEST_XSH_BIN="$XSH"
+timeout 90s strace -f -e trace=tkill,tgkill -o "$TMPDIR/kick.trace" \
+  "${XSH%/*}/xsht" test --jobs 1 tests/xsh/stdlib/linux_kvm.xsh tests/xsh/stdlib/linux_device_ioctl.xsh
+```
+
+All 18 tests passed with no skips. The trace recorded four successful
+`tgkill` calls with `SIGRT_31` and no `tkill`. This lets the monitor restrict
+wakeups to its own Linux thread group. The sealed provider and guest
+requirements above remain open.
