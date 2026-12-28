@@ -19,8 +19,14 @@ The seven exported arm64 inputs reproduced their hashes. With
 the arm64 XTTY executable passed PTY, frame, headless and Sway checks.
 The compiler ran on Darwin. Follow XTTY's `scripts/build-forge.sh` for
 the consumer link. Keep this provider opt-in. Programs with Crabc's static
-startup cannot allocate before TLS. XSH, dynamic loader ownership, guest memory
-pressure and workload costs are open. The released archive still contains mimalloc.
+startup cannot allocate before TLS. Dynamic loader ownership and guest memory
+pressure are open. On XSH's startup, JSON, traversal and parallel map
+workloads it matches the shipping allocator in CPU time and peak RSS. XSH
+cannot switch yet: after a burst its idle process keeps the free memory,
+because this core has no scavenger thread and libc exposes no idle call.
+XSH's own copy returns about half in two seconds. First give libc an entry
+point for `thread_idle`, call it where XSH calls its idle hook, and
+measure idle RSS again. The released archive still contains mimalloc.
 
 1. **P0, Forge and Crabc.** Forge owns compiler selection, source-built std,
    feature selection and cache keys. Crabc owns CRT, libc, loader, compiler
