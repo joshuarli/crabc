@@ -21,7 +21,7 @@ ARCHITECTURE = native_arch()
 ORACLE = Path(ARCHITECTURE["oracle"])
 REQUIRED_SCENARIOS = ("sets", "initial-handler-mask", "threaded-handler-mask", "actions-masks", "queue-delivery", "suspend-delivery",
                       "sigpause-cancellation", "sigsuspend-cancellation", "interrupt-bookkeeping",
-                      "alternate-stack", "alternate-minimum", "signalfd", "waits")
+                      "alternate-stack", "alternate-minimum", "signalfd", "waits", "ordinary-lifecycle")
 import crabc_cc_static as compiler_contract
 import owned_dynamic_qualification as qualification
 import source_seal

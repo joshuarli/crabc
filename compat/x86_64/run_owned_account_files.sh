@@ -18,7 +18,7 @@ readonly HEADER_CXX="$ROOT/compat/x86_64/owned_account_files_header_abi_probe.cp
 readonly INTERPRETER="/lib/ld-crabc-$arch.so.1"
 readonly -a SCENARIOS=(
     symbols fields early tcb tcb-denied global stream read-error workers
-    cancellation noops identity-fields identity-lifetime
+    cancellation noops identity-fields identity-lifetime identity-local-lifetime
 )
 readonly -a ACCOUNT_SYMBOLS=(
     endspent setspent getspent fgetspent getspnam getspnam_r putspent
