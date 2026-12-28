@@ -99,15 +99,15 @@ evidence only.
 
 ## Static recovery check
 
-`static_recovery.py` links three fixtures as static PIEs against a Crabc
+`static_recovery.xsh` links three fixtures as static PIEs against a Crabc
 sysroot and provider archive, runs them, and compares their output. Rust's own
 libc and libunwind never reach the linker. It runs natively on x86-64 and
-AArch64, in the repository's pinned Linux image:
+AArch64, in the repository's pinned Linux image, which holds the pinned XSH:
 
 ```sh
 python3 -B unwinder/build.py --output .work/recovery/unwind
-python3 -B unwinder/static_recovery.py --sysroot DIR/sysroot \
-  --provider .work/recovery/unwind/libcrabc-unwind.a --output .work/recovery/programs
+xsh unwinder/static_recovery.xsh -- DIR/sysroot \
+  .work/recovery/unwind/libcrabc-unwind.a .work/recovery/programs
 ```
 
 It needs mold or LLD: GNU `ld` omits `PT_PHDR` from static PIEs, and

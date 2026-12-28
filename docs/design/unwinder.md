@@ -110,7 +110,7 @@ qualification remains pending the owned driver accepting provider objects.
 
 ## Static recovery evidence
 
-[`static_recovery.py`](../../unwinder/README.md#static-recovery-check) passes
+[`static_recovery.xsh`](../../unwinder/README.md#static-recovery-check) passes
 on native x86-64 and AArch64 at `-Copt-level` 0 and 3. It covers named frames
 in a captured backtrace, a panic hook that captures one, `catch_unwind`, drops,
 `resume_unwind`, a panicking worker thread, and panics that cross a C frame, or
