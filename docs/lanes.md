@@ -273,6 +273,7 @@ without importing the module and skips the module elsewhere, printing the
 reason. The values are:
 
 - `host`: outside the pinned image (the macOS host or a Linux host);
+- `docker-host`: outside both Crabc images with Docker on PATH;
 - `linux-x86_64`: native Linux/x86-64, on the host or in the pinned image;
 - `image`: the pinned image, through `rust-check.sh` from a worktree
   prepared by `scripts/lanes/prepare-worktree.sh`;
@@ -301,8 +302,12 @@ is the smallest example. The runner starts one worker per file, which runs
 `xsht test tests/test-NAME.xsh` from the parent of `tests/`, so keep any
 `xsht-config.ini` there to `module_path` and leave the default test root.
 
-XSH modules always need the `crabc-image` environment: the host's XSH, if it has
-one, is not the pinned one. Elsewhere the runner skips them and prints the
+Most XSH modules need the `crabc-image` environment. The image builder tests
+and the private allocator's `test-native.xsh` use `bootstrap/xsht` on the host.
+The allocator tests need `docker-host` because they launch the native image
+through `scripts/lanes/rust-check.sh`. After fetching locked dependencies,
+run them with `python3 -B scripts/test_python.py --host-only --module crabc-allocator/tests/test-native.xsh`.
+Elsewhere the runner skips them and prints the
 reason. A file fails when a test fails, when it does not parse or check, when it
 declares no test (`ZERO-TESTS`), or when every test skips (`UNVERIFIED`).
 `--case` does not apply.

@@ -107,3 +107,13 @@ The AArch64 overlay uses the same bounded program-header discovery and
 fault-contained reads as x86-64. The pinned upstream AArch64 context indexes
 x0–x30, SP and v0–v31; it has no indexed PC slot. AArch64 runtime
 qualification remains pending the owned driver accepting provider objects.
+
+## Static recovery evidence
+
+[`static_recovery.xsh`](../../unwinder/README.md#static-recovery-check) passes
+on native x86-64 and AArch64 at `-Copt-level` 0 and 3. It covers named frames
+in a captured backtrace, a panic hook that captures one, `catch_unwind`, drops,
+`resume_unwind`, a panicking worker thread, and panics that cross a C frame, or
+a Zig frame given with `--frame`. It passes with stock Rust `std`, and with `std` and the program compiled
+by Forge. It does not cover shared objects, hardened builds, or malformed
+metadata, so the provider stays unqualified until the list above is met.

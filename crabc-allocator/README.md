@@ -10,7 +10,10 @@ layer. The crate has no build script or native source compilation.
 Use a static executable with static TLS and a nonallocating
 `__errno_location`. Supply AT_PAGESZ to `initialize` and check its return
 before any users start. After TLS setup a premature allocation fails with
-ENOMEM. Pre-TLS allocation requires separate bootstrap handling.
+ENOMEM. Crabc's static startup rejects a process whose TLS is not ready,
+then calls `initialize` before any preinit function or constructor, so
+application code cannot allocate before TLS. A dynamic loader would need
+separate bootstrap handling.
 
 `abi` uses the C calling convention and Rust-mangled names. Keep each
 block with its provider. Zero-size requests return freeable storage on
@@ -85,7 +88,8 @@ continues to skip allocator repair. The child of a multithreaded fork does
 not get back pages in which it frees nothing, a page that a vanished thread
 was moving between lists, nor the up to 32 empty slices that each vanished
 thread kept.
-These tests do not establish pre-TLS, dynamic loader or guest behavior.
+The startup probe allocates from `preinit_array`, the first application
+code to run. These tests do not establish dynamic loader or guest behavior.
 
 In the repository's pinned native Linux image with its target linker,
 from this directory run the following for arm64. Use a Linux VM volume,
