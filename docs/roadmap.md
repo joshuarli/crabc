@@ -34,8 +34,9 @@ dynamic ownership, guest memory pressure and workload costs are open. The releas
    fork, loader ownership, OOM, reclamation and fragmentation. Compare XSH and
    XTTY workloads with shipping mimalloc before switching XSH to the same core
    and removing its copy. Leave the Rust mimalloc port parked.
-3. **P1, runtime closure.** Extend the [owned x86 provider](../unwinder/README.md)
-   and cleanup matrix to consumers requiring unwinding and to AArch64. Audit
+3. **P1, runtime closure.** The [owned provider](../unwinder/README.md) passes
+   its static recovery check on both architectures with LLVM and Forge. Extend
+   the cleanup matrix to shared objects on AArch64 and to real consumers. Audit
    builtins and remove remaining foreign objects. Start with XSH and XTTY.
    In XTTY run `make test-crabc` on both native targets. Its pinned d783a643
    reference still uses C mimalloc and Rust's bundled libunwind. Retain the
