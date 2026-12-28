@@ -117,7 +117,9 @@ def main() -> None:
                     raise SystemExit(f"{probe} was not linked as static {kind}")
                 for args in scenarios:
                     print(entry, probe, *flags, *args, flush=True)
-                    run(binary, *args, timeout=90)
+                    # On two processors synccall-create took musl 54 seconds and this build 60.
+                    # The limit is only for a real hang.
+                    run(binary, *args, timeout=300)
 
         if output is not None:
             output.parent.mkdir(parents=True, exist_ok=True)
