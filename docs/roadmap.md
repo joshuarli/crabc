@@ -10,6 +10,16 @@ Keep other investment decisions, production switches and the stopped fleet
 mission separate. The [completion gate](completion-requirements.md#owned-linux-runtime)
 now requires zero compiled C/C++ through the final executable.
 
+The [private static allocator](../crabc-allocator/README.md#native-tests)
+at `b09f20a0` passed 32 Linux arm64 fixture runs across static ET_EXEC and
+PIE. Its seven exported inputs reproduced the original hashes. With
+[Forge's abort profile](https://github.com/laputa-systems/forge/tree/fc4b875da48a8196a74dbafa32cd00465631c576/scripts/linux)
+the arm64 XTTY executable passed PTY, frame, headless and Sway checks.
+The compiler ran on Darwin. Follow XTTY's `scripts/build-forge.sh` for
+the consumer link. Keep this provider opt-in. Native x86-64, XSH, pre-TLS,
+orphan reclamation after fork, dynamic ownership, guest memory pressure
+and workload costs are open. The released archive still contains mimalloc.
+
 1. **P0, Forge and Crabc.** Forge owns compiler selection, source-built std,
    feature selection and cache keys. Crabc owns CRT, libc, loader, compiler
    helpers and runtime ABI. Qualify abort without backtraces first. Compare
