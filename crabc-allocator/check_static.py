@@ -1,4 +1,4 @@
-"""Exercise a private bitmap-backed Crabc static link in the pinned Linux arm64 VM."""
+"""Exercise a private bitmap-backed Crabc static link in the pinned native Linux image."""
 
 import argparse
 from pathlib import Path
@@ -17,7 +17,7 @@ from compat.x86_64 import run_core_tests as child
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Example: %(prog)s --output .work/aarch64/sysroot. Ctrl-C cancels the current "
+        epilog="Example: %(prog)s --output .work/x86_64/sysroot. Ctrl-C cancels the current "
                "step and discards unpublished files (status 130). A second interrupt can force exit.",
     )
     parser.add_argument("--output", type=Path, metavar="NEW_DIRECTORY",
@@ -28,8 +28,9 @@ def main() -> None:
         if output.exists():
             parser.error(f"sysroot output already exists: {output}")
     arch = static.native_arch()
-    if sys.platform != "linux" or arch["arch"] != "aarch64":
-        raise SystemExit("requires native Linux arm64")
+    x86 = arch["arch"] == "x86_64"
+    if sys.platform != "linux":
+        raise SystemExit("requires native Linux")
     work = ROOT / ".work" / arch["work_name"]
     (work / "tmp").mkdir(parents=True, exist_ok=True)
     env = static.deterministic_environment()
@@ -56,8 +57,11 @@ def main() -> None:
             "-p", "crabc-libc", "--lib", "--release", "--no-default-features",
             "--features", "owned-bitmap-allocator", "--target", target, "--target-dir", cargo,
             *static.STATIC_ARCHIVE_PROFILE,
-            "--config", f'target.{target}.rustflags=["-Ztls-model=initial-exec","-Ctarget-feature=-outline-atomics"]',
+            *(static.TARGET_TLS_CONFIG if x86 else (
+                "--config",
+                f'target.{target}.rustflags=["-Ztls-model=initial-exec","-Ctarget-feature=-outline-atomics"]')),
             "--", "--cfg", "crabc_owned_static_sysroot", "-C", "relocation-model=pic", "-C", "panic=abort",
+            *(("-C", "code-model=small") if x86 else ()),
             "-Ztls-model=initial-exec", "-Zmerge-functions=disabled")
         library = stage / "libc.a"
         nm = str(tools / "llvm-nm")
@@ -72,10 +76,15 @@ def main() -> None:
             raise SystemExit("bitmap allocator absent")
 
         crt = stage / "crt"
-        run(sys.executable, "crt/build_x86_64.py", "--architecture", arch["arch"], "--out-dir", crt)
+        run(sys.executable, "crt/build_x86_64.py", "--architecture", arch["arch"], "--out-dir", crt,
+            "--llvm-objdump", tools / "llvm-objdump")
         helpers = stage / "libcrabc-builtins.a"
-        run(sys.executable, "builtins/build.py", "--output", helpers, "--llvm-ar", tools / "llvm-ar",
-            "--llvm-nm", nm, "--llvm-readelf", "/usr/bin/readelf", "--ld-lld", "/usr/bin/mold")
+        if x86:
+            run(sys.executable, "builtins/build_x86_64.py", "--output", helpers,
+                "--provenance", stage / "builtins.json", "--verify-reproducible")
+        else:
+            run(sys.executable, "builtins/build.py", "--output", helpers, "--llvm-ar", tools / "llvm-ar",
+                "--llvm-nm", nm, "--llvm-readelf", "/usr/bin/readelf", "--ld-lld", "/usr/bin/mold")
 
         probes = (
             ("tests/fixtures/allocator_test", (), ((),)),

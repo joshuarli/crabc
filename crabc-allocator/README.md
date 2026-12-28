@@ -46,15 +46,17 @@ mixes clock and stack addresses and gives no cryptographic guarantee.
 ## Native tests
 
 For a private static libc build run `python3 -B crabc-allocator/check_static.py`
-from the repository root in the pinned Linux arm64 image. Seed its Cargo
-cache with `CARGO_HOME="$PWD/.work/aarch64/cargo" cargo fetch --locked --target aarch64-unknown-linux-musl`.
+from the repository root in the pinned Linux image for the native
+architecture. On arm64 seed its Cargo cache with
+`CARGO_HOME="$PWD/.work/aarch64/cargo" cargo fetch --locked --target aarch64-unknown-linux-musl`.
+Use `x86_64` in both places on x86-64.
 The helper builder needs registry access for its isolated source build.
 Only the test clients compile C. The script reuses the repository's CRT,
 compiler helpers and libc archive filter, supplies no C allocator object,
 and links the existing C fixtures as ET_EXEC and static PIE.
 By default all link artifacts are temporary.
 
-To reuse the exact tested inputs in Forge, run the following in the same VM.
+To reuse the exact tested inputs in Forge, run the following in the same image.
 
 ```sh
 python3 -B crabc-allocator/check_static.py --output .work/aarch64/sysroot

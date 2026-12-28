@@ -11,12 +11,13 @@ mission separate. The [completion gate](completion-requirements.md#owned-linux-r
 now requires zero compiled C/C++ through the final executable.
 
 The [private static allocator](../crabc-allocator/README.md#native-tests)
-at `b09f20a0` passed 32 Linux arm64 fixture runs across static ET_EXEC and
-PIE. Its seven exported inputs reproduced the original hashes. With
+passed its fixtures as static ET_EXEC and PIE on native Linux arm64 and
+x86-64, including allocation in a child forked from a threaded process.
+The seven exported arm64 inputs reproduced their hashes. With
 [Forge's abort profile](https://github.com/laputa-systems/forge/tree/fc4b875da48a8196a74dbafa32cd00465631c576/scripts/linux)
 the arm64 XTTY executable passed PTY, frame, headless and Sway checks.
 The compiler ran on Darwin. Follow XTTY's `scripts/build-forge.sh` for
-the consumer link. Keep this provider opt-in. Native x86-64, XSH, pre-TLS,
+the consumer link. Keep this provider opt-in. XSH, pre-TLS,
 orphan reclamation after fork, dynamic ownership, guest memory pressure
 and workload costs are open. The released archive still contains mimalloc.
 
