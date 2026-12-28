@@ -76,8 +76,9 @@ slot behavior. Static startup publishes the page size before constructors.
 Worker teardown releases its record after TSD destructors. Full prepared
 fork surrounds the raw process copy with the lock hooks. Raw `_Fork`
 continues to skip allocator repair. The child of a multithreaded fork does
-not get back pages in which it frees nothing, nor the up to 32 empty
-slices that each vanished thread kept.
+not get back pages in which it frees nothing, a page that a vanished thread
+was moving between lists, nor the up to 32 empty slices that each vanished
+thread kept.
 These tests do not establish pre-TLS, dynamic loader or guest behavior.
 
 In the repository's pinned native Linux image with its target linker,
@@ -124,5 +125,7 @@ A page that a thread fills in one go becomes an orphan, so that it can be releas
 takes it back if it frees in it.
 
 In the child of a `fork`, whoever clears `Page::thread` of a page whose thread vanished holds that page. The thread may have
-stopped halfway through a change of its lists, so they are never used again. It has the page only while the live bits, class
-and heap are in order. A block that it was allocating or freeing at that moment can stay allocated.
+stopped halfway through a change of its lists, so they are never used again. While a page has a thread, its heap, class and
+bitmap are set, and every block that a caller has is live. A block that the thread was allocating or freeing at that moment
+can stay allocated, and so can up to 64 remotely freed blocks whose bits it was merging. A page that it had in hand without
+being `Page::thread` stays `HELD`, and the child never gets it back.

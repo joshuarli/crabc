@@ -104,7 +104,8 @@ fn free_slowly(address: usize) {
 }
 
 /// Makes an orphan of a page whose thread did not survive `fork`. That thread may have stopped halfway through a
-/// change of its lists, so this does not use them. A page has its thread only while its own words are in order.
+/// change of its lists, so this does not use them. While a page has a thread, its heap, class and bitmap are set, and every
+/// block that a caller has is live.
 #[cold]
 #[inline(never)]
 fn abandon_if_vanished(page: &'static Page) {

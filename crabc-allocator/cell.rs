@@ -42,7 +42,7 @@ impl<T: Sync + 'static> Link<T> {
 
     #[inline(always)]
     fn load(&self, order: Ordering) -> Option<&'static T> {
-        // SAFETY: `store` is the only writer, and it stores null or a `&'static T`.
+        // SAFETY: `store` writes null or a `&'static T`, and `clear_if` writes null. Nothing else writes.
         unsafe { self.0.load(order).as_ref() }
     }
 
