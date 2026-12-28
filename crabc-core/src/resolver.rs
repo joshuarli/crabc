@@ -407,8 +407,7 @@ impl<'packet> DnsResponse<'packet> {
         let expected_length = write_wire_name(query_name, &mut expected_name)?;
         let question_end = skip_name(packet, 12)?;
         if question_end + 4 > packet.len()
-            || question_end - 12 != expected_length
-            || packet[12..question_end] != expected_name[..expected_length]
+            || !packet[12..question_end].eq_ignore_ascii_case(&expected_name[..expected_length])
             || u16::from_be_bytes([packet[question_end], packet[question_end + 1]])
                 != record_type
             || u16::from_be_bytes([packet[question_end + 2], packet[question_end + 3]])
@@ -843,7 +842,7 @@ fn one_question_end(packet: &[u8]) -> Result<usize> {
     Ok(question_end)
 }
 
-/// Checks the response header and the exact echoed DNS question.
+/// Checks the response header and the echoed DNS question.
 ///
 /// DNS servers may add or omit resource records relative to the query, so the
 /// question is the bounded correlation seam. `exchange` prevalidates `query`,
@@ -858,7 +857,11 @@ fn matching_question_end(packet: &[u8], query: &[u8], query_id: u16) -> Option<u
     }
     let query_end = one_question_end(query).ok()?;
     let packet_end = one_question_end(packet).ok()?;
-    if packet[12..packet_end] != query[12..query_end] {
+    // Names ignore ASCII case (RFC 4343), and a server may echo its own. Only
+    // the four type and class bytes after the name are exact.
+    let (reply_name, reply_kind) = packet[12..packet_end].split_at(packet_end - 16);
+    let (query_name, query_kind) = query[12..query_end].split_at(query_end - 16);
+    if !reply_name.eq_ignore_ascii_case(query_name) || reply_kind != query_kind {
         return None;
     }
     Some(packet_end)
@@ -1064,12 +1067,12 @@ pub fn exchange_with_transport(
 /// Opaque length of a question-correlated DNS reply for the private x86 C
 /// resolver callback seam.
 ///
-/// This proves only that the header and exact echoed question matched and that
+/// This proves only that the header and the echoed question matched and that
 /// a complete UDP datagram or complete TCP frame was received. It does not
 /// assert that every declared resource record fits. The x86 C lookup,
 /// reverse PTR lookup, and raw resolver callers use their source-shaped
 /// callback parsers to retain a complete answer prefix before a late malformed
-/// record. It deliberately keeps the core's stronger exact-question
+/// record. It deliberately keeps the core's stronger question
 /// correlation, and is not a public DNS parsing interface.
 #[doc(hidden)]
 pub struct QuestionMatchedReply {

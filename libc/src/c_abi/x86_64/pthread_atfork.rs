@@ -445,9 +445,12 @@ static_archive_member! { fork_source {
         #[cfg(crabc_x86_owned_runtime)]
         unsafe {
             // Musl `fork.c` locks __at_quick_exit_lockptr after pthread-key
-            // metadata, then __atexit_lockptr, before named IPC and stdio.
+            // metadata, then __atexit_lockptr, __gettext_lockptr and
+            // __locale_lockptr, before named IPC and stdio.
             crate::x86_64_static_c_abi::owned_quick_exit::pthread_fork_prepare();
             ordinary_exit_registry::pthread_fork_prepare();
+            crate::x86_64_static_c_abi::gettext_catalog::pthread_fork_prepare();
+            crate::x86_64_static_c_abi::locale_multibyte::pthread_fork_prepare();
             crate::x86_64_static_c_abi::owned_named_ipc::pthread_fork_prepare();
             crate::x86_64_static_c_abi::stdio_standard::pthread_fork_prepare();
             crate::x86_64_static_c_abi::owned_syslog::pthread_fork_prepare();
@@ -487,6 +490,8 @@ static_archive_member! { fork_source {
                 // quick-exit guard, then named IPC/stdio-family state.
                 crate::x86_64_static_c_abi::owned_quick_exit::pthread_fork_child();
                 ordinary_exit_registry::pthread_fork_child();
+                crate::x86_64_static_c_abi::gettext_catalog::pthread_fork_child();
+                crate::x86_64_static_c_abi::locale_multibyte::pthread_fork_child();
                 crate::x86_64_static_c_abi::owned_named_ipc::pthread_fork_child();
                 crate::x86_64_static_c_abi::stdio_standard::pthread_fork_child();
                 crate::x86_64_static_c_abi::owned_syslog::pthread_fork_child();
@@ -518,6 +523,8 @@ static_archive_member! { fork_source {
                 // parent callbacks: quick-exit, then named IPC/stdio.
                 crate::x86_64_static_c_abi::owned_quick_exit::pthread_fork_parent();
                 ordinary_exit_registry::pthread_fork_parent();
+                crate::x86_64_static_c_abi::gettext_catalog::pthread_fork_parent();
+                crate::x86_64_static_c_abi::locale_multibyte::pthread_fork_parent();
                 crate::x86_64_static_c_abi::owned_named_ipc::pthread_fork_parent();
                 crate::x86_64_static_c_abi::stdio_standard::pthread_fork_parent();
                 crate::x86_64_static_c_abi::owned_syslog::pthread_fork_parent();

@@ -18,10 +18,10 @@
 //!   It retains one fixed current-domain buffer and at most four permanent
 //!   binding records.
 //!
-//! The local lock serializes calls through this selected leaf. It does not
-//! make direct use of a returned domain/directory pointer concurrent with a
-//! later selected mutation, recover a lock across fork, or make these APIs
-//! async-signal-safe. Callers must externally serialize those cases. Binding
+//! The local lock serializes calls through this selected leaf, and the owned
+//! runtime's `fork` holds it. It does not make direct use of a returned
+//! domain/directory pointer concurrent with a later selected mutation, or make
+//! these APIs async-signal-safe. Callers must externally serialize those cases. Binding
 //! records are never reused, so a directory pointer returned by a successful
 //! binding remains backed by this archive until process exit.
 //!
@@ -55,9 +55,10 @@
 compile_error!("the x86 static gettext/catalog leaf requires little-endian Linux/x86-64");
 
 use core::ffi::{c_char, c_int, c_ulong, c_void};
-use core::hint::spin_loop;
 use core::ptr::null_mut;
-use core::sync::atomic::{AtomicBool, Ordering};
+use core::sync::atomic::AtomicI32;
+#[cfg(crabc_x86_owned_runtime)]
+use core::sync::atomic::Ordering;
 
 use super::errno;
 
@@ -73,7 +74,7 @@ const MAX_DIRECTORY_LENGTH: usize = DIRECTORY_CAPACITY - 1;
 static DEFAULT_DOMAIN: [u8; 9] = *b"messages\0";
 static UTF8_CODESET: [u8; 6] = *b"UTF-8\0";
 
-static CATALOG_LOCK: AtomicBool = AtomicBool::new(false);
+static CATALOG_LOCK: AtomicI32 = AtomicI32::new(0);
 
 // The public delegation edges let an application definition replace the
 // intermediate domain wrapper when the static archive is extracted.
@@ -128,12 +129,7 @@ struct CatalogLock;
 impl CatalogLock {
     #[inline]
     fn acquire() -> Self {
-        while CATALOG_LOCK
-            .compare_exchange_weak(false, true, Ordering::Acquire, Ordering::Relaxed)
-            .is_err()
-        {
-            spin_loop();
-        }
+        super::musl_lock::lock(&CATALOG_LOCK);
         Self
     }
 }
@@ -141,8 +137,36 @@ impl CatalogLock {
 impl Drop for CatalogLock {
     #[inline]
     fn drop(&mut self) {
-        CATALOG_LOCK.store(false, Ordering::Release);
+        super::musl_lock::unlock(&CATALOG_LOCK);
     }
+}
+
+/// Acquire the catalog lock before raw `fork`, as musl's `__gettext_lockptr`.
+///
+/// # Safety
+/// The caller makes exactly one matching parent/error or child completion
+/// before user callbacks resume.
+#[cfg(crabc_x86_owned_runtime)]
+pub(super) unsafe fn pthread_fork_prepare() {
+    core::mem::forget(CatalogLock::acquire());
+}
+
+/// Release the catalog lock in the original process after raw `fork`.
+///
+/// # Safety
+/// Completes one preceding `pthread_fork_prepare` in the parent or on failure.
+#[cfg(crabc_x86_owned_runtime)]
+pub(super) unsafe fn pthread_fork_parent() {
+    drop(CatalogLock);
+}
+
+/// Clear the copied catalog lock in the sole `fork` child. Bindings survive.
+///
+/// # Safety
+/// Runs once after the matching prepared raw fork, before user callbacks.
+#[cfg(crabc_x86_owned_runtime)]
+pub(super) unsafe fn pthread_fork_child() {
+    CATALOG_LOCK.store(0, Ordering::Relaxed);
 }
 
 #[inline]

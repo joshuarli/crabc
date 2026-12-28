@@ -52,7 +52,10 @@ mode. Its `observe` mode records the snapshot's exact output:
 `zi_read32` returns `uint32_t`, so negating a positive offset wraps before
 assignment to `long __timezone`. `scan_trans` returns type zero for a file with
 no transitions, bypassing a nonempty footer. Before the first transition it
-chooses a non-DST type instead of type zero. An empty footer reaches the POSIX
+chooses a non-DST type instead of type zero. With exactly one transition it
+applies the footer to every time, so 45 zones of the system database, such as
+`Africa/Abidjan` and `Asia/Dubai`, get their present offset for times before
+that transition too. This implementation gives the earlier offset. An empty footer reaches the POSIX
 parser, which sets `__timezone` to zero instead of using type zero. The
 reader still requires candidate stdout to equal `TZIF_SPECIFICATION_STDOUT`
 byte for byte.

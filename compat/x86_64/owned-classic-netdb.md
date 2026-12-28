@@ -8,6 +8,11 @@ The owned native Linux/x86-64 products provide `gethostbyname`,
 archive implementations, Rust facade snapshots and public AArch64 boundary
 retain their existing contracts.
 
+`res_send` and its callers read `/etc/resolv.conf` through the same reader for
+every exchange, so a running program follows a change of network. As in musl,
+they never look at the caller-visible `__res_state`, and `res_mkquery` numbers
+each question from the clock.
+
 These are conventional Unix/C ABI interfaces. Host lookup reads `/etc/hosts`
 and fresh `/etc/resolv.conf` state; service lookup reads `/etc/services`.
 No NSS, nscd, provider plugins, general network database, global DNS cache,
@@ -82,9 +87,10 @@ callback interpretation order.
 The existing `DnsResponse::rdata_at` interface and ordinary native
 `exchange` retain complete-record validation for their existing callers. The
 owned x86 C paths instead receive an opaque `QuestionMatchedReply`: it proves
-the response header and exact echoed question, plus a complete UDP datagram or
-length-prefixed TCP frame, but does not assert that every declared RR fits.
-That exact-question association is deliberately stronger than musl's source
+the response header and the echoed question (its name without ASCII case, its
+type and class exactly), plus a complete UDP datagram or length-prefixed TCP
+frame, but does not assert that every declared RR fits. That question
+association is deliberately stronger than musl's source
 reply association. It is a private C-ABI seam, not a parser or transport
 policy surface. `source_ordered_answers` and `source_ordered_ptr` then walk
 the complete answer prefix in the exact `__dns_parse` callback order. The
@@ -107,7 +113,9 @@ datagrams marked `MSG_TRUNC` start TCP only after the selected batch validates
 their bounded copied prefix. A TCP stream must deliver its whole frame or fill
 the caller's buffer. As in musl, a longer frame is accepted: lookups use the
 part that fits, and `res_send` and `res_query` return the real length so that a
-caller can retry with a larger buffer. The
+caller can retry with a larger buffer. As in musl, `res_mkquery` and `res_query`
+set the AD bit in the question, so a validating server says in its answer
+whether it checked the records; address and name lookups leave it out. The
 unselected non-owned resolver-runtime lookup remains on the strict core path.
 Other resolver behavior remains unqualified; this does not claim family closure.
 The owned adapter distinguishes local socket-creation errno from exhausted
@@ -216,7 +224,7 @@ python3 -B compat/x86_64/owned_classic_netdb_component_receipt.py validate \
   --require-static
 ```
 
-Validation is read-only. The one named `dns-batch` exact-question association
+Validation is read-only. The one named `dns-batch` question association
 difference is retained as its own pinned musl/candidate transcript for every
 candidate cell; no other output mismatch is accepted.
 

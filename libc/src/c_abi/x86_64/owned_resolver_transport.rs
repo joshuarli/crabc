@@ -286,7 +286,7 @@ pub(super) unsafe fn exchange(
 
 /// Execute the x86 C source-callback DNS exchange with the same explicit
 /// cancellation/descriptor owner. The opaque reply still has the shared
-/// exact-question association; only later RR framing is deferred to the
+/// question association; only later RR framing is deferred to the
 /// selected C callback parser.
 /// # Safety
 /// Same thread-state and caller-storage requirements as [`exchange`].

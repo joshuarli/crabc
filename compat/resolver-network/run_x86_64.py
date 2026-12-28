@@ -90,6 +90,7 @@ EXPECTED_STDOUT = (
     "resolver.nodata=NO_DATA\n"
     "resolver.malformed-wrong-id=accepted-valid\n"
     "resolver.source-spoof=accepted-valid-source\n"
+    "resolver.question-case=ignored\n"
     "resolver.cname=target.example.test\n"
     "resolver.cname-chain=final.example.test\n"
     "resolver.tc-tcp=accepted-over-tcp\n"
@@ -113,7 +114,7 @@ EXPECTED_STDOUT = (
 REQUIRED_SERVER_NAMES = {
     "a.example.test.", "aaaa.example.test.", "nxdomain.example.test.",
     "nodata.example.test.", "malformed.example.test.", "source-spoof.example.test.", "alias.example.test.",
-    "chain.example.test.",
+    "mixed-case.example.test.", "chain.example.test.",
     "tc.example.test.", "tc-failover.example.test.", "searchhost.search.test.", "fallback.example.test.",
 }
 HEADER_TRACE_PATH = re.compile(r"^\.+ (/.+)$")

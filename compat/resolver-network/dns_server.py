@@ -48,6 +48,7 @@ RECORDS: dict[tuple[str, int], tuple[str, bytes | None]] = {
     ),
     ("malformed.example.test.", 1): ("malformed-sequence", socket.inet_aton("198.51.100.43")),
     ("source-spoof.example.test.", 1): ("source-spoof-sequence", socket.inet_aton("198.51.100.53")),
+    ("mixed-case.example.test.", 1): ("lowercase-question", socket.inet_aton("198.51.100.56")),
     ("alias.example.test.", 1): ("cname", socket.inet_aton("198.51.100.44")),
     ("chain.example.test.", 1): ("cname-chain", socket.inet_aton("198.51.100.54")),
     ("tc.example.test.", 1): ("tc-sequence", socket.inet_aton("198.51.100.45")),
@@ -447,6 +448,11 @@ class LoopbackDnsServer:
             wrong[12 + len(question) - 1] = 2
             wrong[-4:] = socket.inet_aton("203.0.113.50")
             return [bytes(wrong), valid]
+        if behavior == "lowercase-question":
+            # Names ignore case, and some servers echo the question in their
+            # own.  Its type and class stay exact.
+            name_end = 12 + len(question_section(packet)) - 4
+            return [valid[:12] + valid[12:name_end].lower() + valid[name_end:]]
         if behavior == "batch-msgtrunc" and transport == "udp":
             return [valid + b"\0" * 5000]
         if behavior == "refused-fallback" and role == "valid":

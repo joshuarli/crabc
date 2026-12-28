@@ -698,11 +698,18 @@ unsafe fn make_query(
     if operation != QUERY || answer.is_null() || capacity < 12 || class != CLASS_IN as c_int || type_ < 0 {
         return Err(EINVAL);
     }
-    unsafe { ensure_initialized() };
     let mut text = [0u8; 256];
     let length = unsafe { c_name_bytes(name, &mut text) }.ok_or(EINVAL)?;
     let output = unsafe { core::slice::from_raw_parts_mut(answer, capacity) };
-    let query_id = unsafe { RESOLVER_RES_STATE.id };
+    // As in musl, the clock numbers the question. A fixed number would make a
+    // forged reply easy to match.
+    #[cfg(crabc_x86_owned_runtime)]
+    let query_id = crate::x86_64_static_c_abi::owned_netdb_lookup::initial_query_id();
+    #[cfg(not(crabc_x86_owned_runtime))]
+    let query_id = unsafe {
+        ensure_initialized();
+        RESOLVER_RES_STATE.id
+    };
     let written = resolver::encode_query(&text[..length], type_ as u16, query_id, output)
         .map_err(|error| error.raw())?;
     Ok(written as c_int)
@@ -764,7 +771,12 @@ static_archive_member! { res_mkquery_source {
         #[cfg(crabc_x86_owned_runtime)]
         let prior_errno = unsafe { errno::get_errno() };
         match unsafe { make_query(operation, name, class, type_, answer, answer_length as usize) } {
-            Ok(length) => length,
+            Ok(length) => {
+                // As in musl, the AD bit asks a validating server to say
+                // whether it checked the answer. Address lookups leave it out.
+                unsafe { *answer.add(3) = 0x20 };
+                length
+            }
             Err(error) => {
                 #[cfg(not(crabc_x86_owned_runtime))]
                 unsafe { set_errno(error) };
@@ -819,6 +831,7 @@ static_archive_member! { dn_comp_source {
     }
 }}
 
+#[cfg(not(crabc_x86_owned_runtime))]
 unsafe fn exchange_config() -> Option<ExchangeConfig> {
     unsafe { ensure_initialized() };
     let mut servers = [NameServer::ipv4([127, 0, 0, 1]); MAX_NAMESERVERS];
@@ -876,9 +889,9 @@ static_archive_member! { res_send_source {
         ".set res_send, __res_send",
     );
 
-    /// Send one caller-built query through nameservers in the calling thread's
-    /// resolver state.  The shared transport owns only the finite I/O exchange;
-    /// this wrapper owns C error publication and state-derived configuration.
+    /// Send one caller-built query through the configured nameservers. The
+    /// shared transport owns only the finite I/O exchange; this wrapper owns C
+    /// error publication and the configuration.
     /// # Safety
     /// For admitted positive lengths, non-null query/answer pointers designate
     /// respectively readable query bytes and an exclusive writable answer range,
@@ -900,6 +913,15 @@ static_archive_member! { res_send_source {
             }
             return -1;
         }
+        // musl reads `/etc/resolv.conf` for every exchange, so a program that
+        // keeps running follows a change of network. It never looks at the
+        // caller-visible `__res_state`.
+        #[cfg(crabc_x86_owned_runtime)]
+        let Ok(crate::x86_64_static_c_abi::owned_netdb_lookup::Config { exchange: config, .. }) =
+            (unsafe { crate::x86_64_static_c_abi::owned_netdb_lookup::configuration() }) else {
+            return -1;
+        };
+        #[cfg(not(crabc_x86_owned_runtime))]
         let Some(config) = (unsafe { exchange_config() }) else {
             unsafe {
                 set_errno(EAGAIN);

@@ -397,6 +397,12 @@ static int resolver_cases(void)
         return fail("resolver-source-spoof");
     puts("resolver.source-spoof=accepted-valid-source");
 
+    /* The server answers with the question in lower case. */
+    if (!install_nameservers(0) ||
+        !query_a("MiXeD-Case.example.test", "198.51.100.56"))
+        return fail("resolver-question-case");
+    puts("resolver.question-case=ignored");
+
     if (!install_nameservers(0) ||
         !query_cname("alias.example.test", "target.example.test",
             "198.51.100.44"))

@@ -56,6 +56,11 @@ forks, and every child must allocate, run a thread that allocates, fork again
 and exit. A child that inherits a held allocator lock ends at its alarm. See
 [the allocator's fork section](../../docs/design/allocator.md#fork-with-the-c-backend).
 
+The `locale-threads` scenario does the same for the locks behind `setlocale`
+and `bindtextdomain`, which `fork` holds in musl's order after the exit
+registry and before named IPC: four threads call one of them while the main
+thread forks 200 times, and every child must make the same call.
+
 `run_owned_atfork_registry.sh` runs the probe through the pinned musl oracle
 and installed static/static-PIE products, plus dynamic PIE/non-PIE with kernel
 and direct interpreter entry. The dynamic qualification catalog runs the

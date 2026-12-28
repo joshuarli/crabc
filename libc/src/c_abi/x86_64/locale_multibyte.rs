@@ -54,9 +54,11 @@
 compile_error!("the x86 locale/multibyte leaf requires little-endian Linux/x86-64");
 
 use core::ffi::{c_char, c_int};
-use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, Ordering};
+use core::sync::atomic::{AtomicI32, AtomicU32, AtomicU8, Ordering};
 
 use super::errno;
+#[cfg(crabc_x86_owned_runtime)]
+use super::musl_lock;
 
 const EILSEQ: c_int = 84;
 
@@ -97,7 +99,7 @@ static mut LC_ALL_RESULT: [u8; LC_ALL_RESULT_BYTES] = [0; LC_ALL_RESULT_BYTES];
 // This stores only the selected LC_CTYPE C.UTF-8 bit. The other five named
 // builtin categories are always C, matching musl's `locale_map.c` behavior.
 static LOCALE_STATE: AtomicU8 = AtomicU8::new(0);
-static LOCALE_LOCK: AtomicBool = AtomicBool::new(false);
+static LOCALE_LOCK: AtomicI32 = AtomicI32::new(0);
 
 // Musl keeps these two null-state conversion channels independent. Atomic
 // storage removes a Rust data race without promising that concurrent callers
@@ -216,10 +218,15 @@ fn mb_oob(state: u32, byte: u8) -> u32 {
     (bucket.wrapping_sub(0x10) | bucket.wrapping_add((state as i32 >> 26) as u32)) & !7
 }
 
+/// Take the lock as musl's `__locale_lockptr`. The fixed locale profile outside
+/// the owned runtime makes no system calls, so it spins instead of waiting.
 #[inline]
 fn lock_locale() {
+    #[cfg(crabc_x86_owned_runtime)]
+    musl_lock::lock(&LOCALE_LOCK);
+    #[cfg(not(crabc_x86_owned_runtime))]
     while LOCALE_LOCK
-        .compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed)
+        .compare_exchange(0, 1, Ordering::Acquire, Ordering::Relaxed)
         .is_err()
     {
         core::hint::spin_loop();
@@ -228,7 +235,38 @@ fn lock_locale() {
 
 #[inline]
 fn unlock_locale() {
-    LOCALE_LOCK.store(false, Ordering::Release);
+    #[cfg(crabc_x86_owned_runtime)]
+    musl_lock::unlock(&LOCALE_LOCK);
+    #[cfg(not(crabc_x86_owned_runtime))]
+    LOCALE_LOCK.store(0, Ordering::Release);
+}
+
+/// Acquire the locale lock before raw `fork`, in musl's order.
+///
+/// # Safety
+/// The caller makes exactly one matching parent/error or child completion
+/// before user callbacks resume.
+#[cfg(crabc_x86_owned_runtime)]
+pub(super) unsafe fn pthread_fork_prepare() {
+    lock_locale();
+}
+
+/// Release the locale lock in the original process after raw `fork`.
+///
+/// # Safety
+/// Completes one preceding `pthread_fork_prepare` in the parent or on failure.
+#[cfg(crabc_x86_owned_runtime)]
+pub(super) unsafe fn pthread_fork_parent() {
+    unlock_locale();
+}
+
+/// Clear the copied locale lock in the sole `fork` child. The locale survives.
+///
+/// # Safety
+/// Runs once after the matching prepared raw fork, before user callbacks.
+#[cfg(crabc_x86_owned_runtime)]
+pub(super) unsafe fn pthread_fork_child() {
+    LOCALE_LOCK.store(0, Ordering::Relaxed);
 }
 
 #[inline]
