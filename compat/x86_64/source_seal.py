@@ -45,7 +45,7 @@ else:
 ROOT = Path(__file__).resolve().parents[2]
 ARCH = native_arch()
 PRODUCT_TREES = (
-    ".cargo", "builtins", "crabc-core", "crabc-mimalloc", "crabc-rs", "crt", "docker", "include", "ldso",
+    ".cargo", "builtins", "crabc-allocator", "crabc-core", "crabc-mimalloc", "crabc-rs", "crt", "docker", "include", "ldso",
     "libc", "unwinder",
 )
 PRODUCT_FILES = (

@@ -666,7 +666,17 @@ unsafe fn fork_without_handlers(
     if prepared_allocator {
         unsafe { __crabc_allocator_atfork(-1) };
     }
+    #[cfg(feature = "owned-bitmap-allocator")]
+    if prepared_allocator {
+        // SAFETY: the full fork path holds the worker list and blocks signals until after the copy.
+        unsafe { crabc_allocator::abi::before_fork() };
+    }
     let result = unsafe { raw_selected_fork() };
+    #[cfg(feature = "owned-bitmap-allocator")]
+    if prepared_allocator {
+        // SAFETY: release on both sides and on error before child repair or callbacks.
+        unsafe { crabc_allocator::abi::after_fork() };
+    }
     if result == 0 {
         #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
         unsafe { __crabc_allocator_atfork(1) };

@@ -45,6 +45,24 @@ mixes clock and stack addresses and gives no cryptographic guarantee.
 
 ## Native tests
 
+For a private static libc build run `python3 -B crabc-allocator/check_static.py`
+from the repository root in the pinned Linux arm64 image. Seed its Cargo
+cache with `CARGO_HOME="$PWD/.work/aarch64/cargo" cargo fetch --locked --target aarch64-unknown-linux-musl`.
+The helper builder needs registry access for its isolated source build.
+Only the test clients compile C. The script reuses the repository's CRT,
+compiler helpers and libc archive filter, supplies no C allocator object,
+and links the existing C fixtures as ET_EXEC and static PIE.
+It never installs a sysroot.
+
+The private libc feature `owned-bitmap-allocator` selects the static core
+by itself. The libc wrappers retain application overrides, errno and output
+slot behavior. Static startup publishes the page size before constructors.
+Worker teardown releases its record after TSD destructors. Full prepared
+fork surrounds the raw process copy with the lock hooks. Raw `_Fork`
+continues to skip allocator repair. After a multithreaded fork, copied
+records from vanished threads can still retain memory in the child.
+These tests do not establish pre-TLS, dynamic loader or guest behavior.
+
 In the repository's pinned native Linux image with its target linker,
 from this directory run the following for arm64. Use a Linux VM volume,
 never a macOS bind mount. The donor tests use the hosted runtime's auxv.
