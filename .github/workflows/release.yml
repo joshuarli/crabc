@@ -63,7 +63,11 @@ jobs:
       - name: Build the unwinder
         run: scripts/lanes/rust-check.sh python3 -B unwinder/build.py --output ".work/$ARCH/release/unwind"
       - name: Compare two clean shared builds and run installed and extracted consumers
+        id: shared
         run: ./scripts/dev-x86_64.sh materialized-dynamic-sysroot --work ".work/$ARCH/release-dynamic" --prepare
+      - name: Report shared product preparation failures
+        if: failure() && steps.shared.outcome == 'failure' && hashFiles(format('.work/{0}/release-dynamic/qualification-prepare.log', matrix.arch)) != ''
+        run: tail -n 100 ".work/$ARCH/release-dynamic/qualification-prepare.log"
       - name: Package the verified shared sysroot
         run: python3 -B .github/scripts/static_product.py dynamic "$ARCH" ".work/$ARCH/release-dynamic/runtime.tar" dist
       - name: Package the static sysroot
