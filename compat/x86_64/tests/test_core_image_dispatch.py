@@ -5,12 +5,14 @@ from __future__ import annotations
 
 import importlib.util
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import subprocess
 import shutil
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -84,10 +86,12 @@ class CoreImageDispatchTests(unittest.TestCase):
             "        sys.exit(1)\n"
             "    fmt = args[args.index('--format') + 1] if '--format' in args else ''\n"
             f"    if fmt == '{{{{.Id}}}}': print({PIN_CONFIG!r})\n"
+            "    elif '.Descriptor' in fmt and os.environ.get('CLASSIC_STORE'): "
+            f"print({PIN_CONFIG!r})\n"
             f"    elif fmt == {core_image.CORE_IMAGE_INSPECT_FORMAT!r}: "
             f"print(args[-1] if args[-1].startswith('sha256:') else {STALE!r})\n"
             "    else: print('linux/amd64')\n"
-            "elif args[:1] not in (['run'], ['build']): sys.exit(3)\n",
+            "elif args[:1] not in (['run'], ['build'], ['load']): sys.exit(3)\n",
             encoding="utf-8",
         )
         docker.chmod(0o755)
@@ -186,6 +190,22 @@ class CoreImageDispatchTests(unittest.TestCase):
         self.assertIn("assemble", assemble)
         self.assertIn("--load", assemble)
         self.assertNotIn(self.environment["CRABC_X86_64_CORE_IMAGE"], assemble)
+
+    def test_ci_image_requires_a_store_that_reports_the_pinned_manifest(self) -> None:
+        archive = self.work / "image-cache/image.tar"
+        archive.parent.mkdir()
+        index = json.dumps({"manifests": [{"digest": PIN}]}).encode()
+        entry = tarfile.TarInfo("index.json")
+        entry.size = len(index)
+        with tarfile.open(archive, "w") as output:
+            output.addfile(entry, io.BytesIO(index))
+        result = self.invoke("scripts/dev-x86_64.sh", "ci-image")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(["load", "--input", str(archive)], self.calls())
+        self.environment["CLASSIC_STORE"] = "1"
+        result = self.invoke("scripts/dev-x86_64.sh", "ci-image")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(PIN_CONFIG + " is not the pinned core image", result.stderr)
 
     def test_no_argument_rust_check_uses_pin_for_every_profile(self) -> None:
         result = self.invoke("scripts/lanes/rust-check.sh")
