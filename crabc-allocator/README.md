@@ -52,7 +52,20 @@ The helper builder needs registry access for its isolated source build.
 Only the test clients compile C. The script reuses the repository's CRT,
 compiler helpers and libc archive filter, supplies no C allocator object,
 and links the existing C fixtures as ET_EXEC and static PIE.
-It never installs a sysroot.
+By default all link artifacts are temporary.
+
+To reuse the exact tested inputs in Forge, run the following in the same VM.
+
+```sh
+python3 -B crabc-allocator/check_static.py --output .work/aarch64/sysroot
+```
+
+Pass `.work/aarch64/sysroot` as the sysroot. Its `usr/lib` directory contains
+`libc.a`, `libcrabc-builtins.a`, and the five CRT objects. This is a private
+link-only tree without headers, a compiler driver or a dynamic loader.
+The runner publishes it atomically after every probe succeeds. It rejects
+existing paths and symlinks, including a competing destination created
+during qualification. Choose a new output name for the next build.
 
 The private libc feature `owned-bitmap-allocator` selects the static core
 by itself. The libc wrappers retain application overrides, errno and output
