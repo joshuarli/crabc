@@ -64,9 +64,6 @@ jobs:
         run: python3 -B compat/x86_64/source_image_toolchain_check.py
       - name: Fetch locked dependencies
         run: scripts/lanes/rust-check.sh cargo fetch --locked
-      - name: Private bitmap allocator, alone and in a static libc
-        working-directory: crabc-allocator
-        run: sh ../bootstrap/xsht test --timeout none --jobs 1 --nocapture
       - name: Bounded installed-product smoke, owned-rand static and dynamic (not the seven-gate milestone)
         timeout-minutes: 30
         run: |

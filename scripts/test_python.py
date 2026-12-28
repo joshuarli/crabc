@@ -5,8 +5,8 @@ The runner deliberately has a small surface: select every tracked
 ``test_*.py`` and ``test-*.xsh`` module, a directory of them, or one or more
 files, then each ordinary file gets one worker process. An XSH module sits
 directly in a ``tests/`` directory, runs under the ``xsht`` of a crabc image,
-and is skipped with the reason elsewhere. The tests of the image's own build
-tools run outside the image, under ``bootstrap/xsht``. Modules listed in CASE_SHARDED_MODULES
+and is skipped with the reason elsewhere. Tests that launch the image
+run on the host under ``bootstrap/xsht``. Modules listed in CASE_SHARDED_MODULES
 are bounded into selected-case workers by default. This keeps module globals,
 patches, and ``tempfile`` state from leaking between tests without making the
 suite depend on a test framework.
@@ -63,6 +63,7 @@ XSH_TEST_DIRECTORY: Final = "tests"
 # These tools build the image, so they use the XSH that bootstrap/ pins and not
 # the older one inside the image.
 IMAGE_TOOLS: Final = REPOSITORY_ROOT / "docker/image"
+ALLOCATOR_NATIVE: Final = REPOSITORY_ROOT / "crabc-allocator/tests/test-native.xsh"
 RESULT_PREFIX: Final = "CRABC_PYTHON_TEST_RESULT "
 PROGRESS_PREFIX: Final = "CRABC_PYTHON_TEST_PROGRESS "
 PARITY_LEDGER_TEST_MODULE: Final = "compat/x86_64/tests/test_parity_ledger.py"
@@ -92,6 +93,7 @@ class TestEnvironment(enum.Enum):
     """The closed set of environments a module may require."""
 
     HOST = "host"
+    DOCKER_HOST = "docker-host"
     LINUX_X86_64 = "linux-x86_64"
     IMAGE = "image"
     IMAGE_OFFLINE = "image-offline"
@@ -104,6 +106,7 @@ class TestEnvironment(enum.Enum):
     def description(self) -> str:
         return {
             TestEnvironment.HOST: "a host outside the pinned image",
+            TestEnvironment.DOCKER_HOST: "a Docker host outside the Crabc images",
             TestEnvironment.LINUX_X86_64: "native Linux/x86-64, on the host or in the pinned image",
             TestEnvironment.IMAGE: "the pinned x86-64 image (scripts/lanes/rust-check.sh)",
             TestEnvironment.IMAGE_OFFLINE: (
@@ -121,7 +124,7 @@ class TestEnvironment(enum.Enum):
         }[self]
 
 
-HOST_ENVIRONMENTS: Final = (TestEnvironment.HOST, TestEnvironment.LINUX_HOST)
+HOST_ENVIRONMENTS: Final = (TestEnvironment.HOST, TestEnvironment.LINUX_HOST, TestEnvironment.DOCKER_HOST)
 
 
 @dataclass(frozen=True)
@@ -151,6 +154,7 @@ class HostEnvironment:
         linux_x86_64 = self.linux and self.machine == "x86_64"
         return {
             TestEnvironment.HOST: not self.in_pinned_image,
+            TestEnvironment.DOCKER_HOST: self.docker and not self.in_crabc_image,
             TestEnvironment.LINUX_X86_64: linux_x86_64,
             TestEnvironment.IMAGE: self.in_pinned_image,
             TestEnvironment.IMAGE_OFFLINE: self.in_pinned_image and self.offline,
@@ -377,7 +381,11 @@ def required_environment(module: Path) -> TestEnvironment | None:
     """Read a module's top-level TEST_ENVIRONMENT literal without importing it."""
 
     if module.suffix == ".xsh":
-        return TestEnvironment.HOST if module.is_relative_to(IMAGE_TOOLS) else TestEnvironment.CRABC_IMAGE
+        if module == ALLOCATOR_NATIVE:
+            return TestEnvironment.DOCKER_HOST
+        if module.is_relative_to(IMAGE_TOOLS):
+            return TestEnvironment.HOST
+        return TestEnvironment.CRABC_IMAGE
     try:
         tree = ast.parse(module.read_bytes(), filename=relative_to_repository(module))
     except (OSError, SyntaxError) as error:
@@ -1317,8 +1325,9 @@ def run_xsh_module(module: Path) -> int:
     # xsht discovers `tests/` below its working directory and matches the
     # filter as a path prefix, so this selects exactly one file.
     command = [
-        str(REPOSITORY_ROOT / "bootstrap/xsht") if module.is_relative_to(IMAGE_TOOLS) else "xsht",
+        str(REPOSITORY_ROOT / "bootstrap/xsht") if required_environment(module) in HOST_ENVIRONMENTS else "xsht",
         "test", "--jobs", "1", "--events-jsonl", str(events),
+        *(["--timeout", "none"] if module == ALLOCATOR_NATIVE else []),
         f"{module.parent.name}/{module.name}",
     ]
     try:

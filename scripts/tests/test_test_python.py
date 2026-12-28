@@ -675,6 +675,7 @@ class StoppedSelectionTests(unittest.TestCase):
         arm_image = host("aarch64", image=True, docker=False)
         expected = {
             environment.HOST: (False, False, True, True, True, True),
+            environment.DOCKER_HOST: (False, False, True, True, True, False),
             environment.LINUX_X86_64: (True, True, True, False, False, False),
             environment.IMAGE: (True, True, False, False, False, False),
             environment.IMAGE_OFFLINE: (False, True, False, False, False, False),
@@ -734,6 +735,14 @@ class StoppedSelectionTests(unittest.TestCase):
             RUNNER_MODULE.required_environment(ROOT / "docker/image/tests/test-image.xsh"),
             RUNNER_MODULE.TestEnvironment.HOST,
         )
+
+    def test_allocator_tests_launch_the_pinned_image_from_the_host(self) -> None:
+        module = ROOT / "crabc-allocator/tests/test-native.xsh"
+        self.assertIs(RUNNER_MODULE.required_environment(module), RUNNER_MODULE.TestEnvironment.DOCKER_HOST)
+        args = RUNNER_MODULE.parse_args(["--module", self.relative(module), "--host-only"])
+        jobs, skipped = RUNNER_MODULE.select_jobs(args, EVERY_ENVIRONMENT)
+        self.assertEqual([job.module for job in jobs], [module])
+        self.assertEqual(skipped, [])
 
     def test_host_only_leaves_the_rest_to_the_image(self) -> None:
         suite = self.fixture_root / "host" / "tests"
