@@ -23,10 +23,11 @@ the caller's Layout.
 Call `thread_exit` after the last allocating destructor on each thread.
 Calling `thread_idle` synchronously sweeps that thread. No scavenger thread
 runs. Normal release checks for due purges opportunistically.
-`before_fork` and `after_fork` bracket a serialized raw fork on both
-return paths. No external code may run while the allocator holds its locks.
-The hooks do not reclaim records left by vanished threads. This crate
-does not provide automatic registration or child recovery for arbitrary
+`before_fork` precedes a serialized raw fork. `after_fork_child` follows it
+in the child, and `after_fork_parent` in the parent and after a failure.
+No external code may run while the allocator holds its locks. In the child,
+a page of a thread that no longer exists becomes an orphan when a block in it
+is freed. This crate does not provide automatic registration or child recovery for arbitrary
 multithreaded programs.
 
 ## VM and hardening limits
@@ -74,8 +75,9 @@ by itself. The libc wrappers retain application overrides, errno and output
 slot behavior. Static startup publishes the page size before constructors.
 Worker teardown releases its record after TSD destructors. Full prepared
 fork surrounds the raw process copy with the lock hooks. Raw `_Fork`
-continues to skip allocator repair. After a multithreaded fork, copied
-records from vanished threads can still retain memory in the child.
+continues to skip allocator repair. The child of a multithreaded fork does
+not get back pages in which it frees nothing, nor the up to 32 empty
+slices that each vanished thread kept.
 These tests do not establish pre-TLS, dynamic loader or guest behavior.
 
 In the repository's pinned native Linux image with its target linker,
@@ -120,3 +122,7 @@ there on has to be harmless to any page, and `orphans::hold` can fail for any or
 
 A page that a thread fills in one go becomes an orphan, so that it can be released while that thread sleeps. The thread
 takes it back if it frees in it.
+
+In the child of a `fork`, whoever clears `Page::thread` of a page whose thread vanished holds that page. The thread may have
+stopped halfway through a change of its lists, so they are never used again. It has the page only while the live bits, class
+and heap are in order. A block that it was allocating or freeing at that moment can stay allocated.

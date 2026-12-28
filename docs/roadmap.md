@@ -13,13 +13,13 @@ now requires zero compiled C/C++ through the final executable.
 The [private static allocator](../crabc-allocator/README.md#native-tests)
 passed its fixtures as static ET_EXEC and PIE on native Linux arm64 and
 x86-64, including allocation in a child forked from a threaded process.
+That child reuses the partly free pages of the threads it did not inherit.
 The seven exported arm64 inputs reproduced their hashes. With
 [Forge's abort profile](https://github.com/laputa-systems/forge/tree/fc4b875da48a8196a74dbafa32cd00465631c576/scripts/linux)
 the arm64 XTTY executable passed PTY, frame, headless and Sway checks.
 The compiler ran on Darwin. Follow XTTY's `scripts/build-forge.sh` for
 the consumer link. Keep this provider opt-in. XSH, pre-TLS,
-orphan reclamation after fork, dynamic ownership, guest memory pressure
-and workload costs are open. The released archive still contains mimalloc.
+dynamic ownership, guest memory pressure and workload costs are open. The released archive still contains mimalloc.
 
 1. **P0, Forge and Crabc.** Forge owns compiler selection, source-built std,
    feature selection and cache keys. Crabc owns CRT, libc, loader, compiler

@@ -16,7 +16,7 @@ fn main() {
     unsafe { before_fork() };
     let result = fork_raw();
     // SAFETY: the same thread pairs the hooks on all three paths.
-    unsafe { after_fork() };
+    unsafe { if matches!(result, Ok(0)) { after_fork_child() } else { after_fork_parent() } };
     let pid = result.unwrap();
     if pid == 0 {
         // SAFETY: the child inherited a private copy of the live allocation.

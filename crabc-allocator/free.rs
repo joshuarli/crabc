@@ -9,7 +9,7 @@ use crate::list::List;
 use crate::page::{Found, Kind, Page};
 use crate::report::{Misuse, misuse};
 use crate::shard::Shard;
-use crate::thread::Thread;
+use crate::thread::{Thread, fork};
 use crate::{bits, cpu, map, orphans, os, slab};
 
 /// A live block in a slab of this thread.
@@ -103,9 +103,25 @@ fn free_slowly(address: usize) {
     }
 }
 
+/// Makes an orphan of a page whose thread did not survive `fork`. That thread may have stopped halfway through a
+/// change of its lists, so this does not use them. A page has its thread only while its own words are in order.
+#[cold]
+#[inline(never)]
+fn abandon_if_vanished(page: &'static Page) {
+    let thread = page.thread.get().filter(|it| it.has_vanished.get());
+    if thread.is_some_and(|it| page.thread.clear_if(it)) {
+        page.set_list(List::HELD);
+        page.is_borrowed.set(false);
+        orphans::abandon_for_good(page);
+    }
+}
+
 /// For a block in a page that is not this thread's.
 #[inline(never)]
 fn free_elsewhere(address: usize, page: &'static Page, index: u16) {
+    if fork::ANY_VANISHED.get() {
+        abandon_if_vanished(page);
+    }
     let (heap, kind, bitmap) = (page.heap(), page.kind(), page.words());
     let (word, bit) = (index as usize / 64, 1 << (index % 64));
     if matches!(kind, Kind::Huge) && orphans::hold(page, heap) {

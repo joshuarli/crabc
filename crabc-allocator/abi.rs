@@ -92,14 +92,23 @@ pub extern "C" fn thread_exit() {
 }
 
 /// # Safety
-/// Exclude simultaneous fork calls and pair this call once with after_fork on each return path.
+/// Exclude simultaneous fork calls. Follow this call with after_fork_child in the child
+/// and with after_fork_parent in the parent, also if fork failed.
 /// Initialize first. Do not allocate or invoke foreign callbacks between these two calls.
 pub unsafe extern "C" fn before_fork() {
     thread::fork::prepare();
 }
 
 /// # Safety
-/// Must follow before_fork in the same thread, including on fork failure.
-pub unsafe extern "C" fn after_fork() {
+/// Must follow before_fork in the same thread and process, including on fork failure.
+pub unsafe extern "C" fn after_fork_parent() {
     thread::fork::parent();
+}
+
+/// Lets the child reuse the pages of the threads that it did not inherit, once it frees in them.
+///
+/// # Safety
+/// Must follow before_fork in the only thread of the child.
+pub unsafe extern "C" fn after_fork_child() {
+    thread::fork::child();
 }

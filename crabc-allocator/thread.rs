@@ -22,6 +22,8 @@ pub(crate) struct Thread {
     pub(crate) main: Shard,
     /// From 1.
     pub(crate) number: AtomicU32,
+    /// It did not survive a `fork`, so its pages are up for grabs. Its record and lists stay as they were.
+    pub(crate) has_vanished: AtomicBool,
     pub(crate) spares: Spares,
     /// For single slices and for runs of them, so that the two take new memory in different places.
     pub(crate) homes: [arena::Home; 2],
@@ -109,6 +111,7 @@ impl Thread {
     fn start() -> Option<&'static Thread> {
         init_process();
         let thread = THREADS.take()?;
+        thread.has_vanished.set(false);
         thread.attach(&thread.main, &MAIN);
         os::tls::set(thread);
         Some(thread)
@@ -224,6 +227,9 @@ pub(crate) mod fork {
     use crate::shard::SHARDS;
     use crate::{bitmap, heap, meta, orphans};
 
+    /// Spares a free that no `fork` concerns a look at another thread's record.
+    pub(crate) static ANY_VANISHED: AtomicBool = AtomicBool::new(false);
+
     /// Once these are held, no record is added.
     static OUTER: [&Lock; 4] = [&INIT_LOCK, &THREADS.lock, &HEAPS.lock, &SHARDS.lock];
 
@@ -247,6 +253,16 @@ pub(crate) mod fork {
 
     pub(crate) extern "C" fn parent() {
         inner().chain(OUTER).for_each(Lock::unlock);
+    }
+
+    /// Records that no thread uses are marked too. They have no pages, and lose the mark when a thread gets them.
+    pub(crate) extern "C" fn child() {
+        let me = os::tls::get();
+        for thread in THREADS.all().filter(|it| !core::ptr::eq(*it, me)) {
+            thread.has_vanished.set(true);
+            ANY_VANISHED.set(true);
+        }
+        parent();
     }
 }
 

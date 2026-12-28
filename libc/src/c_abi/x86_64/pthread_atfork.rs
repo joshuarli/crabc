@@ -675,7 +675,13 @@ unsafe fn fork_without_handlers(
     #[cfg(feature = "owned-bitmap-allocator")]
     if prepared_allocator {
         // SAFETY: release on both sides and on error before child repair or callbacks.
-        unsafe { crabc_allocator::abi::after_fork() };
+        unsafe {
+            if result == 0 {
+                crabc_allocator::abi::after_fork_child();
+            } else {
+                crabc_allocator::abi::after_fork_parent();
+            }
+        }
     }
     if result == 0 {
         #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]

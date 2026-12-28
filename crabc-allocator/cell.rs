@@ -78,6 +78,13 @@ impl<T: Sync + 'static> Link<T> {
         ptr::eq(self.0.load(Relaxed), other)
     }
 
+    /// Clears a link to `other`. Of several threads that try, one succeeds.
+    #[inline]
+    pub(crate) fn clear_if(&self, other: &T) -> bool {
+        let other = ptr::from_ref(other).cast_mut();
+        (self.0.compare_exchange(other, ptr::null_mut(), Acquire, Relaxed)).is_ok()
+    }
+
     /// Not one atomic step.
     #[inline]
     pub(crate) fn take(&self) -> Option<&'static T> {

@@ -23,3 +23,7 @@ panic = "abort"
 [[test]]
 name = "fork"
 harness = false
+
+[[test]]
+name = "vanished"
+harness = false
