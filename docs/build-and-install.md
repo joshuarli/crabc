@@ -41,18 +41,27 @@ The separate static and combined sysroot suites are invoked with:
 ./scripts/dev-x86_64.sh owned-combined-sysroot
 ```
 
-## Published static products
+## Release sysroots
 
 The [release workflow](../.github/workflows/release.yml), dispatched from `main`,
-publishes the prerelease `release-<commit>` with one archive per architecture,
-`crabc-static-x86_64-unknown-linux-musl.tar.xz` and
-`crabc-static-aarch64-unknown-linux-musl.tar.xz`, their `.sha256` files and
-`SHA256SUMS`. Each archive holds one directory: `sysroot/` is the primary static
-tree described above, byte for byte, and `unwind/libcrabc-unwind.a` is the
+builds the prerelease `release-<commit>` with a static and a dynamic archive
+for each of `x86_64` and `aarch64`, their `.sha256` files and `SHA256SUMS`.
+Each `crabc-static-<arch>-unknown-linux-musl.tar.xz` holds one directory.
+Its `sysroot/` contains the primary static tree described above, byte for
+byte, and `unwind/libcrabc-unwind.a` is the
 [unwinder](../unwinder/README.md) built by `unwinder/build.py`. Members carry
 zero owner and time, so the archive digest is a function of the tree.
 Consumers pin an archive by its SHA-256. A pull request that changes the
-workflow or its scripts builds both archives as artifacts without publishing.
+workflow or its scripts builds the four archives as artifacts without publishing.
+
+Each `crabc-dynamic-<arch>-unknown-linux-musl.tar.xz` wraps the exact
+`runtime.tar` from `materialized-dynamic-sysroot --prepare` in XZ. The producer
+compares independent builds and runs basic consumers on both trees and the
+extracted product. The full runtime suite and downstream qualification remain
+separate. Verify the compressed archive digest before extraction into an empty
+sysroot. The archive starts at the sysroot itself and preserves the loader and
+libc links. Pin the compiler driver, development files and installed runtime to
+one revision. Upgrade applications and runtime together until the ABI is stable.
 
 ## Compile and run a C consumer
 

@@ -62,7 +62,7 @@ export async function publish({ github, context, core, directory }: {
     tag_name: tag,
     target_commitish: context.sha,
     name: tag,
-    body: `Sealed static Crabc products and the Crabc unwinder for x86_64 and aarch64 Linux, built at ${context.sha}.`,
+    body: `Static and dynamic Crabc sysroots and the Crabc unwinder for x86_64 and aarch64 Linux, built at ${context.sha}.`,
     prerelease: true,
     draft: true,
   });
