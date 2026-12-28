@@ -153,6 +153,17 @@ static_archive_member! { free_source {
             cabi_set_allocator_errno(errno);
         }
     }
+
+    /// Give back free memory before the calling thread waits for long.
+    ///
+    /// The bitmap allocator runs no thread of its own, so a process that stops releasing blocks
+    /// keeps its free pages until it calls this. Reference it weakly: it is null in other builds
+    /// and when the program replaces `free`, whose archive member it shares.
+    #[cfg(feature = "owned-bitmap-allocator")]
+    #[no_mangle]
+    pub extern "C" fn __crabc_malloc_idle() {
+        crabc_allocator::abi::thread_idle();
+    }
 }}
 
 // Musl's `src/malloc/calloc.c` object.

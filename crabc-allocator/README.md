@@ -23,6 +23,12 @@ the caller's Layout.
 Call `thread_exit` after the last allocating destructor on each thread.
 Calling `thread_idle` synchronously sweeps that thread. No scavenger thread
 runs. Normal release checks for due purges opportunistically.
+The private bitmap libc exposes this call as `void __crabc_malloc_idle(void)`
+in the archive member that provides `free`. Call it after TLS setup from
+the thread about to wait. Repeat after the sweep interval if it was busy.
+An optional weak reference must be checked for null. A build requiring
+this allocator can link it directly. The shipping libc lacks this entry.
+
 `before_fork` precedes a serialized raw fork. `after_fork_child` follows it
 in the child, and `after_fork_parent` in the parent and after a failure.
 No external code may run while the allocator holds its locks. In the child,

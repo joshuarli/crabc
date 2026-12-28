@@ -94,6 +94,7 @@ def main() -> None:
             ("compat/x86_64/owned_mimalloc_startup_errno_probe", (), ((),)),
             ("compat/x86_64/owned_static_allocator_remote_probe", (), ((),)),
             ("compat/x86_64/owned_allocator_data_limit_probe", (), (("128",),)),
+            ("compat/x86_64/owned_allocator_idle_probe", (), ((),)),
             ("compat/x86_64/owned_allocator_override_probe", (), ((),)),
             ("compat/x86_64/owned_allocator_override_probe", ("-DFULL_OVERRIDE",), ((),)),
             # With the default 300 creations synccall-create took a hosted runner five minutes. musl
