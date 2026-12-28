@@ -2,6 +2,8 @@
 
 import contextlib
 import io
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -48,7 +50,7 @@ class OwnedChecksTests(unittest.TestCase):
         for patch in (mock.patch.object(checks, "ROOT", self.root),
                       mock.patch.object(checks, "SYSROOTS", {
                           "work": work, "static": f"{work}/static", "dynamic": f"{work}/dynamic/installed",
-                          "container_dynamic": f"{work}/dynamic/installed"})):
+                          "container_static": f"{work}/static", "container_dynamic": f"{work}/dynamic/installed"})):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -106,6 +108,35 @@ class OwnedChecksTests(unittest.TestCase):
         first, run, skipped = checks.plan((root / checks.DISPATCHER).read_text(), checks.table((root / checks.TABLE).read_text()))
         names = [name for name, _ in first + run] + list(skipped)
         self.assertEqual(sorted(names), checks.roster((root / checks.DISPATCHER).read_text(), "owned"))
+
+
+class UnusedChecksTests(unittest.TestCase):
+    """A check script that nothing names goes out of date without anyone seeing it."""
+
+    UNUSED = {
+        "compat/x86_64/run_aio_source_signal_order.sh":
+            "looks at musl alone and needs musl's source archive, which nothing fetches",
+        "compat/x86_64/run_feature_profile_control_plane_header_abi.sh": "passes; left to the work on the header checks",
+        "compat/x86_64/run_syslog_header_abi.sh": "passes; left to the work on the header checks",
+        "compat/x86_64/tests/native_kernel_membarrier_run.sh": "compares two allocators' products for the Rust port",
+        "compat/x86_64/tests/run_loader_iterate_close_race.sh": "compares two allocators' products for the Rust port",
+        "compat/x86_64/tests/run_loader_iterate_open_reentrant.sh":
+            "compares two allocators' products for the Rust port",
+        "compat/x86_64/tests/run_native_signal_fork_reaping.sh": "compares two allocators' products for the Rust port",
+    }
+
+    def test_every_check_script_is_used_or_listed(self):
+        root = Path(__file__).resolve().parents[3]
+        here = Path(__file__).resolve().relative_to(root).as_posix()
+        files = subprocess.run(["git", "ls-files"], cwd=root, check=True, text=True, capture_output=True).stdout.split()
+        scripts = [name for name in files if name.startswith("compat/") and name.endswith(".sh")]
+        used = {}
+        for name in files:
+            if name.endswith((".sh", ".py", ".yml", ".toml", ".rs", ".xsh")) and name != here:
+                for script in set(re.findall(r"[\w.-]+\.sh\b", (root / name).read_text(errors="replace"))):
+                    used.setdefault(script, set()).add(name)
+        unused = {name for name in scripts if not used.get(name.rsplit("/", 1)[1], set()) - {name}}
+        self.assertEqual(sorted(unused), sorted(self.UNUSED))
 
 
 if __name__ == "__main__":

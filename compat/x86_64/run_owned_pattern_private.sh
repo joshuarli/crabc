@@ -45,13 +45,17 @@ CC_x86_64_unknown_linux_musl=/usr/bin/gcc \
 CFLAGS_x86_64_unknown_linux_musl="$c_flags" \
 CC_SHELL_ESCAPED_FLAGS=1 \
 rustup run "$TOOLCHAIN" cargo rustc --locked -p crabc-libc --lib --release \
-    --features x86-owned-static-runtime --target "$TARGET" --target-dir "$work/cargo" -- \
+    --features x86-owned-static-runtime --target "$TARGET" --target-dir "$work/cargo" \
+    --config profile.release.codegen-units=65536 -- \
     --cfg crabc_owned_static_sysroot \
     --cfg crabc_owned_mimalloc_lifecycle \
     --cfg crabc_owned_pattern_private_test \
     --check-cfg 'cfg(crabc_owned_pattern_private_test)' \
     -C relocation-model=pic -C code-model=small -C panic=abort -Ztls-model=initial-exec \
     --remap-path-prefix "$ROOT_DIR=/crabc"
+
+# The static-product builder compiles the C allocator, so take it from there.
+(cd "$work" && ar x "$work/static-product/usr/lib/libc.a" mimalloc-v3.5.0-static.o && mv mimalloc-v3.5.0-static.o mimalloc.o)
 
 # The sealed driver correctly rejects a modified installed archive. Keep its
 # manifest and normal product payload intact; this fixture-only link instead
@@ -66,6 +70,7 @@ rustup run "$TOOLCHAIN" cargo rustc --locked -p crabc-libc --lib --release \
     "$work/static-product/usr/lib/crti.o" \
     "$work/owned-pattern-private.o" \
     "$work/cargo/$TARGET/release/libc.a" \
+    "$work/mimalloc.o" \
     "$work/static-product/usr/lib/libcrabc-builtins.a" \
     "$work/static-product/usr/lib/crtn.o" \
     -o "$work/owned-pattern-private"

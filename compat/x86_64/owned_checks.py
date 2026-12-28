@@ -24,7 +24,8 @@ SYSROOTS = {
     "work": f"{ROOT}/{WORK}",
     "static": f"{ROOT}/{WORK}/static/products/primary",
     "dynamic": f"{ROOT}/{WORK}/dynamic/installed",
-    # The same product for the commands that hand their arguments on unchanged.
+    # The same products for the commands that hand their arguments on unchanged.
+    "container_static": f"/workspace/{WORK}/static/products/primary",
     "container_dynamic": f"/workspace/{WORK}/dynamic/installed",
 }
 # Not an owned-* command, but the only one that leaves a dynamic sysroot behind.
