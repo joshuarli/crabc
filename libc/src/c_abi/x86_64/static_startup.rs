@@ -245,6 +245,14 @@ pub unsafe extern "C" fn __libc_start_main(
     // The adjacent lookup leaf owns no loader or secure-execution policy.
     unsafe { auxv_observation::install_initial(vectors.auxv) };
 
+    #[cfg(feature = "owned-bitmap-allocator")]
+    if !auxv_observation::initial_page_size().is_some_and(|size| {
+        // SAFETY: the CRT installed static TLS and validated this process's auxv before constructors.
+        unsafe { crabc_allocator::initialize(size) }
+    }) {
+        startup_reject();
+    }
+
     // SAFETY: the same validated immutable vector supplies the private musl
     // secure_getenv/issetugid cache. It does not publish or alter raw
     // getauxval state.

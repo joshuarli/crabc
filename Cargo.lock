@@ -75,6 +75,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "crabc-allocator"
+version = "0.0.1"
+dependencies = [
+ "crabc-core",
+]
+
+[[package]]
 name = "crabc-core"
 version = "0.3.0"
 
@@ -90,6 +97,7 @@ version = "0.3.0"
 name = "crabc-libc"
 version = "0.3.0"
 dependencies = [
+ "crabc-allocator",
  "crabc-core",
  "crabc-mimalloc",
  "rand_pcg",

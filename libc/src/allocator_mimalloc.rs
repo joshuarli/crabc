@@ -1,4 +1,5 @@
-// C allocation entry points backed by mimalloc.
+// C allocation entry points shared by the installed mimalloc provider and
+// the static bitmap qualification build.
 //
 // Keep this boundary separate from the allocator implementation: callers see
 // the musl malloc/free/realloc/alignment contracts here, while ownership and
@@ -28,6 +29,7 @@ const MIMALLOC_MALLOC_ALIGNMENT: usize = MUSL_MALLOCNG_UNIT;
 const MUSL_MALLOCNG_MAX_ALIGNMENT: usize = (1usize << 31) * MUSL_MALLOCNG_UNIT;
 
 /// The block size from which `realloc` reserves room when it grows a block.
+#[cfg(not(feature = "owned-bitmap-allocator"))]
 const REALLOC_RESERVE_FROM: usize = 1 << 20;
 
 /// How much to ask the backend for when a block of `usable` bytes becomes
@@ -40,6 +42,7 @@ const REALLOC_RESERVE_FROM: usize = 1 << 20;
 /// instead of 31. The room is untouched memory at the end of the block, so it
 /// costs addresses and no pages, and `malloc_usable_size` reports it, as it may.
 #[inline]
+#[cfg(not(feature = "owned-bitmap-allocator"))]
 fn realloc_growth_reserve(usable: usize, new_size: usize) -> usize {
     if usable < REALLOC_RESERVE_FROM || new_size <= usable {
         return new_size;
@@ -69,6 +72,7 @@ fn mimalloc_is_power_of_two(value: usize) -> bool {
 // calloc/realloc/aligned_alloc objects through their closure references, which
 // prevents an application from replacing those strong public symbols.
 #[inline(always)]
+#[cfg(not(feature = "owned-bitmap-allocator"))]
 unsafe fn mimalloc_allocation<T>(allocate: impl FnOnce() -> *mut T) -> *mut T {
     let errno = cabi_allocator_errno();
     // The paired lifecycle owner performs mimalloc's automatic process
@@ -124,6 +128,9 @@ static_archive_member! { lite_malloc_source {
         // The generic mimalloc entry point need not align zero-sized allocations
         // to the C ABI's 16-byte boundary.  Preserve that boundary for every
         // successful `malloc` result, including a distinct zero-sized object.
+        #[cfg(feature = "owned-bitmap-allocator")]
+        return crabc_allocator::abi::malloc(size);
+        #[cfg(not(feature = "owned-bitmap-allocator"))]
         mimalloc_allocation(|| unsafe { mimalloc_c::mi_malloc_aligned(size, MIMALLOC_MALLOC_ALIGNMENT) })
     }
 }}
@@ -133,6 +140,10 @@ static_archive_member! { free_source {
     #[no_mangle]
     #[inline(never)]
     pub unsafe extern "C" fn free(ptr: *mut c_void) {
+        #[cfg(feature = "owned-bitmap-allocator")]
+        // SAFETY: the caller relinquishes its allocation from the selected provider.
+        unsafe { crabc_allocator::abi::free(ptr) };
+        #[cfg(not(feature = "owned-bitmap-allocator"))]
         if !ptr.is_null() {
             // POSIX permits cleanup code to call free without disturbing a prior
             // error.  mimalloc may internally issue VM calls while reclaiming a
@@ -175,14 +186,18 @@ static_archive_member! { calloc_source {
             return allocation;
         }
 
+        #[cfg(feature = "owned-bitmap-allocator")]
+        return crabc_allocator::abi::calloc(1, total);
         // The one-word bin has only word alignment. Keep tiny x86 C
         // calloc results suitable for every fundamental C type, including
         // adjacent live blocks from that bin.
-            if total <= core::mem::size_of::<usize>() {
+        #[cfg(not(feature = "owned-bitmap-allocator"))]
+        if total <= core::mem::size_of::<usize>() {
             return mimalloc_allocation(|| unsafe {
                 mimalloc_c::mi_zalloc_aligned(total, MIMALLOC_MALLOC_ALIGNMENT)
             });
         }
+        #[cfg(not(feature = "owned-bitmap-allocator"))]
         mimalloc_allocation(|| unsafe { mimalloc_c::mi_zalloc(total) })
     }
 }}
@@ -204,6 +219,10 @@ static_archive_member! { realloc_source {
         // The generic mimalloc reallocator may return a word-aligned shrink
         // result. C realloc must remain suitable for every fundamental C type,
         // including after shrink, so retain the wrapper's natural alignment.
+        #[cfg(feature = "owned-bitmap-allocator")]
+        // SAFETY: the caller passes a live block and retains ownership only on failure.
+        return unsafe { crabc_allocator::abi::realloc(ptr, new_size) };
+        #[cfg(not(feature = "owned-bitmap-allocator"))]
         mimalloc_allocation(|| unsafe {
             let reserved = realloc_growth_reserve(mimalloc_c::mi_usable_size(ptr), new_size);
             if reserved > new_size {
@@ -279,6 +298,9 @@ static_archive_member! { aligned_alloc_source {
         // Adjacent word-sized backend blocks otherwise need not satisfy the
         // x86 C boundary's sixteen-byte natural alignment.
             let alignment = alignment.max(MIMALLOC_MALLOC_ALIGNMENT);
+        #[cfg(feature = "owned-bitmap-allocator")]
+        return crabc_allocator::abi::aligned_alloc(alignment, size);
+        #[cfg(not(feature = "owned-bitmap-allocator"))]
         mimalloc_allocation(|| unsafe { mimalloc_c::mi_malloc_aligned(size, alignment) })
     }
 }}

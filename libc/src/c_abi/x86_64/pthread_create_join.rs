@@ -2982,6 +2982,8 @@ unsafe extern "C" fn worker_entry(opaque: *mut c_void) -> c_int {
         // the helper leaves C11 state untouched.
         pthread_cancel::disable_current_selected_pthread_cancellation_for_exit();
         pthread_tsd::run_selected_worker_tsd_destructors(core::ptr::addr_of!((*control).tsd).cast::<pthread_tsd::SelectedTsdValues>());
+        #[cfg(feature = "owned-bitmap-allocator")]
+        crabc_allocator::abi::thread_exit();
         #[cfg(feature = "native-mimalloc-shadow")]
         {
             native_finish =
@@ -3559,6 +3561,8 @@ unsafe fn exit_selected_worker(result: SelectedWorkerResult) -> ! {
         // table. Destructors run before the musl-shaped list/last-thread
         // decision, so they may still use selected lifecycle operations.
         unsafe { pthread_tsd::run_selected_main_tsd_destructors() };
+        #[cfg(feature = "owned-bitmap-allocator")]
+        crabc_allocator::abi::thread_exit();
         // SAFETY: robust owner death follows user cleanup/TSD destruction
         // while this selected initial task still owns its linked list and all
         // held caller mutexes remain live under the C pthread contract.
@@ -3608,6 +3612,8 @@ unsafe fn exit_selected_worker(result: SelectedWorkerResult) -> ! {
             }
             pthread_cancel::run_current_selected_thread_cleanup_handlers();
             pthread_tsd::run_selected_worker_tsd_destructors(core::ptr::addr_of!((*control).tsd).cast::<pthread_tsd::SelectedTsdValues>());
+            #[cfg(feature = "owned-bitmap-allocator")]
+            crabc_allocator::abi::thread_exit();
             #[cfg(feature = "native-mimalloc-shadow")]
             {
                 native_finish =

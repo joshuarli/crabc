@@ -1,4 +1,5 @@
 [workspace]
+exclude = ["crabc-allocator"]
 members = [
     "crt",
     "ldso",
