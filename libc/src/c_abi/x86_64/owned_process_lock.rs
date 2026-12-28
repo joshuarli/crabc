@@ -2,11 +2,11 @@
 //! 9fa28ece75d8a2191de7c5bb53bed224c5947417. Sources: process/{_Fork,
 //! posix_spawn}.c, exit/abort.c, signal/sigaction.c. The lock protects transient
 //! abort disposition and spawn's error-pipe lifetime against concurrent fork.
-//! It reuses the owned runtime's allocation-free 0/1 private-futex mutex shape.
+//! The word is a musl `__lock`, so a release wakes only a task that waits.
 //! Every acquiring path blocks signals first; no user callback runs held.
 
 use core::sync::atomic::{AtomicI32, Ordering};
-use super::raw_syscall as sys;
+use super::{musl_lock, raw_syscall as sys};
 static LOCK: AtomicI32 = AtomicI32::new(0);
 
 pub(super) struct ProcessGuard;
@@ -15,17 +15,12 @@ impl ProcessGuard {
     /// All signals are blocked in this task. Caller holds the outer internal
     /// locks required by its process transaction and will not call user code.
     pub(super) unsafe fn acquire_blocked() -> Self {
-        while LOCK.compare_exchange(0, 1, Ordering::Acquire, Ordering::Relaxed).is_err() {
-            unsafe { sys::syscall4(sys::SYS_FUTEX, LOCK.as_ptr() as i64, 128, 1, 0); }
-        }
+        musl_lock::lock(&LOCK);
         Self
     }
 }
 impl Drop for ProcessGuard {
-    fn drop(&mut self) {
-        LOCK.store(0, Ordering::Release);
-        unsafe { sys::syscall3(sys::SYS_FUTEX, LOCK.as_ptr() as i64, 129, 1); }
-    }
+    fn drop(&mut self) { musl_lock::unlock(&LOCK); }
 }
 
 /// SIGABRT sigaction's scoped block/lock/update/unlock/restore transaction.

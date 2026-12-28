@@ -95,7 +95,26 @@ static void threaded_handler_preserves_internal_mask(void) {
     printf("threaded-first-handler-internal-mask: result=%d errno=%d remaining=%lu\n",result,error,internal_thread_signals());
     CHECK(!result && internal_thread_signals()==((1UL<<(33-1))|(1UL<<(34-1))));
 }
+/* SIGABRT's disposition has a lock that fork, spawn and abort share. Nobody
+ * else waits for it, so the child, which dies at its first futex call, lives. */
+static void abort_action_without_wake(void) {
+    pid_t child=fork(); CHECK(child>=0);
+    if (!child) {
+        /* Linux 5.10 seccomp/filter UAPI, local to this fixture. */
+        struct instruction { unsigned short code; unsigned char yes,no; unsigned int value; };
+        struct program { unsigned short length; struct instruction *instructions; };
+        struct instruction instructions[]={{0x20,0,0,0},{0x15,0,1,SYS_futex},
+            {0x06,0,0,0x80000000},{0x06,0,0,0x7fff0000}};
+        struct program filter={sizeof instructions/sizeof *instructions,instructions};
+        if (syscall(SYS_prctl,PR_SET_NO_NEW_PRIVS,1L,0L,0L,0L) || syscall(SYS_seccomp,1L,0L,&filter)) _exit(2);
+        struct sigaction ignore={.sa_handler=SIG_IGN},old;
+        if (sigaction(SIGABRT,&ignore,NULL) || sigaction(SIGABRT,NULL,&old) || old.sa_handler!=SIG_IGN) _exit(3);
+        _exit(0);
+    }
+    int status; CHECK(waitpid(child,&status,0)==child && WIFEXITED(status) && WEXITSTATUS(status)==0);
+}
 static void actions_masks(void) {
+    abort_action_without_wake();
     errno=90; void (*old)(int)=signal(SIGUSR1,handler); int error=errno;
     printf("signal: previous-default=%d errno=%d\n",old==SIG_DFL,error); CHECK(old==SIG_DFL);
     struct sigaction action,queried; memset(&action,0,sizeof action);
