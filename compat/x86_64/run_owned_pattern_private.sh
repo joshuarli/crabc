@@ -45,7 +45,8 @@ CC_x86_64_unknown_linux_musl=/usr/bin/gcc \
 CFLAGS_x86_64_unknown_linux_musl="$c_flags" \
 CC_SHELL_ESCAPED_FLAGS=1 \
 rustup run "$TOOLCHAIN" cargo rustc --locked -p crabc-libc --lib --release \
-    --features x86-owned-static-runtime --target "$TARGET" --target-dir "$work/cargo" -- \
+    --features x86-owned-static-runtime --target "$TARGET" --target-dir "$work/cargo" \
+    --config profile.release.codegen-units=65536 -- \
     --cfg crabc_owned_static_sysroot \
     --cfg crabc_owned_mimalloc_lifecycle \
     --cfg crabc_owned_pattern_private_test \
