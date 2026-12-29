@@ -39,6 +39,7 @@ _start:
     mov x20, xzr
     mov x21, xzr
     mov x22, xzr
+    mov x14, xzr
     mov x17, #4096
 .Lstatic_pie_auxv:
     cbz x17, .Lstatic_pie_fail
@@ -58,10 +59,24 @@ _start:
     b .Lstatic_pie_auxv
 .Lstatic_pie_not_phent:
     cmp x12, #5
-    b.ne .Lstatic_pie_auxv
+    b.ne .Lstatic_pie_not_phnum
     mov x22, x13
     b .Lstatic_pie_auxv
+.Lstatic_pie_not_phnum:
+    cmp x12, #6
+    b.ne .Lstatic_pie_auxv
+    mov x14, x13
+    b .Lstatic_pie_auxv
 .Lstatic_pie_auxv_done:
+    // AArch64 Linux supplies AT_PAGESZ before any runtime or TLS is available.
+    cmp x14, #4096
+    b.eq .Lstatic_pie_page_size
+    cmp x14, #16384
+    b.eq .Lstatic_pie_page_size
+    cmp x14, #65536
+    b.ne .Lstatic_pie_fail
+.Lstatic_pie_page_size:
+    sub x13, x14, #1
     cbz x20, .Lstatic_pie_fail
     cmp x21, #56
     b.ne .Lstatic_pie_fail
@@ -245,10 +260,10 @@ _start:
     ldr x5, [x1, #16]
     adds x6, x5, x7
     b.cs .Lstatic_pie_fail
-    adds x6, x6, #4095
+    adds x6, x6, x13
     b.cs .Lstatic_pie_fail
-    and x5, x5, #0xfffffffffffff000
-    and x6, x6, #0xfffffffffffff000
+    bic x5, x5, x13
+    bic x6, x6, x13
     mov x8, x20
     mov x9, xzr
 .Lstatic_pie_hardened_overlap:
@@ -264,10 +279,10 @@ _start:
     ldr x11, [x8, #16]
     adds x12, x11, x7
     b.cs .Lstatic_pie_fail
-    adds x12, x12, #4095
+    adds x12, x12, x13
     b.cs .Lstatic_pie_fail
-    and x11, x11, #0xfffffffffffff000
-    and x12, x12, #0xfffffffffffff000
+    bic x11, x11, x13
+    bic x12, x12, x13
     cmp x5, x12
     b.hs .Lstatic_pie_hardened_overlap_next
     cmp x11, x6
@@ -290,10 +305,10 @@ _start:
     ldr x1, [x16, #40]
     adds x1, x1, x0
     b.cs .Lstatic_pie_fail
-    adds x1, x1, #4095
+    adds x1, x1, x13
     b.cs .Lstatic_pie_fail
-    and x0, x0, #0xfffffffffffff000
-    and x1, x1, #0xfffffffffffff000
+    bic x0, x0, x13
+    bic x1, x1, x13
     mov x8, x20
     mov x9, xzr
 .Lstatic_pie_relro_range:
@@ -313,10 +328,10 @@ _start:
     b.cs .Lstatic_pie_fail
     adds x3, x2, x4
     b.cs .Lstatic_pie_fail
-    adds x3, x3, #4095
+    adds x3, x3, x13
     b.cs .Lstatic_pie_fail
-    and x2, x2, #0xfffffffffffff000
-    and x3, x3, #0xfffffffffffff000
+    bic x2, x2, x13
+    bic x3, x3, x13
     cmp x0, x2
     b.lo .Lstatic_pie_relro_range_next
     cmp x1, x3
@@ -343,10 +358,10 @@ _start:
     b.cs .Lstatic_pie_fail
     adds x3, x2, x4
     b.cs .Lstatic_pie_fail
-    adds x3, x3, #4095
+    adds x3, x3, x13
     b.cs .Lstatic_pie_fail
-    and x2, x2, #0xfffffffffffff000
-    and x3, x3, #0xfffffffffffff000
+    bic x2, x2, x13
+    bic x3, x3, x13
     cmp x0, x3
     b.hs .Lstatic_pie_relro_executable_advance
     cmp x2, x1
@@ -478,10 +493,10 @@ _start:
     ldr x11, [x16, #40]
     adds x11, x11, x10
     b.cs .Lstatic_pie_fail
-    adds x11, x11, #4095
+    adds x11, x11, x13
     b.cs .Lstatic_pie_fail
-    and x10, x10, #0xfffffffffffff000
-    and x11, x11, #0xfffffffffffff000
+    bic x10, x10, x13
+    bic x11, x11, x13
     cmp x0, x10
     b.lo .Lstatic_pie_fail
     cmp x9, x11
@@ -613,14 +628,14 @@ _start:
     ldr x12, [x23, #40]
     adds x0, x19, x11
     b.cs .Lstatic_pie_fail
-    and x0, x0, #0xfffffffffffff000
+    bic x0, x0, x13
     adds x1, x19, x11
     b.cs .Lstatic_pie_fail
     adds x1, x1, x12
     b.cs .Lstatic_pie_fail
-    adds x1, x1, #4095
+    adds x1, x1, x13
     b.cs .Lstatic_pie_fail
-    and x1, x1, #0xfffffffffffff000
+    bic x1, x1, x13
     sub x1, x1, x0
     cbz x1, .Lstatic_pie_next_relro
     mov x2, #1
