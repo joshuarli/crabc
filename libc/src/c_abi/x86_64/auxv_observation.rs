@@ -129,10 +129,7 @@ pub(super) fn initial_sysinfo_ehdr() -> Option<usize> {
 /// Return the startup-published `AT_PAGESZ` value without calling the public
 /// `__getauxval` ABI or changing the initial thread's errno.
 ///
-/// The native allocator startup consumes this only after `install_initial`.
-/// It is intentionally a private startup fact, not another general auxv
-/// consumer or an allocator/process-lifecycle owner.
-#[cfg(any(feature = "native-mimalloc-shadow", feature = "owned-bitmap-allocator"))]
+#[cfg(any(target_arch = "aarch64", feature = "native-mimalloc-shadow", feature = "owned-bitmap-allocator"))]
 pub(super) fn initial_page_size() -> Option<usize> {
     initial_value(AT_PAGESZ).filter(|page_size| *page_size != 0)
 }
