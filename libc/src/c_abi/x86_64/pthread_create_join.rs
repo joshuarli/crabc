@@ -158,7 +158,7 @@ const FUTEX_WAIT: i64 = 0;
 const FUTEX_PRIVATE_FLAG: i64 = 128;
 const CLOCK_REALTIME: c_int = 0;
 const NANOS_PER_SECOND: c_long = 1_000_000_000;
-const PAGE_SIZE: usize = 4_096;
+const MIN_PAGE_SIZE: usize = 4_096;
 
 /// Linux/x86-64's public `struct timespec` ABI at the timed-join boundary.
 ///
@@ -733,7 +733,7 @@ const _: () = {
     assert!(align_of::<AtomicI32>() == align_of::<c_int>());
     assert!(size_of::<usize>() >= size_of::<c_int>());
     assert!(size_of::<ThreadControl>() <= CONTROL_REGION_SIZE);
-    assert!(CONTROL_REGION_SIZE == PAGE_SIZE);
+    assert!(CONTROL_REGION_SIZE == MIN_PAGE_SIZE);
 };
 
 unsafe extern "C" {
@@ -2583,12 +2583,13 @@ struct SelectedWorkerStack {
     control: *mut u8,
 }
 
-#[inline]
-const fn round_up_to_page(value: usize) -> Option<usize> {
-    match value.checked_add(PAGE_SIZE - 1) {
-        Some(value) => Some(value & !(PAGE_SIZE - 1)),
-        None => None,
-    }
+pub(super) fn worker_page_size() -> Option<usize> {
+    #[cfg(target_arch = "x86_64")]
+    let page_size = MIN_PAGE_SIZE;
+    #[cfg(target_arch = "aarch64")]
+    let page_size = super::auxv_observation::initial_page_size()?;
+    (page_size >= MIN_PAGE_SIZE && page_size.is_power_of_two() && page_size <= isize::MAX as usize / 2)
+        .then_some(page_size)
 }
 
 /// Map one private range without translating `errno`.
@@ -2625,6 +2626,7 @@ unsafe fn map_private_range(length: usize, protection: i64) -> *mut u8 {
 unsafe fn allocate_selected_worker_stack(
     attributes: super::pthread_attr::SelectedWorkerAttributes,
     tls_size: usize,
+    page_size: usize,
 ) -> Option<SelectedWorkerStack> {
     if let Some(requested_top) = attributes.caller_stack_top {
         let stack_base = requested_top.checked_sub(attributes.stack_size)?;
@@ -2642,20 +2644,17 @@ unsafe fn allocate_selected_worker_stack(
             control: core::ptr::null_mut(),
         });
     }
-    if tls_size == 0 || tls_size % PAGE_SIZE != 0 {
-        return None;
-    }
-
-    let guard_size = round_up_to_page(attributes.guard_size)?;
-    let stack_size = round_up_to_page(attributes.stack_size)?;
+    let geometry = super::worker_stack_geometry::WorkerStackGeometry::new(
+        page_size, attributes.guard_size, attributes.stack_size, tls_size, CONTROL_REGION_SIZE,
+    )?;
+    let guard_size = geometry.guard_size;
+    let stack_size = geometry.stack_size;
+    let tls_size = geometry.tls_size;
     // Like musl's one guard/stack/TLS/pthread mapping, the TLS block and the
     // control page sit directly above the usable stack in the same mapping:
     // one mmap and one mprotect per owned stack instead of separate private
     // mappings. The usable bounds below still end at the stack top.
-    let mapping_size = guard_size
-        .checked_add(stack_size)?
-        .checked_add(tls_size)?
-        .checked_add(CONTROL_REGION_SIZE)?;
+    let mapping_size = geometry.mapping_size;
     // SAFETY: this lifecycle owns the newly mapped anonymous range until a
     // failed create or later join/reaper releases it.
     let mapping = unsafe { map_private_range(mapping_size, PROT_NONE) };
@@ -3201,20 +3200,18 @@ unsafe fn create_selected_worker_with_attributes(
     // those workers keep their separate TLS block, as musl does for a stack
     // whose remaining space cannot hold TLS.
     let owned_stack = attributes.caller_stack_top.is_none();
+    let Some(page_size) = worker_page_size() else {
+        return EAGAIN;
+    };
     let tls_size = if owned_stack {
         let Some(requested) = static_tls::worker_allocation_size() else {
             return EAGAIN;
         };
-        // The TLS owner returns a nonzero exact span; reserve its page-rounded
-        // upper bound in the worker mapping.
-        let Some(size) = round_up_to_page(requested) else {
-            return EAGAIN;
-        };
-        size
+        requested
     } else {
         0
     };
-    let worker_stack = match unsafe { allocate_selected_worker_stack(attributes, tls_size) } {
+    let worker_stack = match unsafe { allocate_selected_worker_stack(attributes, tls_size, page_size) } {
         Some(stack) => stack,
         None => return EAGAIN,
     };
