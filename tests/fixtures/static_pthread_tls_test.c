@@ -1,7 +1,9 @@
+#define _GNU_SOURCE
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/auxv.h>
 
 /* This fixture intentionally uses the conventional static libc.a path.  It
  * checks ELF TLS initialisation, both normal-return and pthread_exit TSD
@@ -12,6 +14,24 @@ static _Thread_local int tls_value = 11;
 static pthread_key_t key;
 static int destructor_calls;
 static int destructor_allocation_failed;
+
+static int worker_stack_is_valid(void)
+{
+    pthread_attr_t attributes;
+    void *base;
+    size_t size, guard;
+    size_t page = getauxval(AT_PAGESZ);
+
+    if (!page || pthread_getattr_np(pthread_self(), &attributes) != 0)
+        return 0;
+    int valid = pthread_attr_getstack(&attributes, &base, &size) == 0 &&
+        pthread_attr_getguardsize(&attributes, &guard) == 0 &&
+        guard >= page && guard % page == 0 &&
+        (uintptr_t)base % page == 0 &&
+        (uintptr_t)&attributes >= (uintptr_t)base &&
+        (uintptr_t)&attributes - (uintptr_t)base < size;
+    return pthread_attr_destroy(&attributes) == 0 && valid;
+}
 
 static void key_destructor(void *value)
 {
@@ -31,6 +51,8 @@ static void key_destructor(void *value)
 static void *worker(void *argument)
 {
     int *observed = argument;
+    if (!worker_stack_is_valid())
+        return NULL;
     *observed = tls_value;
     tls_value = 29;
     if (pthread_setspecific(key, argument) != 0)
