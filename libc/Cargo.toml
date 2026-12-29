@@ -802,6 +802,10 @@ path = "../tests/pthread_atfork.rs"
 name = "pthread_create_join_tls_regression"
 path = "../tests/pthread_create_join_tls_regression.rs"
 
+[[test]]
+name = "worker_stack_geometry"
+path = "../tests/worker_stack_geometry.rs"
+
 
 [[test]]
 name = "pthread_extensions"

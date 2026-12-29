@@ -747,10 +747,12 @@ static_archive_member! { pthread_getattr_np_source {
             let Some(anchor) = crate::x86_64_static_c_abi::auxv_observation::initial_stack_anchor() else {
                 return EINVAL;
             };
-            const PAGE_SIZE: usize = 4096;
+            let Some(page_size) = crate::x86_64_static_c_abi::pthread_create_join::worker_page_size() else {
+                return EINVAL;
+            };
             const ENOMEM: i64 = 12;
-            let top = anchor.wrapping_add(anchor.wrapping_neg() & (PAGE_SIZE - 1));
-            let mut size = PAGE_SIZE;
+            let top = anchor.wrapping_add(anchor.wrapping_neg() & (page_size - 1));
+            let mut size = page_size;
             loop {
                 // SAFETY: this is musl's address-space metadata probe, not a
                 // dereference. No MREMAP_MAYMOVE/FIXED flag or new address is
@@ -758,9 +760,9 @@ static_archive_member! { pthread_getattr_np_source {
                 let result = unsafe {
                     crate::x86_64_static_c_abi::raw_syscall::syscall5(
                         crate::x86_64_static_c_abi::raw_syscall::SYS_MREMAP,
-                        top.wrapping_sub(size).wrapping_sub(PAGE_SIZE) as i64,
-                        PAGE_SIZE as i64,
-                        (2 * PAGE_SIZE) as i64,
+                        top.wrapping_sub(size).wrapping_sub(page_size) as i64,
+                        page_size as i64,
+                        (2 * page_size) as i64,
                         0,
                         0,
                     )
@@ -768,7 +770,7 @@ static_archive_member! { pthread_getattr_np_source {
                 if (-4095..0).contains(&result) {
                     unsafe { crate::x86_64_static_c_abi::errno::set_errno((-result) as c_int) };
                     if result == -ENOMEM {
-                        size = size.wrapping_add(PAGE_SIZE);
+                        size = size.wrapping_add(page_size);
                         continue;
                     }
                 }

@@ -434,6 +434,8 @@ mod aarch64_tls_layout;
 mod pthread_identity;
 #[path = "pthread_create_join.rs"]
 mod pthread_create_join;
+#[path = "worker_stack_geometry.rs"]
+mod worker_stack_geometry;
 #[path = "pthread_attr.rs"]
 mod pthread_attr;
 #[path = "pthread_affinity.rs"]
