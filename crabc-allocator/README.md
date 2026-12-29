@@ -88,8 +88,11 @@ continues to skip allocator repair. The child of a multithreaded fork does
 not get back pages in which it frees nothing, a page that a vanished thread
 was moving between lists, nor the up to 32 empty slices that each vanished
 thread kept.
-The startup probe allocates from `preinit_array`, the first application
-code to run. These tests do not establish dynamic loader or guest behavior.
+The startup probes allocate from `preinit_array`, the first application
+code to run. With a 4 KiB TLS image, a constructor grows the allocation,
+a worker updates it with independent TLS, and the initial thread frees
+it after joining the worker. These tests do not establish dynamic loader
+or guest behavior.
 
 In the repository's pinned native Linux image with its target linker,
 from this directory run the following for arm64. Use a Linux VM volume,
