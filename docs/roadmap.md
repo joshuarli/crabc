@@ -26,10 +26,13 @@ outside this profile.
 On XSH's startup, JSON, traversal and parallel map workloads the private
 provider matches the shipping allocator in CPU time and peak RSS.
 [XSH's optional idle hook](https://github.com/laputa-systems/xsh/commit/ee61662b2691424f60a3984e3d0d064e81c8face)
-returned over half the resident memory after a burst on x86-64 Linux.
+returned over half the resident memory after a burst on Linux x86-64
+and arm64. The arm64 comparison used the pinned compiler's prebuilt
+standard library. Qualify the distribution build separately once its
+source build of core works on Armv8-A without SVE.
 The static probes also recovered idle pages in a constrained Linux KVM
 guest, including after the kernel killed a separate allocation probe.
-Repeat the XSH comparison on arm64 and qualify Asterinas separately.
+The Asterinas guest still needs its own pressure and recovery checks.
 The released archive still contains mimalloc.
 
 1. **P0, Forge and Crabc.** Forge owns compiler selection, source-built std,
