@@ -3,8 +3,11 @@
 
 from __future__ import annotations
 
+import os
 import platform
+import resource
 import shutil
+import signal
 import struct
 import subprocess
 import sys
@@ -133,7 +136,64 @@ def aarch64_rust_target_installed() -> bool:
     return completed.returncode == 0 and Path(completed.stdout.strip()).is_dir()
 
 
+def shift_relro_start(executable: Path) -> None:
+    """Leave the relocated word in the same 16K page but outside the first declared 4K page."""
+    data = bytearray(executable.read_bytes())
+    headers = program_headers(data)
+    index = next(i for i, ph in enumerate(headers) if ph[0] == 0x6474E552)
+    kind, flags, offset, va, pa, filesz, memsz, align = headers[index]
+    if va % 65536 or min(filesz, memsz) <= 4096:
+        raise AssertionError("expected 64K-aligned RELRO spanning multiple 4K pages")
+    phoff = struct.unpack_from("<Q", data, 32)[0]
+    struct.pack_into("<IIQQQQQQ", data, phoff + index * 56, kind, flags, offset + 4096,
+                     va + 4096, pa + 4096, filesz - 4096, memsz - 4096, align)
+    executable.write_bytes(data)
+
+
+def disable_core_dump() -> None:
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+
 class StaticPieLinkTests(unittest.TestCase):
+    @unittest.skipUnless(platform.system() == "Linux" and platform.machine() == "aarch64", "native AArch64")
+    def test_owned_relro_follows_at_pagesz(self) -> None:
+        from scripts import native_build_tools
+
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            fixture = work / "probe.o"
+            subprocess.run(toolchain_rustc() + [
+                "--edition=2021", "--crate-type=lib", "--emit=obj", "--target", TARGET,
+                "-C", "panic=abort", "-C", "relocation-model=pic",
+                str(CRT_ROOT / "fixtures/aarch64_relro.rs"), "-o", fixture,
+            ], check=True)
+            for profile in ("compatibility", "hardened"):
+                crt = work / profile
+                subprocess.run([
+                    sys.executable, CRT_ROOT / "build_x86_64.py", "--architecture", "aarch64",
+                    "--hardening-profile", profile, "--out-dir", crt,
+                ], check=True)
+                for entry in ("_start", "page16k", "page64k", "invalid_page"):
+                    with self.subTest(profile=profile, entry=entry):
+                        exe = work / entry
+                        subprocess.run([
+                            native_build_tools.MOLD, "-pie", "-static", "--no-dynamic-linker",
+                            "--no-undefined", "-z", "noexecstack", "-z", "relro", "-z", "now",
+                            "-e", entry, crt / "rcrt1.o", crt / "crti.o", fixture, crt / "crtn.o", "-o", exe,
+                        ], check=True)
+                        inspect_static_pie(exe, packed_relr=False)
+                        if entry == "invalid_page":
+                            self.assertEqual(subprocess.run([exe], check=False).returncode, 127)
+                            continue
+                        if entry == "_start":
+                            write = subprocess.run([exe, "write"], preexec_fn=disable_core_dump, check=False)
+                            self.assertEqual(write.returncode, -signal.SIGSEGV)
+                        shift_relro_start(exe)
+                        self.assertEqual(subprocess.run([exe], check=False).returncode, 0)
+                        write = subprocess.run([exe, "write"], preexec_fn=disable_core_dump, check=False)
+                        writable = entry == "_start" and os.sysconf("SC_PAGESIZE") == 4096
+                        self.assertEqual(write.returncode, 0 if writable else -signal.SIGSEGV)
+
     # These objects are built for the paused AArch64 target, which a host
     # without that target's standard library cannot compile.
     @unittest.skipUnless(aarch64_rust_target_installed(), "AArch64 Rust target is not installed")
