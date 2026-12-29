@@ -87,14 +87,14 @@ PR 36, PR 150 and the `dot/*` and `test-*` branches belong to others.
 
 **Open choices for the owner.** Nothing is built for any of them. The details are in [TODO.md](../TODO.md).
 
-- CRAB-70: bring back the C functions that were cut on 13 December and that 204 of 5,342 Alpine programs and libraries need. Either `random`, `crypt` and `getpass` with their relatives, or all of the list, or none.
-- CRAB-72: accept names such as `LANG=en_US.UTF-8`, as musl does, or ask for `C.UTF-8`.
-- CRAB-75: keep mimalloc's late return of freed memory, or return it at once, which made four of five loads 1.5 to 2.5 times as slow.
-- CRAB-77: let `iconv` read Latin-1 and other older encodings, or keep the Unicode-only profile.
+- `decision:CRAB-70/alpine-api` — C functions cut from the Alpine compatibility surface.
+- `decision:CRAB-72/locale` — acceptance of ordinary locale names.
+- `decision:CRAB-75/purge` — memory return by the shipping mimalloc provider.
+- `decision:CRAB-77/encodings` — older `iconv` encodings.
 
-CRAB-78, growing large blocks without a copy, needs the proofs in its ticket first. `Next:` in `TODO.md` still says 78, but the next free number is 79.
+CRAB-78, growing large blocks without a copy, needs the proofs in its ticket first.
 
-**Branches.** [`wip/musl-comparisons`](https://github.com/joshuarli/crabc/tree/wip/musl-comparisons) (`ba7605c002413cbdd0c2f7b5b203ba5b1712ad65`) holds the programs that compared Crabc with musl. It is unfinished, unreviewed and not meant for main. `test/arm67-broken-shmget` was a deliberate failure to prove the ARM job. GitHub refused to let the agent delete it, so removing it is left to the owner.
+**Branches.** [`wip/musl-comparisons`](https://github.com/joshuarli/crabc/tree/wip/musl-comparisons) (`ba7605c002413cbdd0c2f7b5b203ba5b1712ad65`) holds the programs that compared Crabc with musl. It is unfinished, unreviewed and not meant for main. `test/arm67-broken-shmget` was a deliberate failure to prove the ARM job; its owner cleanup is `decision:CRAB-79/branch-cleanup`.
 
 ### Consumer-owned static runtime (P0)
 

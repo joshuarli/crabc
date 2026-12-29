@@ -1,5 +1,5 @@
 Prefix: CRAB
-Next: 78
+Next: 80
 
 ### CRAB-9 · P2 · Harness tests assert source text instead of behavior
 
@@ -79,7 +79,7 @@ Next: 78
 - **Area:** Scope decision · locale
 - **Where:** libc/src/c_abi/x86_64/locale_multibyte.rs (`named_locale_mode`), libc/src/c_abi/x86_64/locale_objects.rs (`newlocale`), compat/x86_64/owned-locale-environment.md
 - **Problem:** With `LANG=en_US.UTF-8`, `setlocale(LC_ALL, "")` returns null and the program stays in the ASCII C locale: `MB_CUR_MAX` is 1, `nl_langinfo(CODESET)` is `ASCII`, and `é` reads as one byte at a time. In pinned musl the same call returns `en_US.UTF-8` with `MB_CUR_MAX` 4 and `UTF-8`. `de_DE`, `en_US.utf8` and `LC_CTYPE=en_US.UTF-8` behave the same way. Only an unset `LANG`, `C`, `POSIX` and `C.UTF-8` work. The documents call this the fixed locale profile, so it is on purpose, but most systems set such a `LANG`. In a comparison of 760 answers from system calls, limits, names and error paths, this was the only difference from musl.
-- **Recommendation:** This needs a scope decision by the owner. Either take any other name as musl does, with the C.UTF-8 data under the given name, or state in `docs/scope.md` that a program needs `LANG=C.UTF-8`.
+- **Recommendation:** Owner scope decision: `decision:CRAB-72/locale`.
 - **Fix with:** none
 - **Effort:** M
 
@@ -102,7 +102,7 @@ Next: 78
   - `strfmon_l` (1): Boost's locale library, and through it all of LibreOffice
 
   The first three groups alone complete 106 of the 204. tig and Sway also need `wordexp`, which stays out. With all of them supplied by a test library, the programs that were run gave the same results as with musl, apart from CRAB-72 and CRAB-77.
-- **Recommendation:** This needs a scope decision by the owner: bring back the first three groups, bring back everything above, or state in `docs/scope.md` that these programs are out of scope. If `crypt` returns, RustCrypto's `sha-crypt` did the work before the cut and no cryptography was written here. It covered `$5$` and `$6$`, not MD5, bcrypt or DES, which musl has. It also always wrote `rounds=5000` into its answer, so it could not check an ordinary password from `/etc/shadow`, and it refused salts that aren't canonical base64. A returning `crypt` must check such a password, with a test against musl.
+- **Recommendation:** Owner scope decision: `decision:CRAB-70/alpine-api`. If `crypt` returns, RustCrypto's `sha-crypt` did the work before the cut and no cryptography was written here. It covered `$5$` and `$6$`, not MD5, bcrypt or DES, which musl has. It also always wrote `rounds=5000` into its answer, so it could not check an ordinary password from `/etc/shadow`, and it refused salts that aren't canonical base64. A returning `crypt` must check such a password, with a test against musl.
 - **Fix with:** none
 - **Effort:** L
 
@@ -111,7 +111,7 @@ Next: 78
 - **Area:** Scope decision · text encodings
 - **Where:** libc/src/c_abi/x86_64/iconv.rs, docs/scope.md (the encoding profile)
 - **Problem:** `iconv_open` takes ASCII, UTF-8, UTF-16LE/BE, UTF-32LE/BE and `WCHAR_T`. musl also takes `ISO-8859-1` to `-16`, the Windows and DOS code pages, KOI8, the Chinese, Japanese and Korean encodings, and plain `UTF-16`, `UTF-32` and `UCS-2`. `docs/scope.md` leaves them out on purpose. Programs that read older text then fail or show it wrong: git prints a commit message that is stored as Latin-1 as broken bytes, GLib's `g_convert` from `ISO-8859-1` fails, and Samba reports that the DOS charset `CP850` is unavailable. 93 of 3,474 programs and libraries from Alpine 3.24 call `iconv_open`, among them mutt, Vim, wget, tar, libarchive, FFmpeg, libxml2 and GnuPG. In a comparison of about 40 servers and tools this was the only new difference from musl.
-- **Recommendation:** This needs a scope decision by the owner: add the one-byte encodings and the three plain Unicode names, whose tables take 5 KB in musl, add everything that musl has, about 140 KB of tables, or keep the profile as it is.
+- **Recommendation:** Owner scope decision: `decision:CRAB-77/encodings`. The one-byte and plain Unicode tables take 5 KB in musl; its full set takes about 140 KB.
 - **Fix with:** none
 - **Effort:** M
 
@@ -120,7 +120,7 @@ Next: 78
 - **Area:** Allocator defaults
 - **Where:** pinned mimalloc 3.5.0, `src/options.c:140,149` (`purge_delay` 1000, `arena_purge_mult` 4) and `src/arena.c:2389`; `scripts/build_x86_64_owned_sysroot.py` (`c_allocator_compile_command`)
 - **Problem:** mimalloc returns freed memory to the kernel four seconds after it was freed, and only when the program calls the allocator again. A program that frees 400 MB and then waits keeps all of it for as long as it waits; musl keeps at most 39 MB. Under constant load it settles far above the live amount: about 700 MB where musl holds 30 to 115 MB, and about 160 MB where musl holds 12 MB. It is no leak: the amount stays level over 150 rounds, and it is the same on x86-64 and arm64. With `MIMALLOC_PURGE_DELAY=0` these become 33 MB or less, 35 to 127 MB, and 31 to 39 MB. A delay of 100 ms helps little under load: about 500 MB instead of 700. After two hours of steady requests, a small Node server held 55 MB where musl held 27, and a small Java server 139 MB where musl held 89, both level by then; six other servers were less than 4 MB apart.
-- **Recommendation:** Owner's choice. Keep upstream's defaults, or return memory at once. Returning it at once made four of the five loads 1.5 to 2.5 times as slow. That is still as fast as musl or faster, except with 400 MB of 100-byte blocks (1.8 s, musl 1.5 s). `purge_delay` has no configuration macro, so the builder would need another way to set it.
+- **Recommendation:** Owner's choice: `decision:CRAB-75/purge`. Returning memory at once made four of the five loads 1.5 to 2.5 times as slow. That is still as fast as musl or faster, except with 400 MB of 100-byte blocks (1.8 s, musl 1.5 s). `purge_delay` has no configuration macro, so the builder would need another way to set it.
 - **Fix with:** none
 - **Effort:** S
 
@@ -146,3 +146,12 @@ Next: 78
 - **Recommendation:** Find out which of the 55 pages a small program needs. A smaller first arena (`MIMALLOC_ARENA_RESERVE=65536`) saves 30 of them and about 30 microseconds, but changed none of the scripts above by more than the noise. Weigh any change together with CRAB-75.
 - **Fix with:** none
 - **Effort:** M
+
+### CRAB-79 · P3 · Remove the deliberately failing ARM test branch
+
+- **Area:** Repository maintenance
+- **Where:** `test/arm67-broken-shmget`, docs/roadmap.md
+- **Problem:** The branch was a deliberate failure used to prove the ARM job. GitHub refused the agent's deletion, so the handoff left its removal to the owner. The branch still exists at `afa66b274c4a03ebadf1ba37f15d7ed51b7a5bce`.
+- **Recommendation:** Owner action: `decision:CRAB-79/branch-cleanup`.
+- **Fix with:** none
+- **Effort:** S
