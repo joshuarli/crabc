@@ -42,7 +42,7 @@
 use core::ffi::{c_char, c_int, c_long, c_ulong};
 use core::mem::{align_of, offset_of, size_of};
 
-use super::{c_status, errno, raw_syscall};
+use super::{auxv_observation, c_status, errno, raw_syscall};
 
 const EINVAL: c_int = 22;
 
@@ -117,7 +117,8 @@ static_archive_member! { sysconf_source {
     pub extern "C" fn sysconf(name: c_int) -> c_long {
         match name {
             SC_CLK_TCK => 100,
-            SC_PAGE_SIZE => c_long::from(X86_64_LINUX_PAGE_SIZE),
+            SC_PAGE_SIZE => auxv_observation::initial_page_size()
+                .map_or(c_long::from(X86_64_LINUX_PAGE_SIZE), |size| size as c_long),
             _ => {
                 // SAFETY: this selected C ABI owns the calling thread's initial-TLS
                 // errno publication for rejected scalar selectors.
@@ -258,13 +259,14 @@ static_archive_member! { pathconf_source {
 
 // Musl's `src/legacy/getpagesize.c` object.
 static_archive_member! { getpagesize_source {
-    /// Return Linux/x86-64's fixed base page size.
+    /// Return the startup-published kernel page size, falling back to the x86-64 base page size.
     ///
     /// The x86-64 Linux ABI has a 4096-byte base page size; this is not an auxv
     /// reader and does not claim the future x86 C startup/runtime contract.
     #[no_mangle]
     pub extern "C" fn getpagesize() -> c_int {
-        X86_64_LINUX_PAGE_SIZE
+        auxv_observation::initial_page_size()
+            .map_or(X86_64_LINUX_PAGE_SIZE, |size| size as c_int)
     }
 }}
 

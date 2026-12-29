@@ -500,7 +500,8 @@ static_archive_member! { sysconf_source {
             VER => POSIX_VERSION,
             JT_ARG_MAX => ARG_MAX,
             JT_MQ_PRIO_MAX => MQ_PRIO_MAX,
-            JT_PAGE_SIZE => c_long::from(X86_64_LINUX_PAGE_SIZE),
+            JT_PAGE_SIZE => auxv_observation::initial_page_size()
+                .map_or(c_long::from(X86_64_LINUX_PAGE_SIZE), |size| size as c_long),
             JT_SEM_VALUE_MAX => SEM_VALUE_MAX,
             JT_DELAYTIMER_MAX => DELAYTIMER_MAX,
             JT_NPROCESSORS_CONF | JT_NPROCESSORS_ONLN => c_long::from(system_information::nprocs()),
@@ -606,8 +607,9 @@ fn pathconf_value(name: c_int) -> Option<c_long> {
         PC_REC_INCR_XFER_SIZE
         | PC_REC_MAX_XFER_SIZE
         | PC_REC_MIN_XFER_SIZE
-        | PC_REC_XFER_ALIGN
-        | PC_ALLOC_SIZE_MIN => X86_64_LINUX_PAGE_SIZE,
+        | PC_REC_XFER_ALIGN => X86_64_LINUX_PAGE_SIZE,
+        PC_ALLOC_SIZE_MIN => auxv_observation::initial_page_size()
+            .map_or(X86_64_LINUX_PAGE_SIZE, |size| size as c_int),
         _ => return None,
     };
     Some(c_long::from(value))
@@ -663,13 +665,14 @@ static_archive_member! { pathconf_source {
 
 // Musl's `src/legacy/getpagesize.c` object.
 static_archive_member! { getpagesize_source {
-    /// Return Linux/x86-64's fixed base page size.
+    /// Return the startup-published kernel page size, falling back to the x86-64 base page size.
     ///
     /// The x86-64 Linux ABI has a 4096-byte base page size; this is not an auxv
     /// reader and does not claim the future x86 C startup/runtime contract.
     #[no_mangle]
     pub extern "C" fn getpagesize() -> c_int {
-        X86_64_LINUX_PAGE_SIZE
+        auxv_observation::initial_page_size()
+            .map_or(X86_64_LINUX_PAGE_SIZE, |size| size as c_int)
     }
 }}
 
