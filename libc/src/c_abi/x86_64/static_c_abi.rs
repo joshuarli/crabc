@@ -565,6 +565,8 @@ mod process_exec_execlp;
 mod login_name;
 #[path = "auxv_observation.rs"]
 mod auxv_observation;
+#[path = "kernel_page_size.rs"]
+mod kernel_page_size;
 #[path = "startup_security.rs"]
 mod startup_security;
 #[path = "issetugid.rs"]

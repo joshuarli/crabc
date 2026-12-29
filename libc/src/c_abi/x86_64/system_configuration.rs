@@ -42,7 +42,7 @@
 use core::ffi::{c_char, c_int, c_long, c_ulong};
 use core::mem::{align_of, offset_of, size_of};
 
-use super::{auxv_observation, c_status, errno, raw_syscall};
+use super::{c_status, errno, kernel_page_size, raw_syscall};
 
 const EINVAL: c_int = 22;
 
@@ -117,7 +117,7 @@ static_archive_member! { sysconf_source {
     pub extern "C" fn sysconf(name: c_int) -> c_long {
         match name {
             SC_CLK_TCK => 100,
-            SC_PAGE_SIZE => auxv_observation::initial_page_size()
+            SC_PAGE_SIZE => kernel_page_size::kernel_page_size()
                 .map_or(c_long::from(X86_64_LINUX_PAGE_SIZE), |size| size as c_long),
             _ => {
                 // SAFETY: this selected C ABI owns the calling thread's initial-TLS
@@ -265,7 +265,7 @@ static_archive_member! { getpagesize_source {
     /// reader and does not claim the future x86 C startup/runtime contract.
     #[no_mangle]
     pub extern "C" fn getpagesize() -> c_int {
-        auxv_observation::initial_page_size()
+        kernel_page_size::kernel_page_size()
             .map_or(X86_64_LINUX_PAGE_SIZE, |size| size as c_int)
     }
 }}

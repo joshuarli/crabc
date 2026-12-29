@@ -244,6 +244,9 @@ pub unsafe extern "C" fn __libc_start_main(
     // vector delimiters before this sole process-wide raw-pointer publication.
     // The adjacent lookup leaf owns no loader or secure-execution policy.
     unsafe { auxv_observation::install_initial(vectors.auxv) };
+    if let Some(size) = auxv_observation::initial_page_size() {
+        kernel_page_size::publish_kernel_page_size(size);
+    }
 
     #[cfg(feature = "owned-bitmap-allocator")]
     if !auxv_observation::initial_page_size().is_some_and(|size| {
