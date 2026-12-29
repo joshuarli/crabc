@@ -18,15 +18,19 @@ The seven exported arm64 inputs reproduced their hashes. With
 [Forge's abort profile](https://github.com/laputa-systems/forge/tree/fc4b875da48a8196a74dbafa32cd00465631c576/scripts/linux)
 the arm64 XTTY executable passed PTY, frame, headless and Sway checks.
 The compiler ran on Darwin. Follow XTTY's `scripts/build-forge.sh` for
-the consumer link. Keep this provider opt-in. Programs with Crabc's static
-startup cannot allocate before TLS. Dynamic loader ownership and guest memory
-pressure are open. On XSH's startup, JSON, traversal and parallel map
-workloads it matches the shipping allocator in CPU time and peak RSS. XSH
-cannot switch yet: after a burst its idle process keeps the free memory,
-because this core has no scavenger thread and libc exposes no idle call.
-XSH's own copy returns about half in two seconds. First give libc an entry
-point for `thread_idle`, call it where XSH calls its idle hook, and
-measure idle RSS again. The released archive still contains mimalloc.
+the consumer link. Keep this provider opt-in. Static startup installs TLS
+before preinit. A preinit allocation survives constructor resize and use
+by another thread. Pre-TLS malloc and dynamic loader ownership remain
+outside this profile.
+
+On XSH's startup, JSON, traversal and parallel map workloads the private
+provider matches the shipping allocator in CPU time and peak RSS.
+[XSH's optional idle hook](https://github.com/laputa-systems/xsh/commit/ee61662b2691424f60a3984e3d0d064e81c8face)
+returned over half the resident memory after a burst on x86-64 Linux.
+The static probes also recovered idle pages in a constrained Linux KVM
+guest, including after the kernel killed a separate allocation probe.
+Repeat the XSH comparison on arm64 and qualify Asterinas separately.
+The released archive still contains mimalloc.
 
 1. **P0, Forge and Crabc.** Forge owns compiler selection, source-built std,
    feature selection and cache keys. Crabc owns CRT, libc, loader, compiler
