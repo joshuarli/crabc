@@ -5,7 +5,9 @@
 //! siblings in the target root. Loader initial TLS is retained for all workers;
 //! runtime module growth and unloading are outside this module.
 
-use super::{auxv_observation, environment, errno, immediate_termination, startup_security};
+use super::{
+    auxv_observation, environment, errno, immediate_termination, kernel_page_size, startup_security,
+};
 #[path = "process_exit.rs"]
 pub(super) mod process_exit;
 #[path = "dynamic_main_thread_runtime_v1_lifecycle.rs"]

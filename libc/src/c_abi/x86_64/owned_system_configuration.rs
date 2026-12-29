@@ -607,9 +607,8 @@ fn pathconf_value(name: c_int) -> Option<c_long> {
         PC_REC_INCR_XFER_SIZE
         | PC_REC_MAX_XFER_SIZE
         | PC_REC_MIN_XFER_SIZE
-        | PC_REC_XFER_ALIGN => X86_64_LINUX_PAGE_SIZE,
-        PC_ALLOC_SIZE_MIN => kernel_page_size::kernel_page_size()
-            .map_or(X86_64_LINUX_PAGE_SIZE, |size| size as c_int),
+        | PC_REC_XFER_ALIGN
+        | PC_ALLOC_SIZE_MIN => X86_64_LINUX_PAGE_SIZE,
         _ => return None,
     };
     Some(c_long::from(value))

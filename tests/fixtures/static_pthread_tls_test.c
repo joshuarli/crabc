@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/auxv.h>
+#include <unistd.h>
 
 /* This fixture intentionally uses the conventional static libc.a path.  It
  * checks ELF TLS initialisation, both normal-return and pthread_exit TSD
@@ -71,6 +72,9 @@ int main(void)
 {
     if (tls_value != 11)
         return 1;
+    if ((unsigned long)sysconf(_SC_PAGESIZE) != getauxval(AT_PAGESZ) ||
+        (unsigned long)getpagesize() != getauxval(AT_PAGESZ))
+        return 12;
     if (pthread_key_create(&key, key_destructor) != 0)
         return 2;
 

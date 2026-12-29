@@ -1,7 +1,7 @@
 //! Startup-published kernel page size for configuration leaves.
 //!
-//! Static startup publishes the validated `AT_PAGESZ` value here exactly
-//! once, before constructors. Configuration leaves read it without
+//! Static and dynamic startup publish the validated `AT_PAGESZ` value here
+//! before constructors. Configuration leaves read it without
 //! depending on the auxiliary-vector observation object.
 
 use core::sync::atomic::{AtomicUsize, Ordering};

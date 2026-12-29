@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/auxv.h>
 #include <unistd.h>
 
 extern int dynamic_dependency_value(void);
@@ -60,6 +61,8 @@ static void normal_exit(void)
 
 int main(void)
 {
+    if ((unsigned long)sysconf(_SC_PAGESIZE) != getauxval(AT_PAGESZ)
+        || (unsigned long)getpagesize() != getauxval(AT_PAGESZ)) return 74;
     Dl_info info = {0};
     if (!dladdr((void *)main_mapping_base, &info)
         || dl_iterate_phdr(main_mapping_base, &info) != 1) return 73;
