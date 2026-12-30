@@ -1019,6 +1019,8 @@ def compile_c_allocator(work: Path, c_flags: Sequence[str], *, profile: str, arc
     dependencies = work / "static.d"
     command = c_allocator_compile_command(c_flags, source, output, dependencies, profile=profile, architecture=architecture)
     run(command)
+    if b"GCC: (" in output.read_bytes():
+        raise BuildError("the C allocator object was built by GCC")
     headers: dict[str, str] = {}
     for item in shlex.split(dependencies.read_text(encoding="utf-8").replace("\\\n", " ").partition(":")[2]):
         path = Path(item).resolve(strict=True)

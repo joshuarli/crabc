@@ -426,10 +426,11 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
             header.write_text("typedef int fixture;\n", encoding="utf-8")
             source, helpers = self.c_allocator_fixture(checkout)
             reads = [source / "src/static.c", header]
+            compiled = b"object"
 
             def fake_run(command: list[str], **kwargs: object) -> bytes:
                 output = Path(command[command.index("-o") + 1])
-                output.write_bytes(b"object")
+                output.write_bytes(compiled)
                 Path(command[command.index("-MF") + 1]).write_text(
                     f"{output}: " + " ".join(map(str, reads)) + "\n", encoding="utf-8")
                 return b""
@@ -460,6 +461,9 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
                 reads[:] = [header]
                 with self.assertRaisesRegex(builder.BuildError, "lacks its pinned translation unit"):
                     builder.compile_c_allocator(checkout / "c-allocator-no-source", flags, profile="release")
+                compiled = b"object\0GCC: (Alpine 15.2.0) 15.2.0\0"
+                with self.assertRaisesRegex(builder.BuildError, "built by GCC"):
+                    builder.compile_c_allocator(checkout / "c-allocator-gcc", flags, profile="release")
 
     def test_c_allocator_rejects_another_upstream_or_version(self) -> None:
         for label, version, pin, message in (
