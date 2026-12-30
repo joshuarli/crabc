@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-81"
+  },
+  "title": "The first malloc doubles the startup time of a small program",
+  "priority": "P2",
+  "state": "open",
+  "problem": "On x86-64, spawning a C program that returns at once takes 41 to 44 us with static Crabc and 38 us with static musl. When it calls `malloc(64)` once, Crabc takes 97 to 104 us and musl 43 us. The difference is mimalloc's initialization: 14 more system calls (it reads `/proc/sys/vm/overcommit_memory` and `/sys/kernel/mm/transparent_hugepage/enabled`, looks for NUMA nodes, calls `getrandom` twice and `mprotect` three times) and 70 page faults where musl has 8. `fz --version` shows the same: 111 us with static Crabc, 172 us with shared Crabc and 54 us with static musl. Every program a script starts pays this. Medians of 3,000 spawns, repeated two or three times, release-9e3b3d6c, on a shared host. The clang-built allocator is the same.",
+  "recommendation": "Find which initialization steps touch the pages, for example with `perf record -e page-faults`, before changing anything. The size of the first arena is not the cause: 32 MiB to 1 GiB gave the same time and faults (`MIMALLOC_ARENA_RESERVE`). The probes for overcommit, huge pages and NUMA nodes could be compile-time settings or wait until a program needs them. The replacement allocator needs a startup target too.",
+  "scope": [
+    "scripts/build_x86_64_owned_sysroot.py"
+  ],
+  "decision_ids": []
+}
