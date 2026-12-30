@@ -45,6 +45,7 @@ x86-owned-static-runtime-core = [
     "x86-scandir",
     "x86-resolver-runtime",
     "dep:rand_pcg",
+    "dep:sha-crypt",
 ]
 # Share the owned leaf roster; process linkage is selected independently in
 # the target root. This does not select the static startup or TLS owner.
@@ -56,6 +57,7 @@ x86-owned-static-native-shadow = [
     "native-mimalloc-shadow",
     "x86-resolver-runtime",
     "dep:rand_pcg",
+    "dep:sha-crypt",
 ]
 x86-owned-dynamic-native-shadow = ["x86-owned-static-native-shadow"]
 # Scalar initialization/finalization phase for installed C/native differential
@@ -131,6 +133,7 @@ crabc-core = { path = "../crabc-core", optional = true }
 crabc-allocator = { path = "../crabc-allocator", optional = true }
 crabc-mimalloc = { path = "../crabc-mimalloc", optional = true }
 rand_pcg = { version = "=0.10.2", default-features = false, optional = true }
+sha-crypt = { version = "=0.6.0", default-features = false, optional = true }
 
 # The repository-level C and loader fixtures live in ../tests. Explicit
 # targets make crabc-libc their owner while preserving one process per test

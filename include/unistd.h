@@ -145,6 +145,7 @@ long gethostid(void);
 int nice(int);
 void sync(void);
 pid_t setpgrp(void);
+char *crypt(const char *, const char *);
 void swab(const void *__restrict, void *__restrict, ssize_t);
 #endif
 
@@ -169,6 +170,7 @@ int sethostname(const char *, size_t);
 int getdomainname(char *, size_t);
 int setdomainname(const char *, size_t);
 int setgroups(size_t, const gid_t *);
+char *getpass(const char *);
 int daemon(int, int);
 int acct(const char *);
 long syscall(long, ...);

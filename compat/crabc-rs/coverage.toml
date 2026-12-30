@@ -3133,6 +3133,17 @@ review_evidence = ["AGENTS.md", "COMPATIBILITY-PROFILE.md", "docs/evidence/crabc
 rationale = "The C ABI behavior remains a separately evidenced libc track. These pointer-linked callback exports are Rust-subsumed for ordinary native use, while their exact C semantics do not become a Rust unsafe wrapper requirement."
 
 [[capability]]
+id = "legacy.alpine-programs"
+kind = "semantic"
+symbols = ["crypt", "crypt_r", "getpass", "initstate", "random", "setstate", "srandom"]
+classification = "abi-only"
+status = "documented"
+why_no_native_operation = "Each has process-global state or a C text format. Rust callers have crabc_rs::rand, the sha-crypt crate and the termios operations."
+reviewed = "CRAB-70 2026-12-30"
+review_evidence = ["COMPATIBILITY-PROFILE.md", "work/tickets/CRAB-70.json"]
+rationale = "Common Alpine programs import these functions and end before main without them. They exist for the C ABI only."
+
+[[capability]]
 id = "legacy.misc"
 kind = "semantic"
 symbols = ["get_avphys_pages", "get_nprocs", "get_nprocs_conf", "get_phys_pages", "issetugid"]

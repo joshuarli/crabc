@@ -273,6 +273,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
                 "core": ("noprelude", "nounused"),
                 "crabc_core": (),
                 "rand_pcg": (),
+                "sha_crypt": (),
             },
         )
         command, target, runtime, artifacts, source = self._command(

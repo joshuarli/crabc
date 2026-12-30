@@ -679,6 +679,14 @@ Without them none of those programs started. The rest of both families stays
 cut. For any later cut, the 34 Alpine workloads of `package-corpus` count as
 a consumer beside XSH and Asterinas: a function that one of them needs stays.
 
+Brought back, on the owner's decision of 2026-12-30 (CRAB-70):
+`random`, `srandom`, `initstate` and `setstate`; `crypt` and `crypt_r` with
+`<crypt.h>`; and `getpass`. A survey of Alpine 3.24 found 204 programs and
+libraries that miss a cut function and so end before `main`. These three
+groups complete 106 of them, among them nginx, PostgreSQL, Perl, Ruby and
+rsync. `crypt` has the SHA-256 and SHA-512 schemes only. The other groups that
+the survey found stay cut; CRAB-70 lists them with their consumers.
+
 **Joint guest qualification, 2026-12-13: steps 1, 2 and 3 pass; step 2 on fresh kernels under KVM.**
 Step 2 passes on a fresh LLVM and Forge kernel pair under KVM and
 Firecracker ([evidence](evidence/native-consumer-closure.md#joint-guest-qualification-2026-12-13)).
