@@ -9,6 +9,7 @@
 //! The runtime registry owns later dlopen transactions.
 
 use core::arch::global_asm;
+use core::sync::atomic::{AtomicU64, Ordering};
 
 /// The kernel-mapped interpreter base for the current initial transaction.
 /// `_start` supplies it before any dependency discovery; zero means direct
@@ -115,6 +116,7 @@ global_asm!(".hidden __crabc_x86_64_loader_conventional_startup_v1");
 
 const AT_PHDR: u64 = 3;
 const AT_PHNUM: u64 = 5;
+const AT_PAGESZ: u64 = 6;
 const AT_ENTRY: u64 = 9;
 const AT_NULL: u64 = 0;
 
@@ -235,6 +237,23 @@ const MAP_FIXED_NOREPLACE: i64 = 0x100000;
 const MAP_ANONYMOUS: i64 = 0x20;
 const ARCH_SET_FS: i64 = 0x1002;
 const PAGE: u64 = 4096;
+static SYSTEM_PAGE_SIZE: AtomicU64 = AtomicU64::new(PAGE);
+
+fn page_size() -> u64 { SYSTEM_PAGE_SIZE.load(Ordering::Relaxed) }
+
+fn supported_page_size(value: u64) -> bool {
+    match value {
+        4096 => true,
+        16384 | 65536 => cfg!(target_arch = "aarch64"),
+        _ => false,
+    }
+}
+
+fn set_page_size(value: u64) -> bool {
+    if !supported_page_size(value) { return false; }
+    SYSTEM_PAGE_SIZE.store(value, Ordering::Relaxed);
+    true
+}
 // Linux 5.10 x86-64 `fstat=5` fills the same 144-byte LP64 `struct stat`
 // whose signed `st_size` lives at byte offset 48 in the selected x86 C ABI.
 // Keep this private byte storage here: this isolated bootstrap must validate
@@ -1206,7 +1225,7 @@ pub unsafe extern "C" fn x86_64_initial_graph_run(sp: usize, ldso_base: usize) -
 #[path = "aarch64_auxv.rs"]
 mod aarch64_auxv;
 
-unsafe fn auxv_main(sp: usize) -> Option<(*const u8, usize, u64)> {
+unsafe fn auxv_main(sp: usize) -> Option<(*const u8, usize, u64, u64)> {
     let argc = *(sp as *const usize);
     let mut cursor = (sp + 8 + (argc + 1) * 8) as *const usize;
     while !(*cursor).eq(&0) { cursor = cursor.add(1); }
@@ -1216,27 +1235,48 @@ unsafe fn auxv_main(sp: usize) -> Option<(*const u8, usize, u64)> {
     let mut phdr = 0usize;
     let mut phnum = 0usize;
     let mut entry = 0u64;
+    let mut pagesz = 0u64;
     loop {
         let tag = *cursor as u64;
         let value = *cursor.add(1) as u64;
         if tag == AT_NULL { break; }
         if tag == AT_PHDR { phdr = value as usize; }
         if tag == AT_PHNUM { phnum = value as usize; }
+        if tag == AT_PAGESZ { pagesz = value; }
         if tag == AT_ENTRY { entry = value; }
         cursor = cursor.add(2);
     }
-    if phdr == 0 || phnum == 0 || phnum > MAX_PHDRS || entry == 0 { None } else { Some((phdr as *const u8, phnum, entry)) }
+    if phdr == 0 || phnum == 0 || phnum > MAX_PHDRS || entry == 0 || !supported_page_size(pagesz) {
+        None
+    } else {
+        Some((phdr as *const u8, phnum, entry, pagesz))
+    }
 }
 
 #[cfg(all(test, target_arch = "aarch64"))]
 #[test]
 fn startup_masks_unsupported_aarch64_hwcap() {
     let mut stack = [0usize, 0, 0, 3, 1, 5, 1, 9, 1, 16, usize::MAX,
-        26, usize::MAX, 29, usize::MAX, 30, usize::MAX, 0, 0];
-    assert!(unsafe { auxv_main(stack.as_mut_ptr() as usize) }.is_some());
+        26, usize::MAX, 29, usize::MAX, 30, usize::MAX, 6, 4096, 0, 0];
+    let parsed = unsafe { auxv_main(stack.as_mut_ptr() as usize) }.unwrap();
+    assert_eq!(parsed.3, 4096);
     assert_eq!(stack[10], (1usize << 42) - 1);
     assert_eq!(stack[12], !((0xffusize << 23) | (0x3fusize << 37) | (0x3fusize << 57)));
     assert_eq!(&stack[13..17], &[1, 0, 1, 0]);
+}
+
+#[cfg(all(test, target_arch = "aarch64"))]
+#[test]
+fn startup_accepts_the_aarch64_page_sizes_and_rejects_others() {
+    for page in [4096u64, 16384, 65536] {
+        let mut stack = [0usize, 0, 0, 3, 1, 5, 1, 9, 1, 6, page as usize, 0, 0];
+        let parsed = unsafe { auxv_main(stack.as_mut_ptr() as usize) }.unwrap();
+        assert_eq!(parsed.3, page);
+    }
+    for page in [0u64, 8192, 32768, 131072] {
+        let mut stack = [0usize, 0, 0, 3, 1, 5, 1, 9, 1, 6, page as usize, 0, 0];
+        assert!(unsafe { auxv_main(stack.as_mut_ptr() as usize) }.is_none());
+    }
 }
 
 unsafe fn main_load_bias(phdr: *const u8, phnum: usize) -> Option<u64> {
@@ -1295,7 +1335,7 @@ unsafe fn hardened_program_headers(phdr: *const u8, phnum: usize) -> bool {
         if flags & (PF_W | PF_X) == (PF_W | PF_X) { return false; }
         let start = read_u64(header.add(16));
         let size = read_u64(header.add(40));
-        let Some(end) = start.checked_add(size).and_then(|end| end.checked_add(PAGE - 1)) else { return false; };
+        let Some(end) = start.checked_add(size).and_then(|end| end.checked_add(page_size() - 1)) else { return false; };
         if size == 0 { continue; }
         let start = align_down(start);
         let end = align_down(end);
@@ -1308,7 +1348,7 @@ unsafe fn hardened_program_headers(phdr: *const u8, phnum: usize) -> bool {
             let prior_start = read_u64(prior.add(16));
             let prior_size = read_u64(prior.add(40));
             if prior_size == 0 { continue; }
-            let Some(prior_end) = prior_start.checked_add(prior_size).and_then(|end| end.checked_add(PAGE - 1)) else { return false; };
+            let Some(prior_end) = prior_start.checked_add(prior_size).and_then(|end| end.checked_add(page_size() - 1)) else { return false; };
             if start < align_down(prior_end) && align_down(prior_start) < end { return false; }
         }
     }
@@ -1318,7 +1358,7 @@ unsafe fn hardened_program_headers(phdr: *const u8, phnum: usize) -> bool {
 unsafe fn hardened_relro_pages(phdr: *const u8, phnum: usize, address: u64, length: u64) -> bool {
     if length == 0 { return false; }
     let start = align_down(address);
-    let Some(end) = address.checked_add(length).and_then(|end| end.checked_add(PAGE - 1)).map(align_down) else { return false; };
+    let Some(end) = address.checked_add(length).and_then(|end| end.checked_add(page_size() - 1)).map(align_down) else { return false; };
     let mut writable = false;
     for index in 0..phnum {
         let header = phdr.add(index * 56);
@@ -1327,7 +1367,7 @@ unsafe fn hardened_relro_pages(phdr: *const u8, phnum: usize, address: u64, leng
         let address = read_u64(header.add(16));
         let length = read_u64(header.add(40));
         if length == 0 { continue; }
-        let Some(load_end) = address.checked_add(length).and_then(|end| end.checked_add(PAGE - 1)).map(align_down) else { return false; };
+        let Some(load_end) = address.checked_add(length).and_then(|end| end.checked_add(page_size() - 1)).map(align_down) else { return false; };
         let load_start = align_down(address);
         if flags & PF_X != 0 && start < load_end && load_start < end { return false; }
         if flags & PF_W != 0 && flags & PF_X == 0 && start >= load_start && end <= load_end { writable = true; }
@@ -1337,7 +1377,7 @@ unsafe fn hardened_relro_pages(phdr: *const u8, phnum: usize, address: u64, leng
 
 fn relro_covers(object: &Object, address: u64, length: u64) -> bool {
     let Some(end) = object.relro_virtual_address.checked_add(object.relro_byte_len)
-        .and_then(|value| value.checked_add(PAGE - 1)).map(align_down) else { return false; };
+        .and_then(|value| value.checked_add(page_size() - 1)).map(align_down) else { return false; };
     object.relro_byte_len != 0 && address >= align_down(object.relro_virtual_address)
         && address.checked_add(length).is_some_and(|last| last <= end)
 }
@@ -2136,7 +2176,7 @@ unsafe fn map_elf_with_status(
         let filesz = read_u64(p.add(32));
         let memsz = read_u64(p.add(40));
         let file_end = offset.checked_add(filesz).ok_or(ENOEXEC)?;
-        if filesz > memsz || file_end > file_byte_len || vaddr % PAGE != offset % PAGE {
+        if filesz > memsz || file_end > file_byte_len || vaddr % page_size() != offset % page_size() {
             return Err(ENOEXEC);
         }
         let page_vaddr = align_down(vaddr);
@@ -2195,7 +2235,7 @@ unsafe fn map_elf_with_status(
         }
         if !readable { return Err(ENOEXEC); }
         if page == last_phdr_page { break; }
-        page = page.checked_add(PAGE).ok_or(ENOEXEC)?;
+        page = page.checked_add(page_size()).ok_or(ENOEXEC)?;
     }
     let runtime_phdr = runtime_address(base, virtual_address).ok_or(ENOEXEC)? as *const u8;
     let entry = base.checked_add(read_u64(header.add(24))).ok_or(ENOEXEC)?;
@@ -2352,7 +2392,7 @@ unsafe fn initial_tls_block_layout(
         tp_alignment,
         module_count,
         dtv_words,
-        mapping_size: align_up_usize(raw_mapping_size, PAGE as usize)?,
+        mapping_size: align_up_usize(raw_mapping_size, page_size() as usize)?,
     })
 }
 
@@ -3520,8 +3560,8 @@ unsafe fn read_u16(pointer: *const u8) -> u16 { core::ptr::read_unaligned(pointe
 unsafe fn read_u32(pointer: *const u8) -> u32 { core::ptr::read_unaligned(pointer as *const u32) }
 unsafe fn read_u64(pointer: *const u8) -> u64 { core::ptr::read_unaligned(pointer as *const u64) }
 unsafe fn read_i64(pointer: *const u8) -> i64 { core::ptr::read_unaligned(pointer as *const i64) }
-fn align_down(value: u64) -> u64 { value & !(PAGE - 1) }
-fn align_up(value: u64) -> u64 { value.checked_add(PAGE - 1).unwrap_or(u64::MAX) & !(PAGE - 1) }
+fn align_down(value: u64) -> u64 { value & !(page_size() - 1) }
+fn align_up(value: u64) -> u64 { value.checked_add(page_size() - 1).unwrap_or(u64::MAX) & !(page_size() - 1) }
 fn align_down_usize(value: usize, align: usize) -> usize { value & !(align - 1) }
 fn align_up_usize(value: usize, align: usize) -> Option<usize> {
     if align == 0 || !align.is_power_of_two() {
