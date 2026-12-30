@@ -81,7 +81,7 @@ class PromotionClosureTests(unittest.TestCase):
             'member': static_builder.C_ALLOCATOR_MEMBER,
             'member_sha256': allocator_hash,
             'implementation': 'accepted C backend; native Rust promotion remains separate',
-            'compiler': {'path': '/usr/bin/gcc', 'resolved_path': '/usr/bin/gcc', 'sha256': allocator_hash},
+            'compiler': {'path': str(static_builder.C_ALLOCATOR_COMPILER), 'resolved_path': '/usr/bin/clang', 'sha256': allocator_hash},
             'source_and_header_sha256': allocator_sources,
         }
         self.static_provenance = {'dependency_graph': graph, 'allocator_lifecycle_test_audit': False,

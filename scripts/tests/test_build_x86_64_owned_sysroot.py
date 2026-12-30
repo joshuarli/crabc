@@ -437,7 +437,7 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
             with mock.patch.object(builder, "ROOT", checkout), \
                     mock.patch.object(builder, "_allocator_perf_helpers", return_value=helpers), \
                     mock.patch.object(builder, "run", side_effect=fake_run), \
-                    mock.patch.object(builder, "executable_identity", return_value={"path": "/usr/bin/gcc"}):
+                    mock.patch.object(builder, "executable_identity", return_value={"path": str(builder.C_ALLOCATOR_COMPILER)}):
                 flags = ["-nostdinc", "-isystem", str(checkout / "include")]
                 obj, record = builder.compile_c_allocator(checkout / "c-allocator", flags, profile="release")
                 self.assertEqual(obj.name, builder.C_ALLOCATOR_MEMBER)

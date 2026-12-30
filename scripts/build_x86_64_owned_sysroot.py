@@ -59,6 +59,9 @@ THIN_LTO_RUST_RUNTIME_MEMBER = re.compile(r"^c\.(core|alloc)-([0-9a-f]+)\..+\.rc
 RUST_ALLOC_SHIM_MEMBER = re.compile(r"^c\.[a-z0-9]+\.rcgu\.o$")
 C_ALLOCATOR_MEMBER = "mimalloc-v3.5.0-static.o"
 C_ALLOCATOR_MI_MALLOC_VERSION = 30500
+# Released Linux ELFs may not contain GCC-built objects, and this member reaches
+# every program that links libc.a.
+C_ALLOCATOR_COMPILER = Path("/usr/bin/clang")
 
 
 def _c_allocator_pin() -> dict[str, str]:
@@ -952,14 +955,14 @@ C_ALLOCATOR_OPTIMIZATION = {"release": "-O3", "debug": "-O0"}
 
 def c_allocator_compile_command(c_flags: Sequence[str], source_root: Path, output: Path,
                                 dependencies: Path, *, profile: str, architecture: str = "x86_64") -> list[str]:
-    """The one gcc command that builds the accepted C allocator object.
+    """The one clang command that builds the accepted C allocator object.
 
     The build profile's optimization and section splitting, then the product's
     target flags, then upstream's include directories and release defines.
     """
 
     return [
-        ("/usr/bin/gcc" if architecture == "x86_64" else native_arch(architecture)["linker"]), C_ALLOCATOR_OPTIMIZATION[profile], "-ffunction-sections", "-fdata-sections",
+        str(C_ALLOCATOR_COMPILER), C_ALLOCATOR_OPTIMIZATION[profile], "-ffunction-sections", "-fdata-sections",
         "-fPIC", *(["-m64"] if architecture == "x86_64" else ["-mno-outline-atomics"]), *c_flags,
         f"-ffile-prefix-map={source_root}=/mimalloc",
         "-I", str(source_root / "include"), "-I", str(source_root / "src"),
