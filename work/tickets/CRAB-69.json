@@ -1,0 +1,18 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-69"
+  },
+  "title": "The compile cache dies of a bus error now and then",
+  "priority": "P3",
+  "state": "open",
+  "problem": "9 of 418 hosted lint runs stopped at \"could not compile\" for some `crabc-mimalloc` test. Run 52008205489 names the signal, SIGBUS. `kache` itself died: when the compiler dies of a signal, `kache` exits with status 1 instead. The only file it maps that can change is the shared part of its SQLite index, `index.db-shm`, and the first process that opens the index cuts that file to 3 bytes. Hosted lint now runs without `kache`. Other hosted jobs and local builds still use it. Where: docker/image/lock.xsh:328 (the pinned `kache`), scripts/lanes/rust-check.sh, .github/workflows/lint.yml.",
+  "recommendation": "Reproduce it in the `kache` repository with many processes that open one new index at once. Look for a second open of `index.db-shm` in one process, which drops the POSIX locks that keep the file from being cut while others map it.",
+  "scope": [
+    "docker/image/lock.xsh",
+    "scripts/lanes/rust-check.sh",
+    ".github/workflows/lint.yml"
+  ]
+}

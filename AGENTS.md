@@ -70,7 +70,7 @@ python3 -B compat/x86_64/public_surface.py
 | Runtime ownership and current wire boundary | [docs/design/architecture.md](docs/design/architecture.md), [dynamic allocator placement](docs/design/x86-dynamic-native-allocator.md) |
 | AArch64 convergence; macOS backend | [CRAB-8](docs/rfc/CRAB-8-linux-aarch64-feature-completion.md), [CRAB-7](docs/rfc/CRAB-7-macos-libsystem-backend.md) |
 | Rust facade | [docs/design/crabc-rs.md](docs/design/crabc-rs.md) |
-| Review backlog and open child-wait decision | [TODO.md](TODO.md), [child-wait RFC](docs/rfc/CRAB-2-child-wait-ownership.md) |
+| Review backlog and open child-wait decision | [work/tickets](work/tickets), [child-wait RFC](docs/rfc/CRAB-2-child-wait-ownership.md) |
 | CRT, installed sysroot and target-input purity | [docs/design/crt-and-sysroot.md](docs/design/crt-and-sysroot.md) |
 | Allocator design and differences | [docs/design/allocator.md](docs/design/allocator.md), [compat/allocator/known-differences.md](compat/allocator/known-differences.md) |
 | Allocator provenance | [crabc-mimalloc/UPSTREAM.md](crabc-mimalloc/UPSTREAM.md) |

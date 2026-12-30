@@ -1,0 +1,18 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-28"
+  },
+  "title": "Qualification cases with short bounds fail once under host load and do not reproduce",
+  "priority": "P3",
+  "state": "open",
+  "problem": "On Lisa at load 20–28 on 8 CPUs, the dynamic non-PIE `fresh-signal` AIO case once reported `fresh-signal-handler-close-pending=observed attempt=126`, and `sqlite3` hit its 12 s bound once while the disk was busy. The AIO row currently uses a 180 s hang guard. In the December 5 `combined-sysroot` run, the historical `dynamic-non-pie-direct-query-reuse-cancel-udp` case exited 124 with empty output. Its binary then passed 2,320 reruns and the pinned-musl control passed 1,000. The failed case took about 15 s against its 10 s bound, and a second product's container stalled for about 11 s at the same time. That points to a host stall, while the exact lifecycle failure remains unreproduced. PR #27 records the resolver observation. The current runner reports a subprocess timeout and has no `timeout-state.txt` capture. Where: compat/x86_64/owned_aio_evidence.py:71 and :727 (`fresh-signal`), compat/corpus/run_x86.py:51 and :1330 (`sqlite3`), compat/x86_64/owned_resolver_cancellation.py:142 (10 s runner bound).",
+  "recommendation": "On recurrence, capture the blocked process state and correlate it with host stalls before changing any deadline. Check whether the corpus's 12 s limit is a correctness requirement or a hung-process guard. Preserve the AIO observation and the paired resolver control when investigating a possible runtime race.",
+  "scope": [
+    "compat/x86_64/owned_aio_evidence.py",
+    "compat/corpus/run_x86.py",
+    "compat/x86_64/owned_resolver_cancellation.py"
+  ]
+}

@@ -92,7 +92,7 @@ PR 36, PR 150 and the `dot/*` and `test-*` branches belong to others.
 
 **Next step.** Merge 140, 147 and 148. Run the library set once on main with 149 joined, then merge 149. If a check fails, find its cause before running it again.
 
-**Open choices for the owner.** Nothing is built for any of them. The details are in [TODO.md](../TODO.md).
+**Open choices for the owner.** Nothing is built for any of them. The details are in [work/tickets](../work/tickets).
 
 - `decision:CRAB-70/alpine-api` — C functions cut from the Alpine compatibility surface.
 - `decision:CRAB-72/locale` — acceptance of ordinary locale names.
@@ -419,7 +419,7 @@ dynamic-linker work. In order:
    AArch64 ([replay](evidence/native-consumer-closure.md#aarch64-static-replay-2026-12-14)). LLVM is the
    codegen of record there: Forge cannot assemble `graviola`'s spaced
    local-label references without fallback
-   ([FRG-4](https://github.com/laputa-systems/forge/blob/main/TODO.md)).
+   (FRG-4).
 
 **Owner decision, 2026-12-14: put a pinned XSH in both crabc images so crabc's
 Python automation can move to XSH.** This plan step authorizes:
@@ -489,7 +489,7 @@ covers the Linux static path, the guest and Forge:
   owned runtime, and matches on every selected row and both guest rows. Its
   store is reproducible and relinks through the owned linker every time, but
   store-mode and `--no-store` executables differ by one function's stack
-  layout ([FRG-2](https://github.com/laputa-systems/forge/blob/main/TODO.md)). Forge
+  layout (FRG-2). Forge
   [`release-f69f189…`](https://github.com/laputa-systems/forge/releases/tag/release-f69f189183dca49437143aad9144c8ffb0cbc62e)
   ships a backend byte-identical to the one the rerun used, and XSH's tool lock
   pins it ([xsh#172](https://github.com/laputa-systems/xsh/pull/172)).
@@ -957,7 +957,7 @@ adaptation, broaden libc, or replace the default guest.
    backend and runtime digests, exact link inputs, and the resolved
    CRT/libc/builtins/unwind/allocator providers. Start with a clean
    `--no-store` output and pin its SHA-256; keep warm-store evidence
-   separate while [FRG-2](https://github.com/laputa-systems/forge/blob/main/TODO.md#frg-2--p2--a-forge-store-builds-whole-program-executable-differs-from-a---no-store-build-of-the-same-inputs)
+   separate while FRG-2
    remains open. Preserve the existing LLVM distribution control.
 2. **Vary only the kernel.** Boot the byte-identical Crabc-linked XSH
    as `/init` on the pinned Asterinas control and the

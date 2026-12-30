@@ -1,0 +1,21 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-72"
+  },
+  "title": "An ordinary `LANG` turns UTF-8 off",
+  "priority": "P2",
+  "state": "open",
+  "problem": "With `LANG=en_US.UTF-8`, `setlocale(LC_ALL, \"\")` returns null and the program stays in the ASCII C locale: `MB_CUR_MAX` is 1, `nl_langinfo(CODESET)` is `ASCII`, and `é` reads as one byte at a time. In pinned musl the same call returns `en_US.UTF-8` with `MB_CUR_MAX` 4 and `UTF-8`. `de_DE`, `en_US.utf8` and `LC_CTYPE=en_US.UTF-8` behave the same way. Only an unset `LANG`, `C`, `POSIX` and `C.UTF-8` work. The documents call this the fixed locale profile, so it is on purpose, but most systems set such a `LANG`. In a comparison of 760 answers from system calls, limits, names and error paths, this was the only difference from musl. Where: libc/src/c_abi/x86_64/locale_multibyte.rs (`named_locale_mode`), libc/src/c_abi/x86_64/locale_objects.rs (`newlocale`), compat/x86_64/owned-locale-environment.md.",
+  "recommendation": "Owner scope decision: `decision:CRAB-72/locale`.",
+  "scope": [
+    "libc/src/c_abi/x86_64/locale_multibyte.rs",
+    "libc/src/c_abi/x86_64/locale_objects.rs",
+    "compat/x86_64/owned-locale-environment.md"
+  ],
+  "decision_ids": [
+    "CRAB-72/locale"
+  ]
+}
