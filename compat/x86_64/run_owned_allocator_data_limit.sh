@@ -25,8 +25,8 @@ readonly ORACLE_CC="$oracle"
 readonly BUILDER="$ROOT_DIR/scripts/build_x86_64_owned_sysroot.py"
 readonly PROBE="$ROOT_DIR/compat/x86_64/owned_allocator_data_limit_probe.c"
 readonly ADDRESS_PROBE="$ROOT_DIR/compat/x86_64/owned_allocator_address_probe.c"
-# XSH's worker limit, and one well below the allocator's 1 GiB arena.
-readonly -a LIMITS_MIB=(1024 256)
+# XSH's worker limit, and one below the allocator's 128 MiB first arena.
+readonly -a LIMITS_MIB=(1024 96)
 
 fail() {
     printf 'ERROR: owned allocator data limit: %s\n' "$*" >&2
