@@ -160,9 +160,9 @@ pub(super) unsafe fn run(sp: usize, ldso_base: usize) -> ! {
     unsafe {
         #[cfg(feature = "x86_64-owned-dynamic-runtime")]
         x86_64_library_search::initialize(sp);
-        let (main_phdr, main_phnum, main_entry, pagesz) =
-            auxv_main(sp).unwrap_or_else(|| fail(b"auxv\n"));
-        if !set_page_size(pagesz) { fail(b"auxv\n"); }
+        let main = auxv_main(sp).unwrap_or_else(|| fail(b"auxv\n"));
+        set_page_size(main.page_size);
+        let (main_phdr, main_phnum, main_entry) = (main.phdr, main.phnum, main.entry);
         // The interpreter itself need not carry PT_PHDR. Compare the kernel
         // table with our own ELF header before applying the main-image parser.
         let own_phdr = (ldso_base + read_u64((ldso_base + 32) as *const u8) as usize) as *const u8;

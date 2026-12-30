@@ -249,10 +249,8 @@ fn supported_page_size(value: u64) -> bool {
     }
 }
 
-fn set_page_size(value: u64) -> bool {
-    if !supported_page_size(value) { return false; }
+fn set_page_size(value: u64) {
     SYSTEM_PAGE_SIZE.store(value, Ordering::Relaxed);
-    true
 }
 // Linux 5.10 x86-64 `fstat=5` fills the same 144-byte LP64 `struct stat`
 // whose signed `st_size` lives at byte offset 48 in the selected x86 C ABI.
@@ -1225,7 +1223,9 @@ pub unsafe extern "C" fn x86_64_initial_graph_run(sp: usize, ldso_base: usize) -
 #[path = "aarch64_auxv.rs"]
 mod aarch64_auxv;
 
-unsafe fn auxv_main(sp: usize) -> Option<(*const u8, usize, u64, u64)> {
+struct AuxvMain { phdr: *const u8, phnum: usize, entry: u64, page_size: u64 }
+
+unsafe fn auxv_main(sp: usize) -> Option<AuxvMain> {
     let argc = *(sp as *const usize);
     let mut cursor = (sp + 8 + (argc + 1) * 8) as *const usize;
     while !(*cursor).eq(&0) { cursor = cursor.add(1); }
@@ -1249,7 +1249,7 @@ unsafe fn auxv_main(sp: usize) -> Option<(*const u8, usize, u64, u64)> {
     if phdr == 0 || phnum == 0 || phnum > MAX_PHDRS || entry == 0 || !supported_page_size(pagesz) {
         None
     } else {
-        Some((phdr as *const u8, phnum, entry, pagesz))
+        Some(AuxvMain { phdr: phdr as *const u8, phnum, entry, page_size: pagesz })
     }
 }
 
@@ -1259,7 +1259,7 @@ fn startup_masks_unsupported_aarch64_hwcap() {
     let mut stack = [0usize, 0, 0, 3, 1, 5, 1, 9, 1, 16, usize::MAX,
         26, usize::MAX, 29, usize::MAX, 30, usize::MAX, 6, 4096, 0, 0];
     let parsed = unsafe { auxv_main(stack.as_mut_ptr() as usize) }.unwrap();
-    assert_eq!(parsed.3, 4096);
+    assert_eq!(parsed.page_size, 4096);
     assert_eq!(stack[10], (1usize << 42) - 1);
     assert_eq!(stack[12], !((0xffusize << 23) | (0x3fusize << 37) | (0x3fusize << 57)));
     assert_eq!(&stack[13..17], &[1, 0, 1, 0]);
@@ -1271,7 +1271,7 @@ fn startup_accepts_the_aarch64_page_sizes_and_rejects_others() {
     for page in [4096u64, 16384, 65536] {
         let mut stack = [0usize, 0, 0, 3, 1, 5, 1, 9, 1, 6, page as usize, 0, 0];
         let parsed = unsafe { auxv_main(stack.as_mut_ptr() as usize) }.unwrap();
-        assert_eq!(parsed.3, page);
+        assert_eq!(parsed.page_size, page);
     }
     for page in [0u64, 8192, 32768, 131072] {
         let mut stack = [0usize, 0, 0, 3, 1, 5, 1, 9, 1, 6, page as usize, 0, 0];
