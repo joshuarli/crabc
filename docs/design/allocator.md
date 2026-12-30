@@ -281,9 +281,9 @@ Cost, measured on a busy shared host (load average 33 to 58 on 32 CPUs):
 
 The [regression runner](../../compat/x86_64/run_owned_allocator_data_limit.sh)
 (`./scripts/dev-x86_64.sh owned-allocator-data-limit`) sets `RLIMIT_DATA` to
-1 GiB and to 96 MiB, below the first arena, after the allocator starts, allocates 64 MiB and then
-1 MiB blocks, and requires the allocator to fail with `ENOMEM` only within
-8 MiB of the limit, in pinned musl and in the installed ET_EXEC and static-PIE
+1 GiB and to 96 MiB, below the first arena, after the allocator starts,
+allocates 64 MiB and then 1 MiB blocks, and requires the allocator to fail with
+`ENOMEM` only within 8 MiB of the limit, in pinned musl and in the installed ET_EXEC and static-PIE
 products. The AArch64 product builder passes the same macro; AArch64 was not
 run here.
 
@@ -311,8 +311,8 @@ A static x86-64 C program that calls `malloc(64)` once and exits, medians of
 
 The sizes were set with `MIMALLOC_ARENA_RESERVE`. Built in, 128 MiB gave 41
 faults and 66 us against 79 to 84 us for the 1 GiB build in the same session.
-Five heavier workloads took the same time with 128 MiB as with 1 GiB, or up to
-6% less: blocks of 1 to 24 MiB and of 32 to 96 MiB, 1.6 GiB of live 4,000-byte
+Five heavier workloads took between 6% less and 2% more time with 128 MiB than
+with 1 GiB, within the spread of the runs: blocks of 1 to 24 MiB and of 32 to 96 MiB, 1.6 GiB of live 4,000-byte
 blocks, and 16 threads with small and with 64 KiB to 1 MiB blocks (medians of
 nine runs). AArch64 was not measured.
 
