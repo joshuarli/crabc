@@ -42,8 +42,8 @@ compile_error!("x86 static startup requires little-endian Linux/x86-64");
 use core::ffi::{c_char, c_int, c_void};
 
 use super::{
-    auxv_observation, environment, immediate_termination, posix_exit, process_globals,
-    startup_security, static_tls,
+    auxv_observation, environment, immediate_termination, kernel_page_size, posix_exit,
+    process_globals, startup_security, static_tls,
 };
 #[cfg(crabc_x86_owned_runtime)]
 use super::pthread_create_join;
@@ -244,6 +244,9 @@ pub unsafe extern "C" fn __libc_start_main(
     // vector delimiters before this sole process-wide raw-pointer publication.
     // The adjacent lookup leaf owns no loader or secure-execution policy.
     unsafe { auxv_observation::install_initial(vectors.auxv) };
+    if let Some(size) = auxv_observation::initial_page_size() {
+        kernel_page_size::publish_kernel_page_size(size);
+    }
 
     #[cfg(feature = "owned-bitmap-allocator")]
     if !auxv_observation::initial_page_size().is_some_and(|size| {

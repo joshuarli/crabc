@@ -16,7 +16,10 @@
 
 use core::ffi::{c_char, c_int};
 use core::sync::atomic::{AtomicU8, Ordering};
-use super::{auxv_observation, environment, errno, immediate_termination, process_exit, startup_security};
+use super::{
+    auxv_observation, environment, errno, immediate_termination, kernel_page_size, process_exit,
+    startup_security,
+};
 
 const MAX_STARTUP_POINTERS: usize = 1 << 20;
 const MAX_AUXV_ENTRIES: usize = 4096;
@@ -141,6 +144,9 @@ unsafe fn publish_vectors(vectors: &StartupVectors, guard: usize) {
         environment::install_initial(vectors.envp);
         auxv_observation::install_initial(vectors.auxv);
         startup_security::install_initial(vectors.auxv);
+    }
+    if let Some(size) = auxv_observation::initial_page_size() {
+        kernel_page_size::publish_kernel_page_size(size);
     }
 }
 

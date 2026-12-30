@@ -36,6 +36,9 @@ mod environment;
 #[path = "auxv_observation.rs"]
 mod auxv_observation;
 #[cfg(crabc_general_dynamic_lifecycle)]
+#[path = "kernel_page_size.rs"]
+mod kernel_page_size;
+#[cfg(crabc_general_dynamic_lifecycle)]
 #[path = "startup_security.rs"]
 mod startup_security;
 #[cfg(crabc_general_dynamic_lifecycle)]
