@@ -535,6 +535,8 @@ mod owned_pty;
 mod tcgetpgrp;
 #[path = "tcsetpgrp.rs"]
 mod tcsetpgrp;
+// The frozen default archive does not export getpass.
+#[cfg(crabc_x86_owned_runtime)]
 #[path = "getpass.rs"]
 mod getpass;
 #[path = "process_context.rs"]

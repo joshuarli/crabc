@@ -27,6 +27,7 @@
 #include <search.h>
 #include <stdarg.h>
 #include <signal.h>
+#include <stdatomic.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -529,6 +530,20 @@ static void scenario_reporting(void)
            errno_worker_value, errno);
 }
 
+// Count copies of `needle` in the stack area that the last call used.
+__attribute__((noinline)) static int stack_copies(const char *needle, size_t length)
+{
+    volatile unsigned char area[65536];
+    int copies = 0;
+    for (size_t i = 0; i + length <= sizeof area; i++) {
+        size_t matched = 0;
+        while (matched < length && area[i + matched] == (unsigned char)needle[matched])
+            matched++;
+        copies += matched == length;
+    }
+    return copies;
+}
+
 static void scenario_crypt(void)
 {
     // Musl reads a setting without a known prefix as DES, so `profile` covers those.
@@ -575,6 +590,14 @@ static void scenario_crypt(void)
     for (size_t length = 0; length < 256; length += 17)
         printf("crypt-length[%zu]=%s,%s\n", length, crypt(longest + 257 - length, "$5$rounds=1000$s"),
             crypt_r(longest + 257 - length, "$6$rounds=1000$s", &data));
+    char *own = crypt("Hello world!", "$6$rounds=1000$salt");
+    strcpy(longest, own);
+    check(!strcmp(crypt("Hello world!", own), longest), "setting in the result buffer");
+    static const char secret[] = "unique-secret-material";
+    crypt_r(secret, "$5$rounds=1000$salt", &data);
+    check(!stack_copies(secret, 8), "crypt SHA-256 leaves no key on the stack");
+    crypt_r(secret, "$6$rounds=1000$salt", &data);
+    check(!stack_copies(secret, 8), "crypt SHA-512 leaves no key on the stack");
 }
 
 static void print_random(const char *label)
@@ -589,6 +612,53 @@ static void print_random(const char *label)
             printf("%ld,", value);
     }
     printf("%lu\n", sum);
+}
+
+static atomic_int random_stop;
+
+static void *random_adder(void *sum)
+{
+    for (int i = 0; i < 200000; i++)
+        *(unsigned long *)sum += (unsigned long)random();
+    return 0;
+}
+
+static void *random_spinner(void *unused)
+{
+    while (!atomic_load(&random_stop))
+        random();
+    return unused;
+}
+
+static void random_threads(void)
+{
+    // Two threads share one sequence, so its sum does not depend on the order.
+    unsigned long sums[3] = { 0 };
+    pthread_t thread;
+    srandom(7);
+    random_adder(&sums[0]);
+    random_adder(&sums[0]);
+    srandom(7);
+    check(!pthread_create(&thread, 0, random_adder, &sums[1]), "random thread");
+    random_adder(&sums[2]);
+    check(!pthread_join(thread, 0), "random thread join");
+    check(sums[0] == sums[1] + sums[2], "two threads share one random sequence");
+    // A fork must not leave the child with a lock that the other thread held.
+    check(!pthread_create(&thread, 0, random_spinner, 0), "random spinner");
+    for (int i = 0; i < 200; i++) {
+        pid_t child = fork();
+        if (!child) {
+            alarm(5);
+            random();
+            _exit(0);
+        }
+        int status = -1;
+        check(waitpid(child, &status, 0) == child && !status, "random after a threaded fork");
+        if (failures)
+            break;
+    }
+    atomic_store(&random_stop, 1);
+    check(!pthread_join(thread, 0), "random spinner join");
 }
 
 static void scenario_random(void)
@@ -630,9 +700,12 @@ static void scenario_random(void)
     int status = -1;
     check(waitpid(child, &status, 0) == child && !status, "random in a forked child");
     print_random("parent");
+    random_threads();
 }
 
-// The runner provides a controlling terminal and answers each prompt.
+static void getpass_alarm(int signal) { (void)signal; }
+
+// The runner provides a controlling terminal and answers the first four prompts.
 static void scenario_getpass(void)
 {
     struct termios before, after;
@@ -649,6 +722,19 @@ static void scenario_getpass(void)
         fflush(stdout);
     }
     check(!tcgetattr(0, &after) && !memcmp(&before, &after, sizeof before), "terminal restored");
+    struct sigaction action = { .sa_handler = getpass_alarm };
+    check(!sigaction(SIGALRM, &action, 0), "alarm handler");
+    alarm(1);
+    check(!getpass("Interrupted: ") && errno == EINTR, "interrupted getpass");
+    check(!tcgetattr(0, &after) && !memcmp(&before, &after, sizeof before), "terminal restored after a signal");
+    fflush(stdout);
+    pid_t child = fork();
+    if (!child) {
+        setsid();
+        _exit(getpass("Unseen: ") != 0);
+    }
+    int status = -1;
+    check(waitpid(child, &status, 0) == child && !status, "getpass without a terminal");
 }
 
 static void exit_handler_one(void) { printf("atexit one\n"); }

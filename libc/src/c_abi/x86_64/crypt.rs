@@ -10,6 +10,7 @@
 
 use core::cell::UnsafeCell;
 use core::ffi::{c_char, CStr};
+use core::hint::black_box;
 
 use sha_crypt::{sha256_crypt, sha512_crypt, Params};
 
@@ -34,6 +35,12 @@ const ORDER_512: [u8; 64] = [
     50, 51, 30, 9, 10, 52, 31, 32, 11, 53, 54, 33, 12, 13, 55, 34, 35, 14, 56, 57, 36, 15, 16, 58,
     37, 38, 17, 59, 60, 39, 18, 19, 61, 40, 41, 20, 62, 63,
 ];
+
+/// Musl's self-test key and the hash of it for each scheme.
+const TEST_KEY: &[u8] = b"Xy01@#\x01\x02\x80\x7f\xff\r\n\x81\t !";
+const TEST_256: &[u8] =
+    b"$5$rounds=1234$abc0123456789$3VfDjPt05VHFn47C/ojFZ6KRPYrOjj1lLbH.dkF3bZ6";
+const TEST_512: &[u8] = b"$6$rounds=1234$abc0123456789$BCpt8zLrc/RcyuXmCDOE1ALqMXB2MH6n1g891HhFj8.w7LxGv.FTkqq6Vxc/km3Y0jE0j24jY5PIv/oOu6reg1";
 
 #[derive(Clone, Copy)]
 enum Scheme {
@@ -113,6 +120,8 @@ impl Output {
     }
 }
 
+/// Hash one key. `hash_and_clean` needs each call to use the same stack area.
+#[inline(never)]
 fn hash(key: &[u8], setting: &[u8]) -> Option<Output> {
     if key.len() > KEY_MAX {
         return None;
@@ -138,6 +147,16 @@ fn hash(key: &[u8], setting: &[u8]) -> Option<Output> {
     Some(output)
 }
 
+/// Hash `key`, then hash musl's test key over the same stack area. The hashing
+/// crate leaves key bytes in its frames, and the second call overwrites them. A
+/// wrong test hash refuses the result.
+fn hash_and_clean(key: &[u8], setting: &[u8]) -> Option<Output> {
+    let made = hash(key, setting)?;
+    let expected = if setting.starts_with(b"$5$") { TEST_256 } else { TEST_512 };
+    let test = hash(black_box(TEST_KEY), black_box(expected))?;
+    (test.bytes[..test.length] == *expected).then_some(made)
+}
+
 #[repr(transparent)]
 struct ResultBuffer(UnsafeCell<[u8; OUTPUT_SIZE]>);
 
@@ -158,7 +177,7 @@ unsafe fn hash_into(key: *const c_char, setting: *const c_char, output: *mut c_c
     // borrows end before `output` is written.
     let (made, setting_starts_with_star) = unsafe {
         let setting = CStr::from_ptr(setting).to_bytes();
-        (hash(CStr::from_ptr(key).to_bytes(), setting), setting.starts_with(b"*"))
+        (hash_and_clean(CStr::from_ptr(key).to_bytes(), setting), setting.starts_with(b"*"))
     };
     let made = made.unwrap_or_else(|| {
         // A failure must not equal the setting, so that comparing it with a

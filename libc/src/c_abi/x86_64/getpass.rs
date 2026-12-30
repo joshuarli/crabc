@@ -26,7 +26,8 @@
 //! C's indeterminate termios image, a null prompt writes no bytes instead of
 //! invoking `%s` on a null C pointer, and cleanup preserves a raw read error.
 //! They do not create a portable password interface or broaden this historical
-//! C ABI compatibility leaf.
+//! C ABI compatibility leaf. Its raw system calls are also not cancellation
+//! points, so a canceled thread stays blocked until input arrives.
 
 use core::ffi::{c_char, c_int, c_uint, c_void};
 use core::mem::{align_of, offset_of, size_of};
