@@ -106,7 +106,7 @@ clean builds in distinct roots must have identical regular-file bytes.
 The `x86-owned-static-runtime` composition selects the C allocator wrapper,
 not the incomplete native Rust port. The builder obtains the pinned
 `[mimalloc]` v3.5.0 archive through the allocator harness's SHA-256-verified
-route, compiles its unedited `src/static.c` with one recorded gcc command, and
+route, compiles its unedited `src/static.c` with one recorded clang command, and
 adds that object to `libc.a` as `mimalloc-v3.5.0-static.o`. It binds the
 upstream pin and compiler identity and records source/header hashes from the
 compiler's dependency trace. `-nostdinc` permits only project headers and the

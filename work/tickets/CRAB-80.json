@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-80"
+  },
+  "title": "Every program linked against the released libc.a carries a GCC-built object",
+  "priority": "P1",
+  "state": "open",
+  "problem": "release-9e3b3d6cb8670098d07a99885dc77a82e5821e3d contains one GCC-built member, `mimalloc-v3.5.0-static.o`, in the `libc.a` of its static product. Each fleet binary's publish step refuses an ELF whose `.comment` has a `GCC:` entry, so fd, jaq, srv, e and slsk cannot publish a release from main, and fz, tm, rage, gluon and rg are held before the same change.",
+  "recommendation": "Merge the change that builds this member with clang, then publish a prerelease for both Linux targets once `decision:CRAB-80/release` allows it. Move `tasks/crabc.lock.json` in each consumer to that prerelease and run its release job's static ELF check on the result.",
+  "scope": [
+    "scripts/build_x86_64_owned_sysroot.py"
+  ],
+  "decision_ids": [
+    "CRAB-80/release"
+  ]
+}

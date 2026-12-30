@@ -52,7 +52,7 @@ def accepted_c_allocator_record(allocator: object) -> bool:
             and allocator.get('implementation') == 'accepted C backend; native Rust promotion remains separate'
             and allocator.get('member') == common.C_ALLOCATOR_MEMBER
             and re.fullmatch(r'[0-9a-f]{64}', str(allocator.get('member_sha256'))) is not None
-            and isinstance(compiler, Mapping) and compiler.get('path') == '/usr/bin/gcc'
+            and isinstance(compiler, Mapping) and compiler.get('path') == str(common.C_ALLOCATOR_COMPILER)
             and re.fullmatch(r'[0-9a-f]{64}', str(compiler.get('sha256'))) is not None
             and isinstance(sources, Mapping) and 'mimalloc-3.5.0/src/static.c' in sources
             and any(name.startswith('include/') for name in sources)
