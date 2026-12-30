@@ -1,0 +1,13 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-9"
+  },
+  "title": "Harness tests assert source text instead of behavior",
+  "priority": "P2",
+  "state": "open",
+  "problem": "The access header test requires literal phrases in the runner. Such assertions fail on equivalent source edits and can pass even if the runner never executes the intended case. AGENTS.md requires behavioral checks. The example remains after the harness cleanup in `d8387c2bb`. Where: compat/x86_64/tests/test_access_header_abi.py:63–79.",
+  "recommendation": "Audit by module: delete assertions that only mirror source text where a compiled header-profile or runtime case already exercises the behavior, and replace the rest with a behavioral run; do this per family as each is touched, preserving checks that establish ABI or dispatch behavior."
+}

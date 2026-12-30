@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-79"
+  },
+  "title": "Remove the deliberately failing ARM test branch",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The branch was a deliberate failure used to prove the ARM job. GitHub refused the agent's deletion, so the handoff left its removal to the owner. The branch still exists at `afa66b274c4a03ebadf1ba37f15d7ed51b7a5bce`. Where: `test/arm67-broken-shmget`, docs/roadmap.md.",
+  "recommendation": "Owner action: `decision:CRAB-79/branch-cleanup`.",
+  "scope": [
+    "docs/roadmap.md"
+  ],
+  "decision_ids": [
+    "CRAB-79/branch-cleanup"
+  ]
+}

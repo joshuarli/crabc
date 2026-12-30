@@ -1,0 +1,20 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-77"
+  },
+  "title": "iconv doesn't know Latin-1 or any other older text encoding",
+  "priority": "P2",
+  "state": "open",
+  "problem": "`iconv_open` takes ASCII, UTF-8, UTF-16LE/BE, UTF-32LE/BE and `WCHAR_T`. musl also takes `ISO-8859-1` to `-16`, the Windows and DOS code pages, KOI8, the Chinese, Japanese and Korean encodings, and plain `UTF-16`, `UTF-32` and `UCS-2`. `docs/scope.md` leaves them out on purpose. Programs that read older text then fail or show it wrong: git prints a commit message that is stored as Latin-1 as broken bytes, GLib's `g_convert` from `ISO-8859-1` fails, and Samba reports that the DOS charset `CP850` is unavailable. 93 of 3,474 programs and libraries from Alpine 3.24 call `iconv_open`, among them mutt, Vim, wget, tar, libarchive, FFmpeg, libxml2 and GnuPG. In a comparison of about 40 servers and tools this was the only new difference from musl. Where: libc/src/c_abi/x86_64/iconv.rs, docs/scope.md (the encoding profile).",
+  "recommendation": "Owner scope decision: `decision:CRAB-77/encodings`. The one-byte and plain Unicode tables take 5 KB in musl; its full set takes about 140 KB.",
+  "scope": [
+    "libc/src/c_abi/x86_64/iconv.rs",
+    "docs/scope.md"
+  ],
+  "decision_ids": [
+    "CRAB-77/encodings"
+  ]
+}

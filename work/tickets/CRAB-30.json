@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-30"
+  },
+  "title": "Repeated qualification work that only a contract change can remove",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The F3 wall-time findings in PR #26 identified repeat work that carries a qualification obligation. The retained text collector still validates the matrix at entry and again before publication. The regex reader still replays the oracle, the compiler drivers suppress bytecode writes, and the dynamic comparison still builds serially. The old call counts and timings describe the F3 candidate. Current costs for the retained paths are unmeasured here. Where: compat/x86_64/owned_text_math_locale_stdio_family.py:957 and :978, compat/x86_64/owned_regex_component_receipt.py:537, compat/x86_64/crabc_cc_owned_dynamic.py:26, compat/x86_64/crabc_cc_static.py:32, compat/x86_64/run_materialized_dynamic_sysroot.sh:245–246.",
+  "recommendation": "Measure retained steps that affect native consumer acceptance. Before removing any work, identify the receipt, oracle, or publication guarantee it provides and preserve its evidence. The second dynamic build must keep its private compiler cache.",
+  "scope": [
+    "compat/x86_64/owned_text_math_locale_stdio_family.py",
+    "compat/x86_64/owned_regex_component_receipt.py",
+    "compat/x86_64/crabc_cc_owned_dynamic.py",
+    "compat/x86_64/crabc_cc_static.py"
+  ]
+}

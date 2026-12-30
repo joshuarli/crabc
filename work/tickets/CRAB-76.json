@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-76"
+  },
+  "title": "Every program that allocates starts later than with musl",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The first `malloc` of a process takes about 140 microseconds, against less than one with musl. It touches 55 new pages and makes about 20 system calls: three opens, five NUMA probes, two calls to `getrandom` and the first arena. Without an allocation a program starts 20 to 40 microseconds later than with musl. A shell script that runs `echo a | sed s/a/b/` 300 times takes 209 ms instead of 122, and `/usr/bin/env true` 300 times 447 instead of 327. A `configure` script takes 4 percent longer. Where: pinned mimalloc 3.5.0, `src/init.c`, `src/arena.c` and `src/prim/unix/prim.c`; `libc/src/c_abi/x86_64/allocator_mimalloc_lifecycle.rs`.",
+  "recommendation": "Find out which of the 55 pages a small program needs. A smaller first arena (`MIMALLOC_ARENA_RESERVE=65536`) saves 30 of them and about 30 microseconds, but changed none of the scripts above by more than the noise. Weigh any change together with CRAB-75.",
+  "scope": [
+    "libc/src/c_abi/x86_64/allocator_mimalloc_lifecycle.rs"
+  ]
+}
