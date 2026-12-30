@@ -224,7 +224,7 @@ impl PreparedRetry {
         let mut writable = WritableRetry { prepared: Some(self), changed: 0, _guard: guard };
         let prepared = writable.prepared.as_ref()?;
         for &page in &prepared.pages.as_slice()[..prepared.page_count] {
-            if unsafe { syscall3(SYS_MPROTECT, page as i64, PAGE as i64, PROT_READ | PROT_WRITE) } < 0 { return None; }
+            if unsafe { syscall3(SYS_MPROTECT, page as i64, page_size() as i64, PROT_READ | PROT_WRITE) } < 0 { return None; }
             writable.changed += 1;
         }
         Some(writable)
@@ -236,7 +236,7 @@ impl WritableRetry<'_> {
     fn restore(&mut self) {
         if let Some(prepared) = &self.prepared {
             for &page in prepared.pages.as_slice()[..self.changed].iter().rev() {
-                if unsafe { syscall3(SYS_MPROTECT, page as i64, PAGE as i64, PROT_READ) } < 0 {
+                if unsafe { syscall3(SYS_MPROTECT, page as i64, page_size() as i64, PROT_READ) } < 0 {
                     fail(b"deferred RELRO restoration failed\n");
                 }
             }

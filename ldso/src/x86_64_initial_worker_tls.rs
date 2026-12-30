@@ -156,7 +156,7 @@ pub unsafe extern "C" fn allocate(output: *mut WorkerTlsAllocation) -> i32 {
     let requested_span = if embedded {
         (request.mapping_size != 0
             && request.mapping_size != BLOCK_SIZE_QUERY
-            && request.mapping as usize % PAGE as usize == 0).then_some((request.mapping, request.mapping_size))
+            && request.mapping as usize % page_size() as usize == 0).then_some((request.mapping, request.mapping_size))
     } else {
         (request.mapping_size == 0).then_some((core::ptr::null_mut(), 0))
     };

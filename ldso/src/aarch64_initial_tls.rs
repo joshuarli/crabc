@@ -26,7 +26,7 @@ pub(super) unsafe fn initial_tls_block_layout(objects: &[Object], ownership_pref
     let size = ownership_prefix.checked_add(RECORD_SIZE)?.checked_add(align - 1)?
         .checked_add(end)?.checked_add(7)?.checked_add(tables)?;
     Some(InitialTlsBlockLayout { total_tls_size: end, tp_alignment: align, module_count: count,
-        dtv_words: words, mapping_size: align_up_usize(size, PAGE as usize)? })
+        dtv_words: words, mapping_size: align_up_usize(size, page_size() as usize)? })
 }
 
 pub(super) unsafe fn materialize_tls_in_layout(objects: &[Object], ownership_prefix: usize,
