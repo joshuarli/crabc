@@ -97,7 +97,7 @@ MIMALLOC_FORK_GATE_C_FLAGS = (
     "-Dpthread_mutex_unlock=__crabc_allocator_mutex_unlock",
 )
 # Upstream commits each new arena up front on a system that allows overcommit
-# (the default, MI_DEFAULT_ARENA_EAGER_COMMIT=2).  That maps the whole 1 GiB
+# (the default, MI_DEFAULT_ARENA_EAGER_COMMIT=2).  That maps the whole
 # arena writable at the first allocation, and Linux charges a writable private
 # mapping against RLIMIT_DATA when it is mapped, touched or not.  A process
 # that sets RLIMIT_DATA after startup, as XSH's fuzz worker does, would then
@@ -106,6 +106,11 @@ MIMALLOC_FORK_GATE_C_FLAGS = (
 # configuration macro; MIMALLOC_ARENA_EAGER_COMMIT still overrides it at run
 # time.  See docs/design/allocator.md.
 ALLOCATOR_ARENA_COMMIT_DEFINE = "-DMI_DEFAULT_ARENA_EAGER_COMMIT=0"
+# The first allocation sets up bitmaps sized by the arena, and upstream's 64-bit
+# default of 1 GiB makes a small program fault 27 more pages than 128 MiB does,
+# upstream's 32-bit default. Upstream doubles the size after every 8 arenas, so
+# large heaps still get large ones. The value is in KiB.
+ALLOCATOR_ARENA_RESERVE_DEFINE = "-DMI_DEFAULT_ARENA_RESERVE=131072L"
 MIMALLOC_LIFECYCLE_RUST_CFG = "crabc_owned_mimalloc_lifecycle"
 MIMALLOC_LIFECYCLE_INIT_SYMBOL = "__crabc_x86_owned_mimalloc_process_initializer"
 MIMALLOC_LIFECYCLE_FINI_SYMBOL = "__crabc_x86_owned_mimalloc_process_finalizer"
@@ -968,7 +973,7 @@ def c_allocator_compile_command(c_flags: Sequence[str], source_root: Path, outpu
         "-I", str(source_root / "include"), "-I", str(source_root / "src"),
         "-Wno-error=date-time", "-ftls-model=initial-exec",
         "-DMI_DEBUG=0", "-DMI_BUILD_RELEASE", "-DNDEBUG", "-Denviron=(*__crabc_allocator_environ())",
-        ALLOCATOR_ARENA_COMMIT_DEFINE,
+        ALLOCATOR_ARENA_COMMIT_DEFINE, ALLOCATOR_ARENA_RESERVE_DEFINE,
         "-MD", "-MF", str(dependencies),
         "-o", str(output), "-c", str(source_root / "src" / "static.c"),
     ]

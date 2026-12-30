@@ -255,7 +255,8 @@ is allocated. The data size after the first `malloc` is about 3.2 MiB, and a
 process reaches its limit: at 1 GiB the probe below allocates 958 MiB of
 1,023 MiB (musl: 1,020 MiB) and fails within 1 MiB of the limit.
 `MIMALLOC_ARENA_EAGER_COMMIT` still overrides the default wherever the
-environment is honored. The 1 GiB virtual reservation is unchanged.
+environment is honored. The virtual reservation was still 1 GiB then; the
+[first arena](#size-of-the-first-arena) is now 128 MiB.
 
 A bounded writable reservation (`-DMI_DEFAULT_ARENA_RESERVE` of 128 MiB) was
 measured instead. It passes at 1 GiB and 256 MiB (918 and 204 MiB allocated)
@@ -280,11 +281,40 @@ Cost, measured on a busy shared host (load average 33 to 58 on 32 CPUs):
 
 The [regression runner](../../compat/x86_64/run_owned_allocator_data_limit.sh)
 (`./scripts/dev-x86_64.sh owned-allocator-data-limit`) sets `RLIMIT_DATA` to
-1 GiB and to 256 MiB after the allocator starts, allocates 64 MiB and then
-1 MiB blocks, and requires the allocator to fail with `ENOMEM` only within
-8 MiB of the limit, in pinned musl and in the installed ET_EXEC and static-PIE
+1 GiB and to 96 MiB, below the first arena, after the allocator starts,
+allocates 64 MiB and then 1 MiB blocks, and requires the allocator to fail with
+`ENOMEM` only within 8 MiB of the limit, in pinned musl and in the installed ET_EXEC and static-PIE
 products. The AArch64 product builder passes the same macro; AArch64 was not
 run here.
+
+### Size of the first arena
+
+The first allocation creates an arena and sets up about 70 bitmaps in it, each
+sized by the arena. With upstream's 64-bit default of 1 GiB that is about half
+of the page faults of a small program. The product builder passes
+`-DMI_DEFAULT_ARENA_RESERVE=131072L` (KiB), the 128 MiB that upstream uses on
+32-bit systems. Upstream doubles the size after every 8 arenas and makes an
+arena larger when one request needs it, so large heaps still get large arenas.
+`MIMALLOC_ARENA_RESERVE` overrides it at run time; give it a unit, because a
+bare number is in bytes.
+
+A static x86-64 C program that calls `malloc(64)` once and exits, medians of
+3,000 spawns in three rounds:
+
+| First arena | Page faults | Spawn to exit |
+| --- | ---: | ---: |
+| 1 GiB | 68 | 84.0 to 85.7 us |
+| 256 MiB | 44 | 72.9 to 75.0 us |
+| 128 MiB | 41 | 71.7 to 73.0 us |
+| 64 MiB, the least upstream accepts | 38 | 69.8 to 72.8 us |
+| none, no `malloc` call | 12 | 40.9 to 41.6 us |
+
+The sizes were set with `MIMALLOC_ARENA_RESERVE`. Built in, 128 MiB gave 41
+faults and 66 us against 79 to 84 us for the 1 GiB build in the same session.
+Five heavier workloads took between 6% less and 2% more time with 128 MiB than
+with 1 GiB, within the spread of the runs: blocks of 1 to 24 MiB and of 32 to 96 MiB, 1.6 GiB of live 4,000-byte
+blocks, and 16 threads with small and with 64 KiB to 1 MiB blocks (medians of
+nine runs). AArch64 was not measured.
 
 ## Scope and fidelity rules
 

@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/crabc",
+    "id": "CRAB-81"
+  },
+  "title": "The first malloc still adds 25 us to the start of a small program",
+  "priority": "P2",
+  "state": "open",
+  "problem": "On x86-64, spawning a static Crabc C program that returns at once takes 41 us. When it calls `malloc(64)` once it takes 66 us, and 39 us with static musl. It was 79 to 86 us before the first arena shrank from 1 GiB to 128 MiB, which took the page faults from 68 to 41; musl has 8. The rest is mimalloc's initialization: 14 more system calls (it reads `/proc/sys/vm/overcommit_memory` and `/sys/kernel/mm/transparent_hugepage/enabled`, looks for NUMA nodes, calls `getrandom` twice and `mprotect` three times) and the remaining faults. Every program a script starts pays this. Medians of 3,000 spawns, repeated two or three times, on a shared host. AArch64 was not measured.",
+  "recommendation": "The probes for overcommit, huge pages and NUMA nodes could be compile-time settings or wait until a program needs them. `perf record -e page-faults` shows which steps touch the remaining pages. A 64 MiB arena, the smallest mimalloc accepts, saves only 3 more faults. The replacement allocator needs a startup target too.",
+  "scope": [
+    "scripts/build_x86_64_owned_sysroot.py"
+  ],
+  "decision_ids": []
+}
