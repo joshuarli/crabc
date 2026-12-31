@@ -12,11 +12,13 @@
 //!
 //! Musl skips both operations while `libc.need_locks` is zero. This owner
 //! always takes the lock instead, as the other native private musl lock owners
-//! do: the elision has no observable effect for a single-threaded caller and
-//! would add a process-global threading-state owner here.
+//! do: eliding it would add a process-global threading-state owner here. A
+//! single-threaded caller can tell the difference only in a signal handler that
+//! interrupts a holder and takes the same lock, for example through `fork`: it
+//! waits forever, where musl goes on.
 //!
 //! Directory streams use one word per `DIR`; the syslog, quick-exit, atexit,
-//! named-semaphore, locale, gettext, timezone, and process-creation owners each
+//! BSD-random, named-semaphore, locale, gettext, timezone, and process-creation owners each
 //! lock one static word. Each owner keeps its own fork-child reset. This adds no
 //! reusable mutex, fork protocol, poisoning, or recursion. A word must be
 //! zero-initialized, stay at one address while any task can reach it, and be

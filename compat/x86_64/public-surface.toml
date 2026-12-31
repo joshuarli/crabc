@@ -16,7 +16,7 @@ headers = [
   "bits/ptrace.h", "bits/reg.h", "bits/sem.h", "bits/setjmp.h", "bits/shm.h",
   "bits/signal.h",
   "bits/socket.h", "bits/stat.h", "bits/statfs.h", "bits/stdint.h", "bits/syscall.h",
-  "bits/termios.h", "bits/user.h", "byteswap.h", "complex.h", "cpio.h", "ctype.h",
+  "bits/termios.h", "bits/user.h", "byteswap.h", "complex.h", "cpio.h", "crypt.h", "ctype.h",
   "daemon.h", "dirent.h", "dlfcn.h", "dn_expand.h", "elf.h", "endian.h", "err.h",
   "errno.h", "fcntl.h", "features.h", "fenv.h", "float.h", "fnmatch.h", "ftw.h",
   "getopt.h", "glob.h", "grp.h", "iconv.h", "ifaddrs.h", "inttypes.h", "iso646.h",
@@ -81,7 +81,7 @@ callables = [
   "cnd_timedwait", "cnd_wait", "confstr", "conj", "conjf", "conjl", "connect",
   "copy_file_range", "copysign", "copysignf", "copysignl", "cos", "cosf", "cosh",
   "coshf", "coshl", "cosl", "cpow", "cpowf", "cpowl", "cproj", "cprojf", "cprojl",
-  "creal", "crealf", "creall", "creat", "csin", "csinf", "csinh", "csinhf", "csinhl",
+  "creal", "crealf", "creall", "creat", "crypt", "crypt_r", "csin", "csinf", "csinh", "csinhf", "csinhl",
   "csinl", "csqrt", "csqrtf", "csqrtl", "ctan", "ctanf", "ctanh", "ctanhf", "ctanhl",
   "ctanl", "ctermid", "ctime", "ctime_r", "daemon", "dcgettext", "dcngettext",
   "delete_module", "dgettext", "difftime", "dirfd", "dirname", "div", "dl_iterate_phdr",
@@ -122,7 +122,7 @@ callables = [
   "gethostname", "getifaddrs", "getitimer", "getline", "getloadavg", "getlogin",
   "getlogin_r", "getmntent", "getmntent_r", "getnameinfo", "getnetbyaddr",
   "getnetbyname", "getnetent", "getopt", "getopt_long", "getopt_long_only",
-  "getpagesize", "getpeername", "getpgid", "getpgrp", "getpid", "getppid",
+  "getpagesize", "getpass", "getpeername", "getpgid", "getpgrp", "getpid", "getppid",
   "getpriority", "getprotobyname", "getprotobynumber", "getprotoent", "getpwent",
   "getpwnam", "getpwnam_r", "getpwuid", "getpwuid_r", "getrandom", "getresgid",
   "getresuid", "getrlimit", "getrusage", "gets", "getservbyname", "getservbyname_r",
@@ -135,7 +135,7 @@ callables = [
   "iconv_close", "iconv_open", "if_freenameindex", "if_indextoname", "if_nameindex",
   "if_nametoindex", "ilogb", "ilogbf", "ilogbl", "imaxabs", "imaxdiv", "index",
   "inet_addr", "inet_aton", "inet_lnaof", "inet_makeaddr", "inet_netof", "inet_network",
-  "inet_ntoa", "inet_ntop", "inet_pton", "init_module", "initgroups",
+  "inet_ntoa", "inet_ntop", "inet_pton", "init_module", "initgroups", "initstate",
   "inotify_add_watch", "inotify_init", "inotify_init1", "inotify_rm_watch", "ioctl",
   "isalnum", "isalnum_l", "isalpha", "isalpha_l", "isascii", "isastream", "isatty",
   "isblank", "isblank_l", "iscntrl", "iscntrl_l", "isdigit", "isdigit_l", "isgraph",
@@ -225,7 +225,7 @@ callables = [
   "putc", "putc_unlocked", "putchar", "putchar_unlocked", "putenv", "putgrent",
   "putpwent", "puts", "putspent", "putw", "putwc",
   "putwc_unlocked", "putwchar", "putwchar_unlocked", "pwrite", "pwritev", "pwritev2",
-  "qsort", "qsort_r", "quick_exit", "quotactl", "raise", "rand", "rand_r", "read",
+  "qsort", "qsort_r", "quick_exit", "quotactl", "raise", "rand", "rand_r", "random", "read",
   "readahead", "readdir", "readdir_r", "readlink", "readlinkat", "readv", "realloc",
   "reallocarray", "realpath", "reboot", "recv", "recvfrom", "recvmmsg", "recvmsg",
   "regcomp", "regerror", "regexec", "regfree", "remainder", "remainderf", "remainderl",
@@ -245,7 +245,7 @@ callables = [
   "setlinebuf", "setlocale", "setlogmask", "setmntent", "setnetent", "setns", "setpgid",
   "setpgrp", "setpriority", "setprotoent", "setpwent", "setregid", "setresgid",
   "setresuid", "setreuid", "setrlimit", "setservent", "setsid", "setsockopt",
-  "setspent", "settimeofday", "setuid", "setvbuf", "setxattr", "shm_open",
+  "setspent", "setstate", "settimeofday", "setuid", "setvbuf", "setxattr", "shm_open",
   "shm_unlink", "shmat", "shmdt", "shmget", "shutdown", "sigaction", "sigaddset",
   "sigaltstack", "sigandset",
   "sigdelset", "sigemptyset", "sigfillset", "sighold", "sigignore", "siginterrupt",
@@ -254,7 +254,7 @@ callables = [
   "sigrelse", "sigset", "sigsetjmp", "sigsuspend", "sigtimedwait", "sigwait",
   "sigwaitinfo", "sin", "sincos", "sincosf", "sincosl", "sinf", "sinh", "sinhf",
   "sinhl", "sinl", "sleep", "snprintf", "sockatmark", "socket", "socketpair", "splice",
-  "sprintf", "sqrt", "sqrtf", "sqrtl", "srand", "sscanf", "stat", "statfs", "statvfs",
+  "sprintf", "sqrt", "sqrtf", "sqrtl", "srand", "srandom", "sscanf", "stat", "statfs", "statvfs",
   "statx", "stpcpy", "stpncpy", "strcasecmp", "strcasecmp_l", "strcasestr", "strcat",
   "strchr", "strchrnul", "strcmp", "strcoll", "strcoll_l", "strcpy", "strcspn",
   "strdup", "strerror", "strerror_l", "strerror_r", "strftime", "strftime_l", "strlcat",
@@ -325,11 +325,6 @@ callables = ["cuserid"]
 declarations = [{ kind = "macro", name = "L_cuserid" }]
 
 [[exclusion]]
-id = "n3-cut-getpass-v1"
-reason = "N3 scope cut: no XSH or Asterinas guest consumer prompts for a password through the legacy terminal helper."
-callables = ["getpass"]
-
-[[exclusion]]
 id = "n3-cut-lsearch-v1"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer calls the linear-search entry points."
 callables = ["lfind", "lsearch"]
@@ -384,10 +379,8 @@ callables = ["msgctl", "msgget", "msgrcv", "msgsnd", "shmctl"]
 
 [[exclusion]]
 id = "n3-cut-crypt-v1"
-reason = "N3 scope cut: no XSH or Asterinas guest consumer hashes passwords through crypt or runs the DES setkey/encrypt pair, and the project implements no cipher locally."
-headers = ["crypt.h"]
-callables = ["crypt", "crypt_r", "encrypt", "setkey"]
-declarations = [{ kind = "record", name = "crypt_data" }]
+reason = "N3 scope cut: no XSH or Asterinas guest consumer runs the DES setkey/encrypt pair, and the project implements no cipher locally. crypt, crypt_r and crypt.h came back for Alpine's programs (CRAB-70) with the SHA-256 and SHA-512 schemes only."
+callables = ["encrypt", "setkey"]
 private_exports = [
   "__crypt_blowfish", "__crypt_md5", "__crypt_r", "__crypt_sha256", "__crypt_sha512",
 ]
@@ -414,11 +407,6 @@ callables = ["adjtime", "adjtimex", "clock_adjtime", "stime"]
 id = "n3-cut-sysv-semaphore-calls-v1"
 reason = "N3 scope cut: no XSH or Asterinas guest consumer creates or operates on SysV semaphore sets; semctl, sys/sem.h and the unnamed POSIX sem_* calls stay."
 callables = ["semget", "semop", "semtimedop"]
-
-[[exclusion]]
-id = "n3-cut-bsd-random-v1"
-reason = "N3 scope cut: no XSH or Asterinas guest consumer seeds or switches BSD lagged-Fibonacci generator state; rand, srand and rand_r stay as the C PRNG surface."
-callables = ["initstate", "random", "setstate", "srandom"]
 
 [[exclusion]]
 id = "n3-cut-io-permissions-v1"

@@ -11,9 +11,10 @@
 // requires each one's status, stdout, and stderr to equal musl's.
 //
 // The `profile` scenario is candidate-only. It records the documented crabc
-// limits (the no-catalog catgets/catclose profile) that pinned musl
+// limits (no message catalogs, no DES, MD5 or Blowfish in crypt) that pinned musl
 // implements differently, so it is never compared.
 #define _GNU_SOURCE
+#include <crypt.h>
 #include <err.h>
 #include <errno.h>
 #include <libintl.h>
@@ -26,6 +27,7 @@
 #include <search.h>
 #include <stdarg.h>
 #include <signal.h>
+#include <stdatomic.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -33,6 +35,7 @@
 #include <string.h>
 #include <sys/sysinfo.h>
 #include <sys/wait.h>
+#include <termios.h>
 #include <unistd.h>
 
 // Musl's uninstalled context-sort helper. Its static archive definition is a
@@ -527,6 +530,223 @@ static void scenario_reporting(void)
            errno_worker_value, errno);
 }
 
+// Count the 8-byte pieces of `key` in the stack area that the last call used, as
+// bytes or as the big-endian words that SHA-2 loads.
+__attribute__((noinline)) static int stack_copies(const char *key, size_t length)
+{
+    static const unsigned char orders[] = { 0, 3, 7 };
+    volatile unsigned char area[65536];
+    int copies = 0;
+    for (size_t piece = 0; piece + 8 <= length; piece += 8)
+        for (size_t order = 0; order < sizeof orders; order++)
+            for (size_t i = 0; i + 8 <= sizeof area; i++) {
+                size_t matched = 0;
+                while (matched < 8 &&
+                       area[i + matched] == (unsigned char)key[piece + (matched ^ orders[order])])
+                    matched++;
+                copies += matched == 8;
+            }
+    return copies;
+}
+
+static void scenario_crypt(void)
+{
+    // Musl reads a setting without a known prefix as DES, so `profile` covers those.
+    static const char *const settings[] = {
+        "$5$saltstring", "$6$saltstring", "$5$", "$6$$", "$6$a$", "$5$abc/.xyz",
+        "$5$rounds=10000$saltstringsaltstring", "$6$rounds=1400$anotherlongsaltstring",
+        "$6$rounds=1000$short$", "$6$rounds=999$short", "$5$rounds=0$short",
+        "$6$rounds=0001234$short", "$6$rounds=5000$short", "$6$rounds=1000$",
+        "$6$rounds=$short", "$6$rounds=1234", "$6$rounds=-1$short", "$6$rounds= 1000$short",
+        "$6$rounds=1000x$short", "$6$rounds=10000000$short",
+        "$6$rounds=99999999999999999999$short", "$6$round=1000$short",
+        "$6$sa:t", "$6$sa\nt", "$6$0123456789abcdef:", "$6$0123456789abcde:",
+        "$6$\351\377", "", "$", "*",
+    };
+    char longest[258];
+    char bytes[256];
+    memset(longest, 'k', 257);
+    longest[257] = 0;
+    for (int i = 0; i < 255; i++)
+        bytes[i] = (char)(i + 1);
+    bytes[255] = 0;
+    struct crypt_data data;
+    for (size_t i = 0; i < sizeof settings / sizeof *settings; i++) {
+        memset(&data, 0x5a, sizeof data);
+        const char *result = crypt_r("Hello world!", settings[i], &data);
+        // Musl returns a constant for a refused setting.
+        if (result[0] == '$')
+            check(result == (const char *)&data, "crypt_r result pointer");
+        const char *shared = crypt("Hello world!", settings[i]);
+        check(!strcmp(result, shared), "crypt equals crypt_r");
+        printf("crypt[%zu]=%s\n", i, result);
+        if (result[0] == '$') {
+            char stored[sizeof data];
+            strcpy(stored, result);
+            check(!strcmp(crypt("Hello world!", stored), stored), "stored hash verifies");
+            check(strcmp(crypt("Hello world?", stored), stored) != 0, "wrong key differs");
+        }
+    }
+    const char *const keys[] = { "", bytes, longest, longest + 1 };
+    for (size_t i = 0; i < sizeof keys / sizeof *keys; i++) {
+        printf("crypt-key[%zu]=%s\n", i, crypt(keys[i], "$5$rounds=1000$salt"));
+        printf("crypt-key[%zu]=%s\n", i, crypt(keys[i], "$6$rounds=1000$salt"));
+    }
+    for (size_t length = 0; length < 256; length += 17)
+        printf("crypt-length[%zu]=%s,%s\n", length, crypt(longest + 257 - length, "$5$rounds=1000$s"),
+            crypt_r(longest + 257 - length, "$6$rounds=1000$s", &data));
+    char *own = crypt("Hello world!", "$6$rounds=1000$salt");
+    strcpy(longest, own);
+    check(!strcmp(crypt("Hello world!", own), longest), "setting in the result buffer");
+    static char secret[257];
+    static const size_t lengths[] = { 8, 22, 40, 128, 256 };
+    for (size_t i = 0; i < sizeof lengths / sizeof *lengths; i++) {
+        for (size_t at = 0; at < lengths[i]; at++)
+            secret[at] = (char)((at * 151 + 37) % 255 + 1);
+        crypt_r(secret, "$5$rounds=1000$salt", &data);
+        check(!stack_copies(secret, lengths[i]), "crypt SHA-256 leaves no key on the stack");
+        crypt_r(secret, "$6$rounds=1000$salt", &data);
+        check(!stack_copies(secret, lengths[i]), "crypt SHA-512 leaves no key on the stack");
+    }
+}
+
+static void print_random(const char *label)
+{
+    unsigned long sum = 0;
+    printf("random-%s=", label);
+    for (int i = 0; i < 200; i++) {
+        long value = random();
+        check(value >= 0 && value <= 0x7fffffff, "random range");
+        sum = sum * 31 + (unsigned long)value;
+        if (i < 4)
+            printf("%ld,", value);
+    }
+    printf("%lu\n", sum);
+}
+
+static atomic_int random_stop;
+
+static void *random_adder(void *sum)
+{
+    for (int i = 0; i < 200000; i++)
+        *(unsigned long *)sum += (unsigned long)random();
+    return 0;
+}
+
+static void *random_spinner(void *unused)
+{
+    while (!atomic_load(&random_stop))
+        random();
+    return unused;
+}
+
+static void random_threads(void)
+{
+    // Two threads share one sequence, so its sum does not depend on the order.
+    unsigned long sums[3] = { 0 };
+    pthread_t thread;
+    srandom(7);
+    random_adder(&sums[0]);
+    random_adder(&sums[0]);
+    srandom(7);
+    check(!pthread_create(&thread, 0, random_adder, &sums[1]), "random thread");
+    random_adder(&sums[2]);
+    check(!pthread_join(thread, 0), "random thread join");
+    check(sums[0] == sums[1] + sums[2], "two threads share one random sequence");
+    // A fork must not leave the child with a lock that the other thread held.
+    check(!pthread_create(&thread, 0, random_spinner, 0), "random spinner");
+    for (int i = 0; i < 200; i++) {
+        pid_t child = fork();
+        if (!child) {
+            alarm(5);
+            random();
+            _exit(0);
+        }
+        int status = -1;
+        check(waitpid(child, &status, 0) == child && !status, "random after a threaded fork");
+        if (failures)
+            break;
+    }
+    atomic_store(&random_stop, 1);
+    check(!pthread_join(thread, 0), "random spinner join");
+}
+
+static void scenario_random(void)
+{
+    static const size_t sizes[] = { 8, 31, 32, 63, 64, 127, 128, 255, 256, 300 };
+    static uint32_t states[sizeof sizes / sizeof *sizes][75];
+    print_random("default");
+    srandom(1);
+    print_random("one");
+    srandom(0);
+    print_random("zero");
+    srandom(4294967295u);
+    print_random("largest");
+    check(!initstate(1, (char *)states[0], 7), "initstate refuses 7 bytes");
+    char *first = 0;
+    for (size_t i = 0; i < sizeof sizes / sizeof *sizes; i++) {
+        char *previous = initstate(12345 + (unsigned)i, (char *)states[i], sizes[i]);
+        check(previous != 0, "initstate returns a state");
+        if (!i)
+            first = previous;
+        else
+            check(previous == (char *)states[i - 1], "initstate returns the previous state");
+        print_random("sized");
+    }
+    // Each saved state continues where it stopped.
+    for (size_t i = 0; i < sizeof sizes / sizeof *sizes; i++) {
+        check(setstate((char *)states[i]) != 0, "setstate");
+        print_random("resumed");
+    }
+    setstate(first);
+    print_random("original");
+    fflush(stdout);
+    pid_t child = fork();
+    if (!child) {
+        print_random("child");
+        fflush(stdout);
+        _exit(failures != 0);
+    }
+    int status = -1;
+    check(waitpid(child, &status, 0) == child && !status, "random in a forked child");
+    print_random("parent");
+    random_threads();
+}
+
+static void getpass_alarm(int signal) { (void)signal; }
+
+// The runner provides a controlling terminal and answers the first four prompts.
+static void scenario_getpass(void)
+{
+    struct termios before, after;
+    memset(&before, 0, sizeof before);
+    memset(&after, 0, sizeof after);
+    check(!tcgetattr(0, &before), "terminal before");
+    for (int i = 0; i < 4; i++) {
+        const char *answer = getpass("Password: ");
+        check(answer != 0, "getpass");
+        printf("getpass=%zu:", answer ? strlen(answer) : 0);
+        for (; answer && *answer; answer++)
+            printf("%02x", (unsigned char)*answer);
+        printf("\n");
+        fflush(stdout);
+    }
+    check(!tcgetattr(0, &after) && !memcmp(&before, &after, sizeof before), "terminal restored");
+    struct sigaction action = { .sa_handler = getpass_alarm };
+    check(!sigaction(SIGALRM, &action, 0), "alarm handler");
+    alarm(1);
+    check(!getpass("Interrupted: ") && errno == EINTR, "interrupted getpass");
+    check(!tcgetattr(0, &after) && !memcmp(&before, &after, sizeof before), "terminal restored after a signal");
+    fflush(stdout);
+    pid_t child = fork();
+    if (!child) {
+        setsid();
+        _exit(getpass("Unseen: ") != 0 || errno != ENXIO);
+    }
+    int status = -1;
+    check(waitpid(child, &status, 0) == child && !status, "getpass without a terminal");
+}
+
 static void exit_handler_one(void) { printf("atexit one\n"); }
 static void exit_handler_nested(void) { printf("atexit nested\n"); }
 static void exit_handler_two(void)
@@ -594,11 +814,15 @@ static _Noreturn void scenario_termination(const char *name)
 }
 
 // Candidate-only documented profile limits. Pinned musl implements
-// file-backed message catalogs; crabc deliberately does not.
+// file-backed message catalogs and the older crypt schemes; crabc
+// deliberately does not.
 static void scenario_profile(void)
 {
     printf("catgets-default=%s\n", catgets((nl_catd)-1, 1, 1, "default-message"));
     printf("catclose=%d\n", catclose((nl_catd)-1));
+    printf("crypt-des=%s\n", crypt("key", "ab"));
+    printf("crypt-md5=%s\n", crypt("key", "$1$salt"));
+    printf("crypt-blowfish=%s\n", crypt("key", "$2a$04$abcdefghijklmnopqrstuu"));
 }
 
 int main(int argc, char **argv)
@@ -619,6 +843,12 @@ int main(int argc, char **argv)
         scenario_identity();
     else if (!strcmp(argv[1], "reporting"))
         scenario_reporting();
+    else if (!strcmp(argv[1], "crypt"))
+        scenario_crypt();
+    else if (!strcmp(argv[1], "random"))
+        scenario_random();
+    else if (!strcmp(argv[1], "getpass"))
+        scenario_getpass();
     else if (!strncmp(argv[1], "terminate-", 10))
         scenario_termination(argv[1] + 10);
     else if (!strcmp(argv[1], "profile"))

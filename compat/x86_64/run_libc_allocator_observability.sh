@@ -164,7 +164,8 @@ build_source_runtime_libc "$cargo_target/x86_64-unknown-linux-musl/release/libc.
     --features x86-allocator-observability --release -- \
     -C lto=off -C codegen-units=256
 [ -f "$archive" ] || fail "cargo did not emit the feature-built x86 libc archive"
-# The bundled C backend calls libgcc-style helpers such as __popcountdi2.
+# The bundled C backend can call libgcc-style helpers. Its C compiler decides
+# which, so this link does not require one by name.
 # Source-built compiler_builtins has no compiler-rt C objects; the owned
 # helper archive supplies them, as in the installed static product.
 builtins_archive="$work_dir/libcrabc-builtins.a"
@@ -248,8 +249,6 @@ mkdir "$musl_patch_dir"
     "$crt_dir/crt1.o" "$crt_dir/crti.o" "$probe_object" \
     --start-group "$archive" "$backend_musl_libc" "$builtins_archive" --end-group \
     "$crt_dir/crtn.o" -o "$candidate"
-grep -F "$builtins_archive(crabc-builtins.o)" "$link_map" | grep -F __popcountdi2 >/dev/null ||
-    fail "candidate did not select __popcountdi2 from the owned compiler helper archive"
 
 linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"

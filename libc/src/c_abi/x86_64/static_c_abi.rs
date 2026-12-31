@@ -322,6 +322,15 @@ mod rand_r;
 #[cfg(crabc_x86_owned_runtime)]
 #[path = "owned_rand.rs"]
 mod owned_rand;
+// The selected owned product carries musl's separately locked BSD random
+// state. Keep the frozen default archive at the caller-owned rand_r leaf.
+#[cfg(crabc_x86_owned_runtime)]
+#[path = "bsd_random.rs"]
+mod bsd_random;
+// Only the owned products select the hashing dependency.
+#[cfg(crabc_x86_owned_runtime)]
+#[path = "crypt.rs"]
+mod crypt;
 #[path = "fenv.rs"]
 mod fenv;
 #[path = "math_complex.rs"]
@@ -526,6 +535,10 @@ mod owned_pty;
 mod tcgetpgrp;
 #[path = "tcsetpgrp.rs"]
 mod tcsetpgrp;
+// The frozen default archive does not export getpass.
+#[cfg(crabc_x86_owned_runtime)]
+#[path = "getpass.rs"]
+mod getpass;
 #[path = "process_context.rs"]
 mod process_context;
 // The legacy dependency-free archive keeps its bounded fixed-storage owner so

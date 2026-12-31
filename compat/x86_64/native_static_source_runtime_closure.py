@@ -115,6 +115,7 @@ EXTERN_MODIFIER_MATRIX: dict[str, dict[str, tuple[str, ...]]] = {
         "crabc_core": (),
         "crabc_mimalloc": (),
         "rand_pcg": (),
+        "sha_crypt": (),
     },
 }
 SELECTED_STATIC_LIBC_EXTERNS = {
@@ -151,6 +152,7 @@ SOURCE_RUNTIME_PROFILES: dict[str, dict[str, object]] = {
             "core": ("noprelude", "nounused"),
             "crabc_core": (),
             "rand_pcg": (),
+            "sha_crypt": (),
         },
     },
 }

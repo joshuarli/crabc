@@ -396,8 +396,8 @@ static_archive_member! { fork_source {
     ///
     /// The caller is the owned initial task or one selected worker. The dynamic
     /// adapter first retains graph/callback ownership, then both linkage modes
-    /// follow musl's key -> stdio -> syslog -> timezone -> thread-list ->
-    /// process-creation order. Parent/error completion releases that ownership
+    /// follow musl's key -> quick-exit -> atexit -> gettext -> locale -> BSD-random ->
+    /// named-IPC -> stdio -> syslog -> timezone -> thread-list -> process-creation order. Parent/error completion releases that ownership
     /// before user hooks.
     /// The child keeps its FS image, adopts TSD/cleanup/robust/main-task state and
     /// then lets the loader re-root TLS/constructor ownership before any hook.
@@ -445,12 +445,13 @@ static_archive_member! { fork_source {
         #[cfg(crabc_x86_owned_runtime)]
         unsafe {
             // Musl `fork.c` locks __at_quick_exit_lockptr after pthread-key
-            // metadata, then __atexit_lockptr, __gettext_lockptr and
-            // __locale_lockptr, before named IPC and stdio.
+            // metadata, then __atexit_lockptr, __gettext_lockptr,
+            // __locale_lockptr and __random_lockptr, before named IPC and stdio.
             crate::x86_64_static_c_abi::owned_quick_exit::pthread_fork_prepare();
             ordinary_exit_registry::pthread_fork_prepare();
             crate::x86_64_static_c_abi::gettext_catalog::pthread_fork_prepare();
             crate::x86_64_static_c_abi::locale_multibyte::pthread_fork_prepare();
+            crate::x86_64_static_c_abi::bsd_random::pthread_fork_prepare();
             crate::x86_64_static_c_abi::owned_named_ipc::pthread_fork_prepare();
             crate::x86_64_static_c_abi::stdio_standard::pthread_fork_prepare();
             crate::x86_64_static_c_abi::owned_syslog::pthread_fork_prepare();
@@ -492,6 +493,7 @@ static_archive_member! { fork_source {
                 ordinary_exit_registry::pthread_fork_child();
                 crate::x86_64_static_c_abi::gettext_catalog::pthread_fork_child();
                 crate::x86_64_static_c_abi::locale_multibyte::pthread_fork_child();
+                crate::x86_64_static_c_abi::bsd_random::pthread_fork_child();
                 crate::x86_64_static_c_abi::owned_named_ipc::pthread_fork_child();
                 crate::x86_64_static_c_abi::stdio_standard::pthread_fork_child();
                 crate::x86_64_static_c_abi::owned_syslog::pthread_fork_child();
@@ -525,6 +527,7 @@ static_archive_member! { fork_source {
                 ordinary_exit_registry::pthread_fork_parent();
                 crate::x86_64_static_c_abi::gettext_catalog::pthread_fork_parent();
                 crate::x86_64_static_c_abi::locale_multibyte::pthread_fork_parent();
+                crate::x86_64_static_c_abi::bsd_random::pthread_fork_parent();
                 crate::x86_64_static_c_abi::owned_named_ipc::pthread_fork_parent();
                 crate::x86_64_static_c_abi::stdio_standard::pthread_fork_parent();
                 crate::x86_64_static_c_abi::owned_syslog::pthread_fork_parent();

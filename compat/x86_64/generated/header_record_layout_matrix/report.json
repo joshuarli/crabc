@@ -9737,7 +9737,7 @@
               "name": "th_u",
               "offset": 2,
               "offset_bits": 16,
-              "type": "union (unnamed at /workspace/include/arpa/tftp.h:11:2)"
+              "type": "union (unnamed at include/arpa/tftp.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -9864,7 +9864,7 @@
               "name": "th_u",
               "offset": 2,
               "offset_bits": 16,
-              "type": "union (unnamed at /workspace/include/arpa/tftp.h:11:2)"
+              "type": "union (unnamed at include/arpa/tftp.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -9991,7 +9991,7 @@
               "name": "th_u",
               "offset": 2,
               "offset_bits": 16,
-              "type": "union (unnamed at /workspace/include/arpa/tftp.h:11:2)"
+              "type": "union (unnamed at include/arpa/tftp.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -10118,7 +10118,7 @@
               "name": "th_u",
               "offset": 2,
               "offset_bits": 16,
-              "type": "union (unnamed at /workspace/include/arpa/tftp.h:11:2)"
+              "type": "union (unnamed at include/arpa/tftp.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -10245,7 +10245,7 @@
               "name": "th_u",
               "offset": 2,
               "offset_bits": 16,
-              "type": "union (unnamed at /workspace/include/arpa/tftp.h:11:2)"
+              "type": "union (unnamed at include/arpa/tftp.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -10372,7 +10372,7 @@
               "name": "th_u",
               "offset": 2,
               "offset_bits": 16,
-              "type": "union (unnamed at /workspace/include/arpa/tftp.h:11:2)"
+              "type": "union (unnamed at include/arpa/tftp.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -10499,7 +10499,7 @@
               "name": "th_u",
               "offset": 2,
               "offset_bits": 16,
-              "type": "union (unnamed at /workspace/include/arpa/tftp.h:11:2)"
+              "type": "union (unnamed at include/arpa/tftp.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -11578,10 +11578,52 @@
       "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 4,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "initialized",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "int"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__buf",
+              "offset": 4,
+              "offset_bits": 32,
+              "type": "char[256]"
+            }
+          ],
+          "key": "struct:crypt_data",
+          "name": "crypt_data",
+          "size": 260,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "crypt.h",
       "profile": "c11-gnu",
       "reference": {
@@ -11619,13 +11661,56 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 4,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "initialized",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "int"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__buf",
+              "offset": 4,
+              "offset_bits": 32,
+              "type": "char[256]"
+            }
+          ],
+          "key": "struct:crypt_data",
+          "name": "crypt_data",
+          "size": 260,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "crypt.h",
       "profile": "cxx17-gnu",
       "reference": {
@@ -11663,13 +11748,56 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 4,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "initialized",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "int"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__buf",
+              "offset": 4,
+              "offset_bits": 32,
+              "type": "char[256]"
+            }
+          ],
+          "key": "struct:crypt_data",
+          "name": "crypt_data",
+          "size": 260,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "crypt.h",
       "profile": "c11-strict",
       "reference": {
@@ -11707,13 +11835,56 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 4,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "initialized",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "int"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__buf",
+              "offset": 4,
+              "offset_bits": 32,
+              "type": "char[256]"
+            }
+          ],
+          "key": "struct:crypt_data",
+          "name": "crypt_data",
+          "size": 260,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "crypt.h",
       "profile": "c11-posix-2008",
       "reference": {
@@ -11751,13 +11922,56 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 4,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "initialized",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "int"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__buf",
+              "offset": 4,
+              "offset_bits": 32,
+              "type": "char[256]"
+            }
+          ],
+          "key": "struct:crypt_data",
+          "name": "crypt_data",
+          "size": 260,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "crypt.h",
       "profile": "c11-xopen-700",
       "reference": {
@@ -11795,13 +12009,56 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 4,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "initialized",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "int"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__buf",
+              "offset": 4,
+              "offset_bits": 32,
+              "type": "char[256]"
+            }
+          ],
+          "key": "struct:crypt_data",
+          "name": "crypt_data",
+          "size": 260,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "crypt.h",
       "profile": "c11-bsd",
       "reference": {
@@ -11839,13 +12096,56 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
-      "candidate": null,
-      "candidate_records": null,
-      "candidate_status": "scope-cut",
-      "comparison": "scope-cut",
+      "candidate": {
+        "applicable_record_count": 1,
+        "not_applicable_categories": {},
+        "not_applicable_field_categories": {},
+        "not_applicable_record_count": 0,
+        "record_count": 1
+      },
+      "candidate_detail": "compiler AST plus -fdump-record-layouts-simple",
+      "candidate_records": [
+        {
+          "alias": null,
+          "alignment": 4,
+          "applicability": "applicable",
+          "fields": [
+            {
+              "applicability": "applicable",
+              "name": "initialized",
+              "offset": 0,
+              "offset_bits": 0,
+              "type": "int"
+            },
+            {
+              "applicability": "applicable",
+              "name": "__buf",
+              "offset": 4,
+              "offset_bits": 32,
+              "type": "char[256]"
+            }
+          ],
+          "key": "struct:crypt_data",
+          "name": "crypt_data",
+          "size": 260,
+          "tag": "struct"
+        }
+      ],
+      "candidate_status": "ok",
+      "comparison": "matched",
+      "difference": {
+        "candidate_only": [],
+        "candidate_only_count": 0,
+        "incompatible": [],
+        "incompatible_count": 0,
+        "matched_count": 1,
+        "reference_only": [],
+        "reference_only_count": 0
+      },
       "header": "crypt.h",
       "profile": "cxx17-strict",
       "reference": {
@@ -11883,7 +12183,8 @@
           "tag": "struct"
         }
       ],
-      "reference_status": "ok"
+      "reference_status": "ok",
+      "scope_cut": []
     },
     {
       "candidate": {
@@ -14983,7 +15284,7 @@
               "name": "d_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:723:3)"
+              "type": "union (unnamed at include/elf.h:723:3)"
             }
           ],
           "key": "struct-typedef:Elf32_Dyn",
@@ -15733,7 +16034,7 @@
               "name": "a_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:989:3)"
+              "type": "union (unnamed at include/elf.h:989:3)"
             }
           ],
           "key": "struct-typedef:Elf32_auxv_t",
@@ -15797,7 +16098,7 @@
               "name": "d_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:731:3)"
+              "type": "union (unnamed at include/elf.h:731:3)"
             }
           ],
           "key": "struct-typedef:Elf64_Dyn",
@@ -16515,7 +16816,7 @@
               "name": "a_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:996:3)"
+              "type": "union (unnamed at include/elf.h:996:3)"
             }
           ],
           "key": "struct-typedef:Elf64_auxv_t",
@@ -16729,14 +17030,14 @@
               "name": "gt_header",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1465:3)"
+              "type": "struct (unnamed at include/elf.h:1465:3)"
             },
             {
               "applicability": "applicable",
               "name": "gt_entry",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1469:3)"
+              "type": "struct (unnamed at include/elf.h:1469:3)"
             }
           ],
           "key": "union-typedef:Elf32_gptab",
@@ -18688,7 +18989,7 @@
               "name": "d_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:723:3)"
+              "type": "union (unnamed at include/elf.h:723:3)"
             }
           ],
           "key": "struct-typedef:Elf32_Dyn",
@@ -19438,7 +19739,7 @@
               "name": "a_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:989:3)"
+              "type": "union (unnamed at include/elf.h:989:3)"
             }
           ],
           "key": "struct-typedef:Elf32_auxv_t",
@@ -19502,7 +19803,7 @@
               "name": "d_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:731:3)"
+              "type": "union (unnamed at include/elf.h:731:3)"
             }
           ],
           "key": "struct-typedef:Elf64_Dyn",
@@ -20220,7 +20521,7 @@
               "name": "a_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:996:3)"
+              "type": "union (unnamed at include/elf.h:996:3)"
             }
           ],
           "key": "struct-typedef:Elf64_auxv_t",
@@ -20434,14 +20735,14 @@
               "name": "gt_header",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1465:3)"
+              "type": "struct (unnamed at include/elf.h:1465:3)"
             },
             {
               "applicability": "applicable",
               "name": "gt_entry",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1469:3)"
+              "type": "struct (unnamed at include/elf.h:1469:3)"
             }
           ],
           "key": "union-typedef:Elf32_gptab",
@@ -22393,7 +22694,7 @@
               "name": "d_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:723:3)"
+              "type": "union (unnamed at include/elf.h:723:3)"
             }
           ],
           "key": "struct-typedef:Elf32_Dyn",
@@ -23143,7 +23444,7 @@
               "name": "a_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:989:3)"
+              "type": "union (unnamed at include/elf.h:989:3)"
             }
           ],
           "key": "struct-typedef:Elf32_auxv_t",
@@ -23207,7 +23508,7 @@
               "name": "d_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:731:3)"
+              "type": "union (unnamed at include/elf.h:731:3)"
             }
           ],
           "key": "struct-typedef:Elf64_Dyn",
@@ -23925,7 +24226,7 @@
               "name": "a_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:996:3)"
+              "type": "union (unnamed at include/elf.h:996:3)"
             }
           ],
           "key": "struct-typedef:Elf64_auxv_t",
@@ -24139,14 +24440,14 @@
               "name": "gt_header",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1465:3)"
+              "type": "struct (unnamed at include/elf.h:1465:3)"
             },
             {
               "applicability": "applicable",
               "name": "gt_entry",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1469:3)"
+              "type": "struct (unnamed at include/elf.h:1469:3)"
             }
           ],
           "key": "union-typedef:Elf32_gptab",
@@ -26098,7 +26399,7 @@
               "name": "d_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:723:3)"
+              "type": "union (unnamed at include/elf.h:723:3)"
             }
           ],
           "key": "struct-typedef:Elf32_Dyn",
@@ -26848,7 +27149,7 @@
               "name": "a_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:989:3)"
+              "type": "union (unnamed at include/elf.h:989:3)"
             }
           ],
           "key": "struct-typedef:Elf32_auxv_t",
@@ -26912,7 +27213,7 @@
               "name": "d_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:731:3)"
+              "type": "union (unnamed at include/elf.h:731:3)"
             }
           ],
           "key": "struct-typedef:Elf64_Dyn",
@@ -27630,7 +27931,7 @@
               "name": "a_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:996:3)"
+              "type": "union (unnamed at include/elf.h:996:3)"
             }
           ],
           "key": "struct-typedef:Elf64_auxv_t",
@@ -27844,14 +28145,14 @@
               "name": "gt_header",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1465:3)"
+              "type": "struct (unnamed at include/elf.h:1465:3)"
             },
             {
               "applicability": "applicable",
               "name": "gt_entry",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1469:3)"
+              "type": "struct (unnamed at include/elf.h:1469:3)"
             }
           ],
           "key": "union-typedef:Elf32_gptab",
@@ -29803,7 +30104,7 @@
               "name": "d_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:723:3)"
+              "type": "union (unnamed at include/elf.h:723:3)"
             }
           ],
           "key": "struct-typedef:Elf32_Dyn",
@@ -30553,7 +30854,7 @@
               "name": "a_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:989:3)"
+              "type": "union (unnamed at include/elf.h:989:3)"
             }
           ],
           "key": "struct-typedef:Elf32_auxv_t",
@@ -30617,7 +30918,7 @@
               "name": "d_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:731:3)"
+              "type": "union (unnamed at include/elf.h:731:3)"
             }
           ],
           "key": "struct-typedef:Elf64_Dyn",
@@ -31335,7 +31636,7 @@
               "name": "a_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:996:3)"
+              "type": "union (unnamed at include/elf.h:996:3)"
             }
           ],
           "key": "struct-typedef:Elf64_auxv_t",
@@ -31549,14 +31850,14 @@
               "name": "gt_header",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1465:3)"
+              "type": "struct (unnamed at include/elf.h:1465:3)"
             },
             {
               "applicability": "applicable",
               "name": "gt_entry",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1469:3)"
+              "type": "struct (unnamed at include/elf.h:1469:3)"
             }
           ],
           "key": "union-typedef:Elf32_gptab",
@@ -33508,7 +33809,7 @@
               "name": "d_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:723:3)"
+              "type": "union (unnamed at include/elf.h:723:3)"
             }
           ],
           "key": "struct-typedef:Elf32_Dyn",
@@ -34258,7 +34559,7 @@
               "name": "a_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:989:3)"
+              "type": "union (unnamed at include/elf.h:989:3)"
             }
           ],
           "key": "struct-typedef:Elf32_auxv_t",
@@ -34322,7 +34623,7 @@
               "name": "d_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:731:3)"
+              "type": "union (unnamed at include/elf.h:731:3)"
             }
           ],
           "key": "struct-typedef:Elf64_Dyn",
@@ -35040,7 +35341,7 @@
               "name": "a_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:996:3)"
+              "type": "union (unnamed at include/elf.h:996:3)"
             }
           ],
           "key": "struct-typedef:Elf64_auxv_t",
@@ -35254,14 +35555,14 @@
               "name": "gt_header",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1465:3)"
+              "type": "struct (unnamed at include/elf.h:1465:3)"
             },
             {
               "applicability": "applicable",
               "name": "gt_entry",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1469:3)"
+              "type": "struct (unnamed at include/elf.h:1469:3)"
             }
           ],
           "key": "union-typedef:Elf32_gptab",
@@ -37213,7 +37514,7 @@
               "name": "d_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:723:3)"
+              "type": "union (unnamed at include/elf.h:723:3)"
             }
           ],
           "key": "struct-typedef:Elf32_Dyn",
@@ -37963,7 +38264,7 @@
               "name": "a_un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/elf.h:989:3)"
+              "type": "union (unnamed at include/elf.h:989:3)"
             }
           ],
           "key": "struct-typedef:Elf32_auxv_t",
@@ -38027,7 +38328,7 @@
               "name": "d_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:731:3)"
+              "type": "union (unnamed at include/elf.h:731:3)"
             }
           ],
           "key": "struct-typedef:Elf64_Dyn",
@@ -38745,7 +39046,7 @@
               "name": "a_un",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/elf.h:996:3)"
+              "type": "union (unnamed at include/elf.h:996:3)"
             }
           ],
           "key": "struct-typedef:Elf64_auxv_t",
@@ -38959,14 +39260,14 @@
               "name": "gt_header",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1465:3)"
+              "type": "struct (unnamed at include/elf.h:1465:3)"
             },
             {
               "applicability": "applicable",
               "name": "gt_entry",
               "offset": 0,
               "offset_bits": 0,
-              "type": "struct (unnamed at /workspace/include/elf.h:1469:3)"
+              "type": "struct (unnamed at include/elf.h:1469:3)"
             }
           ],
           "key": "union-typedef:Elf32_gptab",
@@ -47264,7 +47565,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
+              "type": "union (unnamed at include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -47447,7 +47748,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
+              "type": "union (unnamed at include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -47630,7 +47931,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
+              "type": "union (unnamed at include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -47813,7 +48114,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
+              "type": "union (unnamed at include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -47996,7 +48297,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
+              "type": "union (unnamed at include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -48179,7 +48480,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
+              "type": "union (unnamed at include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -48362,7 +48663,7 @@
               "name": "ifa_ifu",
               "offset": 40,
               "offset_bits": 320,
-              "type": "union (unnamed at /workspace/include/ifaddrs.h:17:2)"
+              "type": "union (unnamed at include/ifaddrs.h:17:2)"
             },
             {
               "applicability": "applicable",
@@ -50798,7 +51099,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
+              "type": "enum (unnamed at include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -51153,7 +51454,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
+              "type": "enum (unnamed at include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -51508,7 +51809,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
+              "type": "enum (unnamed at include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -51863,7 +52164,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
+              "type": "enum (unnamed at include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -52218,7 +52519,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
+              "type": "enum (unnamed at include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -52573,7 +52874,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
+              "type": "enum (unnamed at include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -52928,7 +53229,7 @@
               "name": "r_state",
               "offset": 24,
               "offset_bits": 192,
-              "type": "enum (unnamed at /workspace/include/link.h:43:2)"
+              "type": "enum (unnamed at include/link.h:43:2)"
             },
             {
               "applicability": "applicable",
@@ -53237,7 +53538,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:63:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:63:5)[2]"
             }
           ],
           "key": "struct:vfs_cap_data",
@@ -53262,7 +53563,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:71:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:71:5)[2]"
             },
             {
               "applicability": "applicable",
@@ -53395,7 +53696,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:63:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:63:5)[2]"
             }
           ],
           "key": "struct:vfs_cap_data",
@@ -53420,7 +53721,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:71:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:71:5)[2]"
             },
             {
               "applicability": "applicable",
@@ -53553,7 +53854,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:63:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:63:5)[2]"
             }
           ],
           "key": "struct:vfs_cap_data",
@@ -53578,7 +53879,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:71:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:71:5)[2]"
             },
             {
               "applicability": "applicable",
@@ -53711,7 +54012,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:63:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:63:5)[2]"
             }
           ],
           "key": "struct:vfs_cap_data",
@@ -53736,7 +54037,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:71:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:71:5)[2]"
             },
             {
               "applicability": "applicable",
@@ -53869,7 +54170,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:63:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:63:5)[2]"
             }
           ],
           "key": "struct:vfs_cap_data",
@@ -53894,7 +54195,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:71:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:71:5)[2]"
             },
             {
               "applicability": "applicable",
@@ -54027,7 +54328,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:63:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:63:5)[2]"
             }
           ],
           "key": "struct:vfs_cap_data",
@@ -54052,7 +54353,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:71:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:71:5)[2]"
             },
             {
               "applicability": "applicable",
@@ -54185,7 +54486,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:63:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:63:5)[2]"
             }
           ],
           "key": "struct:vfs_cap_data",
@@ -54210,7 +54511,7 @@
               "name": "data",
               "offset": 4,
               "offset_bits": 32,
-              "type": "struct (unnamed at /workspace/include/linux/capability.h:71:5)[2]"
+              "type": "struct (unnamed at include/linux/capability.h:71:5)[2]"
             },
             {
               "applicability": "applicable",
@@ -61828,7 +62129,7 @@
               "name": "ifa_ifu",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/net/if.h:53:2)"
+              "type": "union (unnamed at include/net/if.h:53:2)"
             },
             {
               "applicability": "applicable",
@@ -61867,7 +62168,7 @@
               "name": "ifc_ifcu",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/net/if.h:118:2)"
+              "type": "union (unnamed at include/net/if.h:118:2)"
             }
           ],
           "key": "struct:ifconf",
@@ -61938,14 +62239,14 @@
               "name": "ifr_ifrn",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/net/if.h:77:2)"
+              "type": "union (unnamed at include/net/if.h:77:2)"
             },
             {
               "applicability": "applicable",
               "name": "ifr_ifru",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/net/if.h:80:2)"
+              "type": "union (unnamed at include/net/if.h:80:2)"
             }
           ],
           "key": "struct:ifreq",
@@ -62315,7 +62616,7 @@
               "name": "ifa_ifu",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/net/if.h:53:2)"
+              "type": "union (unnamed at include/net/if.h:53:2)"
             },
             {
               "applicability": "applicable",
@@ -62354,7 +62655,7 @@
               "name": "ifc_ifcu",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/net/if.h:118:2)"
+              "type": "union (unnamed at include/net/if.h:118:2)"
             }
           ],
           "key": "struct:ifconf",
@@ -62425,14 +62726,14 @@
               "name": "ifr_ifrn",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/net/if.h:77:2)"
+              "type": "union (unnamed at include/net/if.h:77:2)"
             },
             {
               "applicability": "applicable",
               "name": "ifr_ifru",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/net/if.h:80:2)"
+              "type": "union (unnamed at include/net/if.h:80:2)"
             }
           ],
           "key": "struct:ifreq",
@@ -63063,7 +63364,7 @@
               "name": "ifa_ifu",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/net/if.h:53:2)"
+              "type": "union (unnamed at include/net/if.h:53:2)"
             },
             {
               "applicability": "applicable",
@@ -63102,7 +63403,7 @@
               "name": "ifc_ifcu",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/net/if.h:118:2)"
+              "type": "union (unnamed at include/net/if.h:118:2)"
             }
           ],
           "key": "struct:ifconf",
@@ -63173,14 +63474,14 @@
               "name": "ifr_ifrn",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/net/if.h:77:2)"
+              "type": "union (unnamed at include/net/if.h:77:2)"
             },
             {
               "applicability": "applicable",
               "name": "ifr_ifru",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/net/if.h:80:2)"
+              "type": "union (unnamed at include/net/if.h:80:2)"
             }
           ],
           "key": "struct:ifreq",
@@ -63550,7 +63851,7 @@
               "name": "ifa_ifu",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/net/if.h:53:2)"
+              "type": "union (unnamed at include/net/if.h:53:2)"
             },
             {
               "applicability": "applicable",
@@ -63589,7 +63890,7 @@
               "name": "ifc_ifcu",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/net/if.h:118:2)"
+              "type": "union (unnamed at include/net/if.h:118:2)"
             }
           ],
           "key": "struct:ifconf",
@@ -63660,14 +63961,14 @@
               "name": "ifr_ifrn",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/net/if.h:77:2)"
+              "type": "union (unnamed at include/net/if.h:77:2)"
             },
             {
               "applicability": "applicable",
               "name": "ifr_ifru",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/net/if.h:80:2)"
+              "type": "union (unnamed at include/net/if.h:80:2)"
             }
           ],
           "key": "struct:ifreq",
@@ -73391,7 +73692,7 @@
               "name": "icmp6_dataun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/icmp6.h:28:2)"
+              "type": "union (unnamed at include/netinet/icmp6.h:28:2)"
             }
           ],
           "key": "struct:icmp6_hdr",
@@ -74844,7 +75145,7 @@
               "name": "icmp6_dataun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/icmp6.h:28:2)"
+              "type": "union (unnamed at include/netinet/icmp6.h:28:2)"
             }
           ],
           "key": "struct:icmp6_hdr",
@@ -76297,7 +76598,7 @@
               "name": "icmp6_dataun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/icmp6.h:28:2)"
+              "type": "union (unnamed at include/netinet/icmp6.h:28:2)"
             }
           ],
           "key": "struct:icmp6_hdr",
@@ -77750,7 +78051,7 @@
               "name": "icmp6_dataun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/icmp6.h:28:2)"
+              "type": "union (unnamed at include/netinet/icmp6.h:28:2)"
             }
           ],
           "key": "struct:icmp6_hdr",
@@ -79203,7 +79504,7 @@
               "name": "icmp6_dataun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/icmp6.h:28:2)"
+              "type": "union (unnamed at include/netinet/icmp6.h:28:2)"
             }
           ],
           "key": "struct:icmp6_hdr",
@@ -80656,7 +80957,7 @@
               "name": "icmp6_dataun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/icmp6.h:28:2)"
+              "type": "union (unnamed at include/netinet/icmp6.h:28:2)"
             }
           ],
           "key": "struct:icmp6_hdr",
@@ -82109,7 +82410,7 @@
               "name": "icmp6_dataun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/icmp6.h:28:2)"
+              "type": "union (unnamed at include/netinet/icmp6.h:28:2)"
             }
           ],
           "key": "struct:icmp6_hdr",
@@ -85782,7 +86083,7 @@
               "name": "__in6_union",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/in.h:24:2)"
+              "type": "union (unnamed at include/netinet/in.h:24:2)"
             }
           ],
           "key": "struct:in6_addr",
@@ -86827,7 +87128,7 @@
               "name": "__in6_union",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/in.h:24:2)"
+              "type": "union (unnamed at include/netinet/in.h:24:2)"
             }
           ],
           "key": "struct:in6_addr",
@@ -87769,7 +88070,7 @@
               "name": "__in6_union",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/in.h:24:2)"
+              "type": "union (unnamed at include/netinet/in.h:24:2)"
             }
           ],
           "key": "struct:in6_addr",
@@ -88174,7 +88475,7 @@
               "name": "__in6_union",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/in.h:24:2)"
+              "type": "union (unnamed at include/netinet/in.h:24:2)"
             }
           ],
           "key": "struct:in6_addr",
@@ -88579,7 +88880,7 @@
               "name": "__in6_union",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/in.h:24:2)"
+              "type": "union (unnamed at include/netinet/in.h:24:2)"
             }
           ],
           "key": "struct:in6_addr",
@@ -89087,7 +89388,7 @@
               "name": "__in6_union",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/in.h:24:2)"
+              "type": "union (unnamed at include/netinet/in.h:24:2)"
             }
           ],
           "key": "struct:in6_addr",
@@ -90132,7 +90433,7 @@
               "name": "__in6_union",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/in.h:24:2)"
+              "type": "union (unnamed at include/netinet/in.h:24:2)"
             }
           ],
           "key": "struct:in6_addr",
@@ -95684,7 +95985,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
+              "type": "union (unnamed at include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -96641,7 +96942,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
+              "type": "union (unnamed at include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -97598,7 +97899,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
+              "type": "union (unnamed at include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -98555,7 +98856,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
+              "type": "union (unnamed at include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -99512,7 +99813,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
+              "type": "union (unnamed at include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -100469,7 +100770,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
+              "type": "union (unnamed at include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -101426,7 +101727,7 @@
               "name": "ip6_ctlun",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/netinet/ip6.h:11:2)"
+              "type": "union (unnamed at include/netinet/ip6.h:11:2)"
             },
             {
               "applicability": "applicable",
@@ -102332,14 +102633,14 @@
               "name": "icmp_hun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:82:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:82:2)"
             },
             {
               "applicability": "applicable",
               "name": "icmp_dun",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:102:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:102:2)"
             }
           ],
           "key": "struct:icmp",
@@ -102403,7 +102704,7 @@
               "name": "un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:16:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:16:2)"
             }
           ],
           "key": "struct:icmphdr",
@@ -102911,14 +103212,14 @@
               "name": "icmp_hun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:82:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:82:2)"
             },
             {
               "applicability": "applicable",
               "name": "icmp_dun",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:102:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:102:2)"
             }
           ],
           "key": "struct:icmp",
@@ -102982,7 +103283,7 @@
               "name": "un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:16:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:16:2)"
             }
           ],
           "key": "struct:icmphdr",
@@ -103490,14 +103791,14 @@
               "name": "icmp_hun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:82:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:82:2)"
             },
             {
               "applicability": "applicable",
               "name": "icmp_dun",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:102:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:102:2)"
             }
           ],
           "key": "struct:icmp",
@@ -103561,7 +103862,7 @@
               "name": "un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:16:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:16:2)"
             }
           ],
           "key": "struct:icmphdr",
@@ -104069,14 +104370,14 @@
               "name": "icmp_hun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:82:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:82:2)"
             },
             {
               "applicability": "applicable",
               "name": "icmp_dun",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:102:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:102:2)"
             }
           ],
           "key": "struct:icmp",
@@ -104140,7 +104441,7 @@
               "name": "un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:16:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:16:2)"
             }
           ],
           "key": "struct:icmphdr",
@@ -104648,14 +104949,14 @@
               "name": "icmp_hun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:82:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:82:2)"
             },
             {
               "applicability": "applicable",
               "name": "icmp_dun",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:102:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:102:2)"
             }
           ],
           "key": "struct:icmp",
@@ -104719,7 +105020,7 @@
               "name": "un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:16:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:16:2)"
             }
           ],
           "key": "struct:icmphdr",
@@ -105227,14 +105528,14 @@
               "name": "icmp_hun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:82:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:82:2)"
             },
             {
               "applicability": "applicable",
               "name": "icmp_dun",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:102:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:102:2)"
             }
           ],
           "key": "struct:icmp",
@@ -105298,7 +105599,7 @@
               "name": "un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:16:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:16:2)"
             }
           ],
           "key": "struct:icmphdr",
@@ -105806,14 +106107,14 @@
               "name": "icmp_hun",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:82:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:82:2)"
             },
             {
               "applicability": "applicable",
               "name": "icmp_dun",
               "offset": 8,
               "offset_bits": 64,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:102:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:102:2)"
             }
           ],
           "key": "struct:icmp",
@@ -105877,7 +106178,7 @@
               "name": "un",
               "offset": 4,
               "offset_bits": 32,
-              "type": "union (unnamed at /workspace/include/netinet/ip_icmp.h:16:2)"
+              "type": "union (unnamed at include/netinet/ip_icmp.h:16:2)"
             }
           ],
           "key": "struct:icmphdr",
@@ -106993,7 +107294,7 @@
               "offset": null,
               "offset_bits": 0,
               "reason": "non-addressable-field",
-              "type": "union tcphdr::(anonymous at /workspace/include/netinet/tcp.h:120:2)"
+              "type": "union tcphdr::(anonymous at include/netinet/tcp.h:120:2)"
             }
           ],
           "key": "struct:tcphdr",
@@ -108438,7 +108739,7 @@
               "offset": null,
               "offset_bits": 0,
               "reason": "non-addressable-field",
-              "type": "tcphdr::(anonymous union at /workspace/include/netinet/tcp.h:120:2)"
+              "type": "tcphdr::(anonymous union at include/netinet/tcp.h:120:2)"
             }
           ],
           "key": "struct:tcphdr",
@@ -110195,7 +110496,7 @@
               "offset": null,
               "offset_bits": 0,
               "reason": "non-addressable-field",
-              "type": "tcphdr::(anonymous union at /workspace/include/netinet/tcp.h:120:2)"
+              "type": "tcphdr::(anonymous union at include/netinet/tcp.h:120:2)"
             }
           ],
           "key": "struct:tcphdr",
@@ -119040,7 +119341,7 @@
               "name": "sort_list",
               "offset": 396,
               "offset_bits": 3168,
-              "type": "struct (unnamed at /workspace/include/resolv.h:41:2)[10]"
+              "type": "struct (unnamed at include/resolv.h:41:2)[10]"
             },
             {
               "applicability": "applicable",
@@ -119082,7 +119383,7 @@
               "name": "_u",
               "offset": 512,
               "offset_bits": 4096,
-              "type": "union (unnamed at /workspace/include/resolv.h:50:2)"
+              "type": "union (unnamed at include/resolv.h:50:2)"
             }
           ],
           "key": "struct:__res_state",
@@ -119525,7 +119826,7 @@
               "name": "sort_list",
               "offset": 396,
               "offset_bits": 3168,
-              "type": "struct (unnamed at /workspace/include/resolv.h:41:2)[10]"
+              "type": "struct (unnamed at include/resolv.h:41:2)[10]"
             },
             {
               "applicability": "applicable",
@@ -119567,7 +119868,7 @@
               "name": "_u",
               "offset": 512,
               "offset_bits": 4096,
-              "type": "union (unnamed at /workspace/include/resolv.h:50:2)"
+              "type": "union (unnamed at include/resolv.h:50:2)"
             }
           ],
           "key": "struct:__res_state",
@@ -120010,7 +120311,7 @@
               "name": "sort_list",
               "offset": 396,
               "offset_bits": 3168,
-              "type": "struct (unnamed at /workspace/include/resolv.h:41:2)[10]"
+              "type": "struct (unnamed at include/resolv.h:41:2)[10]"
             },
             {
               "applicability": "applicable",
@@ -120052,7 +120353,7 @@
               "name": "_u",
               "offset": 512,
               "offset_bits": 4096,
-              "type": "union (unnamed at /workspace/include/resolv.h:50:2)"
+              "type": "union (unnamed at include/resolv.h:50:2)"
             }
           ],
           "key": "struct:__res_state",
@@ -120495,7 +120796,7 @@
               "name": "sort_list",
               "offset": 396,
               "offset_bits": 3168,
-              "type": "struct (unnamed at /workspace/include/resolv.h:41:2)[10]"
+              "type": "struct (unnamed at include/resolv.h:41:2)[10]"
             },
             {
               "applicability": "applicable",
@@ -120537,7 +120838,7 @@
               "name": "_u",
               "offset": 512,
               "offset_bits": 4096,
-              "type": "union (unnamed at /workspace/include/resolv.h:50:2)"
+              "type": "union (unnamed at include/resolv.h:50:2)"
             }
           ],
           "key": "struct:__res_state",
@@ -120980,7 +121281,7 @@
               "name": "sort_list",
               "offset": 396,
               "offset_bits": 3168,
-              "type": "struct (unnamed at /workspace/include/resolv.h:41:2)[10]"
+              "type": "struct (unnamed at include/resolv.h:41:2)[10]"
             },
             {
               "applicability": "applicable",
@@ -121022,7 +121323,7 @@
               "name": "_u",
               "offset": 512,
               "offset_bits": 4096,
-              "type": "union (unnamed at /workspace/include/resolv.h:50:2)"
+              "type": "union (unnamed at include/resolv.h:50:2)"
             }
           ],
           "key": "struct:__res_state",
@@ -121465,7 +121766,7 @@
               "name": "sort_list",
               "offset": 396,
               "offset_bits": 3168,
-              "type": "struct (unnamed at /workspace/include/resolv.h:41:2)[10]"
+              "type": "struct (unnamed at include/resolv.h:41:2)[10]"
             },
             {
               "applicability": "applicable",
@@ -121507,7 +121808,7 @@
               "name": "_u",
               "offset": 512,
               "offset_bits": 4096,
-              "type": "union (unnamed at /workspace/include/resolv.h:50:2)"
+              "type": "union (unnamed at include/resolv.h:50:2)"
             }
           ],
           "key": "struct:__res_state",
@@ -121950,7 +122251,7 @@
               "name": "sort_list",
               "offset": 396,
               "offset_bits": 3168,
-              "type": "struct (unnamed at /workspace/include/resolv.h:41:2)[10]"
+              "type": "struct (unnamed at include/resolv.h:41:2)[10]"
             },
             {
               "applicability": "applicable",
@@ -121992,7 +122293,7 @@
               "name": "_u",
               "offset": 512,
               "offset_bits": 4096,
-              "type": "union (unnamed at /workspace/include/resolv.h:50:2)"
+              "type": "union (unnamed at include/resolv.h:50:2)"
             }
           ],
           "key": "struct:__res_state",
@@ -122359,7 +122660,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
+              "type": "struct (unnamed at include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -122536,7 +122837,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
+              "type": "struct (unnamed at include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -122695,7 +122996,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
+              "type": "struct (unnamed at include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -122836,7 +123137,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
+              "type": "struct (unnamed at include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -122977,7 +123278,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
+              "type": "struct (unnamed at include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -123118,7 +123419,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
+              "type": "struct (unnamed at include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -123277,7 +123578,7 @@
               "name": "__reserved2",
               "offset": 8,
               "offset_bits": 64,
-              "type": "struct (unnamed at /workspace/include/sched.h:24:2)[2]"
+              "type": "struct (unnamed at include/sched.h:24:2)[2]"
             },
             {
               "applicability": "applicable",
@@ -134865,7 +135166,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
+              "type": "union (unnamed at include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -134883,7 +135184,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
+              "type": "union (unnamed at include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -134954,7 +135255,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
+              "type": "union (unnamed at include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -135672,7 +135973,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
+              "type": "union (unnamed at include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -135690,7 +135991,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
+              "type": "union (unnamed at include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -135761,7 +136062,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
+              "type": "union (unnamed at include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -136525,7 +136826,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
+              "type": "union (unnamed at include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -136543,7 +136844,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
+              "type": "union (unnamed at include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -136614,7 +136915,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
+              "type": "union (unnamed at include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -137248,7 +137549,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
+              "type": "union (unnamed at include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -137266,7 +137567,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
+              "type": "union (unnamed at include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -137337,7 +137638,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
+              "type": "union (unnamed at include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -137960,7 +138261,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
+              "type": "union (unnamed at include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -137978,7 +138279,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
+              "type": "union (unnamed at include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -138049,7 +138350,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
+              "type": "union (unnamed at include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -138661,7 +138962,7 @@
               "name": "__si_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:105:2)"
+              "type": "union (unnamed at include/signal.h:105:2)"
             }
           ],
           "key": "struct-typedef:siginfo_t",
@@ -138679,7 +138980,7 @@
               "name": "__sa_handler",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/signal.h:170:2)"
+              "type": "union (unnamed at include/signal.h:170:2)"
             },
             {
               "applicability": "applicable",
@@ -138750,7 +139051,7 @@
               "name": "__sev_fields",
               "offset": 16,
               "offset_bits": 128,
-              "type": "union (unnamed at /workspace/include/signal.h:188:2)"
+              "type": "union (unnamed at include/signal.h:188:2)"
             }
           ],
           "key": "struct:sigevent",
@@ -179372,28 +179673,28 @@
               "name": "pr_utime",
               "offset": 48,
               "offset_bits": 384,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_stime",
               "offset": 64,
               "offset_bits": 512,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cutime",
               "offset": 80,
               "offset_bits": 640,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cstime",
               "offset": 96,
               "offset_bits": 768,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
@@ -179921,28 +180222,28 @@
               "name": "pr_utime",
               "offset": 48,
               "offset_bits": 384,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_stime",
               "offset": 64,
               "offset_bits": 512,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cutime",
               "offset": 80,
               "offset_bits": 640,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cstime",
               "offset": 96,
               "offset_bits": 768,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
@@ -180470,28 +180771,28 @@
               "name": "pr_utime",
               "offset": 48,
               "offset_bits": 384,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_stime",
               "offset": 64,
               "offset_bits": 512,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cutime",
               "offset": 80,
               "offset_bits": 640,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cstime",
               "offset": 96,
               "offset_bits": 768,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
@@ -181019,28 +181320,28 @@
               "name": "pr_utime",
               "offset": 48,
               "offset_bits": 384,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_stime",
               "offset": 64,
               "offset_bits": 512,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cutime",
               "offset": 80,
               "offset_bits": 640,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cstime",
               "offset": 96,
               "offset_bits": 768,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
@@ -181568,28 +181869,28 @@
               "name": "pr_utime",
               "offset": 48,
               "offset_bits": 384,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_stime",
               "offset": 64,
               "offset_bits": 512,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cutime",
               "offset": 80,
               "offset_bits": 640,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cstime",
               "offset": 96,
               "offset_bits": 768,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
@@ -182117,28 +182418,28 @@
               "name": "pr_utime",
               "offset": 48,
               "offset_bits": 384,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_stime",
               "offset": 64,
               "offset_bits": 512,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cutime",
               "offset": 80,
               "offset_bits": 640,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cstime",
               "offset": 96,
               "offset_bits": 768,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
@@ -182666,28 +182967,28 @@
               "name": "pr_utime",
               "offset": 48,
               "offset_bits": 384,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_stime",
               "offset": 64,
               "offset_bits": 512,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cutime",
               "offset": 80,
               "offset_bits": 640,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
               "name": "pr_cstime",
               "offset": 96,
               "offset_bits": 768,
-              "type": "struct (unnamed at /workspace/include/sys/procfs.h:26:2)"
+              "type": "struct (unnamed at include/sys/procfs.h:26:2)"
             },
             {
               "applicability": "applicable",
@@ -183220,7 +183521,7 @@
               "offset": null,
               "offset_bits": 192,
               "reason": "non-addressable-field",
-              "type": "union __ptrace_syscall_info::(anonymous at /workspace/include/sys/ptrace.h:118:2)"
+              "type": "union __ptrace_syscall_info::(anonymous at include/sys/ptrace.h:118:2)"
             }
           ],
           "key": "struct:__ptrace_syscall_info",
@@ -183667,7 +183968,7 @@
               "offset": null,
               "offset_bits": 192,
               "reason": "non-addressable-field",
-              "type": "__ptrace_syscall_info::(anonymous union at /workspace/include/sys/ptrace.h:118:2)"
+              "type": "__ptrace_syscall_info::(anonymous union at include/sys/ptrace.h:118:2)"
             }
           ],
           "key": "struct:__ptrace_syscall_info",
@@ -184114,7 +184415,7 @@
               "offset": null,
               "offset_bits": 192,
               "reason": "non-addressable-field",
-              "type": "union __ptrace_syscall_info::(anonymous at /workspace/include/sys/ptrace.h:118:2)"
+              "type": "union __ptrace_syscall_info::(anonymous at include/sys/ptrace.h:118:2)"
             }
           ],
           "key": "struct:__ptrace_syscall_info",
@@ -184561,7 +184862,7 @@
               "offset": null,
               "offset_bits": 192,
               "reason": "non-addressable-field",
-              "type": "union __ptrace_syscall_info::(anonymous at /workspace/include/sys/ptrace.h:118:2)"
+              "type": "union __ptrace_syscall_info::(anonymous at include/sys/ptrace.h:118:2)"
             }
           ],
           "key": "struct:__ptrace_syscall_info",
@@ -185008,7 +185309,7 @@
               "offset": null,
               "offset_bits": 192,
               "reason": "non-addressable-field",
-              "type": "union __ptrace_syscall_info::(anonymous at /workspace/include/sys/ptrace.h:118:2)"
+              "type": "union __ptrace_syscall_info::(anonymous at include/sys/ptrace.h:118:2)"
             }
           ],
           "key": "struct:__ptrace_syscall_info",
@@ -185455,7 +185756,7 @@
               "offset": null,
               "offset_bits": 192,
               "reason": "non-addressable-field",
-              "type": "union __ptrace_syscall_info::(anonymous at /workspace/include/sys/ptrace.h:118:2)"
+              "type": "union __ptrace_syscall_info::(anonymous at include/sys/ptrace.h:118:2)"
             }
           ],
           "key": "struct:__ptrace_syscall_info",
@@ -185902,7 +186203,7 @@
               "offset": null,
               "offset_bits": 192,
               "reason": "non-addressable-field",
-              "type": "__ptrace_syscall_info::(anonymous union at /workspace/include/sys/ptrace.h:118:2)"
+              "type": "__ptrace_syscall_info::(anonymous union at include/sys/ptrace.h:118:2)"
             }
           ],
           "key": "struct:__ptrace_syscall_info",
@@ -242918,7 +243219,7 @@
               "name": "__u",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/bits/alltypes.h:431:18)"
+              "type": "union (unnamed at include/bits/alltypes.h:431:18)"
             }
           ],
           "key": "struct-typedef:mtx_t",
@@ -243062,7 +243363,7 @@
               "name": "__u",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/bits/alltypes.h:431:18)"
+              "type": "union (unnamed at include/bits/alltypes.h:431:18)"
             }
           ],
           "key": "struct-typedef:mtx_t",
@@ -243184,7 +243485,7 @@
               "name": "__u",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/bits/alltypes.h:431:18)"
+              "type": "union (unnamed at include/bits/alltypes.h:431:18)"
             }
           ],
           "key": "struct-typedef:mtx_t",
@@ -243329,7 +243630,7 @@
               "name": "__u",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/bits/alltypes.h:431:18)"
+              "type": "union (unnamed at include/bits/alltypes.h:431:18)"
             }
           ],
           "key": "struct-typedef:mtx_t",
@@ -243474,7 +243775,7 @@
               "name": "__u",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/bits/alltypes.h:431:18)"
+              "type": "union (unnamed at include/bits/alltypes.h:431:18)"
             }
           ],
           "key": "struct-typedef:mtx_t",
@@ -243619,7 +243920,7 @@
               "name": "__u",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/bits/alltypes.h:431:18)"
+              "type": "union (unnamed at include/bits/alltypes.h:431:18)"
             }
           ],
           "key": "struct-typedef:mtx_t",
@@ -243763,7 +244064,7 @@
               "name": "__u",
               "offset": 0,
               "offset_bits": 0,
-              "type": "union (unnamed at /workspace/include/bits/alltypes.h:431:18)"
+              "type": "union (unnamed at include/bits/alltypes.h:431:18)"
             }
           ],
           "key": "struct-typedef:mtx_t",
@@ -250436,17 +250737,17 @@
       "flexible-tail": 28,
       "non-addressable-field": 10
     },
-    "candidate_public_header_count": 181,
+    "candidate_public_header_count": 182,
     "candidate_record_categories": {
       "anonymous-only": 445,
       "incomplete": 115
     },
-    "candidate_record_count": 2546,
+    "candidate_record_count": 2553,
     "comparison_counts": {
       "candidate-only-reviewed-project-c-abi-extension": 49,
-      "matched": 1217,
+      "matched": 1224,
       "oracle-not-applicable": 1,
-      "scope-cut": 63
+      "scope-cut": 56
     },
     "complete": false,
     "incomplete_reasons": [
@@ -250475,7 +250776,7 @@
       "anonymous-only": 7,
       "incomplete": 3
     },
-    "scope_cut_record_count": 69
+    "scope_cut_record_count": 62
   },
   "target": "x86_64-unknown-linux-musl"
 }

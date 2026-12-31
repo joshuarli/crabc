@@ -30,16 +30,19 @@ readonly -a closure_capabilities=(
     --capability legacy.misc --capability numeric.qsort-helper
     --capability search.tree-intrusive
 )
-readonly -a scenarios=(search qsort gettext diagnostics allocation identity reporting)
+readonly -a scenarios=(search qsort gettext diagnostics allocation identity reporting crypt random)
 # Terminating scenarios and the status each must end with under musl.
 readonly -a termination_scenarios=(
     exit:11 quick-exit:12 _exit:13 _Exit:14 fork:0 err:4 errx:5 verr:6 verrx:7 assert:134
 )
 readonly -a interposition_scenarios=(tree gettext)
 # The documented crabc profile limits have no pinned-musl comparison: musl
-# implements file-backed message catalogs, crabc selects none.
+# implements file-backed message catalogs and the older crypt schemes.
 readonly expected_profile='catgets-default=default-message
 catclose=0
+crypt-des=*
+crypt-md5=*
+crypt-blowfish=*
 owned-c-abi-compat-profile-ok'
 declare -a link_identity_records=()
 
@@ -184,6 +187,50 @@ run_terminations() {
     done
 }
 
+# Run getpass on a controlling terminal of its own, answer its prompts and
+# retain what the terminal showed.
+run_getpass() {
+    local output="$1" root="$2"
+    shift 2
+
+    step="run ${output##*/}"
+    [ -e "$root/dev/tty" ] || { mkdir -p "$root/dev"; mknod -m 666 "$root/dev/tty" c 5 0; }
+    timeout 30 python3 -B - "$output" chroot "$root" "$@" getpass <<'PY' || fail "getpass failed: ${output##*/}"
+import os
+import pty
+import sys
+
+child, terminal = pty.fork()
+if child == 0:
+    os.execvp(sys.argv[2], sys.argv[2:])
+shown = b''
+
+def until(text):
+    global shown
+    start = len(shown)
+    while text not in shown[start:]:
+        try:
+            data = os.read(terminal, 4096)
+        except OSError:
+            data = b''
+        if not data:
+            raise SystemExit(f'the terminal closed before {text!r}: {shown!r}')
+        shown += data
+
+# getpass discards what arrives before its prompt.
+for answer in (b'secret word\n', b'a\x03b\n', b'l' * 200 + b'\n', b'\x04'):
+    until(b'Password: ')
+    os.write(terminal, answer)
+until(b'owned-c-abi-compat-getpass-')
+if not shown.endswith(b'\n'):
+    until(b'\n')
+_, status = os.waitpid(child, 0)
+with open(sys.argv[1], 'wb') as output:
+    output.write(shown)
+raise SystemExit(os.waitstatus_to_exitcode(status))
+PY
+}
+
 audit_static_closure() {
     local product="$1"
 
@@ -215,6 +262,11 @@ compare_oracle() {
         fail "stderr differs from pinned musl: ${candidate##*/}"
     cmp "$oracle.status" "$candidate.status" ||
         fail "status differs from pinned musl: ${candidate##*/}"
+}
+
+compare_terminal() {
+    cmp "$work/oracle-getpass.terminal" "$1" ||
+        fail "getpass terminal differs from pinned musl: ${1##*/}"
 }
 
 check_profile() {
@@ -400,6 +452,7 @@ for scenario in "${scenarios[@]}"; do
     grep -qx "owned-c-abi-compat-$scenario-ok" "$work/oracle-$scenario.stdout" ||
         fail "pinned musl did not complete $scenario"
 done
+run_getpass "$work/oracle-getpass.terminal" "$work/oracle-root" /consumer
 run_terminations "$work/oracle" '' chroot "$work/oracle-root" /consumer
 
 static_product=''
@@ -437,6 +490,8 @@ if [ -n "$static_product" ]; then
             run_capture "$work/static-$mode-$scenario.stdout" chroot "$root" /consumer "$scenario"
             compare_oracle "$work/oracle-$scenario" "$work/static-$mode-$scenario"
         done
+        run_getpass "$work/static-$mode-getpass.terminal" "$root" /consumer
+        compare_terminal "$work/static-$mode-getpass.terminal"
         run_terminations "$work/static-$mode" "$work/oracle" chroot "$root" /consumer
         run_capture "$work/static-$mode-profile.stdout" chroot "$root" /consumer profile
         check_profile "$work/static-$mode-profile"
@@ -460,6 +515,8 @@ for mode in pie non-pie; do
                 chroot "$root" "${command[@]}" "$scenario"
             compare_oracle "$work/oracle-$scenario" "$work/dynamic-$mode-$entry-$scenario"
         done
+        run_getpass "$work/dynamic-$mode-$entry-getpass.terminal" "$root" "${command[@]}"
+        compare_terminal "$work/dynamic-$mode-$entry-getpass.terminal"
         run_terminations "$work/dynamic-$mode-$entry" "$work/oracle" chroot "$root" "${command[@]}"
         run_capture "$work/dynamic-$mode-$entry-profile.stdout" chroot "$root" "${command[@]}" profile
         check_profile "$work/dynamic-$mode-$entry-profile"

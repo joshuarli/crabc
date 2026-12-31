@@ -283,8 +283,6 @@ fi
 python3 "$source_runtime_helper" audit-final-link \
     --receipt "$source_runtime_receipt" --candidate "$candidate" \
     --link-map "$link_map" --trace "$link_trace" --label allocator-basic-runtime-v1
-grep -F "$builtins_archive(crabc-builtins.o)" "$link_map" | grep -F '__popcountdi2' >/dev/null \
-    || fail "candidate did not select __popcountdi2 from the owned compiler helper archive"
 
 linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_headers"

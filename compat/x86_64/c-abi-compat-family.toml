@@ -20,6 +20,7 @@ reader = "runner"
 capabilities = [
   "catalog.gettext",
   "error.reporting-termination",
+  "legacy.alpine-programs",
   "legacy.misc",
   "numeric.qsort-helper",
   "search.tree-intrusive",
