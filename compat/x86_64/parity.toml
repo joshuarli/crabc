@@ -17181,6 +17181,40 @@ native_evidence = [{ state = "verified", command = "./scripts/dev-x86_64.sh libc
 oracle = [{ kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Musl MIT source, GNU/BSD unistd declaration, static member, and ordinary behavior oracle for src/misc/issetugid.c::issetugid: the complete source returns libc.secure without errno or a syscall." }, { kind = "kernel-abi", source = "Linux 5.10 x86-64 auxiliary-vector ABI", role = "The selected startup cache interprets final AT_SECURE=23 and AT_UID/AT_EUID/AT_GID/AT_EGID record values only; the fixture supplies bounded synthetic input rather than invoking a public auxv or credential API." }, { kind = "elf-abi", source = "System V AMD64 psABI", role = "No-argument signed 32-bit int result ABI, C++ C linkage, and true-static ET_EXEC closure contract." }]
 
 [[family.verified_slice]]
+id = "legacy.alpine-programs"
+description = "Default selected-static and shared exports of the seven functions that common Alpine programs import and that the scope cut of 2026-12-13 had removed: `crypt`, `crypt_r`, `getpass`, `initstate`, `random`, `setstate` and `srandom`. `crypt` hashes the SHA-256 and SHA-512 formats through the sha-crypt crate and fails the other formats the way musl fails a setting it cannot use. This is not a full legacy runtime, family completion, promotion, or public x86 support."
+source_owners = [
+  "compat/crabc-rs/coverage.toml",
+  "libc/Cargo.toml",
+  "libc/src/c_abi/x86_64/static_c_abi.rs",
+  "libc/src/c_abi/x86_64/bsd_random.rs",
+  "libc/src/c_abi/x86_64/crypt.rs",
+  "libc/src/c_abi/x86_64/getpass.rs",
+  "libc/src/c_abi/x86_64/pthread_atfork.rs",
+  "include/crypt.h",
+  "include/stdlib.h",
+  "include/unistd.h",
+  "compat/x86_64/owned_c_abi_compat_probe.c",
+  "compat/x86_64/run_owned_c_abi_compat.sh",
+  "compat/x86_64/owned_c_abi_provider_closure.py",
+  "scripts/dev-x86_64.sh",
+]
+x86_abi_prerequisites = [
+  "The seven functions keep musl's C signatures and LP64 types. `random` and its relatives share one lock that fork takes, and `crypt` returns storage that the next call overwrites.",
+]
+x86_header_prerequisites = [
+  "`crypt.h` declares `crypt` and `crypt_r`, `stdlib.h` the four random functions and `unistd.h` `crypt` and `getpass`, under musl's feature selection.",
+]
+native_evidence = [
+  { state = "verified", command = "./scripts/dev-x86_64.sh owned-c-abi-compat", scope = "Runs one installed-header object through pinned static musl and the owned static and dynamic products and requires equal output. It covers the random sequences and states, two threads, a fork with a worker, passwords from `/etc/shadow` with and without rounds, refused salts, getpass with and without a terminal and an interrupted read. The provider closure compares the seven symbols of libc.a and libc.so with musl's." },
+]
+oracle = [
+  { kind = "c-posix", source = "Pinned musl 1.2.6 release commit 9fa28ece75d8a2191de7c5bb53bed224c5947417", role = "Behavior oracle for the random sequences, the SHA-crypt text formats and getpass." },
+  { kind = "elf-abi", source = "System V AMD64 psABI", role = "LP64 calling convention and symbol binding." },
+]
+capabilities = ["legacy.alpine-programs"]
+
+[[family.verified_slice]]
 id = "legacy.misc"
 description = "Private native x86 selected-private frozen `legacy.misc` capability inside still-planned `libc.c-abi-compat`. Its exact five-spelling C roster is `get_avphys_pages`, `get_nprocs`, `get_nprocs_conf`, `get_phys_pages`, and `issetugid`; `fmtmsg` was cut in the N3 scope cut (`n3-cut-fmtmsg-v1`). The five system-observation/secure-startup spellings remain their independently evidenced default selected-static prerequisites. This is not a full legacy runtime, a system-information or secure-execution promotion, family completion, promotion, or public x86 support. Through installed products, `owned-c-abi-compat` verifies the processor/page observations and `issetugid` against pinned musl in all six product entries, plus the frozen five-spelling provider closure in libc.a and libc.so; its identity scenario requires distinct entry points (musl keeps `get_nprocs` and `get_nprocs_conf` apart)."
 source_owners = [
