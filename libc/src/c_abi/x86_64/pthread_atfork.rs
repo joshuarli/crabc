@@ -396,8 +396,8 @@ static_archive_member! { fork_source {
     ///
     /// The caller is the owned initial task or one selected worker. The dynamic
     /// adapter first retains graph/callback ownership, then both linkage modes
-    /// follow musl's key -> BSD-random -> stdio -> syslog -> timezone -> thread-list ->
-    /// process-creation order. Parent/error completion releases that ownership
+    /// follow musl's key -> quick-exit -> atexit -> gettext -> locale -> BSD-random ->
+    /// named-IPC -> stdio -> syslog -> timezone -> thread-list -> process-creation order. Parent/error completion releases that ownership
     /// before user hooks.
     /// The child keeps its FS image, adopts TSD/cleanup/robust/main-task state and
     /// then lets the loader re-root TLS/constructor ownership before any hook.

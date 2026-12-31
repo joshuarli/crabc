@@ -207,6 +207,8 @@ static_archive_member! { random_source {
     #[no_mangle]
     pub extern "C" fn srandom(seed: c_uint) {
         let _lock = RandomLock::acquire();
+        // SAFETY: the held lock gives this call the state words, and
+        // `ensure_default_storage` makes `RANDOM_X` point to a live image.
         unsafe {
             ensure_default_storage();
             seed_state(seed);
@@ -275,6 +277,9 @@ static_archive_member! { random_source {
     #[no_mangle]
     pub extern "C" fn random() -> c_long {
         let _lock = RandomLock::acquire();
+        // SAFETY: the held lock gives this call the state words. The default image
+        // and the images that `initstate` and `setstate` accept keep `RANDOM_I`
+        // and `RANDOM_J` below `RANDOM_N`, the number of words after `RANDOM_X`.
         unsafe {
             ensure_default_storage();
             let n = RANDOM_N;

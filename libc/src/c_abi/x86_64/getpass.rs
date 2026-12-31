@@ -191,6 +191,7 @@ static_archive_member! { getpass_source {
             modified.input_flags &= !(INLCR | IGNCR);
             modified.input_flags |= ICRNL;
 
+            // Musl also reads the password when this fails, with echo still on.
             // SAFETY: `modified` is complete readable public C storage and this
             // fixed action is the source-selected `TCSAFLUSH` transition.
             let _ = unsafe {
@@ -206,17 +207,25 @@ static_archive_member! { getpass_source {
                 // SAFETY: the public C caller upholds the non-null prompt's
                 // NUL-terminated readable-string contract documented above.
                 let prompt_bytes = unsafe { c_string_length(prompt) };
-                // SAFETY: `prompt` remains readable for exactly its scanned C
-                // string; musl deliberately ignores a short or failed prompt
-                // write while it proceeds to the one terminal read.
-                let _ = unsafe {
-                    raw_syscall::syscall3(
-                        raw_syscall::SYS_WRITE,
-                        i64::from(file_descriptor),
-                        prompt as usize as i64,
-                        prompt_bytes as i64,
-                    )
-                };
+                let mut written = 0;
+                // Like musl's dprintf, continue after a short write and stop at an
+                // error, which does not prevent the terminal read.
+                while written < prompt_bytes {
+                    // SAFETY: `written` is below the scanned length, so the rest of
+                    // the string is readable.
+                    let result = unsafe {
+                        raw_syscall::syscall3(
+                            raw_syscall::SYS_WRITE,
+                            i64::from(file_descriptor),
+                            prompt.add(written) as usize as i64,
+                            (prompt_bytes - written) as i64,
+                        )
+                    };
+                    if result <= 0 {
+                        break;
+                    }
+                    written += result as usize;
+                }
             }
 
             let password = core::ptr::addr_of_mut!(PASSWORD_BUFFER).cast::<u8>();
@@ -231,8 +240,8 @@ static_archive_member! { getpass_source {
                 )
             };
 
-            // SAFETY: the complete saved public record remains live. A restore
-            // failure remains visible when the raw read succeeded.
+            // SAFETY: the complete saved public record remains live. As in musl, a
+            // failure here is only visible in errno, and only after a good read.
             let _ = unsafe {
                 termios_control::tcsetattr(
                     file_descriptor,
