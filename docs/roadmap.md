@@ -2,6 +2,21 @@
 
 ## Status
 
+### Native runtime convergence, 2026-12-31
+
+[CRAB-82](../work/tickets/CRAB-82.json) is P0. Ship the existing native
+Crabc allocator and eliminate mimalloc and musl libc from the maintained
+fleet's owned runtime closures. The pinned C provider remains a temporary
+comparison during qualification. Stop investing in its tuning or Rust port.
+Remove both implementations, their build paths and redundant adapters once
+the native provider covers their callers. Preserve independent test cases.
+
+Start with XSH and XTTY. Check each link and loaded dependency on both Linux
+architectures, then qualify actual Asterinas consumers and installed recovery.
+The [runtime gate](completion-requirements.md#owned-linux-runtime) applies
+even when an archive or compiler target name still contains `musl`.
+Existing ABI and distribution checks remain in force through cutover.
+
 ### Owned Linux sysroot, 2026-12-28
 
 The owner reopened allocator adaptation and the Forge Linux sysroot work.
@@ -47,7 +62,7 @@ The released archive still contains mimalloc.
    overflow, errno, usable size, bootstrap, TLS teardown, remote free, threaded
    fork, loader ownership, OOM, reclamation and fragmentation. Compare XSH and
    XTTY workloads with shipping mimalloc before switching XSH to the same core
-   and removing its copy. Leave the Rust mimalloc port parked.
+   and removing its copy. Retire the parked Rust mimalloc port with the C path.
 3. **P1, runtime closure.** The [owned provider](../unwinder/README.md) passes
    its static recovery check on both architectures with LLVM and Forge. Extend
    the cleanup matrix to shared objects on AArch64 and to real consumers. Audit

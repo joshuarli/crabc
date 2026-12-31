@@ -2,6 +2,13 @@
 
 ## Owned Linux runtime
 
+The final closure must use Crabc libc and its native allocator. Reject
+mimalloc, including its Rust port, and musl libc even when embedded inside
+an archive or loaded indirectly. Require negative controls for substituted
+providers and cache reuse after a provider change. Inspect actual inputs
+and loaded objects independently of the target triple. A static test pass
+does not establish loader bootstrap, shared-object ownership or recovery.
+
 Completion requires **zero compiled C or C++** in the shipped runtime and
 its linked application closure on native x86-64 and AArch64 Linux. This includes
 CRT, loader, libc, allocation, compiler helpers, Rust std, unwinding and objects
