@@ -19,7 +19,7 @@ const SALT_MAX: usize = 16;
 const ROUNDS_MAX: u32 = 9_999_999;
 
 /// `$6$`, `rounds=9999999$`, a full salt, `$`, 86 characters and the terminator
-/// take 123 bytes. This is also the size of musl's buffer for `crypt`.
+/// take 122 bytes. This is also the size of musl's buffer for `crypt`.
 const OUTPUT_SIZE: usize = 128;
 
 const ALPHABET: &[u8; 64] = b"./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
@@ -36,11 +36,7 @@ const ORDER_512: [u8; 64] = [
     37, 38, 17, 59, 60, 39, 18, 19, 61, 40, 41, 20, 62, 63,
 ];
 
-/// Musl's self-test key and the hash of it for each scheme.
-const TEST_KEY: &[u8] = b"Xy01@#\x01\x02\x80\x7f\xff\r\n\x81\t !";
-const TEST_256: &[u8] =
-    b"$5$rounds=1234$abc0123456789$3VfDjPt05VHFn47C/ojFZ6KRPYrOjj1lLbH.dkF3bZ6";
-const TEST_512: &[u8] = b"$6$rounds=1234$abc0123456789$BCpt8zLrc/RcyuXmCDOE1ALqMXB2MH6n1g891HhFj8.w7LxGv.FTkqq6Vxc/km3Y0jE0j24jY5PIv/oOu6reg1";
+const PUBLIC_KEY: &[u8; KEY_MAX] = &[b'x'; KEY_MAX];
 
 #[derive(Clone, Copy)]
 enum Scheme {
@@ -122,12 +118,8 @@ impl Output {
 
 /// Hash one key. `hash_and_clean` needs each call to use the same stack area.
 #[inline(never)]
-fn hash(key: &[u8], setting: &[u8]) -> Option<Output> {
-    if key.len() > KEY_MAX {
-        return None;
-    }
-    let setting = Setting::parse(setting)?;
-    let params = Params::new(setting.rounds.unwrap_or(Params::RECOMMENDED_ROUNDS)).ok()?;
+fn hash(key: &[u8], setting: &Setting, rounds: u32) -> Option<Output> {
+    let params = Params::new(rounds).ok()?;
     let mut output = Output { bytes: [0; OUTPUT_SIZE], length: 0 };
     output.text(match setting.scheme {
         Scheme::Sha256 => b"$5$",
@@ -147,14 +139,15 @@ fn hash(key: &[u8], setting: &[u8]) -> Option<Output> {
     Some(output)
 }
 
-/// Hash `key`, then hash musl's test key over the same stack area. The hashing
-/// crate leaves key bytes in its frames, and the second call overwrites them. A
-/// wrong test hash refuses the result.
+/// Hash `key`, then hash a public key of the same length over the same stack area.
+/// The hashing crate can leave key bytes in its frames. Which frames it uses
+/// depends on the length, so in an optimized build the second call overwrites them.
 fn hash_and_clean(key: &[u8], setting: &[u8]) -> Option<Output> {
-    let made = hash(key, setting)?;
-    let expected = if setting.starts_with(b"$5$") { TEST_256 } else { TEST_512 };
-    let test = hash(black_box(TEST_KEY), black_box(expected))?;
-    (test.bytes[..test.length] == *expected).then_some(made)
+    let public = PUBLIC_KEY.get(..key.len())?;
+    let setting = Setting::parse(setting)?;
+    let made = hash(key, &setting, setting.rounds.unwrap_or(Params::RECOMMENDED_ROUNDS))?;
+    black_box(hash(black_box(public), &setting, Params::ROUNDS_MIN));
+    Some(made)
 }
 
 #[repr(transparent)]

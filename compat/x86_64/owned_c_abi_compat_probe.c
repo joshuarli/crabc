@@ -530,17 +530,22 @@ static void scenario_reporting(void)
            errno_worker_value, errno);
 }
 
-// Count copies of `needle` in the stack area that the last call used.
-__attribute__((noinline)) static int stack_copies(const char *needle, size_t length)
+// Count the 8-byte pieces of `key` in the stack area that the last call used, as
+// bytes or as the big-endian words that SHA-2 loads.
+__attribute__((noinline)) static int stack_copies(const char *key, size_t length)
 {
+    static const unsigned char orders[] = { 0, 3, 7 };
     volatile unsigned char area[65536];
     int copies = 0;
-    for (size_t i = 0; i + length <= sizeof area; i++) {
-        size_t matched = 0;
-        while (matched < length && area[i + matched] == (unsigned char)needle[matched])
-            matched++;
-        copies += matched == length;
-    }
+    for (size_t piece = 0; piece + 8 <= length; piece += 8)
+        for (size_t order = 0; order < sizeof orders; order++)
+            for (size_t i = 0; i + 8 <= sizeof area; i++) {
+                size_t matched = 0;
+                while (matched < 8 &&
+                       area[i + matched] == (unsigned char)key[piece + (matched ^ orders[order])])
+                    matched++;
+                copies += matched == 8;
+            }
     return copies;
 }
 
@@ -593,11 +598,16 @@ static void scenario_crypt(void)
     char *own = crypt("Hello world!", "$6$rounds=1000$salt");
     strcpy(longest, own);
     check(!strcmp(crypt("Hello world!", own), longest), "setting in the result buffer");
-    static const char secret[] = "unique-secret-material";
-    crypt_r(secret, "$5$rounds=1000$salt", &data);
-    check(!stack_copies(secret, 8), "crypt SHA-256 leaves no key on the stack");
-    crypt_r(secret, "$6$rounds=1000$salt", &data);
-    check(!stack_copies(secret, 8), "crypt SHA-512 leaves no key on the stack");
+    static char secret[257];
+    static const size_t lengths[] = { 8, 22, 40, 128, 256 };
+    for (size_t i = 0; i < sizeof lengths / sizeof *lengths; i++) {
+        for (size_t at = 0; at < lengths[i]; at++)
+            secret[at] = (char)((at * 151 + 37) % 255 + 1);
+        crypt_r(secret, "$5$rounds=1000$salt", &data);
+        check(!stack_copies(secret, lengths[i]), "crypt SHA-256 leaves no key on the stack");
+        crypt_r(secret, "$6$rounds=1000$salt", &data);
+        check(!stack_copies(secret, lengths[i]), "crypt SHA-512 leaves no key on the stack");
+    }
 }
 
 static void print_random(const char *label)
@@ -731,7 +741,7 @@ static void scenario_getpass(void)
     pid_t child = fork();
     if (!child) {
         setsid();
-        _exit(getpass("Unseen: ") != 0);
+        _exit(getpass("Unseen: ") != 0 || errno != ENXIO);
     }
     int status = -1;
     check(waitpid(child, &status, 0) == child && !status, "getpass without a terminal");
