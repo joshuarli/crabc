@@ -519,6 +519,30 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
                     with self.assertRaises(qualification.QualificationError):
                         REAL_SOURCE_BOUND_PRODUCT_IDENTITY(product, self.source)
 
+    def test_materialization_accepts_bitmap_and_rejects_invalid_provenance(self):
+        product = self.work / "installed"
+        state = {
+            "source_sha256": self.source, "contracts": {"contracts": "c" * 64},
+            "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
+            "allocator_promoted": False, "runtime_v1_published": False,
+            "campaign_complete": False, "public_support": False,
+            "modes": ["dynamic-pie", "dynamic-non-pie", "dynamic-shared-object"],
+            "runtime_profile": qualification.MATERIALIZATION_PROFILE,
+            "qualification": qualification.MATERIALIZATION_QUALIFICATION,
+        }
+        provenance = {"allocator_backend": "bitmap"}
+        identify = qualification._product_identity_from_state
+        self.assertEqual(identify(product, {}, state, provenance, self.source),
+                         qualification.digest(product / "share/crabc/manifest.json"))
+        for field, value in (("source_sha256", "0" * 64),
+                             ("allocator_backend", "native-shadow"),
+                             ("allocator_lifecycle_test_audit", True),
+                             ("allocator_promoted", True)):
+            with self.subTest(field=field), self.assertRaises(qualification.QualificationError):
+                identify(product, {}, {**state, field: value}, provenance, self.source)
+        with self.assertRaises(qualification.QualificationError):
+            identify(product, {}, state, {"allocator_backend": "accepted-c"}, self.source)
+
     def test_materialization_accepts_native_shadow_selected_by_sealed_product(self):
         product = self.work / "installed"
         provenance = self.put(
