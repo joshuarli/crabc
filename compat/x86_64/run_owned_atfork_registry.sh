@@ -93,14 +93,18 @@ done
 if [ "$#" -eq 0 ]; then
     readonly bitmap="$work/bitmap"
     mkdir "$bitmap"
-    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --architecture "$arch" \
-        --allocator-backend bitmap --output "$bitmap/static" >"$bitmap/static-build.json"
-    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --architecture "$arch" \
-        --allocator-backend bitmap --output "$bitmap/dynamic" >"$bitmap/dynamic-build.json"
+    readonly builder="$ROOT/scripts/build_x86_64_owned_combined_sysroot.py"
+    python3 -B "$builder" build "$bitmap/installed" --allocator-backend bitmap
+    readonly products="$bitmap/installed.build"
     TMPDIR="$bitmap" bash "$ROOT/compat/x86_64/run_owned_atfork_registry.sh" \
-        --static-sysroot "$bitmap/static" "$bitmap/dynamic"
+        --static-sysroot "$products/static" "$products/dynamic"
     TMPDIR="$bitmap" bash "$ROOT/compat/x86_64/run_owned_native_allocator_fork.sh" \
-        --allocator-backend bitmap --static-sysroot "$bitmap/static" "$bitmap/dynamic"
+        --allocator-backend bitmap --static-sysroot "$products/static" "$products/dynamic"
+    python3 -B "$builder" package "$bitmap/installed" "$bitmap/runtime.tar"
+    python3 -B "$builder" extract "$bitmap/runtime.tar" "$bitmap/extracted"
+    python3 -B "$builder" compare "$bitmap/installed" "$bitmap/extracted"
+    TMPDIR="$bitmap" bash "$ROOT/compat/x86_64/run_owned_atfork_registry.sh" \
+        --static-sysroot "$bitmap/extracted" "$bitmap/extracted"
 fi
 if [ -n "$provided_static_sysroot" ]; then
     modes='static/static-PIE and dynamic PIE/non-PIE kernel/direct'

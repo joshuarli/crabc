@@ -65,9 +65,12 @@ On native Linux x86-64 and AArch64, `run_owned_atfork_registry.sh` without
 arguments builds the default products and a separate private bitmap pair.
 It compares both pairs to the pinned musl oracle through static, static PIE,
 and dynamic PIE and non-PIE with kernel and direct interpreter entry.
-The bitmap pair also runs the installed allocator fork scenarios. Its products
-and evidence live under `bitmap/` in the same run directory. Other consumers
-continue to receive the default products.
+The combined builder retains both private bitmap products in
+`bitmap/installed.build/`. The installed allocator fork scenarios use that
+same pair. The gate also packages the combined tree, extracts it to a new
+path and compares all declared bytes. It reruns the registry and exit checks
+with both drivers in `bitmap/extracted/` so the package has to work after
+relocation. Other consumers continue to receive the default products.
 
 Pass a dynamic sysroot alone to run
 the dynamic entries, or pass `--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT`
