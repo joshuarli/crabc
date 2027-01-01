@@ -822,13 +822,64 @@ def _validated_product(root: Path, kind: str, validate) -> tuple[Path, dict[str,
     cache = state[1]
     key = (root, kind)
     if key not in cache:
-        cache[key] = validate(root)
-    manifest, files = cache[key]
+        manifest, files = validate(root)
+        paths = [manifest]
+        embedded = root / f"share/crabc/{kind}/manifest.json"
+        if embedded.is_file():
+            paths.append(embedded)
+        cache[key] = (manifest, files, {path: _sha256(path) for path in paths})
+    manifest, files, manifests = cache[key]
+    if any(_sha256(path) != digest for path, digest in manifests.items()):
+        _fail(f"cached {kind} product manifest changed")
     return manifest, files.copy()
 
 
+def _audit_bitmap_symbols(nm: Path, archive: Path) -> None:
+    try:
+        output = subprocess.run([str(nm), "--defined-only", "--extern-only", str(archive)],
+                                check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as error:
+        raise ProductEvidenceError("bitmap symbol audit failed") from error
+    symbols = {fields[-1] for line in output.splitlines()
+               if not line.endswith(":") and len(fields := line.split()) >= 2}
+    if (any(name.startswith(("mi_", "_mi_")) or (name.startswith("_R") and "crabc_mimalloc" in name)
+            for name in symbols)
+            or not any(name.startswith("_R") and "crabc_allocator" in name for name in symbols)):
+        _fail("bitmap archive allocator symbols differ")
+
+
+def _validate_bitmap_product(root: Path, manifest: dict, combined: dict | None) -> None:
+    import crabc_cc_static
+    receipt = "share/crabc/libc-static.provenance.json"
+    if combined is not None:
+        receipt = combined["products"]["static"]["placements"].get(receipt)
+    if not isinstance(receipt, str):
+        if manifest.get("allocator_backend") == "bitmap":
+            _fail("bitmap provenance placement is missing")
+    else:
+        try:
+            crabc_cc_static.validate_bitmap_provenance(root, manifest, receipt)
+        except (crabc_cc_static.DriverError, OSError) as error:
+            raise ProductEvidenceError(str(error)) from error
+    if manifest.get("allocator_backend") == "bitmap":
+        tools = manifest.get("producer_tools")
+        target_tools = tools.get("llvm_target_tools") if isinstance(tools, dict) else None
+        rustc = tools.get("rustc") if isinstance(tools, dict) else None
+        record = target_tools.get("llvm-nm") if isinstance(target_tools, dict) else None
+        sysroot = rustc.get("sysroot") if isinstance(rustc, dict) else None
+        if not isinstance(sysroot, str) or not isinstance(record, dict):
+            _fail("bitmap symbol tool identity is missing")
+        nm = Path(sysroot) / "lib/rustlib" / TARGET / "bin/llvm-nm"
+        if record.get("path") != str(nm) or record.get("sha256") != _sha256(_physical_executable(nm, "bitmap symbol tool")):
+            _fail("bitmap symbol tool identity differs")
+        _audit_bitmap_symbols(nm, root / "usr/lib/libc.a")
+
+
 def _validate_static_product(root: Path) -> tuple[Path, dict[str, str]]:
-    return _validated_product(root, "static", _validate_static_product_uncached)
+    result = _validated_product(root, "static", _validate_static_product_uncached)
+    _, manifest, combined = _product_manifest(root, "static", STATIC_PRODUCT_FORMAT)
+    _validate_bitmap_product(root, manifest, combined)
+    return result
 
 
 def _validate_dynamic_product(root: Path) -> tuple[Path, dict[str, str]]:

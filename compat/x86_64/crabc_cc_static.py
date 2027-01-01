@@ -452,6 +452,38 @@ def validate_crt_provenance(root: Path, receipt_path: str, profile: NativeRuntim
         raise DriverError("invalid installed CRT provenance") from error
 
 
+def validate_bitmap_provenance(root: Path, manifest: dict, receipt_path: str) -> None:
+    files = payload_hashes(manifest.get("installed", {}).get("files"), "manifest")
+    metadata = "share/crabc/libc-static.provenance.json"
+    if manifest.get("allocator_backend") != "bitmap":
+        if metadata in files:
+            receipt = load_manifest(root / receipt_path, "allocator provenance")
+            provider = receipt.get("allocator_backend")
+            if isinstance(provider, dict) and provider.get("implementation") == "Crabc Rust bitmap allocator":
+                raise DriverError("bitmap provider differs from the static manifest")
+        return
+    if (metadata not in files or files[metadata] != sha256_file(root / receipt_path)
+            or files.get("usr/lib/libc.a") != sha256_file(root / "usr/lib/libc.a")):
+        raise DriverError("bitmap archive is not bound to the static manifest")
+    receipt = load_manifest(root / receipt_path, "bitmap provenance")
+    graph = receipt.get("dependency_graph")
+    provider = receipt.get("allocator_backend")
+    archive = receipt.get("archive")
+    purity = manifest.get("purity")
+    inputs = purity.get("target_runtime_inputs") if isinstance(purity, dict) else None
+    if (manifest.get("build_profile") != "release"
+            or manifest.get("allocator_lifecycle_test_audit") is not False
+            or not isinstance(inputs, list)
+            or "Crabc Rust bitmap allocator in the selected crabc-libc Rust object" not in inputs
+            or not isinstance(graph, dict) or graph.get("bitmap_allocator_selected") is not True
+            or graph.get("native_allocator_selected") is not False
+            or not isinstance(provider, dict) or provider.get("implementation") != "Crabc Rust bitmap allocator"
+            or receipt.get("allocator_lifecycle_test_audit") is not False
+            or not isinstance(archive, dict) or archive.get("name") != "libc.a"
+            or archive.get("sha256") != files["usr/lib/libc.a"]):
+        raise DriverError("bitmap provider provenance differs from the static archive")
+
+
 def validate_installed_runtime(root: Path, *, architecture: str = "x86_64") -> NativeRuntimeProfile:
     """Fail before source translation if the installed static boundary is absent."""
 
@@ -463,14 +495,20 @@ def validate_installed_runtime(root: Path, *, architecture: str = "x86_64") -> N
         require_regular(root / relative, relative)
     manifest = load_manifest(root / MANIFEST_RELATIVE_PATH, "manifest")
     receipt_path = "share/crabc/crt.provenance.json"
+    allocator_receipt = "share/crabc/libc-static.provenance.json"
     combined_format = "crabc-aarch64-owned-sysroot-v1" if architecture == "aarch64" else COMBINED_SYSROOT_FORMAT
     if manifest.get("format") == combined_format:
         receipt_path = manifest["products"]["static"]["placements"].get(receipt_path)
+        allocator_receipt = manifest["products"]["static"]["placements"].get(allocator_receipt)
         manifest = load_manifest(root / COMBINED_STATIC_MANIFEST, "embedded static manifest")
     if not isinstance(receipt_path, str) or "share/crabc/crt.provenance.json" not in static_product_payload_files(manifest, architecture=architecture):
         raise DriverError("installed CRT provenance is not bound to the static product")
     profile = profile_from_manifest(manifest)
     validate_crt_provenance(root, receipt_path, profile)
+    if manifest.get("allocator_backend") == "bitmap" and not isinstance(allocator_receipt, str):
+        raise DriverError("installed allocator provenance placement is missing")
+    if isinstance(allocator_receipt, str):
+        validate_bitmap_provenance(root, manifest, allocator_receipt)
     return profile
 
 

@@ -27,6 +27,13 @@ spec.loader.exec_module(fixtures)
 
 
 class NativeCommandTests(unittest.TestCase):
+    def test_bitmap_selection_is_explicit_for_both_builds(self):
+        work = ROOT / ".work/x86_64/command-test"
+        commands = preparation.commands(ROOT, work, "bitmap")
+        for label in ("primary", "reproduction"):
+            self.assertEqual(commands[f"{label}-build"][-2:], ["--allocator-backend", "bitmap"])
+        self.assertNotIn("--allocator-backend", preparation.commands(ROOT, work)["primary-build"])
+
     def test_build_commands_select_arm64_without_changing_x86(self):
         work = ROOT / ".work/aarch64/command-test"
         with mock.patch.object(preparation, "native_arch", return_value={"arch": "aarch64"}):

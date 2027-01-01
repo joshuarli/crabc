@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -521,6 +522,64 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                 with self.assertRaises(evidence.ProductEvidenceError):
                     evidence._validate_static_product(self.static)
             self.assertEqual(validate.call_count, 3)
+
+    def test_cached_static_reader_rejects_manifest_mutation(self) -> None:
+        manifest = self.static / "share/crabc/manifest.json"
+        with evidence._reuse_product_validations({self.static}):
+            evidence._validate_static_product(self.static)
+            record = json.loads(manifest.read_text())
+            record["allocator_backend"] = "bitmap"
+            manifest.write_text(json.dumps(record))
+            with self.assertRaises(evidence.ProductEvidenceError):
+                evidence._validate_static_product(self.static)
+
+    def test_bitmap_provenance_binds_provider_and_archive(self) -> None:
+        import crabc_cc_static
+        archive = self.static / "usr/lib/libc.a"
+        path = self.static / "share/crabc/libc-static.provenance.json"
+        receipt = {
+            "archive": {"name": "libc.a", "sha256": digest(archive)},
+            "allocator_backend": {"implementation": "Crabc Rust bitmap allocator"},
+            "allocator_lifecycle_test_audit": False,
+            "dependency_graph": {"bitmap_allocator_selected": True, "native_allocator_selected": False},
+        }
+        self.write_json(path, receipt)
+        manifest = {
+            "allocator_backend": "bitmap", "build_profile": "release", "allocator_lifecycle_test_audit": False,
+            "purity": {"target_runtime_inputs": ["Crabc Rust bitmap allocator in the selected crabc-libc Rust object"]},
+            "installed": {"files": {"usr/lib/libc.a": digest(archive),
+                                    "share/crabc/libc-static.provenance.json": digest(path)}},
+        }
+        crabc_cc_static.validate_bitmap_provenance(self.static, manifest, "share/crabc/libc-static.provenance.json")
+        manifest["allocator_backend"] = "accepted-c"
+        with self.assertRaises(crabc_cc_static.DriverError):
+            crabc_cc_static.validate_bitmap_provenance(self.static, manifest, "share/crabc/libc-static.provenance.json")
+        manifest["allocator_backend"] = "bitmap"
+        receipt["dependency_graph"]["native_allocator_selected"] = True
+        self.write_json(path, receipt)
+        manifest["installed"]["files"]["share/crabc/libc-static.provenance.json"] = digest(path)
+        with self.assertRaises(crabc_cc_static.DriverError):
+            crabc_cc_static.validate_bitmap_provenance(self.static, manifest, "share/crabc/libc-static.provenance.json")
+
+    def test_bitmap_archive_rejects_both_mimalloc_providers(self) -> None:
+        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
+        tools = sysroot / "lib/rustlib" / evidence.TARGET / "bin"
+        archive = self.root / "bitmap.a"
+        source = self.root / "provider.c"
+        obj = self.root / "provider.o"
+        def add(symbol: str) -> None:
+            source.write_text(f"void {symbol}(void) {{}}\n")
+            subprocess.run(["cc", "-c", str(source), "-o", str(obj)], check=True)
+            subprocess.run([str(tools / "llvm-ar"), "q", str(archive), str(obj)], check=True)
+        add("_RNv15crabc_allocator8provider")
+        evidence._audit_bitmap_symbols(tools / "llvm-nm", archive)
+        original = archive.read_bytes()
+        for symbol in ("mi_injected", "_RNv14crabc_mimalloc8injected"):
+            with self.subTest(symbol=symbol):
+                add(symbol)
+                with self.assertRaises(evidence.ProductEvidenceError):
+                    evidence._audit_bitmap_symbols(tools / "llvm-nm", archive)
+                archive.write_bytes(original)
 
     def test_static_product_reader_rejects_a_mismatched_crt_profile(self) -> None:
         path = self.static / "share/crabc/crt.provenance.json"
