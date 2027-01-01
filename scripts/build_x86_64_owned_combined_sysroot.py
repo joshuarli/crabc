@@ -25,6 +25,7 @@ clean builds, packages and extracts one, and runs the product suites.
 from __future__ import annotations
 
 import argparse
+from enum import Enum
 import hashlib
 import io
 import json
@@ -51,6 +52,13 @@ DYNAMIC_STATE = "share/crabc/dynamic-product-state.json"
 DYNAMIC_STATE_SCHEMA = "crabc.x86_64-owned-dynamic-materialization/v1"
 METADATA_PREFIX = "share/crabc/"
 PRODUCTS = ("static", "dynamic")
+
+
+class AllocatorBackend(str, Enum):
+    ACCEPTED_C = "accepted-c"
+    BITMAP = "bitmap"
+
+
 PRODUCT_BUILDERS = {
     "static": "scripts/build_x86_64_owned_sysroot.py",
     "dynamic": "scripts/build_x86_64_owned_dynamic_sysroot.py",
@@ -511,10 +519,12 @@ def compare(first: Path, second: Path) -> None:
     require(first_record == second_record, "independent combined builds differ")
 
 
-def build(output: Path, *, hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict:
+def build(output: Path, *, hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY,
+          allocator_backend: AllocatorBackend = AllocatorBackend.ACCEPTED_C) -> dict:
     """Build both products privately from live source, then compose one tree."""
 
     require(isinstance(hardening_profile, NativeRuntimeProfile), "unknown combined product hardening profile")
+    require(isinstance(allocator_backend, AllocatorBackend), "unknown combined product allocator backend")
     output = output.absolute()
     require(output.resolve() == output and output.is_relative_to(ROOT / ".work"),
             "combined output must be a physical path below checkout .work")
@@ -529,7 +539,8 @@ def build(output: Path, *, hardening_profile: NativeRuntimeProfile = NativeRunti
         with (stage / f"{name}.log").open("xb") as log:
             completed = subprocess.run([sys.executable, "-B", str(ROOT / builder), "--output", str(products[name]),
                                         *(["--architecture", "aarch64"] if ARCH["arch"] == "aarch64" else []),
-                                        "--hardening-profile", hardening_profile.value],
+                                        "--hardening-profile", hardening_profile.value,
+                                        "--allocator-backend", allocator_backend.value],
                                        cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=False)
         require(completed.returncode == 0, f"{name} product build failed; log: {stage / (name + '.log')}")
     composed = stage / "installed"
@@ -544,6 +555,8 @@ def main() -> int:
     build_parser = commands.add_parser("build")
     build_parser.add_argument("output", type=Path)
     build_parser.add_argument("--hardening-profile", type=NativeRuntimeProfile, choices=tuple(NativeRuntimeProfile), default=NativeRuntimeProfile.COMPATIBILITY)
+    build_parser.add_argument("--allocator-backend", type=AllocatorBackend, choices=tuple(AllocatorBackend),
+                              default=AllocatorBackend.ACCEPTED_C, metavar="{accepted-c,bitmap}")
     for name in ("package", "extract", "compare"):
         command = commands.add_parser(name)
         command.add_argument("source", type=Path)
@@ -552,7 +565,8 @@ def main() -> int:
     arguments = parser.parse_args()
     try:
         if arguments.command == "build":
-            build(arguments.output, hardening_profile=arguments.hardening_profile)
+            build(arguments.output, hardening_profile=arguments.hardening_profile,
+                  allocator_backend=arguments.allocator_backend)
         elif arguments.command == "package":
             package(arguments.source, arguments.output)
         elif arguments.command == "extract":
