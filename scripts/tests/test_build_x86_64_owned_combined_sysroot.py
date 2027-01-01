@@ -25,7 +25,7 @@ HEADER = b"/* owned header */\n"
 
 class CombinedSysrootCompositionTests(unittest.TestCase):
     def setUp(self):
-        temporary_root = ROOT / ".work/x86_64/tmp"
+        temporary_root = ROOT / ".work/tmp"
         temporary_root.mkdir(parents=True, exist_ok=True)
         self.temporary = tempfile.TemporaryDirectory(dir=temporary_root)
         self.addCleanup(self.temporary.cleanup)
@@ -51,7 +51,7 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
             "share/crabc/crt.provenance.json": (b"dynamic crt producer", 0o644),
             "share/crabc/dynamic-product-state.json": (
                 json.dumps({"schema": "crabc.x86_64-owned-dynamic-materialization/v1",
-                            "source_sha256": self.source_sha256}).encode(), 0o644),
+                            "source_sha256": self.source_sha256, "allocator_backend": "accepted-c"}).encode(), 0o644),
         }, symlinks={"lib/ld-musl-x86_64.so.1": "ld-crabc-x86_64.so.1"})
 
     def product(self, name: str, files: dict[str, tuple[bytes, int]], symlinks=None) -> Path:
@@ -71,6 +71,7 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         if name == "static":
             manifest["installed"] = {"files": files}
             manifest["source_sha256"] = self.source_sha256
+            manifest["allocator_backend"] = "accepted-c"
         else:
             manifest["files"] = files
             manifest["symlinks"] = symlinks or {}
@@ -83,22 +84,33 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         return output
 
     def test_build_passes_the_same_explicit_allocator_to_both_producers(self):
-        for architecture, backend in (("x86_64", combined.AllocatorBackend.BITMAP),
-                                      ("aarch64", combined.AllocatorBackend.ACCEPTED_C)):
-            with self.subTest(architecture=architecture):
+        for architecture, backend, profile in (
+            ("x86_64", combined.AllocatorBackend.ACCEPTED_C, combined.NativeRuntimeProfile.COMPATIBILITY),
+            ("x86_64", combined.AllocatorBackend.BITMAP, combined.NativeRuntimeProfile.COMPATIBILITY),
+            ("aarch64", combined.AllocatorBackend.ACCEPTED_C, combined.NativeRuntimeProfile.COMPATIBILITY),
+            ("aarch64", combined.AllocatorBackend.BITMAP, combined.NativeRuntimeProfile.COMPATIBILITY),
+            ("aarch64", combined.AllocatorBackend.BITMAP, combined.NativeRuntimeProfile.HARDENED),
+        ):
+            with self.subTest(architecture=architecture, backend=backend, profile=profile):
                 commands = []
                 def run(command, **_):
                     commands.append(command)
                     return mock.Mock(returncode=0)
-                with mock.patch.object(combined, "ARCH", {"arch": architecture}), \
+                with mock.patch.object(combined, "ROOT", self.root), \
+                     mock.patch.object(combined, "ARCH", {"arch": architecture}), \
                      mock.patch.object(combined.subprocess, "run", side_effect=run), \
                      mock.patch.object(combined, "compose", return_value={}), \
                      mock.patch.object(combined.shared_package, "publish_noreplace"):
-                    combined.build(self.root / architecture, allocator_backend=backend)
+                    combined.build(self.root / ".work" / architecture / backend.value / profile.value,
+                                   allocator_backend=backend, hardening_profile=profile)
                 self.assertEqual(len(commands), 2)
                 for command in commands:
                     index = command.index("--allocator-backend")
                     self.assertEqual(command[index + 1], backend.value)
+                    self.assertEqual(command[command.index("--hardening-profile") + 1], profile.value)
+                    self.assertEqual("--architecture" in command, architecture == "aarch64")
+                    if architecture == "aarch64":
+                        self.assertEqual(command[command.index("--architecture") + 1], "aarch64")
 
     def test_build_rejects_unknown_allocator_before_creating_state(self):
         output = self.root / "unknown"
@@ -106,18 +118,18 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
             combined.build(output, allocator_backend="other")
         self.assertFalse((self.root / "unknown.build").exists())
 
-    def test_aarch64_bitmap_build_fails_before_creating_state_or_running_producers(self):
+    def test_aarch64_rejects_staging_outside_its_native_work_root(self):
         output = self.root / "arm-bitmap"
         with mock.patch.object(combined, "ARCH", {"arch": "aarch64"}), \
              mock.patch.object(combined.subprocess, "run") as run:
-            with self.assertRaisesRegex(combined.CompositionError, "aarch64.*bitmap"):
+            with self.assertRaisesRegex(combined.CompositionError, r"aarch64.*\.work/aarch64"):
                 combined.build(output, allocator_backend=combined.AllocatorBackend.BITMAP)
         run.assert_not_called()
         self.assertFalse(output.exists())
         self.assertFalse((self.root / "arm-bitmap.build").exists())
 
     def test_cli_offers_only_supported_backends_for_each_architecture(self):
-        for architecture, backend in (("x86_64", "bitmap"), ("aarch64", "accepted-c")):
+        for architecture, backend in (("x86_64", "bitmap"), ("aarch64", "accepted-c"), ("aarch64", "bitmap")):
             with self.subTest(architecture=architecture), \
                  mock.patch.object(combined, "ARCH", {"arch": architecture}), \
                  mock.patch.object(combined, "build") as build, \
@@ -128,28 +140,81 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         with mock.patch.object(combined, "ARCH", {"arch": "aarch64"}), \
              mock.patch.object(combined, "build") as build, \
              mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"),
-                                            "--allocator-backend", "bitmap"]), \
+                                            "--allocator-backend", "native-shadow"]), \
              contextlib.redirect_stderr(io.StringIO()) as errors:
             with self.assertRaises(SystemExit) as exit_status:
                 combined.main()
             self.assertEqual(exit_status.exception.code, 2)
             self.assertIn("accepted-c", errors.getvalue())
             build.assert_not_called()
+        for architecture in ("x86_64", "aarch64"):
+            with self.subTest(architecture=architecture), \
+                 mock.patch.object(combined, "ARCH", {"arch": architecture}), \
+                 mock.patch.object(combined, "build") as build, \
+                 mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product")]):
+                self.assertEqual(combined.main(), 0)
+                self.assertIs(build.call_args.kwargs["allocator_backend"], combined.AllocatorBackend.ACCEPTED_C)
+            with self.subTest(architecture=architecture, profile="hardened"), \
+                 mock.patch.object(combined, "ARCH", {"arch": architecture}), \
+                 mock.patch.object(combined, "build") as build, \
+                 mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"),
+                                                "--allocator-backend", "bitmap", "--hardening-profile", "hardened"]):
+                self.assertEqual(combined.main(), 0)
+                self.assertIs(build.call_args.kwargs["hardening_profile"], combined.NativeRuntimeProfile.HARDENED)
+                self.assertIs(build.call_args.kwargs["allocator_backend"], combined.AllocatorBackend.BITMAP)
+        for arguments in (["--allocator-backend"], ["--hardening-profile"],
+                          ["--hardening-profile", "unsupported"], ["--profile", "debug"]):
+            with self.subTest(arguments=arguments), \
+                 mock.patch.object(combined, "build") as build, \
+                 mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"), *arguments]), \
+                 contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as exit_status:
+                    combined.main()
+                self.assertEqual(exit_status.exception.code, 2)
+                build.assert_not_called()
 
     def test_bitmap_and_c_products_cannot_be_composed(self):
         state = {"schema": combined.DYNAMIC_STATE_SCHEMA, "source_sha256": self.source_sha256,
-                 "allocator_backend": "bitmap"}
-        dynamic = {"hardening_profile": "compatibility"}
+                 "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False}
+        dynamic = {"hardening_profile": "compatibility", "build_profile": "release"}
         static = {"hardening_profile": "compatibility", "source_sha256": self.source_sha256,
-                  "allocator_backend": "bitmap"}
+                  "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
+                  "build_profile": "release"}
         combined.require_matching_source_seals(static, dynamic, json.dumps(state).encode())
         for static_backend, dynamic_backend in (("bitmap", "accepted-c"), ("accepted-c", "bitmap")):
             with self.subTest(static=static_backend, dynamic=dynamic_backend):
                 with self.assertRaises(combined.CompositionError):
                     combined.require_matching_source_seals({**static, "allocator_backend": static_backend},
                                                           dynamic, json.dumps({**state, "allocator_backend": dynamic_backend}).encode())
+        with self.assertRaisesRegex(combined.CompositionError, "unknown product allocator"):
+            combined.require_matching_source_seals({**static, "allocator_backend": "other"}, dynamic,
+                                                  json.dumps({**state, "allocator_backend": "other"}).encode())
+        with self.assertRaisesRegex(combined.CompositionError, "allocator backend is missing"):
+            combined.require_matching_source_seals({k: v for k, v in static.items() if k != "allocator_backend"},
+                                                  dynamic, json.dumps({k: v for k, v in state.items()
+                                                                       if k != "allocator_backend"}).encode())
+        for absent in ("allocator_backend", "allocator_lifecycle_test_audit", "build_profile"):
+            with self.subTest(missing_static=absent), self.assertRaises(combined.CompositionError):
+                combined.require_matching_source_seals({k: v for k, v in static.items() if k != absent},
+                                                      dynamic, json.dumps(state).encode())
+        for absent in ("allocator_backend", "allocator_lifecycle_test_audit"):
+            with self.subTest(missing_dynamic=absent), self.assertRaises(combined.CompositionError):
+                combined.require_matching_source_seals(static, dynamic,
+                                                      json.dumps({k: v for k, v in state.items() if k != absent}).encode())
+        with self.assertRaises(combined.CompositionError):
+            combined.require_matching_source_seals(static, {"hardening_profile": "compatibility"}, json.dumps(state).encode())
+        for audit in (True, 0, None):
+            with self.subTest(audit=audit), self.assertRaises(combined.CompositionError):
+                combined.require_matching_source_seals(static, dynamic,
+                                                      json.dumps({**state, "allocator_lifecycle_test_audit": audit}).encode())
 
     def test_arm64_composition_binds_sources_and_restores_loader_hard_link(self):
+        self.check_arm64_composition("accepted-c")
+
+    def test_arm64_bitmap_composition_binds_sources_and_restores_loader_hard_link(self):
+        self.check_arm64_composition("bitmap")
+
+    def check_arm64_composition(self, backend):
         loader = self.dynamic / "lib/ld-crabc-aarch64.so.1"
         (self.dynamic / "lib/ld-musl-x86_64.so.1").unlink()
         (self.dynamic / "lib/ld-crabc-x86_64.so.1").unlink()
@@ -159,7 +224,7 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         (self.dynamic / "lib/libc.musl-aarch64.so.1").symlink_to("../usr/lib/libc.so")
         state_path = self.dynamic / "share/crabc/dynamic-product-state.json"
         state = json.loads(state_path.read_text())
-        state.update(allocator_backend="accepted-c", allocator_lifecycle_test_audit=False)
+        state.update(allocator_backend=backend, allocator_lifecycle_test_audit=False)
         state_path.write_text(json.dumps(state))
         formats = {"static": "crabc-aarch64-owned-static-sysroot-v1",
                    "dynamic": "crabc-aarch64-owned-dynamic-sysroot-v1"}
@@ -174,7 +239,7 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
                 manifest["sealed_static_driver"] = {"format": "crabc-aarch64-sealed-static-driver-v1",
                     "path": "bin/crabc-cc", "status": "planned-owned-static-product-seed-not-family-completion-not-public-support",
                     "modes": combined.NativeRuntimeProfile.COMPATIBILITY.static_modes}
-                manifest["allocator_backend"] = "accepted-c"
+                manifest["allocator_backend"] = backend
                 manifest["allocator_lifecycle_test_audit"] = False
             else:
                 manifest["files"] = files
@@ -192,6 +257,14 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
             files, links = crabc_cc_static.combined_manifest_payload(output, record, architecture="aarch64")
             self.assertEqual(files, record["files"])
             self.assertEqual(links, combined.NativeRuntimeProfile.COMPATIBILITY.aliases_for_architecture("aarch64"))
+            archive = self.root / "combined-arm.tar"
+            extracted = self.root / "extracted-arm"
+            combined.package(output, archive)
+            combined.extract(archive, extracted)
+            combined.compare(output, extracted)
+            self.assertTrue(os.path.samefile(extracted / "lib/ld-crabc-aarch64.so.1",
+                                             extracted / "usr/lib/libc.so"))
+            self.assertEqual(os.readlink(extracted / "lib/libc.musl-aarch64.so.1"), "../usr/lib/libc.so")
             state = output / record["products"]["dynamic"]["placements"]["share/crabc/dynamic-product-state.json"]
             changed = json.loads(state.read_text())
             changed["source_sha256"] = "f" * 64
@@ -316,6 +389,8 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
             ("extra-field", {**state, "source_sha256": self.source_sha256}, static),
             ("unknown-backend", {**state, "allocator_backend": "other"},
              {**static, "allocator_backend": "other"}),
+            ("bitmap-debug", {**state, "allocator_backend": "bitmap"},
+             {**static, "allocator_backend": "bitmap"}),
             ("non-string-backend", {**state, "allocator_backend": ["accepted-c"]},
              {**static, "allocator_backend": ["accepted-c"]}),
             ("integer-audit", {**state, "allocator_lifecycle_test_audit": 0},

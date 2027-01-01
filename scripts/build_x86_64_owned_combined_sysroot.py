@@ -56,8 +56,6 @@ PRODUCTS = ("static", "dynamic")
 
 
 def supported_allocator_backends() -> tuple[AllocatorBackend, ...]:
-    if ARCH["arch"] == "aarch64":
-        return (AllocatorBackend.ACCEPTED_C,)
     return (AllocatorBackend.ACCEPTED_C, AllocatorBackend.BITMAP)
 
 
@@ -177,9 +175,26 @@ def require_matching_source_seals(static_manifest: dict, dynamic_manifest: dict,
             and all(character in "0123456789abcdef" for character in dynamic_source),
             "dynamic product source seal is missing or invalid")
     require(static_source == dynamic_source, "static and dynamic product source seals differ")
+    try:
+        for record in (static_manifest, dynamic_state):
+            AllocatorBackend(record["allocator_backend"])
+    except KeyError as error:
+        raise CompositionError("product allocator backend is missing") from error
+    except (ValueError, TypeError) as error:
+        raise CompositionError("unknown product allocator backend") from error
+    if AllocatorBackend.BITMAP.value in (static_manifest.get("allocator_backend"),
+                                         dynamic_state.get("allocator_backend")):
+        require(static_manifest.get("allocator_backend") == AllocatorBackend.BITMAP.value
+                and dynamic_state.get("allocator_backend") == AllocatorBackend.BITMAP.value
+                and static_manifest.get("build_profile") == "release"
+                and dynamic_manifest.get("build_profile") == "release"
+                and static_manifest.get("allocator_lifecycle_test_audit") is False
+                and dynamic_state.get("allocator_lifecycle_test_audit") is False,
+                "bitmap product configuration is missing or differs")
     # All four entry modes share one allocator and one instrumentation contract.
-    for field, default in (("allocator_backend", "accepted-c"), ("build_profile", "release"),
-                           ("allocator_lifecycle_test_audit", False)):
+    require(static_manifest["allocator_backend"] == dynamic_state["allocator_backend"],
+            "static and dynamic product configuration differs: allocator_backend")
+    for field, default in (("build_profile", "release"), ("allocator_lifecycle_test_audit", False)):
         require(static_manifest.get(field, default) == dynamic_state.get(field, default),
                 f"static and dynamic product configuration differs: {field}")
 
@@ -532,6 +547,9 @@ def build(output: Path, *, hardening_profile: NativeRuntimeProfile = NativeRunti
     output = output.absolute()
     require(output.resolve() == output and output.is_relative_to(ROOT / ".work"),
             "combined output must be a physical path below checkout .work")
+    if ARCH["arch"] == "aarch64":
+        require(output.is_relative_to(ROOT / ".work" / "aarch64"),
+                "aarch64 combined output must remain below checkout .work/aarch64")
     require(not output.exists() and not output.is_symlink(), "combined output already exists")
     stage = output.parent / (output.name + ".build")
     require(not stage.exists() and not stage.is_symlink(), "combined build state already exists")
