@@ -36,6 +36,27 @@ PINNED_CDYLIB_EXPORT_SCRIPT_SHA256 = "5ffdc0a045a216d75978a24d62fee6494ab9d46936
 
 
 class OwnedRustLinkContract(unittest.TestCase):
+    def test_final_elf_requires_one_nonexecuting_stack_segment(self):
+        prefix = "  GNU_STACK 0x0 0x0 0x0 0x0 0x0 "
+        accepted = prefix + "RW 0x10"
+        linker._require_nonexecuting_stack(accepted)
+        linker._require_nonexecuting_stack(prefix + "R W 0x10")
+        for rejected in ("", prefix + "RWE 0x10", prefix + "RW E 0x10",
+                         prefix + "0x10", accepted + "\n" + accepted):
+            with self.subTest(rejected=rejected):
+                with self.assertRaisesRegex(linker.LinkError, "non-executable RW GNU_STACK"):
+                    linker._require_nonexecuting_stack(rejected)
+
+    def test_final_elf_check_rejects_executable_stack_from_readelf(self):
+        segments = (
+            "  GNU_STACK 0x0 0x0 0x0 0x0 0x0 RWE 0x10\n"
+            "  GNU_EH_FRAME 0x0\n"
+            "  GNU_RELRO 0x0\n"
+        )
+        with patch.object(linker, "run", side_effect=["", segments]):
+            with self.assertRaisesRegex(linker.LinkError, "non-executable RW GNU_STACK"):
+                linker._elf_facts(Path("consumer"), "static", "pie")
+
     def test_lto_materialization_preserves_rust_inputs_and_plugin_settings(self):
         command = linker.lto_materialization_command(
             Path("/pinned/ld.lld"), [Path("/owned/consumer.o")], [Path("/owned/libstd.rlib")],

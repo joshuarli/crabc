@@ -951,9 +951,20 @@ def validate_trace(trace: str, admitted: set[Path], audited_rust_archives: froze
             raise LinkError(f"link trace admits ambient native runtime: {line}")
 
 
+def _require_nonexecuting_stack(segments: str) -> None:
+    """Check the final ELF, not only the linker's -z noexecstack option."""
+    rows = [
+        fields for line in segments.splitlines()
+        if (fields := line.split()) and fields[0] == "GNU_STACK"
+    ]
+    if len(rows) != 1 or "".join(rows[0][6:-1]) != "RW":
+        raise LinkError("owned Rust ELF requires one non-executable RW GNU_STACK segment")
+
+
 def _elf_facts(output: Path, mode: str, rust_mode: str, application_needed: tuple[str, ...] = ()) -> tuple[str, str]:
     dynamic = run(["readelf", "-dW", output])
     segments = run(["readelf", "-lW", output])
+    _require_nonexecuting_stack(segments)
     if "GNU_EH_FRAME" not in segments or "GNU_RELRO" not in segments:
         raise LinkError("owned Rust executable lacks EH-frame header or RELRO")
     if rust_mode == "shared":
