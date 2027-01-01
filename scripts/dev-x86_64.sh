@@ -523,7 +523,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-dynamic-pthread-exit  test installed dynamic main and last pthread exit
   owned-dynamic-fork  test installed loader, TLS and pthread fork transactions
   runtime-private-facades [DYNAMIC_SYSROOT]  run crabc-rs RuntimeV1 dl/thread/cfile facades through an installed dynamic product
-  materialized-dynamic-sysroot [--work NEW_DIR [--prepare] [--allocator-backend accepted-c|native-shadow]]  build and test the installed initial-graph shared runtime
+  materialized-dynamic-sysroot [--work NEW_DIR [--prepare] [--allocator-backend accepted-c|native-shadow|bitmap]]  build and test the installed initial-graph shared runtime
   materialized-dynamic-sysroot --resume WORK --next|--case PRODUCT CASE|--finish  resume one validated dynamic product case or finish its receipt
   crt-object-bundle  stage and audit the private five-object x86 Rust CRT bundle
   unwinder-build  build and audit the pinned standalone Rust unwind archive (not runtime qualification)
@@ -8389,7 +8389,7 @@ PY
                 materialized_dynamic_work="$(translate_owned_posix_product "$2" fresh-output)" || exit 2
                 case "$4" in
                     accepted-c) ;;
-                    native-shadow) materialized_allocator_arguments=(--allocator-backend native-shadow) ;;
+                    native-shadow|bitmap) materialized_allocator_arguments=(--allocator-backend "$4") ;;
                     *) fail "unsupported materialized dynamic allocator backend: $4" ;;
                 esac
                 materialized_dynamic_arguments=(--work "$materialized_dynamic_work" "${materialized_allocator_arguments[@]}")
@@ -8399,7 +8399,7 @@ PY
                     materialized_dynamic_work="$(translate_owned_posix_product "$2" fresh-output)" || exit 2
                     case "$5" in
                         accepted-c) ;;
-                        native-shadow) materialized_allocator_arguments=(--allocator-backend native-shadow) ;;
+                        native-shadow|bitmap) materialized_allocator_arguments=(--allocator-backend "$5") ;;
                         *) fail "unsupported materialized dynamic allocator backend: $5" ;;
                     esac
                     materialized_dynamic_arguments=(--work "$materialized_dynamic_work" --prepare "${materialized_allocator_arguments[@]}")
