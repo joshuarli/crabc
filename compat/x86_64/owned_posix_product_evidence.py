@@ -1090,7 +1090,9 @@ def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | Non
     if not bitmap_claim and not release_state:
         _audit_dynamic_provider(root, files, False)
         return
-    if not bitmap_claim and (state.backend != provenance.backend or state.audit is not provenance.audit):
+    if not bitmap_claim and (state.backend is None or state.audit is None
+            or provenance.backend is None or provenance.audit is None
+            or state.backend != provenance.backend or state.audit is not provenance.audit):
         _fail("dynamic allocator provider provenance differs")
     if bitmap_claim and (manifest.get("build_profile") != "release"
             or state.schema != "crabc.x86_64-owned-dynamic-materialization/v1"

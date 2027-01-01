@@ -747,6 +747,44 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         with self.assertRaises(evidence.ProductEvidenceError):
             evidence._validate_dynamic_product(self.dynamic)
 
+    def test_release_materialization_requires_complete_allocator_pair(self) -> None:
+        product = self.dynamic
+        state_path = product / "share/crabc/dynamic-product-state.json"
+        provenance_path = product / "share/crabc/libc-shared.provenance.json"
+        tools_path = product / "share/crabc/producer-tools.json"
+        library = product / "usr/lib/libc.so"
+        loader = product / evidence.INTERPRETER.lstrip("/")
+        state = {"schema": "crabc.x86_64-owned-dynamic-materialization/v1",
+                 "allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": False}
+        provenance = {"allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": False}
+
+        def validate(state_record, provenance_record):
+            self.write_json(provenance_path, provenance_record)
+            state_record = dict(state_record)
+            state_record["payload_files"] = {str(path.relative_to(product)): digest(path)
+                                             for path in (library, loader, provenance_path, tools_path)}
+            self.write_json(state_path, state_record)
+            manifest = {"build_profile": "release", "hardening_profile": "compatibility",
+                        "files": self.payload_manifest(product)}
+            evidence._validate_dynamic_allocator(product, manifest, None)
+
+        validate(state, provenance)
+        for key in ("allocator_backend", "allocator_lifecycle_test_audit"):
+            for missing in ("state", "provenance", "both"):
+                with self.subTest(key=key, missing=missing):
+                    state_record, provenance_record = dict(state), dict(provenance)
+                    if missing in ("state", "both"):
+                        del state_record[key]
+                    if missing in ("provenance", "both"):
+                        del provenance_record[key]
+                    with self.assertRaises(evidence.ProductEvidenceError):
+                        validate(state_record, provenance_record)
+            for invalid in (None, 0):
+                with self.subTest(key=key, invalid=invalid):
+                    with self.assertRaises(evidence.ProductEvidenceError):
+                        validate(state | {key: invalid}, provenance | {key: invalid})
+        validate({"schema": "legacy"}, {})
+
     def test_bitmap_dynamic_provider_and_cached_inputs_are_bound(self) -> None:
         product = self.dynamic
         state_path = product / "share/crabc/dynamic-product-state.json"
