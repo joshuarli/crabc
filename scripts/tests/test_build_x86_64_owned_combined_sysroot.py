@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import contextlib
 import io
 import json
 import os
@@ -82,24 +83,58 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         return output
 
     def test_build_passes_the_same_explicit_allocator_to_both_producers(self):
-        commands = []
-        def run(command, **_):
-            commands.append(command)
-            return mock.Mock(returncode=0)
-        with mock.patch.object(combined.subprocess, "run", side_effect=run), \
-             mock.patch.object(combined, "compose", return_value={}), \
-             mock.patch.object(combined.shared_package, "publish_noreplace"):
-            combined.build(self.root / "product", allocator_backend=combined.AllocatorBackend.BITMAP)
-        self.assertEqual(len(commands), 2)
-        for command in commands:
-            index = command.index("--allocator-backend")
-            self.assertEqual(command[index + 1], "bitmap")
+        for architecture, backend in (("x86_64", combined.AllocatorBackend.BITMAP),
+                                      ("aarch64", combined.AllocatorBackend.ACCEPTED_C)):
+            with self.subTest(architecture=architecture):
+                commands = []
+                def run(command, **_):
+                    commands.append(command)
+                    return mock.Mock(returncode=0)
+                with mock.patch.object(combined, "ARCH", {"arch": architecture}), \
+                     mock.patch.object(combined.subprocess, "run", side_effect=run), \
+                     mock.patch.object(combined, "compose", return_value={}), \
+                     mock.patch.object(combined.shared_package, "publish_noreplace"):
+                    combined.build(self.root / architecture, allocator_backend=backend)
+                self.assertEqual(len(commands), 2)
+                for command in commands:
+                    index = command.index("--allocator-backend")
+                    self.assertEqual(command[index + 1], backend.value)
 
     def test_build_rejects_unknown_allocator_before_creating_state(self):
         output = self.root / "unknown"
         with self.assertRaises(combined.CompositionError):
             combined.build(output, allocator_backend="other")
         self.assertFalse((self.root / "unknown.build").exists())
+
+    def test_aarch64_bitmap_build_fails_before_creating_state_or_running_producers(self):
+        output = self.root / "arm-bitmap"
+        with mock.patch.object(combined, "ARCH", {"arch": "aarch64"}), \
+             mock.patch.object(combined.subprocess, "run") as run:
+            with self.assertRaisesRegex(combined.CompositionError, "aarch64.*bitmap"):
+                combined.build(output, allocator_backend=combined.AllocatorBackend.BITMAP)
+        run.assert_not_called()
+        self.assertFalse(output.exists())
+        self.assertFalse((self.root / "arm-bitmap.build").exists())
+
+    def test_cli_offers_only_supported_backends_for_each_architecture(self):
+        for architecture, backend in (("x86_64", "bitmap"), ("aarch64", "accepted-c")):
+            with self.subTest(architecture=architecture), \
+                 mock.patch.object(combined, "ARCH", {"arch": architecture}), \
+                 mock.patch.object(combined, "build") as build, \
+                 mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"),
+                                                "--allocator-backend", backend]):
+                self.assertEqual(combined.main(), 0)
+                self.assertEqual(build.call_args.kwargs["allocator_backend"].value, backend)
+        with mock.patch.object(combined, "ARCH", {"arch": "aarch64"}), \
+             mock.patch.object(combined, "build") as build, \
+             mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"),
+                                            "--allocator-backend", "bitmap"]), \
+             contextlib.redirect_stderr(io.StringIO()) as errors:
+            with self.assertRaises(SystemExit) as exit_status:
+                combined.main()
+            self.assertEqual(exit_status.exception.code, 2)
+            self.assertIn("accepted-c", errors.getvalue())
+            build.assert_not_called()
 
     def test_bitmap_and_c_products_cannot_be_composed(self):
         state = {"schema": combined.DYNAMIC_STATE_SCHEMA, "source_sha256": self.source_sha256,
