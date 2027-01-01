@@ -657,11 +657,13 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             "usr/lib/libcrabc-builtins.a",
         ):
             payload = relative.encode()
+            if relative == "share/crabc/dynamic-product-state.json":
+                payload = b'{"allocator_backend": "accepted-c"}'
+            if relative == "usr/lib/libc.so":
+                payload = Path("/bin/true").read_bytes()
             if evidence.ARCH == "aarch64" and relative in {"usr/lib/crt1.o", "usr/lib/Scrt1.o", "usr/lib/crti.o", "usr/lib/crtn.o"}:
                 payload = bytearray(sealed_elf("static"))
                 struct.pack_into("<H", payload, 16, 1)
-            elif evidence.ARCH == "aarch64" and relative == "usr/lib/libc.so":
-                payload = sealed_elf("pie")
             self.put(str(product.relative_to(self.root) / relative), payload)
         if evidence.ARCH == "aarch64":
             loader = product / evidence.INTERPRETER.lstrip("/")
@@ -685,7 +687,10 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         alias.symlink_to(f"ld-crabc-{evidence.ARCH}.so.1")
         if evidence.ARCH == "aarch64":
             (product / "lib/libc.musl-aarch64.so.1").symlink_to("../usr/lib/libc.so")
-        self.write_json(product / "share/crabc/producer-tools.json", {"schema": 1, **self.compiler_tools})
+        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
+        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
+        self.write_json(product / "share/crabc/producer-tools.json", {"schema": 1, **self.compiler_tools,
+            "llvm_target_tools": {"llvm-nm": {"path": str(nm), "sha256": digest(nm)}}})
         manifest = {
             "schema": 1,
             "format": evidence.DYNAMIC_PRODUCT_FORMAT,
@@ -706,6 +711,124 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         self.refresh_dynamic_manifest()
         with self.assertRaises(evidence.ProductEvidenceError):
             evidence._validate_dynamic_product(self.dynamic)
+
+    def test_bitmap_dynamic_provider_and_cached_inputs_are_bound(self) -> None:
+        product = self.dynamic
+        state_path = product / "share/crabc/dynamic-product-state.json"
+        provenance_path = product / "share/crabc/libc-shared.provenance.json"
+        library = product / "usr/lib/libc.so"
+        loader = product / evidence.INTERPRETER.lstrip("/")
+        loader.write_bytes(library.read_bytes())
+        loader_receipt = product / "share/crabc/loader.provenance.json"
+        record = json.loads(loader_receipt.read_text())
+        record["artifact"]["sha256"] = digest(loader)
+        self.write_json(loader_receipt, record)
+        tools_path = product / "share/crabc/producer-tools.json"
+        tools = json.loads(tools_path.read_text())
+        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
+        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
+        tools["llvm_target_tools"] = {"llvm-nm": {"path": str(nm), "sha256": digest(nm)}}
+        self.write_json(tools_path, tools)
+        provenance = {"allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
+                      "dependency_graph": {"bitmap_allocator_selected": True, "native_allocator_selected": False},
+                      "accepted_allocator": None, "allocator_flags": [],
+                      "shared_mimalloc_hidden_exports": {"status": "not-selected-bitmap"}}
+        self.write_json(provenance_path, provenance)
+        state = {"schema": "crabc.x86_64-owned-dynamic-materialization/v1",
+                 "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
+                 "payload_files": {str(path.relative_to(product)): digest(path)
+                                   for path in (library, loader, provenance_path, tools_path)}}
+        self.write_json(state_path, state)
+        self.refresh_dynamic_manifest()
+        with mock.patch.object(evidence, "_audit_dynamic_bitmap_symbols") as audit:
+            with evidence._reuse_product_validations({product}):
+                evidence._validate_dynamic_product(product)
+                evidence._validate_dynamic_product(product)
+                self.assertEqual(audit.call_count, 1)
+                for path in (library, loader, state_path, provenance_path, tools_path):
+                    with self.subTest(path=path):
+                        original = path.read_bytes()
+                        path.write_bytes(original + b"mutated")
+                        with self.assertRaises(evidence.ProductEvidenceError):
+                            evidence._validate_dynamic_product(product)
+                        path.write_bytes(original)
+            provenance["allocator_backend"] = "accepted-c"
+            self.write_json(provenance_path, provenance)
+            state["payload_files"]["share/crabc/libc-shared.provenance.json"] = digest(provenance_path)
+            self.write_json(state_path, state)
+            self.refresh_dynamic_manifest()
+            with self.assertRaises(evidence.ProductEvidenceError):
+                evidence._validate_dynamic_product(product)
+            provenance["allocator_backend"] = "bitmap"
+            self.write_json(provenance_path, provenance)
+            state["payload_files"]["share/crabc/libc-shared.provenance.json"] = digest(provenance_path)
+            self.write_json(state_path, state)
+            self.refresh_dynamic_manifest()
+            manifest = json.loads((product / "share/crabc/manifest.json").read_text())
+            placements = {}
+            for path in (state_path, provenance_path, tools_path):
+                relative = path.relative_to(product).as_posix()
+                destination = product / "share/crabc/dynamic" / path.name
+                destination.parent.mkdir(exist_ok=True)
+                path.rename(destination)
+                placements[relative] = destination.relative_to(product).as_posix()
+            combined = {"products": {"dynamic": {"placements": placements}}}
+            evidence._validate_dynamic_allocator(product, manifest, combined)
+            destination = product / placements["share/crabc/libc-shared.provenance.json"]
+            destination.write_bytes(b"mutated")
+            with self.assertRaises(evidence.ProductEvidenceError):
+                evidence._validate_dynamic_allocator(product, manifest, combined)
+
+    def test_dynamic_bitmap_symbols_reject_mixed_definitions_and_imports(self) -> None:
+        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
+        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
+        source = self.root / "allocator.c"
+        library = self.root / "allocator.so"
+        def build(extra: str) -> None:
+            source.write_text("void _RNv15crabc_allocator8provider(void) {}\n" + extra)
+            subprocess.run(["cc", "-shared", "-fPIC", str(source), "-o", str(library)], check=True)
+        build("")
+        evidence._audit_dynamic_bitmap_symbols(nm, library)
+        with self.assertRaises(evidence.ProductEvidenceError):
+            evidence._reject_unclaimed_bitmap_symbols(nm, library)
+        for extra in ("void mi_injected(void) {}\n",
+                      "void _RNv14crabc_mimalloc8injected(void) {}\n",
+                      "extern void mi_external(void); void invoke(void) { mi_external(); }\n"):
+            with self.subTest(extra=extra):
+                build(extra)
+                with self.assertRaises(evidence.ProductEvidenceError):
+                    evidence._audit_dynamic_bitmap_symbols(nm, library)
+
+    def test_legacy_dynamic_without_allocator_records_rejects_unclaimed_bitmap(self) -> None:
+        product = self.dynamic
+        state = product / "share/crabc/dynamic-product-state.json"
+        state.unlink()
+        tools_path = product / "share/crabc/producer-tools.json"
+        tools = json.loads(tools_path.read_text())
+        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
+        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
+        tools["llvm_target_tools"] = {"llvm-nm": {"path": str(nm), "sha256": digest(nm)}}
+        self.write_json(tools_path, tools)
+        source = self.root / "legacy.c"
+        library = product / "usr/lib/libc.so"
+        def build(symbol: str) -> None:
+            source.write_text(f"void {symbol}(void) {{}}\n")
+            subprocess.run(["cc", "-shared", "-fPIC", str(source), "-o", str(library)], check=True)
+            self.refresh_dynamic_manifest()
+        build("legacy_provider")
+        evidence._validate_dynamic_product(product)
+        build("_RNv15crabc_allocator8provider")
+        with self.assertRaises(evidence.ProductEvidenceError):
+            evidence._validate_dynamic_product(product)
+        self.write_json(state, {"allocator_backend": "accepted-c"})
+        self.refresh_dynamic_manifest()
+        with self.assertRaises(evidence.ProductEvidenceError):
+            evidence._validate_dynamic_product(product)
+        state.unlink()
+        self.write_json(product / "share/crabc/libc-shared.provenance.json", {"allocator_backend": "accepted-c"})
+        self.refresh_dynamic_manifest()
+        with self.assertRaises(evidence.ProductEvidenceError):
+            evidence._validate_dynamic_product(product)
 
     def test_dynamic_product_reader_rejects_a_mismatched_loader_profile(self) -> None:
         path = self.dynamic / "share/crabc/loader.provenance.json"
@@ -1344,6 +1467,58 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                 self.assertEqual(manifest, root / "share/crabc/manifest.json")
                 # The installed roster is the whole combined tree.
                 self.assertEqual(files, json.loads(manifest.read_text(encoding="utf-8"))["files"])
+
+    def test_combined_bitmap_dynamic_rechecks_relocated_provenance(self) -> None:
+        root = self.combined_product()
+        top_path = root / "share/crabc/manifest.json"
+        dynamic_path = root / "share/crabc/dynamic/manifest.json"
+        top = json.loads(top_path.read_text())
+        dynamic = json.loads(dynamic_path.read_text())
+        placements = top["products"]["dynamic"]["placements"]
+        def placed(name: str) -> Path:
+            return root / placements[name]
+        library = root / "usr/lib/libc.so"
+        loader = root / evidence.INTERPRETER.lstrip("/")
+        loader.write_bytes(library.read_bytes())
+        loader_receipt = placed("share/crabc/loader.provenance.json")
+        loader_record = json.loads(loader_receipt.read_text())
+        loader_record["artifact"]["sha256"] = digest(loader)
+        self.write_json(loader_receipt, loader_record)
+        tools_path = placed("share/crabc/producer-tools.json")
+        tools = json.loads(tools_path.read_text())
+        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
+        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
+        tools["llvm_target_tools"] = {"llvm-nm": {"path": str(nm), "sha256": digest(nm)}}
+        self.write_json(tools_path, tools)
+        provenance_name = "share/crabc/libc-shared.provenance.json"
+        placements[provenance_name] = "share/crabc/dynamic/libc-shared.provenance.json"
+        provenance = placed(provenance_name)
+        self.write_json(provenance, {"allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
+                                   "dependency_graph": {"bitmap_allocator_selected": True, "native_allocator_selected": False},
+                                   "accepted_allocator": None, "allocator_flags": [],
+                                   "shared_mimalloc_hidden_exports": {"status": "not-selected-bitmap"}})
+        names = ("usr/lib/libc.so", evidence.INTERPRETER.lstrip("/"), provenance_name,
+                 "share/crabc/producer-tools.json", "share/crabc/loader.provenance.json")
+        for name in names:
+            dynamic["files"][name] = digest(placed(name))
+            top["files"][placements[name]] = dynamic["files"][name]
+        state_name = "share/crabc/dynamic-product-state.json"
+        state = placed(state_name)
+        self.write_json(state, {"schema": "crabc.x86_64-owned-dynamic-materialization/v1",
+                               "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
+                               "payload_files": {name: dynamic["files"][name] for name in names}})
+        dynamic["files"][state_name] = digest(state)
+        top["files"][placements[state_name]] = digest(state)
+        self.write_json(dynamic_path, dynamic)
+        top["files"]["share/crabc/dynamic/manifest.json"] = digest(dynamic_path)
+        self.write_json(top_path, top)
+        with mock.patch.object(evidence, "_audit_dynamic_bitmap_symbols"):
+            with evidence._reuse_product_validations({root}):
+                evidence._validate_dynamic_product(root)
+                evidence._validate_dynamic_product(root)
+                provenance.write_bytes(provenance.read_bytes() + b" ")
+                with self.assertRaises(evidence.ProductEvidenceError):
+                    evidence._validate_dynamic_product(root)
 
     def test_combined_product_reader_rejects_resealed_crossed_profiles(self) -> None:
         root = self.combined_product()
