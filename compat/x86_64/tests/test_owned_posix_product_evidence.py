@@ -267,6 +267,17 @@ class SourcePinnedProducerToolsTests(unittest.TestCase):
 class OwnedPosixProductEvidenceTests(unittest.TestCase):
     """Use files with injected ELF inspections; this is not a native build test."""
 
+    @classmethod
+    def setUpClass(cls) -> None:
+        scratch = ROOT / ".work" / evidence.ARCH / "tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(prefix="allocator-fixture.", dir=scratch)
+        cls.addClassCleanup(temporary.cleanup)
+        source = Path(temporary.name) / "fixture.c"
+        cls.allocator_fixture = Path(temporary.name) / "fixture.so"
+        source.write_text("void legacy_provider(void) {}\n")
+        subprocess.run(["cc", "-shared", "-fPIC", str(source), "-o", str(cls.allocator_fixture)], check=True)
+
     def setUp(self) -> None:
         temporary_root = ROOT / ".work" / evidence.ARCH / "tmp"
         temporary_root.mkdir(parents=True, exist_ok=True)
@@ -572,13 +583,14 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             subprocess.run(["cc", "-c", str(source), "-o", str(obj)], check=True)
             subprocess.run([str(tools / "llvm-ar"), "q", str(archive), str(obj)], check=True)
         add("_RNv15crabc_allocator8provider")
-        evidence._audit_bitmap_symbols(tools / "llvm-nm", archive)
+        with mock.patch.object(subprocess, "run", side_effect=AssertionError("host replay executed a tool")):
+            evidence._audit_bitmap_symbols(archive)
         original = archive.read_bytes()
         for symbol in ("mi_injected", "_RNv14crabc_mimalloc8injected"):
             with self.subTest(symbol=symbol):
                 add(symbol)
                 with self.assertRaises(evidence.ProductEvidenceError):
-                    evidence._audit_bitmap_symbols(tools / "llvm-nm", archive)
+                    evidence._audit_bitmap_symbols(archive)
                 archive.write_bytes(original)
 
     def test_static_product_reader_rejects_a_mismatched_crt_profile(self) -> None:
@@ -660,7 +672,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             if relative == "share/crabc/dynamic-product-state.json":
                 payload = b'{"allocator_backend": "accepted-c"}'
             if relative == "usr/lib/libc.so":
-                payload = Path("/bin/true").read_bytes()
+                payload = self.allocator_fixture.read_bytes()
             if evidence.ARCH == "aarch64" and relative in {"usr/lib/crt1.o", "usr/lib/Scrt1.o", "usr/lib/crti.o", "usr/lib/crtn.o"}:
                 payload = bytearray(sealed_elf("static"))
                 struct.pack_into("<H", payload, 16, 1)
@@ -687,10 +699,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         alias.symlink_to(f"ld-crabc-{evidence.ARCH}.so.1")
         if evidence.ARCH == "aarch64":
             (product / "lib/libc.musl-aarch64.so.1").symlink_to("../usr/lib/libc.so")
-        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
-        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
-        self.write_json(product / "share/crabc/producer-tools.json", {"schema": 1, **self.compiler_tools,
-            "llvm_target_tools": {"llvm-nm": {"path": str(nm), "sha256": digest(nm)}}})
+        self.write_json(product / "share/crabc/producer-tools.json", {"schema": 1, **self.compiler_tools})
         manifest = {
             "schema": 1,
             "format": evidence.DYNAMIC_PRODUCT_FORMAT,
@@ -725,9 +734,6 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         self.write_json(loader_receipt, record)
         tools_path = product / "share/crabc/producer-tools.json"
         tools = json.loads(tools_path.read_text())
-        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
-        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
-        tools["llvm_target_tools"] = {"llvm-nm": {"path": str(nm), "sha256": digest(nm)}}
         self.write_json(tools_path, tools)
         provenance = {"allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
                       "dependency_graph": {"bitmap_allocator_selected": True, "native_allocator_selected": False},
@@ -780,24 +786,36 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                 evidence._validate_dynamic_allocator(product, manifest, combined)
 
     def test_dynamic_bitmap_symbols_reject_mixed_definitions_and_imports(self) -> None:
-        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
-        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
         source = self.root / "allocator.c"
         library = self.root / "allocator.so"
         def build(extra: str) -> None:
             source.write_text("void _RNv15crabc_allocator8provider(void) {}\n" + extra)
             subprocess.run(["cc", "-shared", "-fPIC", str(source), "-o", str(library)], check=True)
         build("")
-        evidence._audit_dynamic_bitmap_symbols(nm, library)
+        with mock.patch.object(subprocess, "run", side_effect=AssertionError("host replay executed a tool")):
+            evidence._audit_dynamic_bitmap_symbols(library)
         with self.assertRaises(evidence.ProductEvidenceError):
-            evidence._reject_unclaimed_bitmap_symbols(nm, library)
+            evidence._reject_unclaimed_bitmap_symbols(library)
         for extra in ("void mi_injected(void) {}\n",
                       "void _RNv14crabc_mimalloc8injected(void) {}\n",
                       "extern void mi_external(void); void invoke(void) { mi_external(); }\n"):
             with self.subTest(extra=extra):
                 build(extra)
                 with self.assertRaises(evidence.ProductEvidenceError):
-                    evidence._audit_dynamic_bitmap_symbols(nm, library)
+                    evidence._audit_dynamic_bitmap_symbols(library)
+
+    def test_allocator_symbol_reader_rejects_truncated_or_stripped_elf(self) -> None:
+        data = bytearray(self.allocator_fixture.read_bytes())
+        with self.assertRaises(evidence.ProductEvidenceError):
+            evidence._allocator_elf_symbols(bytes(data[:32]))
+        section_offset = struct.unpack_from("<Q", data, 40)[0]
+        section_size, section_count = struct.unpack_from("<HH", data, 58)
+        for index in range(section_count):
+            kind_offset = section_offset + index * section_size + 4
+            if struct.unpack_from("<I", data, kind_offset)[0] == 2:
+                struct.pack_into("<I", data, kind_offset, 0)
+        with self.assertRaises(evidence.ProductEvidenceError):
+            evidence._allocator_elf_symbols(bytes(data))
 
     def test_legacy_dynamic_without_allocator_records_rejects_unclaimed_bitmap(self) -> None:
         product = self.dynamic
@@ -805,9 +823,6 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         state.unlink()
         tools_path = product / "share/crabc/producer-tools.json"
         tools = json.loads(tools_path.read_text())
-        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
-        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
-        tools["llvm_target_tools"] = {"llvm-nm": {"path": str(nm), "sha256": digest(nm)}}
         self.write_json(tools_path, tools)
         source = self.root / "legacy.c"
         library = product / "usr/lib/libc.so"
@@ -1486,9 +1501,6 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         self.write_json(loader_receipt, loader_record)
         tools_path = placed("share/crabc/producer-tools.json")
         tools = json.loads(tools_path.read_text())
-        sysroot = Path(evidence.native_compiler_tool_paths()["rustc"]["sysroot"])
-        nm = sysroot / "lib/rustlib" / evidence.TARGET / "bin/llvm-nm"
-        tools["llvm_target_tools"] = {"llvm-nm": {"path": str(nm), "sha256": digest(nm)}}
         self.write_json(tools_path, tools)
         provenance_name = "share/crabc/libc-shared.provenance.json"
         placements[provenance_name] = "share/crabc/dynamic/libc-shared.provenance.json"

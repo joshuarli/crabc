@@ -834,17 +834,99 @@ def _validated_product(root: Path, kind: str, validate) -> tuple[Path, dict[str,
     return manifest, files.copy()
 
 
-def _audit_bitmap_symbols(nm: Path, archive: Path) -> None:
+def _allocator_elf_symbols(data: bytes) -> tuple[set[str], set[str], set[str]]:
+    def part(offset: int, size: int) -> bytes:
+        if offset < 0 or size < 0 or offset > len(data) or size > len(data) - offset:
+            _fail("allocator ELF section escapes artifact")
+        return data[offset:offset + size]
+
+    if part(0, 7) != b"\x7fELF\x02\x01\x01":
+        _fail("allocator artifact is not ELF64 little-endian")
+    header = struct.unpack("<HHIQQQIHHHHHH", part(16, 48))
+    if header[1] != NATIVE_ELF_MACHINE or header[2] != 1 or header[7] != 64:
+        _fail("allocator ELF architecture or header differs")
+    offset, size, count = header[5], header[10], header[11]
+    if size != 64 or count == 0:
+        _fail("allocator ELF has no supported section table")
+    sections = [struct.unpack("<IIQQQQIIQQ", part(offset + index * size, size)) for index in range(count)]
+    symbols: set[str] = set()
+    definitions: set[str] = set()
+    external_definitions: set[str] = set()
+    found_symtab = False
+    for section in sections:
+        _, kind, _, _, table_offset, table_size, link, _, _, entry_size = section
+        if kind not in (2, 11):
+            continue
+        found_symtab |= kind == 2
+        if link >= count or sections[link][1] != 3 or entry_size != 24 or table_size % entry_size:
+            _fail("allocator ELF symbol table differs")
+        strings = part(sections[link][4], sections[link][5])
+        table = part(table_offset, table_size)
+        for entry in range(0, len(table), entry_size):
+            name_offset, info, _, section_index, _, _ = struct.unpack_from("<IBBHQQ", table, entry)
+            if not name_offset or info & 15 in (3, 4):
+                continue
+            if section_index == 0xffff or name_offset >= len(strings):
+                _fail("allocator ELF symbol identity differs")
+            end = strings.find(b"\0", name_offset)
+            if end < 0:
+                _fail("allocator ELF symbol name is unterminated")
+            name = strings[name_offset:end].decode("latin-1")
+            symbols.add(name)
+            if section_index:
+                definitions.add(name)
+                if info >> 4 in (1, 2, 10):
+                    external_definitions.add(name)
+    if not found_symtab:
+        _fail("allocator ELF lacks a complete symbol table")
+    return symbols, definitions, external_definitions
+
+
+def _allocator_file_data(path: Path) -> bytes:
     try:
-        output = subprocess.run([str(nm), "--defined-only", "--extern-only", str(archive)],
-                                check=True, capture_output=True, text=True).stdout
-    except (OSError, subprocess.CalledProcessError, UnicodeError) as error:
-        raise ProductEvidenceError("bitmap symbol audit failed") from error
-    symbols = {fields[-1] for line in output.splitlines()
-               if not line.endswith(":") and len(fields := line.split()) >= 2}
+        return _physical_regular(path, "allocator artifact").read_bytes()
+    except OSError as error:
+        raise ProductEvidenceError(f"allocator artifact is unreadable: {path}") from error
+
+
+def _audit_bitmap_symbols(archive: Path) -> None:
+    data = _allocator_file_data(archive)
+    if not data.startswith(b"!<arch>\n"):
+        _fail("bitmap archive format differs")
+    offset = 8
+    symbols: set[str] = set()
+    external_definitions: set[str] = set()
+    while offset < len(data):
+        header = data[offset:offset + 60]
+        if len(header) != 60 or header[58:60] != b"`\n":
+            _fail("bitmap archive member header differs")
+        try:
+            size = int(header[48:58])
+        except ValueError as error:
+            raise ProductEvidenceError("bitmap archive member size differs") from error
+        start = offset + 60
+        if size < 0 or size > len(data) - start:
+            _fail("bitmap archive member escapes artifact")
+        name = header[:16].strip()
+        payload = data[start:start + size]
+        if name.startswith(b"#1/"):
+            try:
+                name_size = int(name[3:])
+            except ValueError as error:
+                raise ProductEvidenceError("bitmap archive member name differs") from error
+            if name_size < 0 or name_size > len(payload):
+                _fail("bitmap archive member name escapes artifact")
+            payload = payload[name_size:]
+        if name not in (b"/", b"//", b"/SYM64/"):
+            member_symbols, _, member_external = _allocator_elf_symbols(payload)
+            symbols.update(member_symbols)
+            external_definitions.update(member_external)
+        offset = start + size + size % 2
+    if offset != len(data):
+        _fail("bitmap archive padding differs")
     if (any(name.startswith(("mi_", "_mi_")) or (name.startswith("_R") and "crabc_mimalloc" in name)
             for name in symbols)
-            or not any(name.startswith("_R") and "crabc_allocator" in name for name in symbols)):
+            or not any(name.startswith("_R") and "crabc_allocator" in name for name in external_definitions)):
         _fail("bitmap archive allocator symbols differ")
 
 
@@ -862,17 +944,13 @@ def _validate_bitmap_product(root: Path, manifest: dict, combined: dict | None) 
         except (crabc_cc_static.DriverError, OSError) as error:
             raise ProductEvidenceError(str(error)) from error
     if manifest.get("allocator_backend") == "bitmap":
-        tools = manifest.get("producer_tools")
-        target_tools = tools.get("llvm_target_tools") if isinstance(tools, dict) else None
-        rustc = tools.get("rustc") if isinstance(tools, dict) else None
-        record = target_tools.get("llvm-nm") if isinstance(target_tools, dict) else None
-        sysroot = rustc.get("sysroot") if isinstance(rustc, dict) else None
-        if not isinstance(sysroot, str) or not isinstance(record, dict):
-            _fail("bitmap symbol tool identity is missing")
-        nm = Path(sysroot) / "lib/rustlib" / TARGET / "bin/llvm-nm"
-        if record.get("path") != str(nm) or record.get("sha256") != _sha256(_physical_executable(nm, "bitmap symbol tool")):
-            _fail("bitmap symbol tool identity differs")
-        _audit_bitmap_symbols(nm, root / "usr/lib/libc.a")
+        cache_state = _product_validation_cache.get()
+        key = (root, "static-allocator-symbols")
+        identity = manifest["installed"]["files"]["usr/lib/libc.a"]
+        if cache_state is None or root not in cache_state[0] or cache_state[1].get(key) != identity:
+            _audit_bitmap_symbols(root / "usr/lib/libc.a")
+            if cache_state is not None and root in cache_state[0]:
+                cache_state[1][key] = identity
 
 
 def _validate_static_product(root: Path) -> tuple[Path, dict[str, str]]:
@@ -889,33 +967,20 @@ def _validate_dynamic_product(root: Path) -> tuple[Path, dict[str, str]]:
     return result
 
 
-def _dynamic_allocator_symbols(nm: Path, library: Path) -> tuple[set[str], set[str]]:
-    symbols = set()
-    definitions = set()
-    try:
-        for table in ([], ["--dynamic"]):
-            for selector in ("--defined-only", "--undefined-only"):
-                output = subprocess.run([str(nm), *table, selector, str(library)], check=True,
-                                        capture_output=True, text=True).stdout
-                found = {fields[-1] for line in output.splitlines()
-                         if not line.endswith(":") and len(fields := line.split()) >= 2}
-                symbols.update(found)
-                if selector == "--defined-only":
-                    definitions.update(found)
-    except (OSError, subprocess.CalledProcessError, UnicodeError) as error:
-        raise ProductEvidenceError("dynamic bitmap symbol audit failed") from error
+def _dynamic_allocator_symbols(library: Path) -> tuple[set[str], set[str]]:
+    symbols, definitions, _ = _allocator_elf_symbols(_allocator_file_data(library))
     return symbols, definitions
 
 
-def _audit_dynamic_bitmap_symbols(nm: Path, library: Path) -> None:
-    symbols, definitions = _dynamic_allocator_symbols(nm, library)
+def _audit_dynamic_bitmap_symbols(library: Path) -> None:
+    symbols, definitions = _dynamic_allocator_symbols(library)
     if (any(name.startswith(("mi_", "_mi_")) or "crabc_mimalloc" in name for name in symbols)
             or not any("crabc_allocator" in name for name in definitions)):
         _fail("dynamic bitmap allocator symbols differ")
 
 
-def _reject_unclaimed_bitmap_symbols(nm: Path, library: Path) -> None:
-    symbols, _ = _dynamic_allocator_symbols(nm, library)
+def _reject_unclaimed_bitmap_symbols(library: Path) -> None:
+    symbols, _ = _dynamic_allocator_symbols(library)
     if any("crabc_allocator" in name for name in symbols):
         _fail("dynamic library contains an unclaimed bitmap allocator")
 
@@ -931,28 +996,18 @@ def _dynamic_allocator_record(path: Path) -> dict:
     return value
 
 
-def _audit_dynamic_provider(root: Path, files: dict[str, str], tools_path: Path, bitmap: bool) -> None:
+def _audit_dynamic_provider(root: Path, files: dict[str, str], bitmap: bool) -> None:
     library = root / "usr/lib/libc.so"
     if files.get("usr/lib/libc.so") != _sha256(library):
         _fail("dynamic allocator library changed")
-    tools = _json_object(tools_path, "dynamic producer tools")
-    target_tools = tools.get("llvm_target_tools")
-    rustc = tools.get("rustc")
-    record = target_tools.get("llvm-nm") if isinstance(target_tools, dict) else None
-    sysroot = rustc.get("sysroot") if isinstance(rustc, dict) else None
-    if not isinstance(sysroot, str) or not isinstance(record, dict):
-        _fail("dynamic allocator symbol tool identity is missing")
-    nm = Path(sysroot) / "lib/rustlib" / TARGET / "bin/llvm-nm"
-    if record.get("path") != str(nm) or record.get("sha256") != _sha256(_physical_executable(nm, "allocator symbol tool")):
-        _fail("dynamic allocator symbol tool identity differs")
     cache_state = _product_validation_cache.get()
     key = (root, "dynamic-allocator-symbols")
-    identity = (files["usr/lib/libc.so"], record["sha256"], bitmap)
+    identity = (files["usr/lib/libc.so"], bitmap)
     if cache_state is None or root not in cache_state[0] or cache_state[1].get(key) != identity:
         if bitmap:
-            _audit_dynamic_bitmap_symbols(nm, library)
+            _audit_dynamic_bitmap_symbols(library)
         else:
-            _reject_unclaimed_bitmap_symbols(nm, library)
+            _reject_unclaimed_bitmap_symbols(library)
         if cache_state is not None and root in cache_state[0]:
             cache_state[1][key] = identity
 
@@ -973,7 +1028,7 @@ def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | Non
         if (provenance_name in paths
                 and _dynamic_allocator_record(paths[provenance_name]).get("allocator_backend") == "bitmap"):
             _fail("dynamic bitmap state is missing")
-        _audit_dynamic_provider(root, files, paths[tools_name], False)
+        _audit_dynamic_provider(root, files, False)
         return
     state = _dynamic_allocator_record(paths[state_name])
     provenance = (_dynamic_allocator_record(paths[provenance_name])
@@ -988,7 +1043,7 @@ def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | Non
                      and state.get("schema") == "crabc.x86_64-owned-dynamic-materialization/v1"
                      and provenance_name in paths)
     if not bitmap_claim and not release_state:
-        _audit_dynamic_provider(root, files, paths[tools_name], False)
+        _audit_dynamic_provider(root, files, False)
         return
     if not bitmap_claim and (state.get("allocator_backend") != provenance.get("allocator_backend")
                              or state.get("allocator_lifecycle_test_audit") is not provenance.get("allocator_lifecycle_test_audit")):
@@ -1016,7 +1071,7 @@ def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | Non
             _fail(f"dynamic bitmap payload changed: {name}")
     if bitmap_claim and files["usr/lib/libc.so"] != files[interpreter.lstrip("/")]:
         _fail("dynamic bitmap loader differs from libc")
-    _audit_dynamic_provider(root, files, paths[tools_name], bitmap_claim)
+    _audit_dynamic_provider(root, files, bitmap_claim)
 
 
 def _validate_static_link_mode(root: Path, linkage: str) -> None:
@@ -1678,21 +1733,22 @@ def validate_retained_link(root: Path, source_mount: str, product: Path, workloa
     if not all(path.is_relative_to(checkout) for path in (product_path, workload_path, executable_path, receipt_path)):
         _fail("retained link evidence escapes checkout root")
     if linkage in {"static", "static-pie"}:
-        manifest, _ = _validate_static_product(product_path)
-        _validate_static_link_mode(product_path, linkage)
         receipt_hash = _validate_retained_static_receipt(
             checkout, source_mount, product_path, workload_path, executable_path, receipt_path, linkage, linker
         )
+        manifest, _ = _validate_static_product(product_path)
+        _validate_static_link_mode(product_path, linkage)
         product_format = STATIC_PRODUCT_FORMAT
         arm = _json_object(manifest, "static product manifest").get("target") == "aarch64-unknown-linux-musl"
     else:
-        manifest, _ = _validate_dynamic_product(product_path)
-        profile = _dynamic_profile(product_path, linkage)
-        arm = _json_object(manifest, "dynamic product manifest").get("target") == "aarch64-unknown-linux-musl"
+        manifest = _physical_regular(product_path / PRODUCT_MANIFEST, "dynamic product manifest")
         receipt_hash = _validate_retained_dynamic_receipt(
             checkout, source_mount, product_path, workload_path, executable_path, receipt_path, linkage, manifest,
             linker, export_dynamic=export_dynamic,
         )
+        manifest, _ = _validate_dynamic_product(product_path)
+        profile = _dynamic_profile(product_path, linkage)
+        arm = _json_object(manifest, "dynamic product manifest").get("target") == "aarch64-unknown-linux-musl"
         product_format = "crabc-aarch64-owned-dynamic-sysroot-v1" if arm else DYNAMIC_PRODUCT_FORMAT
     interpreter = (profile.interpreter.replace("x86_64", ARCH)
                    if linkage in {"pie", "non-pie"} else INTERPRETER)
@@ -1753,21 +1809,22 @@ def _validate_link(
     if linkage in {"static", "static-pie"}:
         if len(workload_paths) != 1:
             _fail("static links require exactly one workload object")
-        manifest, _ = _validate_static_product(root)
-        _validate_static_link_mode(root, linkage)
         receipt_hash = _validate_static_receipt(
             root, workload_paths[0], executable_path, receipt_path, linkage
         )
+        manifest, _ = _validate_static_product(root)
+        _validate_static_link_mode(root, linkage)
         product_format = STATIC_PRODUCT_FORMAT
         arm = _json_object(manifest, "static product manifest").get("target") == "aarch64-unknown-linux-musl"
     else:
-        manifest, _ = _validate_dynamic_product(root)
-        profile = _dynamic_profile(root, linkage)
-        arm = _json_object(manifest, "dynamic product manifest").get("target") == "aarch64-unknown-linux-musl"
+        manifest = _physical_regular(root / PRODUCT_MANIFEST, "dynamic product manifest")
         receipt_hash = _validate_dynamic_receipt_for_workloads(
             root, workload_paths, executable_path, receipt_path, linkage, manifest,
             export_dynamic=export_dynamic,
         )
+        manifest, _ = _validate_dynamic_product(root)
+        profile = _dynamic_profile(root, linkage)
+        arm = _json_object(manifest, "dynamic product manifest").get("target") == "aarch64-unknown-linux-musl"
         product_format = "crabc-aarch64-owned-dynamic-sysroot-v1" if arm else DYNAMIC_PRODUCT_FORMAT
     interpreter = (profile.interpreter.replace("x86_64", ARCH)
                    if linkage in {"pie", "non-pie"} else INTERPRETER)
