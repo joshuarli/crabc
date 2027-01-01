@@ -61,10 +61,12 @@ and `bindtextdomain`, which `fork` holds in musl's order after the exit
 registry and before named IPC: four threads call one of them while the main
 thread forks 200 times, and every child must make the same call.
 
-`run_owned_atfork_registry.sh` runs the probe through the pinned musl oracle
-and installed static/static-PIE products, plus dynamic PIE/non-PIE with kernel
-and direct interpreter entry. The dynamic qualification catalog runs the
-same leaf on each supplied product. Driver receipts retain ordinary owned
+`run_owned_atfork_registry.sh` without arguments builds products and runs the
+probe through the pinned musl oracle, static/static-PIE, and dynamic PIE/non-PIE
+with kernel and direct interpreter entry. Pass a dynamic sysroot alone to run
+the dynamic entries, or pass `--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT`
+to test both supplied products without rebuilding them. The dynamic qualification
+catalog runs the same leaf on each supplied product. Driver receipts retain ordinary owned
 linkage evidence. The focused private `libc-pthread-atfork` gate independently
 checks that the older 32-record path remains intact. The runtime fixture does
 not force exhaustion of the allocator or change the outer fork subsystem's
