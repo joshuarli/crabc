@@ -533,8 +533,8 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         self.assertEqual(
             report,
             {
-                "feature_archive_count": 17,
-                "planned_feature_archive_count": 5,
+                "feature_archive_count": 18,
+                "planned_feature_archive_count": 6,
                 "verified_feature_archive_count": 12,
             },
         )
@@ -582,6 +582,18 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         changed[native_id] = tuple(feature for feature in changed[native_id] if feature != 'x86-resolver-runtime')
         with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, 'source capabilities'):
             ROSTER.parse_feature_archive_roster(raw, changed)
+
+    def test_dynamic_bitmap_requires_its_own_allocator(self) -> None:
+        raw = tomllib.loads((ROOT / 'compat/x86_64/parity.toml').read_text())['feature_archive']
+        features = ROSTER.load_cargo_x86_features()
+        bitmap = 'x86-owned-dynamic-bitmap'
+        selected = next(row for row in ROSTER.parse_feature_archive_roster(raw, features)
+                        if row.identifier == bitmap)
+        self.assertEqual(selected.provider_profile, 'x86-owned-dynamic-runtime')
+        for alternative in ((), ('x86-owned-static-native-shadow',), ('owned-bitmap-allocator', 'native-mimalloc-shadow')):
+            with self.subTest(alternative=alternative):
+                with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, 'source capabilities'):
+                    ROSTER.parse_feature_archive_roster(raw, {**features, bitmap: alternative})
 
     def test_dependent_feature_requires_its_exact_cargo_baseline(self) -> None:
         cargo_features = {
