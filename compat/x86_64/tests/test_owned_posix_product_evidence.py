@@ -210,6 +210,18 @@ def incongruent_dynamic_elf() -> bytes:
 
 
 class SourcePinnedProducerToolsTests(unittest.TestCase):
+    def test_dynamic_allocator_record_decodes_and_rejects_duplicate_keys(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "record.json"
+            path.write_text('{"allocator_backend":"bitmap","dependency_graph":{"bitmap_allocator_selected":true,"native_allocator_selected":false}}')
+            record = evidence._dynamic_allocator_record(path)
+            self.assertIs(record.backend, evidence.AllocatorBackend.BITMAP)
+            self.assertIs(record.bitmap_selected, True)
+            self.assertIs(record.native_unselected, True)
+            path.write_text('{"allocator_backend":"bitmap","allocator_backend":"accepted-c"}')
+            with self.assertRaises(evidence.ProductEvidenceError):
+                evidence._dynamic_allocator_record(path)
+
     def test_source_tool_manifest_requires_the_current_compiler_identity(self) -> None:
         paths = evidence.native_compiler_tool_paths()
         files = {record["path"]: {"path": record["path"], "sha256": "a" * 64}

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass
+from enum import Enum
 import hashlib
 import json
 import os
@@ -986,7 +988,25 @@ def _reject_unclaimed_bitmap_symbols(library: Path) -> None:
         _fail("dynamic library contains an unclaimed bitmap allocator")
 
 
-def _dynamic_allocator_record(path: Path) -> dict:
+class AllocatorBackend(str, Enum):
+    BITMAP = "bitmap"
+
+
+@dataclass(frozen=True)
+class DynamicAllocatorRecord:
+    backend: object = None
+    audit: object = None
+    schema: object = None
+    payload: object = None
+    accepted: object = None
+    flags: object = None
+    bitmap_hidden: bool = False
+    bitmap_selected: bool = False
+    native_unselected: bool = False
+    bitmap_native_path: bool = False
+
+
+def _dynamic_allocator_record(path: Path) -> DynamicAllocatorRecord:
     try:
         value = json.loads(_physical_regular(path, "dynamic allocator record").read_text(),
                            object_pairs_hook=_no_duplicate_object)
@@ -994,7 +1014,20 @@ def _dynamic_allocator_record(path: Path) -> dict:
         raise ProductEvidenceError("dynamic allocator record is not valid JSON") from error
     if not isinstance(value, dict):
         _fail("dynamic allocator record is not an object")
-    return value
+    graph = value.get("dependency_graph")
+    native = value.get("native_allocator")
+    backend = value.get("allocator_backend")
+    if backend == AllocatorBackend.BITMAP.value:
+        backend = AllocatorBackend.BITMAP
+    return DynamicAllocatorRecord(
+        backend=backend, audit=value.get("allocator_lifecycle_test_audit"),
+        schema=value.get("schema"), payload=value.get("payload_files"),
+        accepted=value.get("accepted_allocator"), flags=value.get("allocator_flags"),
+        bitmap_hidden=value.get("shared_mimalloc_hidden_exports") == {"status": "not-selected-bitmap"},
+        bitmap_selected=isinstance(graph, dict) and graph.get("bitmap_allocator_selected") is True,
+        native_unselected=isinstance(graph, dict) and graph.get("native_allocator_selected") is False,
+        bitmap_native_path=isinstance(native, dict) and native.get("path") == "crabc-allocator/PROVENANCE.md",
+    )
 
 
 def _audit_dynamic_provider(root: Path, files: dict[str, str], bitmap: bool) -> None:
@@ -1027,41 +1060,34 @@ def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | Non
             paths[name] = path
     if state_name not in paths:
         if (provenance_name in paths
-                and _dynamic_allocator_record(paths[provenance_name]).get("allocator_backend") == "bitmap"):
+                and _dynamic_allocator_record(paths[provenance_name]).backend == AllocatorBackend.BITMAP):
             _fail("dynamic bitmap state is missing")
         _audit_dynamic_provider(root, files, False)
         return
     state = _dynamic_allocator_record(paths[state_name])
     provenance = (_dynamic_allocator_record(paths[provenance_name])
-                  if provenance_name in paths else {})
-    graph = provenance.get("dependency_graph")
-    native_allocator = provenance.get("native_allocator")
-    bitmap_claim = (state.get("allocator_backend") == "bitmap" or provenance.get("allocator_backend") == "bitmap"
-                    or (isinstance(graph, dict) and graph.get("bitmap_allocator_selected") is True)
-                    or (isinstance(native_allocator, dict) and native_allocator.get("path") == "crabc-allocator/PROVENANCE.md")
-                    or provenance.get("shared_mimalloc_hidden_exports") == {"status": "not-selected-bitmap"})
+                  if provenance_name in paths else DynamicAllocatorRecord())
+    bitmap_claim = (state.backend == AllocatorBackend.BITMAP or provenance.backend == AllocatorBackend.BITMAP
+                    or provenance.bitmap_selected or provenance.bitmap_native_path or provenance.bitmap_hidden)
     release_state = (manifest.get("build_profile") == "release"
-                     and state.get("schema") == "crabc.x86_64-owned-dynamic-materialization/v1"
+                     and state.schema == "crabc.x86_64-owned-dynamic-materialization/v1"
                      and provenance_name in paths)
     if not bitmap_claim and not release_state:
         _audit_dynamic_provider(root, files, False)
         return
-    if not bitmap_claim and (state.get("allocator_backend") != provenance.get("allocator_backend")
-                             or state.get("allocator_lifecycle_test_audit") is not provenance.get("allocator_lifecycle_test_audit")):
+    if not bitmap_claim and (state.backend != provenance.backend or state.audit is not provenance.audit):
         _fail("dynamic allocator provider provenance differs")
     if bitmap_claim and (manifest.get("build_profile") != "release"
-            or state.get("schema") != "crabc.x86_64-owned-dynamic-materialization/v1"
-            or state.get("allocator_backend") != "bitmap"
-            or state.get("allocator_lifecycle_test_audit") is not False
-            or provenance.get("allocator_backend") != "bitmap"
-            or provenance.get("allocator_lifecycle_test_audit") is not False
-            or provenance.get("accepted_allocator") is not None
-            or provenance.get("allocator_flags") != []
-            or provenance.get("shared_mimalloc_hidden_exports") != {"status": "not-selected-bitmap"}
-            or not isinstance(graph, dict) or graph.get("bitmap_allocator_selected") is not True
-            or graph.get("native_allocator_selected") is not False):
+            or state.schema != "crabc.x86_64-owned-dynamic-materialization/v1"
+            or state.backend != AllocatorBackend.BITMAP
+            or state.audit is not False
+            or provenance.backend != AllocatorBackend.BITMAP
+            or provenance.audit is not False
+            or provenance.accepted is not None
+            or provenance.flags != []
+            or not provenance.bitmap_hidden or not provenance.bitmap_selected or not provenance.native_unselected):
         _fail("dynamic bitmap provider provenance differs")
-    payload = state.get("payload_files")
+    payload = state.payload
     profile = NativeRuntimeProfile(manifest["hardening_profile"])
     interpreter = profile.interpreter if ARCH == "x86_64" else ("/lib/ld-crabc-aarch64-hardened.so.1" if profile is NativeRuntimeProfile.HARDENED else INTERPRETER)
     for name in ("usr/lib/libc.so", interpreter.lstrip("/"), provenance_name, tools_name):
