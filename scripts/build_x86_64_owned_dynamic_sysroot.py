@@ -1066,8 +1066,8 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
     import tempfile
     if platform.system() != "Linux" or platform.machine() not in {"aarch64", "arm64"}:
         raise common.BuildError("aarch64 dynamic sysroot requires native Linux/aarch64")
-    if allocator_backend != common.DEFAULT_ALLOCATOR_BACKEND or lifecycle_test_audit or profile != "release":
-        raise common.BuildError("aarch64 supports the accepted C backend and release builds")
+    if allocator_backend not in (common.DEFAULT_ALLOCATOR_BACKEND, "bitmap") or lifecycle_test_audit or profile != "release":
+        raise common.BuildError("aarch64 supports accepted C or bitmap release builds without lifecycle audit")
     output = common.validate_output_path(output)
     arch = common.native_arch("aarch64")
     work = ROOT / ".work" / arch["work_name"]
@@ -1082,24 +1082,30 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
     rust_sysroot = common.pinned_rustc_sysroot(Path(rustup))
     tools = rust_sysroot / "lib/rustlib" / target / "bin"
     environment = common.deterministic_environment()
-    environment.update({"CARGO_HOME": str(work / "cargo"), "TMPDIR": str(work / "tmp"),
+    environment.update({"CARGO_HOME": str(work / "cargo"), "TMPDIR": str(work / "tmp"), "CARGO_BUILD_JOBS": common.PRODUCER_CARGO_JOBS,
                         arch["linker_variable"]: arch["linker"]})
     with tempfile.TemporaryDirectory(prefix="owned-dynamic-build-", dir=output.parent) as temporary:
         stage = Path(temporary)
         cargo = [rustup, "run", common.PINNED_TOOLCHAIN, "cargo"]
         loader_flags = loader_rustflags(hardening_profile, architecture="aarch64")
         flags = ["--config", f'target.{target}.rustflags=[{", ".join(json.dumps(flag) for flag in loader_flags.split())}]']
-        libc_command = [*cargo, "rustc", "--locked", "-p", "crabc-libc", "--lib", "--release", "--no-default-features", "--features", "x86-owned-dynamic-runtime", "--target", target, "--target-dir", str(stage / "cargo"), *common.STATIC_ARCHIVE_PROFILE, *flags, "--", "--cfg", "crabc_owned_static_sysroot", "--cfg", common.MIMALLOC_LIFECYCLE_RUST_CFG, "-C", "relocation-model=pic", "-C", "panic=abort", "-Ztls-model=initial-exec", "-Zmerge-functions=disabled"]
+        feature = dynamic_allocator_feature(allocator_backend, lifecycle_test_audit)
+        libc_command = [*cargo, "rustc", "--locked", "-p", "crabc-libc", "--lib", "--release", "--no-default-features", "--features", feature, "--target", target, "--target-dir", str(stage / "cargo"), *common.STATIC_ARCHIVE_PROFILE, *flags, "--", "--cfg", "crabc_owned_static_sysroot", *([] if allocator_backend == "bitmap" else ["--cfg", common.MIMALLOC_LIFECYCLE_RUST_CFG]), "-C", "relocation-model=pic", "-C", "panic=abort", "-Ztls-model=initial-exec", "-Zmerge-functions=disabled"]
         common.run(libc_command, environment=environment)
         crt = stage / "crt"
         common.run([sys.executable, str(ROOT / "crt/build_x86_64.py"), "--architecture", "aarch64", "--owned-dynamic-sysroot", "--hardening-profile", hardening_profile.value, "--out-dir", str(crt)], environment=environment)
         builtins = stage / "libcrabc-builtins.a"
         common.run([sys.executable, str(ROOT / "builtins/build.py"), "--output", str(builtins), "--llvm-ar", str(tools / "llvm-ar"), "--llvm-nm", str(tools / "llvm-nm"), "--llvm-readelf", "/usr/bin/readelf", "--ld-lld", "/usr/bin/mold", "--provenance", str(stage / "builtins.json"), "--verify-reproducible"], environment=environment)
-        allocator, accepted_allocator = common.compile_c_allocator(stage / "c-allocator", common.c_allocator_target_flags(), profile="release", architecture="aarch64")
+        allocator, accepted_allocator = (common.compile_c_allocator(stage / "c-allocator", common.c_allocator_target_flags(), profile="release", architecture="aarch64")
+                                         if allocator_backend == "accepted-c" else (None, None))
         raw = stage / "cargo" / target / "release/libc.a"
+        if allocator_backend == "bitmap":
+            common.validate_bitmap_archive(str(tools / "llvm-nm"), raw)
         ar = str(tools / "llvm-ar")
         members = common.run([ar, "t", str(raw)], environment=environment).decode().splitlines()
         selected, excluded = common.classify_libc_members(members, architecture="aarch64")
+        if allocator_backend == "bitmap" and any("mimalloc" in name.lower() for name in selected):
+            raise common.BuildError("bitmap shared libc selected a mimalloc object")
         objects = stage / "objects"
         objects.mkdir()
         common.run([ar, "x", str(raw), *selected], cwd=objects, environment=environment)
@@ -1121,16 +1127,20 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
         library.mkdir(parents=True)
         private = stage / "private.exports"
         private.write_text("{ local: __crabc_x86_64_*; x86_64_initial_graph_run; _R*; _ZN*; };\n")
-        common.require_reviewed_hidden_list(allocator, architecture="aarch64")
-        mimalloc_policy = shared_libc_mimalloc_hidden_exports(stage, architecture="aarch64")
+        if allocator is not None:
+            common.require_reviewed_hidden_list(allocator, architecture="aarch64")
+        mimalloc_policy = (shared_libc_mimalloc_hidden_exports(stage, architecture="aarch64")
+                           if allocator is not None else {"status": "not-selected-bitmap"})
         errno_policy = shared_libc_errno_private_aliases(stage)
         from compat.x86_64 import compiler_helper_evidence
         helper_policy = compiler_helper_evidence.SHARED_LIBC_METADATA
-        libc_link_command = ["/usr/bin/mold", "-shared", "--no-undefined", "--hash-style=sysv", "--eh-frame-hdr", "-soname", "libc.so", f"--dynamic-list={SHARED_LIBC_DYNAMIC_LIST}", f"--version-script={private}", f"--version-script={stage / 'libc-mimalloc-hidden.exports'}", f"--version-script={stage / 'libc-errno-private.exports'}", helper_policy["linker_option"], "-z", "relro", "-z", "now", "-z", "noexecstack", "-z", "text", "-z", "pack-relative-relocs", "-e", "_start", *(str(objects / name) for name in selected), str(allocator), str(loader), "--whole-archive", str(builtins), "--no-whole-archive", "-o", str(library / "libc.so")]
+        libc_link_command = ["/usr/bin/mold", "-shared", "--no-undefined", "--hash-style=sysv", "--eh-frame-hdr", "-soname", "libc.so", f"--dynamic-list={SHARED_LIBC_DYNAMIC_LIST}", f"--version-script={private}", *([f"--version-script={stage / 'libc-mimalloc-hidden.exports'}"] if allocator is not None else []), f"--version-script={stage / 'libc-errno-private.exports'}", helper_policy["linker_option"], "-z", "relro", "-z", "now", "-z", "noexecstack", "-z", "text", "-z", "pack-relative-relocs", "-e", "_start", *(str(objects / name) for name in selected), *([str(allocator)] if allocator is not None else []), str(loader), "--whole-archive", str(builtins), "--no-whole-archive", "-o", str(library / "libc.so")]
         common.run(libc_link_command, environment=environment)
         unexpected = sorted(elf_imports(str(tools / "llvm-nm"), library / "libc.so"))
         if unexpected:
             raise common.BuildError(f"shared libc has unexpected unresolved symbols: {unexpected}")
+        if allocator_backend == "bitmap":
+            validate_bitmap_symbols(elf_symbols(str(tools / "llvm-nm"), library / "libc.so", "--defined-only"), set(unexpected))
         (library / "libc.so").chmod(0o755)
         for name in ("crt1.o", "Scrt1.o", "crti.o", "crtn.o"):
             common.copy_artifact(crt / name, library / name)
@@ -1168,12 +1178,15 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
             "selected_members": {name: common.sha256_file(objects / name) for name in selected},
             "excluded_members": list(excluded),
             "allocator_backend": allocator_backend, "allocator_lifecycle_test_audit": lifecycle_test_audit,
-            "accepted_allocator": accepted_allocator, "pinned_c_evidence": accepted_allocator, "native_allocator": None,
-            "dependency_graph": common.allocator_dependency_graph(cargo, "x86-owned-dynamic-runtime", allocator_backend, environment, target=target),
-            "excluded_c_allocator": None, "allocator_flags": common.c_allocator_target_flags(),
-            "allocator_lifecycle_profile": common.owned_mimalloc_lifecycle_profile(
+            "accepted_allocator": accepted_allocator, "pinned_c_evidence": accepted_allocator,
+            "native_allocator": (_source_file_identity(ROOT / "crabc-allocator/PROVENANCE.md", "bitmap allocator provenance") if allocator_backend == "bitmap" else None),
+            "dependency_graph": common.allocator_dependency_graph(cargo, feature, allocator_backend, environment, target=target),
+            "excluded_c_allocator": None, "allocator_flags": common.c_allocator_target_flags() if allocator is not None else [],
+            "allocator_lifecycle_profile": (common.owned_mimalloc_lifecycle_profile(
                 common.c_allocator_target_flags(), libc_command, allocator, raw,
-                llvm_nm=str(tools / "llvm-nm"), llvm_objdump=str(tools / "llvm-objdump")),
+                llvm_nm=str(tools / "llvm-nm"), llvm_objdump=str(tools / "llvm-objdump")) if allocator is not None else {
+                    "initialization": "owned_dynamic_runtime::prepare-before-constructors",
+                    "loader_allocator_pointer_transfer": False}),
             "libc_command": [_normalized_loader_argument(arg, stage) for arg in libc_command],
             "libc_shared_link_command": [_normalized_loader_argument(arg, stage) for arg in libc_link_command],
             "shared_dynamic_list": shared_libc_dynamic_list(),
