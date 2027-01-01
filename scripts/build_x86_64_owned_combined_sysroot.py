@@ -25,7 +25,6 @@ clean builds, packages and extracts one, and runs the product suites.
 from __future__ import annotations
 
 import argparse
-from enum import Enum
 import hashlib
 import io
 import json
@@ -40,6 +39,8 @@ from typing import Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "compat/x86_64"))
+sys.path.insert(0, str(ROOT / "scripts"))
+from build_x86_64_owned_sysroot import AllocatorBackend
 import owned_static_sysroot_package as shared_package
 from native_runtime_profile import NativeRuntimeProfile
 from native_arch import native_arch
@@ -54,15 +55,10 @@ METADATA_PREFIX = "share/crabc/"
 PRODUCTS = ("static", "dynamic")
 
 
-class AllocatorBackend(str, Enum):
-    ACCEPTED_C = "accepted-c"
-    BITMAP = "bitmap"
-
-
 def supported_allocator_backends() -> tuple[AllocatorBackend, ...]:
     if ARCH["arch"] == "aarch64":
         return (AllocatorBackend.ACCEPTED_C,)
-    return tuple(AllocatorBackend)
+    return (AllocatorBackend.ACCEPTED_C, AllocatorBackend.BITMAP)
 
 
 PRODUCT_BUILDERS = {

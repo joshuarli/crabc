@@ -11,6 +11,14 @@ import build_x86_64_owned_dynamic_sysroot as builder
 
 
 class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
+    def test_cli_passes_each_backend_as_a_typed_value(self):
+        for backend in builder.common.AllocatorBackend:
+            with self.subTest(backend=backend), \
+                 patch.object(sys, 'argv', ['dynamic', '--output', 'unused', '--allocator-backend', backend.value]), \
+                 patch.object(builder, 'build') as build:
+                self.assertEqual(builder.main(), 0)
+                self.assertIs(build.call_args.kwargs['allocator_backend'], backend)
+
     def test_dynamic_native_dependencies_receive_the_initial_exec_tls_model(self):
         commands = []
 
