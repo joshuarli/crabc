@@ -14,6 +14,18 @@ use crate::{bitmap, bits, map, os, report, scavenger};
 /// A page's record has 32 bits for the number of its slice.
 pub(crate) const ADDRESS_LIMIT: usize = SLICE << 32;
 const GROUP: usize = 64 * SLICE;
+
+// GCC 14 and Clang 18 reserve lower addresses for sanitizer shadow memory.
+// These are hints only. Linux can choose elsewhere if the window is full.
+#[cfg(target_arch = "x86_64")]
+const HINTS: core::ops::Range<usize> = (122 << 40)..(126 << 40);
+#[cfg(target_arch = "aarch64")]
+const HINTS: core::ops::Range<usize> = (252 << 40)..(254 << 40);
+
+fn arena_hint(offset: usize) -> usize {
+    HINTS.start + (offset % (HINTS.end - HINTS.start) & !(GROUP / 2 - 1))
+}
+
 /// JavaScriptCore counts on this size when `arena_reserve` is refused: `askForAddressSpaceToStart`.
 const FALLBACK_SIZE: usize = 128 << 20;
 /// Leaves room to set `LAST_RESORT` aside.
@@ -365,9 +377,8 @@ impl Arena {
         let size = size.min(ADDRESS_LIMIT).next_multiple_of(GROUP);
         let large = os_page_size.and_then(|page_size| os::reserve_large(size, page_size));
         let is_committed = large.is_some();
-        // Between 2 and 6 TiB, far from the libraries, the stacks and the allocator's records.
         let hint = match NEXT_ADDRESS.get() {
-            0 => ((2 << 40) + os::random() as usize % (4 << 40)) & !(GROUP / 2 - 1),
+            0 => arena_hint(os::random() as usize),
             next => next,
         };
         let start = large.or_else(|| os::reserve(hint, size, is_committed))?;
@@ -397,7 +408,7 @@ impl Arena {
         if Opt::AllowThp.is_on() {
             os::prefer_huge_pages(start, size);
         }
-        NEXT_ADDRESS.set(hint + size + GROUP);
+        NEXT_ADDRESS.set(arena_hint(hint - HINTS.start + size + GROUP));
         Some(arena)
     }
 
@@ -986,6 +997,15 @@ mod tests {
 
     use super::*;
     use std::vec::Vec;
+
+    #[test]
+    fn arena_hints_wrap_without_losing_alignment() {
+        let width = HINTS.end - HINTS.start;
+        assert_eq!(arena_hint(0), HINTS.start);
+        assert_eq!(arena_hint(width - 1), HINTS.end - GROUP / 2);
+        assert_eq!(arena_hint(width + GROUP), HINTS.start + GROUP);
+        assert_eq!(arena_hint(usize::MAX), HINTS.end - GROUP / 2);
+    }
 
     #[test]
     fn arena_reservation_can_fall_back_to_one_compact_arena() {
