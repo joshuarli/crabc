@@ -51,7 +51,7 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
             "share/crabc/crt.provenance.json": (b"dynamic crt producer", 0o644),
             "share/crabc/dynamic-product-state.json": (
                 json.dumps({"schema": "crabc.x86_64-owned-dynamic-materialization/v1",
-                            "source_sha256": self.source_sha256, "allocator_backend": "accepted-c"}).encode(), 0o644),
+                            "source_sha256": self.source_sha256}).encode(), 0o644),
         }, symlinks={"lib/ld-musl-x86_64.so.1": "ld-crabc-x86_64.so.1"})
 
     def product(self, name: str, files: dict[str, tuple[bytes, int]], symlinks=None) -> Path:
@@ -71,7 +71,6 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         if name == "static":
             manifest["installed"] = {"files": files}
             manifest["source_sha256"] = self.source_sha256
-            manifest["allocator_backend"] = "accepted-c"
         else:
             manifest["files"] = files
             manifest["symlinks"] = symlinks or {}
@@ -119,14 +118,17 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         self.assertFalse((self.root / "unknown.build").exists())
 
     def test_aarch64_rejects_staging_outside_its_native_work_root(self):
-        output = self.root / "arm-bitmap"
-        with mock.patch.object(combined, "ARCH", {"arch": "aarch64"}), \
+        with mock.patch.object(combined, "ROOT", self.root), \
+             mock.patch.object(combined, "ARCH", {"arch": "aarch64"}), \
              mock.patch.object(combined.subprocess, "run") as run:
-            with self.assertRaisesRegex(combined.CompositionError, r"aarch64.*\.work/aarch64"):
-                combined.build(output, allocator_backend=combined.AllocatorBackend.BITMAP)
-        run.assert_not_called()
-        self.assertFalse(output.exists())
-        self.assertFalse((self.root / "arm-bitmap.build").exists())
+            for output in (self.root / ".work" / "arm-bitmap", self.root / ".work" / "aarch64",
+                           self.root / ".work" / "aarch64-other" / "product"):
+                with self.subTest(output=output):
+                    with self.assertRaisesRegex(combined.CompositionError, r"aarch64.*\.work/aarch64"):
+                        combined.build(output, allocator_backend=combined.AllocatorBackend.BITMAP)
+                    self.assertFalse(output.exists())
+                    self.assertFalse(output.with_name(output.name + ".build").exists())
+            run.assert_not_called()
 
     def test_cli_offers_only_supported_backends_for_each_architecture(self):
         for architecture, backend in (("x86_64", "bitmap"), ("aarch64", "accepted-c"), ("aarch64", "bitmap")):
@@ -189,10 +191,6 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         with self.assertRaisesRegex(combined.CompositionError, "unknown product allocator"):
             combined.require_matching_source_seals({**static, "allocator_backend": "other"}, dynamic,
                                                   json.dumps({**state, "allocator_backend": "other"}).encode())
-        with self.assertRaisesRegex(combined.CompositionError, "allocator backend is missing"):
-            combined.require_matching_source_seals({k: v for k, v in static.items() if k != "allocator_backend"},
-                                                  dynamic, json.dumps({k: v for k, v in state.items()
-                                                                       if k != "allocator_backend"}).encode())
         for absent in ("allocator_backend", "allocator_lifecycle_test_audit", "build_profile"):
             with self.subTest(missing_static=absent), self.assertRaises(combined.CompositionError):
                 combined.require_matching_source_seals({k: v for k, v in static.items() if k != absent},
@@ -207,6 +205,30 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
             with self.subTest(audit=audit), self.assertRaises(combined.CompositionError):
                 combined.require_matching_source_seals(static, dynamic,
                                                       json.dumps({**state, "allocator_lifecycle_test_audit": audit}).encode())
+
+    def test_legacy_and_explicit_accepted_c_identity(self):
+        static = {"hardening_profile": "compatibility", "source_sha256": self.source_sha256}
+        dynamic = {"hardening_profile": "compatibility"}
+        state = {"schema": combined.DYNAMIC_STATE_SCHEMA, "source_sha256": self.source_sha256}
+        for static_explicit in (False, True):
+            for dynamic_explicit in (False, True):
+                with self.subTest(static_explicit=static_explicit, dynamic_explicit=dynamic_explicit):
+                    static_record = {**static, **({"allocator_backend": "accepted-c"} if static_explicit else {})}
+                    dynamic_record = {**state, **({"allocator_backend": "accepted-c"} if dynamic_explicit else {})}
+                    combined.require_matching_source_seals(static_record, dynamic, json.dumps(dynamic_record).encode())
+        for invalid in ("other", "", None, 0, ["accepted-c"]):
+            for side in ("static", "dynamic"):
+                with self.subTest(invalid=invalid, side=side), \
+                     self.assertRaisesRegex(combined.CompositionError, "unknown product allocator"):
+                    static_record = {**static, **({"allocator_backend": invalid} if side == "static" else {})}
+                    dynamic_record = {**state, **({"allocator_backend": invalid} if side == "dynamic" else {})}
+                    combined.require_matching_source_seals(static_record, dynamic, json.dumps(dynamic_record).encode())
+        for backend in ("native", "native-shadow", "bitmap"):
+            for side in ("static", "dynamic"):
+                with self.subTest(backend=backend, missing=side), self.assertRaises(combined.CompositionError):
+                    static_record = {**static, **({"allocator_backend": backend} if side == "dynamic" else {})}
+                    dynamic_record = {**state, **({"allocator_backend": backend} if side == "static" else {})}
+                    combined.require_matching_source_seals(static_record, dynamic, json.dumps(dynamic_record).encode())
 
     def test_arm64_composition_binds_sources_and_restores_loader_hard_link(self):
         self.check_arm64_composition("accepted-c")
@@ -406,7 +428,8 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
             with self.subTest(label=label):
                 with self.assertRaisesRegex(combined.CompositionError, "debug product.*differs"):
                     combined.require_matching_source_seals(manifest, dynamic, json.dumps(candidate).encode())
-        for backend, audit in (("native-shadow", False), ("accepted-c", True), ("native", False)):
+        for backend, audit in (("native-shadow", False), ("native-shadow", True),
+                               ("accepted-c", True), ("native", False)):
             selected = {**static, "allocator_backend": backend, "allocator_lifecycle_test_audit": audit}
             selected_state = {**state, "allocator_backend": backend, "allocator_lifecycle_test_audit": audit}
             combined.require_matching_source_seals(selected, dynamic, json.dumps(selected_state).encode())
