@@ -56,8 +56,6 @@ PRODUCTS = ("static", "dynamic")
 
 
 def supported_allocator_backends() -> tuple[AllocatorBackend, ...]:
-    if ARCH["arch"] == "aarch64":
-        return (AllocatorBackend.ACCEPTED_C,)
     return (AllocatorBackend.ACCEPTED_C, AllocatorBackend.BITMAP)
 
 
@@ -177,9 +175,21 @@ def require_matching_source_seals(static_manifest: dict, dynamic_manifest: dict,
             and all(character in "0123456789abcdef" for character in dynamic_source),
             "dynamic product source seal is missing or invalid")
     require(static_source == dynamic_source, "static and dynamic product source seals differ")
+    try:
+        static_backend = AllocatorBackend(static_manifest.get("allocator_backend", AllocatorBackend.ACCEPTED_C.value))
+        dynamic_backend = AllocatorBackend(dynamic_state.get("allocator_backend", AllocatorBackend.ACCEPTED_C.value))
+    except (ValueError, TypeError) as error:
+        raise CompositionError("unknown product allocator backend") from error
+    require(static_backend is dynamic_backend,
+            "static and dynamic product configuration differs: allocator_backend")
+    if static_backend is AllocatorBackend.BITMAP:
+        require(static_manifest.get("build_profile") == "release"
+                and dynamic_manifest.get("build_profile") == "release"
+                and static_manifest.get("allocator_lifecycle_test_audit") is False
+                and dynamic_state.get("allocator_lifecycle_test_audit") is False,
+                "bitmap product configuration is missing or differs")
     # All four entry modes share one allocator and one instrumentation contract.
-    for field, default in (("allocator_backend", "accepted-c"), ("build_profile", "release"),
-                           ("allocator_lifecycle_test_audit", False)):
+    for field, default in (("build_profile", "release"), ("allocator_lifecycle_test_audit", False)):
         require(static_manifest.get(field, default) == dynamic_state.get(field, default),
                 f"static and dynamic product configuration differs: {field}")
 
@@ -534,6 +544,9 @@ def build(output: Path, *, hardening_profile: NativeRuntimeProfile = NativeRunti
             "combined output must be a physical path below checkout .work")
     require(not output.exists() and not output.is_symlink(), "combined output already exists")
     stage = output.parent / (output.name + ".build")
+    if ARCH["arch"] == "aarch64":
+        require(stage.is_relative_to(ROOT / ".work" / "aarch64"),
+                "aarch64 combined build state must remain below checkout .work/aarch64")
     require(not stage.exists() and not stage.is_symlink(), "combined build state already exists")
     # The native container writes as root; keep retained product logs and
     # staging readable by the host user who reviews the evidence.
