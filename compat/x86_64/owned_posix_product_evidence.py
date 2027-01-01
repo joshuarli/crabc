@@ -1002,12 +1002,17 @@ class DynamicAllocatorRecord:
     audit: bool | None = None
     schema: str | None = None
     payload: dict[str, str] | None = None
-    accepted_absent: bool = True
+    accepted_null: bool = False
     flags_empty: bool = False
     bitmap_hidden: bool = False
     bitmap_selected: bool = False
     native_unselected: bool = False
     bitmap_native_path: bool = False
+
+    @property
+    def claims_bitmap(self) -> bool:
+        return (self.backend == AllocatorBackend.BITMAP or self.bitmap_selected
+                or self.bitmap_native_path or self.bitmap_hidden)
 
 
 def _dynamic_allocator_record(path: Path) -> DynamicAllocatorRecord:
@@ -1036,7 +1041,7 @@ def _dynamic_allocator_record(path: Path) -> DynamicAllocatorRecord:
         _fail("invalid dynamic allocator record fields")
     return DynamicAllocatorRecord(
         backend=backend, audit=audit, schema=schema, payload=payload,
-        accepted_absent=value.get("accepted_allocator") is None,
+        accepted_null="accepted_allocator" in value and value["accepted_allocator"] is None,
         flags_empty=value.get("allocator_flags") == [],
         bitmap_hidden=value.get("shared_mimalloc_hidden_exports") == {"status": "not-selected-bitmap"},
         bitmap_selected=isinstance(graph, dict) and graph.get("bitmap_allocator_selected") is True,
@@ -1073,17 +1078,15 @@ def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | Non
             if _sha256(path) != files[name]:
                 _fail(f"dynamic allocator metadata changed: {name}")
             paths[name] = path
+    provenance = (_dynamic_allocator_record(paths[provenance_name])
+                  if provenance_name in paths else DynamicAllocatorRecord())
     if state_name not in paths:
-        if (provenance_name in paths
-                and _dynamic_allocator_record(paths[provenance_name]).backend == AllocatorBackend.BITMAP):
+        if provenance.claims_bitmap:
             _fail("dynamic bitmap state is missing")
         _audit_dynamic_provider(root, files, False)
         return
     state = _dynamic_allocator_record(paths[state_name])
-    provenance = (_dynamic_allocator_record(paths[provenance_name])
-                  if provenance_name in paths else DynamicAllocatorRecord())
-    bitmap_claim = (state.backend == AllocatorBackend.BITMAP or provenance.backend == AllocatorBackend.BITMAP
-                    or provenance.bitmap_selected or provenance.bitmap_native_path or provenance.bitmap_hidden)
+    bitmap_claim = state.claims_bitmap or provenance.claims_bitmap
     release_state = (manifest.get("build_profile") == "release"
                      and state.schema == "crabc.x86_64-owned-dynamic-materialization/v1"
                      and provenance_name in paths)
@@ -1100,7 +1103,7 @@ def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | Non
             or state.audit is not False
             or provenance.backend != AllocatorBackend.BITMAP
             or provenance.audit is not False
-            or not provenance.accepted_absent
+            or not provenance.accepted_null
             or not provenance.flags_empty
             or not provenance.bitmap_hidden or not provenance.bitmap_selected or not provenance.native_unselected):
         _fail("dynamic bitmap provider provenance differs")

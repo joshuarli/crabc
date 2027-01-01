@@ -822,6 +822,14 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                         with self.assertRaises(evidence.ProductEvidenceError):
                             evidence._validate_dynamic_product(product)
                         path.write_bytes(original)
+            del provenance["accepted_allocator"]
+            self.write_json(provenance_path, provenance)
+            state["payload_files"]["share/crabc/libc-shared.provenance.json"] = digest(provenance_path)
+            self.write_json(state_path, state)
+            self.refresh_dynamic_manifest()
+            with self.assertRaisesRegex(evidence.ProductEvidenceError, "bitmap provider provenance differs"):
+                evidence._validate_dynamic_product(product)
+            provenance["accepted_allocator"] = None
             provenance["allocator_backend"] = "accepted-c"
             self.write_json(provenance_path, provenance)
             state["payload_files"]["share/crabc/libc-shared.provenance.json"] = digest(provenance_path)
@@ -920,6 +928,19 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             self.refresh_dynamic_manifest()
         build("legacy_provider")
         evidence._validate_dynamic_product(product)
+        provenance = product / "share/crabc/libc-shared.provenance.json"
+        for claim in (
+            {"allocator_backend": "bitmap"},
+            {"dependency_graph": {"bitmap_allocator_selected": True}},
+            {"native_allocator": {"path": "crabc-allocator/PROVENANCE.md"}},
+            {"shared_mimalloc_hidden_exports": {"status": "not-selected-bitmap"}},
+        ):
+            with self.subTest(claim=claim):
+                self.write_json(provenance, claim)
+                self.refresh_dynamic_manifest()
+                with self.assertRaisesRegex(evidence.ProductEvidenceError, "bitmap state is missing"):
+                    evidence._validate_dynamic_product(product)
+        provenance.unlink()
         self.write_json(state, {"allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": False})
         self.refresh_dynamic_manifest()
         evidence._validate_dynamic_product(product)
