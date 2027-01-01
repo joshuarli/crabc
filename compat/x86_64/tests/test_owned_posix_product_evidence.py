@@ -582,7 +582,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             source.write_text(f"void {symbol}(void) {{}}\n")
             subprocess.run(["cc", "-c", str(source), "-o", str(obj)], check=True)
             subprocess.run([str(tools / "llvm-ar"), "q", str(archive), str(obj)], check=True)
-        add("_RNv15crabc_allocator8provider")
+        add("_RNvC15crabc_allocator8provider")
         with mock.patch.object(subprocess, "run", side_effect=AssertionError("host replay executed a tool")):
             evidence._audit_bitmap_symbols(archive)
         original = archive.read_bytes()
@@ -789,7 +789,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         source = self.root / "allocator.c"
         library = self.root / "allocator.so"
         def build(extra: str) -> None:
-            source.write_text("void _RNv15crabc_allocator8provider(void) {}\n" + extra)
+            source.write_text("void _RNvC15crabc_allocator8provider(void) {}\n" + extra)
             subprocess.run(["cc", "-shared", "-fPIC", str(source), "-o", str(library)], check=True)
         build("")
         with mock.patch.object(subprocess, "run", side_effect=AssertionError("host replay executed a tool")):
@@ -803,6 +803,30 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                 build(extra)
                 with self.assertRaises(evidence.ProductEvidenceError):
                     evidence._audit_dynamic_bitmap_symbols(library)
+
+    def test_dynamic_c_adapter_is_not_a_rust_bitmap_provider(self) -> None:
+        source = self.root / "c-adapter.c"
+        library = self.root / "c-adapter.so"
+        source.write_text("void __crabc_allocator_mmap(void) {}\n"
+                          "void __crabc_allocator_mutex_lock(void) {}\n"
+                          "void _RNv21other_crabc_allocator8provider(void) {}\n"
+                          "void _RNv115crabc_allocator8provider(void) {}\n"
+                          "void _RNv15crabc_allocator8provider(void) {}\n")
+        subprocess.run(["cc", "-shared", "-fPIC", str(source), "-o", str(library)], check=True)
+        evidence._reject_unclaimed_bitmap_symbols(library)
+        with self.assertRaises(evidence.ProductEvidenceError):
+            evidence._audit_dynamic_bitmap_symbols(library)
+
+    def test_static_c_adapter_does_not_satisfy_bitmap_provider(self) -> None:
+        source = self.root / "static-adapter.c"
+        obj = self.root / "static-adapter.o"
+        archive = self.root / "static-adapter.a"
+        source.write_text("void __crabc_allocator_mmap(void) {}\n"
+                          "void _RNv21other_crabc_allocator8provider(void) {}\n")
+        subprocess.run(["cc", "-c", str(source), "-o", str(obj)], check=True)
+        subprocess.run(["ar", "rcs", str(archive), str(obj)], check=True)
+        with self.assertRaises(evidence.ProductEvidenceError):
+            evidence._audit_bitmap_symbols(archive)
 
     def test_allocator_symbol_reader_rejects_truncated_or_stripped_elf(self) -> None:
         data = bytearray(self.allocator_fixture.read_bytes())
@@ -832,7 +856,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             self.refresh_dynamic_manifest()
         build("legacy_provider")
         evidence._validate_dynamic_product(product)
-        build("_RNv15crabc_allocator8provider")
+        build("_RNvC15crabc_allocator8provider")
         with self.assertRaises(evidence.ProductEvidenceError):
             evidence._validate_dynamic_product(product)
         self.write_json(state, {"allocator_backend": "accepted-c"})
