@@ -746,7 +746,22 @@ unsafe fn fork_without_handlers_deferred_registry_reset(
     if prepared_allocator {
         unsafe { __crabc_allocator_atfork(-1) };
     }
+    #[cfg(feature = "owned-bitmap-allocator")]
+    if prepared_allocator {
+        // SAFETY: the full fork path holds the worker list and blocks signals through the copy.
+        unsafe { crabc_allocator::abi::before_fork() };
+    }
     let result = unsafe { raw_selected_fork() };
+    #[cfg(feature = "owned-bitmap-allocator")]
+    if prepared_allocator {
+        if result == 0 {
+            // SAFETY: this child completes the allocator transaction before caller repair.
+            unsafe { crabc_allocator::abi::after_fork_child() };
+        } else {
+            // SAFETY: both parent and syscall failure complete the acquired transaction.
+            unsafe { crabc_allocator::abi::after_fork_parent() };
+        }
+    }
     let mut deferred = None;
     if result == 0 {
         #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
