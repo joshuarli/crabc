@@ -55,10 +55,11 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
         self.assertEqual(builder.dynamic_allocator_feature('native', False), 'x86-owned-dynamic-native-shadow')
         with self.assertRaises(builder.common.BuildError):
             builder.dynamic_allocator_feature('bitmap', True)
-        for definitions in ({'_RNvcrabc_mimalloc'}, {'mi_malloc'}, {'malloc'}):
+        for definitions in ({'_RNvcrabc_mimalloc'}, {'mi_malloc'}, {'malloc'},
+                            {'__crabc_allocator_mmap'}, {'_RNvC21other_crabc_allocator8provider'}):
             with self.assertRaises(builder.common.BuildError):
                 builder.validate_bitmap_symbols(definitions, set())
-        builder.validate_bitmap_symbols({'_RNvcrabc_allocator'}, set())
+        builder.validate_bitmap_symbols({'_RNvC15crabc_allocator8provider'}, set())
 
     def test_stripped_loader_dynamic_symbols_are_still_checked(self):
         def symbols(command):

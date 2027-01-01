@@ -34,6 +34,7 @@ from typing import Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.check_symbols import rust_bitmap_symbol
 from scripts.rust_toolchain import pinned_toolchain
 from scripts import native_build_tools
 from compat.x86_64 import public_surface, source_seal
@@ -943,7 +944,7 @@ def validate_bitmap_archive(llvm_nm: str, library: Path) -> None:
         raise BuildError("bitmap static archive defines C mimalloc symbols")
     if any(name.startswith("_R") and "crabc_mimalloc" in name for name in symbols):
         raise BuildError("bitmap static archive defines Rust mimalloc symbols")
-    if not any(name.startswith("_R") and "crabc_allocator" in name for name in symbols):
+    if not any(rust_bitmap_symbol(name) for name in symbols):
         raise BuildError("bitmap allocator absent from static archive")
 
 

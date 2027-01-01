@@ -61,9 +61,12 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
         self.assertNotIn("bitmap", builder.ALLOCATOR_BACKENDS)
 
     def test_bitmap_archive_refuses_missing_or_mixed_providers(self) -> None:
-        for symbols, accepted in (({"_Rabc_crabc_allocator"}, True), (set(), False),
-                                  ({"_Rabc_crabc_allocator", "mi_malloc"}, False),
-                                  ({"_Rabc_crabc_allocator", "_Rabc_crabc_mimalloc"}, False)):
+        provider = "_RNvCs1234_15crabc_allocator8provider"
+        for symbols, accepted in (({provider}, True), (set(), False),
+                                  ({"__crabc_allocator_mmap"}, False),
+                                  ({"_RNvC21other_crabc_allocator8provider"}, False),
+                                  ({provider, "mi_malloc"}, False),
+                                  ({provider, "_Rabc_crabc_mimalloc"}, False)):
             with self.subTest(symbols=symbols), mock.patch.object(builder, "archive_defined_symbols", return_value=symbols):
                 if accepted:
                     builder.validate_bitmap_archive("nm", Path("libc.a"))

@@ -25,6 +25,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_x86_64_owned_sysroot as common  # noqa: E402
 from compat.x86_64 import dynamic_product_contract
+from scripts.check_symbols import rust_bitmap_symbol
 
 ROOT = common.ROOT
 FORMAT = "crabc-x86-64-owned-dynamic-sysroot-v1"
@@ -570,7 +571,7 @@ def validate_bitmap_symbols(definitions: set[str], imports: set[str]) -> None:
     symbols = definitions | imports
     if any(name.startswith(("mi_", "_mi_")) or "crabc_mimalloc" in name for name in symbols):
         raise common.BuildError("bitmap shared libc contains mimalloc symbols")
-    if not any("crabc_allocator" in name for name in definitions):
+    if not any(rust_bitmap_symbol(name) for name in definitions):
         raise common.BuildError("bitmap allocator absent from shared libc")
 
 

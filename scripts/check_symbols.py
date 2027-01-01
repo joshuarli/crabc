@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import os
+import re
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -36,6 +37,11 @@ class DynamicSymbol:
 
     def tsv_row(self) -> tuple[str, str, str, str, str]:
         return (self.name, self.symbol_type, self.binding, self.visibility, self.size)
+
+
+def rust_bitmap_symbol(name: str) -> bool:
+    """Identify the Rust v0 crate path, excluding the C __crabc_allocator_* hooks."""
+    return name.startswith("_R") and re.search(r"C(?:s[0-9A-Za-z]*_)?15crabc_allocator", name) is not None
 
 
 def parse_arguments() -> argparse.Namespace:
