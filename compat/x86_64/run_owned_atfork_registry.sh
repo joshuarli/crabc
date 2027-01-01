@@ -8,21 +8,33 @@ readonly oracle_cc="$oracle"
 readonly probe="$ROOT/compat/x86_64/owned_atfork_registry_probe.c"
 readonly private_probe="$ROOT/compat/x86_64/owned_process_private_symbols_probe.c"
 [ "$(uname -s)" = Linux ] || { printf 'atfork registry requires native Linux\n' >&2; exit 1; }
-# Aggregate dynamic gates supply an already built installed or extracted
-# product. The focused command also builds and checks both static entries.
-[ "$#" -eq 0 ] || [ "$#" -eq 1 ] || { printf 'usage: %s [DYNAMIC_SYSROOT]\n' "$0" >&2; exit 2; }
-provided_dynamic_sysroot="${1:-}"
+provided_static_sysroot=''
+provided_dynamic_sysroot=''
+if [ "$#" -eq 1 ] && [ -n "$1" ] && [[ "$1" != -* ]]; then
+    provided_dynamic_sysroot="$1"
+elif [ "$#" -eq 3 ] && [ "$1" = --static-sysroot ] && [ -n "$2" ] && [ -n "$3" ] && [[ "$2" != -* ]] && [[ "$3" != -* ]]; then
+    provided_static_sysroot="$2"
+    provided_dynamic_sysroot="$3"
+elif [ "$#" -ne 0 ]; then
+    printf 'usage: %s [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]\n' "$0" >&2
+    exit 2
+fi
+if [ -n "$provided_static_sysroot" ]; then
+    provided_static_sysroot="$(realpath -e "$provided_static_sysroot")"
+fi
 if [ -n "$provided_dynamic_sysroot" ]; then
     provided_dynamic_sysroot="$(realpath -e "$provided_dynamic_sysroot")"
 fi
-python3 -B - "$ROOT" "${TMPDIR:-}" "$provided_dynamic_sysroot" <<'PY'
+python3 -B - "$ROOT" "${TMPDIR:-}" "$provided_dynamic_sysroot" "$provided_static_sysroot" <<'PY'
 from pathlib import Path
 import sys
 root, temporary = map(Path, sys.argv[1:3])
 if not temporary.is_dir() or temporary.resolve() != temporary or not temporary.is_relative_to(root / '.work'):
     raise SystemExit('atfork-registry TMPDIR must be a physical checkout .work directory')
-if sys.argv[3]:
-    product = Path(sys.argv[3])
+for argument in sys.argv[3:]:
+    if not argument:
+        continue
+    product = Path(argument)
     if not product.is_dir() or not product.is_relative_to(root / '.work'):
         raise SystemExit('atfork-registry product must be a checkout .work directory')
 PY
@@ -37,13 +49,18 @@ for scenario in ordinary exit-hooks allocating-threads locale-threads; do
 done
 if [ -z "$provided_dynamic_sysroot" ]; then
     python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --architecture "$arch" --output "$work/static-sysroot" >"$work/static-build.json"
+    provided_static_sysroot="$work/static-sysroot"
+fi
+if [ -n "$provided_static_sysroot" ]; then
     for mode in static static-pie; do
-        "$work/static-sysroot/bin/crabc-cc" "-$mode" -std=c11 "$probe" -o "$work/$mode"
+        "$provided_static_sysroot/bin/crabc-cc" "-$mode" -std=c11 "$probe" -o "$work/$mode"
         for scenario in ordinary exit-hooks allocating-threads locale-threads; do
             timeout 20 "$work/$mode" "$scenario" >"$work/$mode-$scenario.stdout"
             cmp "$work/oracle-$scenario.stdout" "$work/$mode-$scenario.stdout"
         done
     done
+fi
+if [ -z "$provided_dynamic_sysroot" ]; then
     python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --architecture "$arch" --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
     provided_dynamic_sysroot="$work/dynamic-sysroot"
 fi
@@ -71,4 +88,9 @@ for mode in pie non-pie; do
         cmp "$work/oracle-$scenario.stdout" "$work/direct-$mode-$scenario.stdout"
     done
 done
-printf 'owned atfork registry: PASS (musl + installed static/static-PIE/dynamic PIE/non-PIE kernel/direct, 4096-4099 ordered callbacks, three-generation inherited registry, child/parent/worker registration, failed-fork parent completion; atexit/__cxa_atexit order, registration during exit, fork-inherited and worker-thread exit hooks; allocation in children forked while threads allocate, setlocale and bindtextdomain in children forked while threads call them; dynamic private-hook lookup rejection and public aliases); evidence: %s\n' "$work"
+if [ -n "$provided_static_sysroot" ]; then
+    modes='static/static-PIE and dynamic PIE/non-PIE kernel/direct'
+else
+    modes='dynamic PIE/non-PIE kernel/direct'
+fi
+printf 'owned atfork registry: PASS (musl + installed %s, 4096-4099 ordered callbacks, three-generation inherited registry, child/parent/worker registration, failed-fork parent completion; atexit/__cxa_atexit order, registration during exit, fork-inherited and worker-thread exit hooks; allocation in children forked while threads allocate, setlocale and bindtextdomain in children forked while threads call them; dynamic private-hook lookup rejection and public aliases); evidence: %s\n' "$modes" "$work"
