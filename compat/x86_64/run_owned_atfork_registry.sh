@@ -88,6 +88,20 @@ for mode in pie non-pie; do
         cmp "$work/oracle-$scenario.stdout" "$work/direct-$mode-$scenario.stdout"
     done
 done
+# Keep the default products at the paths used by the other installed checks.
+# Supplying products must never cause a rebuild or test another pair.
+if [ "$#" -eq 0 ]; then
+    readonly bitmap="$work/bitmap"
+    mkdir "$bitmap"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --architecture "$arch" \
+        --allocator-backend bitmap --output "$bitmap/static" >"$bitmap/static-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --architecture "$arch" \
+        --allocator-backend bitmap --output "$bitmap/dynamic" >"$bitmap/dynamic-build.json"
+    TMPDIR="$bitmap" bash "$ROOT/compat/x86_64/run_owned_atfork_registry.sh" \
+        --static-sysroot "$bitmap/static" "$bitmap/dynamic"
+    TMPDIR="$bitmap" bash "$ROOT/compat/x86_64/run_owned_native_allocator_fork.sh" \
+        --allocator-backend bitmap --static-sysroot "$bitmap/static" "$bitmap/dynamic"
+fi
 if [ -n "$provided_static_sysroot" ]; then
     modes='static/static-PIE and dynamic PIE/non-PIE kernel/direct'
 else

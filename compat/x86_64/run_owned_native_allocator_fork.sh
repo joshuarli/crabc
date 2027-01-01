@@ -6,9 +6,9 @@
 # worker, forks repeatedly under three-thread churn, and runs a
 # single-threaded _Fork, and repeats a credential rendezvous while C11 and
 # explicitly scheduled threads attach to the allocator. Allocating pthread_atfork handlers record their
-# order. Each owned native-shadow product mode must reproduce the oracle
-# transcript exactly. Without supplied products the runner builds both
-# native-shadow sysroots; supplied ones must record that backend.
+# order. Each product must match the pinned oracle transcript. The x86-64
+# default builds native-shadow products. Explicit bitmap mode takes an
+# installed static and dynamic pair for the native architecture.
 set -euo pipefail
 ulimit -c 0
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
