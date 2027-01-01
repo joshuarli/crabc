@@ -56,7 +56,7 @@ PRODUCTS = ("static", "dynamic")
 
 
 def supported_allocator_backends() -> tuple[AllocatorBackend, ...]:
-    return (AllocatorBackend.ACCEPTED_C, AllocatorBackend.BITMAP)
+    return (AllocatorBackend.BITMAP,)
 
 
 PRODUCT_BUILDERS = {
@@ -150,7 +150,7 @@ def require_matching_source_seals(static_manifest: dict, dynamic_manifest: dict,
     if dynamic_manifest.get("build_profile") == "debug":
         # Debug preparation seals source in the manifest. Its state describes
         # only the selected unqualified configuration, without release evidence.
-        debug_backends = ("accepted-c", "native-shadow", "native")
+        debug_backends = ("bitmap",)
         require(set(dynamic_state) == {"build_profile", "allocator_backend",
                                       "allocator_lifecycle_test_audit", "status"}
                 and dynamic_state.get("build_profile") == "debug"
@@ -158,8 +158,7 @@ def require_matching_source_seals(static_manifest: dict, dynamic_manifest: dict,
                 and isinstance(dynamic_state.get("allocator_backend"), str)
                 and dynamic_state["allocator_backend"] in debug_backends
                 and type(dynamic_state.get("allocator_lifecycle_test_audit")) is bool
-                and (dynamic_state["allocator_backend"] != "native"
-                     or not dynamic_state["allocator_lifecycle_test_audit"]),
+                and not dynamic_state["allocator_lifecycle_test_audit"],
                 "dynamic debug product state identity differs")
         require(static_manifest.get("build_profile") == "debug"
                 and isinstance(static_manifest.get("allocator_backend"), str)
@@ -176,8 +175,8 @@ def require_matching_source_seals(static_manifest: dict, dynamic_manifest: dict,
             "dynamic product source seal is missing or invalid")
     require(static_source == dynamic_source, "static and dynamic product source seals differ")
     try:
-        static_backend = AllocatorBackend(static_manifest.get("allocator_backend", AllocatorBackend.ACCEPTED_C.value))
-        dynamic_backend = AllocatorBackend(dynamic_state.get("allocator_backend", AllocatorBackend.ACCEPTED_C.value))
+        static_backend = AllocatorBackend(static_manifest.get("allocator_backend", AllocatorBackend.BITMAP.value))
+        dynamic_backend = AllocatorBackend(dynamic_state.get("allocator_backend", AllocatorBackend.BITMAP.value))
     except (ValueError, TypeError) as error:
         raise CompositionError("unknown product allocator backend") from error
     require(static_backend is dynamic_backend,
@@ -532,7 +531,7 @@ def compare(first: Path, second: Path) -> None:
 
 
 def build(output: Path, *, hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY,
-          allocator_backend: AllocatorBackend = AllocatorBackend.ACCEPTED_C) -> dict:
+          allocator_backend: AllocatorBackend = AllocatorBackend.BITMAP) -> dict:
     """Build both products privately from live source, then compose one tree."""
 
     require(isinstance(hardening_profile, NativeRuntimeProfile), "unknown combined product hardening profile")
@@ -574,7 +573,7 @@ def main() -> int:
     build_parser.add_argument("--hardening-profile", type=NativeRuntimeProfile, choices=tuple(NativeRuntimeProfile), default=NativeRuntimeProfile.COMPATIBILITY)
     backends = supported_allocator_backends()
     build_parser.add_argument("--allocator-backend", type=AllocatorBackend, choices=backends,
-                              default=AllocatorBackend.ACCEPTED_C,
+                              default=AllocatorBackend.BITMAP,
                               metavar="{" + ",".join(backend.value for backend in backends) + "}")
     for name in ("package", "extract", "compare"):
         command = commands.add_parser(name)

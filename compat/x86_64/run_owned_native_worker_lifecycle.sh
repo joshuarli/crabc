@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
-# Installed native-shadow worker allocator lifecycle against pinned musl 1.2.6.
+# Installed native-allocator worker lifecycle against pinned musl 1.2.6.
 #
-# One probe runs through the musl oracle and through audit-enabled native-shadow
-# static, static-PIE and dynamic PIE/non-PIE (kernel and direct loader)
-# products, for main return, final-worker exit and four TSD destructor passes.
-# Product builds
-# add the scalar worker-owner audit checks; every transcript must equal the
-# oracle's. Without supplied products the runner builds both; supplied ones
-# must record the native-shadow backend and the lifecycle test audit.
+# One probe runs through the musl oracle and through bitmap static, static-PIE
+# and dynamic PIE/non-PIE (kernel and direct loader) products, for main return,
+# final-worker exit and four TSD destructor passes. Every transcript must equal
+# the oracle's. Without supplied products the runner builds both.
 set -euo pipefail
 ulimit -c 0
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -54,34 +51,14 @@ readonly work
 chmod a+rx "$work"
 printf 'native-worker-lifecycle evidence: %s\n' "$work"
 
-readonly receipt_runner=owned-native-worker-lifecycle
-rm -rf "$ROOT/.work/x86_64/reports/native-shadow/$receipt_runner/latest"
-receipt_cases=()
-receipt_products=()
-publish_receipt() {
-    local status=$?
-    trap - EXIT
-    if [ "$status" -ne 0 ]; then
-        printf '%s\n' "$status" >"$work/runner.status"
-        receipt_cases+=("runner=$status:runner.status")
-    fi
-    local -a arguments=(--runner "$receipt_runner" --work "$work" --canonical yes)
-    local entry
-    for entry in "${receipt_cases[@]}"; do arguments+=(--case "$entry"); done
-    for entry in "${receipt_products[@]}"; do arguments+=(--product "$entry"); done
-    python3 -B "$ROOT/compat/x86_64/native_shadow_receipt.py" write "${arguments[@]}" || status=1
-    exit "$status"
-}
-trap publish_receipt EXIT
-
 if [ -z "$static_sysroot" ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --allocator-backend native-shadow \
-        --allocator-lifecycle-test-audit --output "$work/static-sysroot" >"$work/static-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" \
+        --output "$work/static-sysroot" >"$work/static-build.json"
     static_sysroot="$work/static-sysroot"
 fi
 if [ -z "$dynamic_sysroot" ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --allocator-backend native-shadow \
-        --allocator-lifecycle-test-audit --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" \
+        --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
     dynamic_sysroot="$work/dynamic-sysroot"
 fi
 python3 -B - "$static_sysroot" "$dynamic_sysroot" <<'PY'
@@ -93,14 +70,12 @@ def load(path):
     with open(path, encoding='utf-8') as stream:
         return json.load(stream)
 selections = (
-    (load(static / 'share/crabc/manifest.json').get('allocator_backend'),
-     load(static / 'share/crabc/libc-static.provenance.json').get('allocator_lifecycle_test_audit'), static),
-    (load(dynamic / 'share/crabc/libc-shared.provenance.json').get('allocator_backend'),
-     load(dynamic / 'share/crabc/libc-shared.provenance.json').get('allocator_lifecycle_test_audit'), dynamic),
+    (load(static / 'share/crabc/manifest.json').get('allocator_backend'), static),
+    (load(dynamic / 'share/crabc/libc-shared.provenance.json').get('allocator_backend'), dynamic),
 )
-for backend, audit, product in selections:
-    if backend != 'native-shadow' or audit is not True:
-        raise SystemExit(f'{product}: not a native-shadow product with the lifecycle test audit')
+for backend, product in selections:
+    if backend != 'bitmap':
+        raise SystemExit(f'{product}: allocator_backend is {backend!r}, not bitmap')
 PY
 
 # Run one build and scenario; retain stdout, stderr and status, then compare
@@ -111,13 +86,8 @@ run_case() {
     local name="$mode-$scenario"
     shift 2
     local status=0
-    # The deferred scenario's worker cannot allocate its allocator metadata.
-    local environment=()
-    [ "$scenario" != deferred ] ||
-        environment=(MIMALLOC_DISALLOW_OS_ALLOC=1 MIMALLOC_DISALLOW_ARENA_ALLOC=1)
-    timeout 60 env "${environment[@]}" "$@" >"$work/$name.stdout" 2>"$work/$name.stderr" || status=$?
+    timeout 60 env "$@" >"$work/$name.stdout" 2>"$work/$name.stderr" || status=$?
     printf '%s\n' "$status" >"$work/$name.status"
-    receipt_cases+=("$name=$status:$name.stdout,$name.stderr,$name.status")
     if [ "$status" -ne 0 ] || [ -s "$work/$name.stderr" ]; then
         printf 'native-worker-lifecycle: %s exited %s\n' "$name" "$status" >&2
         cat "$work/$name.stderr" >&2
@@ -136,7 +106,7 @@ for scenario in "${scenarios[@]}"; do
 done
 
 for mode in static static-pie; do
-    "$static_sysroot/bin/crabc-cc" "-$mode" -std=c11 -pthread -DCRABC_NATIVE_WORKER_AUDIT \
+    "$static_sysroot/bin/crabc-cc" "-$mode" -std=c11 -pthread \
         "$probe" -o "$work/$mode"
     for scenario in "${scenarios[@]}"; do
         run_case "$mode" "$scenario" "$work/$mode" "$scenario"
@@ -146,7 +116,7 @@ done
 cp -a "$dynamic_sysroot" "$work/execution-root"
 for mode in pie non-pie; do
     "$dynamic_sysroot/bin/crabc-cc-dynamic" "--dynamic-$mode" -std=c11 -pthread \
-        -DCRABC_NATIVE_WORKER_AUDIT "$probe" -o "$work/dynamic-$mode"
+        "$probe" -o "$work/dynamic-$mode"
     cp "$work/dynamic-$mode" "$work/execution-root/consumer-$mode"
     for scenario in "${scenarios[@]}"; do
         run_case "kernel-$mode" "$scenario" chroot "$work/execution-root" "/consumer-$mode" "$scenario"
@@ -154,16 +124,4 @@ for mode in pie non-pie; do
             "/consumer-$mode" "$scenario"
     done
 done
-receipt_products=(
-    "probe-source=$probe"
-    "static-manifest=$static_sysroot/share/crabc/manifest.json"
-    "static-libc-provenance=$static_sysroot/share/crabc/libc-static.provenance.json"
-    "dynamic-manifest=$dynamic_sysroot/share/crabc/manifest.json"
-    "dynamic-libc-provenance=$dynamic_sysroot/share/crabc/libc-shared.provenance.json"
-    "oracle=$work/oracle"
-    "static=$work/static"
-    "static-pie=$work/static-pie"
-    "dynamic-pie=$work/dynamic-pie"
-    "dynamic-non-pie=$work/dynamic-non-pie"
-)
-printf 'owned native-worker lifecycle: PASS (musl + audited native-shadow static/static-PIE/dynamic PIE/non-PIE kernel/direct; main return, final-worker exit, deferred final-worker exit, and four TSD passes with joined clients); evidence: %s\n' "$work"
+printf 'owned native-worker lifecycle: PASS (musl + bitmap static/static-PIE/dynamic PIE/non-PIE kernel/direct; main return, final-worker exit, deferred final-worker exit, and four TSD passes with joined clients); evidence: %s\n' "$work"

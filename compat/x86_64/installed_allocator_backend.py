@@ -13,15 +13,13 @@ from scripts import build_x86_64_owned_sysroot as products
 from native_shadow_receipt import ReceiptError
 
 
-AllocatorBackend = Literal["accepted-c", "native-shadow", "native"]
+AllocatorBackend = Literal["bitmap"]
 
 
 def selected_backend(*identities: object) -> AllocatorBackend:
-    if not identities or any(value not in ("accepted-c", *products.NATIVE_ALLOCATOR_BACKENDS) for value in identities):
+    if not identities or any(value != "bitmap" for value in identities):
         raise ReceiptError(f"unsupported installed allocator backend identities: {identities!r}")
-    if any(value != identities[0] for value in identities):
-        raise ReceiptError(f"installed allocator backend identities disagree: {identities!r}")
-    return cast(AllocatorBackend, identities[0])
+    return cast(AllocatorBackend, "bitmap")
 
 
 def dynamic_backend(root: Path, state: Mapping[str, object],
@@ -29,18 +27,12 @@ def dynamic_backend(root: Path, state: Mapping[str, object],
     backend = selected_backend(state.get("allocator_backend"), provenance.get("allocator_backend"))
     native = provenance.get("native_allocator")
     accepted = provenance.get("accepted_allocator")
-    if backend in products.NATIVE_ALLOCATOR_BACKENDS:
-        if not isinstance(native, dict) or native.get("path") != "crabc-mimalloc/UPSTREAM.md":
-            raise ReceiptError("installed native allocator source marker is missing or has a wrong path")
-        if native.get("sha256") != hashlib.sha256((root / native["path"]).read_bytes()).hexdigest():
-            raise ReceiptError("installed native allocator source digest differs from the checkout")
-        if accepted is not None:
-            raise ReceiptError("native allocator source provenance claims an accepted C dependency")
-    else:
-        if native is not None:
-            raise ReceiptError("accepted C products claim a native allocator source")
-        if not isinstance(accepted, dict) or accepted.get("upstream") != products.C_ALLOCATOR_PIN:
-            raise ReceiptError("installed accepted allocator source differs from the pinned upstream mimalloc")
+    if not isinstance(native, dict) or native.get("path") != "crabc-allocator/PROVENANCE.md":
+        raise ReceiptError("installed native allocator source marker is missing or has a wrong path")
+    if native.get("sha256") != hashlib.sha256((root / native["path"]).read_bytes()).hexdigest():
+        raise ReceiptError("installed native allocator source digest differs from the checkout")
+    if accepted is not None:
+        raise ReceiptError("native allocator source provenance claims an accepted C dependency")
     return backend
 
 
@@ -55,15 +47,9 @@ def static_and_dynamic_backend(root: Path, static_manifest: Mapping[str, object]
     allocator = static_provenance.get("allocator_backend")
     if not isinstance(allocator, dict):
         raise ReceiptError("static allocator provenance is missing")
-    if backend in products.NATIVE_ALLOCATOR_BACKENDS:
-        if allocator.get("upstream_sha256") != dynamic_provenance["native_allocator"]["sha256"]:
-            raise ReceiptError("static and dynamic libc provenance disagree on the native allocator source")
-    else:
-        if "upstream_sha256" in allocator:
-            raise ReceiptError("accepted C products claim a native allocator source")
-        accepted = dynamic_provenance["accepted_allocator"]
-        if any(allocator.get(key) != accepted.get(key) for key in ("upstream", "member_sha256", "source_and_header_sha256")):
-            raise ReceiptError("static and dynamic libc provenance disagree on the accepted allocator source")
+    if (allocator.get("implementation") != "Crabc Rust bitmap allocator"
+            or allocator.get("upstream_sha256") != dynamic_provenance["native_allocator"]["sha256"]):
+        raise ReceiptError("static and dynamic libc provenance disagree on the native allocator source")
     return backend
 
 

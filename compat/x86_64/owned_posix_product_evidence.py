@@ -1193,9 +1193,8 @@ def validate_debug_product_source(root: Path, source_sha256: str) -> None:
     if (type(state) is not dict or set(state) != expected
             or state["build_profile"] != "debug" or state["status"] != "materialized-unqualified"
             or type(state["allocator_backend"]) is not str
-            or state["allocator_backend"] not in {"accepted-c", "native-shadow", "native"}
-            or type(state["allocator_lifecycle_test_audit"]) is not bool
-            or (state["allocator_backend"] == "native" and state["allocator_lifecycle_test_audit"])):
+            or state["allocator_backend"] not in {"bitmap"}
+            or type(state["allocator_lifecycle_test_audit"]) is not bool):
         _fail("debug dynamic product state differs")
     if (type(provenance) is not dict or provenance.get("build_profile") != "debug"
             or provenance.get("allocator_backend") != state["allocator_backend"]

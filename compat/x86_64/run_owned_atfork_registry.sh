@@ -94,12 +94,12 @@ if [ "$#" -eq 0 ]; then
     readonly bitmap="$work/bitmap"
     mkdir "$bitmap"
     readonly builder="$ROOT/scripts/build_x86_64_owned_combined_sysroot.py"
-    python3 -B "$builder" build "$bitmap/installed" --allocator-backend bitmap
+    python3 -B "$builder" build "$bitmap/installed"
     readonly products="$bitmap/installed.build"
     TMPDIR="$bitmap" bash "$ROOT/compat/x86_64/run_owned_atfork_registry.sh" \
         --static-sysroot "$products/static" "$products/dynamic"
     TMPDIR="$bitmap" bash "$ROOT/compat/x86_64/run_owned_native_allocator_fork.sh" \
-        --allocator-backend bitmap --static-sysroot "$products/static" "$products/dynamic"
+        --static-sysroot "$products/static" "$products/dynamic"
     python3 -B "$builder" package "$bitmap/installed" "$bitmap/runtime.tar"
     python3 -B "$builder" extract "$bitmap/runtime.tar" "$bitmap/extracted"
     python3 -B "$builder" compare "$bitmap/installed" "$bitmap/extracted"

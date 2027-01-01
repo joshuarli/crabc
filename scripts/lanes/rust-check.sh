@@ -84,9 +84,7 @@ if [ "$arch" = x86_64 ]; then
     check -p crabc-libc
     check -p crabc-libc --features x86-owned-static-runtime
     check -p crabc-libc --features x86-owned-dynamic-runtime
-    check -p crabc-libc --features x86-owned-static-native-shadow
-    check -p crabc-libc --features x86-owned-dynamic-native-shadow
-    check -p crabc-mimalloc --all-targets
+    check -p crabc-libc --features owned-bitmap-allocator
     check -p crabc-ldso --features x86_64-owned-dynamic-runtime
     check -p crabc-core
     check -p crabc-rs
@@ -94,9 +92,6 @@ else
     check --target "$target_triple" -p crabc-libc
     check --target "$target_triple" -p crabc-libc --features x86-owned-static-runtime
     check --target "$target_triple" -p crabc-libc --features x86-owned-dynamic-runtime
-    # The Rust allocator port (crabc-mimalloc and the native-shadow products)
-    # is frozen x86-64 work and is not ported to aarch64; the accepted C
-    # backend is the only aarch64 allocator.
     check --target "$target_triple" -p crabc-ldso --features x86_64-owned-dynamic-runtime
     check --target "$target_triple" -p crabc-core
     check --target "$target_triple" -p crabc-rs
