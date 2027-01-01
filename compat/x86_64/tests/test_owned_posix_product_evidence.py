@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
-from product_fixture import requires_debug_dynamic_product
+from product_fixture import legacy_provider_elf, requires_debug_dynamic_product
 
 TEST_ENVIRONMENT = "linux-x86_64"
 
@@ -292,17 +292,6 @@ class SourcePinnedProducerToolsTests(unittest.TestCase):
 
 class OwnedPosixProductEvidenceTests(unittest.TestCase):
     """Use files with injected ELF inspections; this is not a native build test."""
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        scratch = ROOT / ".work" / evidence.ARCH / "tmp"
-        scratch.mkdir(parents=True, exist_ok=True)
-        temporary = tempfile.TemporaryDirectory(prefix="allocator-fixture.", dir=scratch)
-        cls.addClassCleanup(temporary.cleanup)
-        source = Path(temporary.name) / "fixture.c"
-        cls.allocator_fixture = Path(temporary.name) / "fixture.so"
-        source.write_text("void legacy_provider(void) {}\n")
-        subprocess.run(["cc", "-shared", "-fPIC", str(source), "-o", str(cls.allocator_fixture)], check=True)
 
     def setUp(self) -> None:
         temporary_root = ROOT / ".work" / evidence.ARCH / "tmp"
@@ -698,7 +687,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             if relative == "share/crabc/dynamic-product-state.json":
                 payload = b'{"allocator_backend": "accepted-c"}'
             if relative == "usr/lib/libc.so":
-                payload = self.allocator_fixture.read_bytes()
+                payload = legacy_provider_elf()
             if evidence.ARCH == "aarch64" and relative in {"usr/lib/crt1.o", "usr/lib/Scrt1.o", "usr/lib/crti.o", "usr/lib/crtn.o"}:
                 payload = bytearray(sealed_elf("static"))
                 struct.pack_into("<H", payload, 16, 1)
@@ -901,7 +890,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             evidence._audit_bitmap_symbols(archive)
 
     def test_allocator_symbol_reader_rejects_truncated_or_stripped_elf(self) -> None:
-        data = bytearray(self.allocator_fixture.read_bytes())
+        data = bytearray(legacy_provider_elf())
         with self.assertRaises(evidence.ProductEvidenceError):
             evidence._allocator_elf_symbols(bytes(data[:32]))
         section_offset = struct.unpack_from("<Q", data, 40)[0]

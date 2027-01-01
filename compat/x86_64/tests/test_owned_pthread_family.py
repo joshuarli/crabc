@@ -12,7 +12,7 @@ import shutil
 import sys
 import tempfile
 import unittest
-from product_fixture import write_compatibility_provenance
+from product_fixture import legacy_provider_elf, write_compatibility_provenance
 from unittest.mock import patch
 
 TEST_ENVIRONMENT = "linux-x86_64"
@@ -641,7 +641,7 @@ class PthreadFamilyCoverageTests(unittest.TestCase):
         for relative in payload:
             path = product / relative
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(relative.encode())
+            path.write_bytes(legacy_provider_elf() if relative == "usr/lib/libc.so" else relative.encode())
         (product / "share/crabc/producer-tools.json").write_text(json.dumps({
             "schema": 1, **product_evidence.source_native_compiler_tool_records(),
         }))

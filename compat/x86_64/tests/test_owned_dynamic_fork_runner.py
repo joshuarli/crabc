@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from product_fixture import write_compatibility_provenance
+from product_fixture import legacy_provider_elf, write_compatibility_provenance
 from unittest.mock import patch
 
 TEST_ENVIRONMENT = "linux-x86_64"
@@ -224,7 +224,9 @@ class OwnedDynamicForkRunnerTests(unittest.TestCase):
         for index, relative in enumerate(required):
             payload = (b"HOSTED_TRANSLATION_FLAGS = ('-fstack-protector-strong',)\n"
                        if relative == "share/crabc/crabc_cc_static.py" else f"owned dynamic payload {index}\n".encode())
-            if relative == "share/crabc/producer-tools.json":
+            if relative == "usr/lib/libc.so":
+                payload = legacy_provider_elf()
+            elif relative == "share/crabc/producer-tools.json":
                 payload = json.dumps({
                     "schema": 1, **product_evidence.source_native_compiler_tool_records(),
                 }, sort_keys=True).encode()

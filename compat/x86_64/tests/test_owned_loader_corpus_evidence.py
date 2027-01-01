@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/x86_64"))
 
 import owned_loader_corpus_evidence as evidence
-from product_fixture import write_compatibility_provenance
+from product_fixture import legacy_provider_elf, write_compatibility_provenance
 
 
 def sha256(path: Path) -> str:
@@ -79,7 +79,8 @@ class OwnedLoaderCorpusEvidenceTests(unittest.TestCase):
     def _make_product(self) -> None:
         product_contract = evidence._product_reader()
         for relative in product_contract.DYNAMIC_REQUIRED:
-            self._put(relative, ("sealed " + relative + "\n").encode(), executable=relative == "bin/crabc-cc-dynamic")
+            payload = legacy_provider_elf() if relative == "usr/lib/libc.so" else ("sealed " + relative + "\n").encode()
+            self._put(relative, payload, executable=relative == "bin/crabc-cc-dynamic")
         self._put("share/crabc/producer-tools.json", json.dumps({
             "schema": 1, **product_contract.source_native_compiler_tool_records(),
         }).encode())

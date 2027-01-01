@@ -14,6 +14,8 @@ import tomllib
 import unittest
 from unittest import mock
 
+from product_fixture import legacy_provider_elf
+
 TEST_ENVIRONMENT = "linux-x86_64"
 
 
@@ -141,7 +143,8 @@ class OwnedPosixFilesystemTests(unittest.TestCase):
             "libc.so", "crt1.o", "Scrt1.o", "crti.o", "crtn.o",
             "crabc-dynamic-attach.o", "libcrabc-builtins.a",
         ):
-            self._write_file(root, f"usr/lib/{name}", name.encode("ascii"))
+            payload = legacy_provider_elf() if name == "libc.so" else name.encode("ascii")
+            self._write_file(root, f"usr/lib/{name}", payload)
         self._write_file(root, "lib/ld-crabc-x86_64.so.1", b"owned loader\n")
         self._write_file(root, "share/crabc/crt.provenance.json", json.dumps({
             "hardening_profile": "compatibility",
