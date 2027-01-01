@@ -883,7 +883,140 @@ def _validate_static_product(root: Path) -> tuple[Path, dict[str, str]]:
 
 
 def _validate_dynamic_product(root: Path) -> tuple[Path, dict[str, str]]:
-    return _validated_product(root, "dynamic", _validate_dynamic_product_uncached)
+    result = _validated_product(root, "dynamic", _validate_dynamic_product_uncached)
+    _, manifest, combined = _product_manifest(root, "dynamic", DYNAMIC_PRODUCT_FORMAT)
+    _validate_dynamic_allocator(root, manifest, combined)
+    return result
+
+
+def _dynamic_allocator_symbols(nm: Path, library: Path) -> tuple[set[str], set[str]]:
+    symbols = set()
+    definitions = set()
+    try:
+        for table in ([], ["--dynamic"]):
+            for selector in ("--defined-only", "--undefined-only"):
+                output = subprocess.run([str(nm), *table, selector, str(library)], check=True,
+                                        capture_output=True, text=True).stdout
+                found = {fields[-1] for line in output.splitlines()
+                         if not line.endswith(":") and len(fields := line.split()) >= 2}
+                symbols.update(found)
+                if selector == "--defined-only":
+                    definitions.update(found)
+    except (OSError, subprocess.CalledProcessError, UnicodeError) as error:
+        raise ProductEvidenceError("dynamic bitmap symbol audit failed") from error
+    return symbols, definitions
+
+
+def _audit_dynamic_bitmap_symbols(nm: Path, library: Path) -> None:
+    symbols, definitions = _dynamic_allocator_symbols(nm, library)
+    if (any(name.startswith(("mi_", "_mi_")) or "crabc_mimalloc" in name for name in symbols)
+            or not any("crabc_allocator" in name for name in definitions)):
+        _fail("dynamic bitmap allocator symbols differ")
+
+
+def _reject_unclaimed_bitmap_symbols(nm: Path, library: Path) -> None:
+    symbols, _ = _dynamic_allocator_symbols(nm, library)
+    if any("crabc_allocator" in name for name in symbols):
+        _fail("dynamic library contains an unclaimed bitmap allocator")
+
+
+def _dynamic_allocator_record(path: Path) -> dict:
+    try:
+        value = json.loads(_physical_regular(path, "dynamic allocator record").read_text(),
+                           object_pairs_hook=_no_duplicate_object)
+    except (OSError, UnicodeDecodeError, ValueError) as error:
+        raise ProductEvidenceError("dynamic allocator record is not valid JSON") from error
+    if not isinstance(value, dict):
+        _fail("dynamic allocator record is not an object")
+    return value
+
+
+def _audit_dynamic_provider(root: Path, files: dict[str, str], tools_path: Path, bitmap: bool) -> None:
+    library = root / "usr/lib/libc.so"
+    if files.get("usr/lib/libc.so") != _sha256(library):
+        _fail("dynamic allocator library changed")
+    tools = _json_object(tools_path, "dynamic producer tools")
+    target_tools = tools.get("llvm_target_tools")
+    rustc = tools.get("rustc")
+    record = target_tools.get("llvm-nm") if isinstance(target_tools, dict) else None
+    sysroot = rustc.get("sysroot") if isinstance(rustc, dict) else None
+    if not isinstance(sysroot, str) or not isinstance(record, dict):
+        _fail("dynamic allocator symbol tool identity is missing")
+    nm = Path(sysroot) / "lib/rustlib" / TARGET / "bin/llvm-nm"
+    if record.get("path") != str(nm) or record.get("sha256") != _sha256(_physical_executable(nm, "allocator symbol tool")):
+        _fail("dynamic allocator symbol tool identity differs")
+    cache_state = _product_validation_cache.get()
+    key = (root, "dynamic-allocator-symbols")
+    identity = (files["usr/lib/libc.so"], record["sha256"], bitmap)
+    if cache_state is None or root not in cache_state[0] or cache_state[1].get(key) != identity:
+        if bitmap:
+            _audit_dynamic_bitmap_symbols(nm, library)
+        else:
+            _reject_unclaimed_bitmap_symbols(nm, library)
+        if cache_state is not None and root in cache_state[0]:
+            cache_state[1][key] = identity
+
+
+def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | None) -> None:
+    files = _payload_files(manifest.get("files"), "dynamic product manifest")
+    state_name = "share/crabc/dynamic-product-state.json"
+    provenance_name = "share/crabc/libc-shared.provenance.json"
+    tools_name = "share/crabc/producer-tools.json"
+    paths = {}
+    for name in (state_name, provenance_name, tools_name):
+        if name in files:
+            path = _dynamic_metadata_path(root, combined, name)
+            if _sha256(path) != files[name]:
+                _fail(f"dynamic allocator metadata changed: {name}")
+            paths[name] = path
+    if state_name not in paths:
+        if (provenance_name in paths
+                and _dynamic_allocator_record(paths[provenance_name]).get("allocator_backend") == "bitmap"):
+            _fail("dynamic bitmap state is missing")
+        _audit_dynamic_provider(root, files, paths[tools_name], False)
+        return
+    state = _dynamic_allocator_record(paths[state_name])
+    provenance = (_dynamic_allocator_record(paths[provenance_name])
+                  if provenance_name in paths else {})
+    graph = provenance.get("dependency_graph")
+    native_allocator = provenance.get("native_allocator")
+    bitmap_claim = (state.get("allocator_backend") == "bitmap" or provenance.get("allocator_backend") == "bitmap"
+                    or (isinstance(graph, dict) and graph.get("bitmap_allocator_selected") is True)
+                    or (isinstance(native_allocator, dict) and native_allocator.get("path") == "crabc-allocator/PROVENANCE.md")
+                    or provenance.get("shared_mimalloc_hidden_exports") == {"status": "not-selected-bitmap"})
+    release_state = (manifest.get("build_profile") == "release"
+                     and state.get("schema") == "crabc.x86_64-owned-dynamic-materialization/v1"
+                     and provenance_name in paths)
+    if not bitmap_claim and not release_state:
+        _audit_dynamic_provider(root, files, paths[tools_name], False)
+        return
+    if not bitmap_claim and (state.get("allocator_backend") != provenance.get("allocator_backend")
+                             or state.get("allocator_lifecycle_test_audit") is not provenance.get("allocator_lifecycle_test_audit")):
+        _fail("dynamic allocator provider provenance differs")
+    if bitmap_claim and (manifest.get("build_profile") != "release"
+            or state.get("schema") != "crabc.x86_64-owned-dynamic-materialization/v1"
+            or state.get("allocator_backend") != "bitmap"
+            or state.get("allocator_lifecycle_test_audit") is not False
+            or provenance.get("allocator_backend") != "bitmap"
+            or provenance.get("allocator_lifecycle_test_audit") is not False
+            or provenance.get("accepted_allocator") is not None
+            or provenance.get("allocator_flags") != []
+            or provenance.get("shared_mimalloc_hidden_exports") != {"status": "not-selected-bitmap"}
+            or not isinstance(graph, dict) or graph.get("bitmap_allocator_selected") is not True
+            or graph.get("native_allocator_selected") is not False):
+        _fail("dynamic bitmap provider provenance differs")
+    payload = state.get("payload_files")
+    profile = NativeRuntimeProfile(manifest["hardening_profile"])
+    interpreter = profile.interpreter if ARCH == "x86_64" else ("/lib/ld-crabc-aarch64-hardened.so.1" if profile is NativeRuntimeProfile.HARDENED else INTERPRETER)
+    for name in ("usr/lib/libc.so", interpreter.lstrip("/"), provenance_name, tools_name):
+        if not isinstance(payload, dict) or name not in files or payload.get(name) != files[name]:
+            _fail(f"dynamic bitmap state does not bind payload: {name}")
+        path = _dynamic_metadata_path(root, combined, name) if name.startswith(PRODUCT_METADATA_PREFIX) else root / name
+        if _sha256(path) != files[name]:
+            _fail(f"dynamic bitmap payload changed: {name}")
+    if bitmap_claim and files["usr/lib/libc.so"] != files[interpreter.lstrip("/")]:
+        _fail("dynamic bitmap loader differs from libc")
+    _audit_dynamic_provider(root, files, paths[tools_name], bitmap_claim)
 
 
 def _validate_static_link_mode(root: Path, linkage: str) -> None:
