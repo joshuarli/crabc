@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import contextlib
+from enum import Enum
 import json
 import os
 import platform
@@ -816,6 +817,24 @@ def regular_file_hashes(root: Path, *, exclude: frozenset[str] = frozenset()) ->
     return result
 
 
+class AllocatorBackend(str, Enum):
+    ACCEPTED_C = "accepted-c"
+    NATIVE_SHADOW = "native-shadow"
+    PINNED_C_EVIDENCE = "pinned-c-evidence"
+    NATIVE = "native"
+    BITMAP = "bitmap"
+
+    def __str__(self) -> str:
+        return self.value
+
+
+def parse_allocator_backend(value: str | AllocatorBackend) -> AllocatorBackend:
+    try:
+        return AllocatorBackend(value)
+    except (ValueError, TypeError) as error:
+        raise BuildError("unknown owned allocator backend") from error
+
+
 def installed_manifest(
     payload_hashes: dict[str, str], producer_tools: dict[str, object],
     *, allocator_backend: str = "accepted-c", source_sha256: str | None = None,
@@ -824,6 +843,7 @@ def installed_manifest(
 ) -> dict[str, object]:
     """Describe the bounded installed contract without promoting either family."""
 
+    allocator_backend = parse_allocator_backend(allocator_backend)
     if not isinstance(hardening_profile, NativeRuntimeProfile):
         raise BuildError("unknown native runtime profile")
     if allocator_backend not in STATIC_ALLOCATOR_BACKENDS:
@@ -835,7 +855,7 @@ def installed_manifest(
     target_inputs = list(TARGET_RUNTIME_INPUTS)
     if allocator_backend in NATIVE_ALLOCATOR_BACKENDS:
         target_inputs[3] = "fixed-upstream Rust mimalloc in the selected crabc-libc Rust object"
-    elif allocator_backend == "bitmap":
+    elif allocator_backend == AllocatorBackend.BITMAP:
         target_inputs[3] = "Crabc Rust bitmap allocator in the selected crabc-libc Rust object"
     return {
         "schema": 1,
@@ -845,7 +865,7 @@ def installed_manifest(
         "source_sha256": source_sha256,
         "producer_tools": producer_tools,
         "scope": EVIDENCE_SCOPE if allocator_backend == EVIDENCE_ALLOCATOR_BACKEND else SCOPE,
-        "allocator_backend": allocator_backend,
+        "allocator_backend": allocator_backend.value,
         "hardening_profile": hardening_profile.value,
         "allocator_lifecycle_test_audit": lifecycle_test_audit,
         "package": {
@@ -892,8 +912,9 @@ def installed_manifest(
     }
 
 
-ALLOCATOR_BACKENDS = ("accepted-c", "native-shadow", "pinned-c-evidence", "native")
-STATIC_ALLOCATOR_BACKENDS = (*ALLOCATOR_BACKENDS, "bitmap")
+ALLOCATOR_BACKENDS = (AllocatorBackend.ACCEPTED_C, AllocatorBackend.NATIVE_SHADOW,
+                      AllocatorBackend.PINNED_C_EVIDENCE, AllocatorBackend.NATIVE)
+STATIC_ALLOCATOR_BACKENDS = (*ALLOCATOR_BACKENDS, AllocatorBackend.BITMAP)
 # The one compile-time default. Select the native allocator here only after
 # its production checks pass; no other setting changes ordinary products.
 DEFAULT_ALLOCATOR_BACKEND = "accepted-c"
@@ -901,39 +922,40 @@ DEFAULT_ALLOCATOR_BACKEND = "accepted-c"
 # selection as the evidence-only `native-shadow` build (so the identical
 # libc Cargo features), but refused together with any test-audit feature and
 # audited for the complete absence of C mimalloc.
-NATIVE_ALLOCATOR_BACKEND = "native"
-NATIVE_ALLOCATOR_BACKENDS = ("native-shadow", NATIVE_ALLOCATOR_BACKEND)
+NATIVE_ALLOCATOR_BACKEND = AllocatorBackend.NATIVE
+NATIVE_ALLOCATOR_BACKENDS = (AllocatorBackend.NATIVE_SHADOW, NATIVE_ALLOCATOR_BACKEND)
 
 
-def backend_selection(allocator_backend: str, lifecycle_test_audit: bool) -> str:
+def backend_selection(allocator_backend: str | AllocatorBackend, lifecycle_test_audit: bool) -> AllocatorBackend:
     """The compile-time build selection a recorded backend uses."""
 
+    allocator_backend = parse_allocator_backend(allocator_backend)
     if allocator_backend == NATIVE_ALLOCATOR_BACKEND:
         if lifecycle_test_audit:
             raise BuildError("the production native backend admits no allocator test-audit feature")
-        return "native-shadow"
-    if allocator_backend == "bitmap" and lifecycle_test_audit:
+        return AllocatorBackend.NATIVE_SHADOW
+    if allocator_backend == AllocatorBackend.BITMAP and lifecycle_test_audit:
         raise BuildError("bitmap allocator admits no mimalloc lifecycle test audit")
     if allocator_backend == EVIDENCE_ALLOCATOR_BACKEND:
-        return "accepted-c"
+        return AllocatorBackend.ACCEPTED_C
     return allocator_backend
 # `pinned-c-evidence` is never a production product: it is the accepted-C
 # build recorded under an evidence-only backend name and scope. It exists only
 # as the C reference of the allocator's integrated-product comparison
 # (compat/allocator/perf_integrated_x86_64.py), so no production
 # qualification, which selects `accepted-c`, can admit it.
-EVIDENCE_ALLOCATOR_BACKEND = "pinned-c-evidence"
-C_ALLOCATOR_BACKENDS = ("accepted-c", EVIDENCE_ALLOCATOR_BACKEND)
+EVIDENCE_ALLOCATOR_BACKEND = AllocatorBackend.PINNED_C_EVIDENCE
+C_ALLOCATOR_BACKENDS = (AllocatorBackend.ACCEPTED_C, EVIDENCE_ALLOCATOR_BACKEND)
 EVIDENCE_SCOPE = "evidence-only-pinned-c-allocator-reference-never-a-production-product"
 
 
 def static_allocator_feature(allocator_backend: str, lifecycle_test_audit: bool) -> str:
     selected = backend_selection(allocator_backend, lifecycle_test_audit)
-    if selected == "bitmap":
+    if selected == AllocatorBackend.BITMAP:
         return "owned-bitmap-allocator"
-    if selected == "accepted-c":
+    if selected == AllocatorBackend.ACCEPTED_C:
         return "x86-owned-static-runtime"
-    if selected == "native-shadow":
+    if selected == AllocatorBackend.NATIVE_SHADOW:
         return "x86-owned-static-native-shadow"
     raise BuildError("unknown owned allocator backend")
 
@@ -951,6 +973,7 @@ def validate_bitmap_archive(llvm_nm: str, library: Path) -> None:
 def allocator_dependency_graph(cargo: list[str], features: str, allocator_backend: str,
                                environment: dict[str, str], *, target: str = TARGET) -> dict[str, object]:
     """Attest Cargo's selected target normal/build edges, excluding test oracles."""
+    allocator_backend = parse_allocator_backend(allocator_backend)
     if allocator_backend not in STATIC_ALLOCATOR_BACKENDS:
         raise BuildError("unknown owned allocator backend")
     command = [*cargo, "tree", "--locked", "--offline", "-p", "crabc-libc",
@@ -961,9 +984,9 @@ def allocator_dependency_graph(cargo: list[str], features: str, allocator_backen
         raise BuildError("x86 dependency graph selects a Cargo-built C allocator")
     native_selected = any(line.startswith("crabc-mimalloc ") for line in packages)
     bitmap_selected = any(line.startswith("crabc-allocator ") for line in packages)
-    if native_selected != (backend_selection(allocator_backend, False) == "native-shadow"):
+    if native_selected != (backend_selection(allocator_backend, False) == AllocatorBackend.NATIVE_SHADOW):
         raise BuildError("x86 dependency graph selects an unexpected allocator")
-    if bitmap_selected != (backend_selection(allocator_backend, False) == "bitmap"):
+    if bitmap_selected != (backend_selection(allocator_backend, False) == AllocatorBackend.BITMAP):
         raise BuildError("dependency graph selects an unexpected bitmap allocator")
     return {"target": target, "edges": ["normal", "build"], "features": features.split(","),
             "packages": [line.replace(str(ROOT), "$SOURCE") for line in packages],
@@ -1113,9 +1136,9 @@ def build_debug_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_
                                lifecycle_test_audit: bool = False, dynamic: bool = False,
                                hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
     from compat.x86_64 import native_static_source_runtime_closure as closure
-    recorded_backend = allocator_backend
+    recorded_backend = parse_allocator_backend(allocator_backend)
     allocator_backend = backend_selection(allocator_backend, lifecycle_test_audit)
-    accepted_c = allocator_backend == "accepted-c"
+    accepted_c = allocator_backend == AllocatorBackend.ACCEPTED_C
     linkage = "dynamic" if dynamic else "static"
     feature = f"x86-owned-{linkage}-runtime" if accepted_c else f"x86-owned-{linkage}-native-shadow"
     if lifecycle_test_audit:
@@ -1148,9 +1171,9 @@ def collect_debug_runtime_inputs(stage: Path, graph: Path, raw: Path, *, allocat
                                  hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
     """Assemble installed inputs from the producer's recorded source-built graph."""
     from compat.x86_64 import native_static_source_runtime_closure as closure
-    recorded_backend = allocator_backend
+    recorded_backend = parse_allocator_backend(allocator_backend)
     allocator_backend = backend_selection(allocator_backend, lifecycle_test_audit)
-    accepted_c = allocator_backend == "accepted-c"
+    accepted_c = allocator_backend == AllocatorBackend.ACCEPTED_C
     tools = resolve_pinned_producer_tools()
     ar = producer_tool_path(tools, "llvm-ar")
     nm = producer_tool_path(tools, "llvm-nm")
@@ -1234,13 +1257,13 @@ def collect_debug_runtime_inputs(stage: Path, graph: Path, raw: Path, *, allocat
     if missing:
         raise BuildError(f"debug libc lacks selected runtime symbols: {sorted(missing)}")
     provenance = {"archive": {"name": libc.name, "sha256": sha256_file(libc)}, "build_profile": "debug",
-                  "source_runtime": receipt, "allocator_backend": recorded_backend,
+                  "source_runtime": receipt, "allocator_backend": recorded_backend.value,
                   "allocator_lifecycle_test_audit": lifecycle_test_audit,
                   "accepted_allocator": c_allocator,
                   "selected_members": [{"name": name, "sha256": sha256_file(objects / name)} for name in selected],
                   "excluded_members": [name for name in members if name in compiler_members]}
     provenance["rust_private_runtime_bindings"] = private_runtime
-    return {"build_profile": "debug", "allocator_backend": recorded_backend, "hardening_profile": hardening_profile,
+    return {"build_profile": "debug", "allocator_backend": recorded_backend.value, "hardening_profile": hardening_profile,
             "cargo_command": receipt["cargo_command"],
             "crt_root": crt, "builtins": builtins, "builtins_provenance": builtins_provenance,
             "libc": libc, "libc_provenance": provenance, "producer_tools": tools,
@@ -1250,8 +1273,9 @@ def collect_debug_runtime_inputs(stage: Path, graph: Path, raw: Path, *, allocat
 def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
                          lifecycle_test_audit: bool = False, profile: str = "release",
                          hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
+    allocator_backend = parse_allocator_backend(allocator_backend)
     if profile == "debug":
-        if allocator_backend == "bitmap":
+        if allocator_backend == AllocatorBackend.BITMAP:
             raise BuildError("bitmap allocator supports release builds only")
         return build_debug_runtime_inputs(stage, allocator_backend=allocator_backend, lifecycle_test_audit=lifecycle_test_audit,
                                           hardening_profile=hardening_profile)
@@ -1280,7 +1304,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
     cargo_root = stage / "cargo"
     if allocator_backend not in STATIC_ALLOCATOR_BACKENDS:
         raise BuildError("unknown owned allocator backend")
-    accepted_c = allocator_backend == "accepted-c"
+    accepted_c = allocator_backend == AllocatorBackend.ACCEPTED_C
     c_flags = c_allocator_target_flags()
     environment = deterministic_environment()
     environment["CARGO_BUILD_JOBS"] = PRODUCER_CARGO_JOBS
@@ -1314,7 +1338,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
         "--",
         "--cfg",
         "crabc_owned_static_sysroot",
-        *([] if allocator_backend == "bitmap" else ["--cfg", MIMALLOC_LIFECYCLE_RUST_CFG]),
+        *([] if allocator_backend == AllocatorBackend.BITMAP else ["--cfg", MIMALLOC_LIFECYCLE_RUST_CFG]),
         "-C",
         "relocation-model=pic",
         "-C",
@@ -1385,7 +1409,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
         symbols = archive_defined_symbols(llvm_nm, libc)
         if any(name.startswith(("mi_", "_mi_")) for name in symbols):
             raise BuildError("native static archive defines C mimalloc symbols")
-        if allocator_backend == "bitmap":
+        if allocator_backend == AllocatorBackend.BITMAP:
             validate_bitmap_archive(llvm_nm, libc)
             libc_provenance["allocator_backend"] = {
                 "implementation": "Crabc Rust bitmap allocator",
@@ -1435,7 +1459,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
             "--",
             "--cfg",
             "crabc_owned_static_sysroot",
-            *([] if allocator_backend == "bitmap" else ["--cfg", MIMALLOC_LIFECYCLE_RUST_CFG]),
+            *([] if allocator_backend == AllocatorBackend.BITMAP else ["--cfg", MIMALLOC_LIFECYCLE_RUST_CFG]),
             "-C",
             "relocation-model=pic",
             "-C",
@@ -1447,7 +1471,7 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
             "--remap-path-prefix",
             "$CRABC_SOURCE=/crabc",
         ],
-        "allocator_backend": recorded_backend,
+        "allocator_backend": recorded_backend.value,
         "hardening_profile": hardening_profile,
         "allocator_lifecycle_test_audit": lifecycle_test_audit,
         "crt_root": crt_root,
@@ -1583,6 +1607,7 @@ def assemble(output: Path, inputs: dict[str, object], source_sha256: str) -> dic
 def build(output: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
           lifecycle_test_audit: bool = False, profile: str = "release",
           hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
+    allocator_backend = parse_allocator_backend(allocator_backend)
     assert_native_target()
     source_before_build = source_seal.product_source_digest(ROOT)
     output = validate_output_path(output)
@@ -1613,9 +1638,10 @@ def build(output: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
 
 def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit: bool,
                   profile: str, hardening_profile: NativeRuntimeProfile) -> dict[str, object]:
+    allocator_backend = parse_allocator_backend(allocator_backend)
     if platform.system() != "Linux" or platform.machine() not in {"aarch64", "arm64"}:
         raise BuildError("aarch64 static sysroot requires native Linux/aarch64")
-    if allocator_backend not in (DEFAULT_ALLOCATOR_BACKEND, "bitmap") or lifecycle_test_audit or profile != "release":
+    if allocator_backend not in (DEFAULT_ALLOCATOR_BACKEND, AllocatorBackend.BITMAP) or lifecycle_test_audit or profile != "release":
         raise BuildError("aarch64 supports accepted C or bitmap release builds without lifecycle audit")
     output = validate_output_path(output)
     arch = native_arch("aarch64")
@@ -1636,7 +1662,7 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
         cargo_dir = stage / "cargo"
         selected_feature = static_allocator_feature(allocator_backend, lifecycle_test_audit)
         cargo = [rustup, "run", PINNED_TOOLCHAIN, "cargo", "rustc", "--locked", "-p", "crabc-libc", "--lib", "--release", "--no-default-features", "--features", selected_feature, "--target", target, "--target-dir", str(cargo_dir), *STATIC_ARCHIVE_PROFILE,
-                 "--config", f'target.{target}.rustflags=["-Ztls-model=initial-exec", "-Ctarget-feature=-outline-atomics"]', "--", "--cfg", "crabc_owned_static_sysroot", *([] if allocator_backend == "bitmap" else ["--cfg", MIMALLOC_LIFECYCLE_RUST_CFG]), "-C", "relocation-model=pic", "-C", "panic=abort", "-Ztls-model=initial-exec", "-Zmerge-functions=disabled"]
+                 "--config", f'target.{target}.rustflags=["-Ztls-model=initial-exec", "-Ctarget-feature=-outline-atomics"]', "--", "--cfg", "crabc_owned_static_sysroot", *([] if allocator_backend == AllocatorBackend.BITMAP else ["--cfg", MIMALLOC_LIFECYCLE_RUST_CFG]), "-C", "relocation-model=pic", "-C", "panic=abort", "-Ztls-model=initial-exec", "-Zmerge-functions=disabled"]
         run(cargo, environment=environment)
         crt = stage / "crt"
         run([sys.executable, str(ROOT / "crt/build_x86_64.py"), "--architecture", "aarch64", "--hardening-profile", hardening_profile.value, "--out-dir", str(crt)], environment=environment)
@@ -1644,7 +1670,7 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
         builtins.parent.mkdir()
         run([sys.executable, str(ROOT / "builtins/build.py"), "--output", str(builtins), "--llvm-ar", str(tools / "llvm-ar"), "--llvm-nm", str(tools / "llvm-nm"), "--llvm-readelf", "/usr/bin/readelf", "--ld-lld", "/usr/bin/mold", "--verify-reproducible"], environment=environment)
         allocator, allocator_record = (compile_c_allocator(stage / "c-allocator", c_allocator_target_flags(), profile="release", architecture="aarch64")
-                                       if allocator_backend == "accepted-c" else (None, None))
+                                       if allocator_backend == AllocatorBackend.ACCEPTED_C else (None, None))
         if allocator is not None:
             require_reviewed_hidden_list(allocator, architecture="aarch64")
         validate_crt_profile(crt, hardening_profile)
@@ -1730,12 +1756,14 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--architecture", choices=("x86_64", "aarch64"), default="x86_64")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--allocator-backend", choices=STATIC_ALLOCATOR_BACKENDS, default=DEFAULT_ALLOCATOR_BACKEND)
+    parser.add_argument("--allocator-backend", choices=[backend.value for backend in STATIC_ALLOCATOR_BACKENDS], default=DEFAULT_ALLOCATOR_BACKEND)
     parser.add_argument("--allocator-lifecycle-test-audit", action="store_true")
     parser.add_argument("--profile", choices=("release", "debug"), default="release")
     parser.add_argument("--hardening-profile", type=NativeRuntimeProfile, choices=tuple(NativeRuntimeProfile),
                         default=NativeRuntimeProfile.COMPATIBILITY)
-    return parser.parse_args(arguments)
+    parsed = parser.parse_args(arguments)
+    parsed.allocator_backend = AllocatorBackend(parsed.allocator_backend)
+    return parsed
 
 
 def main(arguments: Sequence[str] | None = None) -> int:

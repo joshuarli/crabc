@@ -40,6 +40,16 @@ ARCH = combined.ARCH["arch"]
 
 
 class BuildX86OwnedSysrootTests(unittest.TestCase):
+    def test_backend_inputs_are_closed_and_render_as_existing_strings(self) -> None:
+        for backend in builder.AllocatorBackend:
+            with self.subTest(backend=backend):
+                self.assertIs(builder.parse_args(["--allocator-backend", backend.value]).allocator_backend, backend)
+                self.assertIs(builder.parse_allocator_backend(backend.value), backend)
+                self.assertEqual(json.dumps({"allocator_backend": backend}),
+                                 json.dumps({"allocator_backend": backend.value}))
+        with self.assertRaises(builder.BuildError):
+            builder.backend_selection("unknown", False)
+
     def test_bitmap_selection_requires_only_the_bitmap_dependency(self) -> None:
         self.assertEqual(builder.parse_args([]).allocator_backend, "accepted-c")
         self.assertEqual(builder.static_allocator_feature("bitmap", False), "owned-bitmap-allocator")
