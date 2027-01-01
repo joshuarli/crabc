@@ -1,6 +1,6 @@
 // Cargo features select dependency edges; these fixed target-local cfgs select
-// shared runtime capabilities. Keeping those contracts separate lets owned
-// backends share source without making allocator clients depend on C mimalloc.
+// shared runtime capabilities. Keeping those contracts separate lets the
+// installed native allocator and its C ABI clients share one runtime closure.
 fn x86_runtime_capabilities() {
     const CAPABILITIES: &[(&str, &str)] = &[
         ("crabc_x86_owned_runtime", "CARGO_FEATURE_X86_OWNED_STATIC_RUNTIME"),
@@ -18,21 +18,15 @@ fn x86_runtime_capabilities() {
     let enabled = |feature| std::env::var_os(feature).is_some();
     let owned = enabled("CARGO_FEATURE_X86_OWNED_STATIC_RUNTIME")
         || enabled("CARGO_FEATURE_X86_OWNED_STATIC_RUNTIME_CORE")
-        || enabled("CARGO_FEATURE_X86_OWNED_STATIC_NATIVE_SHADOW");
-    let native = enabled("CARGO_FEATURE_NATIVE_MIMALLOC_SHADOW");
-    let c_backend = enabled("CARGO_FEATURE_X86_ALLOCATOR_RUNTIME");
+        || enabled("CARGO_FEATURE_OWNED_BITMAP_ALLOCATOR");
     if enabled("CARGO_FEATURE_X86_OWNED_DYNAMIC_BITMAP") {
         assert!(selected_x86,
             "x86-owned-dynamic-bitmap requires little-endian Linux on x86_64 or aarch64");
     }
-    if selected_x86 {
-        assert!(!(native && c_backend), "native x86 allocator and accepted C allocator selections are mutually exclusive");
-    }
     for (cfg, feature) in CAPABILITIES {
         println!("cargo::rustc-check-cfg=cfg({cfg})");
         let capability = if *cfg == "crabc_x86_dynamic_runtime" {
-            enabled(feature) || enabled("CARGO_FEATURE_X86_OWNED_DYNAMIC_NATIVE_SHADOW")
-                || enabled("CARGO_FEATURE_X86_OWNED_DYNAMIC_BITMAP")
+            enabled(feature) || enabled("CARGO_FEATURE_X86_OWNED_DYNAMIC_BITMAP")
         } else {
             enabled(feature) || owned
         };
@@ -228,8 +222,6 @@ fn main() {
     // (`static_dlfcn.rs`) rather than carrying a dynamic-loader weak import
     // into a closed ET_EXEC image.
     println!("cargo::rustc-check-cfg=cfg(crabc_owned_static_sysroot)");
-    // Only installed-product builders select the paired C/Rust lifecycle.
-    println!("cargo::rustc-check-cfg=cfg(crabc_owned_mimalloc_lifecycle)");
     // This fixture bridge is enabled only in a disposable private static
     // archive built for tests, never an installed product.
     println!("cargo::rustc-check-cfg=cfg(crabc_owned_pattern_private_test)");

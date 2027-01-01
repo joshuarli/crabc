@@ -69,39 +69,11 @@ const THRD_ERROR: c_int = 2;
 const PTHREAD_KEYS_MAX: usize = 128;
 const PTHREAD_DESTRUCTOR_ITERATIONS: usize = 4;
 
-/// Key slots, including the installed C allocator's one private slot.
-///
-/// Pinned musl's own malloc uses no key, so an application may create all
-/// `PTHREAD_KEYS_MAX` keys. The installed products' C mimalloc backend
-/// (`prim/unix/prim.c::_mi_prim_thread_init_auto_done`) instead creates one
-/// key through the public entry, storing it in its global
-/// `_mi_heap_default_key`, to observe thread exit. That creation receives
-/// slot [`ALLOCATOR_KEY`] beyond the application range, so the allocator
-/// neither consumes an application key nor needs a changed upstream source.
-/// Its destructor then runs after every application destructor in each pass,
-/// so allocator thread teardown follows application TSD teardown.
-/// The cfg is the one that links that C object's lifecycle bridge.
-#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-const TSD_SLOTS: usize = PTHREAD_KEYS_MAX + 1;
-#[cfg(not(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow"))))]
+/// Key slots available to the process. The native allocator owns no pthread
+/// key and uses the selected worker exit hook directly, so an application may
+/// create all `PTHREAD_KEYS_MAX` keys.
 const TSD_SLOTS: usize = PTHREAD_KEYS_MAX;
 const _: () = assert!(TSD_SLOTS <= u8::MAX as usize);
-#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-const ALLOCATOR_KEY: usize = PTHREAD_KEYS_MAX;
-
-#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-unsafe extern "C" {
-    // The C allocator's `pthread_key_t` word; only its address is used.
-    static _mi_heap_default_key: c_uint;
-}
-
-/// Whether `key` is the C allocator's own key-storage word.
-#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-#[inline]
-fn is_allocator_key_storage(key: *mut c_uint) -> bool {
-    // Taking the address reads no storage.
-    core::ptr::eq(unsafe { core::ptr::addr_of!(_mi_heap_default_key) }, key.cast_const())
-}
 
 const LOCK_FREE: u32 = 0;
 const LOCK_HELD: u32 = 1;
@@ -335,19 +307,6 @@ static_archive_member! { pthread_key_create_source {
         }
 
         lock_selected_tsd();
-        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-        if is_allocator_key_storage(key) && !key_is_allocated(ALLOCATOR_KEY) {
-            SELECTED_TSD_KEYS[ALLOCATOR_KEY]
-                .destructor
-                .store(destructor.map_or(0, |function| function as usize), Ordering::Relaxed);
-            SELECTED_TSD_KEYS[ALLOCATOR_KEY]
-                .state
-                .store(KEY_ALLOCATED, Ordering::Release);
-            // SAFETY: the allocator's key word is writable global storage.
-            unsafe { core::ptr::write(key, ALLOCATOR_KEY as c_uint) };
-            unlock_selected_tsd();
-            return 0;
-        }
         let start = SELECTED_TSD_NEXT_KEY.load(Ordering::Relaxed);
         let mut index = start;
         loop {

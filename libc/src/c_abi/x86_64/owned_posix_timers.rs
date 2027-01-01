@@ -95,12 +95,6 @@ unsafe extern "C" fn cleanup_callback(jump: *mut c_void) {
     // Our errno is ELF TLS; preserve that same TCB-like callback continuity.
     let callback_errno = unsafe { errno::get_errno() };
     unsafe {
-        #[cfg(feature = "native-mimalloc-shadow")]
-        // This private producer supplies the complete live allocator TLS
-        // inventory; the loader can validate geometry but not object identity.
-        let preserved = crabc_mimalloc::__crabc_runtime::current_native_allocator_timer_tls_spans()
-            .map(|span| TimerTlsPreservedSpan { start: span.start, byte_len: span.byte_len });
-        #[cfg(not(feature = "native-mimalloc-shadow"))]
         let preserved: [TimerTlsPreservedSpan; 0] = [];
         static_tls::reset_current_thread_images(&preserved);
         errno::set_errno(callback_errno);

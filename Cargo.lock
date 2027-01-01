@@ -105,7 +105,6 @@ version = "0.3.0"
 dependencies = [
  "crabc-allocator",
  "crabc-core",
- "crabc-mimalloc",
  "rand_pcg",
  "sha-crypt",
 ]

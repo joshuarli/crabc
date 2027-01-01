@@ -586,8 +586,6 @@ mod startup_security;
 mod issetugid;
 #[path = "secure_environment.rs"]
 mod secure_environment;
-#[path = "allocator_environment.rs"]
-mod allocator_environment;
 #[path = "child_reaping.rs"]
 mod child_reaping;
 #[path = "wait_extensions.rs"]
@@ -616,34 +614,10 @@ mod posix_spawnattr_getschedparam;
 mod static_startup;
 #[cfg(all(
     feature = "owned-bitmap-allocator",
-    any(crabc_owned_mimalloc_lifecycle, feature = "native-mimalloc-shadow", feature = "x86-owned-dynamic-runtime"),
-))]
-compile_error!("owned-bitmap-allocator cannot share a mimalloc provider or lifecycle");
-#[cfg(all(feature = "owned-bitmap-allocator", crabc_x86_dynamic_runtime, not(feature = "x86-owned-dynamic-bitmap")))]
-compile_error!("dynamic bitmap allocation requires x86-owned-dynamic-bitmap");
-// Native shadow selection requires the owned startup and worker lifecycle.
-// Dynamic selection additionally names the loader/libc ownership seam: the
-// loader retains its raw mappings, while libc owns the sole native allocator
-// and dispatches its finalizer at libc's dependency-graph position. Combining
-// generic native and dynamic features must not select that seam implicitly.
-#[cfg(all(
-    feature = "native-mimalloc-shadow",
-    not(crabc_x86_owned_runtime),
-))]
-compile_error!(
-    "native-mimalloc-shadow on Linux/x86-64 requires an explicit owned native runtime"
-);
-#[cfg(all(
-    feature = "native-mimalloc-shadow",
     crabc_x86_dynamic_runtime,
-    not(feature = "x86-owned-dynamic-native-shadow"),
+    not(feature = "x86-owned-dynamic-bitmap"),
 ))]
-compile_error!(
-    "native-mimalloc-shadow with x86-owned-dynamic-runtime requires the explicit x86-owned-dynamic-native-shadow ownership selection"
-);
-#[cfg(feature = "native-mimalloc-shadow")]
-#[path = "native_mimalloc_lifecycle.rs"]
-mod native_mimalloc_lifecycle;
+compile_error!("dynamic bitmap allocation requires x86-owned-dynamic-bitmap");
 #[cfg(crabc_x86_dynamic_runtime)]
 #[path = "owned_dynamic_runtime.rs"]
 mod owned_dynamic_runtime;
@@ -1005,53 +979,15 @@ mod fixed_graph_dlfcn;
 #[path = "runtime_facade_v1.rs"]
 mod runtime_facade_v1;
 
-// The installed-product builders pair this cfg with the C define that
-// suppresses mimalloc's compiler callbacks, then verify both artifact halves.
-#[cfg(all(
-    crabc_owned_mimalloc_lifecycle,
-    not(feature = "native-mimalloc-shadow"),
-))]
-#[path = "allocator_mimalloc_lifecycle.rs"]
-mod allocator_mimalloc_lifecycle;
-#[cfg(all(
-    crabc_owned_mimalloc_lifecycle,
-    not(feature = "native-mimalloc-shadow"),
-))]
-#[path = "allocator_fork_gate.rs"]
-mod allocator_fork_gate;
-#[cfg(all(
-    crabc_owned_mimalloc_lifecycle,
-    not(feature = "native-mimalloc-shadow"),
-))]
-#[path = "allocator_address_hint.rs"]
-mod allocator_address_hint;
-
 // The allocator is opt-in until the complete x86 runtime can own its C
 // backend and lifecycle. Its C contract is shared verbatim with AArch64; only
 // the target-local errno accessor differs.
-#[cfg(all(
-    crabc_x86_allocator_runtime,
-    not(feature = "native-mimalloc-shadow"),
-))]
+#[cfg(crabc_x86_allocator_runtime)]
 mod allocator {
     use core::ffi::{c_int, c_void};
     use core::ptr::null_mut;
 
     use super::errno;
-
-    #[cfg(not(feature = "owned-bitmap-allocator"))]
-    pub(super) mod mimalloc_c {
-        use core::ffi::c_void;
-
-        unsafe extern "C" {
-            pub(crate) fn mi_free(p: *mut c_void);
-            pub(crate) fn mi_malloc_aligned(size: usize, alignment: usize) -> *mut c_void;
-            pub(crate) fn mi_realloc_aligned(p: *mut c_void, newsize: usize, alignment: usize) -> *mut c_void;
-            pub(crate) fn mi_usable_size(p: *const c_void) -> usize;
-            pub(crate) fn mi_zalloc(size: usize) -> *mut c_void;
-            pub(crate) fn mi_zalloc_aligned(size: usize, alignment: usize) -> *mut c_void;
-        }
-    }
 
     type SizeT = usize;
     const ENOMEM: c_int = 12;
@@ -1143,7 +1079,7 @@ mod allocator {
         unsafe { entry(size) }
     }
 
-    include!("../../allocator_mimalloc.rs");
+    include!("../../allocator.rs");
 
     /// Internal owned allocation for source clients that use __libc_malloc.
     /// This composes exactly the existing C malloc wrapper's alignment and
@@ -1156,12 +1092,7 @@ mod allocator {
     /// ownership and allocation lifetime.
     #[cfg(crabc_x86_owned_runtime)]
     pub(super) unsafe fn allocate_internal(size: usize) -> *mut c_void {
-        #[cfg(feature = "owned-bitmap-allocator")]
-        return crabc_allocator::abi::malloc(size);
-        #[cfg(not(feature = "owned-bitmap-allocator"))]
-        unsafe { mimalloc_allocation(|| unsafe {
-            mimalloc_c::mi_malloc_aligned(size, MIMALLOC_MALLOC_ALIGNMENT)
-        }) }
+        crabc_allocator::abi::malloc(size)
     }
 
     /// Allocate zero-filled storage through musl's noninterposable
@@ -1185,26 +1116,11 @@ mod allocator {
     /// boundaries, just as the selected public wrapper does.
     #[cfg(crabc_x86_owned_runtime)]
     pub(super) unsafe fn deallocate_internal(pointer: *mut c_void) {
-        #[cfg(feature = "owned-bitmap-allocator")]
         // SAFETY: private libc allocations always belong to the selected backend.
         unsafe { crabc_allocator::abi::free(pointer) };
-        #[cfg(not(feature = "owned-bitmap-allocator"))]
-        if !pointer.is_null() {
-            let saved_errno = cabi_allocator_errno();
-            unsafe { mimalloc_c::mi_free(pointer) };
-            cabi_set_allocator_errno(saved_errno);
-        }
     }
 
 }
-
-// The selected native adapter retains the same private internal allocation
-// seam as the C provider. Its individual public entries use the Rust engine
-// exclusively, so this feature combination cannot free or query a native
-// pointer through the C backend.
-#[cfg(feature = "native-mimalloc-shadow")]
-#[path = "allocator_native_mimalloc.rs"]
-mod allocator;
 
 // POSIX string duplication is an allocation client, not another allocator
 // entry point. Keep its object and feature separate so the completed wrapper
@@ -1340,40 +1256,11 @@ mod pthread_mutexattr_type_setter;
 #[path = "pthread_mutex_prioceiling_query.rs"]
 mod pthread_mutex_prioceiling_query;
 
-#[cfg(all(
-    crabc_x86_allocator_observability,
-    not(feature = "native-mimalloc-shadow"),
-))]
+#[cfg(crabc_x86_allocator_observability)]
 mod allocator_observability {
     use core::ffi::c_void;
 
-    #[cfg(not(feature = "owned-bitmap-allocator"))]
-    use super::allocator::mimalloc_c;
-
-    include!("../../allocator_observability_mimalloc.rs");
-
-}
-
-#[cfg(all(
-    crabc_x86_allocator_observability,
-    feature = "native-mimalloc-shadow",
-))]
-mod allocator_observability {
-    use core::ffi::c_void;
-
-    /// Observe the selected native engine only; an x86 native pointer never
-    /// enters the bundled C backend's `mi_usable_size` route. The static
-    /// archive binds it weak, like the allocation entries, so an
-    /// application's replacement preempts it as a separate musl member would.
-    #[no_mangle]
-    #[cfg_attr(not(crabc_x86_dynamic_runtime), linkage = "weak")]
-    pub unsafe extern "C" fn malloc_usable_size(pointer: *mut c_void) -> usize {
-        let Some(block) = core::ptr::NonNull::new(pointer.cast::<u8>()) else {
-            return 0;
-        };
-        unsafe { crabc_mimalloc::__crabc_runtime::native_usable_size(block) }.unwrap_or(0)
-    }
-
+    include!("../../allocator_observability.rs");
 }
 
 use core::ffi::{c_int, c_void};
