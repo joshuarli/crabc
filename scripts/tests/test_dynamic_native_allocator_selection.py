@@ -48,6 +48,18 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
         self.assertIn(['-C', 'link-dead-code'],
                       [flags[index:index + 2] for index in range(len(flags) - 1)])
 
+    def test_bitmap_selection_and_mixed_providers(self):
+        self.assertIn('bitmap', builder.ALLOCATOR_BACKENDS)
+        self.assertEqual(builder.dynamic_allocator_feature('bitmap', False), 'x86-owned-dynamic-bitmap')
+        self.assertEqual(builder.dynamic_allocator_feature('accepted-c', False), 'x86-owned-dynamic-runtime')
+        self.assertEqual(builder.dynamic_allocator_feature('native', False), 'x86-owned-dynamic-native-shadow')
+        with self.assertRaises(builder.common.BuildError):
+            builder.dynamic_allocator_feature('bitmap', True)
+        for definitions in ({'_RNvcrabc_mimalloc'}, {'mi_malloc'}, {'malloc'}):
+            with self.assertRaises(builder.common.BuildError):
+                builder.validate_bitmap_symbols(definitions, set())
+        builder.validate_bitmap_symbols({'_RNvcrabc_allocator'}, set())
+
     def test_stripped_loader_dynamic_symbols_are_still_checked(self):
         def symbols(command):
             return b'                 U malloc\n' if '--dynamic' in command else b''
