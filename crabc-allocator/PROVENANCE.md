@@ -20,8 +20,10 @@ unchanged. The original XSH extraction notes follow below.
   compiler TLS and removed implicit pthread registration, ambient settings,
   background scavenging, profiling and statistics. The affected heap,
   page, arena, sampling and sweep code drops those integrations.
-  Ordinary arenas use lazy protection changes. No process-wide allocator
-  or unmangled malloc symbol is installed.
+  Ordinary arenas use lazy protection changes. Crabc moves the donor's
+  aligned arena hints to 122–126 TiB on x86-64 and 252–254 TiB on AArch64
+  to leave room for the compiler sanitizers. Mappings remain non-fixed.
+  No process-wide allocator or unmangled malloc symbol is installed.
 
 ## XSH extraction notes
 
