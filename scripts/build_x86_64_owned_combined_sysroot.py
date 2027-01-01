@@ -59,6 +59,12 @@ class AllocatorBackend(str, Enum):
     BITMAP = "bitmap"
 
 
+def supported_allocator_backends() -> tuple[AllocatorBackend, ...]:
+    if ARCH["arch"] == "aarch64":
+        return (AllocatorBackend.ACCEPTED_C,)
+    return tuple(AllocatorBackend)
+
+
 PRODUCT_BUILDERS = {
     "static": "scripts/build_x86_64_owned_sysroot.py",
     "dynamic": "scripts/build_x86_64_owned_dynamic_sysroot.py",
@@ -525,6 +531,8 @@ def build(output: Path, *, hardening_profile: NativeRuntimeProfile = NativeRunti
 
     require(isinstance(hardening_profile, NativeRuntimeProfile), "unknown combined product hardening profile")
     require(isinstance(allocator_backend, AllocatorBackend), "unknown combined product allocator backend")
+    require(allocator_backend in supported_allocator_backends(),
+            f"{ARCH['arch']} combined product does not support allocator backend {allocator_backend.value}")
     output = output.absolute()
     require(output.resolve() == output and output.is_relative_to(ROOT / ".work"),
             "combined output must be a physical path below checkout .work")
@@ -555,8 +563,10 @@ def main() -> int:
     build_parser = commands.add_parser("build")
     build_parser.add_argument("output", type=Path)
     build_parser.add_argument("--hardening-profile", type=NativeRuntimeProfile, choices=tuple(NativeRuntimeProfile), default=NativeRuntimeProfile.COMPATIBILITY)
-    build_parser.add_argument("--allocator-backend", type=AllocatorBackend, choices=tuple(AllocatorBackend),
-                              default=AllocatorBackend.ACCEPTED_C, metavar="{accepted-c,bitmap}")
+    backends = supported_allocator_backends()
+    build_parser.add_argument("--allocator-backend", type=AllocatorBackend, choices=backends,
+                              default=AllocatorBackend.ACCEPTED_C,
+                              metavar="{" + ",".join(backend.value for backend in backends) + "}")
     for name in ("package", "extract", "compare"):
         command = commands.add_parser(name)
         command.add_argument("source", type=Path)
