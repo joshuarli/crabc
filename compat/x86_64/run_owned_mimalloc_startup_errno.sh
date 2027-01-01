@@ -5,6 +5,134 @@ set -euo pipefail
 ulimit -c 0
 
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+assert_owned_lifecycle_entries() {
+    local library="$1" symbols="$2"
+
+    nm -a "$library" >"$symbols"
+    for symbol in __crabc_x86_owned_mimalloc_process_initializer \
+        __crabc_x86_owned_mimalloc_process_finalizer; do
+        awk -v symbol="$symbol" '
+            $3 == symbol { all += 1; if ($2 == "d") local_data += 1 }
+            END { exit all == 1 && local_data == 1 ? 0 : 1 }
+        ' "$symbols" || {
+            printf 'owned mimalloc startup errno: libc lacks one local-data %s entry\n' "$symbol" >&2
+            return 1
+        }
+    done
+    if awk '$3 == "mi_process_attach" || $3 == "mi_process_detach" { found = 1 } END { exit found ? 0 : 1 }' "$symbols"; then
+        printf 'owned mimalloc startup errno: libc retains a C implicit attach/detach hook\n' >&2
+        return 1
+    fi
+}
+
+# Check the installed bytes and both independently declared bitmap identities.
+# The symbol check uses the same Rust-v0 identifier as the product builders.
+assert_bitmap_allocator() {
+    local dynamic="$1" static="$2" symbols="$3"
+    python3 -B - "$ROOT" "$dynamic" "$static" "$symbols" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, sys.argv[1])
+sys.path.insert(0, str(Path(sys.argv[1]) / "compat/x86_64"))
+from native_arch import native_arch
+from scripts.check_symbols import rust_bitmap_symbol
+
+dynamic, static, output = Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
+architecture = native_arch()
+prefix = "aarch64" if architecture["arch"] == "aarch64" else "x86-64"
+
+def read(path):
+    return json.loads(path.read_text())
+
+def identity(manifest, *formats):
+    if (manifest.get("schema") != 1 or manifest.get("target") != architecture["target_triple"]
+            or manifest.get("format") not in formats):
+        raise ValueError("product manifest identity differs")
+
+def check_hash(root, files, name):
+    path = root / name
+    if files.get(name) != hashlib.sha256(path.read_bytes()).hexdigest():
+        raise ValueError(f"manifest does not bind {name}")
+
+def check_symbols(library, output):
+    result = subprocess.run(["nm", "-a", str(library)], check=True, capture_output=True, text=True, timeout=20)
+    output.write_text(result.stdout)
+    symbols = [line.split() for line in result.stdout.splitlines()]
+    names = [parts[-1] for parts in symbols if len(parts) >= 2]
+    if any(name.startswith(("mi_", "_mi_")) or "mimalloc" in name.lower() for name in names):
+        raise ValueError(f"{library} contains a mimalloc symbol or hook")
+    if not any(len(parts) >= 2 and parts[-2].upper() != "U" and rust_bitmap_symbol(parts[-1])
+               for parts in symbols):
+        raise ValueError(f"{library} does not define the bitmap allocator")
+
+try:
+    manifest = read(dynamic / "share/crabc/manifest.json")
+    identity(manifest, f"crabc-{prefix}-owned-sysroot-v1", f"crabc-{prefix}-owned-dynamic-sysroot-v1")
+    files = manifest["files"]
+    for name in ("usr/lib/libc.so", "share/crabc/libc-shared.provenance.json"):
+        check_hash(dynamic, files, name)
+    if read(dynamic / "share/crabc/libc-shared.provenance.json").get("allocator_backend") != "bitmap":
+        raise ValueError("shared allocator identity is not bitmap")
+    check_symbols(dynamic / "usr/lib/libc.so", output)
+    if static:
+        root = Path(static)
+        manifest = read(root / "share/crabc/manifest.json")
+        if "files" in manifest:  # combined product contains the static manifest
+            identity(manifest, f"crabc-{prefix}-owned-sysroot-v1")
+            check_hash(root, manifest["files"], "share/crabc/static/manifest.json")
+            manifest = read(root / "share/crabc/static/manifest.json")
+        identity(manifest, f"crabc-{prefix}-owned-static-sysroot-v1")
+        if manifest.get("allocator_backend") != "bitmap":
+            raise ValueError("static allocator identity is not bitmap")
+        for name in ("usr/lib/libc.a", "share/crabc/libc-static.provenance.json"):
+            check_hash(root, manifest["installed"]["files"], name)
+        provenance = read(root / "share/crabc/libc-static.provenance.json")
+        if provenance.get("allocator_backend", {}).get("implementation") != "Crabc Rust bitmap allocator":
+            raise ValueError("static allocator provenance is not bitmap")
+        check_symbols(root / "usr/lib/libc.a", output.with_name(output.name + ".static"))
+except subprocess.CalledProcessError as error:
+    raise SystemExit(f"owned startup errno: bitmap identity check failed: {error}\n{error.stderr}")
+except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+    raise SystemExit(f"owned startup errno: bitmap identity check failed: {error}")
+PY
+}
+
+assert_allocator_provider() {
+    local backend="$1" dynamic="$2" static="$3" symbols="$4"
+    if [ -n "$static" ]; then
+        python3 -B - "$static" "$backend" <<'PY' || return 1
+import json
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+manifest = json.loads((root / "share/crabc/manifest.json").read_text())
+if "files" in manifest:
+    manifest = json.loads((root / "share/crabc/static/manifest.json").read_text())
+if manifest.get("allocator_backend") == "bitmap" and sys.argv[2] != "bitmap":
+    raise SystemExit("owned startup errno: static and dynamic allocator identities differ")
+PY
+    fi
+    case "$backend" in
+        native-shadow) ;;
+        bitmap) assert_bitmap_allocator "$dynamic" "$static" "$symbols" ;;
+        accepted-c|pinned-c-evidence|native)
+            assert_owned_lifecycle_entries "$dynamic/usr/lib/libc.so" "$symbols" ;;
+        *) printf 'owned startup errno: unknown allocator backend: %s\n' "$backend" >&2; return 1 ;;
+    esac
+}
+
+# Allow focused tests to exercise the same provider checks without running the
+# privileged, full startup and errno matrix.
+if [ "${BASH_SOURCE[0]}" != "$0" ]; then
+    return
+fi
+
 readonly PROBE="$ROOT/compat/x86_64/owned_mimalloc_startup_errno_probe.c"
 readonly LAZY_PROBE="$ROOT/compat/x86_64/owned_mimalloc_lazy_init_probe.c"
 readonly SUCCESS_PROBE="$ROOT/compat/x86_64/owned_success_errno_probe.c"
@@ -97,26 +225,6 @@ publish_receipt() {
     exit "$status"
 }
 trap publish_receipt EXIT
-
-assert_owned_lifecycle_entries() {
-    local library="$1" symbols="$2"
-
-    nm -a "$library" >"$symbols"
-    for symbol in __crabc_x86_owned_mimalloc_process_initializer \
-        __crabc_x86_owned_mimalloc_process_finalizer; do
-        awk -v symbol="$symbol" '
-            $3 == symbol { all += 1; if ($2 == "d") local_data += 1 }
-            END { exit all == 1 && local_data == 1 ? 0 : 1 }
-        ' "$symbols" || {
-            printf 'owned mimalloc startup errno: libc lacks one local-data %s entry\n' "$symbol" >&2
-            return 1
-        }
-    done
-    if awk '$3 == "mi_process_attach" || $3 == "mi_process_detach" { found = 1 } END { exit found ? 0 : 1 }' "$symbols"; then
-        printf 'owned mimalloc startup errno: libc retains a C implicit attach/detach hook\n' >&2
-        return 1
-    fi
-}
 
 run_captured() {
     local label="$1" status=0
@@ -349,11 +457,9 @@ fi
 # The same-image C lifecycle entries belong to the accepted C backend. A
 # supplied native-shadow product has no C backend, so only the errno
 # observations apply to it.
-dynamic_backend="$(python3 -B -c 'import json, sys; print(json.load(open(sys.argv[1])).get("allocator_backend", "accepted-c"))' \
+dynamic_backend="$(python3 -B -c 'import json, sys; print(json.load(open(sys.argv[1])).get("allocator_backend", "unknown"))' \
     "$provided_dynamic/share/crabc/libc-shared.provenance.json")"
-if [ "$dynamic_backend" != native-shadow ]; then
-    assert_owned_lifecycle_entries "$provided_dynamic/usr/lib/libc.so" "$work/dynamic-symbols.txt"
-fi
+assert_allocator_provider "$dynamic_backend" "$provided_dynamic" "$provided_static" "$work/dynamic-symbols.txt"
 for mode in pie non-pie; do
     run_dynamic_mode "$provided_dynamic" "$mode"
 done

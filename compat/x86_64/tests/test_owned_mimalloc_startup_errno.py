@@ -15,10 +15,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/x86_64"))
 import native_shadow_receipt as receipt
+from native_arch import native_arch
 from owned_mimalloc_startup_errno_receipt import read_startup_errno_receipt
 
 
+ARCH = native_arch()
+ARCH_FORMAT = "aarch64" if ARCH["arch"] == "aarch64" else "x86-64"
 RUNNER = "owned-mimalloc-startup-errno"
+RUNNER_SCRIPT = ROOT / "compat/x86_64/run_owned_mimalloc_startup_errno.sh"
 MODES = (
     "oracle-static", "oracle-dynamic", "static-static", "static-static-pie",
     "dynamic-pie-kernel", "dynamic-pie-direct",
@@ -35,6 +39,119 @@ PRODUCTS = (
     "link-static-static", "link-static-static-pie",
     "link-success-static-static", "link-success-static-static-pie",
 )
+
+
+class StartupAllocatorProviderTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.product = self.root / "product"
+        (self.product / "usr/lib").mkdir(parents=True)
+        (self.product / "share/crabc").mkdir(parents=True)
+        self.build_library("void _RNvC15crabc_allocator7fixture(void) {}\n")
+        self.write_identity()
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def build_library(self, source: str) -> None:
+        path = self.root / "fixture.c"
+        obj = self.root / "fixture.o"
+        path.write_text(source)
+        subprocess.run(["cc", "-fPIC", "-c", str(path), "-o", str(obj)], check=True)
+        subprocess.run(["cc", "-shared", str(obj), "-o", str(self.product / "usr/lib/libc.so")], check=True)
+        (self.product / "usr/lib/libc.a").unlink(missing_ok=True)
+        subprocess.run(["ar", "rcs", str(self.product / "usr/lib/libc.a"), str(obj)], check=True)
+
+    def write_identity(self, *, shared: str = "bitmap", static: str = "bitmap") -> None:
+        metadata = self.product / "share/crabc"
+        (metadata / "libc-shared.provenance.json").write_text(json.dumps({"allocator_backend": shared}))
+        (metadata / "libc-static.provenance.json").write_text(json.dumps({
+            "allocator_backend": {"implementation": "Crabc Rust bitmap allocator"},
+        }))
+        def digest(name: str) -> str:
+            return hashlib.sha256((self.product / name).read_bytes()).hexdigest()
+        static_files = {name: digest(name) for name in (
+            "usr/lib/libc.a", "share/crabc/libc-static.provenance.json",
+        )}
+        (metadata / "static").mkdir(exist_ok=True)
+        (metadata / "static/manifest.json").write_text(json.dumps({
+            "schema": 1, "format": f"crabc-{ARCH_FORMAT}-owned-static-sysroot-v1",
+            "target": ARCH["target_triple"],
+            "allocator_backend": static, "installed": {"files": static_files},
+        }))
+        files = {name: digest(name) for name in (
+            "usr/lib/libc.so", "share/crabc/libc-shared.provenance.json",
+            "share/crabc/static/manifest.json",
+        )}
+        (metadata / "manifest.json").write_text(json.dumps({
+            "schema": 1, "format": f"crabc-{ARCH_FORMAT}-owned-sysroot-v1",
+            "target": ARCH["target_triple"], "files": files,
+        }))
+
+    def check_provider(self, backend: str, *, static: bool = True) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            ["bash", "-e", "-c", 'source "$1"; assert_allocator_provider "$2" "$3" "$4" "$5"',
+             "bash", str(RUNNER_SCRIPT), backend, str(self.product),
+             str(self.product) if static else "", str(self.root / "symbols")],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+
+    def test_bitmap_provider_and_backend_mismatches(self) -> None:
+        self.assertEqual(self.check_provider("bitmap").returncode, 0)
+        self.assertEqual(self.check_provider("bitmap", static=False).returncode, 0)
+        self.assertNotEqual(self.check_provider("accepted-c").returncode, 0)
+        self.write_identity(shared="native-shadow")
+        self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
+        self.write_identity(static="native-shadow")
+        self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
+        self.write_identity()
+        manifest_path = self.product / "share/crabc/manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest["target"] = "wrong-target"
+        manifest_path.write_text(json.dumps(manifest))
+        self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
+
+    def test_bitmap_rejects_tampering_missing_provider_and_mimalloc(self) -> None:
+        (self.product / "usr/lib/libc.so").write_bytes(b"broken")
+        self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
+        self.write_identity()
+        broken = self.check_provider("bitmap")
+        self.assertNotEqual(broken.returncode, 0)
+        self.assertIn("libc.so", broken.stderr)
+        self.build_library("void _RNvC15crabc_allocator7fixture(void) {}\n")
+        self.write_identity()
+        (self.product / "usr/lib/libc.a").write_bytes(b"broken")
+        self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
+        self.build_library("void unrelated(void) {}\n")
+        self.write_identity()
+        self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
+        self.build_library("void _RNvC15crabc_allocator7fixture(void) {}\n"
+                           "void mi_process_attach(void) {}\n")
+        self.write_identity()
+        self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
+
+    def test_prior_providers_and_unknown_backend(self) -> None:
+        self.write_identity(static="native-shadow")
+        self.assertEqual(self.check_provider("native-shadow").returncode, 0)
+        self.assertNotEqual(self.check_provider("unknown").returncode, 0)
+        self.build_library(
+            "static void * __crabc_x86_owned_mimalloc_process_initializer __attribute__((used)) = (void *)1;\n"
+            "static void * __crabc_x86_owned_mimalloc_process_finalizer __attribute__((used)) = (void *)1;\n"
+        )
+        for backend in ("accepted-c", "pinned-c-evidence", "native"):
+            with self.subTest(backend=backend):
+                self.assertEqual(self.check_provider(backend).returncode, 0)
+        self.build_library(
+            "static void * __crabc_x86_owned_mimalloc_process_initializer __attribute__((used)) = (void *)1;\n"
+            "static void * __crabc_x86_owned_mimalloc_process_finalizer __attribute__((used)) = (void *)1;\n"
+            "void mi_process_attach(void) {}\n"
+        )
+        self.assertNotEqual(self.check_provider("accepted-c").returncode, 0)
+        self.build_library(
+            "static void * __crabc_x86_owned_mimalloc_process_initializer __attribute__((used)) = (void *)1;\n"
+        )
+        self.assertNotEqual(self.check_provider("accepted-c").returncode, 0)
 
 
 class StartupErrnoReceiptTests(unittest.TestCase):
