@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass
+from enum import Enum
 import hashlib
 import json
 import os
@@ -31,6 +33,7 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "compat/x86_64") not in sys.path:
     sys.path.insert(0, str(ROOT / "compat/x86_64"))
 from scripts import native_build_tools
+from scripts.check_symbols import rust_bitmap_symbol
 from scripts.rust_toolchain import pinned_toolchain
 import native_rustc
 from native_runtime_profile import NativeRuntimeProfile
@@ -822,17 +825,300 @@ def _validated_product(root: Path, kind: str, validate) -> tuple[Path, dict[str,
     cache = state[1]
     key = (root, kind)
     if key not in cache:
-        cache[key] = validate(root)
-    manifest, files = cache[key]
+        manifest, files = validate(root)
+        paths = [manifest]
+        embedded = root / f"share/crabc/{kind}/manifest.json"
+        if embedded.is_file():
+            paths.append(embedded)
+        cache[key] = (manifest, files, {path: _sha256(path) for path in paths})
+    manifest, files, manifests = cache[key]
+    if any(_sha256(path) != digest for path, digest in manifests.items()):
+        _fail(f"cached {kind} product manifest changed")
     return manifest, files.copy()
 
 
+def _allocator_elf_symbols(data: bytes) -> tuple[set[str], set[str], set[str]]:
+    def part(offset: int, size: int) -> bytes:
+        if offset < 0 or size < 0 or offset > len(data) or size > len(data) - offset:
+            _fail("allocator ELF section escapes artifact")
+        return data[offset:offset + size]
+
+    if part(0, 7) != b"\x7fELF\x02\x01\x01":
+        _fail("allocator artifact is not ELF64 little-endian")
+    header = struct.unpack("<HHIQQQIHHHHHH", part(16, 48))
+    if header[1] != NATIVE_ELF_MACHINE or header[2] != 1 or header[7] != 64:
+        _fail("allocator ELF architecture or header differs")
+    offset, size, count = header[5], header[10], header[11]
+    if size != 64 or count == 0:
+        _fail("allocator ELF has no supported section table")
+    sections = [struct.unpack("<IIQQQQIIQQ", part(offset + index * size, size)) for index in range(count)]
+    symbols: set[str] = set()
+    definitions: set[str] = set()
+    external_definitions: set[str] = set()
+    found_symtab = False
+    for section in sections:
+        _, kind, _, _, table_offset, table_size, link, _, _, entry_size = section
+        if kind not in (2, 11):
+            continue
+        found_symtab |= kind == 2
+        if link >= count or sections[link][1] != 3 or entry_size != 24 or table_size % entry_size:
+            _fail("allocator ELF symbol table differs")
+        strings = part(sections[link][4], sections[link][5])
+        table = part(table_offset, table_size)
+        for entry in range(0, len(table), entry_size):
+            name_offset, info, _, section_index, _, _ = struct.unpack_from("<IBBHQQ", table, entry)
+            if not name_offset or info & 15 in (3, 4):
+                continue
+            if section_index == 0xffff or name_offset >= len(strings):
+                _fail("allocator ELF symbol identity differs")
+            end = strings.find(b"\0", name_offset)
+            if end < 0:
+                _fail("allocator ELF symbol name is unterminated")
+            name = strings[name_offset:end].decode("latin-1")
+            symbols.add(name)
+            if section_index:
+                definitions.add(name)
+                if info >> 4 in (1, 2, 10):
+                    external_definitions.add(name)
+    if not found_symtab:
+        _fail("allocator ELF lacks a complete symbol table")
+    return symbols, definitions, external_definitions
+
+
+def _allocator_file_data(path: Path) -> bytes:
+    try:
+        return _physical_regular(path, "allocator artifact").read_bytes()
+    except OSError as error:
+        raise ProductEvidenceError(f"allocator artifact is unreadable: {path}") from error
+
+
+def _audit_bitmap_symbols(archive: Path) -> None:
+    data = _allocator_file_data(archive)
+    if not data.startswith(b"!<arch>\n"):
+        _fail("bitmap archive format differs")
+    offset = 8
+    symbols: set[str] = set()
+    external_definitions: set[str] = set()
+    while offset < len(data):
+        header = data[offset:offset + 60]
+        if len(header) != 60 or header[58:60] != b"`\n":
+            _fail("bitmap archive member header differs")
+        try:
+            size = int(header[48:58])
+        except ValueError as error:
+            raise ProductEvidenceError("bitmap archive member size differs") from error
+        start = offset + 60
+        if size < 0 or size > len(data) - start:
+            _fail("bitmap archive member escapes artifact")
+        name = header[:16].strip()
+        payload = data[start:start + size]
+        if name.startswith(b"#1/"):
+            try:
+                name_size = int(name[3:])
+            except ValueError as error:
+                raise ProductEvidenceError("bitmap archive member name differs") from error
+            if name_size < 0 or name_size > len(payload):
+                _fail("bitmap archive member name escapes artifact")
+            payload = payload[name_size:]
+        if name not in (b"/", b"//", b"/SYM64/"):
+            member_symbols, _, member_external = _allocator_elf_symbols(payload)
+            symbols.update(member_symbols)
+            external_definitions.update(member_external)
+        offset = start + size + size % 2
+    if offset != len(data):
+        _fail("bitmap archive padding differs")
+    if (any(name.startswith(("mi_", "_mi_")) or (name.startswith("_R") and "crabc_mimalloc" in name)
+            for name in symbols)
+            or not any(rust_bitmap_symbol(name) for name in external_definitions)):
+        _fail("bitmap archive allocator symbols differ")
+
+
+def _validate_bitmap_product(root: Path, manifest: dict, combined: dict | None) -> None:
+    import crabc_cc_static
+    receipt = "share/crabc/libc-static.provenance.json"
+    if combined is not None:
+        receipt = combined["products"]["static"]["placements"].get(receipt)
+    if not isinstance(receipt, str):
+        if manifest.get("allocator_backend") == "bitmap":
+            _fail("bitmap provenance placement is missing")
+    else:
+        try:
+            crabc_cc_static.validate_bitmap_provenance(root, manifest, receipt)
+        except (crabc_cc_static.DriverError, OSError) as error:
+            raise ProductEvidenceError(str(error)) from error
+    if manifest.get("allocator_backend") == "bitmap":
+        cache_state = _product_validation_cache.get()
+        key = (root, "static-allocator-symbols")
+        identity = manifest["installed"]["files"]["usr/lib/libc.a"]
+        if cache_state is None or root not in cache_state[0] or cache_state[1].get(key) != identity:
+            _audit_bitmap_symbols(root / "usr/lib/libc.a")
+            if cache_state is not None and root in cache_state[0]:
+                cache_state[1][key] = identity
+
+
 def _validate_static_product(root: Path) -> tuple[Path, dict[str, str]]:
-    return _validated_product(root, "static", _validate_static_product_uncached)
+    result = _validated_product(root, "static", _validate_static_product_uncached)
+    _, manifest, combined = _product_manifest(root, "static", STATIC_PRODUCT_FORMAT)
+    _validate_bitmap_product(root, manifest, combined)
+    return result
 
 
 def _validate_dynamic_product(root: Path) -> tuple[Path, dict[str, str]]:
-    return _validated_product(root, "dynamic", _validate_dynamic_product_uncached)
+    result = _validated_product(root, "dynamic", _validate_dynamic_product_uncached)
+    _, manifest, combined = _product_manifest(root, "dynamic", DYNAMIC_PRODUCT_FORMAT)
+    _validate_dynamic_allocator(root, manifest, combined)
+    return result
+
+
+def _dynamic_allocator_symbols(library: Path) -> tuple[set[str], set[str]]:
+    symbols, definitions, _ = _allocator_elf_symbols(_allocator_file_data(library))
+    return symbols, definitions
+
+
+def _audit_dynamic_bitmap_symbols(library: Path) -> None:
+    symbols, definitions = _dynamic_allocator_symbols(library)
+    if (any(name.startswith(("mi_", "_mi_")) or "crabc_mimalloc" in name for name in symbols)
+            or not any(rust_bitmap_symbol(name) for name in definitions)):
+        _fail("dynamic bitmap allocator symbols differ")
+
+
+def _reject_unclaimed_bitmap_symbols(library: Path) -> None:
+    symbols, _ = _dynamic_allocator_symbols(library)
+    if any(rust_bitmap_symbol(name) for name in symbols):
+        _fail("dynamic library contains an unclaimed bitmap allocator")
+
+
+class AllocatorBackend(str, Enum):
+    ACCEPTED_C = "accepted-c"
+    PINNED_C_EVIDENCE = "pinned-c-evidence"
+    NATIVE_SHADOW = "native-shadow"
+    NATIVE = "native"
+    BITMAP = "bitmap"
+
+
+@dataclass(frozen=True)
+class DynamicAllocatorRecord:
+    backend: AllocatorBackend | None = None
+    audit: bool | None = None
+    schema: str | None = None
+    payload: dict[str, str] | None = None
+    accepted_null: bool = False
+    flags_empty: bool = False
+    bitmap_hidden: bool = False
+    bitmap_selected: bool = False
+    native_unselected: bool = False
+    bitmap_native_path: bool = False
+
+    @property
+    def claims_bitmap(self) -> bool:
+        return (self.backend == AllocatorBackend.BITMAP or self.bitmap_selected
+                or self.bitmap_native_path or self.bitmap_hidden)
+
+
+def _dynamic_allocator_record(path: Path) -> DynamicAllocatorRecord:
+    try:
+        value = json.loads(_physical_regular(path, "dynamic allocator record").read_text(),
+                           object_pairs_hook=_no_duplicate_object)
+    except (OSError, UnicodeDecodeError, ValueError) as error:
+        raise ProductEvidenceError("dynamic allocator record is not valid JSON") from error
+    if not isinstance(value, dict):
+        _fail("dynamic allocator record is not an object")
+    graph = value.get("dependency_graph")
+    native = value.get("native_allocator")
+    backend = None
+    if "allocator_backend" in value:
+        try:
+            backend = AllocatorBackend(value["allocator_backend"])
+        except (ValueError, TypeError) as error:
+            raise ProductEvidenceError("invalid dynamic allocator backend") from error
+    audit = value.get("allocator_lifecycle_test_audit")
+    schema = value.get("schema")
+    payload = value.get("payload_files")
+    if (("allocator_lifecycle_test_audit" in value and type(audit) is not bool)
+            or ("schema" in value and type(schema) is not str)
+            or ("payload_files" in value and (not isinstance(payload, dict)
+                or any(type(k) is not str or type(v) is not str for k, v in payload.items())))):
+        _fail("invalid dynamic allocator record fields")
+    return DynamicAllocatorRecord(
+        backend=backend, audit=audit, schema=schema, payload=payload,
+        accepted_null="accepted_allocator" in value and value["accepted_allocator"] is None,
+        flags_empty=value.get("allocator_flags") == [],
+        bitmap_hidden=value.get("shared_mimalloc_hidden_exports") == {"status": "not-selected-bitmap"},
+        bitmap_selected=isinstance(graph, dict) and graph.get("bitmap_allocator_selected") is True,
+        native_unselected=isinstance(graph, dict) and graph.get("native_allocator_selected") is False,
+        bitmap_native_path=isinstance(native, dict) and native.get("path") == "crabc-allocator/PROVENANCE.md",
+    )
+
+
+def _audit_dynamic_provider(root: Path, files: dict[str, str], bitmap: bool) -> None:
+    library = root / "usr/lib/libc.so"
+    if files.get("usr/lib/libc.so") != _sha256(library):
+        _fail("dynamic allocator library changed")
+    cache_state = _product_validation_cache.get()
+    key = (root, "dynamic-allocator-symbols")
+    identity = (files["usr/lib/libc.so"], bitmap)
+    if cache_state is None or root not in cache_state[0] or cache_state[1].get(key) != identity:
+        if bitmap:
+            _audit_dynamic_bitmap_symbols(library)
+        else:
+            _reject_unclaimed_bitmap_symbols(library)
+        if cache_state is not None and root in cache_state[0]:
+            cache_state[1][key] = identity
+
+
+def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | None) -> None:
+    files = _payload_files(manifest.get("files"), "dynamic product manifest")
+    state_name = "share/crabc/dynamic-product-state.json"
+    provenance_name = "share/crabc/libc-shared.provenance.json"
+    tools_name = "share/crabc/producer-tools.json"
+    paths = {}
+    for name in (state_name, provenance_name, tools_name):
+        if name in files:
+            path = _dynamic_metadata_path(root, combined, name)
+            if _sha256(path) != files[name]:
+                _fail(f"dynamic allocator metadata changed: {name}")
+            paths[name] = path
+    provenance = (_dynamic_allocator_record(paths[provenance_name])
+                  if provenance_name in paths else DynamicAllocatorRecord())
+    if state_name not in paths:
+        if provenance.claims_bitmap:
+            _fail("dynamic bitmap state is missing")
+        _audit_dynamic_provider(root, files, False)
+        return
+    state = _dynamic_allocator_record(paths[state_name])
+    bitmap_claim = state.claims_bitmap or provenance.claims_bitmap
+    release_state = (manifest.get("build_profile") == "release"
+                     and state.schema == "crabc.x86_64-owned-dynamic-materialization/v1"
+                     and provenance_name in paths)
+    if not bitmap_claim and not release_state:
+        _audit_dynamic_provider(root, files, False)
+        return
+    if not bitmap_claim and (state.backend is None or state.audit is None
+            or provenance.backend is None or provenance.audit is None
+            or state.backend != provenance.backend or state.audit is not provenance.audit):
+        _fail("dynamic allocator provider provenance differs")
+    if bitmap_claim and (manifest.get("build_profile") != "release"
+            or state.schema != "crabc.x86_64-owned-dynamic-materialization/v1"
+            or state.backend != AllocatorBackend.BITMAP
+            or state.audit is not False
+            or provenance.backend != AllocatorBackend.BITMAP
+            or provenance.audit is not False
+            or not provenance.accepted_null
+            or not provenance.flags_empty
+            or not provenance.bitmap_hidden or not provenance.bitmap_selected or not provenance.native_unselected):
+        _fail("dynamic bitmap provider provenance differs")
+    payload = state.payload
+    profile = NativeRuntimeProfile(manifest["hardening_profile"])
+    interpreter = profile.interpreter if ARCH == "x86_64" else ("/lib/ld-crabc-aarch64-hardened.so.1" if profile is NativeRuntimeProfile.HARDENED else INTERPRETER)
+    for name in ("usr/lib/libc.so", interpreter.lstrip("/"), provenance_name, tools_name):
+        if not isinstance(payload, dict) or name not in files or payload.get(name) != files[name]:
+            _fail(f"dynamic bitmap state does not bind payload: {name}")
+        path = _dynamic_metadata_path(root, combined, name) if name.startswith(PRODUCT_METADATA_PREFIX) else root / name
+        if _sha256(path) != files[name]:
+            _fail(f"dynamic bitmap payload changed: {name}")
+    if bitmap_claim and files["usr/lib/libc.so"] != files[interpreter.lstrip("/")]:
+        _fail("dynamic bitmap loader differs from libc")
+    _audit_dynamic_provider(root, files, bitmap_claim)
 
 
 def _validate_static_link_mode(root: Path, linkage: str) -> None:
@@ -1494,21 +1780,22 @@ def validate_retained_link(root: Path, source_mount: str, product: Path, workloa
     if not all(path.is_relative_to(checkout) for path in (product_path, workload_path, executable_path, receipt_path)):
         _fail("retained link evidence escapes checkout root")
     if linkage in {"static", "static-pie"}:
-        manifest, _ = _validate_static_product(product_path)
-        _validate_static_link_mode(product_path, linkage)
         receipt_hash = _validate_retained_static_receipt(
             checkout, source_mount, product_path, workload_path, executable_path, receipt_path, linkage, linker
         )
+        manifest, _ = _validate_static_product(product_path)
+        _validate_static_link_mode(product_path, linkage)
         product_format = STATIC_PRODUCT_FORMAT
         arm = _json_object(manifest, "static product manifest").get("target") == "aarch64-unknown-linux-musl"
     else:
-        manifest, _ = _validate_dynamic_product(product_path)
-        profile = _dynamic_profile(product_path, linkage)
-        arm = _json_object(manifest, "dynamic product manifest").get("target") == "aarch64-unknown-linux-musl"
+        manifest = _physical_regular(product_path / PRODUCT_MANIFEST, "dynamic product manifest")
         receipt_hash = _validate_retained_dynamic_receipt(
             checkout, source_mount, product_path, workload_path, executable_path, receipt_path, linkage, manifest,
             linker, export_dynamic=export_dynamic,
         )
+        manifest, _ = _validate_dynamic_product(product_path)
+        profile = _dynamic_profile(product_path, linkage)
+        arm = _json_object(manifest, "dynamic product manifest").get("target") == "aarch64-unknown-linux-musl"
         product_format = "crabc-aarch64-owned-dynamic-sysroot-v1" if arm else DYNAMIC_PRODUCT_FORMAT
     interpreter = (profile.interpreter.replace("x86_64", ARCH)
                    if linkage in {"pie", "non-pie"} else INTERPRETER)
@@ -1569,21 +1856,22 @@ def _validate_link(
     if linkage in {"static", "static-pie"}:
         if len(workload_paths) != 1:
             _fail("static links require exactly one workload object")
-        manifest, _ = _validate_static_product(root)
-        _validate_static_link_mode(root, linkage)
         receipt_hash = _validate_static_receipt(
             root, workload_paths[0], executable_path, receipt_path, linkage
         )
+        manifest, _ = _validate_static_product(root)
+        _validate_static_link_mode(root, linkage)
         product_format = STATIC_PRODUCT_FORMAT
         arm = _json_object(manifest, "static product manifest").get("target") == "aarch64-unknown-linux-musl"
     else:
-        manifest, _ = _validate_dynamic_product(root)
-        profile = _dynamic_profile(root, linkage)
-        arm = _json_object(manifest, "dynamic product manifest").get("target") == "aarch64-unknown-linux-musl"
+        manifest = _physical_regular(root / PRODUCT_MANIFEST, "dynamic product manifest")
         receipt_hash = _validate_dynamic_receipt_for_workloads(
             root, workload_paths, executable_path, receipt_path, linkage, manifest,
             export_dynamic=export_dynamic,
         )
+        manifest, _ = _validate_dynamic_product(root)
+        profile = _dynamic_profile(root, linkage)
+        arm = _json_object(manifest, "dynamic product manifest").get("target") == "aarch64-unknown-linux-musl"
         product_format = "crabc-aarch64-owned-dynamic-sysroot-v1" if arm else DYNAMIC_PRODUCT_FORMAT
     interpreter = (profile.interpreter.replace("x86_64", ARCH)
                    if linkage in {"pie", "non-pie"} else INTERPRETER)

@@ -28,7 +28,7 @@ SCHEMA = "crabc.x86_64-owned-posix-static-preparation/v1"
 PRODUCER = "scripts/build_x86_64_owned_sysroot.py"
 PACKAGER = "compat/x86_64/owned_static_sysroot_package.py"
 GUARD = ("python3", "-B", "compat/x86_64/source_seal.py", "guard", "--")
-ALLOCATOR_BACKENDS = ("accepted-c", "native-shadow")
+ALLOCATOR_BACKENDS = ("accepted-c", "native-shadow", "bitmap")
 
 
 class PreparationError(RuntimeError):
@@ -102,11 +102,7 @@ def product_paths(work: Path) -> dict[str, Path]:
 
 
 def commands(root: Path, work: Path, allocator_backend: str = "accepted-c") -> dict[str, list[str]]:
-    """Keep accepted-C commands exact; select shadow only for an explicit build.
-
-    `prepare WORK --allocator-backend native-shadow` records that choice in
-    both build commands. Product manifests carry the mode for later replay.
-    """
+    """Keep accepted-C commands exact and record explicit backend selections."""
     require(allocator_backend in ALLOCATOR_BACKENDS, "unsupported preparation allocator backend")
     base = relative(root, work)
     result = {}
@@ -114,7 +110,7 @@ def commands(root: Path, work: Path, allocator_backend: str = "accepted-c") -> d
         result[f"{label}-build"] = [*GUARD, "python3", "-B", PRODUCER, "--output", f"{base}/products/{label}"]
         if native_arch()["arch"] == "aarch64":
             result[f"{label}-build"].extend(("--architecture", "aarch64"))
-        if allocator_backend == "native-shadow":
+        if allocator_backend != "accepted-c":
             result[f"{label}-build"].extend(("--allocator-backend", allocator_backend))
     for label in ("primary", "reproduction"):
         result[f"{label}-package"] = [*GUARD, "python3", "-B", PACKAGER, "create", "--source",
@@ -202,9 +198,12 @@ def collect(root: Path, work: Path) -> dict:
         manifest_path = product / package.MANIFEST_RELATIVE_PATH
         manifest = read(manifest_path)
         require(isinstance(manifest, dict), f"invalid manifest: {label}")
-        if arm:
+        if arm or allocator_backend == "bitmap":
             import owned_posix_product_evidence
-            owned_posix_product_evidence._validate_static_product_uncached(product)
+            try:
+                owned_posix_product_evidence._validate_static_product(product)
+            except owned_posix_product_evidence.ProductEvidenceError as error:
+                raise PreparationError(f"invalid static product: {label}") from error
         require(manifest.get("allocator_backend") == allocator_backend,
                 f"allocator backend differs from primary: {label}")
         producer_tools = manifest.get("producer_tools")

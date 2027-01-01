@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[2]
 CARGO_MANIFEST_PATH = ROOT / "libc" / "Cargo.toml"
 LEDGER_PATH = ROOT / "compat" / "x86_64" / "parity.toml"
 VALID_STATES = {"planned", "verified"}
-# These two target/product-matched alternatives reuse symbol ownership only.
-# They do not inherit provider receipts, status, or semantic qualification.
+# Provider alternatives share symbol ownership. Each needs its own qualification receipts.
 NATIVE_PROVIDER_PROFILES = {
+    "x86-owned-dynamic-bitmap": "x86-owned-dynamic-runtime",
     "x86-owned-static-native-shadow": "x86-owned-static-runtime",
     "x86-owned-dynamic-native-shadow": "x86-owned-dynamic-runtime",
 }
@@ -379,6 +379,8 @@ def parse_feature_archive_roster(
                 # the native leaf selection with that profile's direct leaves.
                 c_leaves = cargo_features.get("x86-owned-static-runtime-core", cargo_features[provider.identifier])
                 expected_leaves = (set(c_leaves) - c_clients) | {"native-mimalloc-shadow"}
+            elif row.identifier == "x86-owned-dynamic-bitmap":
+                expected_leaves = {"owned-bitmap-allocator"}
             else:
                 expected_leaves = {"x86-owned-static-native-shadow"}
             require(set(cargo_features[row.identifier]) == expected_leaves,

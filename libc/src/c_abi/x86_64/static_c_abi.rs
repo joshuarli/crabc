@@ -616,9 +616,11 @@ mod posix_spawnattr_getschedparam;
 mod static_startup;
 #[cfg(all(
     feature = "owned-bitmap-allocator",
-    any(crabc_x86_dynamic_runtime, crabc_owned_mimalloc_lifecycle, feature = "x86-owned-static-runtime"),
+    any(crabc_owned_mimalloc_lifecycle, feature = "native-mimalloc-shadow"),
 ))]
-compile_error!("owned-bitmap-allocator requires an independent static build without C mimalloc");
+compile_error!("owned-bitmap-allocator cannot share a mimalloc provider or lifecycle");
+#[cfg(all(feature = "owned-bitmap-allocator", crabc_x86_dynamic_runtime, not(feature = "x86-owned-dynamic-bitmap")))]
+compile_error!("dynamic bitmap allocation requires x86-owned-dynamic-bitmap");
 // Native shadow selection requires the owned startup and worker lifecycle.
 // Dynamic selection additionally names the loader/libc ownership seam: the
 // loader retains its raw mappings, while libc owns the sole native allocator

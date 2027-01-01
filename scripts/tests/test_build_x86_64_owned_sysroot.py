@@ -40,6 +40,55 @@ ARCH = combined.ARCH["arch"]
 
 
 class BuildX86OwnedSysrootTests(unittest.TestCase):
+    def test_backend_inputs_are_closed_and_render_as_existing_strings(self) -> None:
+        for backend in builder.AllocatorBackend:
+            with self.subTest(backend=backend):
+                self.assertIs(builder.parse_args(["--allocator-backend", backend.value]).allocator_backend, backend)
+                self.assertIs(builder.parse_allocator_backend(backend.value), backend)
+                self.assertEqual(json.dumps({"allocator_backend": backend}),
+                                 json.dumps({"allocator_backend": backend.value}))
+        with self.assertRaises(builder.BuildError):
+            builder.backend_selection("unknown", False)
+
+    def test_bitmap_selection_requires_only_the_bitmap_dependency(self) -> None:
+        self.assertEqual(builder.parse_args([]).allocator_backend, "accepted-c")
+        self.assertEqual(builder.static_allocator_feature("bitmap", False), "owned-bitmap-allocator")
+        for packages, accepted in ((b"crabc-libc v1\ncrabc-allocator v1\n", True),
+                                   (b"crabc-libc v1\n", False),
+                                   (b"crabc-allocator v1\ncrabc-mimalloc v1\n", False),
+                                   (b"crabc-allocator v1\nlibmimalloc-sys v1\n", False)):
+            with self.subTest(packages=packages), mock.patch.object(builder, "run", return_value=packages):
+                if accepted:
+                    graph = builder.allocator_dependency_graph(["cargo"], "owned-bitmap-allocator", "bitmap", {})
+                    self.assertTrue(graph["bitmap_allocator_selected"])
+                else:
+                    with self.assertRaises(builder.BuildError):
+                        builder.allocator_dependency_graph(["cargo"], "owned-bitmap-allocator", "bitmap", {})
+        with self.assertRaises(builder.BuildError):
+            builder.static_allocator_feature("bitmap", True)
+        with self.assertRaises(builder.BuildError):
+            builder.build_runtime_inputs(Path("unused"), allocator_backend="bitmap", profile="debug")
+        self.assertNotIn("bitmap", builder.ALLOCATOR_BACKENDS)
+
+    def test_bitmap_archive_refuses_missing_or_mixed_providers(self) -> None:
+        provider = "_RNvCs1234_15crabc_allocator8provider"
+        for symbols, accepted in (({provider}, True), (set(), False),
+                                  ({"__crabc_allocator_mmap"}, False),
+                                  ({"_RNvC21other_crabc_allocator8provider"}, False),
+                                  ({provider, "mi_malloc"}, False),
+                                  ({provider, "_Rabc_crabc_mimalloc"}, False)):
+            with self.subTest(symbols=symbols), mock.patch.object(builder, "archive_defined_symbols", return_value=symbols):
+                if accepted:
+                    builder.validate_bitmap_archive("nm", Path("libc.a"))
+                else:
+                    with self.assertRaises(builder.BuildError):
+                        builder.validate_bitmap_archive("nm", Path("libc.a"))
+
+    def test_bitmap_manifest_identifies_its_provider(self) -> None:
+        manifest = builder.installed_manifest({}, {}, allocator_backend="bitmap", source_sha256="a" * 64)
+        self.assertEqual(manifest["allocator_backend"], "bitmap")
+        self.assertIn("bitmap", manifest["purity"]["target_runtime_inputs"][3])
+
     def test_arm64_link_plan_names_the_installed_runtime_paths(self):
         root = Path("/owned")
         plan = driver.plan_record(root, driver.STATIC_ET_EXEC, architecture="aarch64")
@@ -650,19 +699,22 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
              mock.patch.object(builder, "deterministic_environment", return_value={}), \
              mock.patch.object(builder, "allocator_dependency_graph", return_value={}), \
              mock.patch.object(builder, "run", side_effect=capture):
-            with self.assertRaises(CargoCaptured):
-                builder.build_runtime_inputs(Path(temporary), allocator_backend="native-shadow")
+            for backend in ("native-shadow", "bitmap"):
+                with self.assertRaises(CargoCaptured):
+                    builder.build_runtime_inputs(Path(temporary), allocator_backend=backend)
         # Cargo options before its rustc separator govern target dependencies;
         # the final crate's own rustc arguments cannot select their TLS model.
-        command = commands[0]
-        cargo = command[:command.index("--")]
-        configs = [tomllib.loads(cargo[index + 1])
-                   for index, argument in enumerate(cargo) if argument == "--config"]
-        flags = next((config["target"][builder.TARGET]["rustflags"]
-                      for config in configs if "target" in config), [])
-        self.assertIn("-Ztls-model=initial-exec", flags)
-        self.assertIn(["-C", "link-dead-code"],
-                      [flags[index:index + 2] for index in range(len(flags) - 1)])
+        for command in commands:
+            cargo = command[:command.index("--")]
+            configs = [tomllib.loads(cargo[index + 1])
+                       for index, argument in enumerate(cargo) if argument == "--config"]
+            flags = next((config["target"][builder.TARGET]["rustflags"]
+                          for config in configs if "target" in config), [])
+            self.assertIn("-Ztls-model=initial-exec", flags)
+            self.assertIn(["-C", "link-dead-code"],
+                          [flags[index:index + 2] for index in range(len(flags) - 1)])
+        self.assertIn("owned-bitmap-allocator", commands[1])
+        self.assertNotIn(builder.MIMALLOC_LIFECYCLE_RUST_CFG, commands[1])
 
     def test_producer_state_stays_in_checkout_without_changing_pinned_tools(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

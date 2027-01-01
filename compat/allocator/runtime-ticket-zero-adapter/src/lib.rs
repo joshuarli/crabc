@@ -172,6 +172,7 @@ unsafe extern "C" {
     fn pthread_join(thread: Pthread, result: *mut *mut c_void) -> c_int;
 }
 
+#[cfg(not(test))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     // This test-only staticlib has no Rust unwinding boundary. Preserve the

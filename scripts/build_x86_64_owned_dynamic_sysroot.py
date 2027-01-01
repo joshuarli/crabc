@@ -25,6 +25,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_x86_64_owned_sysroot as common  # noqa: E402
 from compat.x86_64 import dynamic_product_contract
+from scripts.check_symbols import rust_bitmap_symbol
 
 ROOT = common.ROOT
 FORMAT = "crabc-x86-64-owned-dynamic-sysroot-v1"
@@ -553,7 +554,29 @@ def loader_rustflags(profile: common.NativeRuntimeProfile, *, architecture: str 
     return flags + " --cfg crabc_hardened" if profile is common.NativeRuntimeProfile.HARDENED else flags
 
 
-ALLOCATOR_BACKENDS = common.ALLOCATOR_BACKENDS
+ALLOCATOR_BACKENDS = common.STATIC_ALLOCATOR_BACKENDS
+
+
+def dynamic_allocator_feature(allocator_backend: str, lifecycle_test_audit: bool) -> str:
+    try:
+        allocator_backend = common.parse_allocator_backend(allocator_backend)
+    except common.BuildError as error:
+        raise common.BuildError("unknown dynamic allocator backend") from error
+    selected = common.backend_selection(allocator_backend, lifecycle_test_audit)
+    features = {common.AllocatorBackend.ACCEPTED_C: "x86-owned-dynamic-runtime",
+                common.AllocatorBackend.NATIVE_SHADOW: "x86-owned-dynamic-native-shadow",
+                common.AllocatorBackend.BITMAP: "x86-owned-dynamic-bitmap"}
+    if selected not in features:
+        raise common.BuildError("unknown dynamic allocator backend")
+    return features[selected]
+
+
+def validate_bitmap_symbols(definitions: set[str], imports: set[str]) -> None:
+    symbols = definitions | imports
+    if any(name.startswith(("mi_", "_mi_")) or "crabc_mimalloc" in name for name in symbols):
+        raise common.BuildError("bitmap shared libc contains mimalloc symbols")
+    if not any(rust_bitmap_symbol(name) for name in definitions):
+        raise common.BuildError("bitmap allocator absent from shared libc")
 
 
 def validate_native_allocator_symbols(definitions, imports, loader_symbols) -> None:
@@ -570,7 +593,7 @@ def validate_native_allocator_symbols(definitions, imports, loader_symbols) -> N
 def native_allocator_elf_audit_required(allocator_backend: str) -> bool:
     """The production and qualification names select the same native ELF contract."""
 
-    return allocator_backend in common.NATIVE_ALLOCATOR_BACKENDS
+    return common.parse_allocator_backend(allocator_backend) in common.NATIVE_ALLOCATOR_BACKENDS
 
 
 def elf_symbols(nm: str, artifact: Path, selector: str) -> set[str]:
@@ -589,6 +612,10 @@ def elf_imports(nm: str, artifact: Path) -> set[str]:
 
 
 def build(output: Path, *, allocator_backend: str = common.DEFAULT_ALLOCATOR_BACKEND, lifecycle_test_audit: bool = False, profile: str = "release", hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY) -> None:
+    try:
+        allocator_backend = common.parse_allocator_backend(allocator_backend)
+    except common.BuildError as error:
+        raise common.BuildError("unknown dynamic allocator backend") from error
     common.assert_native_target()
     if not isinstance(hardening_profile, common.NativeRuntimeProfile):
         raise common.BuildError("unknown dynamic hardening profile")
@@ -622,7 +649,10 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     never a partially populated public output. The final manifest must pass
     the installed driver's exact validation before atomic no-replace rename.
     """
+    allocator_backend = common.parse_allocator_backend(allocator_backend)
     if profile == "debug":
+        if allocator_backend == common.AllocatorBackend.BITMAP:
+            raise common.BuildError("bitmap allocator supports release builds only")
         build_debug_payload(output, stage, allocator_backend=allocator_backend, lifecycle_test_audit=lifecycle_test_audit, hardening_profile=hardening_profile)
         return
     if profile != "release":
@@ -639,16 +669,16 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     rust_sysroot = common.pinned_rustc_sysroot(Path(rustup))
     linker = common.native_build_tools.MOLD
     shared_dynamic_list = shared_libc_dynamic_list()
-    accepted_c = allocator_backend == "accepted-c"
+    accepted_c = allocator_backend == common.AllocatorBackend.ACCEPTED_C
     shared_mimalloc_hidden_exports = (shared_libc_mimalloc_hidden_exports(stage)
-        if accepted_c else {"status": "not-selected-native-shadow"})
+        if accepted_c else {"status": f"not-selected-{allocator_backend}"})
     shared_compiler_helper_policy = shared_libc_compiler_helper_archive_policy()
     shared_errno_private_aliases = shared_libc_errno_private_aliases(stage)
     rust_private_symbols = shared_libc_rust_private_symbols(stage)
     run = common.run
     c_flags = common.c_allocator_target_flags()
     cargo = [rustup, "run", common.PINNED_TOOLCHAIN, "cargo"]
-    features = ["x86-owned-dynamic-runtime" if accepted_c else "x86-owned-dynamic-native-shadow"]
+    features = [dynamic_allocator_feature(recorded_backend, lifecycle_test_audit)]
     if lifecycle_test_audit:
         features.append("x86-owned-allocator-lifecycle-test-audit")
     dependency_graph = common.allocator_dependency_graph(cargo, ",".join(features), allocator_backend, environment)
@@ -656,7 +686,7 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
          "--features", ",".join(features), "--target", common.TARGET,
          "--target-dir", str(stage / "cargo"), *common.TARGET_TLS_CONFIG,
          "--", "--cfg", "crabc_owned_static_sysroot",
-         "--cfg", common.MIMALLOC_LIFECYCLE_RUST_CFG,
+         *([] if allocator_backend == common.AllocatorBackend.BITMAP else ["--cfg", common.MIMALLOC_LIFECYCLE_RUST_CFG]),
          "-C", "relocation-model=pic", "-C", "panic=abort", "-Ztls-model=initial-exec",
          # C requires distinct functions to have distinct addresses; rustc's
          # identical-function merging would alias exports musl keeps apart.
@@ -666,6 +696,8 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     # static cfg remains for other shared source-owner visibility choices.
     run(libc_command, environment=environment)
     raw = stage / "cargo" / common.TARGET / "release/libc.a"
+    if allocator_backend == common.AllocatorBackend.BITMAP:
+        common.validate_bitmap_archive(nm, raw)
     allocator_object, accepted_allocator = (common.compile_c_allocator(stage / "c-allocator", c_flags,
                                                                         profile="release")
                                             if accepted_c else (None, None))
@@ -678,9 +710,14 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
         "process_done": "libc-fini-array-at-loader-graph-position-before-stdio-flush",
         "post_done_backing": "source-default-release-retained",
         "loader_allocator_pointer_transfer": False,
+    } if allocator_backend == common.AllocatorBackend.NATIVE_SHADOW else {
+        "initialization": "owned_dynamic_runtime::prepare-before-constructors",
+        "loader_allocator_pointer_transfer": False,
     })
     members = tuple(run([ar, "t", str(raw)]).decode().splitlines())
     selected, excluded = common.classify_libc_members(members)
+    if allocator_backend == common.AllocatorBackend.BITMAP and any("mimalloc" in member.lower() for member in selected):
+        raise common.BuildError("bitmap shared libc selected a mimalloc object")
     objects = stage / "objects"
     objects.mkdir()
     run([ar, "x", str(raw), *selected], cwd=objects)
@@ -779,6 +816,9 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     os.link(library / "libc.so", interpreter)
     interpreter.chmod(0o755)
     loader_artifact = localized_loader
+    if allocator_backend == common.AllocatorBackend.BITMAP:
+        validate_bitmap_symbols(elf_symbols(nm, library / "libc.so", "--defined-only"),
+                                elf_imports(nm, library / "libc.so"))
     if native_allocator_elf_audit_required(recorded_backend):
         native_definitions = elf_symbols(nm, library / "libc.so", "--defined-only")
         native_imports = elf_imports(nm, library / "libc.so")
@@ -821,12 +861,12 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     (output / "bin/crabc-cc-dynamic").chmod(0o755)
     provenance = {"selected_members": {item: common.sha256_file(objects / item) for item in selected},
                   "excluded_members": list(excluded),
-                  "allocator_backend": recorded_backend,
+                  "allocator_backend": recorded_backend.value,
                   "allocator_lifecycle_test_audit": lifecycle_test_audit,
                   "accepted_allocator": accepted_allocator,
                   "pinned_c_evidence": (accepted_allocator if recorded_backend == common.EVIDENCE_ALLOCATOR_BACKEND
                                         else None),
-                  "native_allocator": (_source_file_identity(ROOT / "crabc-mimalloc/UPSTREAM.md", "fixed native allocator provenance") if allocator_backend == "native-shadow" else None),
+                  "native_allocator": (_source_file_identity(ROOT / "crabc-mimalloc/UPSTREAM.md", "fixed native allocator provenance") if allocator_backend == common.AllocatorBackend.NATIVE_SHADOW else _source_file_identity(ROOT / "crabc-allocator/PROVENANCE.md", "bitmap allocator provenance") if allocator_backend == common.AllocatorBackend.BITMAP else None),
                   "dependency_graph": dependency_graph,
                   "excluded_c_allocator": None,
                   "allocator_flags": ([flag.replace(str(ROOT), "$SOURCE") for flag in c_flags] if accepted_c else []),
@@ -844,7 +884,7 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     common.write_json(metadata / "dynamic-product-state.json", {
         "schema": "crabc.x86_64-owned-dynamic-materialization/v1",
         "status": "materialized-unqualified", "source_sha256": source_seal.product_source_digest(ROOT),
-        "allocator_backend": recorded_backend, "allocator_lifecycle_test_audit": lifecycle_test_audit,
+        "allocator_backend": recorded_backend.value, "allocator_lifecycle_test_audit": lifecycle_test_audit,
         "allocator_promoted": False,
         "contracts": qualification.contract_digests(), "payload_files": payload_files,
         "runtime_v1_published": False, "campaign_complete": False, "public_support": False,
@@ -857,6 +897,7 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
 
 def build_debug_payload(output: Path, stage: Path, *, allocator_backend: str, lifecycle_test_audit: bool, hardening_profile: common.NativeRuntimeProfile = common.NativeRuntimeProfile.COMPATIBILITY) -> None:
     """Link opt0 source-built runtime objects without using installed Rust runtimes."""
+    allocator_backend = common.parse_allocator_backend(allocator_backend)
     inputs = common.build_debug_runtime_inputs(stage, allocator_backend=allocator_backend,
                                                lifecycle_test_audit=lifecycle_test_audit, dynamic=True, hardening_profile=hardening_profile)
     helper_policy = shared_libc_compiler_helper_archive_policy()
@@ -882,7 +923,7 @@ def build_debug_payload(output: Path, stage: Path, *, allocator_backend: str, li
     library = output / "usr/lib"
     library.mkdir(parents=True)
     headers = common.install_header_tree(output / "usr/include")
-    accepted_c = common.backend_selection(allocator_backend, lifecycle_test_audit) == "accepted-c"
+    accepted_c = common.backend_selection(allocator_backend, lifecycle_test_audit) == common.AllocatorBackend.ACCEPTED_C
     dynamic_list = shared_libc_dynamic_list()
     errno_policy = shared_libc_errno_private_aliases(stage)
     allocator_policy = shared_libc_mimalloc_hidden_exports(stage) if accepted_c else {"status": "not-selected-native-shadow"}
@@ -1008,7 +1049,7 @@ def build_debug_payload(output: Path, stage: Path, *, allocator_backend: str, li
                          (ROOT / "compat/x86_64/owned_dynamic_elf.py", "share/crabc/owned_dynamic_elf.py")):
         common.copy_artifact(source, output / name)
     (output / "bin/crabc-cc-dynamic").chmod(0o755)
-    common.write_json(metadata / "dynamic-product-state.json", {"build_profile": "debug", "allocator_backend": allocator_backend,
+    common.write_json(metadata / "dynamic-product-state.json", {"build_profile": "debug", "allocator_backend": allocator_backend.value,
         "allocator_lifecycle_test_audit": lifecycle_test_audit, "status": "materialized-unqualified"})
     write_product_manifest(output, metadata, profile="debug", hardening_profile=hardening_profile)
 
@@ -1031,6 +1072,7 @@ def write_product_manifest(output: Path, metadata: Path, *, profile: str = "rele
 
 def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit: bool,
                   profile: str, hardening_profile: common.NativeRuntimeProfile) -> None:
+    allocator_backend = common.parse_allocator_backend(allocator_backend)
     import platform
     import shutil
     import tempfile
@@ -1137,7 +1179,7 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
         common.write_json(metadata / "libc-shared.provenance.json", {
             "selected_members": {name: common.sha256_file(objects / name) for name in selected},
             "excluded_members": list(excluded),
-            "allocator_backend": allocator_backend, "allocator_lifecycle_test_audit": lifecycle_test_audit,
+            "allocator_backend": allocator_backend.value, "allocator_lifecycle_test_audit": lifecycle_test_audit,
             "accepted_allocator": accepted_allocator, "pinned_c_evidence": accepted_allocator, "native_allocator": None,
             "dependency_graph": common.allocator_dependency_graph(cargo, "x86-owned-dynamic-runtime", allocator_backend, environment, target=target),
             "excluded_c_allocator": None, "allocator_flags": common.c_allocator_target_flags(),
@@ -1169,7 +1211,7 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
         common.write_json(metadata / "dynamic-product-state.json", {
             "schema": "crabc.x86_64-owned-dynamic-materialization/v1",
             "status": "materialized-unqualified", "source_sha256": source_before_build,
-            "allocator_backend": allocator_backend, "allocator_lifecycle_test_audit": lifecycle_test_audit,
+            "allocator_backend": allocator_backend.value, "allocator_lifecycle_test_audit": lifecycle_test_audit,
             "allocator_promoted": False, "contracts": qualification.contract_digests(), "payload_files": payload_files,
             "runtime_v1_published": False, "campaign_complete": False, "public_support": False,
             "modes": (["dynamic-pie", "dynamic-non-pie", "dynamic-shared-object"]
@@ -1197,11 +1239,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--architecture", choices=("x86_64", "aarch64"), default="x86_64")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS, default=common.DEFAULT_ALLOCATOR_BACKEND)
+    parser.add_argument("--allocator-backend", choices=[backend.value for backend in ALLOCATOR_BACKENDS], default=common.DEFAULT_ALLOCATOR_BACKEND)
     parser.add_argument("--allocator-lifecycle-test-audit", action="store_true")
     parser.add_argument("--profile", choices=("release", "debug"), default="release")
     parser.add_argument("--hardening-profile", type=common.NativeRuntimeProfile, choices=tuple(common.NativeRuntimeProfile), default=common.NativeRuntimeProfile.COMPATIBILITY)
     args = parser.parse_args()
+    args.allocator_backend = common.AllocatorBackend(args.allocator_backend)
     try:
         builder = build_aarch64 if args.architecture == "aarch64" else build
         builder(args.output, allocator_backend=args.allocator_backend, lifecycle_test_audit=args.allocator_lifecycle_test_audit, profile=args.profile, hardening_profile=args.hardening_profile)

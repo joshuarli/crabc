@@ -11,6 +11,14 @@ import build_x86_64_owned_dynamic_sysroot as builder
 
 
 class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
+    def test_cli_passes_each_backend_as_a_typed_value(self):
+        for backend in builder.common.AllocatorBackend:
+            with self.subTest(backend=backend), \
+                 patch.object(sys, 'argv', ['dynamic', '--output', 'unused', '--allocator-backend', backend.value]), \
+                 patch.object(builder, 'build') as build:
+                self.assertEqual(builder.main(), 0)
+                self.assertIs(build.call_args.kwargs['allocator_backend'], backend)
+
     def test_dynamic_native_dependencies_receive_the_initial_exec_tls_model(self):
         commands = []
 
@@ -47,6 +55,19 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
         self.assertIn('-Ztls-model=initial-exec', flags)
         self.assertIn(['-C', 'link-dead-code'],
                       [flags[index:index + 2] for index in range(len(flags) - 1)])
+
+    def test_bitmap_selection_and_mixed_providers(self):
+        self.assertIn('bitmap', builder.ALLOCATOR_BACKENDS)
+        self.assertEqual(builder.dynamic_allocator_feature('bitmap', False), 'x86-owned-dynamic-bitmap')
+        self.assertEqual(builder.dynamic_allocator_feature('accepted-c', False), 'x86-owned-dynamic-runtime')
+        self.assertEqual(builder.dynamic_allocator_feature('native', False), 'x86-owned-dynamic-native-shadow')
+        with self.assertRaises(builder.common.BuildError):
+            builder.dynamic_allocator_feature('bitmap', True)
+        for definitions in ({'_RNvcrabc_mimalloc'}, {'mi_malloc'}, {'malloc'},
+                            {'__crabc_allocator_mmap'}, {'_RNvC21other_crabc_allocator8provider'}):
+            with self.assertRaises(builder.common.BuildError):
+                builder.validate_bitmap_symbols(definitions, set())
+        builder.validate_bitmap_symbols({'_RNvC15crabc_allocator8provider'}, set())
 
     def test_stripped_loader_dynamic_symbols_are_still_checked(self):
         def symbols(command):

@@ -1,11 +1,26 @@
+from functools import cache
 import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 COMPAT = Path(__file__).resolve().parents[1]
+
+
+@cache
+def legacy_provider_elf() -> bytes:
+    scratch = COMPAT.parents[1] / ".work" / "tmp"
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="allocator-fixture.", dir=scratch) as directory:
+        source = Path(directory) / "fixture.c"
+        library = Path(directory) / "fixture.so"
+        source.write_text("void legacy_provider(void) {}\n")
+        subprocess.run(["cc", "-shared", "-fPIC", str(source), "-o", str(library)], check=True)
+        return library.read_bytes()
 
 
 def seed_product_inputs(checkout: Path) -> None:

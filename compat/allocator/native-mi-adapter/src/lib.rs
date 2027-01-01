@@ -71,6 +71,7 @@ unsafe extern "C" {
     static _ZSt15get_new_handlerv: Option<unsafe extern "C" fn() -> Option<unsafe extern "C" fn()>>;
 }
 
+#[cfg(not(test))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
     // SAFETY: musl `abort` never returns.
