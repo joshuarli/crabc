@@ -17,14 +17,22 @@ readonly probe="$ROOT/compat/x86_64/owned_native_allocator_fork_probe.c"
 readonly scenarios=(initial worker joined registration-retained repeat underscore synccall-create)
 
 usage() {
-    printf 'usage: %s [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]\n' "$0" >&2
+    printf 'usage: %s [--allocator-backend bitmap] [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]\n' "$0" >&2
     exit 2
 }
 
 static_sysroot=''
 dynamic_sysroot=''
+allocator_backend=native-shadow
+backend_selected=0
 while [ "$#" -gt 0 ]; do
     case "$1" in
+        --allocator-backend)
+            [ "$#" -ge 2 ] && [ "$backend_selected" -eq 0 ] && [ "$2" = bitmap ] || usage
+            allocator_backend=bitmap
+            backend_selected=1
+            shift 2
+            ;;
         --static-sysroot)
             [ "$#" -ge 2 ] && [ -z "$static_sysroot" ] && [ -n "$2" ] || usage
             static_sysroot="$(realpath -e "$2")"
@@ -38,6 +46,7 @@ while [ "$#" -gt 0 ]; do
             ;;
     esac
 done
+[ "$allocator_backend" != bitmap ] || { [ -n "$static_sysroot" ] && [ -n "$dynamic_sysroot" ]; } || usage
 
 python3 -B - "$ROOT" "${TMPDIR:-}" "$static_sysroot" "$dynamic_sysroot" <<'PY'
 from pathlib import Path
@@ -50,13 +59,40 @@ for argument in sys.argv[3:]:
         raise SystemExit('native-allocator-fork products must be checkout .work directories')
 PY
 
+if [ "$allocator_backend" = bitmap ]; then
+    python3 -B - "$ROOT" "$static_sysroot" "$dynamic_sysroot" <<'PY'
+import json
+from pathlib import Path
+import sys
+root, static, dynamic = map(Path, sys.argv[1:])
+sys.path.insert(0, str(root / 'compat/x86_64'))
+import crabc_cc_owned_dynamic as driver
+import owned_static_sysroot_package as package
+package.validate_installed_tree(static, package.source_entries(static))
+static_manifest = json.loads((static / 'share/crabc/manifest.json').read_text())
+if (static_manifest.get('format') != 'crabc-x86-64-owned-static-sysroot-v1'
+        or static_manifest.get('target') != 'x86_64-unknown-linux-musl'
+        or static_manifest.get('allocator_backend') != 'bitmap'):
+    raise SystemExit('static product is not a bitmap x86-64 sysroot')
+manifest = driver.validate_installation(dynamic)
+if (manifest.get('format') != 'crabc-x86-64-owned-dynamic-sysroot-v1'
+        or manifest.get('target') != 'x86_64-unknown-linux-musl'):
+    raise SystemExit('dynamic product is not an x86-64 dynamic sysroot')
+for name in ('dynamic-product-state.json', 'libc-shared.provenance.json'):
+    if json.loads((dynamic / 'share/crabc' / name).read_text()).get('allocator_backend') != 'bitmap':
+        raise SystemExit(f'dynamic {name} is not bitmap')
+PY
+fi
+
 work="$(mktemp -d "$TMPDIR/owned-native-allocator-fork.XXXXXX")"
 readonly work
 chmod a+rx "$work"
 printf 'native-allocator-fork evidence: %s\n' "$work"
 
 readonly receipt_runner=owned-native-allocator-fork
-rm -rf "$ROOT/.work/x86_64/reports/native-shadow/$receipt_runner/latest"
+if [ "$allocator_backend" = native-shadow ]; then
+    rm -rf "$ROOT/.work/x86_64/reports/native-shadow/$receipt_runner/latest"
+fi
 receipt_cases=()
 receipt_products=()
 publish_receipt() {
@@ -73,7 +109,9 @@ publish_receipt() {
     python3 -B "$ROOT/compat/x86_64/native_shadow_receipt.py" write "${arguments[@]}" || status=1
     exit "$status"
 }
-trap publish_receipt EXIT
+if [ "$allocator_backend" = native-shadow ]; then
+    trap publish_receipt EXIT
+fi
 
 if [ -z "$static_sysroot" ]; then
     python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --allocator-backend native-shadow \
@@ -85,6 +123,7 @@ if [ -z "$dynamic_sysroot" ]; then
         --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
     dynamic_sysroot="$work/dynamic-sysroot"
 fi
+if [ "$allocator_backend" = native-shadow ]; then
 python3 -B - "$static_sysroot/share/crabc/manifest.json" \
     "$dynamic_sysroot/share/crabc/libc-shared.provenance.json" <<'PY'
 import json
@@ -95,6 +134,7 @@ for path in sys.argv[1:]:
     if backend != 'native-shadow':
         raise SystemExit(f'{path}: allocator_backend is {backend!r}, not native-shadow')
 PY
+fi
 
 # Run one mode and scenario; retain stdout, stderr and status, then compare
 # with the oracle transcript for the same scenario.
@@ -156,4 +196,4 @@ receipt_products=(
     "dynamic-pie=$work/dynamic-pie"
     "dynamic-non-pie=$work/dynamic-non-pie"
 )
-printf 'owned native-allocator fork: PASS (musl + native-shadow static/static-PIE/dynamic PIE/non-PIE kernel/direct; initial/worker/joined/repeated fork, _Fork, credential rendezvous during C11/explicit-scheduling creation); evidence: %s\n' "$work"
+printf 'owned native-allocator fork: PASS (musl + %s static/static-PIE/dynamic PIE/non-PIE kernel/direct; initial/worker/joined/repeated fork, _Fork, credential rendezvous during C11/explicit-scheduling creation); evidence: %s\n' "$allocator_backend" "$work"
