@@ -71,7 +71,6 @@ unsafe extern "C" {
     static _ZSt15get_new_handlerv: Option<unsafe extern "C" fn() -> Option<unsafe extern "C" fn()>>;
 }
 
-// The test harness supplies std's panic handler; the static library must abort.
 #[cfg(not(test))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {

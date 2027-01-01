@@ -169,7 +169,8 @@ unsafe fn stack_guard(vectors: &StartupVectors) -> usize {
 /// # Safety
 /// The loader calls this once on the initial task, after it published the
 /// conventional startup record and before it enters the main image. `sp` is
-/// the initial stack that the main image receives.
+/// the aligned Linux entry stack, readable through the argument, environment
+/// and auxiliary vectors and the bytes referenced by AT_RANDOM.
 #[cfg(crabc_x86_dynamic_runtime)]
 #[no_mangle]
 pub unsafe extern "C" fn __crabc_x86_64_libc_prepare_process_v1(sp: *const usize) {
@@ -180,16 +181,22 @@ pub unsafe extern "C" fn __crabc_x86_64_libc_prepare_process_v1(sp: *const usize
         return prepare_process_reject();
     }
     if sp.is_null() { return prepare_process_reject(); }
+    // SAFETY: sp points to the aligned argc word of the Linux entry stack.
     let Ok(argc) = c_int::try_from(unsafe { core::ptr::read(sp) }) else { return prepare_process_reject() };
+    // SAFETY: argv starts one word after argc on the same entry stack.
     let argv = unsafe { sp.add(1) }.cast::<*const c_char>();
+    // SAFETY: the loader preserves argv, envp and auxv through their terminators.
     let Some(vectors) = (unsafe { startup_vectors(argc, argv) }) else { return prepare_process_reject() };
+    // SAFETY: the loader keeps the kernel's AT_RANDOM bytes readable.
     let guard = unsafe { stack_guard(&vectors) };
     if guard == 0 { return prepare_process_reject(); }
-    // A failure below leaves STARTING, which `__libc_start_main` rejects.
     if PROCESS_STATE.compare_exchange(VACANT, STARTING, Ordering::AcqRel, Ordering::Acquire).is_err() {
         return prepare_process_reject();
     }
+    // SAFETY: this initial task won the once-only transition. The loader keeps
+    // the validated initial vectors live for the lifetime of the process.
     unsafe { publish_vectors(&vectors, guard) };
+    // SAFETY: the initial task has published its vectors and still owns startup.
     if unsafe { super::prepare(argc, argv) } {
         PROCESS_STATE.store(PREPARED, Ordering::Release);
     } else {
