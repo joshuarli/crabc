@@ -6,13 +6,14 @@
 # worker, forks repeatedly under three-thread churn, and runs a
 # single-threaded _Fork, and repeats a credential rendezvous while C11 and
 # explicitly scheduled threads attach to the allocator. Allocating pthread_atfork handlers record their
-# order. Each owned native-shadow product mode must reproduce the oracle
-# transcript exactly. Without supplied products the runner builds both
-# native-shadow sysroots; supplied ones must record that backend.
+# order. Each product must match the pinned oracle transcript. The x86-64
+# default builds native-shadow products. Explicit bitmap mode takes an
+# installed static and dynamic pair for the native architecture.
 set -euo pipefail
 ulimit -c 0
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-readonly oracle_cc=/usr/local/bin/crabc-x86_64-musl-gcc
+eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
+readonly arch oracle
 readonly probe="$ROOT/compat/x86_64/owned_native_allocator_fork_probe.c"
 readonly scenarios=(initial worker joined registration-retained repeat underscore synccall-create)
 
@@ -47,6 +48,10 @@ while [ "$#" -gt 0 ]; do
     esac
 done
 [ "$allocator_backend" != bitmap ] || { [ -n "$static_sysroot" ] && [ -n "$dynamic_sysroot" ]; } || usage
+if [ "$allocator_backend" = native-shadow ] && [ "$arch" != x86_64 ]; then
+    printf 'native-shadow fork qualification requires x86-64\n' >&2
+    exit 2
+fi
 
 python3 -B - "$ROOT" "${TMPDIR:-}" "$static_sysroot" "$dynamic_sysroot" <<'PY'
 from pathlib import Path
@@ -60,24 +65,27 @@ for argument in sys.argv[3:]:
 PY
 
 if [ "$allocator_backend" = bitmap ]; then
-    python3 -B - "$ROOT" "$static_sysroot" "$dynamic_sysroot" <<'PY'
+    python3 -B - "$ROOT" "$static_sysroot" "$dynamic_sysroot" "$arch" <<'PY'
 import json
 from pathlib import Path
 import sys
-root, static, dynamic = map(Path, sys.argv[1:])
+root, static, dynamic = map(Path, sys.argv[1:4])
+arch = sys.argv[4]
 sys.path.insert(0, str(root / 'compat/x86_64'))
 import crabc_cc_owned_dynamic as driver
 import owned_static_sysroot_package as package
 package.validate_installed_tree(static, package.source_entries(static))
 static_manifest = json.loads((static / 'share/crabc/manifest.json').read_text())
-if (static_manifest.get('format') != 'crabc-x86-64-owned-static-sysroot-v1'
-        or static_manifest.get('target') != 'x86_64-unknown-linux-musl'
+static_format = 'crabc-x86-64-owned-static-sysroot-v1' if arch == 'x86_64' else 'crabc-aarch64-owned-static-sysroot-v1'
+dynamic_format = 'crabc-x86-64-owned-dynamic-sysroot-v1' if arch == 'x86_64' else 'crabc-aarch64-owned-dynamic-sysroot-v1'
+if (static_manifest.get('format') != static_format
+        or static_manifest.get('target') != f'{arch}-unknown-linux-musl'
         or static_manifest.get('allocator_backend') != 'bitmap'):
-    raise SystemExit('static product is not a bitmap x86-64 sysroot')
+    raise SystemExit(f'static product is not a bitmap {arch} sysroot')
 manifest = driver.validate_installation(dynamic)
-if (manifest.get('format') != 'crabc-x86-64-owned-dynamic-sysroot-v1'
-        or manifest.get('target') != 'x86_64-unknown-linux-musl'):
-    raise SystemExit('dynamic product is not an x86-64 dynamic sysroot')
+if (manifest.get('format') != dynamic_format
+        or manifest.get('target') != f'{arch}-unknown-linux-musl'):
+    raise SystemExit(f'dynamic product is not an {arch} dynamic sysroot')
 for name in ('dynamic-product-state.json', 'libc-shared.provenance.json'):
     if json.loads((dynamic / 'share/crabc' / name).read_text()).get('allocator_backend') != 'bitmap':
         raise SystemExit(f'dynamic {name} is not bitmap')
@@ -162,7 +170,7 @@ run_case() {
     }
 }
 
-"$oracle_cc" -static -fno-pie -no-pie -std=c11 -pthread "$probe" -o "$work/oracle"
+"$oracle" -static -fno-pie -no-pie -std=c11 -pthread "$probe" -o "$work/oracle"
 for scenario in "${scenarios[@]}"; do
     run_case oracle "$scenario" "$work/oracle" "$scenario"
 done
@@ -180,7 +188,7 @@ for mode in pie non-pie; do
     cp "$work/dynamic-$mode" "$work/execution-root/consumer-$mode"
     for scenario in "${scenarios[@]}"; do
         run_case "kernel-$mode" "$scenario" chroot "$work/execution-root" "/consumer-$mode" "$scenario"
-        run_case "direct-$mode" "$scenario" chroot "$work/execution-root" /lib/ld-crabc-x86_64.so.1 \
+        run_case "direct-$mode" "$scenario" chroot "$work/execution-root" "/lib/ld-crabc-$arch.so.1" \
             "/consumer-$mode" "$scenario"
     done
 done

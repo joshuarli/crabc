@@ -22,8 +22,8 @@ fn x86_runtime_capabilities() {
     let native = enabled("CARGO_FEATURE_NATIVE_MIMALLOC_SHADOW");
     let c_backend = enabled("CARGO_FEATURE_X86_ALLOCATOR_RUNTIME");
     if enabled("CARGO_FEATURE_X86_OWNED_DYNAMIC_BITMAP") {
-        assert!(selected_x86 && std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86_64"),
-            "x86-owned-dynamic-bitmap requires little-endian Linux/x86_64");
+        assert!(selected_x86,
+            "x86-owned-dynamic-bitmap requires little-endian Linux on x86_64 or aarch64");
     }
     if selected_x86 {
         assert!(!(native && c_backend), "native x86 allocator and accepted C allocator selections are mutually exclusive");

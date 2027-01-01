@@ -407,6 +407,8 @@ static void *credential_rendezvous(void *counter) {
         CHECK(setgid(group) == 0);
         CHECK(setuid(user) == 0);
         calls++;
+        /* Let queued creators run between complete all-thread rendezvous. */
+        CHECK(sched_yield() == 0);
     }
     *(unsigned long *)counter = calls;
     return 0;
