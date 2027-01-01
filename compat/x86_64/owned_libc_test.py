@@ -10,6 +10,8 @@ missing ownership into a skip.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+import fcntl
 import hashlib
 import importlib.util
 import json
@@ -18,9 +20,11 @@ import platform
 from pathlib import Path
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
+import threading
 import tomllib
 from typing import Any, Iterable, Sequence
 
@@ -296,40 +300,108 @@ def git_output(source: Path, *arguments: str) -> str:
     return completed.stdout
 
 
+class SourceInterrupted(BaseException):
+    pass
+
+
+@contextmanager
+def source_interrupts():
+    previous = None
+    if threading.current_thread() is threading.main_thread() and signal.getsignal(signal.SIGTERM) == signal.SIG_DFL:
+        previous = signal.getsignal(signal.SIGTERM)
+
+        def interrupted(_signum, _frame):
+            signal.signal(signal.SIGTERM, signal.SIG_DFL)
+            raise SourceInterrupted()
+
+        signal.signal(signal.SIGTERM, interrupted)
+    try:
+        yield
+    finally:
+        if previous is not None:
+            signal.signal(signal.SIGTERM, previous)
+
+
+@contextmanager
+def source_lock(cache: Path):
+    lock = cache.parent / f".{cache.name}.lock"
+    try:
+        descriptor = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+    except OSError as error:
+        raise EvidenceError("libc-test source lock is unsafe or inaccessible") from error
+    try:
+        locked = os.fstat(descriptor)
+        if not stat.S_ISREG(locked.st_mode) or locked.st_nlink != 1:
+            fail("libc-test source lock is not a private regular file")
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        named = lock.lstat()
+        if not stat.S_ISREG(named.st_mode) or (named.st_dev, named.st_ino) != (locked.st_dev, locked.st_ino):
+            fail("libc-test source lock changed while waiting")
+        yield
+    finally:
+        os.close(descriptor)
+
+
+def acquire_git(arguments: Sequence[str | Path]) -> int:
+    process = subprocess.Popen(
+        [str(item) for item in arguments], cwd=ROOT, env=clean_environment(), stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+    )
+    try:
+        process.communicate()
+    except BaseException:
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            process.communicate(timeout=3)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.communicate()
+        raise
+    return process.returncode
+
+
 def ensure_source() -> tuple[Path, dict[str, Any]]:
     """Acquire or validate exactly the pinned libc-test checkout below `.work`."""
 
     url, revision = pin()
     cache = ROOT / ".work" / ARCH_CONFIG["work_name"] / "source-oracles" / f"laputa-libc-test-{revision}"
     cache.parent.mkdir(parents=True, exist_ok=True)
-    if not cache.exists():
-        if cache.is_symlink():
-            fail("libc-test source cache path is an unsafe symlink")
-        temporary = cache.parent / f".{cache.name}.clone"
-        if temporary.exists() or temporary.is_symlink():
-            fail("libc-test source clone staging path already exists")
-        completed = subprocess.run(
-            ["git", "clone", "--no-checkout", url, str(temporary)], cwd=ROOT, env=clean_environment(),
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-        )
-        if completed.returncode:
-            # Git may leave a partially initialized directory after a network
-            # or object-transfer failure.  It is a fresh, checked staging name,
-            # so remove that incomplete clone before reporting the acquisition
-            # boundary instead of treating a directory as an unlinkable file.
-            if temporary.exists() and not temporary.is_symlink():
-                shutil.rmtree(temporary)
-            elif temporary.is_symlink():
-                temporary.unlink()
-            raise EvidenceError("cannot acquire pinned libc-test source")
-        completed = subprocess.run(
-            ["git", "-C", str(temporary), "checkout", "--detach", revision], cwd=ROOT,
-            env=clean_environment(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-        )
-        if completed.returncode:
-            shutil.rmtree(temporary, ignore_errors=True)
-            raise EvidenceError("cannot check out pinned libc-test revision")
-        os.replace(temporary, cache)
+    physical(cache.parent, "libc-test source cache parent", directory=True)
+    try:
+        with source_interrupts(), source_lock(cache):
+            if not cache.exists():
+                if cache.is_symlink():
+                    fail("libc-test source cache path is an unsafe symlink")
+                temporary = cache.parent / f".{cache.name}.clone"
+                if temporary.exists() or temporary.is_symlink():
+                    fail("libc-test source clone staging path already exists")
+                try:
+                    if acquire_git(["git", "clone", "--no-checkout", url, temporary]):
+                        fail("cannot acquire pinned libc-test source")
+                    if acquire_git(["git", "-C", temporary, "checkout", "--detach", revision]):
+                        fail("cannot check out pinned libc-test revision")
+                    os.replace(temporary, cache)
+                except BaseException as error:
+                    try:
+                        if temporary.is_symlink():
+                            temporary.unlink()
+                        elif temporary.exists():
+                            shutil.rmtree(temporary)
+                    except OSError as cleanup_error:
+                        error.add_note(f"cannot remove libc-test clone staging path: {cleanup_error}")
+                    raise
+    except SourceInterrupted as error:
+        for note in getattr(error, "__notes__", ()):
+            print(note, file=sys.stderr)
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+        os.kill(os.getpid(), signal.SIGTERM)
+        raise
     cache = physical(cache, "libc-test source cache", directory=True)
     head = git_output(cache, "rev-parse", "HEAD").strip()
     tree = git_output(cache, "rev-parse", "HEAD^{tree}").strip()

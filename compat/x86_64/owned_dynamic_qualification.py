@@ -41,7 +41,7 @@ PUBLICATION = ROOT / ".work" / ARCH["work_name"] / "owned-dynamic-qualification.
 MATERIALIZATION_ALLOCATOR_BACKEND = "accepted-c"
 # Materialized products can record only a backend selected by the owned builder.
 MATERIALIZATION_ALLOCATOR_BACKENDS = frozenset({
-    "accepted-c", "native-shadow", "pinned-c-evidence", "native",
+    "accepted-c", "native-shadow", "pinned-c-evidence", "native", "bitmap",
 })
 MATERIALIZATION_ALLOCATOR_LIFECYCLE_TEST_AUDIT = False
 MATERIALIZATION_ALLOCATOR_PROMOTED = False
