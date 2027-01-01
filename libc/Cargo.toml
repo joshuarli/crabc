@@ -35,6 +35,7 @@ x86-allocator-string-duplication = ["x86-allocator-runtime"]
 x86-owned-static-runtime = ["x86-owned-static-runtime-core"]
 # Static qualification only. The installed product keeps its selected backend.
 owned-bitmap-allocator = ["x86-owned-static-runtime-core", "dep:crabc-allocator"]
+x86-owned-dynamic-bitmap = ["owned-bitmap-allocator"]
 # Owned C runtime source closure shared by the private composition gates.
 x86-owned-static-runtime-core = [
     "x86-allocator-runtime",

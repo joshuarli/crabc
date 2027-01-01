@@ -177,21 +177,30 @@ pub unsafe extern "C" fn __crabc_x86_64_libc_prepare_process_v1(sp: *const usize
         unsafe { super::conventional_startup::select() },
         Some(super::conventional_startup::Selection::Conventional(_))
     ) {
-        return;
+        return prepare_process_reject();
     }
-    let Ok(argc) = c_int::try_from(unsafe { core::ptr::read(sp) }) else { return };
+    if sp.is_null() { return prepare_process_reject(); }
+    let Ok(argc) = c_int::try_from(unsafe { core::ptr::read(sp) }) else { return prepare_process_reject() };
     let argv = unsafe { sp.add(1) }.cast::<*const c_char>();
-    let Some(vectors) = (unsafe { startup_vectors(argc, argv) }) else { return };
+    let Some(vectors) = (unsafe { startup_vectors(argc, argv) }) else { return prepare_process_reject() };
     let guard = unsafe { stack_guard(&vectors) };
-    if guard == 0 { return; }
+    if guard == 0 { return prepare_process_reject(); }
     // A failure below leaves STARTING, which `__libc_start_main` rejects.
     if PROCESS_STATE.compare_exchange(VACANT, STARTING, Ordering::AcqRel, Ordering::Acquire).is_err() {
-        return;
+        return prepare_process_reject();
     }
     unsafe { publish_vectors(&vectors, guard) };
     if unsafe { super::prepare(argc, argv) } {
         PROCESS_STATE.store(PREPARED, Ordering::Release);
+    } else {
+        prepare_process_reject();
     }
+}
+
+#[cfg(crabc_x86_dynamic_runtime)]
+fn prepare_process_reject() {
+    #[cfg(feature = "x86-owned-dynamic-bitmap")]
+    immediate_termination::_Exit(127);
 }
 
 /// Enter selected dynamic startup after its explicit CRT/loader handoff.
