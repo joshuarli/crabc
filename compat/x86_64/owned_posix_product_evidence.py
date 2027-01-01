@@ -889,6 +889,10 @@ def _allocator_file_data(path: Path) -> bytes:
         raise ProductEvidenceError(f"allocator artifact is unreadable: {path}") from error
 
 
+def _rust_bitmap_symbol(name: str) -> bool:
+    return name.startswith("_R") and re.search(r"C(?:s[0-9A-Za-z]+_)?15crabc_allocator", name) is not None
+
+
 def _audit_bitmap_symbols(archive: Path) -> None:
     data = _allocator_file_data(archive)
     if not data.startswith(b"!<arch>\n"):
@@ -926,7 +930,7 @@ def _audit_bitmap_symbols(archive: Path) -> None:
         _fail("bitmap archive padding differs")
     if (any(name.startswith(("mi_", "_mi_")) or (name.startswith("_R") and "crabc_mimalloc" in name)
             for name in symbols)
-            or not any(name.startswith("_R") and "crabc_allocator" in name for name in external_definitions)):
+            or not any(_rust_bitmap_symbol(name) for name in external_definitions)):
         _fail("bitmap archive allocator symbols differ")
 
 
@@ -975,13 +979,13 @@ def _dynamic_allocator_symbols(library: Path) -> tuple[set[str], set[str]]:
 def _audit_dynamic_bitmap_symbols(library: Path) -> None:
     symbols, definitions = _dynamic_allocator_symbols(library)
     if (any(name.startswith(("mi_", "_mi_")) or "crabc_mimalloc" in name for name in symbols)
-            or not any("crabc_allocator" in name for name in definitions)):
+            or not any(_rust_bitmap_symbol(name) for name in definitions)):
         _fail("dynamic bitmap allocator symbols differ")
 
 
 def _reject_unclaimed_bitmap_symbols(library: Path) -> None:
     symbols, _ = _dynamic_allocator_symbols(library)
-    if any("crabc_allocator" in name for name in symbols):
+    if any(_rust_bitmap_symbol(name) for name in symbols):
         _fail("dynamic library contains an unclaimed bitmap allocator")
 
 
