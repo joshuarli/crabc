@@ -16,6 +16,44 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class DynamicLoaderDispatchTests(unittest.TestCase):
+    def test_aarch64_bitmap_rejected_before_dispatch_or_work_creation(self):
+        scratch = ROOT / ".work/aarch64/tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+            directory = Path(temporary)
+            uname = directory / "uname"
+            uname.write_text("#!/bin/sh\ncase \"$1\" in -s) printf 'Linux\\n';; -m) printf 'aarch64\\n';; -sm) printf 'Linux aarch64\\n';; esac\n")
+            uname.chmod(0o755)
+            docker = directory / "docker"
+            docker.write_text("#!/bin/sh\ntouch \"$DOCKER_SEEN\"\nexit 1\n")
+            docker.chmod(0o755)
+            marker = directory / "docker-seen"
+            environment = {**os.environ, "PATH": f"{directory}{os.pathsep}{os.environ['PATH']}",
+                           "DOCKER_SEEN": str(marker), "TMPDIR": str(scratch),
+                           "CRABC_AARCH64_CORE_IMAGE": "fixture"}
+            outer = ["bash", str(ROOT / "scripts/dev-x86_64.sh"), "materialized-dynamic-sysroot"]
+            inner = ["bash", str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh")]
+            for command in (outer, inner):
+                for prepare in (False, True):
+                    for backend in ("bitmap", "unknown"):
+                        work = directory / f"{len(command)}-{prepare}-{backend}"
+                        args = ["--work", str(work)] + (["--prepare"] if prepare else [])
+                        result = subprocess.run(command + args + ["--allocator-backend", backend],
+                                                cwd=ROOT, env=environment, capture_output=True, text=True)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("bitmap" if backend == "bitmap" else "unsupported", result.stderr)
+                        self.assertFalse(work.exists())
+                        self.assertFalse(marker.exists())
+            result = subprocess.run(outer + ["--work", str(directory / "default")],
+                                    cwd=ROOT, env=environment, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertTrue(marker.exists())
+            result = subprocess.run(inner + ["--work", str(directory / "inner-default"),
+                                             "--allocator-backend", "accepted-c"], cwd=ROOT,
+                                    env={**environment, "TMPDIR": str(directory / "missing")},
+                                    capture_output=True, text=True)
+            self.assertIn("TMPDIR", result.stderr)
+
     def test_materialized_dynamic_prepare_and_resume_routes_keep_the_case_bound(self):
         scratch = ROOT / ".work/x86_64/tmp"
         scratch.mkdir(parents=True, exist_ok=True)

@@ -62,6 +62,10 @@ case "$allocator_backend" in
     accepted-c|native-shadow|bitmap) ;;
     *) printf 'unsupported materialized dynamic allocator backend: %s\n' "$allocator_backend" >&2; exit 2 ;;
 esac
+if [ "$native_arch" = aarch64 ] && [ "$allocator_backend" = bitmap ]; then
+    printf 'materialized dynamic bitmap allocator is not supported on aarch64\n' >&2
+    exit 2
+fi
 readonly supplied explicit_work resumed action allocator_backend case_product case_name
 python3 -B - "$ROOT" "${TMPDIR:-}" <<'PY'
 from pathlib import Path

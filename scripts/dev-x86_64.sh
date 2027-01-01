@@ -8412,6 +8412,9 @@ PY
                 ;;
             *) fail "materialized-dynamic-sysroot received invalid arguments" ;;
         esac
+        if [ "$ARCH" = aarch64 ] && [ "${materialized_allocator_arguments[1]:-}" = bitmap ]; then
+            fail "materialized dynamic bitmap allocator is not supported on aarch64"
+        fi
         ensure_image
         run_in_dynamic_loader_mount_container bash /workspace/compat/x86_64/run_materialized_dynamic_sysroot.sh "${materialized_dynamic_arguments[@]}"
         ;;
