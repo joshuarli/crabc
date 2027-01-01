@@ -222,6 +222,20 @@ class SourcePinnedProducerToolsTests(unittest.TestCase):
             with self.assertRaises(evidence.ProductEvidenceError):
                 evidence._dynamic_allocator_record(path)
 
+    def test_dynamic_allocator_record_rejects_malformed_fields(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "record.json"
+            for field, invalid in (("allocator_backend", "other"), ("allocator_backend", None),
+                                   ("allocator_lifecycle_test_audit", 0), ("schema", False),
+                                   ("payload_files", []), ("payload_files", {"lib": 1})):
+                with self.subTest(field=field, invalid=invalid):
+                    path.write_text(json.dumps({field: invalid}))
+                    with self.assertRaises(evidence.ProductEvidenceError):
+                        evidence._dynamic_allocator_record(path)
+            for backend in ("accepted-c", "pinned-c-evidence", "native-shadow", "native", "bitmap"):
+                path.write_text(json.dumps({"allocator_backend": backend}))
+                self.assertEqual(evidence._dynamic_allocator_record(path).backend.value, backend)
+
     def test_source_tool_manifest_requires_the_current_compiler_identity(self) -> None:
         paths = evidence.native_compiler_tool_paths()
         files = {record["path"]: {"path": record["path"], "sha256": "a" * 64}
@@ -868,6 +882,14 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             self.refresh_dynamic_manifest()
         build("legacy_provider")
         evidence._validate_dynamic_product(product)
+        self.write_json(state, {"allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": False})
+        self.refresh_dynamic_manifest()
+        evidence._validate_dynamic_product(product)
+        self.write_json(state, {"allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": 0})
+        self.refresh_dynamic_manifest()
+        with self.assertRaises(evidence.ProductEvidenceError):
+            evidence._validate_dynamic_product(product)
+        state.unlink()
         build("_RNvC15crabc_allocator8provider")
         with self.assertRaises(evidence.ProductEvidenceError):
             evidence._validate_dynamic_product(product)
@@ -1809,9 +1831,13 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                 manifest = json.loads(manifest_path.read_text())
                 manifest["files"] = {name: value for name, value in self.payload_manifest(product).items() if name != "share/crabc/manifest.json"}
                 self.write_json(manifest_path, manifest)
-                evidence._validate_dynamic_product(product)
-                with self.assertRaisesRegex(evidence.ProductEvidenceError, "state differs|provenance differs"):
-                    evidence.validate_debug_product_source(product, "a" * 64)
+                if key == "allocator_lifecycle_test_audit":
+                    with self.assertRaises(evidence.ProductEvidenceError):
+                        evidence._validate_dynamic_product(product)
+                else:
+                    evidence._validate_dynamic_product(product)
+                    with self.assertRaisesRegex(evidence.ProductEvidenceError, "state differs|provenance differs"):
+                        evidence.validate_debug_product_source(product, "a" * 64)
                 path.write_bytes(original)
 
     def test_dynamic_product_requires_its_sealed_driver(self) -> None:

@@ -989,17 +989,21 @@ def _reject_unclaimed_bitmap_symbols(library: Path) -> None:
 
 
 class AllocatorBackend(str, Enum):
+    ACCEPTED_C = "accepted-c"
+    PINNED_C_EVIDENCE = "pinned-c-evidence"
+    NATIVE_SHADOW = "native-shadow"
+    NATIVE = "native"
     BITMAP = "bitmap"
 
 
 @dataclass(frozen=True)
 class DynamicAllocatorRecord:
-    backend: object = None
-    audit: object = None
-    schema: object = None
-    payload: object = None
-    accepted: object = None
-    flags: object = None
+    backend: AllocatorBackend | None = None
+    audit: bool | None = None
+    schema: str | None = None
+    payload: dict[str, str] | None = None
+    accepted_absent: bool = True
+    flags_empty: bool = False
     bitmap_hidden: bool = False
     bitmap_selected: bool = False
     native_unselected: bool = False
@@ -1016,13 +1020,24 @@ def _dynamic_allocator_record(path: Path) -> DynamicAllocatorRecord:
         _fail("dynamic allocator record is not an object")
     graph = value.get("dependency_graph")
     native = value.get("native_allocator")
-    backend = value.get("allocator_backend")
-    if backend == AllocatorBackend.BITMAP.value:
-        backend = AllocatorBackend.BITMAP
+    backend = None
+    if "allocator_backend" in value:
+        try:
+            backend = AllocatorBackend(value["allocator_backend"])
+        except (ValueError, TypeError) as error:
+            raise ProductEvidenceError("invalid dynamic allocator backend") from error
+    audit = value.get("allocator_lifecycle_test_audit")
+    schema = value.get("schema")
+    payload = value.get("payload_files")
+    if (("allocator_lifecycle_test_audit" in value and type(audit) is not bool)
+            or ("schema" in value and type(schema) is not str)
+            or ("payload_files" in value and (not isinstance(payload, dict)
+                or any(type(k) is not str or type(v) is not str for k, v in payload.items())))):
+        _fail("invalid dynamic allocator record fields")
     return DynamicAllocatorRecord(
-        backend=backend, audit=value.get("allocator_lifecycle_test_audit"),
-        schema=value.get("schema"), payload=value.get("payload_files"),
-        accepted=value.get("accepted_allocator"), flags=value.get("allocator_flags"),
+        backend=backend, audit=audit, schema=schema, payload=payload,
+        accepted_absent=value.get("accepted_allocator") is None,
+        flags_empty=value.get("allocator_flags") == [],
         bitmap_hidden=value.get("shared_mimalloc_hidden_exports") == {"status": "not-selected-bitmap"},
         bitmap_selected=isinstance(graph, dict) and graph.get("bitmap_allocator_selected") is True,
         native_unselected=isinstance(graph, dict) and graph.get("native_allocator_selected") is False,
@@ -1083,8 +1098,8 @@ def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | Non
             or state.audit is not False
             or provenance.backend != AllocatorBackend.BITMAP
             or provenance.audit is not False
-            or provenance.accepted is not None
-            or provenance.flags != []
+            or not provenance.accepted_absent
+            or not provenance.flags_empty
             or not provenance.bitmap_hidden or not provenance.bitmap_selected or not provenance.native_unselected):
         _fail("dynamic bitmap provider provenance differs")
     payload = state.payload
