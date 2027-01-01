@@ -69,20 +69,20 @@ class SourceAcquisition(unittest.TestCase):
         arch = "aarch64" if platform.system() == "Linux" and platform.machine() in {"aarch64", "arm64"} else "x86_64"
         self.cache = self.root / ".work" / arch / "source-oracles" / f"laputa-libc-test-{self.revision}"
         self.stage = self.cache.parent / f".{self.cache.name}.clone"
-        self.children: list[subprocess.Popen[str]] = []
+        self.children: list[subprocess.Popen[bytes]] = []
         self.addCleanup(self.stop_children)
 
     def git(self, *args: str) -> str:
         return subprocess.check_output(["/usr/bin/git", *args], text=True, stderr=subprocess.PIPE)
 
-    def worker(self, revision: str | None = None, repository: Path | None = None) -> subprocess.Popen[str]:
+    def worker(self, revision: str | None = None, repository: Path | None = None) -> subprocess.Popen[bytes]:
         child = subprocess.Popen(
             [sys.executable, "-B", "-c", WORKER, str(MODULE_DIR), str(self.root), str(repository or self.repo), revision or self.revision, str(self.bin)],
-            env={**os.environ, "SOURCE_TEST_GATE": str(self.gate)}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            env={**os.environ, "SOURCE_TEST_GATE": str(self.gate)}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0,
             start_new_session=True,
         )
         self.children.append(child)
-        self.assertEqual(child.stdout.readline().strip(), "ready")
+        self.assertEqual(child.stdout.readline().strip(), b"ready")
         return child
 
     def wait_entered(self) -> None:
@@ -98,7 +98,7 @@ class SourceAcquisition(unittest.TestCase):
                 os.killpg(child.pid, signal.SIGKILL)
             child.communicate(timeout=5)
 
-    def finish(self, child: subprocess.Popen[str]) -> dict:
+    def finish(self, child: subprocess.Popen[bytes]) -> dict:
         output, stderr = child.communicate(timeout=15)
         self.assertTrue(output, stderr)
         result = json.loads(output)

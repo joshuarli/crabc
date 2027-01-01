@@ -284,6 +284,54 @@ class StaticPreparationTests(unittest.TestCase):
 
 
 class StaticPreparationDispatchTests(unittest.TestCase):
+    def test_bitmap_dispatch_and_native_host_guards(self):
+        scratch = ROOT / ".work/x86_64"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+            work = Path(temporary)
+            capture = work / "docker.jsonl"
+            docker = work / "docker"
+            docker.write_text(f"#!{sys.executable}\nimport json, os, sys\n"
+                "if sys.argv[1:3] == ['image', 'inspect']:\n"
+                " print(os.environ['TEST_PLATFORM'] if '{{.Os}}/{{.Architecture}}' in sys.argv else 'sha256:test')\n"
+                "elif sys.argv[1] == 'run':\n"
+                " with open(os.environ['DISPATCH_CAPTURE'], 'a') as out: out.write(json.dumps(sys.argv[1:])+'\\n')\n"
+                "else: raise SystemExit('unexpected Docker operation')\n")
+            docker.chmod(0o755)
+            uname = work / "uname"
+            uname.write_text(f"#!{sys.executable}\nimport os, sys\n"
+                "print(os.environ['TEST_MACHINE'] if sys.argv[1:] == ['-m'] else os.environ['TEST_SYSTEM'])\n")
+            uname.chmod(0o755)
+            environment = {**os.environ, "PATH": f"{work}{os.pathsep}{os.environ['PATH']}",
+                "DISPATCH_CAPTURE": str(capture),
+                "TEST_SYSTEM": "Linux"}
+            command = ["bash", str(ROOT / "scripts/dev-x86_64.sh"), "owned-posix-static-products"]
+            for machine, platform in (("x86_64", "linux/amd64"), ("aarch64", "linux/arm64")):
+                for arguments in ([], ["--allocator-backend", "accepted-c"], ["--allocator-backend", "bitmap"]):
+                    with self.subTest(machine=machine, arguments=arguments):
+                        destination = work / f"{machine}-{len(arguments)}-{arguments[-1] if arguments else 'default'}"
+                        result = subprocess.run(command + [str(destination), *arguments], cwd=ROOT,
+                            env={**environment, "CRABC_X86_64_WORK_DIR": str(ROOT / ".work" / machine / work.name),
+                                 "TEST_MACHINE": machine, "TEST_PLATFORM": platform},
+                            capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        call = json.loads(capture.read_text().splitlines()[-1])
+                        expected = ["python3", "-B", "/workspace/compat/x86_64/owned_posix_static_products.py",
+                            "prepare", "/workspace/" + destination.relative_to(ROOT).as_posix()]
+                        if arguments and arguments[-1] == "bitmap":
+                            expected += ["--allocator-backend", "bitmap"]
+                        self.assertEqual(call[-len(expected):], expected)
+            for machine, system, arguments in (("x86_64", "Linux", ["--allocator-backend", "invalid"]),
+                                                ("riscv64", "Linux", ["--allocator-backend", "bitmap"]),
+                                                ("x86_64", "Darwin", ["--allocator-backend", "bitmap"])):
+                before = capture.read_text()
+                result = subprocess.run(command + [str(work / "rejected"), *arguments], cwd=ROOT,
+                    env={**environment, "CRABC_X86_64_WORK_DIR": str(work / "state"),
+                         "TEST_MACHINE": machine, "TEST_SYSTEM": system, "TEST_PLATFORM": "linux/amd64"},
+                    capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(capture.read_text(), before)
+
     def test_native_shadow_opt_in_reaches_both_product_frontends(self):
         scratch = ROOT / ".work/x86_64"
         scratch.mkdir(parents=True, exist_ok=True)

@@ -265,6 +265,22 @@ def _timer_race_witness(path: Path, leaf: Path) -> dict:
 
 def _timers(leaf, root, layout, modes, expected):
     supplemental = {'candidate-reclamation': {}, 'runtime-unit-checks': {}, 'oracle-race-observations': {}}
+    allocation_raw, allocation_oracle = _observation(leaf, 'oracle-allocation', layout, expected)
+    allocation_stderr = ''.join(
+        f'timer allocator isolation: {role} {ordinal} tls=73/0 size={size} allocated=1 errno=0\n'
+        for role, ordinal in (('main', 0), ('pthread', 0), ('timer', 0), ('timer', 1))
+        for size in (4097, 16, 4096, 8192)
+    ).encode()
+    if allocation_raw['stdout'] or allocation_raw['stderr'] != allocation_stderr:
+        raise ObservationError('timer allocation oracle transcript differs')
+    allocation = {'oracle': allocation_oracle, 'candidates': {}}
+    allocation_modes = (('static', 'static-pie') if modes == MODES else ()) + ('dynamic-pie', 'dynamic-non-pie')
+    for mode in allocation_modes:
+        raw, record = _observation(leaf, mode + '-allocation', layout, expected)
+        if raw != allocation_raw:
+            raise ObservationError(f'timer allocation observation differs: {mode}')
+        allocation['candidates'][mode] = record
+    supplemental['allocation'] = allocation
     for mode in modes:
         stem = _stem('posix-timers', layout, mode, 'failure')
         raw, supplemental['candidate-reclamation'][mode] = _observation(leaf, stem, layout, expected)

@@ -495,7 +495,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-loader-family validate --receipt FILE  replay the retained loader-family component
   owned-passwd [DYNAMIC_SYSROOT]         test installed local passwd parsing, lookup and FILE cursors
   owned-posix-composition [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test shared POSIX process state and cancellation
-  owned-posix-static-products WORK [--allocator-backend accepted-c|native-shadow]  prepare two reproducible static trees and an extracted tree
+  owned-posix-static-products WORK [--allocator-backend accepted-c|native-shadow|bitmap]  prepare two reproducible static trees and an extracted tree
   owned-posix-family --static-preparation FILE --dynamic-qualification FILE --output NEW_DIR  execute the prepared static and dynamic POSIX family matrix
   owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --output NEW_DIR  execute the five native POSIX components on the matrix's installed product
   owned-pthread-family --family-execution FILE --output NEW_DIR [--jobs 1|2|3]  validate installed pthread/TLS behavior on the matrix products
@@ -7908,10 +7908,11 @@ case "$command" in
             case "$3" in
                 accepted-c) ;;
                 native-shadow) static_allocator_arguments=(--allocator-backend native-shadow) ;;
+                bitmap) static_allocator_arguments=(--allocator-backend bitmap) ;;
                 *) fail "unsupported static preparation allocator backend: $3" ;;
             esac
         elif [ "$#" -ne 1 ]; then
-            fail "owned-posix-static-products requires WORK [--allocator-backend accepted-c|native-shadow]"
+            fail "owned-posix-static-products requires WORK [--allocator-backend accepted-c|native-shadow|bitmap]"
         fi
         container_work="$(python3 -B - "$ROOT_DIR" "$1" <<'PY'
 from pathlib import Path

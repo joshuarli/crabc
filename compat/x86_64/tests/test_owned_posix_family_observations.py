@@ -276,6 +276,16 @@ class ObservationsTests(unittest.TestCase):
     def test_timer_oracle_failure_once_rejects_rehashed_raw_records(self):
         layout = observations.LAYOUTS['posix-timers']
         self.fixture('posix-timers')
+        allocation = ''.join(
+            f'timer allocator isolation: {role} {ordinal} tls=73/0 size={size} allocated=1 errno=0\n'
+            for role, ordinal in (('main', 0), ('pthread', 0), ('timer', 0), ('timer', 1))
+            for size in (4097, 16, 4096, 8192)
+        ).encode()
+        for stem in ('oracle-allocation', 'static-allocation', 'static-pie-allocation',
+                     'dynamic-pie-allocation', 'dynamic-non-pie-allocation'):
+            for suffix, data in (('.stdout', b''), (layout.stderr_suffix, allocation),
+                                 (layout.status_suffix, b'0\n')):
+                (self.leaf / (stem + suffix)).write_bytes(data)
         for suffix, data in (('.stdout', b'behavior\n'), (layout.stderr_suffix, b''),
                              (layout.status_suffix, b'0\n')):
             (self.leaf / ('oracle-dynamic' + suffix)).write_bytes(data)
@@ -299,6 +309,37 @@ class ObservationsTests(unittest.TestCase):
         with patch.object(observations, '_timer_unit_transcript'):
             result = observations.collect('posix-timers', self.leaf, static_required=True)
             self.assertEqual(set(result['supplemental']['oracle-race-observations']), {'1', '2'})
+            self.assertEqual(set(result['supplemental']['allocation']['candidates']),
+                             {'static', 'static-pie', 'dynamic-pie', 'dynamic-non-pie'})
+            for name, replacement in (('static-allocation.stdout', None),
+                                      ('dynamic-pie-allocation.stdout.status', b'1\n'),
+                                      ('dynamic-non-pie-allocation.stdout.stderr', b'diverged\n'),
+                                      ('oracle-allocation.stdout.stderr', b'wrong oracle\n')):
+                path = self.leaf / name
+                original = path.read_bytes()
+                if replacement is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(replacement)
+                with self.subTest(name=name), self.assertRaises(observations.ObservationError):
+                    observations.collect('posix-timers', self.leaf, static_required=True)
+                path.write_bytes(original)
+            extra = self.leaf / 'extra-allocation.stdout'
+            extra.write_bytes(b'')
+            with self.assertRaisesRegex(observations.ObservationError, 'roster differs'):
+                observations.collect('posix-timers', self.leaf, static_required=True)
+            extra.unlink()
+            static_files = {path: path.read_bytes() for mode in ('static', 'static-pie')
+                            for scenario in ('ordinary', 'failure', 'allocation')
+                            for path in (self.leaf / f'{mode}-{scenario}{suffix}'
+                                         for suffix in ('.stdout', layout.stderr_suffix, layout.status_suffix))}
+            for path in static_files:
+                path.unlink()
+            dynamic = observations.collect('posix-timers', self.leaf, static_required=False)
+            self.assertEqual(set(dynamic['supplemental']['allocation']['candidates']),
+                             {'dynamic-pie', 'dynamic-non-pie'})
+            for path, data in static_files.items():
+                path.write_bytes(data)
             (self.leaf / 'oracle-failure-1.stderr').write_bytes(b'failed timer_create check\n')
             with self.assertRaisesRegex(observations.ObservationError, 'timer oracle race transcript'):
                 observations.collect('posix-timers', self.leaf, static_required=True)
