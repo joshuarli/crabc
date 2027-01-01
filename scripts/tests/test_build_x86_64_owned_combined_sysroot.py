@@ -81,6 +81,39 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         combined.compose({"static": self.static, "dynamic": self.dynamic}, output)
         return output
 
+    def test_build_passes_the_same_explicit_allocator_to_both_producers(self):
+        commands = []
+        def run(command, **_):
+            commands.append(command)
+            return mock.Mock(returncode=0)
+        with mock.patch.object(combined.subprocess, "run", side_effect=run), \
+             mock.patch.object(combined, "compose", return_value={}), \
+             mock.patch.object(combined.shared_package, "publish_noreplace"):
+            combined.build(self.root / "product", allocator_backend=combined.AllocatorBackend.BITMAP)
+        self.assertEqual(len(commands), 2)
+        for command in commands:
+            index = command.index("--allocator-backend")
+            self.assertEqual(command[index + 1], "bitmap")
+
+    def test_build_rejects_unknown_allocator_before_creating_state(self):
+        output = self.root / "unknown"
+        with self.assertRaises(combined.CompositionError):
+            combined.build(output, allocator_backend="other")
+        self.assertFalse((self.root / "unknown.build").exists())
+
+    def test_bitmap_and_c_products_cannot_be_composed(self):
+        state = {"schema": combined.DYNAMIC_STATE_SCHEMA, "source_sha256": self.source_sha256,
+                 "allocator_backend": "bitmap"}
+        dynamic = {"hardening_profile": "compatibility"}
+        static = {"hardening_profile": "compatibility", "source_sha256": self.source_sha256,
+                  "allocator_backend": "bitmap"}
+        combined.require_matching_source_seals(static, dynamic, json.dumps(state).encode())
+        for static_backend, dynamic_backend in (("bitmap", "accepted-c"), ("accepted-c", "bitmap")):
+            with self.subTest(static=static_backend, dynamic=dynamic_backend):
+                with self.assertRaises(combined.CompositionError):
+                    combined.require_matching_source_seals({**static, "allocator_backend": static_backend},
+                                                          dynamic, json.dumps({**state, "allocator_backend": dynamic_backend}).encode())
+
     def test_arm64_composition_binds_sources_and_restores_loader_hard_link(self):
         loader = self.dynamic / "lib/ld-crabc-aarch64.so.1"
         (self.dynamic / "lib/ld-musl-x86_64.so.1").unlink()
