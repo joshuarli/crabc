@@ -99,21 +99,18 @@ EXTERN_MODIFIER_MATRIX: dict[str, dict[str, tuple[str, ...]]] = {
     "core": {},
     "compiler_builtins": {"core": ()},
     "alloc": {"compiler_builtins": ("priv",), "core": ()},
-    "crabc-mimalloc": {
+    "crabc-allocator": {
         "alloc": ("noprelude", "nounused"),
-        "chacha20": (),
         "compiler_builtins": ("noprelude", "nounused"),
         "core": ("noprelude", "nounused"),
         "crabc_core": (),
-        "rand_xoshiro": (),
-        "zeroize": (),
     },
     "crabc-libc": {
         "alloc": ("noprelude", "nounused"),
         "compiler_builtins": ("noprelude", "nounused"),
         "core": ("noprelude", "nounused"),
         "crabc_core": (),
-        "crabc_mimalloc": (),
+        "crabc_allocator": (),
         "rand_pcg": (),
         "sha_crypt": (),
     },
@@ -126,31 +123,18 @@ SELECTED_STATIC_LIBC_EXTERNS = {
 SOURCE_RUNTIME_PROFILES: dict[str, dict[str, object]] = {
     "": {
         "name": "selected-static-c-abi",
-        "builds_crabc_mimalloc": False,
         "staticlib_runtime_names": ("core", "compiler_builtins"),
         "libc_externs": SELECTED_STATIC_LIBC_EXTERNS,
     },
-    "x86-owned-static-native-shadow,native-mimalloc-shadow-test-audit": {
-        "name": "native-mimalloc-shadow",
-        "builds_crabc_mimalloc": True,
-        "staticlib_runtime_names": ("core", "compiler_builtins"),
-        "libc_externs": EXTERN_MODIFIER_MATRIX["crabc-libc"],
-    },
-    "x86-owned-static-native-shadow,native-mimalloc-shadow-process-done-exit-test-audit": {
-        "name": "native-mimalloc-shadow-process-done-exit-audit",
-        "builds_crabc_mimalloc": True,
-        "staticlib_runtime_names": ("core", "compiler_builtins"),
-        "libc_externs": EXTERN_MODIFIER_MATRIX["crabc-libc"],
-    },
     "x86-owned-static-runtime-core": {
-        "name": "owned-static-c-allocator-core",
-        "builds_crabc_mimalloc": False,
+        "name": "owned-static-allocator-core",
         "staticlib_runtime_names": ("core", "compiler_builtins"),
         "libc_externs": {
             "alloc": ("noprelude", "nounused"),
             "compiler_builtins": ("noprelude", "nounused"),
             "core": ("noprelude", "nounused"),
             "crabc_core": (),
+            "crabc_allocator": (),
             "rand_pcg": (),
             "sha_crypt": (),
         },
@@ -158,12 +142,11 @@ SOURCE_RUNTIME_PROFILES: dict[str, dict[str, object]] = {
 }
 # Feature sets without a named profile derive their closure from the Cargo
 # stream: source-runtime externs keep Cargo's build-std modifiers, every other
-# extern is a plain dependency emitted in the private target, crabc-mimalloc is
-# audited whenever Cargo builds it, and `alloc` is wholly present in the
+# extern is a plain dependency emitted in the private target, the selected
+# allocator is audited whenever Cargo builds it, and `alloc` is wholly present in the
 # staticlib or wholly absent.
 DERIVED_PROFILE: dict[str, object] = {
     "name": "derived-static-c-abi",
-    "builds_crabc_mimalloc": None,
     "staticlib_runtime_names": None,
     "libc_externs": None,
 }
@@ -1057,10 +1040,8 @@ def replay_cargo_graph(graph: pathlib.Path, features: str) -> RetainedCargoGraph
     if receipt.get("cargo_profile") != "dev" or receipt.get("cargo_profile_dev_debug") != 0 \
             or receipt.get("cargo_profile_dev_codegen_units") != DEV_CODEGEN_UNITS:
         fail("retained source-runtime Cargo profile differs")
-    c_allocator = receipt.get("c_allocator")
-    if receipt.get("libc_rustc_arguments") != [] or not (
-            c_allocator is None or (isinstance(c_allocator, dict) and c_allocator.get("target_flags") == [])):
-        fail("retained source-runtime build admits extra compiler arguments or C allocator flags")
+    if receipt.get("libc_rustc_arguments") != [] or receipt.get("c_allocator") is not None:
+        fail("retained source-runtime build admits extra compiler arguments or a C allocator")
     if receipt.get("runtime_flags") != list(RUNTIME_FLAGS):
         fail("retained source-runtime flags differ")
 
@@ -1126,27 +1107,20 @@ def replay_cargo_graph(graph: pathlib.Path, features: str) -> RetainedCargoGraph
         libc_command, target, runtime_sources, emitted, "crabc-libc", libc_source,
         extern_matrix=libc_externs, flags=RUNTIME_FLAGS,
     )
-    emits_crabc_mimalloc = any(identity.get("target_name") == "crabc_mimalloc" for identity in emitted.values())
-    builds_crabc_mimalloc = profile["builds_crabc_mimalloc"]
-    if builds_crabc_mimalloc is None:
-        builds_crabc_mimalloc = emits_crabc_mimalloc
+    if any(identity.get("target_name") == "crabc_mimalloc" for identity in emitted.values()):
+        fail("retained source-runtime graph unexpectedly emits crabc-mimalloc")
     allocator = None
-    if builds_crabc_mimalloc:
-        allocator_source = physical(ROOT / "crabc-mimalloc" / "src" / "lib.rs", "crabc-mimalloc source")
-        allocator_command = invocation_for(commands, "crabc_mimalloc")
-        allocator_name = option_values(allocator_command, "--crate-name")
-        if len(allocator_name) != 1:
-            fail("Cargo crabc-mimalloc rustc has ambiguous crate identity")
+    if "crabc_allocator" in primary["all_externs"]:
+        allocator_source = physical(ROOT / "crabc-allocator" / "lib.rs", "crabc-allocator source")
+        allocator_command = invocation_for(commands, "crabc_allocator")
         validate_retained_artifact_command(
-            artifact_record_for_source(records, allocator_source, allocator_name[0]),
-            allocator_command, "crabc-mimalloc",
+            artifact_record_for_source(records, allocator_source, "crabc_allocator"),
+            allocator_command, "crabc-allocator",
         )
         allocator = command_record(
             allocator_command, target, runtime_sources, emitted,
-            "crabc-mimalloc", allocator_source, flags=RUNTIME_FLAGS,
+            "crabc-allocator", allocator_source, flags=RUNTIME_FLAGS,
         )
-    elif emits_crabc_mimalloc:
-        fail("retained source-runtime graph unexpectedly emits crabc-mimalloc")
     reconstructed = {
         "source_runtime_artifacts": {
             name: file_record(path, f"retained source-built {name} rlib") for name, path in rlibs.items()
@@ -1398,34 +1372,9 @@ def replay_retained_graph(graph: pathlib.Path, features: str, scratch: pathlib.P
     return RetainedStaticlibEvidence(source_runtime_members=runtime_names, archive_members=member_names)
 
 
-def append_c_allocator(ar: pathlib.Path, archive: pathlib.Path, work: pathlib.Path, libc_command: Sequence[str],
-                       c_allocator_flags: Sequence[str] | None, *, release: bool) -> dict[str, object] | None:
-    """Link pinned C mimalloc into the staticlib exactly when libc selects its wrapper."""
-
-    if 'feature="x86-allocator-runtime"' not in option_values(libc_command, "--cfg"):
-        if c_allocator_flags is not None:
-            fail("source-runtime C allocator flags were supplied without the C allocator wrapper")
-        return None
-    from scripts import build_x86_64_owned_sysroot as products
-    flags = list(c_allocator_flags or ())
-    try:
-        allocator, record = products.compile_c_allocator(
-            work_child(work, pathlib.Path("c-allocator"), "source-runtime C allocator"), flags,
-            profile="release" if release else "debug")
-    except products.BuildError as error:
-        raise ClosureError(str(error)) from error
-    members = subprocess.run([str(ar), "t", str(archive)], stdin=subprocess.DEVNULL, capture_output=True,
-                             text=True, check=False)
-    if members.returncode != 0 or allocator.name in members.stdout.splitlines():
-        fail("source-runtime staticlib cannot take the C allocator member")
-    appended = subprocess.run([str(ar), "rsD", str(archive), str(allocator)], stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, check=False)
-    if appended.returncode != 0:
-        fail(f"source-runtime staticlib C allocator append failed: {appended.stderr}")
-    return {**record, "target_flags": flags}
-
-
 def build(arguments: argparse.Namespace, *, c_allocator_flags: Sequence[str] | None = None) -> pathlib.Path:
+    if c_allocator_flags is not None:
+        fail("source-runtime C allocator flags are not supported")
     arguments.features = normalized_features(arguments.features)
     profile = source_runtime_profile(arguments.features)
     flags = runtime_flags(arguments.relocation_model)
@@ -1514,22 +1463,16 @@ def build(arguments: argparse.Namespace, *, c_allocator_flags: Sequence[str] | N
         libc_command, target, expected_runtime_sources, emitted, "crabc-libc", libc_source,
         extern_matrix=libc_externs, flags=flags,
     )
-    emits_crabc_mimalloc = any(identity.get("target_name") == "crabc_mimalloc" for identity in emitted.values())
-    builds_crabc_mimalloc = profile["builds_crabc_mimalloc"]
-    if builds_crabc_mimalloc is None:
-        builds_crabc_mimalloc = emits_crabc_mimalloc
+    if any(identity.get("target_name") == "crabc_mimalloc" for identity in emitted.values()):
+        fail("source-runtime graph unexpectedly emits crabc-mimalloc")
     allocator = None
-    if builds_crabc_mimalloc:
+    if "crabc_allocator" in primary["all_externs"]:
         allocator = command_record(
-            invocation_for(commands, "crabc_mimalloc"), target, expected_runtime_sources, emitted,
-            "crabc-mimalloc", physical(ROOT / "crabc-mimalloc" / "src" / "lib.rs", "crabc-mimalloc source"),
+            invocation_for(commands, "crabc_allocator"), target, expected_runtime_sources, emitted,
+            "crabc-allocator", physical(ROOT / "crabc-allocator" / "lib.rs", "crabc-allocator source"),
             flags=flags,
         )
-    elif emits_crabc_mimalloc:
-        fail("C allocator source-runtime profile unexpectedly emitted crabc-mimalloc")
     ar, nm = required_tool(sysroot, "llvm-ar"), required_tool(sysroot, "llvm-nm")
-    c_allocator = append_c_allocator(ar, archive, work, libc_command, c_allocator_flags,
-                                     release=arguments.release)
     closure = staticlib_closure(
         ar, nm, archive, rlibs, work, profile["staticlib_runtime_names"],
     )
@@ -1549,7 +1492,7 @@ def build(arguments: argparse.Namespace, *, c_allocator_flags: Sequence[str] | N
         "cargo_command": cargo_command,
         "cargo_profile_dev_debug": 0,
         "cargo_profile_dev_codegen_units": DEV_CODEGEN_UNITS,
-        "c_allocator": c_allocator,
+        "c_allocator": None,
         "runtime_flags": list(flags),
         "cargo_stdout": file_record(stdout_path, "source-runtime Cargo JSON stream"),
         "cargo_stderr": file_record(stderr_path, "source-runtime Cargo diagnostics"),
