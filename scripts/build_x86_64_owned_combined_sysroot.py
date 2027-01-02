@@ -175,8 +175,8 @@ def require_matching_source_seals(static_manifest: dict, dynamic_manifest: dict,
             "dynamic product source seal is missing or invalid")
     require(static_source == dynamic_source, "static and dynamic product source seals differ")
     try:
-        static_backend = AllocatorBackend(static_manifest.get("allocator_backend", AllocatorBackend.BITMAP.value))
-        dynamic_backend = AllocatorBackend(dynamic_state.get("allocator_backend", AllocatorBackend.BITMAP.value))
+        static_backend = AllocatorBackend(static_manifest.get("allocator_backend"))
+        dynamic_backend = AllocatorBackend(dynamic_state.get("allocator_backend"))
     except (ValueError, TypeError) as error:
         raise CompositionError("unknown product allocator backend") from error
     require(static_backend is dynamic_backend,
