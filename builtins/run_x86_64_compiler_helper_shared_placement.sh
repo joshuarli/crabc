@@ -85,30 +85,22 @@ provenance = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
 manifest = json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))
 backend = provenance.get('allocator_backend')
 profile = evidence.dynamic_product_profile_from_admitted_manifest(Path(sys.argv[4]), manifest)
-if backend not in {'accepted-c', 'pinned-c-evidence', 'native-shadow', 'native'}:
+if backend != 'bitmap':
     raise SystemExit('shared-helper product allocator backend differs')
-witness = evidence.allocator_popcount_witness_for_profile(profile)
 provenance_profile = provenance.get('build_profile')
 if (profile == 'debug' and provenance_profile != 'debug'
         or profile == 'release' and provenance_profile not in (None, 'release')):
     raise SystemExit('shared-helper product provenance profile differs')
-print(f'{profile}\t{backend}\t{witness}')
+print(f'{profile}\t{backend}')
 PY_BACKEND
-IFS=$'\t' read -r PRODUCT_PROFILE ALLOCATOR_BACKEND POPCOUNT_WITNESS \
+IFS=$'\t' read -r PRODUCT_PROFILE ALLOCATOR_BACKEND \
     <"$WORK_DIR/raw/allocator-backend.stdout"
-readonly PRODUCT_PROFILE ALLOCATOR_BACKEND POPCOUNT_WITNESS
-case "$ALLOCATOR_BACKEND" in
-    accepted-c|pinned-c-evidence)
-        record libc-bitmap-caller objdump --disassemble="$POPCOUNT_WITNESS" "$LIBC"
-        ;;
-    native-shadow|native)
-        ;;
-esac
+readonly PRODUCT_PROFILE ALLOCATOR_BACKEND
 python3 - "$ROOT_DIR/builtins/x86_64-helper-contract.toml" \
     "$PRODUCT/share/crabc/builtins.provenance.json" "$PRODUCT/share/crabc/libc-shared.provenance.json" \
     "$ARCHIVE" "$WORK_DIR/raw/archive-symbols.stdout" "$WORK_DIR/raw/libc-dynsym.stdout" \
     "$WORK_DIR/raw/libc-symtab.stdout" "$WORK_DIR/raw/libc-undefined.stdout" \
-    "$WORK_DIR/raw/loader-undefined.stdout" "$WORK_DIR/raw/libc-bitmap-caller.stdout" <<'PY'
+    "$WORK_DIR/raw/loader-undefined.stdout" <<'PY'
 import hashlib
 import json
 from pathlib import Path
@@ -117,7 +109,7 @@ import sys
 import tomllib
 
 (contract_path, archive_provenance_path, libc_provenance_path, archive_path, archive_symbols_path,
- dynsym_path, symtab_path, libc_undefined_path, loader_undefined_path, caller_path) = map(Path, sys.argv[1:])
+ dynsym_path, symtab_path, libc_undefined_path, loader_undefined_path) = map(Path, sys.argv[1:])
 contract = tomllib.loads(contract_path.read_text(encoding='utf-8'))
 names = [row['name'] for row in contract['helpers']]
 expected = set(names)
@@ -167,10 +159,6 @@ if (len(local) != len(expected) or {row[-1] for row in local} != expected
 for path, label in ((libc_undefined_path, 'libc'), (loader_undefined_path, 'loader')):
     if any(line.split() and line.split()[-1] in expected for line in path.read_text(encoding='utf-8').splitlines()):
         raise SystemExit(label + ' has an unexpected helper import')
-if libc_provenance['allocator_backend'] in {'accepted-c', 'pinned-c-evidence'}:
-    caller = caller_path.read_text(encoding='utf-8', errors='replace')
-    if re.search(r'call\S*\s+[^\n]*<__popcountdi2>', caller) is None:
-        raise SystemExit('allocator bitmap caller does not retain its direct local __popcountdi2 transfer')
 PY
 
 record direct-link "$DRIVER" --dynamic-pie "$DIRECT" -o "$WORK_DIR/direct"

@@ -95,10 +95,6 @@ DYNAMIC_APPLICATION_METADATA = {
     "linker_option": SHARED_LIBC_METADATA["linker_option"],
     "helper_dynsym": False,
 }
-ALLOCATOR_POPCOUNT_WITNESSES = {
-    "debug": "mi_popcount",
-    "release": "mi_bitmap_popcount",
-}
 HELPER_ABIS = {
     "u128-to-binary64", "binary64-to-u128", "u128-to-binary32", "binary32-to-u128",
     "i128-to-binary80", "u128-to-binary80", "binary80-to-i128", "binary80-to-u128", "complex-binary80",
@@ -129,12 +125,6 @@ def require(condition: bool, message: str) -> None:
         raise CompilerHelperEvidenceError(message)
 
 
-def allocator_popcount_witness_for_profile(profile: object) -> str:
-    require(type(profile) is str and profile in ALLOCATOR_POPCOUNT_WITNESSES,
-            "compiler-helper allocator profile differs")
-    return ALLOCATOR_POPCOUNT_WITNESSES[profile]
-
-
 def _direct_helper_transfers(definitions: str, disassembly: str, names: set[str], architecture: str) -> set[str]:
     """Return the helpers some direct call or branch targets by address.
 
@@ -161,7 +151,8 @@ def dynamic_product_profile_from_admitted_manifest(product: Path, manifest: Mapp
     require(manifest.get("format") == products.DYNAMIC_PRODUCT_FORMAT,
             "compiler-helper installed dynamic product format differs")
     profile = manifest.get("build_profile")
-    allocator_popcount_witness_for_profile(profile)
+    require(type(profile) is str and profile in ("release", "debug"),
+            "compiler-helper allocator profile differs")
     return profile
 
 

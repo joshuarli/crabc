@@ -81,14 +81,17 @@ def _helper_elf(path: Path, binding: str, dynamic_binding: str | None = None,
 
 
 class CompilerHelperEvidenceTests(unittest.TestCase):
-    def test_allocator_popcount_witness_follows_the_product_build_profile(self) -> None:
-        self.assertEqual(EVIDENCE.allocator_popcount_witness_for_profile("release"),
-                         "mi_bitmap_popcount")
-        self.assertEqual(EVIDENCE.allocator_popcount_witness_for_profile("debug"), "mi_popcount")
+    def test_dynamic_product_profile_accepts_only_release_or_debug(self) -> None:
+        import owned_posix_product_evidence as products
+        for profile in ("release", "debug"):
+            with self.subTest(profile=profile):
+                self.assertEqual(EVIDENCE.dynamic_product_profile_from_admitted_manifest(
+                    Path("unused"), {"format": products.DYNAMIC_PRODUCT_FORMAT, "build_profile": profile}), profile)
         for profile in (None, True, "unknown"):
             with self.subTest(profile=profile), self.assertRaisesRegex(
                     EVIDENCE.CompilerHelperEvidenceError, "allocator profile"):
-                EVIDENCE.allocator_popcount_witness_for_profile(profile)
+                EVIDENCE.dynamic_product_profile_from_admitted_manifest(
+                    Path("unused"), {"format": products.DYNAMIC_PRODUCT_FORMAT, "build_profile": profile})
 
     def test_combined_product_profile_comes_from_the_embedded_dynamic_manifest(self) -> None:
         import crabc_cc_owned_dynamic as driver
