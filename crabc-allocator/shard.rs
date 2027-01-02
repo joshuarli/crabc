@@ -294,8 +294,7 @@ impl Shard {
     pub(crate) fn file(&self, page: &'static Page) {
         loop {
             let is_shared = page.merge_all();
-            let Some((list, countdown)) = page.destination().or_else(|| self.keep_empty(page))
-            else {
+            let Some((list, countdown)) = page.destination() else {
                 self.remove(page).release_if_empty();
                 return;
             };
@@ -308,14 +307,6 @@ impl Shard {
                 return;
             }
         }
-    }
-
-    #[inline]
-    fn keep_empty(&self, page: &Page) -> Option<(List, usize)> {
-        let class = Some(page.class()).filter(|&it| it > SLAB_CLASSES)?;
-        let list = List::of_runs(class, run::EMPTY_BIN);
-        let size = (self.ring(list).len() + 1) * page.span().size();
-        (size <= self.thread.get()?.buffers_to_keep()).then_some((list, 1))
     }
 
     /// Takes every cursor off its page.

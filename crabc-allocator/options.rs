@@ -23,8 +23,6 @@ pub(crate) enum Opt {
     Scavenger,
     PurgeHoles,
     PurgeHolesMinInterval,
-    PurgeHolesLargeFloor,
-    PurgeHolesLargeFloorEpochs,
 }
 
 impl Opt {
@@ -51,8 +49,6 @@ impl Opt {
             Self::Scavenger => 0,
             Self::PurgeHoles => 1,
             Self::PurgeHolesMinInterval => 100,
-            Self::PurgeHolesLargeFloor => 4 << 20,
-            Self::PurgeHolesLargeFloorEpochs => 256,
         }
     }
 

@@ -4,11 +4,11 @@ use core::sync::atomic::AtomicU64;
 
 use crate::arena::Contents;
 use crate::cell::Plain;
-use crate::class::{SLAB_CLASSES, SLICE_SHIFT, unit_shift};
+use crate::class::{SLICE_SHIFT, unit_shift};
 use crate::list::List;
 use crate::page::{Found, Page};
 use crate::shard::{Block, Shard};
-use crate::{bits, map, os};
+use crate::{bits, map};
 
 /// The words of the bitmap, a bit for each unit.
 const STARTS: usize = 1;
@@ -17,9 +17,8 @@ const RESIDENT: usize = 3;
 const NONZERO: usize = 4;
 const EXISTS: usize = 5;
 
-/// Pages are listed by their longest free run. The last bin has the empty pages that are kept.
-pub(crate) const BINS: usize = 6;
-pub(crate) const EMPTY_BIN: usize = BINS - 1;
+/// Pages are listed by their longest free run.
+pub(crate) const BINS: usize = 5;
 /// A shorter block is in a smaller class, unless it is here for its alignment.
 const SHORTEST: usize = 5;
 
@@ -229,9 +228,6 @@ pub(crate) fn allocate(shard: &Shard, class: usize, size: usize) -> Option<Block
 
 #[inline(never)]
 fn next_page(shard: &Shard, class: usize, length: usize) -> Option<()> {
-    if class > SLAB_CLASSES {
-        os::tls::get().allocated_buffers.set(true);
-    }
     let fits = |page: &'static Page| {
         let free = page.word(EXISTS).get() & !Runs::of(page, class).occupied();
         bits::run_starts(free, length) != 0
