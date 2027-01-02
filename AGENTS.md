@@ -43,7 +43,7 @@ python3 -B compat/x86_64/public_surface.py
 - Linux x86-64/AArch64 is Tier 1, Asterinas a strategic Tier 1 target and the macOS `crabc-rs` backend Tier 2 with no veto over Linux design or performance; see [platform tiers](docs/scope.md#platform-tiers).
 - Modern Linux and the Asterinas userspace ABI, little-endian x86-64/AArch64 only. Audit the kernel floor against actual consumers; no speculative portability layers.
 - Own the native ABI. Standards, Linux UAPI and tested consumer requirements govern retained behavior; musl, glibc and rustix are comparative test references only, never ambient runtime inputs.
-- Temporarily vendor and adapt XSH's allocator as authorized by the roadmap; tune it for XSH and Asterinas userspace, not generic malloc parity. Preserve donor provenance and the current backend as a temporary baseline; require native lifecycle and workload evidence before promotion.
+- Use the native bitmap allocator for the owned runtime; preserve donor provenance and require native lifecycle and workload evidence before promotion.
 - Never implement cryptographic primitives locally.
 - Support only `C`, `POSIX` and `C.UTF-8` locales; unsupported names fail honestly. Consume conventional system files; no NSS/PAM plugins, bundled databases or DNS beyond the selected bounded profile.
 - Provide synchronous mechanisms, not frameworks, executors, provider/plugin systems or hypothetical backends. Coarse features require a real product/dependency boundary, not a proof per symbol.
@@ -72,8 +72,8 @@ python3 -B compat/x86_64/public_surface.py
 | Rust facade | [docs/design/crabc-rs.md](docs/design/crabc-rs.md) |
 | Review backlog and open child-wait decision | [work/tickets](work/tickets), [child-wait RFC](docs/rfc/CRAB-2-child-wait-ownership.md) |
 | CRT, installed sysroot and target-input purity | [docs/design/crt-and-sysroot.md](docs/design/crt-and-sysroot.md) |
-| Allocator design and differences | [docs/design/allocator.md](docs/design/allocator.md), [compat/allocator/known-differences.md](compat/allocator/known-differences.md) |
-| Allocator provenance | [crabc-mimalloc/UPSTREAM.md](crabc-mimalloc/UPSTREAM.md) |
+| Allocator design | [docs/design/allocator.md](docs/design/allocator.md) |
+| Allocator provenance | [crabc-allocator/PROVENANCE.md](crabc-allocator/PROVENANCE.md) |
 | Unwinder | [docs/design/unwinder.md](docs/design/unwinder.md), [unwinder/README.md](unwinder/README.md) |
 | Cost contract and existing harness | [docs/design/performance.md](docs/design/performance.md), [compat/perf/README.md](compat/perf/README.md) |
 | Lua source-build consumer | [docs/design/source-build.md](docs/design/source-build.md), [compat/lua/README.md](compat/lua/README.md) |
@@ -83,6 +83,6 @@ python3 -B compat/x86_64/public_surface.py
 | Code | Location |
 | --- | --- |
 | Runtime and loader | `libc/`, `ldso/`, `crt/`, `builtins/` |
-| Rust and allocator | `crabc-core/`, `crabc-rs/`, `crabc-mimalloc/`, `compat/allocator/` |
+| Rust and allocator | `crabc-core/`, `crabc-rs/`, `crabc-allocator/` |
 | Other code and evidence | `unwinder/`, `include/`, `tests/`, `compat/x86_64/` |
 | Pins | `rust-toolchain.toml`, `compat/upstreams.toml`, target Dockerfiles |

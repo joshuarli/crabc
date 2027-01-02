@@ -6,7 +6,6 @@ from __future__ import annotations
 import os
 import re
 import sys
-import tomllib
 from pathlib import Path
 
 
@@ -16,7 +15,7 @@ PRODUCTION_SOURCE = (
     ROOT / "libc" / "src",
     ROOT / "ldso" / "src",
     ROOT / "crabc-core" / "src",
-    ROOT / "crabc-mimalloc" / "src",
+    ROOT / "crabc-allocator" / "src",
     ROOT / "crabc-rs" / "src",
 )
 RISC_V_ARCH_BRANCH = re.compile(r'target_arch\s*=\s*"riscv64"')
@@ -131,109 +130,6 @@ def main() -> int:
         errors.append("Cargo.toml: root manifest must remain a virtual workspace")
     if (ROOT / "src").exists():
         errors.append("src/: obsolete root package source directory must not return")
-
-    mimalloc_root = ROOT / "crabc-mimalloc"
-    mimalloc_manifest_path = mimalloc_root / "Cargo.toml"
-    if '"crabc-mimalloc"' not in root_manifest:
-        errors.append("Cargo.toml: crabc-mimalloc must remain a workspace member")
-    if not mimalloc_manifest_path.is_file():
-        errors.append("crabc-mimalloc/Cargo.toml: allocator crate manifest is missing")
-    else:
-        with mimalloc_manifest_path.open("rb") as stream:
-            mimalloc_manifest = tomllib.load(stream)
-        dependencies = mimalloc_manifest.get("dependencies", {})
-        if set(dependencies) != {"chacha20", "crabc-core", "loom", "rand_xoshiro", "zeroize"}:
-            errors.append(
-                "crabc-mimalloc/Cargo.toml: dependencies must be exactly "
-                "chacha20, crabc-core, optional loom, rand_xoshiro, and zeroize"
-            )
-        xoshiro = dependencies.get("rand_xoshiro", {})
-        if (
-            not isinstance(xoshiro, dict)
-            or xoshiro.get("version") != "=0.8.1"
-            or xoshiro.get("default-features") is not False
-            or xoshiro.get("features", [])
-        ):
-            errors.append(
-                "crabc-mimalloc/Cargo.toml: rand_xoshiro must remain pinned to =0.8.1 "
-                "with defaults disabled and no features"
-            )
-        chacha = dependencies.get("chacha20", {})
-        if not isinstance(chacha, dict) or chacha.get("version") != "=0.10.1":
-            errors.append(
-                "crabc-mimalloc/Cargo.toml: chacha20 must remain pinned to =0.10.1"
-            )
-        elif chacha.get("default-features") is not False or set(chacha.get("features", [])) != {
-            "legacy",
-            "zeroize",
-        }:
-            errors.append(
-                "crabc-mimalloc/Cargo.toml: chacha20 must disable defaults and select only "
-                "legacy plus zeroize"
-            )
-        zeroize = dependencies.get("zeroize", {})
-        if (
-            not isinstance(zeroize, dict)
-            or zeroize.get("version") != "=1.9.0"
-            or zeroize.get("default-features") is not False
-            or zeroize.get("features", [])
-        ):
-            errors.append(
-                "crabc-mimalloc/Cargo.toml: zeroize must remain pinned to =1.9.0 "
-                "with defaults disabled and no features"
-            )
-        loom = dependencies.get("loom", {})
-        if (
-            not isinstance(loom, dict)
-            or loom.get("version") != "=0.7.2"
-            or loom.get("default-features") is not False
-            or loom.get("features", [])
-            or loom.get("optional") is not True
-        ):
-            errors.append(
-                "crabc-mimalloc/Cargo.toml: loom must remain optional, pinned to =0.7.2, "
-                "with defaults disabled and no features"
-            )
-        if mimalloc_manifest.get("dev-dependencies", {}):
-            errors.append(
-                "crabc-mimalloc/Cargo.toml: Loom must not be an unconditional dev-dependency"
-            )
-        features = mimalloc_manifest.get("features", {})
-        if features.get("loom") != ["dep:loom"]:
-            errors.append(
-                "crabc-mimalloc/Cargo.toml: the loom feature must activate only dep:loom"
-            )
-        package = mimalloc_manifest.get("package", {})
-        if package.get("license") != "MIT":
-            errors.append(
-                "crabc-mimalloc/Cargo.toml: translated mimalloc package must remain MIT-only"
-            )
-        if "build" in package or (mimalloc_root / "build.rs").exists():
-            errors.append("crabc-mimalloc: production allocator must not have a build script")
-
-    native_allocator_sources = sorted(
-        path.relative_to(ROOT)
-        for path in mimalloc_root.rglob("*")
-        if path.is_file() and path.suffix.lower() in {".c", ".cc", ".cpp", ".cxx"}
-    )
-    if native_allocator_sources:
-        errors.append(
-            "crabc-mimalloc: C/C++ production source is forbidden: "
-            + ", ".join(map(str, native_allocator_sources))
-        )
-
-    mimalloc_source = mimalloc_root / "src"
-    if mimalloc_source.is_dir():
-        source_text = "\n".join(
-            path.read_text(errors="replace") for path in sorted(mimalloc_source.rglob("*.rs"))
-        )
-        if re.search(r"(?m)^\s*extern\s+crate\s+alloc\s*;", source_text):
-            errors.append("crabc-mimalloc: production allocator must not depend on alloc")
-        if re.search(r"\b(?:crabc_libc|libmimalloc_sys|libc)::", source_text):
-            errors.append("crabc-mimalloc: production allocator must not call libc or C mimalloc")
-        lib_source = (mimalloc_source / "lib.rs").read_text(errors="replace")
-        if "#![no_std]" not in lib_source:
-            errors.append("crabc-mimalloc/src/lib.rs: production allocator must remain no_std")
 
     files = text_files()
     report_matches(errors, REMOVED_ROOT_LOADER, files, "removed root loader reference")
