@@ -428,10 +428,10 @@ success_transcript "$root" oracle-dynamic /work/probe
 
 if [ -z "$provided_dynamic" ]; then
     python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" \
-        --allocator-lifecycle-test-audit --output "$work/dynamic-product" >"$work/dynamic-build.json"
+        --output "$work/dynamic-product" >"$work/dynamic-build.json"
     provided_dynamic="$work/dynamic-product"
     python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" \
-        --allocator-lifecycle-test-audit --output "$work/static-product" >"$work/static-build.json"
+        --output "$work/static-product" >"$work/static-build.json"
     provided_static="$work/static-product"
 fi
 
