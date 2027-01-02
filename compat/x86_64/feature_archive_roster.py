@@ -24,8 +24,6 @@ VALID_STATES = {"planned", "verified"}
 # Provider alternatives share symbol ownership. Each needs its own qualification receipts.
 NATIVE_PROVIDER_PROFILES = {
     "x86-owned-dynamic-bitmap": "x86-owned-dynamic-runtime",
-    "x86-owned-static-native-shadow": "x86-owned-static-runtime",
-    "x86-owned-dynamic-native-shadow": "x86-owned-dynamic-runtime",
 }
 # This private source-build selector only groups existing C leaves. It has no
 # independent callable archive or frozen capability to add to the parity ledger.
@@ -371,20 +369,8 @@ def parse_feature_archive_roster(
                     "native provider alternatives cannot inherit C qualification or evidence")
             require(not (row.additive_callables or row.replacement_callables or row.abi_only_callables or row.aliases),
                     "native provider alternatives cannot duplicate callable ownership")
-            if row.identifier == "x86-owned-static-native-shadow":
-                c_clients = {"x86-allocator-runtime", "x86-allocator-observability",
-                             "x86-allocator-string-duplication", "x86-environment-runtime",
-                             "x86-temporary-names", "x86-scandir"}
-                # The C aggregate names its shared core profile once. Compare
-                # the native leaf selection with that profile's direct leaves.
-                c_leaves = cargo_features.get("x86-owned-static-runtime-core", cargo_features[provider.identifier])
-                expected_leaves = (set(c_leaves) - c_clients) | {"native-mimalloc-shadow"}
-            elif row.identifier == "x86-owned-dynamic-bitmap":
-                expected_leaves = {"owned-bitmap-allocator"}
-            else:
-                expected_leaves = {"x86-owned-static-native-shadow"}
-            require(set(cargo_features[row.identifier]) == expected_leaves,
-                    "native provider source capabilities differ from the C callable profile")
+            require(set(cargo_features[row.identifier]) == {"owned-bitmap-allocator"},
+                    "native provider source capabilities differ from the callable profile")
     for row in rows:
         enabled_closure = set(feature_closure(row.enabled_features, cargo_features))
         baseline_closure = set(feature_closure(row.baseline_features, cargo_features))

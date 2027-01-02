@@ -557,11 +557,10 @@ class FeatureArchiveRosterTests(unittest.TestCase):
     def test_native_profiles_reject_wrong_kind_chains_ownership_and_c_receipts(self) -> None:
         raw = tomllib.loads((ROOT / 'compat/x86_64/parity.toml').read_text())['feature_archive']
         features = ROSTER.load_cargo_x86_features()
-        native_id = 'x86-owned-static-native-shadow'
+        native_id = 'x86-owned-dynamic-bitmap'
         mutations = [
             {'provider_profile': 'x86-unknown'},
-            {'provider_profile': 'x86-owned-dynamic-runtime'},
-            {'provider_profile': 'x86-owned-dynamic-native-shadow'},
+            {'provider_profile': 'x86-owned-static-runtime'},
             {'provider_profile': native_id},
             {'additive_callables': ['malloc']},
             {'replacement_callables': ['malloc']},
@@ -579,7 +578,7 @@ class FeatureArchiveRosterTests(unittest.TestCase):
                 with self.assertRaises(ROSTER.FeatureArchiveRosterError):
                     ROSTER.parse_feature_archive_roster(changed, features)
         changed = dict(features)
-        changed[native_id] = tuple(feature for feature in changed[native_id] if feature != 'x86-resolver-runtime')
+        changed[native_id] = ()
         with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, 'source capabilities'):
             ROSTER.parse_feature_archive_roster(raw, changed)
 
@@ -590,7 +589,7 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         selected = next(row for row in ROSTER.parse_feature_archive_roster(raw, features)
                         if row.identifier == bitmap)
         self.assertEqual(selected.provider_profile, 'x86-owned-dynamic-runtime')
-        for alternative in ((), ('x86-owned-static-native-shadow',), ('owned-bitmap-allocator', 'native-mimalloc-shadow')):
+        for alternative in ((), ('x86-owned-static-runtime',), ('owned-bitmap-allocator', 'x86-owned-static-runtime')):
             with self.subTest(alternative=alternative):
                 with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, 'source capabilities'):
                     ROSTER.parse_feature_archive_roster(raw, {**features, bitmap: alternative})
