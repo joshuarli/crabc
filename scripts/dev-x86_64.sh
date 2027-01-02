@@ -459,6 +459,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-static-replacement [STATIC_SYSROOT]  link application replacements of libc functions through the installed static archive against musl
   owned-stdio-allocator-interposition [DYNAMIC_SYSROOT]  qualify dynamic FILE allocation ownership against musl
   owned-allocator-startup-errno [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify allocator lifecycle and successful-call errno preservation against musl
+  owned-allocator-lazy-init --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT  exercise first use, exhaustion and recovery against musl
   owned-signal-handler-fork  qualify early worker signal delivery and fork against musl
   owned-c-allocation-interposition [DYNAMIC_SYSROOT]  qualify caller and passwd allocation ownership against musl
   owned-io-cancellation  qualify installed syscall cancellation and FILE cleanup
@@ -6361,7 +6362,7 @@ case "$command" in
     owned-debug-spawn) ;;
     owned-pthread-spin) ;;
     owned-syslog) ;;
-    owned-error-reporting|owned-static-replacement|owned-stdio-allocator-interposition|owned-allocator-startup-errno|owned-signal-handler-fork|owned-c-allocation-interposition) ;;
+    owned-error-reporting|owned-static-replacement|owned-stdio-allocator-interposition|owned-allocator-startup-errno|owned-allocator-lazy-init|owned-signal-handler-fork|owned-c-allocation-interposition) ;;
     owned-io-cancellation) ;;
     owned-resolver-network|owned-classic-netdb|owned-resolver-cancellation|owned-protocol-database|owned-resolver-family) ;;
     owned-c-abi-compat-family) ;;
@@ -8127,6 +8128,11 @@ PY
     owned-allocator-startup-errno)
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_allocator_startup_errno.sh "$@"
+        ;;
+    owned-allocator-lazy-init)
+        [ "$#" -eq 3 ] && [ "$1" = --static-sysroot ] || fail "owned-allocator-lazy-init expects --static-sysroot STATIC DYNAMIC"
+        ensure_image
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_allocator_lazy_init.sh "$@"
         ;;
     owned-signal-handler-fork)
         case "$#" in

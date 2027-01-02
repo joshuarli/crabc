@@ -1,17 +1,12 @@
 /*
  * Lazy allocator process-initialization observation.
  *
- * Every mode starts with no allocation performed by the program. The probe
- * reads the audit-only lifecycle phase and init-count instrumentation before
- * its first allocator call, then requires exactly one initialization and a
- * usable result. The race mode additionally observes that the initial thread
- * claims the one-shot at thread creation, before a worker can allocate, and
- * that concurrent worker allocations do not re-run it. The address-space
- * modes reserve every free address first; malloc must fail with ENOMEM and
- * exit must still finalize the allocator cleanly. The released mode then
- * unmaps most of the largest reservation, and malloc must succeed again, as
- * libc-test's regression/malloc-brk-fail requires. This observes the
- * installed C backend, not source shape.
+ * Every mode starts with no allocation performed by the program. The
+ * optional lifecycle-audit build checks the phase and initialization count.
+ * In either build the API and race modes exercise first use, while the
+ * address-space modes reserve every free address first and require ENOMEM.
+ * The released mode unmaps most of the largest reservation, and malloc must
+ * succeed again, as libc-test's regression/malloc-brk-fail requires.
  */
 
 #define _GNU_SOURCE
@@ -26,8 +21,10 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
+#if !defined(CRABC_ALLOCATOR_NO_LIFECYCLE_AUDIT)
 extern int __crabc_x86_owned_allocator_lifecycle_test_phase(void);
 extern unsigned long __crabc_x86_owned_allocator_lifecycle_test_init_count(void);
+#endif
 
 static void fail(int code)
 {
@@ -36,18 +33,22 @@ static void fail(int code)
 
 static void require_uninitialized(void)
 {
+#if !defined(CRABC_ALLOCATOR_NO_LIFECYCLE_AUDIT)
     if (__crabc_x86_owned_allocator_lifecycle_test_phase() != 0)
         fail(80);
     if (__crabc_x86_owned_allocator_lifecycle_test_init_count() != 0)
         fail(81);
+#endif
 }
 
 static void require_initialized_once(void)
 {
+#if !defined(CRABC_ALLOCATOR_NO_LIFECYCLE_AUDIT)
     if (__crabc_x86_owned_allocator_lifecycle_test_phase() != 1)
         fail(82);
     if (__crabc_x86_owned_allocator_lifecycle_test_init_count() != 1)
         fail(83);
+#endif
 }
 
 static void probe_malloc(void)
@@ -231,8 +232,7 @@ static void probe_race(void)
 
     if (pthread_create(&first, NULL, race_worker, NULL) != 0)
         fail(106);
-    // The initial thread claims the allocator before the first worker can
-    // allocate, so the one-shot completes at thread creation.
+    // The optional lifecycle audit checks the thread-creation transition.
     require_initialized_once();
     if (pthread_create(&second, NULL, race_worker, NULL) != 0)
         fail(107);

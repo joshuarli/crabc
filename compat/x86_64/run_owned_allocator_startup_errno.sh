@@ -134,7 +134,7 @@ if [ "${BASH_SOURCE[0]}" != "$0" ]; then
 fi
 
 readonly PROBE="$ROOT/compat/x86_64/owned_allocator_startup_errno_probe.c"
-readonly LAZY_PROBE="$ROOT/compat/x86_64/owned_mimalloc_lazy_init_probe.c"
+readonly LAZY_PROBE="$ROOT/compat/x86_64/owned_allocator_lazy_init_probe.c"
 readonly SUCCESS_PROBE="$ROOT/compat/x86_64/owned_success_errno_probe.c"
 eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
 readonly ORACLE_CC="$oracle"
