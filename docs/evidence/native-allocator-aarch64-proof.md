@@ -4,8 +4,9 @@ The owned static and dynamic builders select the bitmap allocator for AArch64,
 but neither the products nor the checks below have been run on AArch64 in this
 lane. The legacy `scripts/build_owned_sysroot.py` still expects the former
 allocator object and must be reconciled before its sysroot path can be claimed.
-The worker lifecycle runner now selects its oracle and loader for the native
-architecture; that change is not AArch64 execution evidence.
+The worker lifecycle runner selects its oracle and loader for the native
+architecture. The startup-errno receipt reader recognizes the bitmap product
+and names the native loader. These changes are not AArch64 execution evidence.
 
 On a native AArch64 Linux VM, using a Linux filesystem and the pinned native
 image with its Cargo cache already populated, run from the repository root.

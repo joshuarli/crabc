@@ -179,7 +179,7 @@ class StartupErrnoReceiptTests(unittest.TestCase):
                      *(f"program-success-{mode}" for mode in MODES)):
             path = self.work / name
             if name == "input-dynamic-libc-provenance":
-                path.write_text(json.dumps({"allocator_backend": "native-shadow"}))
+                path.write_text(json.dumps({"allocator_backend": "bitmap"}))
             elif name == "input-success-cases":
                 path.write_text("malloc\ndlopen-libc\n" if static_dlopen else "malloc\n")
             else:
@@ -191,7 +191,7 @@ class StartupErrnoReceiptTests(unittest.TestCase):
         def digest(name: str) -> str:
             return hashlib.sha256(products[name].read_bytes()).hexdigest()
         products["input-static-manifest"].write_text(json.dumps({
-            "allocator_backend": "native-shadow",
+            "allocator_backend": "bitmap",
             "installed": {"files": {
                 "usr/lib/libc.a": digest("input-static-libc"),
                 "share/crabc/libc-static.provenance.json": digest("input-static-libc-provenance"),
@@ -199,7 +199,7 @@ class StartupErrnoReceiptTests(unittest.TestCase):
         }))
         products["input-dynamic-manifest"].write_text(json.dumps({"files": {
             "usr/lib/libc.so": digest("input-dynamic-libc"),
-            "lib/ld-crabc-x86_64.so.1": digest("input-dynamic-loader"),
+            f"lib/ld-crabc-{ARCH['arch']}.so.1": digest("input-dynamic-loader"),
             "share/crabc/libc-shared.provenance.json": digest("input-dynamic-libc-provenance"),
             "share/crabc/loader.provenance.json": digest("input-dynamic-loader-provenance"),
         }}))
@@ -243,7 +243,7 @@ class StartupErrnoReceiptTests(unittest.TestCase):
                 cases.append((success_id, 0, (transcript,)))
         return receipt.write_receipt(
             self.root, RUNNER, self.work, products, cases,
-            {"STATIC_BACKEND": "native-shadow", "DYNAMIC_BACKEND": "native-shadow",
+            {"STATIC_BACKEND": "bitmap", "DYNAMIC_BACKEND": "bitmap",
              "STATIC_SUPPLIED": "yes", "DYNAMIC_SUPPLIED": "yes"}, True,
         )
 

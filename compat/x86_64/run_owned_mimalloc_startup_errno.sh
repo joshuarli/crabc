@@ -528,6 +528,6 @@ for mode in pie non-pie; do
     done
 done
 if [ "$static_supplied" = yes ] && [ "$dynamic_supplied" = yes ] &&
-    [ "$static_backend" = native-shadow ] && [ "$dynamic_backend" = native-shadow ]; then
+    [ "$static_backend" = bitmap ] && [ "$dynamic_backend" = bitmap ]; then
     canonical=yes
 fi

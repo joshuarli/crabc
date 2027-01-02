@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import native_shadow_receipt
+from native_arch import native_arch
 
 
 RUNNER = "owned-mimalloc-startup-errno"
@@ -42,7 +43,7 @@ PRODUCTS = INPUT_PRODUCTS | {
 }
 CASES = {*(f"startup-{mode}" for mode in MODES), *(f"success-{mode}" for mode in MODES)}
 PARAMETERS = {
-    "STATIC_BACKEND": "native-shadow", "DYNAMIC_BACKEND": "native-shadow",
+    "STATIC_BACKEND": "bitmap", "DYNAMIC_BACKEND": "bitmap",
     "STATIC_SUPPLIED": "yes", "DYNAMIC_SUPPLIED": "yes",
 }
 HEADER = re.compile(r"([^\s]+) (first|later) status=([0-9]+)\Z")
@@ -101,11 +102,11 @@ def read_startup_errno_receipt(root: Path) -> native_shadow_receipt.Receipt:
             raise native_shadow_receipt.ReceiptError(f"{RUNNER}: unreadable {product}: {error}") from error
     static_manifest = metadata["input-static-manifest"]
     dynamic_manifest = metadata["input-dynamic-manifest"]
-    _require(isinstance(static_manifest, dict) and static_manifest.get("allocator_backend") == "native-shadow",
-             "input-static-manifest does not identify a native-shadow product")
+    _require(isinstance(static_manifest, dict) and static_manifest.get("allocator_backend") == "bitmap",
+             "input-static-manifest does not identify a bitmap product")
     _require(isinstance(metadata["input-dynamic-libc-provenance"], dict)
-             and metadata["input-dynamic-libc-provenance"].get("allocator_backend") == "native-shadow",
-             "input-dynamic-libc-provenance does not identify a native-shadow product")
+             and metadata["input-dynamic-libc-provenance"].get("allocator_backend") == "bitmap",
+             "input-dynamic-libc-provenance does not identify a bitmap product")
     installed = static_manifest.get("installed", {})
     static_files = installed.get("files", {}) if isinstance(installed, dict) else {}
     dynamic_files = dynamic_manifest.get("files", {}) if isinstance(dynamic_manifest, dict) else {}
@@ -119,7 +120,7 @@ def read_startup_errno_receipt(root: Path) -> native_shadow_receipt.Receipt:
                  f"static manifest does not identify {source}")
     for source, installed in (
         ("input-dynamic-libc", "usr/lib/libc.so"),
-        ("input-dynamic-loader", "lib/ld-crabc-x86_64.so.1"),
+        ("input-dynamic-loader", f"lib/ld-crabc-{native_arch()['arch']}.so.1"),
         ("input-dynamic-libc-provenance", "share/crabc/libc-shared.provenance.json"),
         ("input-dynamic-loader-provenance", "share/crabc/loader.provenance.json"),
     ):
