@@ -525,17 +525,10 @@ oracle. It does not benchmark a host glibc, allocator implementations in
 isolation, or cross-architecture performance. The resident-memory probe gives
 the process footprint of the selected allocator integration.
 
-Allocator invention remains outside crabc’s scope. The narrowly approved work
-is a provenance-preserving Rust semantic port of fixed mimalloc v3.5.0. Native
-x86-64 work is active under that separate contract; the AArch64 port work is
-paused. These musl–crabc rows are not sufficient evidence for either port: its
-candidate must be compared against the exact pinned C v3.5.0 implementation
-with matching configuration, fixture, artifact, host, and sample provenance.
-The separate contract and difference register live in
-[`compat/allocator/README.md`](../allocator/README.md) and
-[`compat/allocator/known-differences.md`](../allocator/known-differences.md).
-Do not alter this fixture, an allocation policy, or a configuration merely to
-improve a Rust/C comparison.
+The runtime ships crabc's own bitmap allocator, whose origin is recorded in
+[`crabc-allocator/PROVENANCE.md`](../../crabc-allocator/PROVENANCE.md). Do not
+alter this fixture, an allocation policy, or a configuration merely to improve
+a comparison.
 
 The memory probe creates a fresh delegated cgroup-v2 leaf for each lane, moves
 only the probe child into it before `exec`, and reads `memory.peak` after exit.

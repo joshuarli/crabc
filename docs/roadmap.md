@@ -12,7 +12,8 @@ open. The dated sections below retain the decisions and evidence as recorded.
 [CRAB-82](../work/tickets/CRAB-82.json) is P0. Ship the existing native
 Crabc allocator and eliminate musl libc from the maintained fleet's owned
 runtime closures. Both former mimalloc implementations have been removed from
-the tree. Preserve independent test cases during qualification.
+the tree. The pinned C provider remains only as a labelled external comparison
+during qualification. Preserve independent test cases.
 
 Start with XSH and XTTY. Check each link and loaded dependency on both Linux
 architectures, then qualify actual Asterinas consumers and installed recovery.

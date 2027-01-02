@@ -86,6 +86,7 @@ class LinkedSymbolsTests(unittest.TestCase):
             "libc.a[client.o]: __crabc_vector U", "libc.a[client.o]: __crabc_musl_only U",
             "libc.a[vector.o]: __crabc_vector T 0 8", "libc.a[vector.o]: _RNvSecure U",
             "libc.a[secure.o]: _RNvSecure B 0 1", "libc.a[secure.o]: environ U",
+            "libc.a[secure.o]: anon.1f.0.llvm.9 U", "libc.a[text.o]: anon.1f.0.llvm.9 R 0 8",
             "libc.a[malloc.o]: malloc T 0 8", "libc.a[environ.o]: environ B 0 8",
             "libc.a[local.o]: __crabc_musl_only t 0 8",
         )
@@ -97,7 +98,7 @@ class LinkedSymbolsTests(unittest.TestCase):
                 ["bash", "-c", 'set -euo pipefail; . "$1"; private_member_owners libc.a client.o', "bash", str(HELPER)],
                 env={**os.environ, "PATH": f"{directory}:{os.environ['PATH']}"}, text=True, capture_output=True,
             )
-        self.assertEqual((result.returncode, result.stdout.split()), (0, ["vector.o", "secure.o"]), result.stderr)
+        self.assertEqual((result.returncode, result.stdout.split()), (0, ["vector.o", "secure.o", "text.o"]), result.stderr)
 
 
 if __name__ == "__main__":

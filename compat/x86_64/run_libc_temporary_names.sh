@@ -2,12 +2,9 @@
 # Native Linux/x86-64 opt-in crabc-libc temporary-name evidence.
 #
 # Pinned musl 1.2.6 first executes the project-header tmpnam/tempnam fixture.
-# The candidate then composes the x86-temporary-names object over the already
-# verified x86-allocator-string-duplication closure.  This deliberately is a
-# mixed-runtime differential: pinned musl retains startup and process support
-# outside the staged runtime, but it must not supply a pinned-musl
-# temporary-name implementation, strdup/strndup, or allocator object to the
-# candidate link.
+# The feature archive may add only those two names. The candidate is the
+# source-sealed owned static product with the native allocator and its own
+# startup, so pinned musl supplies nothing to its link.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/source_runtime_libc.sh"
 
@@ -29,38 +26,6 @@ fail() {
 
 require_tool() {
     command -v "$1" >/dev/null 2>&1 || fail "requires $1"
-}
-
-archive_member_for_symbol() {
-    local archive_path="$1"
-    local symbol="$2"
-
-    nm -A --defined-only "$archive_path" |
-        awk -v symbol="$symbol" '
-            $NF == symbol {
-                member = $1
-                sub(/^.*\.a:/, "", member)
-                sub(/:.*$/, "", member)
-                print member
-            }
-        ' |
-        LC_ALL=C sort -u
-}
-
-archive_member_for_demangled_symbol() {
-    local archive_path="$1"
-    local symbol="$2"
-
-    nm -A --defined-only --demangle "$archive_path" |
-        awk -v symbol="$symbol" '
-            $NF == symbol {
-                member = $1
-                sub(/^.*\.a:/, "", member)
-                sub(/:.*$/, "", member)
-                print member
-            }
-        ' |
-        LC_ALL=C sort -u
 }
 
 collect_public_callable_surface() {
@@ -286,7 +251,8 @@ baseline_target="$work_dir/cargo-baseline"
 featured_target="$work_dir/cargo-featured"
 baseline_archive="$baseline_target/x86_64-unknown-linux-musl/debug/libc.a"
 featured_archive="$featured_target/x86_64-unknown-linux-musl/debug/libc.a"
-selected_archive="$work_dir/libcrabc-temporary-names.a"
+product="$work_dir/static-product"
+product_archive="$product/usr/lib/libc.a"
 reference="$work_dir/musl-temporary-names-reference"
 candidate="$work_dir/crabc-temporary-names-candidate"
 header_trace="$work_dir/header-trace"
@@ -344,103 +310,35 @@ for symbol in tmpnam tempnam strdup strndup \
         fail "feature archive does not define $symbol"
 done
 
-mapfile -t tmpnam_members < <(
-    archive_member_for_symbol "$featured_archive" tmpnam
-)
-mapfile -t tempnam_members < <(archive_member_for_symbol "$featured_archive" tempnam)
-mapfile -t temp_name_random_members < <(
-    archive_member_for_demangled_symbol "$featured_archive" \
-        c::x86_64_static_c_abi::temp_name_random::randomize_suffix
-)
-mapfile -t raw_syscall_members < <(
-    archive_member_for_demangled_symbol "$featured_archive" \
-        c::x86_64_static_c_abi::raw_syscall::syscall3
-)
-mapfile -t strdup_members < <(
-    archive_member_for_symbol "$featured_archive" \
-        strdup
-)
-mapfile -t strndup_members < <(archive_member_for_symbol "$featured_archive" strndup)
-mapfile -t allocator_members < <(
-    archive_member_for_symbol "$featured_archive" free
-)
-mapfile -t errno_members < <(archive_member_for_symbol "$featured_archive" __errno_location)
-mapfile -t memcpy_members < <(archive_member_for_symbol "$featured_archive" memcpy)
-mapfile -t memset_members < <(archive_member_for_symbol "$featured_archive" memset)
-mapfile -t strlen_members < <(archive_member_for_symbol "$featured_archive" strlen)
-mapfile -t backend_members < <(ar t "$featured_archive" | grep -- '-static\.o$')
+# Verify that the owned product's Cargo closure really selects this client.
+python3 -B - "$ROOT_DIR/libc/Cargo.toml" "$FEATURE" <<'PYFEATURE'
+import sys, tomllib
+with open(sys.argv[1], "rb") as stream:
+    features = tomllib.load(stream)["features"]
+selected, pending = set(), ["x86-owned-static-runtime"]
+while pending:
+    name = pending.pop()
+    if name not in selected:
+        selected.add(name)
+        pending.extend(features.get(name, []))
+assert sys.argv[2] in selected
+PYFEATURE
+python3 -B "$ROOT_DIR/scripts/build_x86_64_owned_sysroot.py" --output "$product" >"$work_dir/build.log"
+PYTHONPATH="$ROOT_DIR/compat/x86_64" python3 -B -c \
+    'import sys; from pathlib import Path; import owned_posix_product_evidence as p; p._validate_static_product(Path(sys.argv[1]))' "$product"
+"$product/bin/crabc-cc" -std=c11 -D_GNU_SOURCE -fno-builtin -fno-stack-protector \
+    -c compat/x86_64/libc_temporary_names_probe.c -o "$work_dir/probe.o"
+mold -static --no-dynamic-linker --no-undefined --eh-frame-hdr --gc-sections \
+    -z relro -z now -e _start -Map "$link_map" \
+    "$product/usr/lib/crt1.o" "$product/usr/lib/crti.o" "$work_dir/probe.o" \
+    "$product_archive" "$product/usr/lib/libcrabc-builtins.a" "$product/usr/lib/crtn.o" -o "$candidate"
 
-[ "${#tmpnam_members[@]}" -eq 1 ] ||
-    fail "temporary-name provider must have exactly one crate object owner"
-[ "${#tempnam_members[@]}" -eq 1 ] ||
-    fail "each temporary-name entry must have exactly one crate object owner"
-[ "${tmpnam_members[0]}" = "${tempnam_members[0]}" ] ||
-    fail "tmpnam and tempnam must share one owner"
-# The optimizer may inline these private helpers into every caller; an
-# out-of-line copy must still have exactly one crate object owner.
-[ "${#temp_name_random_members[@]}" -le 1 ] ||
-    fail "temporary-name suffix helper has more than one crate object owner"
-[ "${#raw_syscall_members[@]}" -le 1 ] ||
-    fail "temporary-name raw readlink helper has more than one crate object owner"
-[ "${#strdup_members[@]}" -eq 1 ] && \
-    [ "${#strndup_members[@]}" -eq 1 ] ||
-    fail "allocator string-duplication closure has ambiguous ownership"
-[ "${strdup_members[0]}" = "${strndup_members[0]}" ] ||
-    fail "strdup/strndup must share their existing allocation-client owner"
-[ "${#allocator_members[@]}" -eq 1 ] ||
-    fail "allocator wrapper must have exactly one crate object owner"
-[ "${#errno_members[@]}" -eq 1 ] ||
-    fail "errno must have exactly one crate object owner"
-[ "${#memcpy_members[@]}" -eq 1 ] && [ "${#memset_members[@]}" -eq 1 ] ||
-    fail "temporary-name byte-copy dependencies must have singular crate ownership"
-[ "${memcpy_members[0]}" = "${memset_members[0]}" ] ||
-    fail "memcpy and memset must retain their existing common crate owner"
-[ "${#strlen_members[@]}" -eq 1 ] ||
-    fail "temporary-name string-length dependency must have one crate object owner"
-[ "${#backend_members[@]}" -eq 1 ] ||
-    fail "allocator backend must have exactly one bundled static object"
-for dependency_member in "${temp_name_random_members[@]}" \
-    "${raw_syscall_members[@]}" "${strdup_members[0]}" \
-    "${allocator_members[0]}" "${errno_members[0]}"; do
-    [ "${tmpnam_members[0]}" != "$dependency_member" ] ||
-        fail "temporary-name owner unexpectedly shares a closure dependency object"
-done
-
-mapfile -t private_members < <(
-    private_member_owners "$featured_archive" "${tmpnam_members[0]}" \
-        "${temp_name_random_members[@]}" "${raw_syscall_members[@]}" \
-        "${strdup_members[0]}" "${allocator_members[0]}" \
-        "${errno_members[0]}" "${memcpy_members[0]}" \
-        "${strlen_members[0]}" "${backend_members[0]}"
-)
-mkdir "$work_dir/selected-members"
-(
-    cd "$work_dir/selected-members"
-    ar x "$featured_archive" "${tmpnam_members[0]}" \
-        "${temp_name_random_members[@]}" "${raw_syscall_members[@]}" \
-        "${strdup_members[0]}" "${allocator_members[0]}" \
-        "${errno_members[0]}" "${memcpy_members[0]}" \
-        "${strlen_members[0]}" "${backend_members[0]}" "${private_members[@]}"
-    ar crs "$selected_archive" "${tmpnam_members[0]}" \
-        "${temp_name_random_members[@]}" "${raw_syscall_members[@]}" \
-        "${strdup_members[0]}" "${allocator_members[0]}" \
-        "${errno_members[0]}" "${memcpy_members[0]}" \
-        "${strlen_members[0]}" "${backend_members[0]}" "${private_members[@]}"
-)
-
-"$ORACLE_CC" -std=c11 -D_GNU_SOURCE \
-    -I"$ROOT_DIR/include" -static -fno-pie -no-pie -fno-builtin \
-    -fno-stack-protector -Wl,-Map,"$link_map" \
-    compat/x86_64/libc_temporary_names_probe.c "$selected_archive" \
-    -o "$candidate"
-
-linked_symbols "$candidate" >"$candidate_symbols"
+linked_symbols "$candidate" "$product_archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
 objdump -d "$candidate" >"$candidate_disassembly"
-for symbol in tmpnam tempnam strdup strndup \
-    malloc free __errno_location; do
+for symbol in tmpnam tempnam strdup malloc free __errno_location; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" ||
         fail "candidate lacks temporary-name closure symbol $symbol"
 done
@@ -452,13 +350,6 @@ for symbol in tmpnam tempnam; do
         END { exit(found ? 0 : 1) }
     ' "$candidate_symbols" ||
         fail "candidate $symbol is not a strong global function"
-done
-for member in "${tmpnam_members[0]}" "${raw_syscall_members[@]}" \
-    "${strdup_members[0]}" \
-    "${allocator_members[0]}" "${errno_members[0]}" "${memcpy_members[0]}" \
-    "${strlen_members[0]}" "${backend_members[0]}"; do
-    grep -Fq "$selected_archive($member)" "$link_map" ||
-        fail "candidate did not select required closure member $member"
 done
 if grep -Eq 'libc\.a\((tmpnam|tempnam|__randname|strdup|strndup|aligned_alloc|calloc|free|malloc|memalign|posix_memalign|realloc|reallocarray|valloc)\.lo\)' \
     "$link_map"; then
