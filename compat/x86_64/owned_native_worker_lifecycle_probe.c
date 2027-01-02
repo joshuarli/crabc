@@ -1,31 +1,17 @@
 /*
  * Installed worker allocator lifecycle against pinned musl 1.2.6.
  *
- * The transcript is identical for every conforming libc. Built against an
- * installed native-shadow product with its scalar lifecycle audit
- * (CRABC_NATIVE_WORKER_AUDIT), the probe also checks the allocator owner:
+ * The installed-product runner compares transcripts with musl. It covers
+ * allocation from worker cleanup handlers and TSD destructors on return,
+ * pthread_exit and cancellation; four destructor passes with allocations
+ * surviving until join; loader diagnostics; failed creation followed by a
+ * successful worker; remote frees; and final-worker exit callbacks. The
+ * `deferred` scenario makes ordinary allocations after the initial task exits.
+ * It does not inject allocation pressure or assert allocation failure.
  *
- *   - a worker's persistent owner is attached before its start routine runs,
- *     before any allocation, and starts no page engine until it allocates;
- *   - cleanup handlers and every TSD destructor iteration run while that
- *     owner is still attached, for return, pthread_exit and cancellation;
- *     after join the owner is gone and libc has released its TLS/control
- *     mappings, one reclaimed descriptor per joined worker;
- *   - all four TSD destructor passes retain their owner; worker-born and
- *     last-pass clients remain live until the joining thread frees them;
- *   - pthread and C11 workers hand loader diagnostics back on normal return
- *     and explicit exit, so the next loader error releases those buffers;
- *   - a refused pthread_create leaves no owner, and creation then succeeds;
- *   - the final worker's ordinary-exit callbacks run on a fresh owner that
- *     has not allocated, never on the finished owner reopened;
- *   - `deferred` (run with the allocator's OS and arena allocation
- *     disallowed) starts a worker whose thread-local-data metadata cannot be
- *     allocated: as in pinned mimalloc's lazy `_mi_thread_init`, the worker
- *     runs without an owner, each of its allocations fails with ENOMEM, and
- *     as the final task its ordinary-exit callbacks run the same way.
- *
- * Allocation refusal with later valid use, and remote frees of live and
- * exited workers' blocks in every size class, run in both builds.
+ * The historical CRABC_NATIVE_WORKER_AUDIT instrumentation below is not
+ * selected by the bitmap runner. Its owner, page, descriptor and deferred
+ * attachment assertions are therefore not part of the installed-product pass.
  */
 #define _GNU_SOURCE
 #include <dlfcn.h>
