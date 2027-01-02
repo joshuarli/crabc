@@ -984,11 +984,9 @@ def validate_link_trace(
     direct CRT objects, selected ``libc.a`` members, and the caller objects
     must all appear, and nothing else may appear.
 
-    linker traces an archive only when it extracts a member.  ``libc.a`` always
-    supplies the CRT's startup entry.  The owned compiler-helper archive is
-    admitted but conditional: accepted-C mimalloc references
-    ``__popcountdi2``, whereas the Rust-only native-shadow ``libc.a``
-    references no helper, so a helper-free application extracts nothing.
+    The linker traces an archive only when it extracts a member. ``libc.a``
+    always supplies the CRT's startup entry. The owned compiler-helper archive
+    is admitted but conditional: a helper-free link extracts nothing.
     """
 
     require_regular(trace_path, "link trace")

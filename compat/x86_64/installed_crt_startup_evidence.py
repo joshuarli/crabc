@@ -228,14 +228,7 @@ def require_array_bounds(start,end,section):
     else:require(start==int(section['address'],16) and end-start==int(section['size'],16) and section['alignment']>=8,'linker array does not match defining section')
 
 def array_entry_names(mode,variant,kind):
-    names=[] if variant=='empty' else [{'preinit':'p','init':'i','fini':'f'}[kind]]
-    # The source-owned finalizer remains in the static image even when the
-    # application contributes no arrays. The allocator initializer is lazy and
-    # has no array entry; no allocator-body claim is inferred from this exact
-    # slot/source-object placement.
-    if mode in ('static','static-pie') and kind=='fini':
-        names.append('__crabc_x86_owned_mimalloc_process_finalizer')
-    return names
+    return [] if variant=='empty' else [{'preinit':'p','init':'i','fini':'f'}[kind]]
 
 def require_array_entries(mode,variant,kind,start,end,entries):
     names=array_entry_names(mode,variant,kind)
@@ -442,7 +435,7 @@ RUNTIME_SOURCES=('scripts/native_build_tools.py','crt/src/x86_64_startup.rs','cr
     'libc/src/c_abi/x86_64/static_tls.rs','libc/src/c_abi/x86_64/static_startup.rs',
     'libc/src/c_abi/x86_64/conventional_startup_v1.rs','libc/src/c_abi/x86_64/dynamic_main_thread_runtime_v1_lifecycle.rs',
     'libc/src/c_abi/x86_64/owned_dynamic_attachment.rs','libc/src/c_abi/x86_64/loader_tls_runtime_v1.rs',
-    'libc/src/c_abi/x86_64/allocator_mimalloc_lifecycle.rs',
+    'crabc-allocator/abi.rs',
     'ldso/src/x86_64_initial_graph.rs','ldso/src/x86_64_general_relocation.rs','ldso/src/x86_64_general_initial_graph.rs',
     'ldso/src/x86_64_general_initial_lifecycle.rs','ldso/src/x86_64_general_initial_tls_state.rs',
     'libc/src/c_abi/x86_64/dynamic_main_thread_runtime_v1_source_root.rs',
