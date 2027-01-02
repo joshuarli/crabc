@@ -3,9 +3,8 @@
 
 Tool attestation, header provenance and Cargo archive membership classification
 are shared with the static producer. Final shared linkage is separate: every
-member is explicit. The default links only the accepted pinned C mimalloc
-object; explicit native shadow selection links no C allocator.
-Neither selection completes the dynamic product.
+member is explicit. The owned product selects the Crabc Rust bitmap allocator.
+This selection alone does not complete dynamic-product qualification.
 """
 from __future__ import annotations
 
@@ -44,8 +43,8 @@ SHARED_LIBC_DYNAMIC_LIST = ROOT / "libc/src/c_abi/x86_64/owned_dynamic.list"
 # before `src/errno/__errno_location.c` forms its weak alias. GNU ld reduces
 # that alias to LOCAL DEFAULT in musl's shared symbol table. The selected LLD
 # retains HIDDEN instead, so this exact shared-link-only input localizes the
-# one Rust/C allocator seam after objects have resolved it. It is distinct
-# from musl's public dynamic-list and from the fixed C mimalloc list below.
+# one private alias after objects have resolved it. It is distinct from musl's
+# public dynamic-list.
 SHARED_LIBC_ERRNO_PRIVATE_ALIASES = ROOT / "libc/src/c_abi/x86_64/owned_errno_private_aliases.list"
 COMPILER_HELPER_CONTRACT = ROOT / "builtins/x86_64-helper-contract.toml"
 MUSL_1_2_6_DYNAMIC_LIST_SHA256 = "264ae3bf630a7f6d894a51f91f9acae45b89a5f639537353d03af1a04e9da0f9"
@@ -215,11 +214,8 @@ def shared_libc_compiler_helper_root_arguments() -> list[str]:
 def shared_libc_errno_private_aliases(stage: Path) -> dict[str, object]:
     """Materialize the exact LLD localization input for the errno weak alias.
 
-    The archive keeps musl's weak hidden alias so the C allocator object can
-    resolve it. The shared link must first resolve that same object edge, then
-    reduce only this alias to LOCAL DEFAULT. Do not put it in musl's public
-    dynamic-list or the mimalloc version script: those lists have separate
-    provenance and interposition contracts.
+    The shared link reduces only this alias to LOCAL DEFAULT. Do not put it
+    in musl's public dynamic-list, which has a separate interposition contract.
     """
 
     identity = _source_file_identity(
@@ -820,17 +816,16 @@ def build_debug_payload(output: Path, stage: Path, *, allocator_backend: str, li
     library = output / "usr/lib"
     library.mkdir(parents=True)
     headers = common.install_header_tree(output / "usr/include")
-    accepted_c = common.backend_selection(allocator_backend, lifecycle_test_audit) == common.AllocatorBackend.ACCEPTED_C
+    common.backend_selection(allocator_backend, lifecycle_test_audit)
     dynamic_list = shared_libc_dynamic_list()
     errno_policy = shared_libc_errno_private_aliases(stage)
-    allocator_policy = shared_libc_mimalloc_hidden_exports(stage) if accepted_c else {"status": "not-selected-native-shadow"}
+    allocator_policy = {"status": "not-selected-bitmap"}
     rust_private = stage / "libc-rust-private.exports"
     rust_private.write_text("{ local: _R*; _ZN*; };\n")
     libc_command = [str(linker), "-shared", "--hash-style=sysv", "--eh-frame-hdr", "-soname", "libc.so",
                     f"--dynamic-list={SHARED_LIBC_DYNAMIC_LIST}",
                     f"--version-script={rust_private}",
                     f"--version-script={stage / 'libc-errno-private.exports'}",
-                    *([f"--version-script={stage / 'libc-mimalloc-hidden.exports'}"] if accepted_c else []),
                     f"{helper_policy['linker_option']},{private_core.name}", "--gc-sections",
                     *shared_libc_compiler_helper_root_arguments(),
                     "-z", "relro", "-z", "now", "-z", "noexecstack", "-z", "text",
