@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import build_x86_64_owned_sysroot as builder
 
+# The graph test runs Cargo offline on the crates fetched for the pinned image.
+TEST_ENVIRONMENT = 'image'
+
 MANIFEST = tomllib.loads((ROOT / 'libc/Cargo.toml').read_text())
 FEATURES = MANIFEST['features']
 
