@@ -101,6 +101,8 @@ class StartupAllocatorProviderTests(unittest.TestCase):
         self.assertEqual(self.check_provider("bitmap").returncode, 0)
         self.assertEqual(self.check_provider("bitmap", static=False).returncode, 0)
         self.assertNotEqual(self.check_provider("accepted-c").returncode, 0)
+        self.assertNotEqual(self.check_provider("native-shadow", static=False).returncode, 0)
+        self.assertNotEqual(self.check_provider("unknown").returncode, 0)
         self.write_identity(shared="native-shadow")
         self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
         self.write_identity(static="native-shadow")
@@ -112,7 +114,7 @@ class StartupAllocatorProviderTests(unittest.TestCase):
         manifest_path.write_text(json.dumps(manifest))
         self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
 
-    def test_bitmap_rejects_tampering_missing_provider_and_mimalloc(self) -> None:
+    def test_bitmap_rejects_tampering_and_unowned_provider(self) -> None:
         (self.product / "usr/lib/libc.so").write_bytes(b"broken")
         self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
         self.write_identity()
@@ -130,29 +132,6 @@ class StartupAllocatorProviderTests(unittest.TestCase):
                            "void mi_process_attach(void) {}\n")
         self.write_identity()
         self.assertNotEqual(self.check_provider("bitmap").returncode, 0)
-
-    def test_prior_providers_and_unknown_backend(self) -> None:
-        self.write_identity(static="native-shadow")
-        self.assertEqual(self.check_provider("native-shadow").returncode, 0)
-        self.assertNotEqual(self.check_provider("unknown").returncode, 0)
-        self.build_library(
-            "static void * __crabc_x86_owned_mimalloc_process_initializer __attribute__((used)) = (void *)1;\n"
-            "static void * __crabc_x86_owned_mimalloc_process_finalizer __attribute__((used)) = (void *)1;\n"
-        )
-        for backend in ("accepted-c", "pinned-c-evidence", "native"):
-            with self.subTest(backend=backend):
-                self.assertEqual(self.check_provider(backend).returncode, 0)
-        self.build_library(
-            "static void * __crabc_x86_owned_mimalloc_process_initializer __attribute__((used)) = (void *)1;\n"
-            "static void * __crabc_x86_owned_mimalloc_process_finalizer __attribute__((used)) = (void *)1;\n"
-            "void mi_process_attach(void) {}\n"
-        )
-        self.assertNotEqual(self.check_provider("accepted-c").returncode, 0)
-        self.build_library(
-            "static void * __crabc_x86_owned_mimalloc_process_initializer __attribute__((used)) = (void *)1;\n"
-        )
-        self.assertNotEqual(self.check_provider("accepted-c").returncode, 0)
-
 
 class StartupErrnoReceiptTests(unittest.TestCase):
     def setUp(self) -> None:

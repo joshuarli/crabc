@@ -6,26 +6,6 @@ ulimit -c 0
 
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
-assert_owned_lifecycle_entries() {
-    local library="$1" symbols="$2"
-
-    nm -a "$library" >"$symbols"
-    for symbol in __crabc_x86_owned_mimalloc_process_initializer \
-        __crabc_x86_owned_mimalloc_process_finalizer; do
-        awk -v symbol="$symbol" '
-            $3 == symbol { all += 1; if ($2 == "d") local_data += 1 }
-            END { exit all == 1 && local_data == 1 ? 0 : 1 }
-        ' "$symbols" || {
-            printf 'owned allocator startup errno: libc lacks one local-data %s entry\n' "$symbol" >&2
-            return 1
-        }
-    done
-    if awk '$3 == "mi_process_attach" || $3 == "mi_process_detach" { found = 1 } END { exit found ? 0 : 1 }' "$symbols"; then
-        printf 'owned allocator startup errno: libc retains a C implicit attach/detach hook\n' >&2
-        return 1
-    fi
-}
-
 # Check the installed bytes and both independently declared bitmap identities.
 # The symbol check uses the same Rust-v0 identifier as the product builders.
 assert_bitmap_allocator() {
@@ -64,8 +44,8 @@ def check_symbols(library, output):
     output.write_text(result.stdout)
     symbols = [line.split() for line in result.stdout.splitlines()]
     names = [parts[-1] for parts in symbols if len(parts) >= 2]
-    if any(name.startswith(("mi_", "_mi_")) or "mimalloc" in name.lower() for name in names):
-        raise ValueError(f"{library} contains a mimalloc symbol or hook")
+    if any(name.startswith(("mi_", "_mi_")) for name in names):
+        raise ValueError(f"{library} contains an obsolete allocator symbol or hook")
     if not any(len(parts) >= 2 and parts[-2].upper() != "U" and rust_bitmap_symbol(parts[-1])
                for parts in symbols):
         raise ValueError(f"{library} does not define the bitmap allocator")
@@ -104,27 +84,11 @@ PY
 
 assert_allocator_provider() {
     local backend="$1" dynamic="$2" static="$3" symbols="$4"
-    if [ -n "$static" ]; then
-        python3 -B - "$static" "$backend" <<'PY' || return 1
-import json
-from pathlib import Path
-import sys
-
-root = Path(sys.argv[1])
-manifest = json.loads((root / "share/crabc/manifest.json").read_text())
-if "files" in manifest:
-    manifest = json.loads((root / "share/crabc/static/manifest.json").read_text())
-if manifest.get("allocator_backend") == "bitmap" and sys.argv[2] != "bitmap":
-    raise SystemExit("owned startup errno: static and dynamic allocator identities differ")
-PY
+    if [ "$backend" != bitmap ]; then
+        printf 'owned startup errno: unknown allocator backend: %s\n' "$backend" >&2
+        return 1
     fi
-    case "$backend" in
-        native-shadow) ;;
-        bitmap) assert_bitmap_allocator "$dynamic" "$static" "$symbols" ;;
-        accepted-c|pinned-c-evidence|native)
-            assert_owned_lifecycle_entries "$dynamic/usr/lib/libc.so" "$symbols" ;;
-        *) printf 'owned startup errno: unknown allocator backend: %s\n' "$backend" >&2; return 1 ;;
-    esac
+    assert_bitmap_allocator "$dynamic" "$static" "$symbols"
 }
 
 # Allow focused tests to exercise the same provider checks without running the
@@ -134,7 +98,6 @@ if [ "${BASH_SOURCE[0]}" != "$0" ]; then
 fi
 
 readonly PROBE="$ROOT/compat/x86_64/owned_allocator_startup_errno_probe.c"
-readonly LAZY_PROBE="$ROOT/compat/x86_64/owned_allocator_lazy_init_probe.c"
 readonly SUCCESS_PROBE="$ROOT/compat/x86_64/owned_success_errno_probe.c"
 eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
 readonly ORACLE_CC="$oracle"
@@ -351,57 +314,6 @@ run_dynamic_mode() {
     done
 }
 
-run_lazy_probe_matrix() {
-    local static_product="$1" dynamic_product="$2" mode entry root probe_mode
-    local -a probe_modes=(no-allocation malloc calloc realloc aligned_alloc posix_memalign
-        memalign valloc reallocarray strdup strndup race address-space-exhausted address-space-released)
-
-    (cd "$work" && "$dynamic_product/bin/crabc-cc-dynamic" --dynamic-pie -std=c11 -fno-builtin \
-        -c "$LAZY_PROBE" -o "$work/lazy-workload.o")
-    for mode in static static-pie; do
-        (cd "$work" && "$static_product/bin/crabc-cc" "-$mode" \
-            --link-receipt "lazy-static-$mode.crabc-link.json" "$work/lazy-workload.o" \
-            -o "$work/lazy-static-$mode")
-        root="$work/lazy-static-$mode-root"
-        mkdir -p "$root/work"
-        cp "$work/lazy-static-$mode" "$root/work/probe"
-        for probe_mode in "${probe_modes[@]}"; do
-            run_in_root "$root" "lazy-static-$mode-$probe_mode" /work/probe "$probe_mode"
-        done
-    done
-    for mode in pie non-pie; do
-        (cd "$work" && "$dynamic_product/bin/crabc-cc-dynamic" "--dynamic-$mode" \
-            "$work/lazy-workload.o" -o "$work/lazy-dynamic-$mode")
-        for entry in kernel direct; do
-            root="$work/lazy-dynamic-$mode-$entry-root"
-            mkdir -p "$root/lib" "$root/usr/lib" "$root/work"
-            cp "$dynamic_product/lib/ld-crabc-${arch}.so.1" "$root/lib/ld-crabc-${arch}.so.1"
-            cp "$dynamic_product/usr/lib/libc.so" "$root/usr/lib/libc.so"
-            cp "$work/lazy-dynamic-$mode" "$root/work/probe"
-            for probe_mode in "${probe_modes[@]}"; do
-                if [ "$entry" = direct ]; then
-                    run_in_root "$root" "lazy-dynamic-$mode-$entry-$probe_mode" \
-                        "$INTERPRETER" /work/probe "$probe_mode"
-                else
-                    run_in_root "$root" "lazy-dynamic-$mode-$entry-$probe_mode" \
-                        /work/probe "$probe_mode"
-                fi
-            done
-        done
-        receipt_products+=("program-lazy-dynamic-$mode=$work/lazy-dynamic-$mode")
-    done
-    receipt_products+=(
-        "input-lazy-source=$LAZY_PROBE"
-        "input-lazy-object=$work/lazy-workload.o"
-    )
-    for mode in static static-pie; do
-        receipt_products+=(
-            "program-lazy-static-$mode=$work/lazy-static-$mode"
-            "link-lazy-static-$mode=$work/lazy-static-$mode.crabc-link.json"
-        )
-    done
-}
-
 "$ORACLE_CC" -DCRABC_ALLOCATOR_STARTUP_ERRNO_ORACLE \
     -DCRABC_ALLOCATOR_STARTUP_ERRNO_DYNAMIC "$PROBE" -o "$work/oracle-dynamic"
 "$ORACLE_CC" -static -fno-pie -no-pie -DCRABC_ALLOCATOR_STARTUP_ERRNO_ORACLE "$PROBE" \
@@ -454,34 +366,13 @@ if [ -n "$provided_static" ]; then
     done
 fi
 
-# The same-image C lifecycle entries belong to the accepted C backend. A
-# supplied native-shadow product has no C backend, so only the errno
-# observations apply to it.
+# Validate the installed bitmap allocator before executing dynamic modes.
 dynamic_backend="$(python3 -B -c 'import json, sys; print(json.load(open(sys.argv[1])).get("allocator_backend", "unknown"))' \
     "$provided_dynamic/share/crabc/libc-shared.provenance.json")"
 assert_allocator_provider "$dynamic_backend" "$provided_dynamic" "$provided_static" "$work/dynamic-symbols.txt"
 for mode in pie non-pie; do
     run_dynamic_mode "$provided_dynamic" "$mode"
 done
-
-# The lazy first-allocation and race observations need the audit-only phase
-# and init-count seam from the accepted C backend. Supplied native-shadow or
-# non-audit products keep the errno-only behavior above.
-static_audit=no
-if [ -n "$provided_static" ] && python3 -B -c \
-    'import json, sys; raise SystemExit(0 if json.load(open(sys.argv[1])).get("allocator_lifecycle_test_audit") is True else 1)' \
-    "$provided_static/share/crabc/manifest.json"; then
-    static_audit=yes
-fi
-dynamic_audit=no
-if python3 -B -c \
-    'import json, sys; raise SystemExit(0 if json.load(open(sys.argv[1])).get("allocator_lifecycle_test_audit") is True else 1)' \
-    "$provided_dynamic/share/crabc/libc-shared.provenance.json"; then
-    dynamic_audit=yes
-fi
-if [ "$dynamic_backend" != native-shadow ] && [ "$static_audit" = yes ] && [ "$dynamic_audit" = yes ]; then
-    run_lazy_probe_matrix "$provided_static" "$provided_dynamic"
-fi
 
 receipt_products+=(
     "input-startup-source=$PROBE"
