@@ -185,7 +185,7 @@ source_runtime_work="${work_dir#"$ROOT_DIR/.work/x86_64/"}"
 source_runtime_work="$source_runtime_work/source-runtime"
 if ! archive="$(python3 "$source_runtime_helper" build \
     --work "$source_runtime_work" \
-    --features x86-owned-static-runtime-core --print-archive)"; then
+    --features x86-owned-static-runtime --print-archive)"; then
     fail "source-built allocator-basic runtime archive construction failed"
 fi
 source_runtime_receipt="$ROOT_DIR/.work/x86_64/$source_runtime_work/receipt.json"

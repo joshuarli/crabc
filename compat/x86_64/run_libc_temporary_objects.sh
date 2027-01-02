@@ -26,7 +26,7 @@ builtins_archive="$work_dir/libcrabc-builtins.a"
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -fno-builtin -fno-stack-protector \
     "-DFIXTURE_ROOT=\"$work_dir/musl-root\"" \
     "$probe" -o "$reference"
-build_source_runtime_libc "$archive" --features x86-owned-static-runtime-core
+build_source_runtime_libc "$archive" --features x86-owned-static-runtime
 python3 "$ROOT_DIR/builtins/build_x86_64.py" --output "$builtins_archive" \
     >"$work_dir/builtins-build.log"
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_TEMPORARY_OBJECTS_FREESTANDING \

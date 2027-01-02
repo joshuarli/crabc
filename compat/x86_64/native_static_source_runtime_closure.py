@@ -126,7 +126,7 @@ SOURCE_RUNTIME_PROFILES: dict[str, dict[str, object]] = {
         "staticlib_runtime_names": ("core", "compiler_builtins"),
         "libc_externs": SELECTED_STATIC_LIBC_EXTERNS,
     },
-    "x86-owned-static-runtime-core": {
+    "x86-owned-static-runtime": {
         "name": "owned-static-allocator-core",
         "staticlib_runtime_names": ("core", "compiler_builtins"),
         "libc_externs": {

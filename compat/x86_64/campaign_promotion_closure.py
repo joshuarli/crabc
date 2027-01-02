@@ -46,7 +46,7 @@ def validate_bitmap_product(tree: Path, kind: str, provenance: Mapping, *, ar: s
             f'{kind} bitmap product selects lifecycle test instrumentation')
     graph = provenance['dependency_graph']
     packages = graph['packages']
-    feature = 'owned-bitmap-allocator' if kind == 'static' else 'x86-owned-dynamic-bitmap'
+    feature = 'x86-owned-static-runtime' if kind == 'static' else 'x86-owned-dynamic-runtime'
     require(graph.get('target') == common.TARGET and graph.get('features') == [feature]
             and graph.get('edges') == ['normal', 'build']
             and graph.get('bitmap_allocator_selected') is True

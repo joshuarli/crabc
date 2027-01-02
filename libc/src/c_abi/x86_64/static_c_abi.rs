@@ -612,12 +612,6 @@ mod posix_spawnattr_getschedparam;
 #[cfg(not(crabc_x86_dynamic_runtime))]
 #[path = "static_startup.rs"]
 mod static_startup;
-#[cfg(all(
-    feature = "owned-bitmap-allocator",
-    crabc_x86_dynamic_runtime,
-    not(feature = "x86-owned-dynamic-bitmap"),
-))]
-compile_error!("dynamic bitmap allocation requires x86-owned-dynamic-bitmap");
 #[cfg(crabc_x86_dynamic_runtime)]
 #[path = "owned_dynamic_runtime.rs"]
 mod owned_dynamic_runtime;

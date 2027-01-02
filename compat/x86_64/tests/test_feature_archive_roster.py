@@ -61,10 +61,10 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         cargo_features = ROSTER.load_cargo_x86_features()
         rows = ROSTER.load_feature_archive_roster()
 
-        self.assertIn("x86-owned-static-runtime-core", cargo_features)
+        self.assertIn("x86-owned-static-runtime", cargo_features)
         self.assertEqual(
             [item.identifier for item in rows],
-            [name for name in cargo_features if name not in ROSTER.INTERNAL_COMPOSITION_FEATURES],
+            list(cargo_features),
         )
         owned_static = next(item for item in rows if item.identifier == "x86-owned-static-runtime")
         self.assertEqual(owned_static.state, "planned")
@@ -533,66 +533,11 @@ class FeatureArchiveRosterTests(unittest.TestCase):
         self.assertEqual(
             report,
             {
-                "feature_archive_count": 18,
-                "planned_feature_archive_count": 6,
+                "feature_archive_count": 14,
+                "planned_feature_archive_count": 2,
                 "verified_feature_archive_count": 12,
             },
         )
-
-    def test_native_profiles_preserve_callable_sets_without_inheriting_evidence(self) -> None:
-        rows = ROSTER.load_feature_archive_roster()
-        by_id = {row.identifier: row for row in rows}
-        exports = (ROOT / 'compat/x86_64/static_c_abi_exports.txt').read_text().split()
-        for native, c_profile in ROSTER.NATIVE_PROVIDER_PROFILES.items():
-            candidate, provider = by_id[native], by_id[c_profile]
-            self.assertEqual(candidate.provider_profile, c_profile)
-            self.assertEqual(candidate.state, 'planned')
-            self.assertIsNone(candidate.evidence_record)
-            self.assertIsNone(candidate.dispatch_command)
-            expected = ROSTER.selected_baseline_callables(provider, rows, exports)
-            expected.update(provider.additive_callables)
-            expected.update(provider.abi_only_callables)
-            self.assertEqual(ROSTER.selected_baseline_callables(candidate, rows, exports), expected)
-
-    def test_native_profiles_reject_wrong_kind_chains_ownership_and_c_receipts(self) -> None:
-        raw = tomllib.loads((ROOT / 'compat/x86_64/parity.toml').read_text())['feature_archive']
-        features = ROSTER.load_cargo_x86_features()
-        native_id = 'x86-owned-dynamic-bitmap'
-        mutations = [
-            {'provider_profile': 'x86-unknown'},
-            {'provider_profile': 'x86-owned-static-runtime'},
-            {'provider_profile': native_id},
-            {'additive_callables': ['malloc']},
-            {'replacement_callables': ['malloc']},
-            {'abi_only_callables': ['private_native_entry']},
-            {'state': 'verified', 'evidence_record': 'static-c-allocator-wrapper',
-             'dispatch_command': 'libc-allocator-runtime'},
-        ]
-        for mutation in mutations:
-            with self.subTest(mutation=mutation):
-                changed = copy.deepcopy(raw)
-                row = next(row for row in changed if row['id'] == native_id)
-                row.update(mutation)
-                if row['state'] == 'verified':
-                    row.pop('feature_selection_source')
-                with self.assertRaises(ROSTER.FeatureArchiveRosterError):
-                    ROSTER.parse_feature_archive_roster(changed, features)
-        changed = dict(features)
-        changed[native_id] = ()
-        with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, 'source capabilities'):
-            ROSTER.parse_feature_archive_roster(raw, changed)
-
-    def test_dynamic_bitmap_requires_its_own_allocator(self) -> None:
-        raw = tomllib.loads((ROOT / 'compat/x86_64/parity.toml').read_text())['feature_archive']
-        features = ROSTER.load_cargo_x86_features()
-        bitmap = 'x86-owned-dynamic-bitmap'
-        selected = next(row for row in ROSTER.parse_feature_archive_roster(raw, features)
-                        if row.identifier == bitmap)
-        self.assertEqual(selected.provider_profile, 'x86-owned-dynamic-runtime')
-        for alternative in ((), ('x86-owned-static-runtime',), ('owned-bitmap-allocator', 'x86-owned-static-runtime')):
-            with self.subTest(alternative=alternative):
-                with self.assertRaisesRegex(ROSTER.FeatureArchiveRosterError, 'source capabilities'):
-                    ROSTER.parse_feature_archive_roster(raw, {**features, bitmap: alternative})
 
     def test_dependent_feature_requires_its_exact_cargo_baseline(self) -> None:
         cargo_features = {

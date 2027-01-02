@@ -55,7 +55,7 @@ def main() -> None:
         cargo = stage / "cargo"
         run(rustup, "run", static.PINNED_TOOLCHAIN, "cargo", "rustc", "-j2", "--locked", "--offline",
             "-p", "crabc-libc", "--lib", "--release", "--no-default-features",
-            "--features", "owned-bitmap-allocator", "--target", target, "--target-dir", cargo,
+            "--features", "x86-owned-static-runtime", "--target", target, "--target-dir", cargo,
             *static.STATIC_ARCHIVE_PROFILE,
             *(static.TARGET_TLS_CONFIG if x86 else (
                 "--config",

@@ -562,15 +562,8 @@ class HeaderCallableInventoryTests(unittest.TestCase):
             set(planned),
             {
                 "x86-owned-static-runtime", "x86-owned-dynamic-runtime",
-                "x86-owned-static-native-shadow", "x86-owned-dynamic-native-shadow",
-                "x86-owned-dynamic-bitmap", "x86-owned-allocator-lifecycle-test-audit",
             },
         )
-        for feature in (
-            "x86-owned-static-native-shadow", "x86-owned-dynamic-native-shadow",
-            "x86-owned-dynamic-bitmap", "x86-owned-allocator-lifecycle-test-audit",
-        ):
-            self.assertEqual(planned[feature], set())
         # The partition is derived from the ledger roster; spot-check owned members
         # instead of restating the whole generated set.
         for name in ("abort", "asctime", "aio_read", "__fpending", "rand", "srand"):

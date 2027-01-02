@@ -16,17 +16,11 @@ fn x86_runtime_capabilities() {
         && matches!(std::env::var("CARGO_CFG_TARGET_ARCH").as_deref(), Ok("x86_64" | "aarch64"))
         && std::env::var("CARGO_CFG_TARGET_ENDIAN").as_deref() == Ok("little");
     let enabled = |feature| std::env::var_os(feature).is_some();
-    let owned = enabled("CARGO_FEATURE_X86_OWNED_STATIC_RUNTIME")
-        || enabled("CARGO_FEATURE_X86_OWNED_STATIC_RUNTIME_CORE")
-        || enabled("CARGO_FEATURE_OWNED_BITMAP_ALLOCATOR");
-    if enabled("CARGO_FEATURE_X86_OWNED_DYNAMIC_BITMAP") {
-        assert!(selected_x86,
-            "x86-owned-dynamic-bitmap requires little-endian Linux on x86_64 or aarch64");
-    }
+    let owned = enabled("CARGO_FEATURE_X86_OWNED_STATIC_RUNTIME");
     for (cfg, feature) in CAPABILITIES {
         println!("cargo::rustc-check-cfg=cfg({cfg})");
         let capability = if *cfg == "crabc_x86_dynamic_runtime" {
-            enabled(feature) || enabled("CARGO_FEATURE_X86_OWNED_DYNAMIC_BITMAP")
+            enabled(feature)
         } else {
             enabled(feature) || owned
         };

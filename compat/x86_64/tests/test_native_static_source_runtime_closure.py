@@ -233,7 +233,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
                 )
 
     def test_owned_static_core_profile_has_no_native_shadow_externs(self) -> None:
-        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime-core")
+        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime")
 
         self.assertEqual(profile["name"], "owned-static-allocator-core")
         self.assertEqual(
@@ -265,7 +265,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
         self.assertNotIn("crabc_mimalloc", record["all_externs"])
 
     def test_unnamed_feature_sets_derive_their_closure_from_cargo(self) -> None:
-        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime-core,x86-scandir")
+        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime,x86-scandir")
 
         self.assertEqual(profile["name"], "derived-static-c-abi")
         self.assertIsNone(profile["staticlib_runtime_names"])

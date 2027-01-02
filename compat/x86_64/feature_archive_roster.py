@@ -21,14 +21,6 @@ ROOT = Path(__file__).resolve().parents[2]
 CARGO_MANIFEST_PATH = ROOT / "libc" / "Cargo.toml"
 LEDGER_PATH = ROOT / "compat" / "x86_64" / "parity.toml"
 VALID_STATES = {"planned", "verified"}
-# Provider alternatives share symbol ownership. Each needs its own qualification receipts.
-NATIVE_PROVIDER_PROFILES = {
-    "x86-owned-dynamic-bitmap": "x86-owned-dynamic-runtime",
-}
-# This private source-build selector only groups existing C leaves. It has no
-# independent callable archive or frozen capability to add to the parity ledger.
-INTERNAL_COMPOSITION_FEATURES = {"x86-owned-static-runtime-core"}
-
 VALID_ALIAS_BINDINGS = {"weak-same-address"}
 SYMBOL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 COMMAND_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -69,7 +61,6 @@ class FeatureArchive:
     aliases: tuple[ArchiveAlias, ...]
     feature_selection_source: str | None = None
     abi_only_callables: tuple[str, ...] = ()
-    provider_profile: str | None = None
 
 
 @dataclass(frozen=True)
@@ -233,8 +224,6 @@ def parse_feature_archive_roster(
         state = raw.get("state")
         require(state in VALID_STATES, f"{location}.state is invalid")
         expected_keys = set(common_keys)
-        if "provider_profile" in raw:
-            expected_keys.add("provider_profile")
         if "abi_only_callables" in raw:
             expected_keys.add("abi_only_callables")
         if state == "verified":
@@ -342,12 +331,10 @@ def parse_feature_archive_roster(
                 aliases=tuple(aliases),
                 feature_selection_source=feature_selection_source,
                 abi_only_callables=abi_only_callables,
-                provider_profile=raw.get("provider_profile"),
             )
         )
 
-    archive_features = tuple(identifier for identifier in cargo_features
-                             if identifier not in INTERNAL_COMPOSITION_FEATURES)
+    archive_features = tuple(cargo_features)
     require(
         {row.identifier for row in rows} == set(archive_features),
         "feature archive roster must cover every and only x86 archive feature",
@@ -356,27 +343,10 @@ def parse_feature_archive_roster(
         tuple(row.identifier for row in rows) == archive_features,
         "feature archive roster order must match libc Cargo archive feature order",
     )
-    by_id = {row.identifier: row for row in rows}
-    for row in rows:
-        expected_profile = NATIVE_PROVIDER_PROFILES.get(row.identifier)
-        require(row.provider_profile == expected_profile,
-                f"feature archive {row.identifier} has an unknown or mismatched provider profile")
-        if row.provider_profile is not None:
-            require(row.provider_profile in by_id, "native provider profile is absent")
-            provider = by_id[row.provider_profile]
-            require(provider.provider_profile is None, "provider profile chains or cycles are forbidden")
-            require(row.state == "planned" and row.evidence_record is None and row.dispatch_command is None,
-                    "native provider alternatives cannot inherit C qualification or evidence")
-            require(not (row.additive_callables or row.replacement_callables or row.abi_only_callables or row.aliases),
-                    "native provider alternatives cannot duplicate callable ownership")
-            require(set(cargo_features[row.identifier]) == {"owned-bitmap-allocator"},
-                    "native provider source capabilities differ from the callable profile")
     for row in rows:
         enabled_closure = set(feature_closure(row.enabled_features, cargo_features))
         baseline_closure = set(feature_closure(row.baseline_features, cargo_features))
         expected_baseline = enabled_closure - {row.identifier}
-        if row.identifier == "x86-owned-static-runtime":
-            expected_baseline -= INTERNAL_COMPOSITION_FEATURES
         require(
             baseline_closure == expected_baseline,
             f"feature archive {row.identifier} baseline does not match its Cargo feature dependency closure",
@@ -410,8 +380,6 @@ def selected_baseline_callables(
     by_id = {row.identifier: row for row in rows}
     selected = set(static_exports)
     pending = list(archive.baseline_features)
-    if archive.provider_profile is not None:
-        pending.append(archive.provider_profile)
     visited: set[str] = set()
     while pending:
         identifier = pending.pop()
@@ -423,8 +391,6 @@ def selected_baseline_callables(
         selected.update(dependency.additive_callables)
         selected.update(dependency.abi_only_callables)
         pending.extend(dependency.baseline_features)
-        if dependency.provider_profile is not None:
-            pending.append(dependency.provider_profile)
     return selected
 
 

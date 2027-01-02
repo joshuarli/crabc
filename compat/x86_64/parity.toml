@@ -19354,18 +19354,6 @@ aliases = [
 ]
 
 [[feature_archive]]
-id = "x86-owned-dynamic-bitmap"
-state = "planned"
-runner = "compat/x86_64/run_materialized_dynamic_sysroot.sh"
-feature_selection_source = "scripts/build_x86_64_owned_dynamic_sysroot.py"
-provider_profile = "x86-owned-dynamic-runtime"
-baseline_features = []
-enabled_features = ["x86-owned-dynamic-bitmap"]
-additive_callables = []
-replacement_callables = []
-aliases = []
-
-[[feature_archive]]
 id = "x86-owned-dynamic-runtime"
 state = "planned"
 runner = "compat/x86_64/run_materialized_dynamic_sysroot.sh"

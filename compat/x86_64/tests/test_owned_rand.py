@@ -50,7 +50,7 @@ class OwnedRandContracts(unittest.TestCase):
             gated,
             [{"version": "=0.10.2", "default-features": False, "optional": True}],
         )
-        self.assertIn("dep:rand_pcg", manifest["features"]["x86-owned-static-runtime-core"])
+        self.assertIn("dep:rand_pcg", manifest["features"]["x86-owned-static-runtime"])
         lock = tomllib.loads(LOCK.read_text(encoding="utf-8"))
         packages = {item["name"]: item for item in lock["package"]}
         self.assertEqual(

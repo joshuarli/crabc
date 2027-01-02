@@ -80,8 +80,7 @@ The runner publishes it atomically after every probe succeeds. It rejects
 existing paths and symlinks, including a competing destination created
 during qualification. Choose a new output name for the next build.
 
-The private libc feature `owned-bitmap-allocator` selects the static core
-by itself. The libc wrappers retain application overrides, errno and output
+The libc feature `x86-owned-static-runtime` selects the static product. The libc wrappers retain application overrides, errno and output
 slot behavior. Static startup publishes the page size before constructors.
 Worker teardown releases its record after TSD destructors. Full prepared
 fork surrounds the raw process copy with the lock hooks. Raw `_Fork`

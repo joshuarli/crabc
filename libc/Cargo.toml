@@ -30,12 +30,7 @@ x86-allocator-string-duplication = ["x86-allocator-runtime"]
 # one foreign-free static final link. The support modules themselves remain
 # gated here so default and older private fixture archives keep their exact
 # contracts.
-x86-owned-static-runtime = ["x86-owned-static-runtime-core"]
-# Static qualification selection for the installed native bitmap product.
-owned-bitmap-allocator = ["x86-owned-static-runtime-core"]
-x86-owned-dynamic-bitmap = ["owned-bitmap-allocator"]
-# Owned runtime source closure shared by the private composition gates.
-x86-owned-static-runtime-core = [
+x86-owned-static-runtime = [
     "x86-allocator-runtime",
     "x86-allocator-observability",
     "x86-allocator-string-duplication",

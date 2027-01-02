@@ -809,7 +809,7 @@ def backend_selection(allocator_backend: str | AllocatorBackend, lifecycle_test_
 
 def static_allocator_feature(allocator_backend: str, lifecycle_test_audit: bool) -> str:
     backend_selection(allocator_backend, lifecycle_test_audit)
-    return "owned-bitmap-allocator"
+    return "x86-owned-static-runtime"
 
 
 def validate_bitmap_archive(llvm_nm: str, library: Path) -> None:

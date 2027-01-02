@@ -84,7 +84,6 @@ if [ "$arch" = x86_64 ]; then
     check -p crabc-libc
     check -p crabc-libc --features x86-owned-static-runtime
     check -p crabc-libc --features x86-owned-dynamic-runtime
-    check -p crabc-libc --features owned-bitmap-allocator
     check -p crabc-ldso --features x86_64-owned-dynamic-runtime
     check -p crabc-core
     check -p crabc-rs

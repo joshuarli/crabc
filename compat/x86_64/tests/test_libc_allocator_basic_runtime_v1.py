@@ -23,16 +23,14 @@ class X86LibcAllocatorBasicRuntimeV1Tests(unittest.TestCase):
         build_script = (ROOT / "libc" / "build.rs").read_text(encoding="utf-8")
 
         full_profile = features["x86-owned-static-runtime"]
-        basic_profile = features.get("x86-owned-static-runtime-core")
-        self.assertIsNotNone(basic_profile, "the allocator-basic candidate needs the owned C runtime core profile")
-        self.assertEqual(full_profile, ["x86-owned-static-runtime-core"])
-        self.assertIn("--features x86-owned-static-runtime-core", runner)
+        self.assertIn("x86-allocator-runtime", full_profile)
+        self.assertIn("--features x86-owned-static-runtime", runner)
         self.assertIn("native_static_source_runtime_closure.py", runner)
         self.assertIn("audit-final-link", runner)
         self.assertIn("builtins/build_x86_64.py", runner)
         self.assertIn("__popcountdi2", runner)
         self.assertIn("--trace-symbol=rust_eh_personality", runner)
-        self.assertIn("CARGO_FEATURE_X86_OWNED_STATIC_RUNTIME_CORE", build_script)
+        self.assertIn("CARGO_FEATURE_X86_OWNED_STATIC_RUNTIME", build_script)
         self.assertIn("libc\\.a\\(alloc-", runner)
         self.assertIn("rust_eh_personality|_Unwind_", runner)
 
@@ -76,7 +74,7 @@ class X86LibcAllocatorBasicRuntimeV1Tests(unittest.TestCase):
         fixture = (
             ROOT / "compat" / "x86_64" / "libc_allocator_basic_runtime_v1_probe.c"
         ).read_text(encoding="utf-8")
-        wrapper = (ROOT / "libc" / "src" / "allocator_mimalloc.rs").read_text(
+        wrapper = (ROOT / "libc" / "src" / "allocator.rs").read_text(
             encoding="utf-8"
         )
         runner = (
@@ -117,7 +115,7 @@ class X86LibcAllocatorBasicRuntimeV1Tests(unittest.TestCase):
             self.assertIn(required, fixture)
 
         for required in (
-            "x86-owned-static-runtime-core",
+            "x86-owned-static-runtime",
             "crt/src/x86_64_${object}.rs",
             "malloc_usable_size",
             "expected_wrapper_symbols",

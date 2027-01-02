@@ -52,18 +52,18 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
 
     def test_bitmap_selection_requires_only_the_bitmap_dependency(self) -> None:
         self.assertEqual(builder.parse_args([]).allocator_backend, "accepted-c")
-        self.assertEqual(builder.static_allocator_feature("bitmap", False), "owned-bitmap-allocator")
+        self.assertEqual(builder.static_allocator_feature("bitmap", False), "x86-owned-static-runtime")
         for packages, accepted in ((b"crabc-libc v1\ncrabc-allocator v1\n", True),
                                    (b"crabc-libc v1\n", False),
                                    (b"crabc-allocator v1\ncrabc-mimalloc v1\n", False),
                                    (b"crabc-allocator v1\nlibmimalloc-sys v1\n", False)):
             with self.subTest(packages=packages), mock.patch.object(builder, "run", return_value=packages):
                 if accepted:
-                    graph = builder.allocator_dependency_graph(["cargo"], "owned-bitmap-allocator", "bitmap", {})
+                    graph = builder.allocator_dependency_graph(["cargo"], "x86-owned-static-runtime", "bitmap", {})
                     self.assertTrue(graph["bitmap_allocator_selected"])
                 else:
                     with self.assertRaises(builder.BuildError):
-                        builder.allocator_dependency_graph(["cargo"], "owned-bitmap-allocator", "bitmap", {})
+                        builder.allocator_dependency_graph(["cargo"], "x86-owned-static-runtime", "bitmap", {})
         with self.assertRaises(builder.BuildError):
             builder.static_allocator_feature("bitmap", True)
         with self.assertRaises(builder.BuildError):
@@ -713,7 +713,7 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
             self.assertIn("-Ztls-model=initial-exec", flags)
             self.assertIn(["-C", "link-dead-code"],
                           [flags[index:index + 2] for index in range(len(flags) - 1)])
-        self.assertIn("owned-bitmap-allocator", commands[1])
+        self.assertIn("x86-owned-static-runtime", commands[1])
         self.assertNotIn(builder.MIMALLOC_LIFECYCLE_RUST_CFG, commands[1])
 
     def test_producer_state_stays_in_checkout_without_changing_pinned_tools(self) -> None:

@@ -25,7 +25,7 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
         scratch = Path(__file__).resolve().parents[2] / '.work/tmp'
         scratch.mkdir(parents=True, exist_ok=True)
         for backend, feature in (
-            (builder.common.AllocatorBackend.BITMAP, 'x86-owned-dynamic-bitmap'),
+            (builder.common.AllocatorBackend.BITMAP, 'x86-owned-dynamic-runtime'),
         ):
             commands = []
             def capture(command, **_):
@@ -111,7 +111,7 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
 
     def test_bitmap_selection_and_mixed_providers(self):
         self.assertIn('bitmap', builder.ALLOCATOR_BACKENDS)
-        self.assertEqual(builder.dynamic_allocator_feature('bitmap', False), 'x86-owned-dynamic-bitmap')
+        self.assertEqual(builder.dynamic_allocator_feature('bitmap', False), 'x86-owned-dynamic-runtime')
         for retired in ('accepted-c', 'native', 'native-shadow'):
             with self.subTest(retired=retired), self.assertRaises(builder.common.BuildError):
                 builder.dynamic_allocator_feature(retired, False)

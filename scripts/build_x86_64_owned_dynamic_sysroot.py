@@ -509,7 +509,7 @@ def dynamic_allocator_feature(allocator_backend: str, lifecycle_test_audit: bool
     except common.BuildError as error:
         raise common.BuildError("unknown dynamic allocator backend") from error
     common.backend_selection(allocator_backend, lifecycle_test_audit)
-    return "x86-owned-dynamic-bitmap"
+    return "x86-owned-dynamic-runtime"
 
 
 def validate_bitmap_symbols(definitions: set[str], imports: set[str]) -> None:

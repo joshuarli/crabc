@@ -211,7 +211,7 @@ class CoreImageDispatchTests(unittest.TestCase):
         result = self.invoke("scripts/lanes/rust-check.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
         runs = [call for call in self.calls() if call[0] == "run"]
-        self.assertEqual(len(runs), 9)
+        self.assertEqual(len(runs), 6)
         self.assertTrue(all(PIN in run and TAG not in run for run in runs))
 
     def test_c_performance_executes_the_current_pin_without_a_tag_override(self) -> None:
