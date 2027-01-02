@@ -7,7 +7,7 @@ retains stdout, stderr, and status before the exact comparison; its timeout
 remains 30 seconds per attempt. The ordinary static workload also retains the sealed
 linker's existing receipt for independent input/output reconstruction.
 
-With no arguments the runner builds current accepted-C static and dynamic
+With no arguments the runner builds current bitmap-allocator static and dynamic
 products. A positional dynamic product runs dynamic PIE and non-PIE through
 both kernel and direct interpreter entry. Supplying
 `--static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT` additionally runs static and

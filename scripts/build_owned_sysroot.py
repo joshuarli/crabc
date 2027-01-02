@@ -68,10 +68,8 @@ RUNTIME_RUSTFLAGS = (
     "link-dead-code",
     "-C",
     "target-feature=-crt-static,-outline-atomics",
-    # The private crabc-mimalloc lifecycle roots are part of libc's startup
-    # image. Rust has no per-static TLS-model annotation, so preserve the
-    # native runtime's initial-exec contract even though this builder replaces
-    # Cargo's config rustflags with its sealed reproducible environment.
+    # This legacy AArch64 builder seals its own initial-exec TLS flags rather
+    # than inheriting Cargo's config rustflags.
     "-Ztls-model=initial-exec",
 )
 RUNTIME_CFLAGS_KEY = "CFLAGS_aarch64_unknown_linux_musl"
@@ -95,10 +93,9 @@ RUNTIME_LIFECYCLE_TLS_FORBIDDEN_FORMS = (
 # Cargo's `staticlib` emitter embeds the target's stock compiler-builtins and
 # its native compiler-rt fallbacks even though the installed C driver owns a
 # separately audited Rust-only helper archive.  The installed libc archive is
-# deliberately reconstructed from the two runtime roots below: crabc's Rust
-# libc object and the current native mimalloc object.  The latter remains the
-# explicitly recorded full-runtime-purity blocker; no compiler-rt member is
-# allowed to cross this archive boundary.
+# reconstructed from two runtime roots below. This legacy AArch64 selection
+# still expects a removed allocator object; it is not a bitmap product builder.
+# No compiler-rt member is allowed to cross this archive boundary.
 LIBC_RUNTIME_MEMBER = re.compile(r"^c\.c\.[0-9a-f]+-cgu\.[0-9]+\.rcgu\.o$")
 NATIVE_ALLOCATOR_MEMBER = re.compile(r"^[0-9a-f]+-static\.o$")
 NATIVE_COMPILER_RT_MEMBER = re.compile(
@@ -305,10 +302,8 @@ def audit_static_runtime_lifecycle_tls(
 ) -> dict[str, object]:
     """Bind the selected static Rust root to the private IE lifecycle TLS.
 
-    Release fat-LTO deliberately merges crabc-mimalloc into libc's one Rust
-    archive member.  Symbol membership alone would not prove that the private
-    pthread lifecycle survived that merge with its required TLS access model.
-    Keep the proof at this exact post-LTO object boundary.
+    This legacy AArch64 audit still looks for the removed allocator's private
+    lifecycle TLS symbol at the post-LTO object boundary.
     """
 
     symbols = run_checked([readelf, "-sW", str(member)], records).decode("utf-8", errors="replace")

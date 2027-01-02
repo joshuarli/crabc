@@ -10,9 +10,9 @@ open. The dated sections below retain the decisions and evidence as recorded.
 ### Native runtime convergence, 2026-12-31
 
 [CRAB-82](../work/tickets/CRAB-82.json) is P0. Ship the existing native
-Crabc allocator and eliminate mimalloc and musl libc from the maintained
-fleet's owned runtime closures. Preserve the pinned C provider as a labelled
-external comparison during qualification, and preserve independent test cases.
+Crabc allocator and eliminate musl libc from the maintained fleet's owned
+runtime closures. Both former mimalloc implementations have been removed from
+the tree. Preserve independent test cases during qualification.
 
 Start with XSH and XTTY. Check each link and loaded dependency on both Linux
 architectures, then qualify actual Asterinas consumers and installed recovery.

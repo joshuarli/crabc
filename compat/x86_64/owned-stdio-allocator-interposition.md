@@ -17,7 +17,7 @@ write through stale lock-list storage after the second stream is closed.
 `owned_static_stdio.rs` owns
 `__crabc_x86_stdio_cabi_{malloc,realloc,free}`. The hidden x86 tails branch to
 the public `malloc`, `realloc`, and `free` PLT entries, rather than permitting
-LLVM to fold a Rust extern spelling into the crate's selected mimalloc wrapper.
+LLVM to fold a Rust extern spelling into the bitmap wrapper in `libc/src/allocator.rs`.
 `fdopen`, `getdelim`, and `fclose` use those exact boundaries.
 `owned_stdio_backends.rs` uses the same three boundaries for FILE records and
 growing byte/wide memory-stream storage. Thus allocation, reallocation, and
@@ -29,7 +29,7 @@ non-PIE drivers, and verifies the executable exports all three interposers. It
 runs each dynamic executable through kernel and direct-interpreter entry in a
 disposable chroot, retaining and comparing status, stdout, and stderr. A
 passing receipt requires all eight runs to exit successfully; closing an
-executable-allocated FILE must not reach mimalloc's private `mi_free`.
+executable-allocated FILE must be released through the executable interposer.
 
 `run_owned_stdio_allocator_interposition.sh [DYNAMIC_SYSROOT]` accepts the
 qualification owner's selected product; without an argument it builds a fresh

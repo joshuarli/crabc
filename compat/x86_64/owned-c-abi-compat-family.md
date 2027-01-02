@@ -38,10 +38,8 @@ used (`require_c_abi_compat_family_admission` in
 `memory.allocator-basic` and `memory.allocator-observability` are proved by
 `owned-native-allocator-policy`, `owned-allocator-override` and
 `owned-native-allocator-dso` on the actual allocator backend selected by the
-cohort. The selected `accepted-c` runtime can qualify these public capabilities
-before the Rust allocator is promoted. Without supplied products, the runners
-keep their native-shadow development builds. Static and dynamic products must
-name the same supported backend. Evidence-only C products cannot qualify.
+cohort. Static and dynamic products must name the same supported backend:
+the Rust bitmap allocator.
 
 All three policy programs remain required: the basic runtime probe,
 observability fixture and public malloc-family size-class probe run unchanged
@@ -51,9 +49,6 @@ Application whole-family and malloc/free/realloc interposition, executable,
 initial-DSO and plugin ownership transfers, binding controls, errno and
 `dlclose` behavior remain required on the same cohort products.
 
-Allocator identity follows installed manifests and provenance. Accepted-C
-provenance must identify the pinned C dependency in both products and cannot
-claim Rust-native source evidence. Rust products additionally require their
-`crabc-mimalloc/UPSTREAM.md` source identity. These public libc capability
-proofs do not qualify Rust-private allocator policy or promote the allocator.
-The independent allocator promotion gate owns those proofs.
+Allocator identity follows installed manifests and provenance for
+`crabc-allocator`. These public libc capability proofs do not by themselves
+qualify all allocator behavior.

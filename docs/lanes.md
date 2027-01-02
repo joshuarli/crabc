@@ -111,10 +111,10 @@ not claims that an area is missing or already complete.
 | Rust consumers and unwinding | `compat/rust-std/`, `compat/lto/`, `unwinder/` | Make the real std/build-std/LTO/unwind consumers pass on owned products; report minimal runtime failures to their implementation owners. | `consumer-rust-std-lto` |
 | Source consumers and integration coverage | `compat/lua/`, `compat/corpus/`, existing ABI/differential matrices | Make selected source/package workloads pass without rewriting them; run independent consumer preparation and review while runtime fixes land. | `lua-static-source-build`, `lua-dynamic-source-build`, `owned-package-corpus` |
 
-The accepted C backend's lifecycle, initialization and wrapper fixes belong to
-the relevant runtime lane. They need a reproducible functional failure or
-missing selected behavior, not an R1–R4 cost report. Do not open a Rust allocator,
-allocator benchmark, native-shadow or promotion lane under this campaign.
+Bitmap allocator lifecycle, initialization and wrapper fixes belong to the
+relevant runtime lane. They need a reproducible functional failure or missing
+selected behavior, not an R1–R4 cost report. Do not open a separate allocator
+benchmark or promotion lane under this campaign.
 
 Keep a reviewer and the integration/check pipeline active as implementations
 arrive; these roles may rotate when the available cap is small. Qualification

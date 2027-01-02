@@ -10,7 +10,6 @@ unchanged.
 This is compatibility state for the C ABI. It does not provide entropy,
 cryptographic randomness, PID/fork reseeding, TLS state, cancellation
 behavior, `errno` effects, an atfork hook, or a general random-number API.
-It does not affect mimalloc's private PRNG.
 
 ## Source and dependency provenance
 

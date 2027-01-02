@@ -28,13 +28,10 @@ dynamic-only boundary and skips static execution. It always retains products,
 objects, compile/header audits, receipts, raw stdout/stderr/status, outputs and
 failure observations, printing `evidence: PATH` on exit.
 
-The accepted-C product resets every current-thread TLS module through the
-existing private v1 loader operation. Native-shadow uses a separate v2 loader
-operation that validates the allocator's live TLS spans, preserves those exact
-bytes, and resets every other current-thread TLS byte. Static executables use
-the same span rule within their combined application/libc TLS image. This
-keeps the timer worker's allocator owner live across callbacks while the
-application's initialized and zero-fill TLS returns to its template.
+Callback cleanup resets the current thread's ELF TLS images with no preserved
+spans, while preserving and restoring `errno`. TCB, DTV, cancellation control,
+and the stack continuation remain live. The application's initialized and
+zero-fill TLS returns to its template.
 The DSO's process-wide visit count continues through each successful close
 and reopen, as pinned musl retains the mapped object. The callback checks that
 both DSO TLS addresses and the thread's DTV pointer stay stable across visits,

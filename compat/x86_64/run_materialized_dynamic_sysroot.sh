@@ -15,7 +15,7 @@ action=full
 allocator_backend=accepted-c
 case_product=
 case_name=
-usage='[--work NEW_DIR [--prepare] [--allocator-backend accepted-c|native-shadow|bitmap] | --resume WORK --next | --resume WORK --case PRODUCT CASE | --resume WORK --finish | --supplied-work WORK]'
+usage='[--work NEW_DIR [--prepare] [--allocator-backend bitmap] | --resume WORK --next | --resume WORK --case PRODUCT CASE | --resume WORK --finish | --supplied-work WORK]'
 case "$#" in
     0) ;;
     2) if [ "$1" = --work ] && [ -n "$2" ]; then

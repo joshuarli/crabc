@@ -27,11 +27,8 @@ Products come from the same current-source cohort the POSIX family matrix
 admits (``owned-posix-static-products`` plus a passing
 ``materialized-dynamic-sysroot`` qualification). ``--development-*``
 products exercise the same path for iteration and never produce a
-qualifying receipt. ``--allocator-evidence native-shadow`` admits a
-development pair only when both products record the native-shadow allocator
-backend (the Rust mimalloc port): its complete passing run is allocator
-promotion evidence and exits successfully, but its receipt is still not a
-qualifying consumer receipt. ``--debug`` uses opt0 development consumers
+qualifying receipt. The legacy allocator-evidence option refers to a removed
+backend and cannot be fulfilled by current products. ``--debug`` uses opt0 development consumers
 for std, dependencies, and valid cleanup/backtrace calls; its selected sections
 can pass independently and never qualify the gate. ``validate_receipt`` is the
 gate's reader.
@@ -1467,8 +1464,7 @@ def parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     gate.add_argument("--dependency-vendor", type=Path, required=True)
     gate.add_argument("--output", type=Path, required=True)
     gate.add_argument("--allocator-evidence", choices=("native-shadow",),
-                      help="with --development-* sysroots recording this allocator backend: a complete passing "
-                           "run is allocator evidence, never a qualifying receipt")
+                      help="legacy option for a removed backend; current products cannot supply it")
     gate.add_argument("--debug", action="store_true",
                       help="opt0 development std/dependency/valid-unwind consumers; never qualification")
     gate.add_argument("--select", action="append", choices=SECTIONS,

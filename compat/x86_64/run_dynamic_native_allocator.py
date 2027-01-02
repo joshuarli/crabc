@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Installed nondefault dynamic allocator ownership and lifecycle comparison.
+"""Replay or produce legacy dynamic allocator lifecycle evidence.
 
-Products must be explicitly built with the scalar lifecycle audit. Native
-phase ordering is proved directly; an optional C product supplies a separate
-comparison. This checks transport/ownership, not full algorithm parity or
-promotion.
+Production expects retired allocator products and cannot use current bitmap
+products. This checks transport/ownership, not algorithm parity or promotion.
 """
 from __future__ import annotations
 
