@@ -53,7 +53,7 @@ class OwnedDynamicPackageTests(unittest.TestCase):
             for relative in ("share/crabc/crt.provenance.json", "share/crabc/loader.provenance.json"):
                 files[relative] = hashlib.sha256((source / relative).read_bytes()).hexdigest()
             provenance_path = source / "share/crabc/libc-shared.provenance.json"
-            provenance_path.write_text(json.dumps({"allocator_backend": "accepted-c"}), encoding="utf-8")
+            provenance_path.write_text(json.dumps({"allocator_backend": "bitmap"}), encoding="utf-8")
             files["share/crabc/libc-shared.provenance.json"] = hashlib.sha256(
                 provenance_path.read_bytes()
             ).hexdigest()
@@ -62,7 +62,7 @@ class OwnedDynamicPackageTests(unittest.TestCase):
                 "schema": "crabc.x86_64-owned-dynamic-materialization/v1",
                 "status": "materialized-unqualified", "source_sha256": "a" * 64,
                 "contracts": {"contract": "b" * 64}, "payload_files": dict(files),
-                "allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": False,
+                "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
                 "allocator_promoted": False, "runtime_v1_published": False,
                 "campaign_complete": False, "public_support": False,
                 "modes": ["dynamic-pie", "dynamic-non-pie", "dynamic-shared-object"],

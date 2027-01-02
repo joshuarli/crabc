@@ -536,14 +536,14 @@ class ValidatedInputProductsTests(unittest.TestCase):
         for label, product in static.items():
             (product / 'share/crabc').mkdir(parents=True)
             (product / 'share/crabc/manifest.json').write_text(json.dumps({
-                'static': label, 'allocator_backend': 'accepted-c'}))
+                'static': label, 'allocator_backend': 'bitmap'}))
         dynamic = {}
         for label in ('installed', 'second', 'extracted'):
             product = self.dynamic_work / label
             (product / 'share/crabc').mkdir(parents=True)
             (product / 'share/crabc/manifest.json').write_text(json.dumps({'dynamic': label}))
             (product / 'share/crabc/dynamic-product-state.json').write_text(json.dumps({
-                'allocator_backend': 'accepted-c'}))
+                'allocator_backend': 'bitmap'}))
             dynamic[label] = product
         self.request = {
             'schema': execution.SCHEMA, 'source_mount': '/workspace',
