@@ -62,6 +62,13 @@ done
 env -i LC_ALL=C TZ=UTC "$reference" \
     || fail "pinned-musl string-duplication reference failed"
 
+# Verify that the owned product's Cargo closure really selects this client.
+python3 -B - "$ROOT_DIR/libc/Cargo.toml" <<'PYFEATURE'
+import sys, tomllib
+with open(sys.argv[1], "rb") as stream:
+    features = tomllib.load(stream)["features"]
+assert "x86-allocator-string-duplication" in features["x86-owned-static-runtime"]
+PYFEATURE
 python3 -B "$ROOT_DIR/scripts/build_x86_64_owned_sysroot.py" --output "$product" >"$work_dir/build.log"
 PYTHONPATH="$ROOT_DIR/compat/x86_64" python3 -B -c \
     'import sys; from pathlib import Path; import owned_posix_product_evidence as p; p._validate_static_product(Path(sys.argv[1]))' "$product"

@@ -44,7 +44,7 @@ negative_scope = "This package owns only the seven caller-owned posix_spawn_file
 expected_transition = "One private verified artifact is added under planned libc.posix-runtime. The coordinator may add the seven-name aggregate evidence and feature archive disposition; no frozen capability state, default static export surface, family status, promotion state, or public-support boundary changes."
 evidence = [
   "pinned-musl/project spawn.h C/C++ declaration and layout matrix",
-  "pinned-musl versus mixed-runtime crabc lifecycle differential",
+  "pinned-musl versus owned bitmap static product lifecycle differential",
   "musl fdop allocation, prepend-link, pathname-copy, invalid-descriptor, and destruction semantics",
   "selected action/allocator archive-member closure with pinned-musl residual runtime",
 ]

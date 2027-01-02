@@ -100,6 +100,13 @@ else
     fail "pinned-musl scandir reference exited $reference_status"
 fi
 
+# Verify that the owned product's Cargo closure really selects this client.
+python3 -B - "$ROOT_DIR/libc/Cargo.toml" <<'PYFEATURE'
+import sys, tomllib
+with open(sys.argv[1], "rb") as stream:
+    features = tomllib.load(stream)["features"]
+assert "x86-scandir" in features["x86-owned-static-runtime"]
+PYFEATURE
 python3 -B "$ROOT_DIR/scripts/build_x86_64_owned_sysroot.py" --output "$product" >"$work_dir/build.log"
 [ -f "$archive" ] || fail "owned static product lacks libc.a"
 PYTHONPATH="$ROOT_DIR/compat/x86_64" python3 -B -c \

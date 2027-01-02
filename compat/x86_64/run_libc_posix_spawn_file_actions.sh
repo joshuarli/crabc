@@ -70,6 +70,17 @@ cmp -s "$expected_stdout" "$reference_stdout" \
     || fail "pinned-musl reference action records differ from expected bytes"
 [ ! -s "$reference_stderr" ] || fail "pinned-musl reference wrote stderr"
 
+# Owned runtime selects the same file-actions provider as this feature.
+python3 -B - "$ROOT_DIR" <<'PYFEATURE'
+from pathlib import Path
+import sys, tomllib
+root = Path(sys.argv[1])
+with (root / "libc/Cargo.toml").open("rb") as stream:
+    features = tomllib.load(stream)["features"]
+assert "x86-allocator-runtime" in features["x86-posix-spawn-file-actions"]
+target = (root / "libc/src/c_abi/x86_64/static_c_abi.rs").read_text()
+assert '#[cfg(any(feature = "x86-posix-spawn-file-actions", crabc_x86_owned_runtime))]' in target
+PYFEATURE
 python3 -B "$ROOT_DIR/scripts/build_x86_64_owned_sysroot.py" --output "$product" >"$work_dir/build.log"
 PYTHONPATH="$ROOT_DIR/compat/x86_64" python3 -B -c \
     'import sys; from pathlib import Path; import owned_posix_product_evidence as p; p._validate_static_product(Path(sys.argv[1]))' "$product"

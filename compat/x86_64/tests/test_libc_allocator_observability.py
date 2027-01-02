@@ -35,17 +35,15 @@ class X86LibcAllocatorObservabilityTests(unittest.TestCase):
             ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
         ).read_text(encoding="utf-8")
         shared = (
-            ROOT / "libc" / "src" / "allocator_observability_mimalloc.rs"
+            ROOT / "libc" / "src" / "allocator_observability.rs"
         ).read_text(encoding="utf-8")
         self.assertIn(
             'x86-allocator-observability = ["x86-allocator-runtime"]', manifest
         )
-        self.assertIn('#[cfg(all(\n    crabc_x86_allocator_observability,\n    not(feature = "native-mimalloc-shadow"),\n))]', target)
-        self.assertIn(
-            'include!("../../allocator_observability_mimalloc.rs");', target
-        )
+        self.assertIn('#[cfg(crabc_x86_allocator_observability)]', target)
+        self.assertIn('include!("../../allocator_observability.rs");', target)
         self.assertIn("pub unsafe extern \"C\" fn malloc_usable_size", shared)
-        self.assertIn("mimalloc_c::mi_usable_size(ptr)", shared)
+        self.assertIn("crabc_allocator::abi::malloc_usable_size(ptr.cast_const())", shared)
         self.assertNotIn("#[linkage = \"weak\"]", shared)
 
 if __name__ == "__main__":
