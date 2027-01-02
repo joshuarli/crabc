@@ -23,6 +23,19 @@ def legacy_provider_elf() -> bytes:
         return library.read_bytes()
 
 
+@cache
+def bitmap_archive() -> bytes:
+    """Small real archive exposing a Rust-shaped bitmap provider symbol."""
+    scratch = COMPAT.parents[1] / ".work/tmp"
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="bitmap-fixture.", dir=scratch) as directory:
+        root = Path(directory)
+        (root / "provider.c").write_text("void _RNvC15crabc_allocator8provider(void) {}\n")
+        subprocess.run(["cc", "-c", str(root / "provider.c"), "-o", str(root / "provider.o")], check=True)
+        subprocess.run(["ar", "rcs", str(root / "libc.a"), str(root / "provider.o")], check=True)
+        return (root / "libc.a").read_bytes()
+
+
 def seed_product_inputs(checkout: Path) -> None:
     """Copy the product inputs outside the product trees into a fixture checkout."""
 

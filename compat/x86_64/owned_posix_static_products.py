@@ -101,16 +101,14 @@ def product_paths(work: Path) -> dict[str, Path]:
             "extracted": work / "products/extracted" / package.ARCHIVE_ROOT}
 
 
-def commands(root: Path, work: Path, allocator_backend: str = "bitmap") -> dict[str, list[str]]:
-    """Record the one native allocator selection in reproducible commands."""
-    require(allocator_backend in ALLOCATOR_BACKENDS, "unsupported preparation allocator backend")
+def commands(root: Path, work: Path) -> dict[str, list[str]]:
+    """Record reproducible bitmap-product commands."""
     base = relative(root, work)
     result = {}
     for label in ("primary", "reproduction"):
         result[f"{label}-build"] = [*GUARD, "python3", "-B", PRODUCER, "--output", f"{base}/products/{label}"]
         if native_arch()["arch"] == "aarch64":
             result[f"{label}-build"].extend(("--architecture", "aarch64"))
-        result[f"{label}-build"].extend(("--allocator-backend", allocator_backend))
     for label in ("primary", "reproduction"):
         result[f"{label}-package"] = [*GUARD, "python3", "-B", PACKAGER, "create", "--source",
             f"{base}/products/{label}", "--archive", f"{base}/archives/{label}.tar.xz"]
@@ -179,7 +177,7 @@ def collect(root: Path, work: Path) -> dict:
     allocator_backend = primary_manifest.get("allocator_backend")
     require(type(allocator_backend) is str and allocator_backend in ALLOCATOR_BACKENDS,
             "unsupported or absent preparation allocator backend")
-    expected_commands = commands(root, work, allocator_backend)
+    expected_commands = commands(root, work)
     exact_children(work / "steps", {f"{step}.{suffix}" for step in expected_commands
                    for suffix in ("command.json", "stdout", "stderr", "status")})
     steps = {}
@@ -234,8 +232,7 @@ def collect(root: Path, work: Path) -> dict:
             "products": products, "archives": archives, "steps": steps}
 
 
-def prepare(root: Path, work: Path, allocator_backend: str = "bitmap") -> Path:
-    require(allocator_backend in ALLOCATOR_BACKENDS, "unsupported preparation allocator backend")
+def prepare(root: Path, work: Path) -> Path:
     work = physical(root, work)
     source = source_seal.seal(root)
     require(not work.exists(), "preparation requires a fresh run directory")
@@ -244,7 +241,7 @@ def prepare(root: Path, work: Path, allocator_backend: str = "bitmap") -> Path:
         (work / name).mkdir()
     write_new(work / "source-before.json", source)
     try:
-        for step, command in commands(root, work, allocator_backend).items():
+        for step, command in commands(root, work).items():
             run_step(root, work, step, command)
     finally:
         # Even a failed producer leaves its command/status/log files. A dirty
@@ -275,13 +272,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("prepare", "validate"))
     parser.add_argument("path", type=Path)
-    parser.add_argument("--allocator-backend", choices=ALLOCATOR_BACKENDS)
     args = parser.parse_args()
     try:
         if args.command == "prepare":
-            print(prepare(ROOT, args.path, args.allocator_backend or "bitmap"))
+            print(prepare(ROOT, args.path))
         else:
-            require(args.allocator_backend is None, "allocator backend is selected by the sealed product manifest")
             validate_receipt(ROOT, args.path)
             print("owned POSIX static preparation: valid; runtime unqualified")
     except (PreparationError, package.PackageError, source_seal.SourceSealError, OSError, ValueError,
