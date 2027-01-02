@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prove the owned same-image mimalloc callback preserves application errno,
+# Prove owned allocator startup preserves application errno,
 # and that errno after successful libc calls matches pinned musl.
 set -euo pipefail
 ulimit -c 0
@@ -16,12 +16,12 @@ assert_owned_lifecycle_entries() {
             $3 == symbol { all += 1; if ($2 == "d") local_data += 1 }
             END { exit all == 1 && local_data == 1 ? 0 : 1 }
         ' "$symbols" || {
-            printf 'owned mimalloc startup errno: libc lacks one local-data %s entry\n' "$symbol" >&2
+            printf 'owned allocator startup errno: libc lacks one local-data %s entry\n' "$symbol" >&2
             return 1
         }
     done
     if awk '$3 == "mi_process_attach" || $3 == "mi_process_detach" { found = 1 } END { exit found ? 0 : 1 }' "$symbols"; then
-        printf 'owned mimalloc startup errno: libc retains a C implicit attach/detach hook\n' >&2
+        printf 'owned allocator startup errno: libc retains a C implicit attach/detach hook\n' >&2
         return 1
     fi
 }
@@ -177,17 +177,17 @@ import sys
 
 root, temporary, static, dynamic = map(Path, sys.argv[1:])
 if not temporary.is_dir() or temporary.resolve() != temporary or not temporary.is_relative_to(root / '.work'):
-    raise SystemExit('owned mimalloc startup errno TMPDIR must be a physical checkout .work directory')
+    raise SystemExit('owned allocator startup errno TMPDIR must be a physical checkout .work directory')
 for product, description in ((static, 'static product'), (dynamic, 'dynamic product')):
     if str(product) != '.' and (not product.is_dir() or not product.is_relative_to(root / '.work')):
-        raise SystemExit(f'owned mimalloc startup errno {description} must be a checkout .work directory')
+        raise SystemExit(f'owned allocator startup errno {description} must be a checkout .work directory')
 PY
 
-readonly work="$(mktemp -d "$TMPDIR/owned-mimalloc-startup-errno.XXXXXX")"
+readonly work="$(mktemp -d "$TMPDIR/owned-allocator-startup-errno.XXXXXX")"
 chmod a+rx "$work"
-printf 'owned mimalloc startup errno evidence: %s\n' "$work"
+printf 'owned allocator startup errno evidence: %s\n' "$work"
 
-readonly receipt_runner=owned-mimalloc-startup-errno
+readonly receipt_runner=owned-allocator-startup-errno
 rm -rf "$ROOT/.work/x86_64/reports/native-shadow/$receipt_runner/latest"
 receipt_cases=()
 receipt_products=()
@@ -216,11 +216,11 @@ publish_receipt() {
             --parameter "DYNAMIC_SUPPLIED=$dynamic_supplied")
         python3 -B "$ROOT/compat/x86_64/native_shadow_receipt.py" write "${arguments[@]}" || status=1
         if [ "$status" -eq 0 ] && [ "$canonical" = yes ]; then
-            python3 -B "$ROOT/compat/x86_64/owned_mimalloc_startup_errno_receipt.py" || status=1
+            python3 -B "$ROOT/compat/x86_64/owned_allocator_startup_errno_receipt.py" || status=1
         fi
     fi
     if [ "$status" -eq 0 ]; then
-        printf 'owned mimalloc startup errno: PASS (musl reference; static preinit and dynamic constructor first allocations; constructor and main errno; supplied static ET_EXEC/static-PIE when present; dynamic PIE/non-PIE through kernel and direct loader entry in isolated chroots; retained stdout/stderr/status evidence; errno after successful libc calls, first and warmed, matches the musl transcript in every mode and entry); evidence: %s\n' "$work"
+        printf 'owned allocator startup errno: PASS (musl reference; static preinit and dynamic constructor first allocations; constructor and main errno; supplied static ET_EXEC/static-PIE when present; dynamic PIE/non-PIE through kernel and direct loader entry in isolated chroots; retained stdout/stderr/status evidence; errno after successful libc calls, first and warmed, matches the musl transcript in every mode and entry); evidence: %s\n' "$work"
     fi
     exit "$status"
 }

@@ -19,7 +19,7 @@ import native_shadow_receipt
 from native_arch import native_arch
 
 
-RUNNER = "owned-mimalloc-startup-errno"
+RUNNER = "owned-allocator-startup-errno"
 ROOT = Path(__file__).resolve().parents[2]
 MODES = (
     "oracle-static", "oracle-dynamic", "static-static", "static-static-pie",

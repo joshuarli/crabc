@@ -336,7 +336,7 @@ never allocates performs no allocator work at startup: allocator probes of
 `/proc/sys/vm/overcommit_memory` or sysfs can otherwise leave `ENOENT` in an
 intentionally empty chroot. The builder rejects a missing or duplicate C/Rust
 profile or lifecycle entry and attests the resulting profile in libc
-provenance. `compat/x86_64/run_owned_mimalloc_startup_errno.sh` runs the musl
+provenance. `compat/x86_64/run_owned_allocator_startup_errno.sh` runs the musl
 reference and proves a preinit allocation, a user-constructor allocation, and
 main retain the sentinel through kernel and direct-loader entry to owned
 dynamic PIE/non-PIE images. Each

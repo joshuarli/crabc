@@ -77,5 +77,5 @@ python3 -B "$ROOT/compat/x86_64/owned_mimalloc_export_visibility.py" \
 # interposition edge and the owned mimalloc lifecycle, rather than inventing
 # a replacement behavioral probe for a link-visibility-only change.
 bash "$ROOT/compat/x86_64/run_owned_c_allocation_interposition.sh" "$work/dynamic"
-bash "$ROOT/compat/x86_64/run_owned_mimalloc_startup_errno.sh" "$work/dynamic"
+bash "$ROOT/compat/x86_64/run_owned_allocator_startup_errno.sh" "$work/dynamic"
 printf 'owned mimalloc export visibility: PASS (exact 424 shared-only names; static provider retained; allocator interposition and lifecycle components passed); evidence: %s\n' "$work"

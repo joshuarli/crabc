@@ -16,13 +16,13 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "compat/x86_64"))
 import native_shadow_receipt as receipt
 from native_arch import native_arch
-from owned_mimalloc_startup_errno_receipt import read_startup_errno_receipt
+from owned_allocator_startup_errno_receipt import read_startup_errno_receipt
 
 
 ARCH = native_arch()
 ARCH_FORMAT = "aarch64" if ARCH["arch"] == "aarch64" else "x86-64"
-RUNNER = "owned-mimalloc-startup-errno"
-RUNNER_SCRIPT = ROOT / "compat/x86_64/run_owned_mimalloc_startup_errno.sh"
+RUNNER = "owned-allocator-startup-errno"
+RUNNER_SCRIPT = ROOT / "compat/x86_64/run_owned_allocator_startup_errno.sh"
 MODES = (
     "oracle-static", "oracle-dynamic", "static-static", "static-static-pie",
     "dynamic-pie-kernel", "dynamic-pie-direct",

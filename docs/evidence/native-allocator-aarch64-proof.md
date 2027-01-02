@@ -22,7 +22,7 @@ scripts/lanes/rust-check.sh python3 -B crabc-allocator/check_static.py
 scripts/lanes/rust-check.sh bash compat/x86_64/run_owned_native_allocator_fork.sh --static-sysroot /workspace/.work/aarch64/cutover-static /workspace/.work/aarch64/cutover-dynamic
 scripts/lanes/rust-check.sh bash compat/x86_64/run_owned_native_worker_lifecycle.sh --static-sysroot /workspace/.work/aarch64/cutover-static /workspace/.work/aarch64/cutover-dynamic
 scripts/lanes/rust-check.sh bash compat/x86_64/run_owned_atfork_registry.sh --static-sysroot /workspace/.work/aarch64/cutover-static /workspace/.work/aarch64/cutover-dynamic
-scripts/lanes/rust-check.sh bash compat/x86_64/run_owned_mimalloc_startup_errno.sh --static-sysroot /workspace/.work/aarch64/cutover-static /workspace/.work/aarch64/cutover-dynamic
+scripts/lanes/rust-check.sh bash compat/x86_64/run_owned_allocator_startup_errno.sh --static-sysroot /workspace/.work/aarch64/cutover-static /workspace/.work/aarch64/cutover-dynamic
 scripts/lanes/rust-check.sh bash compat/x86_64/run_owned_allocator_data_limit.sh --static-sysroot /workspace/.work/aarch64/cutover-static
 ```
 

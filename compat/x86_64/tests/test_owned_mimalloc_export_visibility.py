@@ -231,7 +231,7 @@ class OwnedMimallocExportVisibilityTests(unittest.TestCase):
             "build_x86_64_owned_dynamic_sysroot.py",
             "owned_mimalloc_export_visibility.py",
             "run_owned_c_allocation_interposition.sh",
-            "run_owned_mimalloc_startup_errno.sh",
+            "run_owned_allocator_startup_errno.sh",
             "PRECHANGE_ABI_REPORT PRECHANGE_LIBC_SO",
         ):
             self.assertIn(required, runner)

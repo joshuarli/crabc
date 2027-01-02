@@ -100,7 +100,7 @@ CASES = {
     "error-reporting": ("run_owned_error_reporting.sh", None),
     "c-allocation-interposition": ("run_owned_c_allocation_interposition.sh", None),
     "stdio-allocator-interposition": ("run_owned_stdio_allocator_interposition.sh", None),
-    "mimalloc-startup-errno": ("run_owned_mimalloc_startup_errno.sh", None),
+    "allocator-startup-errno": ("run_owned_allocator_startup_errno.sh", None),
     "pty": ("run_owned_pty.sh", None),
     "passwd": ("run_owned_passwd.sh", None),
     "account-files": ("run_owned_account_files.sh", None),

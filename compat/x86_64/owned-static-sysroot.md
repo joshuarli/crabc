@@ -126,7 +126,7 @@ single-threaded program that never allocates performs no allocator work at
 startup. The builder
 rejects either half of the pair, a duplicate Rust entry, or a backend object
 that still carries a C lifecycle hook, then records the profile in allocator
-provenance. `compat/x86_64/run_owned_mimalloc_startup_errno.sh` compares musl
+provenance. `compat/x86_64/run_owned_allocator_startup_errno.sh` compares musl
 and proves preinit, application-constructor, and main allocations preserve an
 errno sentinel in static `ET_EXEC` and static-PIE, as well as the dynamic
 product's PIE and non-PIE modes through kernel and direct-loader entry.
