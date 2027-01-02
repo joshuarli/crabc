@@ -88,8 +88,8 @@ class PolicyReceiptTests(unittest.TestCase):
             source = self.root / relative
             source.parent.mkdir(parents=True, exist_ok=True)
             source.write_text(f"int {program}(void) {{ return 0; }}\n")
-        upstream = self.root / "crabc-mimalloc/UPSTREAM.md"
-        upstream.parent.mkdir()
+        upstream = self.root / "crabc-allocator/PROVENANCE.md"
+        upstream.parent.mkdir(exist_ok=True)
         upstream.write_text("fixed upstream allocator\n")
         product_fixture.seed_product_inputs(self.root)
         subprocess.run(("git", "add", "."), cwd=self.root, check=True)
@@ -105,7 +105,7 @@ class PolicyReceiptTests(unittest.TestCase):
                 bad_archive: bool = False, bad_source_digest: bool = False,
                 wrong_elf_mode: bool = False, bad_link_input: bool = False,
                 bad_dynamic_input: bool = False, bad_oracle_compiler: bool = False,
-                bad_probe_source: bool = False, backend: str = "native-shadow",
+                bad_probe_source: bool = False, backend: str = "bitmap",
                 dynamic_backend: str | None = None, native_identity: bool | None = None,
                 bad_accepted_pin: bool = False) -> Path:
         files: dict[str, Path] = {}
@@ -135,22 +135,20 @@ class PolicyReceiptTests(unittest.TestCase):
         product("static-libc-archive", b"archive")
         product("dynamic-libc", b"shared-libc")
         product("dynamic-loader", b"loader")
-        upstream_hash = digest(self.root / "crabc-mimalloc/UPSTREAM.md")
-        native_identity = backend in allocator.products.NATIVE_ALLOCATOR_BACKENDS if native_identity is None else native_identity
-        pin = dict(allocator.products.C_ALLOCATOR_PIN)
+        upstream_hash = digest(self.root / "crabc-allocator/PROVENANCE.md")
+        native_identity = True if native_identity is None else native_identity
+        identity = {"path": "crabc-allocator/PROVENANCE.md", "sha256": upstream_hash}
         if bad_accepted_pin:
-            pin["archive_sha256"] = "0" * 64
-        accepted = {"upstream": pin, "member_sha256": "a" * 64,
-                    "source_and_header_sha256": {"mimalloc-3.5.0/src/static.c": "b" * 64}}
+            identity["sha256"] = "0" * 64
         product("static-libc-provenance", json.dumps({
             "archive": {"sha256": "0" * 64 if bad_archive else digest(files["static-libc-archive"])},
-            "allocator_backend": ({"upstream_sha256": upstream_hash} if native_identity else accepted),
+            "allocator_backend": {"implementation": "Crabc Rust bitmap allocator",
+                                  "upstream_sha256": upstream_hash},
         }).encode())
         product("dynamic-libc-provenance", json.dumps({
             "allocator_backend": dynamic_backend or backend,
-            "native_allocator": ({"path": "crabc-mimalloc/UPSTREAM.md", "sha256": upstream_hash}
-                                 if native_identity else None),
-            "accepted_allocator": None if native_identity else accepted,
+            "native_allocator": identity if native_identity else None,
+            "accepted_allocator": None,
         }).encode())
         product("static-manifest", json.dumps({
             "allocator_backend": backend, "installed": {"files": {
@@ -420,31 +418,26 @@ class PolicyReceiptTests(unittest.TestCase):
         self.publish()
         self.assertEqual(len(self.read().cases), 22)
 
-    def test_accepted_c_retains_the_complete_public_policy_matrix(self) -> None:
-        self.publish(backend="accepted-c")
+    def test_bitmap_requires_the_native_source_identity(self) -> None:
+        self.publish()
         self.assertEqual(len(self.read().cases), 22)
-
-    def test_matching_c_products_with_an_unreviewed_pin_are_rejected(self) -> None:
-        self.publish(backend="accepted-c", bad_accepted_pin=True)
-        with self.assertRaisesRegex(receipt.ReceiptError, "accepted allocator source"):
+        self.publish(native_identity=False)
+        with self.assertRaisesRegex(receipt.ReceiptError, "native allocator source"):
             self.read()
 
-    def test_both_rust_backends_require_the_native_source_identity(self) -> None:
-        for backend in allocator.products.NATIVE_ALLOCATOR_BACKENDS:
-            self.publish(backend=backend)
-            self.assertEqual(len(self.read().cases), 22)
-            self.publish(backend=backend, native_identity=False)
-            with self.assertRaisesRegex(receipt.ReceiptError, "native allocator source"):
-                self.read()
+    def test_matching_products_with_an_unreviewed_source_digest_are_rejected(self) -> None:
+        self.publish(bad_accepted_pin=True)
+        with self.assertRaisesRegex(receipt.ReceiptError, "source digest"):
+            self.read()
 
     def test_selected_backend_disagreement_is_rejected(self) -> None:
-        self.publish(backend="accepted-c", dynamic_backend="native-shadow")
+        self.publish(dynamic_backend="accepted-c")
         with self.assertRaisesRegex(receipt.ReceiptError, "allocator backend"):
             self.read()
 
-    def test_c_backend_cannot_claim_native_source_identity(self) -> None:
+    def test_retired_c_backend_cannot_claim_bitmap_identity(self) -> None:
         self.publish(backend="accepted-c", native_identity=True)
-        with self.assertRaisesRegex(receipt.ReceiptError, "native allocator"):
+        with self.assertRaisesRegex(receipt.ReceiptError, "allocator backend"):
             self.read()
 
     def test_shared_reader_accepts_an_incomplete_policy_matrix(self) -> None:
