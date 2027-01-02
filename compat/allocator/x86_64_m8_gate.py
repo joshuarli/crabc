@@ -1003,7 +1003,7 @@ def read_startup_constructor_receipt(command: Sequence[str], output: str) -> dic
         consumer.owned_cleanup.product_snapshot(static, "static")
         consumer.owned_cleanup.product_snapshot(dynamic, "dynamic")
         sources = {
-            "input-startup-source": harness.ROOT / "compat/x86_64/owned_mimalloc_startup_errno_probe.c",
+            "input-startup-source": harness.ROOT / "compat/x86_64/owned_allocator_startup_errno_probe.c",
             "input-success-source": harness.ROOT / "compat/x86_64/owned_success_errno_probe.c",
             "input-static-manifest": static / "share/crabc/manifest.json",
             "input-static-libc-provenance": static / "share/crabc/libc-static.provenance.json",

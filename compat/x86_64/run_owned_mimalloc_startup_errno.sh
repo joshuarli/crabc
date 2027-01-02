@@ -133,7 +133,7 @@ if [ "${BASH_SOURCE[0]}" != "$0" ]; then
     return
 fi
 
-readonly PROBE="$ROOT/compat/x86_64/owned_mimalloc_startup_errno_probe.c"
+readonly PROBE="$ROOT/compat/x86_64/owned_allocator_startup_errno_probe.c"
 readonly LAZY_PROBE="$ROOT/compat/x86_64/owned_mimalloc_lazy_init_probe.c"
 readonly SUCCESS_PROBE="$ROOT/compat/x86_64/owned_success_errno_probe.c"
 eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
@@ -402,9 +402,9 @@ run_lazy_probe_matrix() {
     done
 }
 
-"$ORACLE_CC" -DCRABC_MIMALLOC_STARTUP_ERRNO_ORACLE \
-    -DCRABC_MIMALLOC_STARTUP_ERRNO_DYNAMIC "$PROBE" -o "$work/oracle-dynamic"
-"$ORACLE_CC" -static -fno-pie -no-pie -DCRABC_MIMALLOC_STARTUP_ERRNO_ORACLE "$PROBE" \
+"$ORACLE_CC" -DCRABC_ALLOCATOR_STARTUP_ERRNO_ORACLE \
+    -DCRABC_ALLOCATOR_STARTUP_ERRNO_DYNAMIC "$PROBE" -o "$work/oracle-dynamic"
+"$ORACLE_CC" -static -fno-pie -no-pie -DCRABC_ALLOCATOR_STARTUP_ERRNO_ORACLE "$PROBE" \
     -o "$work/oracle-static"
 run_captured oracle-dynamic "$work/oracle-dynamic"
 run_captured oracle-static "$work/oracle-static"
@@ -440,7 +440,7 @@ fi
 "$provided_dynamic/bin/crabc-cc-dynamic" --dynamic-pie -std=c11 -fno-builtin \
     -c "$PROBE" -o "$work/workload.o"
 "$provided_dynamic/bin/crabc-cc-dynamic" --dynamic-pie -std=c11 -fno-builtin \
-    -DCRABC_MIMALLOC_STARTUP_ERRNO_DYNAMIC -c "$PROBE" -o "$work/workload-dynamic.o"
+    -DCRABC_ALLOCATOR_STARTUP_ERRNO_DYNAMIC -c "$PROBE" -o "$work/workload-dynamic.o"
 "$provided_dynamic/bin/crabc-cc-dynamic" --dynamic-pie -std=c11 -fno-builtin \
     -c "$SUCCESS_PROBE" -o "$work/success-workload.o"
 readelf -hW "$work/workload.o" >"$work/workload.header"

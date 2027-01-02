@@ -1,4 +1,4 @@
-/* Constructor errno preservation around the native owned mimalloc lifecycle.
+/* Constructor errno preservation around the native owned allocator lifecycle.
  *
  * Static entry first allocates in executable preinit. Dynamic entry skips
  * executable preinit and first allocates in the user constructor. Both
@@ -31,14 +31,14 @@ static void startup_preinit(void)
 
 static void startup_constructor(void)
 {
-#if defined(CRABC_MIMALLOC_STARTUP_ERRNO_DYNAMIC)
+#if defined(CRABC_ALLOCATOR_STARTUP_ERRNO_DYNAMIC)
     errno = startup_errno_sentinel;
 #endif
     allocate_or_exit();
     constructor_errno = errno;
 }
 
-#if !defined(CRABC_MIMALLOC_STARTUP_ERRNO_ORACLE)
+#if !defined(CRABC_ALLOCATOR_STARTUP_ERRNO_ORACLE)
 __attribute__((used, section(".preinit_array")))
 static void (*const startup_preinit_entry)(void) = startup_preinit;
 
@@ -51,16 +51,16 @@ static void startup_constructor_entry(void)
 
 int main(void)
 {
-#if defined(CRABC_MIMALLOC_STARTUP_ERRNO_ORACLE)
+#if defined(CRABC_ALLOCATOR_STARTUP_ERRNO_ORACLE)
     /* Exercise the matching application callbacks explicitly for the oracle. */
-#if !defined(CRABC_MIMALLOC_STARTUP_ERRNO_DYNAMIC)
+#if !defined(CRABC_ALLOCATOR_STARTUP_ERRNO_DYNAMIC)
     startup_preinit();
 #endif
     startup_constructor();
 #endif
     allocate_or_exit();
     return preinit_errno == (
-#if defined(CRABC_MIMALLOC_STARTUP_ERRNO_DYNAMIC)
+#if defined(CRABC_ALLOCATOR_STARTUP_ERRNO_DYNAMIC)
         -1
 #else
         startup_errno_sentinel
