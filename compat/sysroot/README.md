@@ -3,8 +3,8 @@
 This is the Linux/AArch64 route, which is paused; x86-64 is the active target
 and builds its sysroots through `scripts/dev-x86_64.sh`.
 
-`compat/sysroot/` proves the installed Linux/AArch64 crabc application
-sysroot. It rejects musl CRT objects, GCC `crtbegin`/`crtend`, `libgcc`,
+`compat/sysroot/` defines evidence checks for the legacy Linux/AArch64 crabc
+application sysroot. It rejects musl CRT objects, GCC `crtbegin`/`crtend`, `libgcc`,
 `libatomic`, `libssp`, compiler-rt target archives, and ambient target
 sysroots. The canonical host command is:
 
@@ -13,10 +13,12 @@ sysroots. The canonical host command is:
 python3 -m unittest discover -s compat/sysroot/tests -p 'test_*.py'
 ```
 
-`scripts/build_owned_sysroot.py` performs two independent clean production
-builds and invokes the standard-library-only assembler/driver tool,
-[`scripts/crabc_sysroot.py`](../../scripts/crabc_sysroot.py). The completed
-trees are `target/crabc-sysroot/` and `target/crabc-sysroot-repro/`.
+`scripts/build_owned_sysroot.py` is a legacy path predating the bitmap allocator;
+it produces no supported product. [CRAB-83](../../work/tickets/CRAB-83.json)
+tracks retirement or migration of its consumers. Its former contract performed
+two clean builds using the standard-library-only assembler/driver tool,
+[`scripts/crabc_sysroot.py`](../../scripts/crabc_sysroot.py), into
+`target/crabc-sysroot/` and `target/crabc-sysroot-repro/`.
 
 ## Installed contract
 
@@ -29,13 +31,9 @@ records as `share/crabc/crt.{provenance,commands}.json` and
 `share/crabc/libcrabc-builtins.{provenance,commands}.json`, plus the static
 runtime records `share/crabc/libc-static.{provenance,commands}.json`.
 
-The raw Cargo `libc.a` is not installed directly. The builder reconstructs it
-deterministically from exactly one Rust libc root object and the documented
-native mimalloc exception, then binds that exact member list, member hashes,
-symbols, exclusions, commands, and build flags to the static-runtime records.
-Stock compiler-builtins and compiler-rt C/assembly members are excluded from
-`libc.a`; the independently source-built `libcrabc-builtins.a` provides the
-approved compiler helper surface.
+The legacy producer cannot establish a current archive provenance: the reader
+rejects foreign allocator members and requires its other provenance checks.
+It is not evidence for a supported product.
 
 Useful driver introspection is:
 
@@ -68,12 +66,9 @@ mapped. It then records their hashes rather than relying on paths alone. The
 canonical loader is staged only if absent in the disposable container and is
 removed only after its hash is verified.
 
-`crt_sysroot_pure_rust` is the completed CRT/sysroot result. The report keeps
-`full_runtime_pure_rust` separate and currently marks it
-`blocked_by_native_allocator` while libc still depends on `libmimalloc-sys`.
-That narrowly recorded exception includes only the pinned allocator source and
-its direct pinned `cc` compiler-discovery build helper; another native
-production dependency is a harness failure.
+Purity is derived from the source, dependency, provenance, artifact and link
+checks. A missing proof is not a purity pass; native allocator packages are
+rejected rather than admitted as an exception.
 
 ## Tool and input boundary
 
@@ -89,8 +84,8 @@ tools, not target runtime inputs.
 | compiler-rt target archive, C object, or assembly object | static-runtime provenance, archive inventory, and link audit |
 | ambient target sysroot/header/library path | sealed `crabc-cc` driver and header/link traces |
 
-The report's `purity.static_runtime` record binds `libc.a` to exactly two ELF
-members, the Rust libc root and the documented mimalloc exception.
+The static-runtime provenance reader rejects foreign allocator archive members.
+The legacy producer's records are not current product evidence.
 
 ## Mode witnesses
 

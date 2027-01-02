@@ -488,7 +488,7 @@ def rebuild_static_runtime_archive(
         "native_allocator_exception": {
             "status": "blocked_by_native_allocator",
             "member": selection.allocator_member,
-            "reason": "libmimalloc-sys remains the separately tracked full-runtime-purity blocker",
+            "reason": "the legacy producer requires a native allocator member",
         },
         "runtime_lifecycle_tls": runtime_lifecycle_tls,
         "build": {

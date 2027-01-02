@@ -150,17 +150,13 @@ Historical receipts cannot prove a newly selected contract.
 
 ## Native allocator obligations
 
-These obligations govern the reopened `crabc-mimalloc/` port and its
-`compat/allocator/` harness under the [roadmap](roadmap.md#allocator-xsh-first-asterinas-aware).
-Promotion still needs its own evidence. The selected C backend's crabc glue must
-still satisfy the runtime's allocation, lifecycle, fork and memory-safety
-contracts and may be fixed in the relevant runtime lane.
+The owned products select the Rust `crabc-allocator` bitmap backend. Its
+allocation, lifecycle, fork, memory-safety and failure behavior must satisfy
+the [owned Linux runtime](#owned-linux-runtime) gate.
 
-`crabc-mimalloc` is a `#![no_std]` engine with no production `alloc`, C or C++
-implementation, bindgen, native build script, dependency on crabc-libc, or
-hidden C fallback. Libc owns errno and C ABI policy and depends on the engine,
-never the reverse. Port complete source transitions, not test-shaped routes.
-Inapplicability needs a source-backed reason, not unavailable hardware.
+The following source-specific obligations describe the former allocator-port
+campaign and are retained as historical criteria, not requirements for the
+bitmap implementation. Promotion requires its own current evidence.
 
 1. **Persistent source owners.** Each allocating thread keeps its TLD and
    Theap across operations; the initial thread keeps source-required static

@@ -776,11 +776,70 @@ class HarnessContractTests(unittest.TestCase):
                 encoding="utf-8",
             )
             audit = TOOL.audit_dependencies([runtime / "Cargo.toml"], cargo_metadata=[metadata])
-        self.assertEqual(audit["status"], "blocked_by_native_allocator")
+        self.assertEqual(audit["status"], "rejected")
         self.assertEqual(audit["production_closure"]["excluded_dev_package_ids"], ["generator"])
         self.assertEqual([entry["package"] for entry in audit["manifests"]], ["libmimalloc-sys", "cc", "runtime"])
-        self.assertEqual(audit["unapproved_rejected"], [])
-        self.assertEqual(audit["allocator_exception"]["verified_build_helper_package_ids"], ["cc"])
+        self.assertEqual({entry["package_id"] for entry in audit["rejected"]}, {"allocator", "cc"})
+
+    def test_dependency_audit_rejects_obsolete_allocator_without_native_metadata(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest = Path(temporary) / "Cargo.toml"
+            manifest.write_text("[package]\nname = 'libmimalloc-sys'\nversion = '1'\n", encoding="utf-8")
+            audit = TOOL.audit_dependencies([manifest])
+        self.assertEqual(audit["status"], "rejected")
+        self.assertTrue(any("obsolete allocator" in item["reason"] for item in audit["rejected"]))
+
+    def test_static_runtime_provenance_rejects_allocator_members_and_symbols(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "libc.a"
+            archive.write_bytes(b"archive")
+            commands = root / "commands.json"
+            commands.write_text(json.dumps({
+                "schema": 1, "archive": "libc.a", "operations": [
+                    {"kind": "enumerate_cargo_staticlib_members"},
+                    {"kind": "extract_selected_runtime_members", "command": [], "selected_members": []},
+                    {"kind": "create_deterministic_static_runtime_archive", "command": ["rcsD"]},
+                    {"kind": "audit_selected_runtime_members"},
+                ],
+            }), encoding="utf-8")
+            name = "c.c.0123-cgu.0.rcgu.o"
+            symbols = [{"name": "__libc_start_main", "binding": 1}]
+            member = {"name": name, "sha256": "member-hash", "elf": {"defined_symbols": symbols}}
+            provenance = root / "provenance.json"
+            tls = {"status": "verified", "access_model": "initial-exec", "symbol": "tls",
+                   "required_relocations": [], "forbidden_tls_forms": []}
+            record = {
+                "schema": 1, "component": {"name": "crabc-libc-static", "target": TOOL.TARGET_TRIPLE},
+                "archive": {"name": "libc.a", "sha256": TOOL.sha256_file(archive), "members": [
+                    {"name": name, "role": "crabc_rust_runtime", "sha256": "member-hash",
+                     "required_symbol": "__libc_start_main", "defined_symbols": ["__libc_start_main"]}]},
+                "excluded_members": {"all": ["compiler_builtins-one.o", "abcd-addvdi3.o"],
+                    "stock_compiler_builtins": ["compiler_builtins-one.o"], "native_compiler_rt": ["abcd-addvdi3.o"]},
+                "runtime_lifecycle_tls": tls,
+                "build": {"runtime_rustflags": [TOOL.STATIC_RUNTIME_RUST_TARGET_FEATURE, TOOL.STATIC_RUNTIME_TLS_MODEL],
+                    "runtime_cflags": {TOOL.STATIC_RUNTIME_CFLAGS_KEY: TOOL.STATIC_RUNTIME_CFLAGS_VALUE},
+                    "exact_command_record": {"name": commands.name, "sha256": TOOL.sha256_file(commands)}},
+            }
+            provenance.write_text(json.dumps(record), encoding="utf-8")
+            with mock.patch.object(TOOL, "inspect_archive", return_value={"members": [member]}), \
+                 mock.patch.object(TOOL, "audit_static_runtime_lifecycle_tls", return_value=tls):
+                self.assertEqual(TOOL.read_static_runtime_provenance(provenance, archive, commands)["status"], "verified")
+                symbols.append({"name": "mi_malloc", "binding": 1})
+                record["archive"]["members"][0]["defined_symbols"].append("mi_malloc")
+                provenance.write_text(json.dumps(record), encoding="utf-8")
+                result = TOOL.read_static_runtime_provenance(provenance, archive, commands)
+                self.assertEqual(result["checks"]["allocator_boundary"], "rejected")
+                self.assertEqual(result["status"], "rejected")
+            symbols.pop()
+            record["archive"]["members"][0]["defined_symbols"].pop()
+            provenance.write_text(json.dumps(record), encoding="utf-8")
+            foreign = {"name": "abcd-static.o", "sha256": "foreign", "elf": {"defined_symbols": []}}
+            with mock.patch.object(TOOL, "inspect_archive", return_value={"members": [member, foreign]}), \
+                 mock.patch.object(TOOL, "audit_static_runtime_lifecycle_tls", return_value=tls):
+                result = TOOL.read_static_runtime_provenance(provenance, archive, commands)
+                self.assertEqual(result["checks"]["members"], "rejected")
+                self.assertEqual(result["status"], "rejected")
 
     def test_dependency_audit_does_not_bless_allocator_transitive_native_package(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -828,7 +887,7 @@ class HarnessContractTests(unittest.TestCase):
             )
             audit = TOOL.audit_dependencies([runtime / "Cargo.toml"], cargo_metadata=[metadata])
         self.assertEqual(audit["status"], "rejected")
-        self.assertTrue(any(entry["package_id"] == "transitive" for entry in audit["unapproved_rejected"]))
+        self.assertTrue(any(entry["package_id"] == "transitive" for entry in audit["rejected"]))
 
 
 if __name__ == "__main__":
