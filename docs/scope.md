@@ -20,12 +20,9 @@ The F0–F3 sequence (now the [F0–F3 record](roadmap.md#f0f3-record)) supersed
 simplification-first and serial-lane restrictions, and the native campaign
 superseded it in turn.
 
-Use the pinned C mimalloc v3.5.0 backend. Its crabc integration is open for
-functional work and focused correctness fixes without waiting for an aggregate
-gate failure. The owner reopened the Rust allocator port on 2026-11-27 for
-development and correctness qualification on Linux/AArch64. Do not change
-upstream C source, add alternate allocators or promote the port without its
-promotion evidence. The exact boundary is in the [roadmap](roadmap.md#allocator-xsh-first-asterinas-aware).
+The historical allocator selection and port direction from this campaign has
+been superseded by [CRAB-82](../work/tickets/CRAB-82.json). It does not waive
+the remaining native-host, consumer and recovery evidence.
 
 Complete every selected runtime, ABI, facade, product and consumer obligation
 with current behavioral evidence and a fresh seven-gate correctness run. Keep
@@ -55,9 +52,9 @@ means:
   defect.
 - **C libraries:** Crabc is the strategic libc; musl is the production
   baseline, the fallback and the native oracle; glibc is out of scope.
-- **Allocators:** the pinned C mimalloc backend and the Rust allocator port
-  coexist only until the port's promotion decision, which retires one of them.
-  Page size is a runtime value on every target.
+- **Allocators:** the owned x86-64 products select `crabc-allocator`.
+  Native AArch64 and consumer qualification remain open. Page size is a
+  runtime value on every target.
 - No portability framework for Tier 2 and no Tier 3 work before a concrete
   platform exists.
 
@@ -151,21 +148,12 @@ paths thin and LLVM-visible rather than round-tripping through the C ABI.
 Expose real platform mechanisms, not emulations or a portable runtime
 framework. Design: [crabc-rs](design/crabc-rs.md).
 
-**Allocator.** The selected native x86 backend is pinned upstream C mimalloc
-v3.5.0. Its crabc lifecycle, initialization and ABI glue are open for selected
-feature integration and correctness fixes, with behavioral proof. Do not edit
-upstream C source or change backend selection. Preserve the faithful Rust semantic port of pinned mimalloc
-**v3.5.0**, with provenance in
-[`crabc-mimalloc/UPSTREAM.md`](../crabc-mimalloc/UPSTREAM.md), without advancing
-it. Preserve source algorithms, data structures, ownership, memory ordering,
-lifecycle, valid-program behavior, existing differences and known failures.
-Ordinary runtime builds use the selected C backend. The owner's 2026-11-27
-direction restarts port work; reassess its scope before the first port change.
-The old plan's eventual native-default switch is not assumed. Existing fidelity
-and promotion contracts are not waived: algorithmic divergence still needs
-rationale, differential evidence and performance evidence, not just idiomatic
-appearance. Design: [allocator](design/allocator.md); intentional differences:
-[`known-differences.md`](../compat/allocator/known-differences.md).
+**Allocator.** The owned x86-64 static and dynamic products select the
+`crabc-allocator` bitmap implementation. Preserve the C allocation contract,
+startup, thread, fork, pressure and recovery behavior with independent tests.
+Selection does not by itself qualify native AArch64, XSH, XTTY, Asterinas or
+installed recovery. Design: [allocator](design/allocator.md); remaining work:
+[CRAB-82](../work/tickets/CRAB-82.json).
 
 **Cryptography.** Never implement cryptographic primitives locally, including
 when translating compatibility source. Use reviewed focused Rust dependencies
@@ -216,8 +204,8 @@ allocation and global state, `no_std`, and LTO implications where the
 dependency is owned. Broad or difficult-to-audit dependencies need stronger
 justification, not a scope expansion. Moving code into a dependency is not
 proof of less complexity: account for the selected transitive implementation.
-The allocator dependency direction remains `crabc-mimalloc → crabc-core`
-plus the focused pure-Rust primitives its manifest names, never the reverse.
+The allocator dependency direction is `crabc-allocator → crabc-core`, never
+the reverse.
 
 ## Safety
 

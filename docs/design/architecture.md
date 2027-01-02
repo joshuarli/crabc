@@ -15,22 +15,19 @@ on branches under [CRAB-8](../rfc/CRAB-8-linux-aarch64-feature-completion.md).
    conventional executable lifecycle boundary. `builtins` owns the separate
    Rust `no_std` compiler-helper archive. Neither owns libc or loader process
    state. See [`crt-and-sysroot.md`](crt-and-sysroot.md).
-5. The selected allocator is pinned C mimalloc v3.5.0 on active x86-64;
-   `libc` owns its C ABI adaptation and lifecycle integration. The separate
-   errno-free Rust port, `crabc-mimalloc`, consumes `crabc-core` but never
-   libc. The owner reopened its development on Linux/AArch64 on 2026-11-27; promotion still needs its own evidence. Paused
-   AArch64 retains its private Rust-only no-page lifecycle dependency beside
-   the C backend; that boundary does not route allocations. See
-   [`allocator.md`](allocator.md) and [allocator work](../roadmap.md#allocator-xsh-first-asterinas-aware).
+5. The owned x86-64 static and dynamic products select the Rust bitmap
+   `crabc-allocator`. `libc` owns its C ABI adaptation and lifecycle
+   integration; the allocator consumes `crabc-core`, not libc. Native
+   AArch64 and consumer qualification remain open. See
+   [`allocator.md`](allocator.md) and [CRAB-82](../../work/tickets/CRAB-82.json).
 6. `crabc-rs` is the idiomatic Rust facade. It consumes `crabc-core` directly
    for typed native operations and never treats the C ABI as its syscall API.
 7. `compat`, `tests`, and `libc-test-harness` are executable evidence. They
    validate contracts but are not runtime dependencies.
 
 The normal dependency direction is toward narrower boundaries: `crabc-rs`,
-`crabc-mimalloc`, and `libc` may consume `crabc-core`. The Rust allocator
-dependency is target/feature-specific, not part of selected x86-64 allocation.
-Evidence exercises runtime layers without becoming a runtime dependency.
+`crabc-allocator`, and `libc` may consume `crabc-core`. Evidence exercises
+runtime layers without becoming a runtime dependency.
 `ldso` stays independently bootstrappable because it starts before ordinary
 runtime services are available. Neither `crabc-core` nor `crabc-rs` may own
 libc or loader singleton state.
@@ -176,8 +173,6 @@ or delay qualification of the core profile by becoming implicit requirements.
 The glibc hardening discussion is design input, not a shipped feature claim
 or a replacement compatibility oracle.
 
-Allocator hardening remains within the faithful pinned mimalloc port. Audit
-source security options, entropy and metadata protection with their pinned-C
-controls in existing allocator evidence; do not substitute another allocator,
-invent local cryptography, or wait for native-default promotion to harden the
-accepted-C runtime.
+Allocator hardening must be assessed against the selected bitmap allocator's
+actual entropy, metadata and misuse-detection limits, not inferred from an old
+provider. See its [documented limits](../../crabc-allocator/README.md#vm-and-hardening-limits).

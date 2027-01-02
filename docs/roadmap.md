@@ -2,6 +2,11 @@
 
 ## Status
 
+The owned x86-64 static and dynamic products now select `crabc-allocator`.
+This selection is not completion of [CRAB-82](../work/tickets/CRAB-82.json):
+native AArch64, XSH/XTTY, Asterinas, and installed recovery evidence remain
+open. The dated sections below retain the decisions and evidence as recorded.
+
 ### Native runtime convergence, 2026-12-31
 
 [CRAB-82](../work/tickets/CRAB-82.json) is P0. Ship the existing native

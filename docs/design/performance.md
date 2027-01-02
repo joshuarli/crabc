@@ -38,11 +38,10 @@ Optional bounded diagnostics may use existing tooling, but cannot gate a slice,
 stop other workers for a quiet host or become a benchmark-infrastructure project.
 Observed failures remain failures in their own reports; waived is not passed.
 
-The selected C mimalloc backend and its contribution remain visible. Its crabc
-glue may be fixed for selected behavior and memory safety. The Rust allocator
-port, alternate allocators and allocator-only qualification remain frozen. Leaks
-from broken lifecycle, unsafe memory access, incorrect allocation failure and
-nontermination are correctness defects, not waived resource-efficiency targets.
+The owned x86-64 products select the bitmap allocator. Leaks from broken
+lifecycle, unsafe memory access, incorrect allocation failure and nontermination
+are correctness defects, not waived resource-efficiency targets. Compare
+providers only with explicitly identified products and workloads.
 
 **All measurement requirements below apply when making or replaying a performance
 claim, not when accepting F0–F2 feature work.** Existing collectors/readers and
