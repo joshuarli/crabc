@@ -128,8 +128,8 @@ static void shrink(void) {
 
 /* One move under an address limit: 0 when realloc fails, 1 when it gives the
  * size asked for, 2 when it reserves room. A failure leaves the block whole. */
-static int one_move(void) {
-    size_t size = 64 * MIB, larger = 96 * MIB;
+static int one_move(size_t larger) {
+    size_t size = 64 * MIB;
     char *block = malloc(size), *grown;
     if (!block) return 0;
     fill(block, 0, size, 17);
@@ -146,7 +146,7 @@ static int one_move(void) {
     return kind;
 }
 
-static int run(char **argv, size_t limit_mib) {
+static int run(char **argv, size_t limit_mib, char *larger_mib) {
     int status;
     pid_t child = fork();
     CHECK(child >= 0);
@@ -155,7 +155,7 @@ static int run(char **argv, size_t limit_mib) {
          * has no room mapped already. */
         struct rlimit limit = {limit_mib * MIB, limit_mib * MIB};
         CHECK(!setrlimit(RLIMIT_AS, &limit));
-        execl("/proc/self/exe", argv[0], "0", "limited", (char *)NULL);
+        execl("/proc/self/exe", argv[0], "0", larger_mib, (char *)NULL);
         _exit(9);
     }
     CHECK(waitpid(child, &status, 0) == child);
@@ -166,12 +166,18 @@ static int run(char **argv, size_t limit_mib) {
 /* Where the address limit has no room for the reserve, realloc still gives the
  * size asked for, and it fails only where that does not fit either. */
 static void address_limit(int reserves, char **argv) {
-    int before = 0, count[3] = {0};
-    for (size_t limit = 80; limit <= 440; limit += 8) {
-        int kind = run(argv, limit);
-        CHECK(kind >= before);
-        before = kind;
-        count[kind]++;
+    /* Crabc first grows a block where it is, in an arena of 128 MiB. The first
+     * size fits there with its reserve, and the second only without. */
+    char *larger_mib[] = {"96", "104"};
+    int count[3] = {0};
+    for (int i = 0; i < 2; i++) {
+        int before = 0;
+        for (size_t limit = 80; limit <= 440; limit += 8) {
+            int kind = run(argv, limit, larger_mib[i]);
+            CHECK(kind >= before);
+            before = kind;
+            count[kind]++;
+        }
     }
     printf("address limit from 80 to 440 MiB: %d fail, %d exact, %d with a reserve\n",
         count[0], count[1], count[2]);
@@ -225,7 +231,7 @@ int main(int argc, char **argv) {
     int reserves = argc > 1 && atoi(argv[1]);
     page = (size_t)sysconf(_SC_PAGESIZE);
     setvbuf(stdout, NULL, _IONBF, 0);
-    if (argc > 2) return 10 + one_move();
+    if (argc > 2) return 10 + one_move((size_t)atoi(argv[2]) * MIB);
     /* A huge page would hold part of the reserve. */
     prctl(PR_SET_THP_DISABLE, 1, 0, 0, 0);
     for (int i = 0; i < 6; i++) {
