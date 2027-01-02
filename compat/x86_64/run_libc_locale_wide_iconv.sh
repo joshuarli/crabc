@@ -164,7 +164,7 @@ fi
 objdump -d --disassemble=__errno_location "$candidate" >"$errno_disassembly"
 grep -Eq '%fs:0x0|%fs:-' "$errno_disassembly" ||
     fail "candidate errno does not use direct fs initial TLS"
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$symbols" "$disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi

@@ -231,7 +231,7 @@ for forbidden_candidate_symbol in dn_expand ns_get32 ns_put16 ns_put32 _ns_flagd
         fail "candidate unexpectedly pulls ${forbidden_candidate_symbol}"
     fi
 done
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi

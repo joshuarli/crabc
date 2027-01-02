@@ -193,7 +193,7 @@ nm -A --defined-only "$archive" >"$archive_symbols"; assert_selected_c_abi_surfa
 for symbol in statfs fstatfs statvfs fstatvfs; do grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$archive_symbols" || fail "archive lacks ${symbol}"; done
 readelf --relocs --wide "$archive" >"$archive_relocations"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocations" || fail "archive lacks initial TLS relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$archive_relocations"; then fail "archive selects dynamic TLS or unowned dependency"; fi
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$archive_relocations"; then fail "archive selects dynamic TLS or unowned dependency"; fi
 "$ORACLE_CC" -std=c11 -DCRABC_FILESYSTEM_CAPACITY_FREESTANDING -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined compat/x86_64/libc_filesystem_capacity_probe.c compat/x86_64/libc_filesystem_capacity_start.S "$archive" -o "$candidate"
 linked_symbols "$candidate" "$archive" >"$candidate_symbols"; readelf --program-headers --wide "$candidate" >"$candidate_program_headers"; readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true; readelf --relocs --wide "$candidate" >"$candidate_relocations"
 for symbol in __errno_location statfs fstatfs statvfs fstatvfs; do grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" || fail "candidate lacks ${symbol}"; done
@@ -201,7 +201,7 @@ for unrelated in stat lstat fstat fstatat open openat close dup dup2 dup3 read w
 unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 {print}' "$candidate_symbols")"; [ -z "$unresolved_symbols" ] || fail "candidate retains unresolved symbols"
 if grep -Eq 'Requesting program interpreter|INTERP' "$candidate_program_headers" || grep -Eq 'NEEDED' "$candidate_dynamic"; then fail "candidate selected dynamic runtime"; fi
 if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr' "$candidate_relocations" "$candidate_symbols"; then fail "candidate retains dynamic TLS"; fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$candidate_symbols"; then fail "candidate selects unowned dependency"; fi
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$candidate_symbols"; then fail "candidate selects unowned dependency"; fi
 grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_program_headers" || fail "candidate lacks TLS"; assert_fixture_tls_capacity; assert_capacity_syscall_paths
 if "$candidate" >"$candidate_records" 2>"$work_dir/crabc.stderr"; then
     printf '0\n' >"$work_dir/crabc.status"

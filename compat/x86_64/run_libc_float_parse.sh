@@ -114,7 +114,7 @@ done
 readelf --relocs --wide "$archive" >"$work_dir/archive-relocations"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$work_dir/archive-relocations" ||
     fail "archive errno lacks an initial-TLS TPOFF relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$work_dir/archive-relocations"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi
@@ -160,7 +160,7 @@ grep -Eq '%fs:0x0|%fs:-' "$errno_disassembly" ||
 objdump -d --disassemble=strtof --disassemble=strtod --disassemble=strtold \
     --disassemble=strtod_l --disassemble=wcstod --disassemble=wcstold \
     --disassemble=atof "$candidate" >"$parser_disassembly"
-if grep -Eq 'malloc|calloc|realloc|free|sprintf|snprintf|printf|fprintf|__floatscan|__intscan|__strtod_internal|__strtof_internal|__strtold_internal|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'malloc|calloc|realloc|free|sprintf|snprintf|printf|fprintf|__floatscan|__intscan|__strtod_internal|__strtof_internal|__strtold_internal|crabc_core|crabc_allocator|sha_crypt' \
     "$symbols" "$disassembly" "$parser_disassembly"; then
     fail "candidate selects allocation, wide/locale/internal conversion, or an unowned runtime dependency"
 fi

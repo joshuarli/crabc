@@ -136,7 +136,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     "$relocations" "$symbols" "$disassembly"; then
     fail "candidate retains a dynamic TLS model"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|strfmon|mbsnrtowcs|wcsnrtombs|wcstod_l|strftime_l|wcsftime_l|fgetwc|fputwc' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|strfmon|mbsnrtowcs|wcsnrtombs|wcstod_l|strftime_l|wcsftime_l|fgetwc|fputwc' \
     "$symbols" "$disassembly"; then
     fail "candidate selects an excluded locale/runtime dependency"
 fi

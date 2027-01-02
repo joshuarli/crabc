@@ -107,7 +107,7 @@ assert_static_closure() {
         "$relocs_path" "$symbols_path" "$disassembly_path"; then
         fail "candidate selects errno, h_errno, or a TLS runtime"
     fi
-    if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$symbols_path" "$disassembly_path"; then
+    if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$symbols_path" "$disassembly_path"; then
         fail "candidate selects an unowned runtime dependency"
     fi
     grep -Eq '[[:space:]]syscall([[:space:]]|$)' "$disassembly_path" ||

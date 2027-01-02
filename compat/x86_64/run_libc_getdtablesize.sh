@@ -180,7 +180,7 @@ if grep -Eq '[[:space:]](sysconf|confstr|fpathconf|pathconf|getpagesize|getrlimi
     "$candidate_symbols"; then
     fail "candidate retained broad system-configuration or resource C ABI symbols"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|alloc::|__rust_' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|alloc::|__rust_' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an allocator or unowned runtime dependency"
 fi

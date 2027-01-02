@@ -299,7 +299,7 @@ if grep -Eq '[[:space:]](malloc|calloc|realloc|free|iconv|fgetwc|fputwc)$' \
     "$candidate_symbols" ||
     grep -Eq '<(malloc|calloc|realloc|free|iconv|fgetwc|fputwc)>:' \
         "$candidate_disassembly" ||
-    grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+    grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
         "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime, allocator, iconv, or wide-stream dependency"
 fi

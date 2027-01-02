@@ -108,7 +108,7 @@ for symbol in wait3 wait4; do
     grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$archive_symbols" ||
         fail "archive does not define ${symbol}"
 done
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$archive_symbols"; then
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$archive_symbols"; then
     fail "archive selects an unowned runtime dependency"
 fi
 
@@ -139,7 +139,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     "$relocations" "$symbols" "$disassembly"; then
     fail "candidate retains a dynamic TLS model"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$symbols" "$disassembly"; then
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$symbols" "$disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi
 objdump -d --disassemble=__errno_location "$candidate" >"$errno_disassembly"

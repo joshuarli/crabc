@@ -138,7 +138,7 @@ for marker in 'src/sched/sched_rr_get_interval.c::sched_rr_get_interval' \
 done
 readelf --relocs --wide "$featured_archive" >"$archive_relocations"
 objdump -dr "$featured_archive" >"$archive_disassembly"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations" "$archive_disassembly"; then
     fail "featured archive selects dynamic TLS or an unowned runtime dependency"
 fi
@@ -180,7 +180,7 @@ fi
 grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_program_headers" ||
     fail "candidate lacks selected errno TLS"
 assert_fixture_tls_capacity
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains dynamic TLS or an unowned runtime dependency"
 fi

@@ -137,7 +137,7 @@ for symbol in "${pthread_attr_symbols[@]}"; do
 done
 readelf --relocs --wide "$archive" >"$archive_relocations"
 objdump -dr "$archive" >"$archive_disassembly"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations" "$archive_disassembly"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi
@@ -193,7 +193,7 @@ fi
 if grep -Eq '[[:space:]]\.plt([[:space:]]|$)' "$candidate_sections"; then
     fail "candidate retains a PLT"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|malloc|calloc|realloc|free' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|malloc|calloc|realloc|free' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi

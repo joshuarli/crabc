@@ -187,7 +187,7 @@ if grep -Eq '[[:space:]](getpid|getppid|sched_yield|sched_getscheduler|pthread_c
     "$candidate_symbols"; then
     fail "candidate selects process, scheduler, or pthread behavior"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$candidate_disassembly" "$link_map"; then
     fail "candidate selects an unowned or ambient runtime dependency"
 fi

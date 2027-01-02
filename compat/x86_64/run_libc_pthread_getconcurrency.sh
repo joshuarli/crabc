@@ -230,7 +230,7 @@ if grep -Eq '(/opt/musl-|libc\.a\(|glibc|ld-linux|libc\.so\.6)' \
     "$link_map" "$candidate_headers" "$candidate_dynamic"; then
     fail "candidate selected an ambient libc runtime"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|malloc|calloc|realloc|free|rand|random' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|malloc|calloc|realloc|free|rand|random' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi

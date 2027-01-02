@@ -159,7 +159,7 @@ for symbol in "${ALL_SYMBOLS[@]}"; do
     ' "$archive_symbols" || fail "default archive lacks global-default ${symbol}"
 done
 readelf --relocs --wide "$archive" >"$archive_relocations"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator' \
     "$archive_relocations"; then
     fail "default legacy.misc archive selects dynamic TLS or an unowned dependency"
 fi
@@ -203,7 +203,7 @@ fi
 if grep -Eq '[[:space:]]\.plt([[:space:]]|$)' "$candidate_sections"; then
     fail "candidate retains a PLT"
 fi
-if grep -Eq '(/opt/musl-|glibc|ld-linux|libc\.so\.6|crabc_core|mimalloc)' \
+if grep -Eq '(/opt/musl-|glibc|ld-linux|libc\.so\.6|crabc_core|crabc_allocator)' \
     "$candidate_headers" "$candidate_dynamic" "$candidate_symbols" \
     "$candidate_disassembly" "$link_map"; then
     fail "candidate selects an ambient runtime or unowned dependency"

@@ -158,7 +158,7 @@ if grep -Eq 'Requesting program interpreter|INTERP|[[:space:]]TLS[[:space:]]' \
     "$candidate_headers" || grep -Eq 'NEEDED' "$candidate_dynamic"; then
     fail "candidate selected a dynamic or TLS runtime"
 fi
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|__errno_location|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|__errno_location|crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains TLS or an unowned runtime dependency"
 fi

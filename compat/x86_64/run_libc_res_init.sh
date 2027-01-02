@@ -140,7 +140,7 @@ if grep -Eq '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|
     "$candidate_program_headers" "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "res_init candidate unexpectedly retains TLS"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$candidate_symbols" "$candidate_disassembly"; then
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi
 if grep -Eq '[[:space:]](__res_state|res_query|res_querydomain|res_search|res_mkquery|res_send|dn_comp|dn_expand|dn_skipname|ns_get16|ns_get32|ns_put16|ns_put32|getaddrinfo|getnameinfo|socket|connect|h_errno|__h_errno_location)$' \

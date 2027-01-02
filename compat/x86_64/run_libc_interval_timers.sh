@@ -157,7 +157,7 @@ for symbol in getitimer setitimer; do
 done
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$owner_relocations" ||
     fail "feature owner lacks direct initial-TLS errno relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$owner_relocations" "$owner_symbols" "$owner_disassembly"; then
     fail "feature owner retains dynamic TLS or unowned runtime dependency"
 fi
@@ -197,7 +197,7 @@ fi
 grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_program_headers" ||
     fail "candidate lacks errno TLS"
 assert_fixture_tls_capacity
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains dynamic TLS or unowned dependency"
 fi

@@ -144,7 +144,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains a dynamic TLS model"
 fi
-if grep -Eq 'strerror(_r|_l)?|__strerror_l|psignal|perror|abort|malloc|calloc|realloc|free|syscall|crabc_core|mimalloc|sha_crypt|__libc_current_sigrt' \
+if grep -Eq 'strerror(_r|_l)?|__strerror_l|psignal|perror|abort|malloc|calloc|realloc|free|syscall|crabc_core|crabc_allocator|sha_crypt|__libc_current_sigrt' \
     "$candidate_symbols"; then
     fail "candidate selects error strings, diagnostics, termination, allocator, or runtime state"
 fi

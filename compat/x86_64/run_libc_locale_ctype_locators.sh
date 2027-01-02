@@ -121,7 +121,7 @@ if grep -Eq '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|
     "$headers" "$relocations" "$symbols" "$disassembly"; then
     fail "candidate retains TLS or a dynamic TLS model"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|malloc|calloc|realloc|free|newlocale|strerror_l|strfmon|isw' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|malloc|calloc|realloc|free|newlocale|strerror_l|strfmon|isw' \
     "$symbols" "$disassembly"; then
     fail "candidate selects an unowned locale/runtime dependency"
 fi

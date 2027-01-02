@@ -98,7 +98,7 @@ if grep -Eq 'Requesting program interpreter|INTERP|NEEDED' "$headers" "$dynamic"
 grep -Eq '[[:space:]]TLS[[:space:]]' "$headers" || fail "candidate lacks selected errno TLS"
 if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr' \
     "$relocs" "$symbols" "$disassembly"; then fail "candidate retains a dynamic TLS model"; fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$symbols" "$disassembly"; then
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$symbols" "$disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi
 if grep -Eq 'getpw[a-z_]*|getut[a-z_]*|utmp|ttyname' "$symbols" "$disassembly"; then

@@ -186,7 +186,7 @@ grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocations" ||
 # `secure_getenv` is a separately selected archive member. It is not linked
 # into this raw-auxv candidate and must not make archive-wide relocation
 # closure look like an auxv dependency.
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations"; then
     fail "archive selects dynamic TLS, a loader policy, or an unowned runtime dependency"
 fi
@@ -231,7 +231,7 @@ if grep -Eq 'R_X86_64_(GLOB_DAT|JUMP_SLOT)|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(6
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains a dynamic relocation or TLS model"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|[[:space:]](secure_getenv|__auxv|malloc|calloc|realloc|free)$' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|[[:space:]](secure_getenv|__auxv|malloc|calloc|realloc|free)$' \
     "$candidate_symbols" || \
     grep -Eq '(call|jmp).*(<(secure_getenv|malloc|calloc|realloc|free)>|__auxv)' \
         "$candidate_disassembly"; then

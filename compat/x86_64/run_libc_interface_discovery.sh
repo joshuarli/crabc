@@ -86,7 +86,7 @@ done
 readelf --relocs --wide "$archive" >"$archive_relocations"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocations" ||
     fail "interface errno boundary lacks initial-TLS relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$archive_relocations"; then
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$archive_relocations"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi
 
@@ -108,7 +108,7 @@ fi
 if grep -Eq 'Requesting program interpreter|INTERP' "$candidate_headers"; then fail "candidate selected an interpreter"; fi
 if grep -Eq 'NEEDED' "$candidate_dynamic"; then fail "candidate selected a dynamic dependency"; fi
 grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_headers" || fail "candidate lacks initial TLS"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains dynamic TLS or an unowned runtime edge"
 fi

@@ -109,6 +109,6 @@ awk '$7 == "UND" && NF >= 8 { print }' "$symbols" | grep . >/dev/null && fail "c
 grep -Eq 'Requesting program interpreter|INTERP|NEEDED' "$headers" "$dynamic" && fail "candidate is dynamic"
 grep -Eq '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr' \
     "$headers" "$relocs" "$symbols" "$disassembly" && fail "candidate retains TLS" || true
-grep -Eq 'crabc_core|mimalloc|sha_crypt|_l$|isw' "$symbols" "$disassembly" && fail "candidate selects unowned ctype/runtime symbols" || true
+grep -Eq 'crabc_core|crabc_allocator|sha_crypt|_l$|isw' "$symbols" "$disassembly" && fail "candidate selects unowned ctype/runtime symbols" || true
 "$candidate" || fail "freestanding ctype fixture exited $?"
 printf 'x86 static libc ctype: PASS\n'

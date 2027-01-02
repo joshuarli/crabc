@@ -115,7 +115,7 @@ assert_selected_c_abi_surface "$archive" "$work_dir/selected-symbols" "$work_dir
 for symbol in __errno_location __clock_gettime clock_gettime clock_getres; do grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$work_dir/archive-symbols" || fail "archive does not define ${symbol}"; done
 readelf --relocs --wide "$archive" >"$work_dir/archive-relocations"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$work_dir/archive-relocations" || fail "archive errno lacks TPOFF relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$work_dir/archive-relocations"; then fail "archive selects dynamic TLS or unowned dependency"; fi
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$work_dir/archive-relocations"; then fail "archive selects dynamic TLS or unowned dependency"; fi
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_CLOCK_GETTIME_FREESTANDING -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start -Wl,--no-undefined compat/x86_64/libc_clock_gettime_probe.c compat/x86_64/libc_clock_gettime_start.S "$archive" -o "$candidate"
 linked_symbols "$candidate" >"$work_dir/candidate-symbols"
@@ -128,7 +128,7 @@ unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$work_dir/candidat
 [ -z "$unresolved_symbols" ] || { printf '%s\n' "$unresolved_symbols" >&2; fail "candidate retains unresolved symbol"; }
 if grep -Eq 'Requesting program interpreter|INTERP' "$work_dir/candidate-program-headers" || grep -Eq 'NEEDED' "$work_dir/candidate-dynamic"; then fail "candidate selects dynamic runtime"; fi
 grep -Eq '[[:space:]]TLS[[:space:]]' "$work_dir/candidate-program-headers" || fail "candidate lacks errno TLS segment"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$work_dir/candidate-relocations" "$work_dir/candidate-symbols" "$work_dir/candidate-disassembly"; then fail "candidate retains dynamic TLS or unowned dependency"; fi
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$work_dir/candidate-relocations" "$work_dir/candidate-symbols" "$work_dir/candidate-disassembly"; then fail "candidate retains dynamic TLS or unowned dependency"; fi
 objdump -d --disassemble=__errno_location "$candidate" >"$work_dir/errno-disassembly"
 grep -Eq '%fs:0x0|%fs:-' "$work_dir/errno-disassembly" || fail "candidate errno lacks direct fs initial TLS"
 assert_named_syscall

@@ -178,7 +178,7 @@ if grep -Eq '[[:space:]](__errno_location|sysconf|confstr|fpathconf|pathconf|get
     "$candidate_symbols"; then
     fail "candidate retained broad system-configuration C ABI symbols"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|prlimit64|SYS_PRLIMIT64|statfs|fstatfs' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|prlimit64|SYS_PRLIMIT64|statfs|fstatfs' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime or system-configuration path"
 fi

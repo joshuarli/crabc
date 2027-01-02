@@ -257,7 +257,7 @@ done
 readelf --relocs --wide "$archive" >"$archive_relocs"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocs" ||
     fail "archive errno lacks an initial-TLS TPOFF relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocs"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi
@@ -286,7 +286,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     "$relocs" "$symbols" "$disassembly"; then
     fail "candidate relocations retain a dynamic TLS model"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$symbols" "$disassembly"; then
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$symbols" "$disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi
 if [ "$EVIDENCE_PROFILE" = float-hex-output ]; then

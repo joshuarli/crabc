@@ -168,7 +168,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     "$relocations" "$symbols" "$disassembly"; then
     fail "candidate retains a dynamic TLS model"
 fi
-if grep -Eq 'mimalloc|sha_crypt|wordexp|/bin/sh' "$symbols" "$disassembly"; then
+if grep -Eq 'crabc_allocator|sha_crypt|wordexp|/bin/sh' "$symbols" "$disassembly"; then
     fail "candidate selects an allocator, cryptography, or shell-expansion dependency"
 fi
 run_recorded crabc-candidate "$candidate"

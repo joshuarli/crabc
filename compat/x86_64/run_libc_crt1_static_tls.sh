@@ -211,7 +211,7 @@ objdump -dr "$archive" >"$archive_disassembly"
 if ! grep -Eq 'R_X86_64_(GOTTPOFF|TPOFF(32|64)?)' "$archive_relocations"; then
     fail "static archive lacks an initial static-TLS relocation form"
 fi
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations" "$archive_disassembly"; then
     fail "static archive selects a resolver TLS path or unowned runtime dependency"
 fi
@@ -276,7 +276,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains a dynamic TLS model"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$candidate_symbols" "$candidate_disassembly"; then
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi
 grep -Eq '%fs:0x0|%fs:-' "$errno_disassembly" ||

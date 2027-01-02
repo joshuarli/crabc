@@ -251,7 +251,7 @@ for forbidden_candidate_symbol in ns_initparse ns_parserr ns_name_uncompress __r
         fail "candidate unexpectedly pulls ${forbidden_candidate_symbol}"
     fi
 done
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$ns_skiprr_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi

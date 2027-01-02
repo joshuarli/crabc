@@ -233,7 +233,7 @@ for unselected in dn_skipname ns_get16 ns_get32 ns_put16 ns_put32 ns_initparse \
         fail "archive-free candidate accidentally selects ${unselected}"
     fi
 done
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "archive-free candidate selects an unowned runtime dependency"
 fi

@@ -126,7 +126,7 @@ if grep -Eq '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|
     "$candidate_program_headers" "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains TLS"
 fi
-if grep -Eq '__errno_location|clock_gettime|clock_getres|gettimeofday|timegm|gmtime|localtime|mktime|strftime|strptime|tzset|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq '__errno_location|clock_gettime|clock_getres|gettimeofday|timegm|gmtime|localtime|mktime|strftime|strptime|tzset|crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned time/runtime dependency"
 fi

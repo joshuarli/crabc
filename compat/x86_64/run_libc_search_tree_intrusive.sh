@@ -223,7 +223,7 @@ readelf --relocs --wide "$archive" >"$archive_relocations"
 objdump -dr "$archive" >"$archive_disassembly"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocations" ||
     fail "archive errno lacks an initial-TLS relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations" "$archive_disassembly"; then
     fail "archive selects dynamic TLS or an unowned dependency"
 fi
@@ -253,7 +253,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains a dynamic TLS model"
 fi
-if grep -Eq 'malloc|calloc|realloc|free|mimalloc|crabc_core|sha_crypt|getenv|setenv|fopen|setlocale' \
+if grep -Eq 'malloc|calloc|realloc|free|crabc_allocator|crabc_core|sha_crypt|getenv|setenv|fopen|setlocale' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects allocator, process, stdio, locale, or unowned state"
 fi

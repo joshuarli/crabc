@@ -91,7 +91,7 @@ assert_static_closure() {
         "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
         fail "candidate retains a dynamic TLS model"
     fi
-    if grep -Eq 'crabc_core|mimalloc|sha_crypt|panic_(bounds_check|nounwind)|rust_begin_unwind|core9panicking' \
+    if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|panic_(bounds_check|nounwind)|rust_begin_unwind|core9panicking' \
         "$candidate_symbols" "$candidate_disassembly"; then
         fail "candidate selects an unowned runtime or panic dependency"
     fi
@@ -154,7 +154,7 @@ grep -Eq '[[:space:]][TW][[:space:]]tee$' "$archive_symbols" ||
 readelf --relocs --wide "$archive" >"$archive_relocations"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocations" ||
     fail "archive lacks initial TLS relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations"; then
     fail "archive selects dynamic TLS or an unowned dependency"
 fi
