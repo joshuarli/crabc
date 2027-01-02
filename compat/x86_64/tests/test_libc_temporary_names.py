@@ -74,10 +74,8 @@ class X86LibcTemporaryNamesTests(unittest.TestCase):
         for required in (
             "x86-temporary-names",
             "x86-allocator-string-duplication",
-            "tmpnam_members",
-            "strdup_members",
-            "allocator_members",
-            "backend_members",
+            "build_x86_64_owned_sysroot.py",
+            "_validate_static_product",
             "tmpnam",
             "tempnam",
             "pinned-musl temporary-name implementation",
