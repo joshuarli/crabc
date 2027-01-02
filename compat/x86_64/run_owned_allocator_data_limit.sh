@@ -46,7 +46,7 @@ case "$#" in
 esac
 
 [ "$(uname -s)" = Linux ] || fail "requires native Linux"
-[ "$arch" = x86_64 ] || fail "requires the native x86-64 product"
+[ "$arch" = x86_64 ] || fail "AArch64 qualification pending: address-placement witness requires validated native sanitizer ranges"
 for tool in python3 realpath timeout mktemp; do
     command -v "$tool" >/dev/null 2>&1 || fail "requires $tool"
 done
