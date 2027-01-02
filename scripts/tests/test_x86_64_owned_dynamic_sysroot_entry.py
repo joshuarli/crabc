@@ -71,7 +71,7 @@ class DynamicSysrootEntryTests(unittest.TestCase):
             )]
             with mock.patch.object(builder, "shared_libc_compiler_helper_root_arguments", return_value=roots):
                 command = builder.shared_libc_link_command(
-                    linker, dynamic_list, None, aliases, rust_private, objects, ("libc.o", "unrelated.a"), archive, library)
+                    linker, dynamic_list, aliases, rust_private, objects, ("libc.o", "unrelated.a"), archive, library)
             command[1:1] = ["--trace", "-Map", str(map_path)]
             command.append(str(unrelated))
             trace_lines = run(command).splitlines()
@@ -132,7 +132,7 @@ class DynamicSysrootEntryTests(unittest.TestCase):
                  "-o", str(objects / "missing.o")])
             with mock.patch.object(builder, "shared_libc_compiler_helper_root_arguments", return_value=roots):
                 run(builder.shared_libc_link_command(
-                    linker, dynamic_list, None, aliases, rust_private, objects, ("libc.o", "missing.o"), archive, library))
+                    linker, dynamic_list, aliases, rust_private, objects, ("libc.o", "missing.o"), archive, library))
             self.assertEqual(builder.elf_imports(
                 builder.common.producer_tool_path(tools, "llvm-nm"), library / "libc.so"),
                 {"foreign_dependency"})
@@ -165,7 +165,7 @@ class DynamicSysrootEntryTests(unittest.TestCase):
             output = Path(temporary)
             metadata = output / "share/crabc"
             metadata.mkdir(parents=True)
-            state = {"build_profile": "debug", "allocator_backend": "native-shadow",
+            state = {"build_profile": "debug", "allocator_backend": "bitmap",
                      "allocator_lifecycle_test_audit": False, "status": "materialized-unqualified"}
             builder.common.write_json(metadata / "dynamic-product-state.json", state)
             with mock.patch.object(builder.qualification.source_seal, "product_source_digest", return_value="a" * 64):
@@ -190,7 +190,7 @@ class DynamicSysrootEntryTests(unittest.TestCase):
                   mock.patch.object(builder.installed_driver, "validate") as installed,
                   mock.patch.object(builder.shared_package, "publish_noreplace") as publish):
                 with self.assertRaisesRegex(builder.common.BuildError, "source changed"):
-                    builder.build(output, profile="debug", allocator_backend="native-shadow")
+                    builder.build(output, profile="debug", allocator_backend="bitmap")
                 installed.assert_not_called()
                 publish.assert_not_called()
                 self.assertFalse(output.exists())
