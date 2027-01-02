@@ -1,31 +1,12 @@
 #!/usr/bin/env bash
-# Installed native-shadow allocator stress and seeded soak (development runs).
-#
-# Stress: the unmodified pinned mimalloc v3.5.0 `test/test-stress.c` archive
-# member, compiled only with the upstream `USE_STD_MALLOC` binding so its
-# custom allocation names select calloc/realloc/free. Its worker scheduling,
-# which thread frees, owner exit and transfer timing, and the initial thread's
-# final transfer cleanup stay the source's. Each case passes the source CLI
-# `THREADS SCALE ITER`; SCALE > 100 enables the source's large-object mode.
-# Cases run smallest first and dispatch stops at the first failure, so a
-# larger failure is only reported after every smaller case passed. Every
-# product run must reproduce the musl oracle's stdout exactly with empty
-# stderr before its watchdog expires.
-#
-# Soak: `owned_native_allocator_soak_probe.c` per seed, with the audit-enabled
-# products reporting process-wide PageMap/arena/metadata/TLD/Theap/abandoned
-# counts at each drained checkpoint. The runner retains every transcript and
-# a JSON summary. At every drained checkpoint no worker TLD, Theap, owner,
-# metadata capability, or abandoned page may remain. PageMap entries must
-# plateau across the first and last quarters of equivalent churn; submaps,
-# arenas, metadata high-water, and current RSS retain their peak growth bound.
-#
-# Modes: the musl oracle; the pinned C mimalloc backend through the same
-# owned static-PIE libc (`accepted-c`, a resident-memory reference); and the
-# audit-enabled native-shadow static-PIE and dynamic PIE (kernel loader)
-# products. Without supplied native products the runner builds both;
-# supplied ones must record the native-shadow backend and the lifecycle test
-# audit. The C-backend product is always built here.
+# Installed bitmap allocator stress and seeded soak.
+# The owned stress probe checks mixed-size allocation, calloc, realloc, remote
+# transfers and blocks outliving owners. Each product transcript must match the
+# pinned musl oracle in the original ordered case matrix and watchdog.
+# The seeded soak retains its lifecycle churn and judges drained kernel RSS,
+# private-dirty, mapping count and thread count. A leak negative control must
+# fail the same growth judge. There is no allocator-specific audit interface.
+# Modes are the musl oracle and the bitmap static-PIE and dynamic PIE products.
 #
 # Development knobs (defaults in parentheses):
 #   CRABC_NATIVE_ALLOCATOR_STRESS_CASES   "T S I,..." (see default_cases)
@@ -49,8 +30,8 @@ ulimit -c 0
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly oracle_cc=/usr/local/bin/crabc-x86_64-musl-gcc
 readonly soak_probe="$ROOT/compat/x86_64/owned_native_allocator_soak_probe.c"
-readonly archive="$ROOT/.work/allocator-cache/mimalloc-3.5.0.tar.gz"
-readonly modes=(oracle c-static-pie static-pie dynamic-pie)
+readonly stress_source="$ROOT/compat/x86_64/owned_native_allocator_stress_probe.c"
+readonly modes=(oracle static-pie dynamic-pie)
 
 # Workers 1, 2, 4, 8 at each setting; SCALE 101 and 150 are large-object
 # mode, and the last case is the source's default 32 workers, 50%, 50 rounds.
@@ -69,6 +50,18 @@ for knob in STRESS_CASES STRESS_TIMEOUT SOAK_SEEDS SOAK_ROUNDS SOAK_WORKERS SOAK
     knob="CRABC_NATIVE_ALLOCATOR_$knob"
     [ -z "${!knob+x}" ] || canonical=no
 done
+
+source_seal() {
+    python3 -B - "$ROOT" <<'PYSEAL'
+import json
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root / 'compat/x86_64'))
+from native_shadow_receipt import source_seal
+print(json.dumps(source_seal(root), sort_keys=True, separators=(',', ':')))
+PYSEAL
+}
 
 usage() {
     printf 'usage: %s [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]\n' "$0" >&2
@@ -113,11 +106,17 @@ printf 'native-allocator-stress evidence: %s\n' "$work"
 rm -rf "$ROOT/.work/x86_64/reports/native-shadow/$receipt_runner/latest"
 receipt_cases=()
 receipt_products=()
+source_before="$(source_seal)"
 # Publishes this run's receipt on every exit. A failure outside a case (a
 # build, an oracle mismatch, or the soak growth judge) is its own case.
 publish_receipt() {
     local status=$?
     trap - EXIT
+    local source_after
+    if ! source_after="$(source_seal)" || [ "$source_after" != "$source_before" ]; then
+        printf 'native-allocator-stress: source changed during the run\n' >&2
+        status=1
+    fi
     if [ "$status" -ne 0 ]; then
         printf '%s\n' "$status" >"$work/runner.status"
         receipt_cases+=("runner=$status:runner.status")
@@ -131,110 +130,66 @@ publish_receipt() {
         SOAK_WATCHDOG="$soak_watchdog" SKIP="$skip"; do
         arguments+=(--parameter "$entry")
     done
-    python3 -B "$ROOT/compat/x86_64/native_shadow_receipt.py" write "${arguments[@]}" || status=1
+    if ! python3 -B "$ROOT/compat/x86_64/native_shadow_receipt.py" write "${arguments[@]}"; then
+        status=1
+    elif [ "$(source_seal)" != "$source_before" ]; then
+        rm -rf "$ROOT/.work/x86_64/reports/native-shadow/$receipt_runner/latest"
+        printf 'native-allocator-stress: source changed while publishing the receipt\n' >&2
+        status=1
+    fi
     exit "$status"
 }
 trap publish_receipt EXIT
 
-# Verify the pinned archive and extract the exact stress member and the
-# public headers it includes; nothing else from the archive is compiled.
-python3 -B - "$ROOT/compat/upstreams.toml" "$archive" "$work/mimalloc" <<'PY'
-import hashlib
-import sys
-import tarfile
-import tomllib
-from pathlib import Path
-pins, archive, output = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
-with open(pins, 'rb') as stream:
-    pin = tomllib.load(stream)['mimalloc']
-if not archive.is_file():
-    raise SystemExit(f'{archive}: missing; run scripts/lanes/prepare-worktree.sh or an allocator command first')
-digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-if digest != pin['sha256']:
-    raise SystemExit(f'{archive}: sha256 {digest} is not the pinned {pin["sha256"]}')
-root = pin['archive_root']
-members = [f'{root}/test/test-stress.c', f'{root}/include/mimalloc.h', f'{root}/include/mimalloc-stats.h']
-with tarfile.open(archive) as tar:
-    for name in members:
-        member = tar.getmember(name)
-        if not member.isfile():
-            raise SystemExit(f'{name}: not a regular archive member')
-        target = output / Path(name).relative_to(root)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(tar.extractfile(member).read())
-print(f'pinned mimalloc {pin["version"]} archive {digest}')
-PY
-readonly stress_source="$work/mimalloc/test/test-stress.c"
-python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --allocator-backend accepted-c \
-    --output "$work/c-static-sysroot" >"$work/c-static-build.json"
-readonly c_static_sysroot="$work/c-static-sysroot"
+# Build or validate the same bitmap products used by the other owned runners.
 if [ -z "$static_sysroot" ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --allocator-backend native-shadow \
-        --allocator-lifecycle-test-audit --output "$work/static-sysroot" >"$work/static-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" \
+        --output "$work/static-sysroot" >"$work/static-build.json"
     static_sysroot="$work/static-sysroot"
 fi
 if [ -z "$dynamic_sysroot" ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --allocator-backend native-shadow \
-        --allocator-lifecycle-test-audit --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
+    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" \
+        --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
     dynamic_sysroot="$work/dynamic-sysroot"
 fi
-python3 -B - "$static_sysroot" "$dynamic_sysroot" <<'PY'
-import json
-import sys
-from pathlib import Path
-static, dynamic = map(Path, sys.argv[1:])
-def load(path):
-    with open(path, encoding='utf-8') as stream:
-        return json.load(stream)
-selections = (
-    (load(static / 'share/crabc/manifest.json').get('allocator_backend'),
-     load(static / 'share/crabc/libc-static.provenance.json').get('allocator_lifecycle_test_audit'), static),
-    (load(dynamic / 'share/crabc/libc-shared.provenance.json').get('allocator_backend'),
-     load(dynamic / 'share/crabc/libc-shared.provenance.json').get('allocator_lifecycle_test_audit'), dynamic),
-)
-for backend, audit, product in selections:
-    if backend != 'native-shadow' or audit is not True:
-        raise SystemExit(f'{product}: not a native-shadow product with the lifecycle test audit')
-PY
+python3 -B "$ROOT/compat/x86_64/installed_allocator_backend.py" \
+    "$static_sysroot/share/crabc/manifest.json" \
+    "$static_sysroot/share/crabc/libc-static.provenance.json" \
+    "$dynamic_sysroot/share/crabc/dynamic-product-state.json" \
+    "$dynamic_sysroot/share/crabc/libc-shared.provenance.json" >"$work/backend.txt"
+[ "$(cat "$work/backend.txt")" = bitmap ]
 receipt_products+=(
-    "c-static-manifest=$c_static_sysroot/share/crabc/manifest.json"
+    "stress-source=$stress_source" "soak-source=$soak_probe"
+    "static-libc-archive=$static_sysroot/usr/lib/libc.a"
+    "static-driver=$static_sysroot/bin/crabc-cc"
+    "dynamic-libc=$dynamic_sysroot/usr/lib/libc.so"
+    "dynamic-driver=$dynamic_sysroot/bin/crabc-cc-dynamic"
     "static-manifest=$static_sysroot/share/crabc/manifest.json"
     "static-libc-provenance=$static_sysroot/share/crabc/libc-static.provenance.json"
+    "dynamic-manifest=$dynamic_sysroot/share/crabc/manifest.json"
+    "dynamic-product-state=$dynamic_sysroot/share/crabc/dynamic-product-state.json"
     "dynamic-libc-provenance=$dynamic_sysroot/share/crabc/libc-shared.provenance.json"
 )
 
-# Builds the soak probe for every mode; product builds add the audit.
+# Build the identical soak probe for every mode.
 build_soak() {
     local -a flags=(-std=c11 -O2 -pthread)
     "$oracle_cc" -static -fno-pie -no-pie "${flags[@]}" "$soak_probe" -o "$work/soak-oracle"
-    "$c_static_sysroot/bin/crabc-cc" -static-pie "${flags[@]}" "$soak_probe" -o "$work/soak-c-static-pie"
-    "$static_sysroot/bin/crabc-cc" -static-pie -DCRABC_NATIVE_ALLOCATOR_AUDIT "${flags[@]}" \
+    "$static_sysroot/bin/crabc-cc" -static-pie "${flags[@]}" \
         "$soak_probe" -o "$work/soak-static-pie"
-    "$dynamic_sysroot/bin/crabc-cc-dynamic" --dynamic-pie -DCRABC_NATIVE_ALLOCATOR_AUDIT "${flags[@]}" \
+    "$dynamic_sysroot/bin/crabc-cc-dynamic" --dynamic-pie "${flags[@]}" \
         "$soak_probe" -o "$work/soak-dynamic-pie"
     cp "$work/soak-dynamic-pie" "$work/execution-root/soak-dynamic-pie"
     local mode
     for mode in "${modes[@]}"; do receipt_products+=("soak-$mode=$work/soak-$mode"); done
 }
 
-# Builds the pinned stress source for every mode. Its `<mimalloc.h>` include
-# is an application header the installed drivers do not search, so each
-# product object is translated exactly as that driver translates a source
-# (its own `-nostdinc` header root and flags) with the pinned public header
-# directory added after the product headers, then linked by the driver.
+# Compile the same owned workload through each installed product.
 build_stress() {
-    local -a flags=(-std=c11 -O2 -pthread -DUSE_STD_MALLOC)
-    local -a translate=(gcc -nostdinc -ffreestanding -fno-builtin)
-    "$oracle_cc" -static -fno-pie -no-pie "${flags[@]}" -I "$work/mimalloc/include" \
-        "$stress_source" -o "$work/stress-oracle"
-    "${translate[@]}" -isystem "$static_sysroot/usr/include" -isystem "$work/mimalloc/include" \
-        -fno-stack-protector "${flags[@]}" -fPIE -c "$stress_source" -o "$work/stress-static-pie.o"
-    "$static_sysroot/bin/crabc-cc" -static-pie -pthread "$work/stress-static-pie.o" -o "$work/stress-static-pie"
-    "$c_static_sysroot/bin/crabc-cc" -static-pie -pthread "$work/stress-static-pie.o" -o "$work/stress-c-static-pie"
-    "${translate[@]}" -isystem "$dynamic_sysroot/usr/include" -isystem "$work/mimalloc/include" \
-        -fstack-protector-strong "${flags[@]}" -fPIE -c "$stress_source" -o "$work/stress-dynamic-pie.o"
-    "$dynamic_sysroot/bin/crabc-cc-dynamic" --dynamic-pie -pthread "$work/stress-dynamic-pie.o" \
-        -o "$work/stress-dynamic-pie"
+    local -a flags=(-std=c11 -O2 -pthread)
+    "$oracle_cc" -static -fno-pie -no-pie "${flags[@]}" "$stress_source" -o "$work/stress-oracle"
+    "$static_sysroot/bin/crabc-cc" -static-pie "${flags[@]}" "$stress_source" -o "$work/stress-static-pie"
+    "$dynamic_sysroot/bin/crabc-cc-dynamic" --dynamic-pie "${flags[@]}" "$stress_source" -o "$work/stress-dynamic-pie"
     cp "$work/stress-dynamic-pie" "$work/execution-root/stress-dynamic-pie"
     local mode
     for mode in "${modes[@]}"; do receipt_products+=("stress-$mode=$work/stress-$mode"); done
@@ -253,7 +208,8 @@ run_mode() {
     local status=0
     local start end
     start=$(date +%s)
-    timeout "$watchdog" "${command[@]}" "$@" >"$work/$label.stdout" 2>"$work/$label.stderr" || status=$?
+    timeout "$watchdog" bash -c 'exec 9</proc/self; exec "$@"' _ "${command[@]}" "$@" \
+        >"$work/$label.stdout" 2>"$work/$label.stderr" || status=$?
     end=$(date +%s)
     printf '%s\n' "$status" >"$work/$label.status"
     printf '%s\n' "$((end - start))" >"$work/$label.seconds"
@@ -298,5 +254,24 @@ if [ "$skip" != soak ]; then
     done
     python3 -B "$ROOT/compat/x86_64/allocator_page_map_stability.py" "$work"
     receipt_cases+=("soak-growth=0:soak-summary.json")
+    # Run an actual leaking workload and require the same judge to reject it.
+    CRABC_ALLOCATOR_SOAK_LEAK=1 run_mode soak oracle leak-control "$((soak_watchdog + 60))" \
+        0x5eed0001 1200 1 60 "$soak_watchdog"
+    mkdir "$work/negative"
+    cp "$work/leak-control.stdout" "$work/negative/soak-leak.stdout"
+    if python3 -B "$ROOT/compat/x86_64/allocator_page_map_stability.py" "$work/negative" \
+        >"$work/negative-judge.stdout" 2>"$work/negative-judge.stderr"; then
+        printf '%s\n' 'native-allocator-soak: leak negative control was accepted' >&2
+        exit 1
+    fi
+    if ! grep -Eq '(rss_kib grew|private_dirty_kib grew|mappings window median grew)' "$work/negative-judge.stderr"; then
+        printf '%s\n' 'native-allocator-soak: leak negative control failed for an unexpected reason' >&2
+        exit 1
+    fi
+    receipt_cases+=("leak-negative-control=0:negative-judge.stdout,negative-judge.stderr,negative/soak-summary.json")
 fi
-printf 'owned native-allocator stress/soak: PASS (musl, pinned-C static-PIE, audited native-shadow static-PIE/dynamic PIE); evidence: %s\n' "$work"
+if [ "$canonical" = yes ]; then
+    printf 'owned native-allocator stress/soak: PASS (musl, bitmap static-PIE/dynamic PIE, kernel growth and leak control); evidence: %s\n' "$work"
+else
+    printf 'owned native-allocator stress/soak: development run complete (non-canonical); evidence: %s\n' "$work"
+fi
