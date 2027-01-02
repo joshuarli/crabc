@@ -431,12 +431,12 @@ class PolicyReceiptTests(unittest.TestCase):
             self.read()
 
     def test_selected_backend_disagreement_is_rejected(self) -> None:
-        self.publish(dynamic_backend="accepted-" "c")
+        self.publish(dynamic_backend="accepted-c")
         with self.assertRaisesRegex(receipt.ReceiptError, "allocator backend"):
             self.read()
 
     def test_retired_c_backend_cannot_claim_bitmap_identity(self) -> None:
-        self.publish(backend="accepted-" "c", native_identity=True)
+        self.publish(backend="accepted-c", native_identity=True)
         with self.assertRaisesRegex(receipt.ReceiptError, "allocator backend"):
             self.read()
 

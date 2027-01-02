@@ -261,11 +261,11 @@ class NativeStaticContracts(unittest.TestCase):
 
     def test_lua_dispatchers_reject_removed_allocator_selector(self) -> None:
         for command in ("lua-static-source-build", "lua-dynamic-source-build"):
-            for backend in ("bitmap", "native-shadow", "accepted-" "c", "unknown"):
+            for backend in ("bitmap", "native-shadow", "accepted-c", "unknown"):
                 with self.subTest(command=command, backend=backend):
                     result = subprocess.run(
                         ["bash", str(RUNNER.ROOT / "scripts/dev-x86_64.sh"), command,
-                         "--allocator-" "backend", backend], cwd=RUNNER.ROOT,
+                         "--allocator-backend", backend], cwd=RUNNER.ROOT,
                         capture_output=True, check=False)
                     self.assertEqual(result.returncode, 2, result.stderr)
 

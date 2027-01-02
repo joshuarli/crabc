@@ -927,16 +927,16 @@ class NativeDynamicDebugProfileTests(unittest.TestCase):
                                          state_parent=ROOT / ".work/aarch64/lua-dynamic-source-build", latest_report=None)
 
     def test_removed_allocator_selector_is_rejected(self) -> None:
-        for backend in ("bitmap", "native-shadow", "accepted-" "c", "unknown"):
+        for backend in ("bitmap", "native-shadow", "accepted-c", "unknown"):
             with self.subTest(backend=backend), mock.patch("sys.stderr"), self.assertRaises(SystemExit) as status:
-                RUNNER.parse_args(["--allocator-" "backend", backend])
+                RUNNER.parse_args(["--allocator-backend", backend])
             self.assertEqual(status.exception.code, 2)
 
     def test_debug_requires_a_supplied_product_and_release_rejects_consumer_options(self) -> None:
         for arguments in (
             ["--build-profile", "debug"],
             ["--sysroot", "/supplied"],
-            ["--build-profile", "debug", "--sysroot", "/supplied", "--allocator-" "backend", "native-shadow"],
+            ["--build-profile", "debug", "--sysroot", "/supplied", "--allocator-backend", "native-shadow"],
         ):
             with self.subTest(arguments=arguments), mock.patch("sys.stderr"), self.assertRaises(SystemExit):
                 RUNNER.parse_args(arguments)

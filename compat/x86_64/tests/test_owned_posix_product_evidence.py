@@ -218,7 +218,7 @@ class SourcePinnedProducerToolsTests(unittest.TestCase):
             self.assertIs(record.backend, evidence.AllocatorBackend.BITMAP)
             self.assertIs(record.bitmap_selected, True)
             self.assertIs(record.native_unselected, True)
-            path.write_text('{"allocator_backend":"bitmap","allocator_backend":"accepted-' 'c"}')
+            path.write_text('{"allocator_backend":"bitmap","allocator_backend":"accepted-c"}')
             with self.assertRaises(evidence.ProductEvidenceError):
                 evidence._dynamic_allocator_record(path)
 
@@ -232,7 +232,7 @@ class SourcePinnedProducerToolsTests(unittest.TestCase):
                     path.write_text(json.dumps({field: invalid}))
                     with self.assertRaises(evidence.ProductEvidenceError):
                         evidence._dynamic_allocator_record(path)
-            for backend in ("accepted-" "c", "pinned-c-evidence", "native-shadow", "native", "bitmap"):
+            for backend in ("accepted-c", "pinned-c-evidence", "native-shadow", "native", "bitmap"):
                 path.write_text(json.dumps({"allocator_backend": backend}))
                 self.assertEqual(evidence._dynamic_allocator_record(path).backend.value, backend)
 
@@ -577,7 +577,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                                     "share/crabc/libc-static.provenance.json": digest(path)}},
         }
         crabc_cc_static.validate_bitmap_provenance(self.static, manifest, "share/crabc/libc-static.provenance.json")
-        manifest["allocator_backend"] = "accepted-" "c"
+        manifest["allocator_backend"] = "accepted-c"
         with self.assertRaises(crabc_cc_static.DriverError):
             crabc_cc_static.validate_bitmap_provenance(self.static, manifest, "share/crabc/libc-static.provenance.json")
         manifest["allocator_backend"] = "bitmap"
@@ -744,8 +744,8 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         library = product / "usr/lib/libc.so"
         loader = product / evidence.INTERPRETER.lstrip("/")
         state = {"schema": "crabc.x86_64-owned-dynamic-materialization/v1",
-                 "allocator_backend": "accepted-" "c", "allocator_lifecycle_test_audit": False}
-        provenance = {"allocator_backend": "accepted-" "c", "allocator_lifecycle_test_audit": False}
+                 "allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": False}
+        provenance = {"allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": False}
 
         def validate(state_record, provenance_record):
             self.write_json(provenance_path, provenance_record)
@@ -819,7 +819,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(evidence.ProductEvidenceError, "bitmap provider provenance differs"):
                 evidence._validate_dynamic_product(product)
             provenance["accepted_allocator"] = None
-            provenance["allocator_backend"] = "accepted-" "c"
+            provenance["allocator_backend"] = "accepted-c"
             self.write_json(provenance_path, provenance)
             state["payload_files"]["share/crabc/libc-shared.provenance.json"] = digest(provenance_path)
             self.write_json(state_path, state)
@@ -930,10 +930,10 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                 with self.assertRaisesRegex(evidence.ProductEvidenceError, "bitmap state is missing"):
                     evidence._validate_dynamic_product(product)
         provenance.unlink()
-        self.write_json(state, {"allocator_backend": "accepted-" "c", "allocator_lifecycle_test_audit": False})
+        self.write_json(state, {"allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": False})
         self.refresh_dynamic_manifest()
         evidence._validate_dynamic_product(product)
-        self.write_json(state, {"allocator_backend": "accepted-" "c", "allocator_lifecycle_test_audit": 0})
+        self.write_json(state, {"allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": 0})
         self.refresh_dynamic_manifest()
         with self.assertRaises(evidence.ProductEvidenceError):
             evidence._validate_dynamic_product(product)
@@ -941,12 +941,12 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         build("_RNvC15crabc_allocator8provider")
         with self.assertRaises(evidence.ProductEvidenceError):
             evidence._validate_dynamic_product(product)
-        self.write_json(state, {"allocator_backend": "accepted-" "c"})
+        self.write_json(state, {"allocator_backend": "accepted-c"})
         self.refresh_dynamic_manifest()
         with self.assertRaises(evidence.ProductEvidenceError):
             evidence._validate_dynamic_product(product)
         state.unlink()
-        self.write_json(product / "share/crabc/libc-shared.provenance.json", {"allocator_backend": "accepted-" "c"})
+        self.write_json(product / "share/crabc/libc-shared.provenance.json", {"allocator_backend": "accepted-c"})
         self.refresh_dynamic_manifest()
         with self.assertRaises(evidence.ProductEvidenceError):
             evidence._validate_dynamic_product(product)
@@ -1903,7 +1903,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             ("dynamic-product-state.json", "runtime_v1_published", True),
             ("dynamic-product-state.json", "allocator_lifecycle_test_audit", 0),
             ("dynamic-product-state.json", "status", "qualified"),
-            ("libc-shared.provenance.json", "allocator_backend", "accepted-" "c"),
+            ("libc-shared.provenance.json", "allocator_backend", "accepted-c"),
             ("libc-shared.provenance.json", "build_profile", "release"),
         ):
             with self.subTest(filename=filename, key=key):
@@ -1934,7 +1934,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                 candidate_state = copy.deepcopy(state)
                 candidate_provenance = copy.deepcopy(provenance)
                 if label == "foreign":
-                    candidate_state["allocator_backend"] = candidate_provenance["allocator_backend"] = "accepted-" "c"
+                    candidate_state["allocator_backend"] = candidate_provenance["allocator_backend"] = "accepted-c"
                 elif label == "missing":
                     del candidate_state["allocator_backend"]
                     del candidate_provenance["allocator_backend"]

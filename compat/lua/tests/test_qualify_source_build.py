@@ -143,7 +143,7 @@ class QualificationCaseTests(unittest.TestCase):
         good = {"source_sha256": SOURCE["source_sha256"], "allocator_backend": "bitmap", "build_profile": "release"}
         for bad, message in (({**good, "source_sha256": "c" * 64}, "different source"),
                              ({**good, "allocator_backend": "native-shadow"}, "different or invalid"),
-                             ({**good, "allocator_backend": "accepted-" "c"}, "different or invalid"),
+                             ({**good, "allocator_backend": "accepted-c"}, "different or invalid"),
                              ({**good, "build_profile": "debug"}, "release products")):
             with (self.subTest(message=message),
                   mock.patch.object(QUALIFY.LUA, "ARCH", "x86_64"),

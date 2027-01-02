@@ -541,7 +541,7 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(qualification.QualificationError):
                 identify(product, {}, {**state, field: value}, provenance, self.source)
         with self.assertRaises(qualification.QualificationError):
-            identify(product, {}, state, {"allocator_backend": "accepted-" "c"}, self.source)
+            identify(product, {}, state, {"allocator_backend": "accepted-c"}, self.source)
 
     def test_materialization_accepts_bitmap_selected_by_sealed_product(self):
         product = self.work / "installed"
@@ -583,7 +583,7 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
 
             # A rewritten state digest still cannot claim a backend different
             # from the separately sealed linker provenance.
-            forged = {**state, "allocator_backend": "accepted-" "c"}
+            forged = {**state, "allocator_backend": "accepted-c"}
             state_path.write_text(json.dumps(forged))
             manifest["files"]["share/crabc/dynamic-product-state.json"] = qualification.digest(state_path)
             manifest_path.write_text(json.dumps(manifest))

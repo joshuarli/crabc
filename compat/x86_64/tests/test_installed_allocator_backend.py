@@ -19,7 +19,7 @@ class InstalledAllocatorBackendTests(unittest.TestCase):
         self.assertEqual(allocator.selected_backend("bitmap", "bitmap", "bitmap"), "bitmap")
 
     def test_mixed_unknown_and_missing_products_are_rejected(self) -> None:
-        for backend in (None, "", "accepted-" "c", "native-shadow", "native", "pinned-c-evidence", "unknown", {}, []):
+        for backend in (None, "", "accepted-c", "native-shadow", "native", "pinned-c-evidence", "unknown", {}, []):
             with self.subTest(backend=backend), self.assertRaisesRegex(ReceiptError, "unsupported"):
                 allocator.selected_backend("bitmap", backend)
         with self.assertRaisesRegex(ReceiptError, "unsupported"):

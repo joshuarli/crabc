@@ -15,8 +15,8 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
         with patch.object(sys, 'argv', ['dynamic', '--output', 'unused']), patch.object(builder, 'build') as build:
             self.assertEqual(builder.main(), 0)
             self.assertIs(build.call_args.kwargs['allocator_backend'], builder.common.AllocatorBackend.BITMAP)
-        for value in ('bitmap', 'native-shadow', 'accepted-' 'c', 'unknown'):
-            with self.subTest(value=value), patch.object(sys, 'argv', ['dynamic', '--output', 'unused', '--allocator-' 'backend', value]), \
+        for value in ('bitmap', 'native-shadow', 'accepted-c', 'unknown'):
+            with self.subTest(value=value), patch.object(sys, 'argv', ['dynamic', '--output', 'unused', '--allocator-backend', value]), \
                  patch.object(sys, 'stderr'), patch.object(builder, 'build') as build:
                 with self.assertRaises(SystemExit) as error:
                     builder.main()
@@ -66,7 +66,7 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
         with patch('platform.system', return_value='Linux'), patch('platform.machine', return_value='aarch64'), \
              patch.object(builder.common, 'run') as run:
             for backend, audit, profile in (('native', False, 'release'),
-                                            ('accepted-' 'c', False, 'release'),
+                                            ('accepted-c', False, 'release'),
                                             (builder.common.AllocatorBackend.BITMAP, True, 'release'),
                                             (builder.common.AllocatorBackend.BITMAP, False, 'debug')):
                 with self.subTest(backend=backend, audit=audit, profile=profile):
@@ -116,7 +116,7 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
     def test_bitmap_selection_and_mixed_providers(self):
         self.assertIn('bitmap', builder.ALLOCATOR_BACKENDS)
         self.assertEqual(builder.dynamic_allocator_feature('bitmap', False), 'x86-owned-dynamic-runtime')
-        for retired in ('accepted-' 'c', 'native', 'native-shadow'):
+        for retired in ('accepted-c', 'native', 'native-shadow'):
             with self.subTest(retired=retired), self.assertRaises(builder.common.BuildError):
                 builder.dynamic_allocator_feature(retired, False)
         with self.assertRaises(builder.common.BuildError):

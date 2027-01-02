@@ -24,10 +24,10 @@ class NativeAllocatorForkAdmissionTests(unittest.TestCase):
                 uname.chmod(0o755)
                 env = {**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
                        "TMPDIR": str(root)}
-                for arguments in (["--allocator-" "backend", "bitmap"],
-                                  ["--allocator-" "backend", "bitmap", str(root)],
-                                  ["--allocator-" "backend", "bitmap", "--static-sysroot", str(root)],
-                                  ["--allocator-" "backend", "unknown"]):
+                for arguments in (["--allocator-backend", "bitmap"],
+                                  ["--allocator-backend", "bitmap", str(root)],
+                                  ["--allocator-backend", "bitmap", "--static-sysroot", str(root)],
+                                  ["--allocator-backend", "unknown"]):
                     result = subprocess.run(["bash", str(RUNNER), *arguments], cwd=ROOT,
                                             env=env, capture_output=True, text=True, timeout=10)
                     self.assertEqual(result.returncode, 2, result.stderr)

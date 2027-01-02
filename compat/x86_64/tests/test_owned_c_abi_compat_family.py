@@ -161,7 +161,7 @@ class ComponentTests(unittest.TestCase):
 
     def test_failed_runner_is_a_named_gap_with_its_raw_condition(self) -> None:
         component = self.roster.component("native-allocator-policy")
-        self._step(component, status=1, stderr="allocator_backend is 'accepted-" "c', not native-shadow\n")
+        self._step(component, status=1, stderr="allocator_backend is 'accepted-c', not native-shadow\n")
 
         result = self._result(component)
 

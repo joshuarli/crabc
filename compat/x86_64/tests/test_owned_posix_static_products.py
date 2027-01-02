@@ -32,7 +32,7 @@ class NativeCommandTests(unittest.TestCase):
         work = ROOT / ".work/x86_64/command-test"
         commands = preparation.commands(ROOT, work)
         for label in ("primary", "reproduction"):
-            self.assertNotIn("--allocator-" "backend", commands[f"{label}-build"])
+            self.assertNotIn("--allocator-backend", commands[f"{label}-build"])
 
     def test_build_commands_select_arm64_without_changing_x86(self):
         work = ROOT / ".work/aarch64/command-test"
@@ -344,9 +344,9 @@ class StaticPreparationDispatchTests(unittest.TestCase):
                         expected = ["python3", "-B", "/workspace/compat/x86_64/owned_posix_static_products.py",
                             "prepare", "/workspace/" + destination.relative_to(ROOT).as_posix()]
                         self.assertEqual(call[-len(expected):], expected)
-            for machine, system, arguments in (("x86_64", "Linux", ["--allocator-" "backend", "invalid"]),
-                                                ("riscv64", "Linux", ["--allocator-" "backend", "bitmap"]),
-                                                ("x86_64", "Darwin", ["--allocator-" "backend", "bitmap"])):
+            for machine, system, arguments in (("x86_64", "Linux", ["--allocator-backend", "invalid"]),
+                                                ("riscv64", "Linux", ["--allocator-backend", "bitmap"]),
+                                                ("x86_64", "Darwin", ["--allocator-backend", "bitmap"])):
                 before = capture.read_text()
                 result = subprocess.run(command + [str(work / "rejected"), *arguments], cwd=ROOT,
                     env={**environment, "CRABC_X86_64_WORK_DIR": str(work / "state"),
@@ -363,13 +363,13 @@ class StaticPreparationDispatchTests(unittest.TestCase):
             docker.chmod(0o755)
             marker = work / "seen"
             env = {**os.environ, "PATH": f"{work}{os.pathsep}{os.environ['PATH']}", "DOCKER_SEEN": str(marker)}
-            for value in ("accepted-" "c", "native-shadow", "bitmap", "unknown"):
+            for value in ("accepted-c", "native-shadow", "bitmap", "unknown"):
                 for arguments in (["owned-posix-static-products", str(work / "static")],
                                   ["materialized-dynamic-sysroot", "--work", str(work / "dynamic")],
                                   ["materialized-dynamic-sysroot", "--work", str(work / "dynamic"), "--prepare"]):
                     with self.subTest(value=value, arguments=arguments):
                         result = subprocess.run(["bash", str(ROOT / "scripts/dev-x86_64.sh"), *arguments,
-                                                 "--allocator-" "backend", value], cwd=ROOT, env=env,
+                                                 "--allocator-backend", value], cwd=ROOT, env=env,
                                                 capture_output=True, text=True)
                         self.assertNotEqual(result.returncode, 0)
                         self.assertFalse(marker.exists())

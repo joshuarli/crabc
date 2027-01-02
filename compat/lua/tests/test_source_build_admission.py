@@ -193,7 +193,7 @@ class SourceBuildAdmissionTests(unittest.TestCase):
                 for changed, message in (({"source_sha256": "3" * 64}, "different source"),
                                          ({"build_profile": "debug"}, "release products"),
                                          ({"allocator_backend": "native-shadow"}, "different or invalid"),
-                                         ({"allocator_backend": "accepted-" "c"}, "different or invalid")):
+                                         ({"allocator_backend": "accepted-c"}, "different or invalid")):
                     with self.subTest(runtime_state=changed):
                         runtime_state.return_value = {"source_sha256": "2" * 64,
                             "allocator_backend": "bitmap", "build_profile": "release", **changed}

@@ -54,7 +54,7 @@ def products(paths: list[Path], source: str) -> dict[str, dict[str, str]]:
             require(state.get("source_sha256") == source, f"{label} source seal differs")
             qualification.product_identity(path)
             allocator = state.get("allocator_backend")
-        require(allocator == ("accepted-" "c" if label.startswith("accepted") else "native-shadow"),
+        require(allocator == ("accepted-c" if label.startswith("accepted") else "native-shadow"),
                 f"{label} allocator differs")
         result[label] = {"path": str(path), "manifest_sha256": sha(manifest)}
     return result

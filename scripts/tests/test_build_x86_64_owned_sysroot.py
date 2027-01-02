@@ -45,7 +45,7 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
             with self.subTest(backend=backend):
                 self.assertIs(builder.parse_args([]).allocator_backend, backend)
                 with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
-                    builder.parse_args(["--allocator-" "backend", backend.value])
+                    builder.parse_args(["--allocator-backend", backend.value])
                 self.assertIs(builder.parse_allocator_backend(backend.value), backend)
                 self.assertEqual(json.dumps({"allocator_backend": backend}),
                                  json.dumps({"allocator_backend": backend.value}))

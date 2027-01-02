@@ -989,7 +989,7 @@ def _reject_unclaimed_bitmap_symbols(library: Path) -> None:
 
 
 class AllocatorBackend(str, Enum):
-    ACCEPTED_C = "accepted-" "c"
+    ACCEPTED_C = "accepted-c"
     PINNED_C_EVIDENCE = "pinned-c-evidence"
     NATIVE_SHADOW = "native-shadow"
     NATIVE = "native"
