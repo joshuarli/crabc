@@ -418,12 +418,12 @@ class OwnedStdioComponentReceiptTests(unittest.TestCase):
             self.validate(require_static=True)
 
     def test_source_bound_debug_product_reconstructs_without_release_state(self) -> None:
-        state = {"build_profile": "debug", "allocator_backend": "native-shadow",
+        state = {"build_profile": "debug", "allocator_backend": "bitmap",
                  "allocator_lifecycle_test_audit": False, "status": "materialized-unqualified"}
         self.fixture.dynamic_state.write_text(json.dumps(state) + "\n")
         manifest = {"schema": 1, "build_profile": "debug", "source_sha256": "a" * 64}
         (self.fixture.dynamic / "share/crabc/manifest.json").write_text(json.dumps(manifest) + "\n")
-        provenance = {"build_profile": "debug", "allocator_backend": "native-shadow",
+        provenance = {"build_profile": "debug", "allocator_backend": "bitmap",
                       "allocator_lifecycle_test_audit": False}
         (self.fixture.dynamic / "share/crabc/libc-shared.provenance.json").write_text(json.dumps(provenance) + "\n")
         self.fixture.refresh_dynamic_product_seals()

@@ -839,12 +839,139 @@ def allocator_dependency_graph(cargo: list[str], features: str, allocator_backen
             "native_allocator_selected": False, "bitmap_allocator_selected": True}
 
 
+def build_debug_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
+                               lifecycle_test_audit: bool = False, dynamic: bool = False,
+                               hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
+    from compat.x86_64 import native_static_source_runtime_closure as closure
+    recorded_backend = parse_allocator_backend(allocator_backend)
+    allocator_backend = backend_selection(allocator_backend, lifecycle_test_audit)
+    linkage = "dynamic" if dynamic else "static"
+    feature = f"x86-owned-{linkage}-runtime"
+    graph = stage / "source-runtime"
+    arguments = closure.parser().parse_args(["build", "--work", str(graph.relative_to(ROOT / ".work/tmp")),
+                                             "--features", feature, "--relocation-model", "pic"])
+    arguments.rustc_arguments = ["--cfg", "crabc_owned_static_sysroot",
+                                "-Zmerge-functions=disabled", "--remap-path-prefix", f"{ROOT}=/crabc"]
+    previous = os.environ.get("CARGO_PROFILE_DEV_OPT_LEVEL")
+    os.environ["CARGO_PROFILE_DEV_OPT_LEVEL"] = "0"
+    try:
+        raw = closure.build(arguments, work_root=ROOT / ".work/tmp")
+    finally:
+        if previous is None:
+            os.environ.pop("CARGO_PROFILE_DEV_OPT_LEVEL", None)
+        else:
+            os.environ["CARGO_PROFILE_DEV_OPT_LEVEL"] = previous
+    return collect_debug_runtime_inputs(stage, graph, raw, allocator_backend=recorded_backend,
+                                        lifecycle_test_audit=lifecycle_test_audit, dynamic=dynamic,
+                                        hardening_profile=hardening_profile)
+
+
+def collect_debug_runtime_inputs(stage: Path, graph: Path, raw: Path, *, allocator_backend: str,
+                                 lifecycle_test_audit: bool = False, dynamic: bool = False,
+                                 hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
+    """Assemble installed inputs from the producer's recorded source-built graph."""
+    from compat.x86_64 import native_static_source_runtime_closure as closure
+    recorded_backend = parse_allocator_backend(allocator_backend)
+    allocator_backend = backend_selection(allocator_backend, lifecycle_test_audit)
+    tools = resolve_pinned_producer_tools()
+    ar = producer_tool_path(tools, "llvm-ar")
+    nm = producer_tool_path(tools, "llvm-nm")
+    objdump = producer_tool_path(tools, "llvm-objdump")
+    receipt = json.loads((graph / "receipt.json").read_text())
+    expected_features = f"x86-owned-{'dynamic' if dynamic else 'static'}-runtime"
+    if (receipt["cargo_profile"] != "dev" or receipt["target"] != TARGET or receipt["toolchain"] != PINNED_TOOLCHAIN
+            or receipt["features"] != closure.normalized_features(expected_features)):
+        raise BuildError("debug runtime graph has a different profile, target or backend")
+    recorded_archive = receipt["staticlib_closure"]["archive"]
+    if recorded_archive["path"] != str(raw) or recorded_archive["sha256"] != sha256_file(raw):
+        raise BuildError("debug runtime archive differs from its source-built graph")
+    c_allocator = receipt["c_allocator"]
+    if c_allocator is not None:
+        raise BuildError("debug runtime graph carries a C allocator")
+    cargo_root = graph / "cargo-target"
+    core = Path(receipt["source_runtime_artifacts"]["core"]["path"])
+    compiler = Path(receipt["source_runtime_artifacts"]["compiler_builtins"]["path"])
+    environment = deterministic_environment()
+    runtime_arguments = ["--profile", "debug", "--runtime-core", str(core.with_suffix(".rmeta")),
+                         "--runtime-compiler-builtins", str(compiler.with_suffix(".rmeta"))]
+    crt = stage / "crt"
+    run([sys.executable, str(ROOT / "crt/build_x86_64.py"), "--out-dir", str(crt), "--llvm-objdump", objdump,
+         "--hardening-profile", hardening_profile.value, *runtime_arguments,
+         *(["--owned-dynamic-sysroot"] if dynamic else [])], environment=environment)
+    builtins = stage / "builtins/libcrabc-builtins.a"
+    builtins.parent.mkdir()
+    builtins_provenance = builtins.parent / "provenance.json"
+    run([sys.executable, str(ROOT / "builtins/build_x86_64.py"), "--output", str(builtins),
+         "--provenance", str(builtins_provenance), *runtime_arguments, "--runtime-libc", str(raw)], environment=environment)
+    members = tuple(run([ar, "t", str(raw)]).decode().splitlines())
+    emitted = closure.emitted_artifacts(closure.cargo_records(graph / "cargo.stdout.jsonl"), cargo_root)
+    permitted = set()
+    compiler_members = set(run([ar, "t", str(compiler)]).decode().splitlines())
+    for artifact in emitted:
+        if artifact.suffix == ".rlib":
+            permitted.update(run([ar, "t", str(artifact)]).decode().splitlines())
+    selected = tuple(name for name in members if name not in compiler_members)
+    if any(not LIBC_MEMBER.fullmatch(name) and name not in permitted for name in selected):
+        raise BuildError("debug libc contains a member outside its audited source-built Cargo graph")
+    objects = stage / "debug-objects"
+    objects.mkdir()
+    run([ar, "x", str(raw), *selected], cwd=objects)
+    objcopy = str(Path(nm).with_name("llvm-objcopy"))
+    private_runtime = []
+    undefined = {line.split()[-1] for line in run([nm, "--undefined-only", str(raw)]).decode().splitlines()
+                 if len(line.split()) >= 2 and not line.endswith(":")}
+    for name in selected:
+        path = objects / name
+        original_sha256 = sha256_file(path)
+        bindings = global_definitions(nm, path)
+        panic = [symbol for symbol in bindings if symbol.endswith("17rust_begin_unwind") and "___rustc" in symbol]
+        allocation = [symbol for symbol in bindings if "___rustc" in symbol and
+                      symbol.endswith(("12___rust_alloc", "14___rust_dealloc", "14___rust_realloc", "19___rust_alloc_zeroed"))]
+        if set(panic) & undefined:
+            raise BuildError("debug runtime panic owner has unresolved callers outside its object")
+        if panic or allocation:
+            run([objcopy, *(f"--localize-symbol={symbol}" for symbol in panic),
+                 *(f"--weaken-symbol={symbol}" for symbol in allocation), str(path)])
+            after = global_definitions(nm, path)
+            if any(symbol in after for symbol in panic) or any(after.get(symbol) not in {"W", "V"} for symbol in allocation):
+                raise BuildError("debug private Rust runtime ownership rebinding failed")
+            if any(after.get(symbol) != binding for symbol, binding in bindings.items() if symbol not in panic + allocation):
+                raise BuildError("debug runtime changed an unrelated global binding")
+            private_runtime.append({"member": name, "private_panic": panic, "weak_allocator_shims": allocation,
+                                    "original_sha256": original_sha256, "packaged_sha256": sha256_file(path)})
+    libc = stage / "runtime/libc.a"
+    libc.parent.mkdir()
+    run([ar, "rcsD", str(libc), *(str(objects / name) for name in selected)])
+    required_symbols = REQUIRED_LIBC_SYMBOLS
+    if dynamic:
+        required_symbols = required_symbols - {"__crabc_x86_static_tls_bootstrap", "__stdio_exit"}
+    missing = required_symbols - archive_defined_symbols(nm, libc)
+    if missing:
+        raise BuildError(f"debug libc lacks selected runtime symbols: {sorted(missing)}")
+    provenance = {"archive": {"name": libc.name, "sha256": sha256_file(libc)}, "build_profile": "debug",
+                  "source_runtime": receipt, "allocator_backend": recorded_backend.value,
+                  "allocator_lifecycle_test_audit": lifecycle_test_audit,
+                  "accepted_allocator": c_allocator,
+                  "selected_members": [{"name": name, "sha256": sha256_file(objects / name)} for name in selected],
+                  "excluded_members": [name for name in members if name in compiler_members]}
+    provenance["rust_private_runtime_bindings"] = private_runtime
+    return {"build_profile": "debug", "allocator_backend": recorded_backend.value, "hardening_profile": hardening_profile,
+            "cargo_command": receipt["cargo_command"],
+            "crt_root": crt, "builtins": builtins, "builtins_provenance": builtins_provenance,
+            "libc": libc, "libc_provenance": provenance, "producer_tools": tools,
+            "source_core": core, "source_compiler_builtins": compiler, "source_objects": objects, "source_libc": raw}
+
+
 def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
                          lifecycle_test_audit: bool = False, profile: str = "release",
                          hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
     allocator_backend = parse_allocator_backend(allocator_backend)
+    if profile == "debug":
+        return build_debug_runtime_inputs(stage, allocator_backend=allocator_backend,
+                                          lifecycle_test_audit=lifecycle_test_audit,
+                                          hardening_profile=hardening_profile)
     if profile != "release":
-        raise BuildError("native bitmap allocator supports release builds only")
+        raise BuildError("unknown owned runtime build profile")
     recorded_backend = allocator_backend
     allocator_backend = backend_selection(allocator_backend, lifecycle_test_audit)
     producer_tools = resolve_pinned_producer_tools()

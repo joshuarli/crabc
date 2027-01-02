@@ -939,7 +939,7 @@ def _validate_bitmap_product(root: Path, manifest: dict, combined: dict | None) 
     if combined is not None:
         receipt = combined["products"]["static"]["placements"].get(receipt)
     if not isinstance(receipt, str):
-        if manifest.get("allocator_backend") == "bitmap":
+        if manifest.get("allocator_backend") == "bitmap" or manifest.get("build_profile") == "debug":
             _fail("bitmap provenance placement is missing")
     else:
         try:
@@ -1081,12 +1081,35 @@ def _validate_dynamic_allocator(root: Path, manifest: dict, combined: dict | Non
     provenance = (_dynamic_allocator_record(paths[provenance_name])
                   if provenance_name in paths else DynamicAllocatorRecord())
     if state_name not in paths:
-        if provenance.claims_bitmap:
+        if manifest.get("build_profile") == "debug" or provenance.claims_bitmap:
             _fail("dynamic bitmap state is missing")
         _audit_dynamic_provider(root, files, False)
         return
     state = _dynamic_allocator_record(paths[state_name])
     bitmap_claim = state.claims_bitmap or provenance.claims_bitmap
+    if manifest.get("build_profile") == "debug":
+        if provenance_name not in paths:
+            _fail("debug bitmap provenance is missing")
+        try:
+            state_value, receipt = [json.loads(paths[name].read_text(), object_pairs_hook=_no_duplicate_object)
+                                    for name in (state_name, provenance_name)]
+        except (OSError, UnicodeDecodeError, ValueError) as error:
+            raise ProductEvidenceError("debug dynamic bitmap metadata is invalid") from error
+        runtime = receipt.get("source_runtime")
+        if (set(state_value) != {"build_profile", "allocator_backend", "allocator_lifecycle_test_audit", "status"}
+                or state_value.get("build_profile") != "debug" or state_value.get("status") != "materialized-unqualified"
+                or state.backend != AllocatorBackend.BITMAP or state.audit is not False
+                or receipt.get("build_profile") != "debug" or provenance.backend != AllocatorBackend.BITMAP
+                or provenance.audit is not False or not provenance.accepted_null or not provenance.bitmap_hidden
+                or not isinstance(runtime, dict) or runtime.get("features") != "x86-owned-dynamic-runtime"
+                or runtime.get("cargo_profile") != "dev" or runtime.get("c_allocator", False) is not None):
+            _fail("debug dynamic bitmap provider provenance differs")
+        profile = NativeRuntimeProfile(manifest["hardening_profile"])
+        interpreter = profile.interpreter.lstrip("/")
+        if files.get("usr/lib/libc.so") != files.get(interpreter):
+            _fail("debug dynamic bitmap loader differs from libc")
+        _audit_dynamic_provider(root, files, True)
+        return
     release_state = (manifest.get("build_profile") == "release"
                      and state.schema == "crabc.x86_64-owned-dynamic-materialization/v1"
                      and provenance_name in paths)

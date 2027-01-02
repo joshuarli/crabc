@@ -182,8 +182,8 @@ def require_matching_source_seals(static_manifest: dict, dynamic_manifest: dict,
     require(static_backend is dynamic_backend,
             "static and dynamic product configuration differs: allocator_backend")
     if static_backend is AllocatorBackend.BITMAP:
-        require(static_manifest.get("build_profile") == "release"
-                and dynamic_manifest.get("build_profile") == "release"
+        require(static_manifest.get("build_profile") in ("release", "debug")
+                and dynamic_manifest.get("build_profile") == static_manifest.get("build_profile")
                 and static_manifest.get("allocator_lifecycle_test_audit") is False
                 and dynamic_state.get("allocator_lifecycle_test_audit") is False,
                 "bitmap product configuration is missing or differs")

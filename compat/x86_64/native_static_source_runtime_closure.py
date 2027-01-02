@@ -1372,14 +1372,18 @@ def replay_retained_graph(graph: pathlib.Path, features: str, scratch: pathlib.P
     return RetainedStaticlibEvidence(source_runtime_members=runtime_names, archive_members=member_names)
 
 
-def build(arguments: argparse.Namespace, *, c_allocator_flags: Sequence[str] | None = None) -> pathlib.Path:
+def build(arguments: argparse.Namespace, *, c_allocator_flags: Sequence[str] | None = None,
+          work_root: pathlib.Path | None = None) -> pathlib.Path:
     if c_allocator_flags is not None:
         fail("source-runtime C allocator flags are not supported")
     arguments.features = normalized_features(arguments.features)
     profile = source_runtime_profile(arguments.features)
     flags = runtime_flags(arguments.relocation_model)
     libc_arguments = libc_rustc_arguments(arguments.rustc_arguments)
-    work_root = ROOT / ".work" / ARCH["work_name"]
+    if work_root is None:
+        work_root = ROOT / ".work" / ARCH["work_name"]
+    elif work_root != ROOT / ".work/tmp":
+        fail("source-runtime closure alternate work root must be .work/tmp")
     work = work_child(work_root, pathlib.Path(arguments.work), "source-runtime closure work")
     work.mkdir(mode=0o755)
     rustup, base_environment = pinned_environment()

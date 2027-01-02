@@ -456,6 +456,8 @@ def validate_bitmap_provenance(root: Path, manifest: dict, receipt_path: str) ->
     files = payload_hashes(manifest.get("installed", {}).get("files"), "manifest")
     metadata = "share/crabc/libc-static.provenance.json"
     if manifest.get("allocator_backend") != "bitmap":
+        if manifest.get("build_profile") == "debug":
+            raise DriverError("debug static product requires explicit bitmap allocator identity")
         if metadata in files:
             receipt = load_manifest(root / receipt_path, "allocator provenance")
             provider = receipt.get("allocator_backend")
@@ -471,6 +473,21 @@ def validate_bitmap_provenance(root: Path, manifest: dict, receipt_path: str) ->
     archive = receipt.get("archive")
     purity = manifest.get("purity")
     inputs = purity.get("target_runtime_inputs") if isinstance(purity, dict) else None
+    if manifest.get("build_profile") == "debug":
+        runtime = receipt.get("source_runtime")
+        if (manifest.get("allocator_lifecycle_test_audit") is not False
+                or receipt.get("build_profile") != "debug"
+                or receipt.get("allocator_backend") != "bitmap"
+                or receipt.get("allocator_lifecycle_test_audit") is not False
+                or receipt.get("accepted_allocator", False) is not None
+                or not isinstance(runtime, dict) or runtime.get("features") != "x86-owned-static-runtime"
+                or runtime.get("cargo_profile") != "dev" or runtime.get("c_allocator", False) is not None
+                or not isinstance(archive, dict) or archive.get("name") != "libc.a"
+                or archive.get("sha256") != files["usr/lib/libc.a"]
+                or not isinstance(inputs, list)
+                or "Crabc Rust bitmap allocator in the selected crabc-libc Rust object" not in inputs):
+            raise DriverError("debug bitmap provider provenance differs from the static archive")
+        return
     if (manifest.get("build_profile") != "release"
             or manifest.get("allocator_lifecycle_test_audit") is not False
             or not isinstance(inputs, list)

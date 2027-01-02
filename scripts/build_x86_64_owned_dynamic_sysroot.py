@@ -585,8 +585,12 @@ def build_staged_payload(output: Path, stage: Path, *, allocator_backend: str = 
     the installed driver's exact validation before atomic no-replace rename.
     """
     allocator_backend = common.parse_allocator_backend(allocator_backend)
+    if profile == "debug":
+        build_debug_payload(output, stage, allocator_backend=allocator_backend,
+                            lifecycle_test_audit=lifecycle_test_audit, hardening_profile=hardening_profile)
+        return
     if profile != "release":
-        raise common.BuildError("native bitmap allocator supports release builds only")
+        raise common.BuildError("unknown owned dynamic runtime build profile")
     recorded_backend = allocator_backend
     allocator_backend = common.backend_selection(allocator_backend, lifecycle_test_audit)
     environment = common.deterministic_environment()
@@ -862,7 +866,8 @@ def build_debug_payload(output: Path, stage: Path, *, allocator_backend: str, li
     for artifact in [*parts, *(crt / name for name in ("crt1.o", "Scrt1.o", "crti.o", "crtn.o")), builtins]:
         dependencies.update(elf_symbols(nm, artifact, "--undefined-only") & definitions)
     support = stage / "main-core-support.o"
-    support_command = ["/usr/bin/ld.bfd", "-r", "--gc-sections", *(f"--undefined={name}" for name in sorted(dependencies)),
+    support_command = ["/usr/bin/ld.bfd", "-r", *(["--gc-sections"] if dependencies else []),
+                       *(f"--undefined={name}" for name in sorted(dependencies)),
                        str(private_core), "-o", str(support)]
     run(support_command)
     attachment_command = [str(linker), "-r", *(str(part) for part in parts), str(support),

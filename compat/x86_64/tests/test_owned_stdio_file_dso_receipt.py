@@ -37,13 +37,13 @@ class FileDsoReceiptTests(unittest.TestCase):
             source = {"revision": "fixture", "content_sha256": "a" * 64}
             for name in ("source-before.json", "source-after.json"):
                 (preparation.parent / name).write_text(json.dumps(source))
-            (static / "share/crabc/build.commands.json").write_text(json.dumps({"commands": {"libc": ["cargo", "--features", "x86-owned-static-native-shadow"]}}))
-            state = {"build_profile": "debug", "allocator_backend": "native-shadow",
+            (static / "share/crabc/build.commands.json").write_text(json.dumps({"commands": {"libc": ["cargo", "--features", "x86-owned-static-runtime"]}}))
+            state = {"build_profile": "debug", "allocator_backend": "bitmap",
                      "allocator_lifecycle_test_audit": False, "status": "materialized-unqualified"}
             (dynamic / "share/crabc/dynamic-product-state.json").write_text(json.dumps(state))
             provenance = {key: state[key] for key in ("build_profile", "allocator_backend", "allocator_lifecycle_test_audit")}
             (static / "share/crabc/libc-static.provenance.json").write_text(json.dumps(provenance))
-            provenance["source_runtime"] = {"cargo_command": ["cargo", "--features", "x86-owned-dynamic-native-shadow"]}
+            provenance["source_runtime"] = {"cargo_command": ["cargo", "--features", "x86-owned-dynamic-runtime"]}
             (dynamic / "share/crabc/libc-shared.provenance.json").write_text(json.dumps(provenance))
             preparation.write_text(json.dumps({"schema": receipt.static_products.SCHEMA, "source": source,
                 "products": {"primary": {"tree": {"fixture": "static"}}}}))

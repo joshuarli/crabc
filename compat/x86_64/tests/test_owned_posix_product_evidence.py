@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
-from product_fixture import legacy_provider_elf, requires_debug_dynamic_product
+from product_fixture import bitmap_provider_archive, bitmap_provider_elf, debug_bitmap_provenance, legacy_provider_elf, requires_debug_dynamic_product
 
 TEST_ENVIRONMENT = "linux-x86_64"
 
@@ -1561,20 +1561,52 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         # The static product's own Scrt1.o is never linked by a static mode.
         (self.static / "usr/lib/Scrt1.o").write_bytes(b"static unlinked Scrt1\n")
         source_sha256 = "a" * 64
-        self.write_json(self.dynamic / "share/crabc/dynamic-product-state.json", {
-            "schema": combined.DYNAMIC_STATE_SCHEMA,
-            "source_sha256": source_sha256,
+        provenance_name = "share/crabc/libc-shared.provenance.json"
+        state_name = "share/crabc/dynamic-product-state.json"
+        library = self.dynamic / "usr/lib/libc.so"
+        loader = self.dynamic / evidence.INTERPRETER.lstrip("/")
+        library.write_bytes(bitmap_provider_elf())
+        if not os.path.samefile(loader, library):
+            loader.write_bytes(library.read_bytes())
+        loader_receipt = self.dynamic / "share/crabc/loader.provenance.json"
+        record = json.loads(loader_receipt.read_text())
+        record["artifact"]["sha256"] = digest(loader)
+        self.write_json(loader_receipt, record)
+        self.write_json(self.dynamic / provenance_name, {
+            "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
+            "dependency_graph": {"bitmap_allocator_selected": True, "native_allocator_selected": False},
+            "accepted_allocator": None, "allocator_flags": [],
+            "shared_mimalloc_hidden_exports": {"status": "not-selected-bitmap"},
+        })
+        names = ("usr/lib/libc.so", evidence.INTERPRETER.lstrip("/"), provenance_name,
+                 "share/crabc/producer-tools.json", "share/crabc/loader.provenance.json")
+        self.write_json(self.dynamic / state_name, {
+            "schema": combined.DYNAMIC_STATE_SCHEMA, "source_sha256": source_sha256,
+            "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
+            "payload_files": {name: digest(self.dynamic / name) for name in names},
         })
         self.refresh_dynamic_manifest()
+        (self.static / "usr/lib/libc.a").write_bytes(bitmap_provider_archive())
+        static_receipt = self.static / "share/crabc/libc-static.provenance.json"
+        self.write_json(static_receipt, {
+            "allocator_backend": {"implementation": "Crabc Rust bitmap allocator"}, "allocator_lifecycle_test_audit": False,
+            "archive": {"name": "libc.a", "sha256": digest(self.static / "usr/lib/libc.a")},
+            "accepted_allocator": None, "allocator_flags": [],
+            "dependency_graph": {"bitmap_allocator_selected": True, "native_allocator_selected": False},
+            "native_allocator": {"path": "crabc-allocator/PROVENANCE.md"},
+        })
         for product in (self.static, self.dynamic):
             path = product / "share/crabc/manifest.json"
             manifest = json.loads(path.read_text(encoding="utf-8"))
-            manifest["toolchain"] = "pinned"
-            if product == self.dynamic:
-                manifest["build_profile"] = "release"
+            manifest.update(toolchain="pinned", build_profile="release")
             if "installed" in manifest:
-                manifest["installed"]["files"]["usr/lib/Scrt1.o"] = digest(self.static / "usr/lib/Scrt1.o")
-                manifest["source_sha256"] = source_sha256
+                manifest["installed"]["files"].update({
+                    "usr/lib/Scrt1.o": digest(self.static / "usr/lib/Scrt1.o"),
+                    "usr/lib/libc.a": digest(self.static / "usr/lib/libc.a"),
+                    "share/crabc/libc-static.provenance.json": digest(static_receipt),
+                })
+                manifest.update(source_sha256=source_sha256, allocator_backend="bitmap", allocator_lifecycle_test_audit=False,
+                    purity={"target_runtime_inputs": ["Crabc Rust bitmap allocator in the selected crabc-libc Rust object"]})
             self.write_json(path, manifest)
         output = self.root / name
         combined.compose({"static": self.static, "dynamic": self.dynamic}, output)
@@ -1743,14 +1775,19 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                 validate(root)
 
     def debug_product(self) -> Path:
-        state = {"build_profile": "debug", "allocator_backend": "native-shadow",
+        state = {"build_profile": "debug", "allocator_backend": "bitmap",
                  "allocator_lifecycle_test_audit": False, "status": "materialized-unqualified"}
         self.write_json(self.dynamic / "share/crabc/dynamic-product-state.json", state)
-        self.write_json(self.dynamic / "share/crabc/libc-shared.provenance.json",
-                        {key: state[key] for key in ("build_profile", "allocator_backend", "allocator_lifecycle_test_audit")})
+        self.write_json(self.dynamic / "share/crabc/libc-shared.provenance.json", debug_bitmap_provenance("dynamic"))
+        library = self.dynamic / "usr/lib/libc.so"
+        loader = self.dynamic / evidence.INTERPRETER.lstrip("/")
+        library.write_bytes(bitmap_provider_elf())
+        if not os.path.samefile(loader, library):
+            loader.write_bytes(library.read_bytes())
         loader_path = self.dynamic / "share/crabc/loader.provenance.json"
         loader = json.loads(loader_path.read_text())
         loader.pop("cargo")
+        loader["artifact"]["sha256"] = digest(self.dynamic / evidence.INTERPRETER.lstrip("/"))
         loader.update(build_profile="debug", compiler_command=[])
         self.write_json(loader_path, loader)
         manifest_path = self.dynamic / "share/crabc/manifest.json"
@@ -1777,7 +1814,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
             manifest = json.loads(path.read_text())
             manifest["toolchain"] = "pinned"
             if product == self.static:
-                manifest.update(source_sha256="a" * 64, build_profile="debug", allocator_backend="native-shadow",
+                manifest.update(source_sha256="a" * 64, build_profile="debug", allocator_backend="bitmap",
                                 allocator_lifecycle_test_audit=False)
             self.write_json(path, manifest)
         root = self.root / "combined-debug"
@@ -1879,14 +1916,37 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
                 manifest = json.loads(manifest_path.read_text())
                 manifest["files"] = {name: value for name, value in self.payload_manifest(product).items() if name != "share/crabc/manifest.json"}
                 self.write_json(manifest_path, manifest)
-                if key == "allocator_lifecycle_test_audit":
-                    with self.assertRaises(evidence.ProductEvidenceError):
-                        evidence._validate_dynamic_product(product)
-                else:
+                with self.assertRaises(evidence.ProductEvidenceError):
                     evidence._validate_dynamic_product(product)
-                    with self.assertRaisesRegex(evidence.ProductEvidenceError, "state differs|provenance differs"):
-                        evidence.validate_debug_product_source(product, "a" * 64)
+                with self.assertRaisesRegex(evidence.ProductEvidenceError, "state differs|provenance differs"):
+                    evidence.validate_debug_product_source(product, "a" * 64)
                 path.write_bytes(original)
+
+    @requires_debug_dynamic_product
+    def test_debug_product_rejects_resealed_foreign_or_missing_provider(self) -> None:
+        product = self.debug_product()
+        state_path = product / "share/crabc/dynamic-product-state.json"
+        provenance_path = product / "share/crabc/libc-shared.provenance.json"
+        state = json.loads(state_path.read_text())
+        provenance = json.loads(provenance_path.read_text())
+        for label in ("foreign", "missing", "wrong-features", "c-allocator"):
+            with self.subTest(label=label):
+                candidate_state = copy.deepcopy(state)
+                candidate_provenance = copy.deepcopy(provenance)
+                if label == "foreign":
+                    candidate_state["allocator_backend"] = candidate_provenance["allocator_backend"] = "accepted-c"
+                elif label == "missing":
+                    del candidate_state["allocator_backend"]
+                    del candidate_provenance["allocator_backend"]
+                elif label == "wrong-features":
+                    candidate_provenance["source_runtime"]["features"] = "x86-owned-static-runtime"
+                else:
+                    candidate_provenance["source_runtime"]["c_allocator"] = {}
+                self.write_json(state_path, candidate_state)
+                self.write_json(provenance_path, candidate_provenance)
+                self.refresh_dynamic_manifest()
+                with self.assertRaises(evidence.ProductEvidenceError):
+                    evidence._validate_dynamic_product(product)
 
     def test_dynamic_product_requires_its_sealed_driver(self) -> None:
         receipt = self.dynamic_receipt()

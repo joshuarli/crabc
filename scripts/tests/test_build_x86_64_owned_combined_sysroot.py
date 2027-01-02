@@ -344,19 +344,70 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
                 self.assertFalse((self.root / field).exists())
         (self.static / combined.MANIFEST).write_text(json.dumps(manifest))
 
-    def test_debug_bitmap_products_are_not_admitted(self):
-        state = {"build_profile": "debug", "allocator_backend": "bitmap",
-                 "allocator_lifecycle_test_audit": False, "status": "materialized-unqualified"}
-        static = {"build_profile": "debug", "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
-                  "source_sha256": self.source_sha256, "hardening_profile": "compatibility"}
+    def test_debug_products_compose_with_manifest_source_seals_and_unqualified_state(self):
+        configuration = {"build_profile": "debug", "allocator_backend": "bitmap",
+                         "allocator_lifecycle_test_audit": False}
+        state_path = self.dynamic / combined.DYNAMIC_STATE
+        state_path.write_text(json.dumps({**configuration, "status": "materialized-unqualified"}))
+        for product in (self.static, self.dynamic):
+            path = product / combined.MANIFEST
+            manifest = json.loads(path.read_text())
+            if product == self.static:
+                manifest.update(configuration)
+            else:
+                manifest["build_profile"] = "debug"
+            manifest["source_sha256"] = self.source_sha256
+            if product == self.dynamic:
+                manifest["files"][combined.DYNAMIC_STATE] = combined.sha256_bytes(state_path.read_bytes())
+            path.write_text(json.dumps(manifest))
+        output = self.compose()
+        combined.validate(output)
+        archive = self.root / "debug.tar.gz"
+        combined.package(output, archive)
+        extracted = self.root / "debug-extracted"
+        combined.extract(archive, extracted)
+        combined.compare(output, extracted)
+        manifest = json.loads((self.dynamic / combined.MANIFEST).read_text())
+        manifest["source_sha256"] = "b" * 64
+        (self.dynamic / combined.MANIFEST).write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(combined.CompositionError, "source seals differ"):
+            self.compose("different-debug-source")
+
+    def test_debug_state_requires_actual_producer_shape_types_and_matching_configuration(self):
+        configuration = {"build_profile": "debug", "allocator_backend": "bitmap",
+                         "allocator_lifecycle_test_audit": False}
+        state = {**configuration, "status": "materialized-unqualified"}
+        static = {**configuration, "source_sha256": self.source_sha256, "hardening_profile": "compatibility"}
         dynamic = {"build_profile": "debug", "source_sha256": self.source_sha256,
                    "hardening_profile": "compatibility"}
-        with self.assertRaisesRegex(combined.CompositionError, "bitmap product configuration"):
-            combined.require_matching_source_seals(static, dynamic, json.dumps(state).encode())
+        combined.require_matching_source_seals(static, dynamic, json.dumps(state).encode())
+        malformed = (
+            ("missing-audit", {key: value for key, value in state.items()
+                               if key != "allocator_lifecycle_test_audit"}, static),
+            ("extra-field", {**state, "source_sha256": self.source_sha256}, static),
+            ("unknown-backend", {**state, "allocator_backend": "other"},
+             {**static, "allocator_backend": "other"}),
+            ("non-string-backend", {**state, "allocator_backend": ["bitmap"]},
+             {**static, "allocator_backend": ["bitmap"]}),
+            ("integer-audit", {**state, "allocator_lifecycle_test_audit": 0},
+             {**static, "allocator_lifecycle_test_audit": 0}),
+            ("string-audit", {**state, "allocator_lifecycle_test_audit": "false"},
+             {**static, "allocator_lifecycle_test_audit": "false"}),
+            ("missing-static-audit", state, {key: value for key, value in static.items()
+                                           if key != "allocator_lifecycle_test_audit"}),
+        )
+        for label, candidate, manifest in malformed:
+            with self.subTest(label=label):
+                with self.assertRaisesRegex(combined.CompositionError, "debug product.*differs"):
+                    combined.require_matching_source_seals(manifest, dynamic, json.dumps(candidate).encode())
         for field in ("allocator_backend", "allocator_lifecycle_test_audit", "status"):
-            with self.subTest(field=field), self.assertRaises(combined.CompositionError):
+            with self.subTest(missing=field), self.assertRaises(combined.CompositionError):
                 combined.require_matching_source_seals(static, dynamic,
-                    json.dumps({k: v for k, v in state.items() if k != field}).encode())
+                    json.dumps({key: value for key, value in state.items() if key != field}).encode())
+        for invalid in (None, "native-shadow", "accepted-c"):
+            with self.subTest(backend=invalid), self.assertRaises(combined.CompositionError):
+                combined.require_matching_source_seals({**static, "allocator_backend": invalid}, dynamic,
+                    json.dumps({**state, "allocator_backend": invalid}).encode())
 
     def test_product_profiles_must_match_before_composition(self):
         path = self.static / combined.MANIFEST
