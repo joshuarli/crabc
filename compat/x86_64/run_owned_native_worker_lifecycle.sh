@@ -8,7 +8,9 @@
 set -euo pipefail
 ulimit -c 0
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-readonly oracle_cc=/usr/local/bin/crabc-x86_64-musl-gcc
+eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
+readonly arch oracle
+readonly oracle_cc="$oracle"
 readonly probe="$ROOT/compat/x86_64/owned_native_worker_lifecycle_probe.c"
 readonly scenarios=(main final deferred tsd-four cancel-state)
 
@@ -53,12 +55,12 @@ printf 'native-worker-lifecycle evidence: %s\n' "$work"
 
 if [ -z "$static_sysroot" ]; then
     python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" \
-        --output "$work/static-sysroot" >"$work/static-build.json"
+        --architecture "$arch" --output "$work/static-sysroot" >"$work/static-build.json"
     static_sysroot="$work/static-sysroot"
 fi
 if [ -z "$dynamic_sysroot" ]; then
     python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" \
-        --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
+        --architecture "$arch" --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
     dynamic_sysroot="$work/dynamic-sysroot"
 fi
 python3 -B - "$static_sysroot" "$dynamic_sysroot" <<'PY'
@@ -120,7 +122,7 @@ for mode in pie non-pie; do
     cp "$work/dynamic-$mode" "$work/execution-root/consumer-$mode"
     for scenario in "${scenarios[@]}"; do
         run_case "kernel-$mode" "$scenario" chroot "$work/execution-root" "/consumer-$mode" "$scenario"
-        run_case "direct-$mode" "$scenario" chroot "$work/execution-root" /lib/ld-crabc-x86_64.so.1 \
+        run_case "direct-$mode" "$scenario" chroot "$work/execution-root" "/lib/ld-crabc-$arch.so.1" \
             "/consumer-$mode" "$scenario"
     done
 done
