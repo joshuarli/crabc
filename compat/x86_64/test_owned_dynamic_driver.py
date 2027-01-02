@@ -593,6 +593,7 @@ class InstalledDynamicDriverTests(unittest.TestCase):
         (static / "share/crabc/manifest.json").write_text(json.dumps({
             "schema": 1, "format": combined.PRODUCT_FORMATS["static"], "target": combined.TARGET,
             "toolchain": PINNED_TOOLCHAIN, "source_sha256": source, "hardening_profile": "compatibility",
+            "build_profile": "release", "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
             "installed": {"files": {
                 path.relative_to(static).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in static.rglob("*") if path.is_file() and path != static / "share/crabc/manifest.json"
@@ -1433,7 +1434,7 @@ class InstalledDynamicDriverTests(unittest.TestCase):
     def test_producer_failure_keeps_partial_payload_private(self):
         output = Path(self.temporary.name) / "produced"
         def fail(staged, build, *, allocator_backend, lifecycle_test_audit, profile, hardening_profile):
-            self.assertEqual(allocator_backend, "accepted-c")
+            self.assertEqual(allocator_backend, producer.common.AllocatorBackend.BITMAP)
             self.assertFalse(lifecycle_test_audit)
             self.assertEqual(profile, "release")
             staged.mkdir()
@@ -1484,7 +1485,7 @@ class InstalledDynamicDriverTests(unittest.TestCase):
 
         command = producer.shared_libc_link_command(
             Path("/pinned/ld.lld"), producer.SHARED_LIBC_DYNAMIC_LIST,
-            Path("/private/mimalloc-hidden.exports"), Path("/private/errno-private.exports"),
+            Path("/private/errno-private.exports"),
             Path("/private/rust-private.exports"),
             Path("/private/objects"),
             ("one.o", "two.o"), Path("/private/libcrabc-builtins.a"), Path("/private/usr/lib"),
@@ -1492,12 +1493,10 @@ class InstalledDynamicDriverTests(unittest.TestCase):
         self.assertEqual(command, [
             "/pinned/ld.lld", "-shared", "--hash-style=sysv", "--eh-frame-hdr", "-soname", "libc.so",
             "--dynamic-list=" + str(producer.SHARED_LIBC_DYNAMIC_LIST),
-            "--version-script=/private/mimalloc-hidden.exports",
             "--version-script=/private/errno-private.exports",
             "--version-script=/private/rust-private.exports",
             "--exclude-libs=libcrabc-builtins.a",
             "--gc-sections", *producer.shared_libc_compiler_helper_root_arguments(),
-            "--undefined=mi_bitmap_popcount",
             "-z", "relro", "-z", "now", "-z", "noexecstack", "-z", "text",
             "-z", "pack-relative-relocs",
             "/private/objects/one.o", "/private/objects/two.o",
@@ -1512,7 +1511,7 @@ class InstalledDynamicDriverTests(unittest.TestCase):
 
         command = producer.shared_libc_link_command(
             Path("/pinned/ld.lld"), producer.SHARED_LIBC_DYNAMIC_LIST,
-            Path("/private/mimalloc-hidden.exports"), Path("/private/errno-private.exports"),
+            Path("/private/errno-private.exports"),
             Path("/private/rust-private.exports"),
             Path("/private/objects"),
             ("one.o",), Path("/private/libcrabc-builtins.a"), Path("/private/usr/lib"),
@@ -1536,7 +1535,7 @@ class InstalledDynamicDriverTests(unittest.TestCase):
             with self.subTest(failure=failure):
                 output = Path(self.temporary.name) / failure
                 def finish(staged, build, *, allocator_backend, lifecycle_test_audit, profile, hardening_profile):
-                    self.assertEqual(allocator_backend, "accepted-c")
+                    self.assertEqual(allocator_backend, producer.common.AllocatorBackend.BITMAP)
                     self.assertFalse(lifecycle_test_audit)
                     self.assertEqual(profile, "release")
                     staged.mkdir()
