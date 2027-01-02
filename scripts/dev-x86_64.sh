@@ -593,7 +593,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-mktemp  run the static x86 crabc-libc historical mktemp slice
   libc-temporary-objects  compare x86 temporary-object creation with pinned musl
   libc-temporary-names  run the opt-in static x86 tmpnam/tempnam slice
-  libc-posix-spawn-file-actions  run the opt-in mixed-runtime x86 spawn file-actions lifecycle
+  libc-posix-spawn-file-actions  run the owned x86 spawn file-actions lifecycle
   libc-process-exec  run the opt-in x86 process-image replacement slice
   libc-process-context  run the static x86 crabc-libc selected process-context slice
   libc-environment  run the static x86 crabc-libc environment-mutation slice
@@ -633,7 +633,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-memfd-create  run the static x86 crabc-libc memfd_create slice
   libc-allocator-runtime  run the opt-in mixed-runtime crabc-libc allocator wrapper slice
   libc-allocator-basic-runtime-v1  run the private real-runtime x86 allocator-basic composition
-  libc-allocator-string-duplication  run the opt-in mixed-runtime crabc-libc strdup/strndup slice
+  libc-allocator-string-duplication  run the owned crabc-libc strdup/strndup slice
   libc-scandir  run the opt-in mixed-runtime crabc-libc scandir slice
   libc-allocator-observability  run the complete x86 malloc_usable_size capability slice
   libc-alloca  verify the static x86 musl-compatible alloca builtin boundary

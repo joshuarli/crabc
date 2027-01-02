@@ -32,24 +32,25 @@ class X86LibcPosixSpawnFileActionsTests(unittest.TestCase):
             self.assertIn(required, implementation)
         self.assertNotIn("ptr::copy_nonoverlapping", implementation)
 
-    def test_lifecycle_provider_uses_the_existing_mixed_allocator_boundary(self) -> None:
+    def test_lifecycle_provider_uses_the_owned_allocator_boundary(self) -> None:
         runner = (
             ROOT / "compat" / "x86_64" / "run_libc_posix_spawn_file_actions.sh"
         ).read_text(encoding="utf-8")
 
         for required in (
-            "mixed-runtime differential",
-            "selected_archive",
-            "action_members",
-            "init_members",
-            "allocator_members",
-            "errno_members",
-            "backend_members",
-            'ar crs "$selected_archive"',
-            '-Wl,-Map,"$link_map"',
+            "source-sealed owned bitmap product",
+            "build_x86_64_owned_sysroot.py",
+            "_validate_static_product",
+            "posix_spawn_file_actions_init posix_spawn_file_actions_destroy",
+            "posix_spawn_file_actions_addclose posix_spawn_file_actions_adddup2",
+            "posix_spawn_file_actions_addopen posix_spawn_file_actions_addchdir_np",
+            "posix_spawn_file_actions_addfchdir_np malloc free",
+            '"$product/usr/lib/crt1.o"',
+            '"$archive" "$product/usr/lib/libcrabc-builtins.a"',
             "pinned-musl allocator implementation",
             "pinned-musl file-actions implementation",
-            "x86-posix-spawn-file-actions",
+            'cmp -s "$reference_stdout" "$candidate_stdout"',
+            'cmp -s "$reference_stderr" "$candidate_stderr"',
         ):
             self.assertIn(required, runner)
         self.assertNotIn("-nostdlib", runner)

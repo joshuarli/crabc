@@ -706,7 +706,7 @@ class X86ParityLedgerTests(unittest.TestCase):
         assert isinstance(artifact, dict)
         self.assertNotIn("capabilities", artifact)
         for phrase in (
-            "mixed-runtime",
+            "owned bitmap static product",
             "`strdup`/`strndup`",
             "weak `malloc` ABI",
             "pinned musl",

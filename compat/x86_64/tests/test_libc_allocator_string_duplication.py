@@ -75,11 +75,13 @@ class X86LibcAllocatorStringDuplicationTests(unittest.TestCase):
         ):
             self.assertIn(required, probe)
         for required in (
-            "mixed-runtime differential",
-            "x86-allocator-string-duplication",
-            "strdup_members",
-            "strndup_members",
-            "string-duplication export surface drifted",
+            "source-sealed owned",
+            "build_x86_64_owned_sysroot.py",
+            "_validate_static_product",
+            "for symbol in strdup strndup malloc free",
+            "owned archive lacks",
+            "owned archive $symbol is not a strong global function",
+            "owned archive malloc lost its weak binding",
             "pinned-musl duplication or allocator implementation",
             "TLSGD|TLSLD|TLSDESC",
             "glibc|ld-linux|libc\\.so\\.6",
