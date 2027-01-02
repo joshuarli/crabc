@@ -1,0 +1,14 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {"repo": "joshuarli/crabc", "id": "CRAB-83"},
+  "title": "Retire the old AArch64 sysroot builder",
+  "priority": "P2",
+  "state": "open",
+  "problem": "scripts/build_owned_sysroot.py:599 builds the workspace without selecting the optional bitmap allocator in libc/Cargo.toml:20 or the wrapper cfg in libc/src/c_abi/x86_64/static_c_abi.rs:979. Its archive selection and provenance still require the removed C allocator and lifecycle (scripts/build_owned_sysroot.py:253,308,410,488). It predates the bitmap allocator and produces no supported product. scripts/dev.sh:438 and scripts/sysroot_dist.py:736 still invoke it.",
+  "recommendation": "Delete the old builder or move its consumers (compat/sysroot, compat/sysroot-smoke, compat/static-pthread-tls, compat/lua, compat/lto, scripts/sysroot_dist.py and scripts/dev.sh) to the owned AArch64 builders. Preserve their independent checks and evidence.",
+  "done_when": [
+    "No consumer calls the old builder.",
+    "Each behavior covered by its suites runs against an owned AArch64 product or is recorded as covered elsewhere."
+  ]
+}

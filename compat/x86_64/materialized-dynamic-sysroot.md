@@ -47,7 +47,7 @@ materialized dynamic cohort and consumes that same full receipt.
 ## One owner per runtime state
 
 `x86-owned-dynamic-runtime` shares the existing owned x86 C ABI leaf roster,
-including the accepted pinned C mimalloc backend, errno, environment, pthread
+including the Rust bitmap allocator backend, errno, environment, pthread
 and FILE registries. `owned_dynamic_runtime.rs` selects the actual dynamic
 startup/exit composition; `dynamic_tls.rs` selects loader-owned TLS through
 the opaque allocation token described in [initial-worker-tls.md](initial-worker-tls.md).
@@ -323,25 +323,10 @@ The native gate checks the installed and extracted real PIE plus GD-TLS DSO:
 allocation/reallocation, ordinary environment COPY interposition, independent
 main/worker errno, 24 create/join/release cycles, over-aligned TLS and TBSS,
 buffered file I/O and ordinary-exit flushing. Its stdout equals pinned musl
-1.2.6. The paired static and dynamic builders compile the accepted
-pinned upstream mimalloc v3.5.0 backend with
-`MI_PRIM_HAS_PROCESS_ATTACH=1`. That suppresses its C-owned implicit
-attach/detach entries only because the same Cargo build selects one private
-local-data Rust initializer anchor and one `.fini_array` finalizer entry in the
-libc image. The initializer runs on the first allocating entry, or on the
-initial thread's first `pthread_create`, calls the matching upstream automatic
-process operation, and restores the incoming application `errno`; the
-finalizer does the matching done operation. A single-threaded program that
-never allocates performs no allocator work at startup: allocator probes of
-`/proc/sys/vm/overcommit_memory` or sysfs can otherwise leave `ENOENT` in an
-intentionally empty chroot. The builder rejects a missing or duplicate C/Rust
-profile or lifecycle entry and attests the resulting profile in libc
-provenance. `compat/x86_64/run_owned_allocator_startup_errno.sh` runs the musl
-reference and proves a preinit allocation, a user-constructor allocation, and
-main retain the sentinel through kernel and direct-loader entry to owned
-dynamic PIE/non-PIE images. Each
-worker's initial errno is still required to be zero, independent of the
-main's live errno.
+1.2.6. Both builders select `crabc-allocator` and reject obsolete allocator
+symbols. `compat/x86_64/run_owned_allocator_startup_errno.sh` exercises
+preinit, constructor, and main allocations with an errno sentinel. Each
+worker's initial errno is independently required to be zero.
 
 General relocation preflight owns checked ELF-sized raw mmap scratch, with no
 libc allocation or arbitrary new limit; the libc's RELA count exceeds the

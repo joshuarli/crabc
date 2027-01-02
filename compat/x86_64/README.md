@@ -340,8 +340,7 @@ support. Evidence must cover the owning family and its declared boundary.
 Keep intentional differences from pinned musl and Rustix in the nearest durable
 evidence document. Do not use glibc, ambient CRT/libc, compiler-runtime,
 interpreter, headers, or libraries as candidate inputs. The accepted allocator
-backend remains the runtime backend until the separately qualified native
-mimalloc program is promoted; allocator parity alone never closes this campaign.
+backend is the Rust bitmap allocator; allocator parity alone never closes this campaign.
 
 ## Product requirements
 
@@ -370,7 +369,7 @@ through the root-capable native container command registered by the dispatcher.
 Musl 1.2.6 is the C/POSIX oracle; Rustix is a pinned test-only native-API
 oracle. Glibc and ambient target inputs are never fallbacks. The qualification
 gates are listed in [qualification-chain.md](qualification-chain.md). AArch64
-implementation and qualification remain paused, and native mimalloc work follows
+qualification remains open, and native allocator work follows
 the [roadmap](../../docs/roadmap.md#allocator-xsh-first-asterinas-aware) without weakening runtime gates.
 
 ## Evidence layout

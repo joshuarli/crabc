@@ -10,9 +10,8 @@ profile, the `static` or `pic` relocation model, and libc-only rustc
 arguments; the graph-wide panic, unwind-table, relocation, code-model, and TLS
 flags are not overridable. Named profiles pin the exact extern graph of their
 established consumers: the default selected-static profile (`issetugid`,
-pthread task name), legacy.misc, the native-mimalloc shadow pthread teardown
-fixtures, and the allocator-basic C-backend core. Every other feature set uses
-the derived profile below. These archives are not installed sysroots, public
+pthread task name) and `x86-owned-static-runtime`. Every other feature set,
+including allocator-basic fixtures, uses the derived profile below. These archives are not installed sysroots, public
 allocator selections, dynamic-product proofs, or terminal/fork-quiescence
 claims.
 
@@ -123,19 +122,16 @@ The producer records Cargo JSON artifacts, verbose diagnostics, resolved
 paths, and digests.  For `core`, `alloc`, and `compiler_builtins`, each
 compiler artifact must have the pinned rust-src root as its source, and every
 artifact path must be under the private target root.  The primary `crabc-libc`
-rustc record and, for native shadow, the selected `crabc-mimalloc` record bind
-their exact `--extern core=`, `--extern alloc=`, and
-`--extern compiler_builtins=` inputs to those recorded Cargo artifacts. The C
-allocator profile binds its selected C backend and profile-specific externs.
+rustc record binds its exact `--extern core=` and
+`--extern compiler_builtins=` inputs to those recorded Cargo artifacts. The
+allocator profile binds the selected Rust bitmap backend and its externs.
 Any extra target-runtime extern or a stock-target artifact is a failure.
 
 The emitted staticlib is then unpacked and compared against the selected
 source-built runtime artifacts.  Every included Rust member is classified and
 hashed; no member may come from the toolchain target library directory or a
-stock `core`, `alloc`, or `compiler_builtins` archive. Native shadow requires
-members from all three source runtime crates; the C allocator profile requires
-source `core` and `compiler_builtins` members and rejects source `alloc`
-members. The raw undefined symbol inventory is retained for diagnosis but does
+stock `core`, `alloc`, or `compiler_builtins` archive. The allocator profile requires source `core` and `compiler_builtins` members
+and rejects source `alloc` members. The raw undefined symbol inventory is retained for diagnosis but does
 not by itself decide link reachability.
 
 `replay_retained_graph()` reads the saved Cargo JSON and verbose compiler log
