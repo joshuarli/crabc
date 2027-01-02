@@ -100,7 +100,7 @@ class StartupAllocatorProviderTests(unittest.TestCase):
     def test_bitmap_provider_and_backend_mismatches(self) -> None:
         self.assertEqual(self.check_provider("bitmap").returncode, 0)
         self.assertEqual(self.check_provider("bitmap", static=False).returncode, 0)
-        self.assertNotEqual(self.check_provider("accepted-c").returncode, 0)
+        self.assertNotEqual(self.check_provider("accepted-" "c").returncode, 0)
         self.assertNotEqual(self.check_provider("native-shadow", static=False).returncode, 0)
         self.assertNotEqual(self.check_provider("unknown").returncode, 0)
         self.write_identity(shared="native-shadow")

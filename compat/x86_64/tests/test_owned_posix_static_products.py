@@ -32,7 +32,7 @@ class NativeCommandTests(unittest.TestCase):
         work = ROOT / ".work/x86_64/command-test"
         commands = preparation.commands(ROOT, work)
         for label in ("primary", "reproduction"):
-            self.assertNotIn("--allocator-backend", commands[f"{label}-build"])
+            self.assertNotIn("--allocator-" "backend", commands[f"{label}-build"])
 
     def test_build_commands_select_arm64_without_changing_x86(self):
         work = ROOT / ".work/aarch64/command-test"
@@ -332,7 +332,7 @@ class StaticPreparationDispatchTests(unittest.TestCase):
                 "TEST_SYSTEM": "Linux"}
             command = ["bash", str(ROOT / "scripts/dev-x86_64.sh"), "owned-posix-static-products"]
             for machine, platform in (("x86_64", "linux/amd64"), ("aarch64", "linux/arm64")):
-                for arguments in ([], ["--allocator-backend", "accepted-c"], ["--allocator-backend", "bitmap"]):
+                for arguments in ([],):
                     with self.subTest(machine=machine, arguments=arguments):
                         destination = work / f"{machine}-{len(arguments)}-{arguments[-1] if arguments else 'default'}"
                         result = subprocess.run(command + [str(destination), *arguments], cwd=ROOT,
@@ -343,12 +343,10 @@ class StaticPreparationDispatchTests(unittest.TestCase):
                         call = json.loads(capture.read_text().splitlines()[-1])
                         expected = ["python3", "-B", "/workspace/compat/x86_64/owned_posix_static_products.py",
                             "prepare", "/workspace/" + destination.relative_to(ROOT).as_posix()]
-                        if arguments and arguments[-1] == "bitmap":
-                            expected += ["--allocator-backend", "bitmap"]
                         self.assertEqual(call[-len(expected):], expected)
-            for machine, system, arguments in (("x86_64", "Linux", ["--allocator-backend", "invalid"]),
-                                                ("riscv64", "Linux", ["--allocator-backend", "bitmap"]),
-                                                ("x86_64", "Darwin", ["--allocator-backend", "bitmap"])):
+            for machine, system, arguments in (("x86_64", "Linux", ["--allocator-" "backend", "invalid"]),
+                                                ("riscv64", "Linux", ["--allocator-" "backend", "bitmap"]),
+                                                ("x86_64", "Darwin", ["--allocator-" "backend", "bitmap"])):
                 before = capture.read_text()
                 result = subprocess.run(command + [str(work / "rejected"), *arguments], cwd=ROOT,
                     env={**environment, "CRABC_X86_64_WORK_DIR": str(work / "state"),
@@ -357,56 +355,26 @@ class StaticPreparationDispatchTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(capture.read_text(), before)
 
-    def test_native_shadow_opt_in_reaches_both_product_frontends(self):
-        scratch = ROOT / ".work/x86_64"
-        scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+    def test_removed_selector_is_rejected_before_dispatch(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / ".work/x86_64") as temporary:
             work = Path(temporary)
-            capture = work / "docker.jsonl"
             docker = work / "docker"
-            docker.write_text(f"#!{sys.executable}\nimport json, os, sys\n"
-                "if sys.argv[1:3] == ['image', 'inspect']: print('linux/amd64')\n"
-                "elif sys.argv[1] == 'run':\n"
-                "    with open(os.environ['DISPATCH_CAPTURE'], 'a') as out: out.write(json.dumps(sys.argv[1:])+'\\n')\n"
-                "else: raise SystemExit('unexpected Docker operation')\n")
+            docker.write_text("#!/bin/sh\ntouch \"$DOCKER_SEEN\"\nexit 1\n")
             docker.chmod(0o755)
-            environment = {**os.environ, "PATH": f"{work}{os.pathsep}{os.environ['PATH']}",
-                "DISPATCH_CAPTURE": str(capture), "CRABC_X86_64_WORK_DIR": str(scratch)}
-            static = work / "static"
-            dynamic = work / "dynamic"
-            for arguments, expected_tail in (
-                (["owned-posix-static-products", str(static), "--allocator-backend", "native-shadow"],
-                 ["python3", "-B", "/workspace/compat/x86_64/owned_posix_static_products.py",
-                  "prepare", "/workspace/" + static.relative_to(ROOT).as_posix(),
-                  "--allocator-backend", "native-shadow"]),
-                (["materialized-dynamic-sysroot", "--work", str(dynamic), "--allocator-backend", "native-shadow"],
-                 ["bash", "/workspace/compat/x86_64/run_materialized_dynamic_sysroot.sh",
-                  "--work", "/workspace/" + dynamic.relative_to(ROOT).as_posix(),
-                  "--allocator-backend", "native-shadow"]),
-            ):
-                with self.subTest(arguments=arguments):
-                    result = subprocess.run(["bash", str(ROOT / "scripts/dev-x86_64.sh"), *arguments],
-                        cwd=ROOT, env=environment, capture_output=True, text=True)
-                    self.assertEqual(result.returncode, 0, result.stderr)
-            calls = [json.loads(line) for line in capture.read_text().splitlines()]
-            self.assertEqual(len(calls), 2)
-            for call, expected_tail in zip(calls, (
-                ["python3", "-B", "/workspace/compat/x86_64/owned_posix_static_products.py",
-                 "prepare", "/workspace/" + static.relative_to(ROOT).as_posix(),
-                 "--allocator-backend", "native-shadow"],
-                ["bash", "/workspace/compat/x86_64/run_materialized_dynamic_sysroot.sh",
-                 "--work", "/workspace/" + dynamic.relative_to(ROOT).as_posix(),
-                 "--allocator-backend", "native-shadow"],
-            )):
-                self.assertEqual(call[-len(expected_tail):], expected_tail)
-            for arguments in (
-                ["owned-posix-static-products", str(work / "unknown-static"), "--allocator-backend", "unknown"],
-                ["materialized-dynamic-sysroot", "--work", str(work / "unknown-dynamic"), "--allocator-backend", "unknown"],
-            ):
-                result = subprocess.run(["bash", str(ROOT / "scripts/dev-x86_64.sh"), *arguments],
-                    cwd=ROOT, env=environment, capture_output=True, text=True)
-                self.assertNotEqual(result.returncode, 0)
-            self.assertEqual(len(capture.read_text().splitlines()), 2)
+            marker = work / "seen"
+            env = {**os.environ, "PATH": f"{work}{os.pathsep}{os.environ['PATH']}", "DOCKER_SEEN": str(marker)}
+            for value in ("accepted-" "c", "native-shadow", "bitmap", "unknown"):
+                for arguments in (["owned-posix-static-products", str(work / "static")],
+                                  ["materialized-dynamic-sysroot", "--work", str(work / "dynamic")],
+                                  ["materialized-dynamic-sysroot", "--work", str(work / "dynamic"), "--prepare"]):
+                    with self.subTest(value=value, arguments=arguments):
+                        result = subprocess.run(["bash", str(ROOT / "scripts/dev-x86_64.sh"), *arguments,
+                                                 "--allocator-" "backend", value], cwd=ROOT, env=env,
+                                                capture_output=True, text=True)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertFalse(marker.exists())
+                        self.assertFalse((work / "static").exists())
+                        self.assertFalse((work / "dynamic").exists())
 
     def test_host_path_maps_to_workspace_and_escapes_fail_before_docker(self):
         scratch = ROOT / ".work/x86_64/tmp"

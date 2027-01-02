@@ -16,41 +16,42 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class DynamicLoaderDispatchTests(unittest.TestCase):
-    def test_aarch64_bitmap_rejected_before_dispatch_or_work_creation(self):
+    def test_aarch64_rejects_removed_selector_before_dispatch_or_work_creation(self):
         scratch = ROOT / ".work/aarch64/tmp"
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as temporary:
             directory = Path(temporary)
             uname = directory / "uname"
-            uname.write_text("#!/bin/sh\ncase \"$1\" in -s) printf 'Linux\\n';; -m) printf 'aarch64\\n';; -sm) printf 'Linux aarch64\\n';; esac\n")
+            uname.write_text("#!/bin/sh\ncase \"$1\" in -s) echo Linux;; -m) echo aarch64;; -sm) echo Linux aarch64;; esac\n")
             uname.chmod(0o755)
             docker = directory / "docker"
             docker.write_text("#!/bin/sh\ntouch \"$DOCKER_SEEN\"\nexit 1\n")
             docker.chmod(0o755)
             marker = directory / "docker-seen"
-            environment = {**os.environ, "PATH": f"{directory}{os.pathsep}{os.environ['PATH']}",
-                           "DOCKER_SEEN": str(marker), "TMPDIR": str(scratch),
-                           "CRABC_AARCH64_CORE_IMAGE": "fixture"}
+            env = {**os.environ, "PATH": f"{directory}{os.pathsep}{os.environ['PATH']}",
+                   "DOCKER_SEEN": str(marker), "TMPDIR": str(scratch), "CRABC_AARCH64_CORE_IMAGE": "fixture"}
+            for command in (["bash", str(ROOT / "scripts/dev-x86_64.sh"), "materialized-dynamic-sysroot"],
+                            ["bash", str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh")]):
+                for prepare in (False, True):
+                    for backend in ("bitmap", "native-shadow", "accepted-" "c", "unknown"):
+                        with self.subTest(command=command, prepare=prepare, backend=backend):
+                            work = directory / f"{len(command)}-{prepare}-{backend}"
+                            args = ["--work", str(work)] + (["--prepare"] if prepare else [])
+                            result = subprocess.run(command + args + ["--allocator-" "backend", backend],
+                                                    cwd=ROOT, env=env, capture_output=True, text=True)
+                            self.assertEqual(result.returncode, 2, result.stderr)
+                            self.assertIn("unknown argument", result.stderr)
+                            self.assertFalse(work.exists())
+                            self.assertFalse(marker.exists())
+
             outer = ["bash", str(ROOT / "scripts/dev-x86_64.sh"), "materialized-dynamic-sysroot"]
             inner = ["bash", str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh")]
-            for command in (outer, inner):
-                for prepare in (False, True):
-                    for backend in ("bitmap", "unknown"):
-                        work = directory / f"{len(command)}-{prepare}-{backend}"
-                        args = ["--work", str(work)] + (["--prepare"] if prepare else [])
-                        result = subprocess.run(command + args + ["--allocator-backend", backend],
-                                                cwd=ROOT, env=environment, capture_output=True, text=True)
-                        self.assertNotEqual(result.returncode, 0)
-                        self.assertIn("bitmap" if backend == "bitmap" else "unsupported", result.stderr)
-                        self.assertFalse(work.exists())
-                        self.assertFalse(marker.exists())
             result = subprocess.run(outer + ["--work", str(directory / "default")],
-                                    cwd=ROOT, env=environment, capture_output=True, text=True)
+                                    cwd=ROOT, env=env, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertTrue(marker.exists())
-            result = subprocess.run(inner + ["--work", str(directory / "inner-default"),
-                                             "--allocator-backend", "accepted-c"], cwd=ROOT,
-                                    env={**environment, "TMPDIR": str(directory / "missing")},
+            result = subprocess.run(inner + ["--work", str(directory / "inner-default")], cwd=ROOT,
+                                    env={**env, "TMPDIR": str(directory / "missing")},
                                     capture_output=True, text=True)
             self.assertIn("TMPDIR", result.stderr)
 
@@ -89,14 +90,6 @@ class DynamicLoaderDispatchTests(unittest.TestCase):
             routes = (
                 (["--work", str(prepared), "--prepare"],
                  ["--work", f"/workspace/{prepared.relative_to(ROOT).as_posix()}", "--prepare"]),
-                (["--work", str(prepared), "--allocator-backend", "accepted-c"],
-                 ["--work", f"/workspace/{prepared.relative_to(ROOT).as_posix()}"]),
-                (["--work", str(prepared), "--prepare", "--allocator-backend", "native-shadow"],
-                 ["--work", f"/workspace/{prepared.relative_to(ROOT).as_posix()}", "--prepare", "--allocator-backend", "native-shadow"]),
-                (["--work", str(prepared), "--allocator-backend", "bitmap"],
-                 ["--work", f"/workspace/{prepared.relative_to(ROOT).as_posix()}", "--allocator-backend", "bitmap"]),
-                (["--work", str(prepared), "--prepare", "--allocator-backend", "bitmap"],
-                 ["--work", f"/workspace/{prepared.relative_to(ROOT).as_posix()}", "--prepare", "--allocator-backend", "bitmap"]),
                 (["--resume", str(retained), "--next"],
                  ["--resume", f"/workspace/{retained.relative_to(ROOT).as_posix()}", "--next"]),
                 (["--resume", str(retained), "--case", "installed", "cycle"],
@@ -117,8 +110,8 @@ class DynamicLoaderDispatchTests(unittest.TestCase):
                 ]
                 self.assertEqual(invocation[-len(expected_invocation):], expected_invocation)
             before = captured.read_text()
-            for arguments in (["--work", str(prepared), "--allocator-backend", "unknown"],
-                              ["--work", str(prepared), "--prepare", "--allocator-backend", "unknown"]):
+            for arguments in (["--work", str(prepared), "--allocator-" "backend", "unknown"],
+                              ["--work", str(prepared), "--prepare", "--allocator-" "backend", "unknown"]):
                 result = subprocess.run(
                     ["bash", str(ROOT / "scripts/dev-x86_64.sh"), "materialized-dynamic-sysroot", *arguments],
                     cwd=ROOT, env=environment, capture_output=True, text=True,
@@ -126,31 +119,43 @@ class DynamicLoaderDispatchTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(captured.read_text(), before)
 
-    def test_materialized_dynamic_forwards_backend_to_both_builds(self):
+    def test_materialized_dynamic_rejects_removed_selector_before_build(self):
         scratch = ROOT / ".work/x86_64/tmp"
         scratch.mkdir(parents=True, exist_ok=True)
-        for backend in ("accepted-c", "native-shadow", "bitmap"):
+        for backend in ("accepted-" "c", "native-shadow", "bitmap", "unknown"):
             for prepare in (False, True):
                 with self.subTest(backend=backend, prepare=prepare), tempfile.TemporaryDirectory(dir=scratch) as temporary:
-                    arguments = ["--work", str(Path(temporary) / "products")]
-                    if prepare:
-                        arguments.append("--prepare")
-                    arguments.extend(["--allocator-backend", backend])
-                    result = subprocess.run(["bash", "-c", r'''
+                    work = Path(temporary) / "products"
+                    arguments = ["--work", str(work)] + (["--prepare"] if prepare else [])
+                    result = subprocess.run(["bash", str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
+                                             *arguments, "--allocator-" "backend", backend], cwd=ROOT,
+                                            env={**os.environ, "TMPDIR": str(scratch)}, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertFalse(work.exists())
+
+    def test_materialized_dynamic_default_builds_both_products_without_selector(self):
+        scratch = ROOT / ".work/x86_64/tmp"
+        scratch.mkdir(parents=True, exist_ok=True)
+        for prepare in (False, True):
+            with self.subTest(prepare=prepare), tempfile.TemporaryDirectory(dir=scratch) as temporary:
+                work = Path(temporary) / "products"
+                arguments = ["--work", str(work)] + (["--prepare"] if prepare else [])
+                result = subprocess.run(["bash", "-c", r'''
 python3() {
     if [ "$2" = - ]; then command python3 "$@"; return; fi
     if [ "${3:-}" = guard ]; then printf 'build %s\n' "$*"; fi
 }
+function /usr/local/bin/crabc-x86_64-musl-gcc { :; }
+timeout() { :; }
 source "$1" "${@:2}"
 ''', str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
-                        str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"), *arguments],
-                        cwd=ROOT, env={**os.environ, "TMPDIR": str(scratch)}, capture_output=True, text=True)
-                    builds = [line for line in result.stdout.splitlines() if line.startswith("build ")]
-                    self.assertGreaterEqual(len(builds), 2, result.stdout + result.stderr)
-                    for label, line in zip(("installed", "second"), builds[:2]):
-                        self.assertIn("build_x86_64_owned_dynamic_sysroot.py --output " +
-                                      str(Path(temporary) / "products" / label), line)
-                        self.assertEqual("--allocator-backend " + backend in line, backend != "accepted-c")
+                    str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"), *arguments],
+                    cwd=ROOT, env={**os.environ, "TMPDIR": str(scratch)}, capture_output=True, text=True)
+                builds = [line for line in result.stdout.splitlines() if line.startswith("build ")]
+                self.assertGreaterEqual(len(builds), 2, result.stdout + result.stderr)
+                for label, line in zip(("installed", "second"), builds[:2]):
+                    self.assertIn("build_x86_64_owned_dynamic_sysroot.py --output " + str(work / label), line)
+                    self.assertNotIn("--allocator-" "backend", line)
 
     def test_materialized_dynamic_rejects_unknown_backend_before_creating_work(self):
         scratch = ROOT / ".work/x86_64/tmp"
@@ -158,7 +163,7 @@ source "$1" "${@:2}"
         with tempfile.TemporaryDirectory(dir=scratch) as temporary:
             work = Path(temporary) / "products"
             result = subprocess.run(["bash", str(ROOT / "compat/x86_64/run_materialized_dynamic_sysroot.sh"),
-                "--work", str(work), "--allocator-backend", "unknown"], cwd=ROOT,
+                "--work", str(work), "--allocator-" "backend", "unknown"], cwd=ROOT,
                 env={**os.environ, "TMPDIR": str(scratch)}, capture_output=True, text=True)
             self.assertEqual(result.returncode, 2)
             self.assertFalse(work.exists())

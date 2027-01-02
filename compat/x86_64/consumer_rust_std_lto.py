@@ -27,8 +27,7 @@ Products come from the same current-source cohort the POSIX family matrix
 admits (``owned-posix-static-products`` plus a passing
 ``materialized-dynamic-sysroot`` qualification). ``--development-*``
 products exercise the same path for iteration and never produce a
-qualifying receipt. The legacy allocator-evidence option refers to a removed
-backend and cannot be fulfilled by current products. ``--debug`` uses opt0 development consumers
+qualifying receipt. ``--debug`` uses opt0 development consumers
 for std, dependencies, and valid cleanup/backtrace calls; its selected sections
 can pass independently and never qualify the gate. ``validate_receipt`` is the
 gate's reader.
@@ -86,9 +85,6 @@ CROSS_DSO_ORIGINS = ("stock-std", "build-std")
 CONSUMER_PRODUCT = "primary"
 UNWIND_PRODUCTS = ("primary", "extracted")
 DEVELOPMENT_PRODUCT = "development"
-NATIVE_SHADOW_PRODUCT = "native-shadow"
-ALLOCATOR_EVIDENCE_PASS_MARKER = (
-    "x86 consumer.rust-std-lto: native-shadow allocator evidence PASS (not a qualifying receipt)")
 PASS_MARKER = "x86 consumer.rust-std-lto: PASS (rust-std, rust-std-dependent, lto, lto-native-facade, unwind; installed/extracted owned products)"
 ORACLE_CC = Path(ARCHITECTURE["oracle"])
 MUSL_LIB = Path("/opt/musl-1.2.6/lib")
@@ -320,13 +316,6 @@ def cohort_products(static_preparation: Path, dynamic_qualification: Path) -> tu
     }
     evidence, products = family.input_products(ROOT, request)
     return {"request": request, "evidence": evidence}, products
-
-
-def product_allocator_backend(root: Path, mode: str) -> object:
-    """The allocator backend a product's builder recorded for its libc."""
-
-    record = root / ("share/crabc/manifest.json" if mode == "static" else "share/crabc/libc-shared.provenance.json")
-    return json.loads(record.read_text(encoding="utf-8")).get("allocator_backend")
 
 
 def product_pair(label: str, static_root: Path, dynamic_root: Path) -> dict[str, Any]:
@@ -1229,14 +1218,9 @@ def run_gate(arguments: argparse.Namespace) -> tuple[dict[str, Any], Path]:
         consumer_label, unwind_labels = CONSUMER_PRODUCT, UNWIND_PRODUCTS
     else:
         cohort = None
-        label = NATIVE_SHADOW_PRODUCT if arguments.allocator_evidence else DEVELOPMENT_PRODUCT
+        label = DEVELOPMENT_PRODUCT
         products = {label: product_pair(label, arguments.development_static_sysroot,
                                         arguments.development_dynamic_sysroot)}
-        if arguments.allocator_evidence:
-            for mode in ("static", "dynamic"):
-                backend = product_allocator_backend(Path(products[label][mode]["root"]), mode)
-                require(backend == arguments.allocator_evidence,
-                        f"allocator evidence {mode} product records allocator backend {backend!r}")
         consumer_label, unwind_labels = label, (label,)
     if arguments.debug:
         for mode in ("static", "dynamic"):
@@ -1313,7 +1297,7 @@ def run_gate(arguments: argparse.Namespace) -> tuple[dict[str, Any], Path]:
             unmet.append("product cohort changed during consumer execution")
     if source_seal.product_source_digest(qualification.ROOT) != source_before:
         unmet.append("source changed during consumer execution")
-    if cohort is None and not arguments.allocator_evidence and not arguments.debug:
+    if cohort is None and not arguments.debug:
         unmet.append("development products are not a current-source installed/extracted cohort")
     report: dict[str, Any] = {
         "schema": SCHEMA,
@@ -1335,7 +1319,7 @@ def run_gate(arguments: argparse.Namespace) -> tuple[dict[str, Any], Path]:
         "passed": not unmet,
         "qualifying": cohort is not None and not arguments.debug,
         "debug": arguments.debug,
-        "allocator_evidence": arguments.allocator_evidence,
+        "allocator_evidence": None,
         "retained_files": dict(sorted(retained.files.items())),
     }
     path = output / "receipt.json"
@@ -1463,8 +1447,6 @@ def parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     gate.add_argument("--provider-vendor", type=Path, required=True)
     gate.add_argument("--dependency-vendor", type=Path, required=True)
     gate.add_argument("--output", type=Path, required=True)
-    gate.add_argument("--allocator-evidence", choices=("native-shadow",),
-                      help="legacy option for a removed backend; current products cannot supply it")
     gate.add_argument("--debug", action="store_true",
                       help="opt0 development std/dependency/valid-unwind consumers; never qualification")
     gate.add_argument("--select", action="append", choices=SECTIONS,
@@ -1478,14 +1460,12 @@ def parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
         if not ((all(cohort) and not any(development)) or (all(development) and not any(cohort))):
             parser.error("select either --static-preparation/--dynamic-qualification or both --development-* sysroots")
         if arguments.debug:
-            if not all(development) or arguments.allocator_evidence:
-                parser.error("--debug requires development sysroots without allocator promotion evidence")
+            if not all(development):
+                parser.error("--debug requires development sysroots")
             allowed = ["rust-std", "rust-std-dependent", "unwind"]
             if arguments.select and any(section not in allowed for section in arguments.select):
                 parser.error("--debug permits only std, dependency, and valid unwind consumers")
             arguments.select = arguments.select or allowed
-        if arguments.allocator_evidence and not all(development):
-            parser.error("--allocator-evidence takes the --development-* sysroots")
     return arguments
 
 
@@ -1511,9 +1491,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if report["passed"] and report["qualifying"]:
         print(PASS_MARKER)
-        return 0
-    if report["passed"] and report["allocator_evidence"]:
-        print(ALLOCATOR_EVIDENCE_PASS_MARKER)
         return 0
     print(f"x86 consumer.rust-std-lto: FAIL ({len(report['unmet_conditions'])} unmet)")
     return 1

@@ -54,10 +54,6 @@ MUSL_ROOT = Path("/opt/musl-1.2.6")
 SYSROOT_TOOL = ROOT / "scripts/crabc_sysroot.py"
 DEFAULT_SYSROOT = ROOT / "target/crabc-sysroot"
 DEFAULT_X86_STATIC_WORK_ROOT = ROOT / ".work/x86_64/lua-static-source-build"
-# The sysroot builders' production allocator backends. The native-shadow
-# products (the Rust mimalloc port) are allocator-promotion evidence: a run on
-# them keeps its private report and never replaces an accepted-C latest report.
-X86_ALLOCATOR_BACKENDS = ("accepted-c", "native-shadow")
 X86_MUSL_COMPILER = Path(ARCHITECTURE["oracle"])
 # Mold otherwise reports link completion before its worker exits.
 X86_MUSL_LINK_FLAGS = ("-Wl,--no-fork",)
@@ -2199,7 +2195,6 @@ def run_x86_static_dispatch(
     latest_report: Path | None = DEFAULT_X86_STATIC_REPORT,
     builder: Path | None = None,
     static_runner: Any | None = None,
-    allocator_backend: str = "accepted-c",
     architecture: str = "x86_64",
 ) -> tuple[dict[str, object], Path, Path | None]:
     """Materialize and qualify one isolated installed x86 Lua static product.
@@ -2214,8 +2209,6 @@ def run_x86_static_dispatch(
         raise RunnerError(f"native Lua static dispatcher jobs must be from 1 through {MAX_JOBS}")
     if not math.isfinite(timeout) or timeout <= 0 or timeout > 300:
         raise RunnerError("native Lua static dispatcher timeout must be > 0 and <= 300")
-    if allocator_backend not in X86_ALLOCATOR_BACKENDS:
-        raise RunnerError(f"native Lua static dispatcher allocator backend must be one of {X86_ALLOCATOR_BACKENDS}")
     if latest_report is not None:
         latest_report = Path(os.path.abspath(latest_report))
     disable_core_dump_inheritance()
@@ -2227,7 +2220,7 @@ def run_x86_static_dispatch(
         "state_root": str(state),
         "authoritative_report": str(report_path),
         "producer": None,
-        "allocator_backend": allocator_backend,
+        "allocator_backend": "bitmap",
         "latest_report": str(latest_report) if latest_report is not None else None,
         "latest_report_publication": ("only after a passing private report" if latest_report is not None
                                       else "never; the private report is authoritative"),
@@ -2239,8 +2232,7 @@ def run_x86_static_dispatch(
             "native Lua static sysroot builder",
         )
         producer = command_record(
-            [sys.executable, "-B", str(selected_builder), *(('--architecture', architecture) if architecture != 'x86_64' else ()), "--output", str(sysroot),
-             *(("--allocator-backend", allocator_backend) if allocator_backend != "accepted-c" else ())],
+            [sys.executable, "-B", str(selected_builder), *(('--architecture', architecture) if architecture != 'x86_64' else ()), "--output", str(sysroot)],
             cwd=ROOT,
             environment=static_environment(state / "producer"),
             timeout=timeout,

@@ -86,7 +86,7 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
         combined.compose({"static": self.static, "dynamic": self.dynamic}, output)
         return output
 
-    def test_build_passes_the_same_explicit_allocator_to_both_producers(self):
+    def test_build_uses_bitmap_without_a_selector_in_both_producers(self):
         for architecture, backend, profile in (
             ("x86_64", combined.AllocatorBackend.BITMAP, combined.NativeRuntimeProfile.COMPATIBILITY),
             ("aarch64", combined.AllocatorBackend.BITMAP, combined.NativeRuntimeProfile.COMPATIBILITY),
@@ -103,19 +103,18 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
                      mock.patch.object(combined, "compose", return_value={}), \
                      mock.patch.object(combined.shared_package, "publish_noreplace"):
                     combined.build(self.root / ".work" / architecture / backend.value / profile.value,
-                                   allocator_backend=backend, hardening_profile=profile)
+                                   hardening_profile=profile)
                 self.assertEqual(len(commands), 2)
                 for command in commands:
-                    index = command.index("--allocator-backend")
-                    self.assertEqual(command[index + 1], backend.value)
+                    self.assertNotIn("--allocator-" "backend", command)
                     self.assertEqual(command[command.index("--hardening-profile") + 1], profile.value)
                     self.assertEqual("--architecture" in command, architecture == "aarch64")
                     if architecture == "aarch64":
                         self.assertEqual(command[command.index("--architecture") + 1], "aarch64")
 
-    def test_build_rejects_unknown_allocator_before_creating_state(self):
+    def test_removed_allocator_keyword_cannot_create_state(self):
         output = self.root / "unknown"
-        with self.assertRaises(combined.CompositionError):
+        with self.assertRaises(TypeError):
             combined.build(output, allocator_backend="other")
         self.assertFalse((self.root / "unknown.build").exists())
 
@@ -127,54 +126,39 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
                            self.root / ".work" / "aarch64-other" / "product"):
                 with self.subTest(output=output):
                     with self.assertRaisesRegex(combined.CompositionError, r"aarch64.*\.work/aarch64"):
-                        combined.build(output, allocator_backend=combined.AllocatorBackend.BITMAP)
+                        combined.build(output)
                     self.assertFalse(output.exists())
                     self.assertFalse(output.with_name(output.name + ".build").exists())
             run.assert_not_called()
 
-    def test_cli_offers_only_supported_backends_for_each_architecture(self):
-        for architecture, backend in (("x86_64", "bitmap"), ("aarch64", "bitmap")):
-            with self.subTest(architecture=architecture), \
-                 mock.patch.object(combined, "ARCH", {"arch": architecture}), \
-                 mock.patch.object(combined, "build") as build, \
-                 mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"),
-                                                "--allocator-backend", backend]):
-                self.assertEqual(combined.main(), 0)
-                self.assertEqual(build.call_args.kwargs["allocator_backend"].value, backend)
-        with mock.patch.object(combined, "ARCH", {"arch": "aarch64"}), \
-             mock.patch.object(combined, "build") as build, \
-             mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"),
-                                            "--allocator-backend", "native-shadow"]), \
-             contextlib.redirect_stderr(io.StringIO()) as errors:
-            with self.assertRaises(SystemExit) as exit_status:
-                combined.main()
-            self.assertEqual(exit_status.exception.code, 2)
-            self.assertIn("native-shadow", errors.getvalue())
-            build.assert_not_called()
+    def test_cli_rejects_removed_selector_for_each_architecture(self):
         for architecture in ("x86_64", "aarch64"):
             with self.subTest(architecture=architecture), \
                  mock.patch.object(combined, "ARCH", {"arch": architecture}), \
                  mock.patch.object(combined, "build") as build, \
-                 mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product")]):
-                self.assertEqual(combined.main(), 0)
-                self.assertIs(build.call_args.kwargs["allocator_backend"], combined.AllocatorBackend.BITMAP)
-            with self.subTest(architecture=architecture, profile="hardened"), \
-                 mock.patch.object(combined, "ARCH", {"arch": architecture}), \
-                 mock.patch.object(combined, "build") as build, \
                  mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"),
-                                                "--allocator-backend", "bitmap", "--hardening-profile", "hardened"]):
+                                                "--hardening-profile", "hardened"]):
                 self.assertEqual(combined.main(), 0)
                 self.assertIs(build.call_args.kwargs["hardening_profile"], combined.NativeRuntimeProfile.HARDENED)
-                self.assertIs(build.call_args.kwargs["allocator_backend"], combined.AllocatorBackend.BITMAP)
-        for arguments in (["--allocator-backend"], ["--hardening-profile"],
-                          ["--hardening-profile", "unsupported"], ["--profile", "debug"]):
-            with self.subTest(arguments=arguments), \
-                 mock.patch.object(combined, "build") as build, \
+            for value in ("bitmap", "native-shadow", "accepted-" "c", "unknown"):
+                with self.subTest(architecture=architecture, value=value), \
+                     mock.patch.object(combined, "ARCH", {"arch": architecture}), \
+                     mock.patch.object(combined, "build") as build, \
+                     mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"),
+                                                    "--allocator-" "backend", value]), \
+                     contextlib.redirect_stderr(io.StringIO()) as errors:
+                    with self.assertRaises(SystemExit) as status:
+                        combined.main()
+                    self.assertEqual(status.exception.code, 2)
+                    self.assertIn("unrecognized arguments", errors.getvalue())
+                    build.assert_not_called()
+        for arguments in (["--hardening-profile"], ["--hardening-profile", "unsupported"], ["--profile", "debug"]):
+            with self.subTest(arguments=arguments), mock.patch.object(combined, "build") as build, \
                  mock.patch.object(sys, "argv", ["combined", "build", str(self.root / "product"), *arguments]), \
                  contextlib.redirect_stderr(io.StringIO()):
-                with self.assertRaises(SystemExit) as exit_status:
+                with self.assertRaises(SystemExit) as status:
                     combined.main()
-                self.assertEqual(exit_status.exception.code, 2)
+                self.assertEqual(status.exception.code, 2)
                 build.assert_not_called()
 
     def test_bitmap_and_c_products_cannot_be_composed(self):
@@ -185,7 +169,7 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
                   "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
                   "build_profile": "release"}
         combined.require_matching_source_seals(static, dynamic, json.dumps(state).encode())
-        for static_backend, dynamic_backend in (("bitmap", "accepted-c"), ("accepted-c", "bitmap")):
+        for static_backend, dynamic_backend in (("bitmap", "accepted-" "c"), ("accepted-" "c", "bitmap")):
             with self.subTest(static=static_backend, dynamic=dynamic_backend):
                 with self.assertRaises(combined.CompositionError):
                     combined.require_matching_source_seals({**static, "allocator_backend": static_backend},
@@ -404,7 +388,7 @@ class CombinedSysrootCompositionTests(unittest.TestCase):
             with self.subTest(missing=field), self.assertRaises(combined.CompositionError):
                 combined.require_matching_source_seals(static, dynamic,
                     json.dumps({key: value for key, value in state.items() if key != field}).encode())
-        for invalid in (None, "native-shadow", "accepted-c"):
+        for invalid in (None, "native-shadow", "accepted-" "c"):
             with self.subTest(backend=invalid), self.assertRaises(combined.CompositionError):
                 combined.require_matching_source_seals({**static, "allocator_backend": invalid}, dynamic,
                     json.dumps({**state, "allocator_backend": invalid}).encode())

@@ -176,8 +176,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=LUA.DEFAULT_JOBS)
     parser.add_argument("--timeout", type=float, default=120.0)
-    parser.add_argument("--allocator-backend", choices=LUA.X86_ALLOCATOR_BACKENDS, default="accepted-c",
-                        help="sysroot allocator backend; native-shadow runs never publish the latest report")
     parser.add_argument("--cohort-checkout", type=Path)
     parser.add_argument("--static-preparation", type=Path)
     parser.add_argument("--installed-sysroot", type=Path)
@@ -196,8 +194,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         parser.error("--read requires the complete supplied cohort arguments")
     if args.replay and args.read is None:
         parser.error("--replay requires --read")
-    if args.cohort_checkout is not None and args.allocator_backend != "accepted-c":
-        parser.error("supplied mode authenticates its allocator from the preparation")
     if args.jobs < 1 or args.jobs > LUA.MAX_JOBS:
         parser.error(f"--jobs must be an integer from 1 through {LUA.MAX_JOBS}")
     if not math.isfinite(args.timeout) or args.timeout <= 0 or args.timeout > 300:
@@ -213,21 +209,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             report, report_path = read_supplied(args) if args.read is not None else run_supplied(args)
             latest = None
         elif arch["arch"] == "aarch64":
-            if args.allocator_backend != "accepted-c":
-                raise LUA.RunnerError("aarch64 Lua static requires the accepted C allocator")
             report, report_path, latest = LUA.run_x86_static_dispatch(
                 jobs=args.jobs, timeout=args.timeout, architecture="aarch64",
                 state_parent=LUA.ROOT / ".work" / arch["work_name"] / "lua-static-source-build", latest_report=None,
             )
-        elif args.allocator_backend == "accepted-c":
-            report, report_path, latest = LUA.run_x86_static_dispatch(jobs=args.jobs, timeout=args.timeout)
         else:
-            report, report_path, latest = LUA.run_x86_static_dispatch(
-                jobs=args.jobs, timeout=args.timeout, allocator_backend=args.allocator_backend,
-                state_parent=LUA.DEFAULT_X86_STATIC_WORK_ROOT.with_name(
-                    f"{LUA.DEFAULT_X86_STATIC_WORK_ROOT.name}-{args.allocator_backend}"),
-                latest_report=None,
-            )
+            report, report_path, latest = LUA.run_x86_static_dispatch(jobs=args.jobs, timeout=args.timeout)
     except (LUA.RunnerError, OSError, ValueError) as error:
         print(f"x86 Lua static source-build dispatcher failed: {error}", file=sys.stderr)
         return 1

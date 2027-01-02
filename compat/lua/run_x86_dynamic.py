@@ -1803,7 +1803,7 @@ def publish_report(report: Path, latest_report: Path) -> Path:
 
 def run_dynamic_dispatch(
     *, jobs: int, timeout: float, offline: bool, state_parent: Path = DEFAULT_WORK_ROOT,
-    latest_report: Path | None = DEFAULT_REPORT, allocator_backend: str = "accepted-c",
+    latest_report: Path | None = DEFAULT_REPORT,
     architecture: str = "x86_64",
 ) -> tuple[dict[str, object], Path, Path | None]:
     """Build, package/extract, and source-qualify one isolated dynamic Lua graph."""
@@ -1812,9 +1812,6 @@ def run_dynamic_dispatch(
         raise LUA.RunnerError(f"native Lua dynamic dispatcher jobs must be from 1 through {LUA.MAX_JOBS}")
     if not math.isfinite(timeout) or timeout <= 0 or timeout > 300:
         raise LUA.RunnerError("native Lua dynamic dispatcher timeout must be > 0 and <= 300")
-    if allocator_backend not in LUA.X86_ALLOCATOR_BACKENDS:
-        raise LUA.RunnerError(
-            f"native Lua dynamic dispatcher allocator backend must be one of {LUA.X86_ALLOCATOR_BACKENDS}")
     LUA.disable_core_dump_inheritance()
     state = LUA.allocate_native_run_root(state_parent)
     report_path = state / "report.json"
@@ -1825,7 +1822,7 @@ def run_dynamic_dispatch(
     dispatcher: dict[str, object] = {
         "state_root": str(state),
         "authoritative_report": str(report_path),
-        "allocator_backend": allocator_backend,
+        "allocator_backend": "bitmap",
         "latest_report": str(Path(os.path.abspath(latest_report))) if latest_report is not None else None,
         "latest_report_publication": ("only after a passing installed-and-extracted report"
                                       if latest_report is not None
@@ -1842,8 +1839,7 @@ def run_dynamic_dispatch(
     try:
         builder = require_regular(DYNAMIC_SYSROOT_BUILDER, "native Lua dynamic sysroot builder")
         producer = command(
-            [sys.executable, "-B", str(builder), *(("--architecture", architecture) if architecture != "x86_64" else ()), "--output", str(installed),
-             *(("--allocator-backend", allocator_backend) if allocator_backend != "accepted-c" else ())],
+            [sys.executable, "-B", str(builder), *(("--architecture", architecture) if architecture != "x86_64" else ()), "--output", str(installed)],
             work=ROOT,
             state=state / "producer",
             timeout=timeout,
@@ -1912,8 +1908,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--jobs", type=int, default=LUA.DEFAULT_JOBS)
     parser.add_argument("--timeout", type=float, default=180.0)
     parser.add_argument("--offline", action="store_true")
-    parser.add_argument("--allocator-backend", choices=LUA.X86_ALLOCATOR_BACKENDS, default="accepted-c",
-                        help="sysroot allocator backend; native-shadow runs never publish the latest report")
     parser.add_argument("--build-profile", choices=("release", "debug"), default="release",
                         help="debug consumes one supplied debug sysroot with source compilers at -O0")
     parser.add_argument("--sysroot", type=Path, help="supplied sysroot for the debug consumer")
@@ -1927,8 +1921,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     if args.build_profile == "debug":
         if args.sysroot is None:
             parser.error("--build-profile debug requires --sysroot")
-        if args.allocator_backend != "accepted-c":
-            parser.error("debug uses the supplied sysroot's allocator; --allocator-backend selects a release producer")
     elif any(value is not None for value in (args.sysroot, args.work_root, args.report)):
         parser.error("--sysroot, --work-root and --report require --build-profile debug")
     return args
@@ -1949,22 +1941,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             LUA.write_json_atomic(report_path, report)
             latest = None
         elif arch["arch"] == "aarch64":
-            if args.allocator_backend != "accepted-c":
-                raise LUA.RunnerError("aarch64 Lua dynamic requires the accepted C allocator")
             report, report_path, latest = run_dynamic_dispatch(
                 jobs=args.jobs, timeout=args.timeout, offline=args.offline, architecture="aarch64",
                 state_parent=ROOT / ".work" / arch["work_name"] / "lua-dynamic-source-build", latest_report=None,
             )
-        elif args.allocator_backend == "accepted-c":
-            report, report_path, latest = run_dynamic_dispatch(
-                jobs=args.jobs, timeout=args.timeout, offline=args.offline
-            )
         else:
             report, report_path, latest = run_dynamic_dispatch(
-                jobs=args.jobs, timeout=args.timeout, offline=args.offline,
-                allocator_backend=args.allocator_backend,
-                state_parent=DEFAULT_WORK_ROOT.with_name(f"{DEFAULT_WORK_ROOT.name}-{args.allocator_backend}"),
-                latest_report=None,
+                jobs=args.jobs, timeout=args.timeout, offline=args.offline
             )
     except LUA.RunnerError as error:
         print(f"x86 Lua dynamic source-build dispatcher failed: {error}", file=sys.stderr)

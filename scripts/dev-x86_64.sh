@@ -521,7 +521,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-dynamic-pthread-exit  test installed dynamic main and last pthread exit
   owned-dynamic-fork  test installed loader, TLS and pthread fork transactions
   runtime-private-facades [DYNAMIC_SYSROOT]  run crabc-rs RuntimeV1 dl/thread/cfile facades through an installed dynamic product
-  materialized-dynamic-sysroot [--work NEW_DIR [--prepare] [--allocator-backend bitmap]]  build and test the installed initial-graph shared runtime
+  materialized-dynamic-sysroot [--work NEW_DIR [--prepare]]  build and test the installed initial-graph shared runtime
   materialized-dynamic-sysroot --resume WORK --next|--case PRODUCT CASE|--finish  resume one validated dynamic product case or finish its receipt
   crt-object-bundle  stage and audit the private five-object x86 Rust CRT bundle
   unwinder-build  build and audit the pinned standalone Rust unwind archive (not runtime qualification)
@@ -5403,10 +5403,6 @@ prepare_lua_source_build_arguments() {
     LUA_SOURCE_BUILD_ARGUMENTS=()
     LUA_SOURCE_BUILD_SUPPLIED=false
     [ "$#" -gt 0 ] || return 0
-    if [ "$#" -eq 2 ] && [ "$1" = --allocator-backend ] && [ "$2" = native-shadow ]; then
-        LUA_SOURCE_BUILD_ARGUMENTS=("$@")
-        return 0
-    fi
     local -A seen=()
     while [ "$#" -gt 0 ]; do
         [ "$#" -ge 2 ] || fail "lua-${kind}-source-build takes explicit cohort flags with values"
@@ -5445,7 +5441,7 @@ prepare_lua_source_build_arguments() {
                 fi
                 ;;
             --jobs|--timeout) ;;
-            *) fail "lua-${kind}-source-build takes only explicit cohort flags" ;;
+            *) fail "lua-${kind}-source-build takes only explicit cohort flags; unknown argument: $flag" ;;
         esac
         LUA_SOURCE_BUILD_ARGUMENTS+=("$flag" "$value")
     done
@@ -7890,17 +7886,7 @@ case "$command" in
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_posix_composition.sh "$@"
         ;;
     owned-posix-static-products)
-        static_allocator_arguments=()
-        if [ "$#" -eq 3 ] && [ "$2" = --allocator-backend ]; then
-            case "$3" in
-                accepted-c) ;;
-                native-shadow) static_allocator_arguments=(--allocator-backend native-shadow) ;;
-                bitmap) static_allocator_arguments=(--allocator-backend bitmap) ;;
-                *) fail "unsupported static preparation allocator backend: $3" ;;
-            esac
-        elif [ "$#" -ne 1 ]; then
-            fail "owned-posix-static-products requires WORK"
-        fi
+        [ "$#" -eq 1 ] || fail "owned-posix-static-products requires WORK; unknown argument or invalid arity"
         container_work="$(python3 -B - "$ROOT_DIR" "$1" <<'PY'
 from pathlib import Path
 import sys
@@ -7912,7 +7898,7 @@ print('/workspace/' + path.relative_to(root).as_posix())
 PY
         )"
         ensure_image
-        run_in_container python3 -B /workspace/compat/x86_64/owned_posix_static_products.py prepare "$container_work" "${static_allocator_arguments[@]}"
+        run_in_container python3 -B /workspace/compat/x86_64/owned_posix_static_products.py prepare "$container_work"
         ;;
     owned-posix-family)
         ensure_image
@@ -8352,7 +8338,6 @@ PY
         ;;
     materialized-dynamic-sysroot)
         materialized_dynamic_arguments=()
-        materialized_allocator_arguments=()
         case "$#" in
             0) ;;
             2)
@@ -8371,38 +8356,16 @@ PY
                     fail "materialized-dynamic-sysroot takes --work NEW_DIR --prepare or --resume WORK --next|--finish"
                 fi
                 ;;
-            4)
-                [ "$1" = --work ] && [ "$3" = --allocator-backend ] || \
-                    fail "materialized-dynamic-sysroot takes --work NEW_DIR [--prepare] --allocator-backend BACKEND"
-                materialized_dynamic_work="$(translate_owned_posix_product "$2" fresh-output)" || exit 2
-                case "$4" in
-                    accepted-c) ;;
-                    native-shadow|bitmap) materialized_allocator_arguments=(--allocator-backend "$4") ;;
-                    *) fail "unsupported materialized dynamic allocator backend: $4" ;;
-                esac
-                materialized_dynamic_arguments=(--work "$materialized_dynamic_work" "${materialized_allocator_arguments[@]}")
-                ;;
             5)
-                if [ "$1" = --work ] && [ "$3" = --prepare ] && [ "$4" = --allocator-backend ]; then
-                    materialized_dynamic_work="$(translate_owned_posix_product "$2" fresh-output)" || exit 2
-                    case "$5" in
-                        accepted-c) ;;
-                        native-shadow|bitmap) materialized_allocator_arguments=(--allocator-backend "$5") ;;
-                        *) fail "unsupported materialized dynamic allocator backend: $5" ;;
-                    esac
-                    materialized_dynamic_arguments=(--work "$materialized_dynamic_work" --prepare "${materialized_allocator_arguments[@]}")
-                elif [ "$1" = --resume ] && [ "$3" = --case ]; then
+                if [ "$1" = --resume ] && [ "$3" = --case ]; then
                     materialized_dynamic_work="$(translate_owned_posix_product "$2")" || exit 2
                     materialized_dynamic_arguments=(--resume "$materialized_dynamic_work" --case "$4" "$5")
                 else
-                    fail "materialized-dynamic-sysroot takes --work NEW_DIR --prepare --allocator-backend BACKEND or --resume WORK --case PRODUCT CASE"
+                    fail "materialized-dynamic-sysroot takes --resume WORK --case PRODUCT CASE; unknown argument or invalid arity"
                 fi
                 ;;
-            *) fail "materialized-dynamic-sysroot received invalid arguments" ;;
+            *) fail "materialized-dynamic-sysroot received unknown argument or invalid arity" ;;
         esac
-        if [ "$ARCH" = aarch64 ] && [ "${materialized_allocator_arguments[1]:-}" = bitmap ]; then
-            fail "materialized dynamic bitmap allocator is not supported on aarch64"
-        fi
         ensure_image
         run_in_dynamic_loader_mount_container bash /workspace/compat/x86_64/run_materialized_dynamic_sysroot.sh "${materialized_dynamic_arguments[@]}"
         ;;

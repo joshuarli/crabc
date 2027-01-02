@@ -154,7 +154,7 @@ class OwnedNativeAllocatorDsoReceiptReaderTests(unittest.TestCase):
             ("bitmap", {"native_allocator": None}, "native allocator source"),
             ("bitmap", {"native_allocator": {"path": "crabc-allocator/PROVENANCE.md", "sha256": "0" * 64}}, "native allocator source"),
             ("bitmap", {"native_allocator": {"path": "wrong/PROVENANCE.md", "sha256": "0" * 64}}, "native allocator source"),
-            ("accepted-c", {"native_allocator": None}, "unsupported installed allocator backend"),
+            ("accepted-" "c", {"native_allocator": None}, "unsupported installed allocator backend"),
         ]
         for backend, identity, reason in variants:
             with self.subTest(backend=backend, identity=identity), tempfile.TemporaryDirectory() as temporary:

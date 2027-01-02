@@ -1400,13 +1400,12 @@ def parse_args(arguments: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--architecture", choices=("x86_64", "aarch64"), default="x86_64")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--allocator-backend", choices=[backend.value for backend in STATIC_ALLOCATOR_BACKENDS], default=DEFAULT_ALLOCATOR_BACKEND)
     parser.add_argument("--allocator-lifecycle-test-audit", action="store_true")
     parser.add_argument("--profile", choices=("release", "debug"), default="release")
     parser.add_argument("--hardening-profile", type=NativeRuntimeProfile, choices=tuple(NativeRuntimeProfile),
                         default=NativeRuntimeProfile.COMPATIBILITY)
     parsed = parser.parse_args(arguments)
-    parsed.allocator_backend = AllocatorBackend(parsed.allocator_backend)
+    parsed.allocator_backend = AllocatorBackend.BITMAP
     return parsed
 
 
