@@ -59,12 +59,12 @@ printf 'native-allocator-fork evidence: %s\n' "$work"
 
 if [ -z "$static_sysroot" ]; then
     python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" \
-        --output "$work/static-sysroot" >"$work/static-build.json"
+        --architecture "$arch" --output "$work/static-sysroot" >"$work/static-build.json"
     static_sysroot="$work/static-sysroot"
 fi
 if [ -z "$dynamic_sysroot" ]; then
     python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" \
-        --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
+        --architecture "$arch" --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
     dynamic_sysroot="$work/dynamic-sysroot"
 fi
 python3 -B - "$ROOT" "$static_sysroot" "$dynamic_sysroot" "$arch" <<'PY'
