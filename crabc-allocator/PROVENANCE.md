@@ -20,6 +20,8 @@ unchanged. The original XSH extraction notes follow below.
   compiler TLS and removed implicit pthread registration, ambient settings,
   background scavenging, profiling and statistics. The affected heap,
   page, arena, sampling and sweep code drops those integrations.
+  An idle sweep also returns large buffers, which the donor keeps up to
+  4 MiB of for a thread that goes idle again and again.
   Ordinary arenas use lazy protection changes. Crabc moves the donor's
   aligned arena hints to 122–126 TiB on x86-64 and 252–254 TiB on AArch64
   to leave room for the compiler sanitizers. Mappings remain non-fixed.

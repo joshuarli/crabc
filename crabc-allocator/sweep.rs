@@ -1,35 +1,17 @@
 //! Gives the system the free parts of an idle thread's pages.
 
-use core::sync::atomic::AtomicUsize;
-use core::sync::atomic::Ordering::Relaxed;
-
 use crate::arena::Home;
 use crate::cell::Plain;
 use crate::class::SLAB_CLASSES;
 use crate::list::List;
 use crate::options::Opt;
-use crate::page::{Kind, Page};
+use crate::page::Page;
 use crate::shard::Shard;
 use crate::thread::Thread;
-use crate::{bits, orphans, os};
-
-/// By all threads, of `purge_holes_large_floor`.
-static BYTES_KEPT: AtomicUsize = AtomicUsize::new(0);
+use crate::{orphans, os};
 
 pub(crate) fn interval() -> u64 {
     Opt::PurgeHolesMinInterval.get().clamp(0, 3_600_000) as u64
-}
-
-fn epochs_to_keep_buffers() -> u8 {
-    Opt::PurgeHolesLargeFloorEpochs
-        .get()
-        .clamp(0, u8::MAX.into()) as u8
-}
-
-pub(crate) fn forget(thread: &Thread) {
-    BYTES_KEPT.fetch_sub(thread.bytes_kept.swap(0, Relaxed), Relaxed);
-    thread.allocated_buffers.set(false);
-    thread.buffer_epochs.set(0);
 }
 
 struct Sweep {
@@ -53,7 +35,6 @@ pub(crate) fn run(thread: &'static Thread, is_busy: bool, should_stop: &dyn Fn()
         left_something: false,
     };
     let _guard = thread.lock.lock();
-    BYTES_KEPT.fetch_sub(thread.bytes_kept.swap(0, Relaxed), Relaxed);
     thread.read_inbox_with_lock();
     thread.heavy_classes.set(0);
     for shard in thread.shards().take_while(|_| !should_stop()) {
@@ -65,26 +46,10 @@ pub(crate) fn run(thread: &'static Thread, is_busy: bool, should_stop: &dyn Fn()
     }
     thread.spares.release_all();
     thread.homes.iter().for_each(Home::leave);
-    if sweep.ends_epoch && !is_busy {
-        count_epoch(thread);
-    }
     if sweep.ends_epoch {
         thread.next_epoch_at.set(now + interval());
     }
     !sweep.left_something
-}
-
-fn count_epoch(thread: &Thread) {
-    let (busy, quiet) = (&thread.buffer_epochs, &thread.epochs_without_buffers);
-    if thread.allocated_buffers.swap(false, Relaxed) {
-        busy.set(busy.get().saturating_add(1));
-        quiet.set(0);
-    } else {
-        quiet.set(quiet.get().saturating_add(1));
-    }
-    if quiet.get() >= epochs_to_keep_buffers() {
-        busy.set(0);
-    }
 }
 
 fn has_changed(page: &Page) -> bool {
@@ -131,23 +96,9 @@ impl Sweep {
         is_kept
     }
 
-    fn keeps(&mut self, page: &'static Page) -> bool {
-        let (age, has_buffers) = (page.age.get(), page.class() > SLAB_CLASSES);
-        if self.is_too_recent(page) {
-            self.left_something = true;
-            return true;
-        }
-        let (true, Kind::Runs(runs)) = (has_buffers && age < epochs_to_keep_buffers(), page.kind())
-        else {
-            return false;
-        };
-        let bytes = bits::count(runs.idle_units()) * runs.unit_size();
-        let add =
-            |kept: usize| Some(kept + bytes).filter(|&it| it <= self.thread.buffers_to_keep());
-        let is_kept = bytes > 0 && BYTES_KEPT.try_update(Relaxed, Relaxed, add).is_ok();
-        if is_kept {
-            self.thread.bytes_kept.fetch_add(bytes, Relaxed);
-        }
+    fn keeps(&mut self, page: &Page) -> bool {
+        let is_kept = self.is_too_recent(page);
+        self.left_something |= is_kept;
         is_kept
     }
 }

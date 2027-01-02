@@ -1,7 +1,7 @@
 //! The start and end of threads and of the process, and `fork`.
 
 use core::sync::atomic::Ordering::{Acquire, Release, SeqCst};
-use core::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, AtomicUsize};
+use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64};
 
 use crate::bitmap::Stash;
 use crate::cell::{Link, Plain};
@@ -10,11 +10,10 @@ use crate::inbox::Inbox;
 use crate::list::List;
 use crate::lock::Lock;
 use crate::meta::{Pool, PoolLinks, Pooled, Record};
-use crate::options::Opt;
 use crate::page::Page;
 use crate::shard::Shard;
 use crate::spares::Spares;
-use crate::{arena, map, os, sample, slab, sweep};
+use crate::{arena, map, os, sample, slab};
 
 #[repr(C)]
 pub(crate) struct Thread {
@@ -38,13 +37,6 @@ pub(crate) struct Thread {
     pub(crate) random: AtomicU64,
     /// A sweep ends an epoch if that has lasted for `purge_holes_min_interval`.
     pub(crate) next_epoch_at: AtomicU64,
-    /// Since an epoch last ended with the thread idle.
-    pub(crate) allocated_buffers: AtomicBool,
-    /// In how many recent epochs the thread allocated large buffers, and how many ended since.
-    pub(crate) buffer_epochs: AtomicU8,
-    pub(crate) epochs_without_buffers: AtomicU8,
-    /// Its share of `purge_holes_large_floor`.
-    pub(crate) bytes_kept: AtomicUsize,
     links: PoolLinks<Thread>,
     pub(crate) bitmaps: Stash,
     pub(crate) inbox: Inbox,
@@ -126,7 +118,6 @@ impl Thread {
         }
         self.spares.release_all();
         self.homes.iter().for_each(arena::Home::leave);
-        sweep::forget(self);
         os::tls::set(&ENDED);
         THREADS.put(self);
     }
@@ -208,14 +199,6 @@ impl Thread {
             let quickly = page.heap().find_shard_quickly(self);
             let shard = quickly.or_else(|| self.shards().find(|it| it.heap.is(page.heap())));
             shard.inspect(|shard| file(shard, page));
-        }
-    }
-
-    /// Only a thread that goes idle and then needs large buffers again keeps free ones.
-    pub(crate) fn buffers_to_keep(&self) -> usize {
-        match self.buffer_epochs.get() {
-            0 | 1 => 0,
-            _ => Opt::PurgeHolesLargeFloor.amount(),
         }
     }
 }
