@@ -58,6 +58,7 @@ class X86LibcScandirTests(unittest.TestCase):
             "check_allocation_failure_case",
             "check_allocation_failure_rollback",
             "tracked_release_calls",
+            "inside_realloc",
             "1 -> 3 -> 7 vector growth",
             "__real_malloc",
             "__real_realloc",
@@ -70,13 +71,13 @@ class X86LibcScandirTests(unittest.TestCase):
         self.assertNotIn("scandirat(", probe)
 
         for required in (
-            "mixed-runtime differential",
-            "--features x86-scandir",
+            "source-sealed owned bitmap static product",
+            "build_x86_64_owned_sysroot.py",
+            "_validate_static_product",
             "CRABC_SCANDIR_ALLOCATION_WRAP",
-            "-Wl,--wrap=malloc",
-            "-Wl,--wrap=realloc",
-            "-Wl,--wrap=free",
-            "selected archive member set drifted during extraction",
+            "--wrap=malloc",
+            "--wrap=realloc",
+            "--wrap=free",
             "candidate selected pinned-musl fallback object",
             "hidden C ABI thunk",
             "candidate scandir bypassed C ABI thunk",

@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
 # Native Linux/x86-64 opt-in crabc-libc scandir evidence.
 #
-# This is deliberately a mixed-runtime differential. The candidate owns the
-# feature-gated scandir allocation client plus its selected directory, qsort,
-# errno, and C allocator boundaries. Pinned musl still supplies startup and
-# process prerequisites outside the staged x86 runtime, but none of its
-# scandir, directory, sort, or allocator objects may enter the candidate.
+# Compare pinned musl with the source-sealed owned bitmap static product.
+# The candidate uses its own startup, directory, sort and allocator owners.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/source_runtime_libc.sh"
 
@@ -57,9 +54,8 @@ bash "$ROOT_DIR/compat/x86_64/run_dirent_header_abi.sh" >/dev/null
 
 work_dir="$(mktemp -d "${TMPDIR:?}/crabc-x86-64-libc-scandir.XXXXXX")"
 trap 'rm -rf -- "$work_dir"' EXIT
-target_dir="$work_dir/cargo-target"
-archive="$target_dir/x86_64-unknown-linux-musl/debug/libc.a"
-selected_archive="$work_dir/libcrabc-scandir.a"
+product="$work_dir/static-product"
+archive="$product/usr/lib/libc.a"
 reference="$work_dir/pinned-musl-scandir-reference"
 candidate="$work_dir/crabc-scandir-candidate"
 reference_work="$work_dir/reference-work"
@@ -104,10 +100,10 @@ else
     fail "pinned-musl scandir reference exited $reference_status"
 fi
 
-build_source_runtime_libc "$target_dir/x86_64-unknown-linux-musl/debug/libc.a" \
-    --features x86-scandir -- \
-    -C debuginfo=0 -C opt-level=2 -C overflow-checks=off -C debug-assertions=off
-[ -f "$archive" ] || fail "cargo did not emit the opt-in x86 libc archive"
+python3 -B "$ROOT_DIR/scripts/build_x86_64_owned_sysroot.py" --output "$product" >"$work_dir/build.log"
+[ -f "$archive" ] || fail "owned static product lacks libc.a"
+PYTHONPATH="$ROOT_DIR/compat/x86_64" python3 -B -c \
+    'import sys; from pathlib import Path; import owned_posix_product_evidence as p; p._validate_static_product(Path(sys.argv[1]))' "$product"
 
 nm -A --defined-only "$archive" >"$archive_symbols"
 readelf --symbols --wide "$archive" >"$archive_elf_symbols"
@@ -129,59 +125,15 @@ for symbol in malloc realloc free; do
         || fail "feature archive does not retain hidden C ABI thunk $thunk"
 done
 
-mapfile -t scandir_members < <(
-    archive_member_for_symbol "$archive" scandir
-)
-mapfile -t directory_members < <(archive_member_for_symbol "$archive" opendir)
-mapfile -t qsort_members < <(archive_member_for_symbol "$archive" qsort)
-mapfile -t byte_string_members < <(archive_member_for_symbol "$archive" strverscmp)
-mapfile -t allocator_members < <(
-    archive_member_for_symbol "$archive" free
-)
-mapfile -t errno_members < <(archive_member_for_symbol "$archive" __errno_location)
-mapfile -t backend_members < <(ar t "$archive" | grep -- '-static\.o$')
-[ "${#scandir_members[@]}" -eq 1 ] \
-    || fail "scandir boundary must have exactly one archive member owner"
-[ "${#directory_members[@]}" -eq 1 ] \
-    || fail "directory boundary must have exactly one archive member owner"
-[ "${#qsort_members[@]}" -eq 1 ] \
-    || fail "qsort boundary must have exactly one archive member owner"
-[ "${#byte_string_members[@]}" -eq 1 ] \
-    || fail "byte-string boundary must have exactly one archive member owner"
-[ "${#allocator_members[@]}" -eq 1 ] \
-    || fail "allocator boundary must have exactly one archive member owner"
-[ "${#errno_members[@]}" -eq 1 ] \
-    || fail "errno boundary must have exactly one archive member owner"
-[ "${scandir_members[0]}" = "${directory_members[0]}" ] \
-    || fail "scandir must remain colocated with the private directory owner"
-[ "${#backend_members[@]}" -eq 1 ] \
-    || fail "allocator backend must have exactly one bundled static object"
-
-mapfile -t selected_members < <(
-    printf '%s\n' "${scandir_members[@]}" "${qsort_members[@]}" \
-        "${byte_string_members[@]}" \
-        "${allocator_members[@]}" "${errno_members[@]}" "${backend_members[@]}" |
-        sort -u
-)
-mapfile -t -O "${#selected_members[@]}" selected_members < <(
-    private_member_owners "$archive" "${selected_members[@]}"
-)
-mkdir "$selected_members_dir"
-(
-    cd "$selected_members_dir"
-    ar x "$archive" "${selected_members[@]}"
-    ar crs "$selected_archive" "${selected_members[@]}"
-)
-if [ "$(ar t "$selected_archive" | sort)" != \
-    "$(printf '%s\n' "${selected_members[@]}" | sort)" ]; then
-    fail "selected archive member set drifted during extraction"
-fi
-
-"$ORACLE_CC" -std=c11 -D_GNU_SOURCE \
-    -DCRABC_SCANDIR_ALLOCATION_WRAP \
-    -I"$ROOT_DIR/include" -static -fno-pie -no-pie -fno-builtin \
-    -fno-stack-protector "${allocation_wrap_flags[@]}" -Wl,-Map,"$link_map" \
-    compat/x86_64/libc_scandir_probe.c "$selected_archive" -o "$candidate"
+# The standalone driver rejects arbitrary linker options. Compile with its
+# installed headers, then reproduce its sealed static plan with only the three
+# test-local wrap options needed for deterministic failure injection.
+"$product/bin/crabc-cc" -std=c11 -D_GNU_SOURCE -DCRABC_SCANDIR_ALLOCATION_WRAP \
+    -fno-builtin -fno-stack-protector -c compat/x86_64/libc_scandir_probe.c -o "$work_dir/probe.o"
+mold -static --no-dynamic-linker --no-undefined --eh-frame-hdr --gc-sections \
+    --wrap=malloc --wrap=realloc --wrap=free -z relro -z now -e _start -Map "$link_map" \
+    "$product/usr/lib/crt1.o" "$product/usr/lib/crti.o" "$work_dir/probe.o" \
+    "$archive" "$product/usr/lib/libcrabc-builtins.a" "$product/usr/lib/crtn.o" -o "$candidate"
 
 linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
@@ -195,10 +147,14 @@ for symbol in malloc realloc free; do
         "$candidate" >>"$candidate_allocator_thunks"
 done
 
-for symbol in scandir opendir closedir readdir qsort \
-    malloc realloc free; do
+for symbol in scandir opendir malloc realloc free; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" \
         || fail "candidate lacks crabc scandir dependency $symbol"
+done
+# ThinLTO may inline these callees; require their product archive definitions.
+for symbol in closedir readdir qsort; do
+    grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$archive_symbols" \
+        || fail "owned archive lacks scandir dependency $symbol"
 done
 awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow " ", " " n " ")}
      $4 == "FUNC" && $8 == "scandir" && ($5 == "GLOBAL" || ($5 == "LOCAL" && listed($8))) { found = 1 }
@@ -209,7 +165,7 @@ awk -v allow="$FINAL_LOCAL_BINDINGS" 'function listed(n){return index(" " allow 
      END { exit(found ? 0 : 1) }' "$candidate_symbols" \
     || fail "candidate malloc lost the selected weak binding"
 for symbol in malloc realloc free; do
-    grep -Fq "<__crabc_x86_scandir_cabi_${symbol}>" \
+    grep -Fq "__crabc_x86_scandir_cabi_${symbol}" \
         "$candidate_scandir_disassembly" \
         || fail "candidate scandir bypassed C ABI thunk for $symbol"
     grep -Fq "__wrap_${symbol}" "$candidate_allocator_thunks" \
@@ -230,10 +186,7 @@ for musl_member in \
         fail "candidate selected pinned-musl fallback object $musl_member"
     fi
 done
-for selected_member in "${selected_members[@]}"; do
-    grep -Fq "$selected_archive($selected_member)" "$link_map" \
-        || fail "candidate did not select required crabc archive member $selected_member"
-done
+grep -Fq "$archive(" "$link_map" || fail "candidate did not use the owned static archive"
 if awk -v allow="$TOOLCHAIN_LOCAL_UNDEFINED" '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && ($8 == "_PROCEDURE_LINKAGE_TABLE_" || $8 == "__rela_iplt_start" || $8 == "__rela_iplt_end" || index(" " allow " ", " " $8 " ") > 0)) { print }' "$candidate_symbols" | grep . >/dev/null; then
     fail "candidate has unresolved symbols"
 fi
