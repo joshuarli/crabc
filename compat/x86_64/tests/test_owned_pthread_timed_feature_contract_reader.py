@@ -169,7 +169,7 @@ class TimedFeatureReceiptBoundaryTests(unittest.TestCase):
             "source_sha256": source,
             "contracts": {name: "d" * 64 for name in reader.DYNAMIC_STATE_CONTRACTS},
             "payload_files": {"usr/lib/libc.so": "b" * 64},
-            "allocator_backend": "accepted-c",
+            "allocator_backend": "bitmap",
             "allocator_lifecycle_test_audit": False,
             "allocator_promoted": False,
             "runtime_v1_published": False,
@@ -266,8 +266,7 @@ class TimedFeatureReceiptBoundaryTests(unittest.TestCase):
         reader = importlib.import_module("owned_pthread_timed_feature_contract_reader")
         record = reader.evaluate_feature_source(ROOT)
         self.assertEqual(record["builder_feature_selection"], {
-            "accepted-c": "x86-owned-static-runtime",
-            "native-shadow": "x86-owned-static-native-shadow",
+            "bitmap": "x86-owned-static-runtime",
         })
         self.assertFalse(record["product_build_invocation_proven"])
         self.assertEqual(record["aliases"], [

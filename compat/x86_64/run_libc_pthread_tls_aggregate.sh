@@ -134,7 +134,7 @@ for unselected in pthread_cond_timedwait pthread_mutex_timedlock __tls_get_addr 
 done
 grep -Eq 'GLOBAL +HIDDEN +.*__crabc_x86_pthread_clone$' "$archive_elf_symbols" || fail "clone boundary is not hidden"
 readelf --relocs --wide "$archive" >"$archive_relocations"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$archive_relocations"; then
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$archive_relocations"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi
 
@@ -157,7 +157,7 @@ unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols
 ! grep -Eq 'Requesting program interpreter|INTERP' "$candidate_program_headers" || fail "candidate selected dynamic interpreter"
 ! grep -Eq 'NEEDED' "$candidate_dynamic" || fail "candidate selected dynamic dependency"
 grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_program_headers" || fail "candidate lacks initial TLS segment"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects dynamic TLS or unowned runtime dependency"
 fi

@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Revision-bound receipts for the installed native-shadow allocator runners.
 
-The runtime-launcher runners that exercise the selected native-mimalloc
-shadow products (`libc-native-mimalloc-shadow-pthread-teardown`,
-`owned-native-allocator-stress`, and any later `owned-native-allocator-*`
-runner) execute only under `scripts/dev-x86_64.sh`, against sysroots and
-candidates they build themselves. A consumer in another container can
-therefore not rerun them; it consumes one receipt per runner instead.
+The runtime-launcher runners (including `owned-native-allocator-stress`)
+execute under `scripts/dev-x86_64.sh`, against sysroots and candidates they
+build themselves. A consumer in another container can therefore not rerun
+them; it consumes one receipt per runner instead.
 
 A receipt is a directory `<reports>/native-shadow/<runner>/latest/` holding
 `receipt.json`, a `logs/` copy of every raw log, and a `products/` copy of

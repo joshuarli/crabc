@@ -1,6 +1,7 @@
 """Preparation receipts bind source, all three static products, and raw steps."""
 
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -27,12 +28,11 @@ spec.loader.exec_module(fixtures)
 
 
 class NativeCommandTests(unittest.TestCase):
-    def test_bitmap_selection_is_explicit_for_both_builds(self):
+    def test_build_commands_do_not_expose_a_one_choice_allocator(self):
         work = ROOT / ".work/x86_64/command-test"
-        commands = preparation.commands(ROOT, work, "bitmap")
+        commands = preparation.commands(ROOT, work)
         for label in ("primary", "reproduction"):
-            self.assertEqual(commands[f"{label}-build"][-2:], ["--allocator-backend", "bitmap"])
-        self.assertNotIn("--allocator-backend", preparation.commands(ROOT, work)["primary-build"])
+            self.assertNotIn("--allocator-backend", commands[f"{label}-build"])
 
     def test_build_commands_select_arm64_without_changing_x86(self):
         work = ROOT / ".work/aarch64/command-test"
@@ -69,8 +69,27 @@ class StaticPreparationTests(unittest.TestCase):
         fixtures.OwnedStaticSysrootPackageTests().populate_tree(primary)
         manifest_path = primary / package.MANIFEST_RELATIVE_PATH
         manifest = json.loads(manifest_path.read_text())
-        manifest.update(toolchain="pinned", producer_tools={"fixture": "producer identity"},
-                        allocator_backend="accepted-c")
+        import owned_posix_product_evidence as evidence
+        product_fixture.write_compatibility_provenance(primary, dynamic=False)
+        archive = primary / "usr/lib/libc.a"
+        archive.write_bytes(product_fixture.bitmap_archive())
+        archive_hash = hashlib.sha256(archive.read_bytes()).hexdigest()
+        (primary / "share/crabc/libc-static.provenance.json").write_text(json.dumps({
+            "archive": {"name": "libc.a", "sha256": archive_hash},
+            "allocator_backend": {"implementation": "Crabc Rust bitmap allocator"},
+            "allocator_lifecycle_test_audit": False,
+            "dependency_graph": {"bitmap_allocator_selected": True, "native_allocator_selected": False},
+        }))
+        profile_module = primary / "share/crabc/native_runtime_profile.py"
+        profile_module.write_text("# installed profile fixture\n")
+        payload = {path.relative_to(primary).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                   for path in primary.rglob("*") if path.is_file() and path != manifest_path}
+        manifest.update(schema=1, hardening_profile="compatibility", build_profile="release",
+                        allocator_lifecycle_test_audit=False, toolchain="pinned",
+                        producer_tools=evidence.source_native_compiler_tool_records(), allocator_backend="bitmap")
+        manifest["purity"] = {"target_runtime_inputs": ["Crabc Rust bitmap allocator in the selected crabc-libc Rust object"]}
+        manifest["installed"]["files"] = payload
+        manifest["sealed_static_driver"]["modes"] = evidence.NativeRuntimeProfile.COMPATIBILITY.static_modes
         manifest_path.write_text(json.dumps(manifest))
         shutil.copytree(primary, products / "reproduction")
         archives = self.work / "archives"
@@ -112,17 +131,17 @@ class StaticPreparationTests(unittest.TestCase):
                     preparation.collect(self.root, self.work)
         path.write_text(json.dumps(original))
 
-    def test_native_shadow_receipt_binds_build_commands_and_all_product_manifests(self):
+    def test_bitmap_receipt_binds_build_commands_and_all_product_manifests(self):
         for label, product in preparation.product_paths(self.work).items():
             manifest_path = product / package.MANIFEST_RELATIVE_PATH
             manifest = json.loads(manifest_path.read_text())
-            manifest["allocator_backend"] = "native-shadow"
+            manifest["allocator_backend"] = "bitmap"
             manifest_path.write_text(json.dumps(manifest))
         for label in ("primary", "reproduction"):
             (self.work / "archives" / f"{label}.tar.xz").unlink()
             package.create_archive(preparation.product_paths(self.work)[label],
                                    self.work / "archives" / f"{label}.tar.xz")
-        for step, command in preparation.commands(self.root, self.work, "native-shadow").items():
+        for step, command in preparation.commands(self.root, self.work).items():
             (self.work / "steps" / f"{step}.command.json").write_text(json.dumps(command))
         self.receipt.write_text(json.dumps(preparation.collect(self.root, self.work)))
         self.assertEqual(self.validate()["status"], "prepared-unqualified")
@@ -259,10 +278,16 @@ class StaticPreparationTests(unittest.TestCase):
             path.write_bytes(original)
 
     def test_normalized_modes_match_package_but_executable_bit_change_rejected(self):
-        path = self.work / "products/primary/usr/lib/libc.a"
+        path = self.work / "products/primary/usr/include/stdint.h"
         path.chmod(0o600)
         self.validate()
         path.chmod(0o700)
+        with self.assertRaises(preparation.PreparationError):
+            self.validate()
+
+    def test_link_input_source_mode_is_not_normalized_away(self):
+        path = self.work / "products/primary/usr/lib/libc.a"
+        path.chmod(0o600)
         with self.assertRaises(preparation.PreparationError):
             self.validate()
 

@@ -165,7 +165,7 @@ for symbol in aligned_alloc calloc free malloc malloc_usable_size memalign mmap 
         fail "static candidate selected allocator/runtime symbol ${symbol}"
     fi
 done
-if grep -Eqi 'glibc|ld-linux|libc\.so\.6|mimalloc|libmimalloc' \
+if grep -Eqi 'glibc|ld-linux|libc\.so\.6|crabc_allocator|libmimalloc' \
     "$candidate_headers" "$candidate_dynamic" "$candidate_symbols" \
     "$candidate_disassembly"; then
     fail "static candidate selected an ambient libc or allocator backend"

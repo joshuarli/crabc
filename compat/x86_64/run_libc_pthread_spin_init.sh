@@ -142,7 +142,7 @@ objdump -d --disassemble=pthread_spin_init "$candidate" >"$spin_disassembly"
 if grep -Eq '[[:space:]](call|syscall)([[:space:]]|$)|%fs:' "$spin_disassembly"; then
     fail "pthread_spin_init must remain a direct helper-free record store"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|__errno_location' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|__errno_location' \
     "$candidate_symbols" "$spin_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi

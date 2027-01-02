@@ -206,7 +206,6 @@ pub unsafe extern "C" fn __crabc_x86_64_libc_prepare_process_v1(sp: *const usize
 
 #[cfg(crabc_x86_dynamic_runtime)]
 fn prepare_process_reject() {
-    #[cfg(feature = "x86-owned-dynamic-bitmap")]
     immediate_termination::_Exit(127);
 }
 

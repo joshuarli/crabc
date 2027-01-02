@@ -895,9 +895,8 @@ def static_archive_comparison(
     archive extraction is member-driven and crabc's Rust archive may contain
     implementation-only symbols.  Names and nm classes are retained so a
     missing declaration or a class change cannot disappear behind aggregate
-    counts.  Allocator internals are not filtered; the report therefore keeps
-    the existing mimalloc ownership boundary explicit rather than inventing a
-    second allocator oracle.
+    counts. Allocator internals are not filtered; the report does not invent
+    a second allocator oracle.
     """
 
     def names(metadata: dict[str, Any]) -> set[str]:
@@ -935,7 +934,7 @@ def static_archive_comparison(
         "evidence": "complete_static_archive_nm",
         "oracle": f"pinned-musl-{MUSL_VERSION}",
         # A static archive is not a public-symbol parity oracle: musl's
-        # internal members and Rust/mimalloc implementation members are
+        # internal members and Rust implementation members are
         # expected to differ.  Keep all differences as explicit triage
         # evidence while reserving ``match`` for the unusually exact case.
         "status": (

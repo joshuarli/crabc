@@ -54,7 +54,7 @@ The `allocating-threads` scenario covers the allocator's own locks. In each of
 40 new processes four threads make the first allocations while the main thread
 forks, and every child must allocate, run a thread that allocates, fork again
 and exit. A child that inherits a held allocator lock ends at its alarm. See
-[the allocator's fork section](../../docs/design/allocator.md#fork-with-the-c-backend).
+[the allocator's fork section](../../docs/design/allocator.md#fork).
 
 The `locale-threads` scenario does the same for the locks behind `setlocale`
 and `bindtextdomain`, which `fork` holds in musl's order after the exit

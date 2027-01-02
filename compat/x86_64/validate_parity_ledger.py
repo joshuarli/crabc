@@ -4271,7 +4271,7 @@ def require_uchar_stateful_artifact(family: Mapping[str, Any]) -> None:
         "wcrtomb",
         "initial TLS",
         "newlocale|duplocale|uselocale|freelocale",
-        "mimalloc",
+        "crabc_allocator",
     ):
         require(snippet in runner, f"uchar stateful runner omits {snippet}")
     fixture = (ROOT / "compat" / "x86_64" / "libc_uchar_stateful_probe.c").read_text(
@@ -4991,7 +4991,7 @@ def _validate_ledger(
     require(isinstance(excluded, list) and len(excluded) == 1, "exactly one excluded surface is required")
     excluded_entry = excluded[0]
     require(isinstance(excluded_entry, Mapping), "excluded_surface[0] must be a table")
-    require(excluded_entry.get("id") == "allocator.mimalloc-private", "private allocator exclusion changed")
+    require(excluded_entry.get("id") == "allocator.native-qualification-private", "private allocator exclusion changed")
     require(isinstance(excluded_entry.get("reason"), str) and excluded_entry["reason"], "allocator exclusion needs a reason")
     for index, path_text in enumerate(nonempty_strings(excluded_entry.get("evidence"), "excluded_surface[0].evidence")):
         repository_path(path_text, f"excluded_surface[0].evidence[{index}]")

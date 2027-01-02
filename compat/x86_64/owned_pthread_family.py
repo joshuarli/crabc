@@ -39,12 +39,12 @@ class WorkerFixture:
 
 
 WORKER_FIXTURES = {
-    "owner-exit": WorkerFixture("tests/fixtures/native_mimalloc_owner_exit_test.c",
-                                b"native mimalloc owner exit ok\n"),
-    "tsd-four": WorkerFixture("tests/fixtures/native_mimalloc_tsd_rearm_test.c",
-                              b"native mimalloc TSD rearm ok\n"),
-    "creation-refusal": WorkerFixture("tests/fixtures/native_mimalloc_worker_refusal_test.c",
-                                      b"native mimalloc worker refusal ok\n"),
+    "owner-exit": WorkerFixture("tests/fixtures/native_allocator_owner_exit_test.c",
+                                b"native allocator owner exit ok\n"),
+    "tsd-four": WorkerFixture("tests/fixtures/native_allocator_tsd_rearm_test.c",
+                              b"native allocator TSD rearm ok\n"),
+    "creation-refusal": WorkerFixture("tests/fixtures/native_allocator_worker_refusal_test.c",
+                                      b"native allocator worker refusal ok\n"),
 }
 
 

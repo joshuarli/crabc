@@ -120,7 +120,7 @@ grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocations" \
 # Rust's static object retains a local DTPOFF link relocation for ERRNO. The
 # final static candidate must resolve that relocation, and rejects every TLS
 # model form below; an archive-level DTPOFF match alone is not dynamic TLS.
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi

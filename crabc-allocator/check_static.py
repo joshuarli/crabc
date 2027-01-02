@@ -55,7 +55,7 @@ def main() -> None:
         cargo = stage / "cargo"
         run(rustup, "run", static.PINNED_TOOLCHAIN, "cargo", "rustc", "-j2", "--locked", "--offline",
             "-p", "crabc-libc", "--lib", "--release", "--no-default-features",
-            "--features", "owned-bitmap-allocator", "--target", target, "--target-dir", cargo,
+            "--features", "x86-owned-static-runtime", "--target", target, "--target-dir", cargo,
             *static.STATIC_ARCHIVE_PROFILE,
             *(static.TARGET_TLS_CONFIG if x86 else (
                 "--config",
@@ -88,10 +88,11 @@ def main() -> None:
 
         probes = (
             ("tests/fixtures/allocator_test", (), ((),)),
-            ("tests/fixtures/native_mimalloc_shadow_abi_test", (), ((),)),
+            ("tests/fixtures/native_allocator_abi_test", (), ((),)),
+            ("tests/fixtures/native_allocator_initial_remote_free_test", (), ((),)),
             ("tests/fixtures/allocator_observability_test", (), ((),)),
-            ("tests/fixtures/native_mimalloc_tsd_rearm_test", (), ((),)),
-            ("compat/x86_64/owned_mimalloc_startup_errno_probe", (), ((),)),
+            ("tests/fixtures/native_allocator_tsd_rearm_test", (), ((),)),
+            ("compat/x86_64/owned_allocator_startup_errno_probe", (), ((),)),
             ("compat/x86_64/owned_allocator_startup_probe", (), ((),)),
             ("compat/x86_64/owned_static_allocator_remote_probe", (), ((),)),
             ("compat/x86_64/owned_allocator_data_limit_probe", (), (("128",),)),

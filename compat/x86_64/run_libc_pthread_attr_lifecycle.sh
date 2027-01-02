@@ -97,8 +97,8 @@ done
 unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 { print }' "$candidate_symbols")"
 [ -z "$unresolved_symbols" ] || { printf '%s\n' "$unresolved_symbols" >&2; fail "candidate retains an unresolved symbol"; }
 if grep -Eq 'Requesting program interpreter|INTERP' "$candidate_headers" || grep -Eq 'NEEDED' "$candidate_dynamic"; then fail "candidate selected a dynamic runtime"; fi
-if grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_headers" || grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
-    grep -En '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$candidate_headers" "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly" >&2 || true
+if grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_headers" || grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
+    grep -En '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$candidate_headers" "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly" >&2 || true
     fail "candidate selects TLS or an unowned runtime dependency"
 fi
 assert_direct_record_path

@@ -24,8 +24,7 @@ import test_qualification_prefix as prefix
 manifest, runner = prefix.manifest, prefix.runner
 import test_owned_static_sysroot_package as package_tests
 package = package_tests.package
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'compat/allocator/tests'))
-from test_perf_engine_x86_64 import fixture_elf
+from fixture_elf import fixture_elf
 import campaign_promotion_closure as closure
 from scripts import build_x86_64_owned_sysroot as static_builder
 from scripts import build_x86_64_owned_dynamic_sysroot as dynamic_builder
@@ -36,6 +35,17 @@ def symbol_archive(definitions, *, undefined=()):
     body = fixture_elf(definitions, executable=False, undefined=undefined)
     header = f"{'symbols.o/':<16}{0:<12}{0:<6}{0:<6}{'100644':<8}{len(body):<10}`\n".encode()
     return b'!<arch>\n' + header + body + (b'\n' if len(body) % 2 else b'')
+
+
+def symbol_shared(path, definitions):
+    """Link an inspectable ET_DYN fixture with actual dynamic symbols."""
+    assembly = ".text\n" + "".join(f".globl {name}\n.type {name},@function\n{name}: ret\n" for name in sorted(definitions))
+    subprocess.run(["clang", "-shared", "-nostdlib", "-x", "assembler", "-", "-o", str(path)],
+                   input=assembly, text=True, check=True, capture_output=True)
+
+
+BITMAP_SYMBOLS = {'malloc', 'calloc', 'realloc', 'free', 'aligned_alloc', 'posix_memalign',
+                  'malloc_usable_size', '_RNvC15crabc_allocator7fixture'}
 
 
 class PromotionClosureTests(unittest.TestCase):
@@ -60,37 +70,21 @@ class PromotionClosureTests(unittest.TestCase):
         self.start(patch.object(closure.ledger, 'capability_states', return_value=capabilities))
         self.start(patch.object(closure.source_seal, 'product_source_digest', return_value=self.source['content_sha256']))
         self.start(patch.object(package.source_seal, 'product_source_digest', return_value=self.source['content_sha256']))
-        self.start(patch.object(static_builder, 'DEFAULT_ALLOCATOR_BACKEND', 'accepted-c'))
-        self.start(patch.dict(static_builder.build.__kwdefaults__, allocator_backend='accepted-c'))
-        self.start(patch.dict(dynamic_builder.build.__kwdefaults__, allocator_backend='accepted-c'))
         self.start(patch.object(runner, 'tool_identity', return_value={'path': shutil.which('nm')}))
-        allocator_hash = 'a' * 64
-        graph = {'edges': ['normal', 'build'], 'packages': ['crabc-libc v0.1.0'],
-                 'native_allocator_selected': False}
-        object_path = self.root / 'symbols.o'
-        self.accepted_symbols = {'malloc', 'free', 'mi_malloc', 'mi_free'}
-        object_path.write_bytes(fixture_elf(self.accepted_symbols, executable=False))
+        marker = self.root / 'crabc-allocator/PROVENANCE.md'
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_bytes(b'fixture allocator provenance')
+        self.allocator_hash = hashlib.sha256(marker.read_bytes()).hexdigest()
+        graph = self.graph('static')
         tree = self.root / '.work/static-tree'
         package_tests.OwnedStaticSysrootPackageTests.populate_tree(self, tree)
-        (tree / 'usr/lib/libc.a').write_bytes(symbol_archive(self.accepted_symbols))
-        allocator_sources = {'mimalloc-3.5.0/src/static.c': allocator_hash,
-                             'include/crabc/stdlib.h': allocator_hash}
-        accepted_allocator = {
-            'upstream': static_builder.C_ALLOCATOR_PIN,
-            'mi_malloc_version': static_builder.C_ALLOCATOR_MI_MALLOC_VERSION,
-            'member': static_builder.C_ALLOCATOR_MEMBER,
-            'member_sha256': allocator_hash,
-            'implementation': 'accepted C backend; native Rust promotion remains separate',
-            'compiler': {'path': str(static_builder.C_ALLOCATOR_COMPILER), 'resolved_path': '/usr/bin/clang', 'sha256': allocator_hash},
-            'source_and_header_sha256': allocator_sources,
-        }
+        (tree / 'usr/lib/libc.a').write_bytes(symbol_archive(BITMAP_SYMBOLS))
         self.static_provenance = {'dependency_graph': graph, 'allocator_lifecycle_test_audit': False,
-                                  'selected_members': [{'name': static_builder.C_ALLOCATOR_MEMBER,
-                                                        'sha256': allocator_hash}],
-                                  'allocator_backend': accepted_allocator}
+                                  'allocator_backend': {'implementation': 'Crabc Rust bitmap allocator',
+                                                        'upstream_sha256': self.allocator_hash}}
         (tree / 'share/crabc/libc-static.provenance.json').write_text(json.dumps(self.static_provenance))
         document = json.loads((tree / 'share/crabc/manifest.json').read_text())
-        document['allocator_backend'] = 'accepted-c'
+        document['allocator_backend'] = 'bitmap'
         document['installed']['files'] = {p.relative_to(tree).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                                          for p in tree.rglob('*') if p.is_file() and p.name != 'manifest.json'}
         (tree / 'share/crabc/manifest.json').write_text(json.dumps(document))
@@ -107,22 +101,21 @@ class PromotionClosureTests(unittest.TestCase):
             (tree / 'share/crabc').mkdir(parents=True)
             (tree / 'usr/lib').mkdir(parents=True)
             (tree / 'lib').mkdir()
-            state = {'allocator_backend': 'accepted-c', 'allocator_lifecycle_test_audit': False}
-            provenance = {**state, 'dependency_graph': graph,
-                          'accepted_allocator': accepted_allocator,
-                          'selected_members': {static_builder.C_ALLOCATOR_MEMBER: allocator_hash},
-                          'shared_mimalloc_hidden_exports': {
-                              'source': {'path': 'libc/src/c_abi/x86_64/owned_mimalloc_hidden.list',
-                                         'sha256': dynamic_builder.MIMALLOC_V3_HIDDEN_LIST_SHA256},
-                              'member_count': 2, 'members': ['mi_free', 'mi_malloc'],
-                              'linker_policy': 'exact-local-symbols',
-                          }}
+            state = {'allocator_backend': 'bitmap', 'allocator_lifecycle_test_audit': False}
+            provenance = {**state, 'dependency_graph': self.graph('dynamic'),
+                          'native_allocator': {'path': 'crabc-allocator/PROVENANCE.md', 'sha256': self.allocator_hash},
+                          'accepted_allocator': None, 'excluded_c_allocator': None}
             (tree / 'share/crabc/dynamic-product-state.json').write_text(json.dumps(state))
             path = tree / 'share/crabc/libc-shared.provenance.json'
             path.write_text(json.dumps(provenance))
             self.provenance_paths.append(path)
-            (tree / 'usr/lib/libc.so').write_bytes(fixture_elf(self.accepted_symbols))
-            (tree / 'lib/ld-crabc-x86_64.so.1').write_bytes(fixture_elf({'loader_anchor'}))
+            symbol_shared(tree / 'usr/lib/libc.so', BITMAP_SYMBOLS)
+            shutil.copyfile(tree / 'usr/lib/libc.so', tree / 'lib/ld-crabc-x86_64.so.1')
+
+    def graph(self, kind):
+        return {'target': static_builder.TARGET, 'features': [f'x86-owned-{kind}-runtime'],
+                'edges': ['normal', 'build'], 'packages': ['crabc-allocator v0.1.0'],
+                'native_allocator_selected': False, 'bitmap_allocator_selected': True}
 
     def start(self, patcher):
         value = patcher.start()
@@ -133,58 +126,29 @@ class PromotionClosureTests(unittest.TestCase):
         report = manifest.load_contract()
         return runner.run_chain(report, manifest.active_chain(profile)[-1], profile=profile)[0]
 
-    def native_product(self, kind):
-        tree = self.root / '.work' / f'native-{kind}'
-        (tree / 'usr/lib').mkdir(parents=True)
-        (tree / 'share/crabc').mkdir(parents=True)
-        (tree / 'lib').mkdir()
-        upstream = Path(closure.__file__).resolve().parents[2] / 'crabc-mimalloc/UPSTREAM.md'
-        target = self.root / 'crabc-mimalloc/UPSTREAM.md'
-        target.parent.mkdir(exist_ok=True)
-        target.write_bytes(upstream.read_bytes())
-        digest = hashlib.sha256(target.read_bytes()).hexdigest()
-        graph = {'target': static_builder.TARGET, 'features': [f'x86-owned-{kind}-native-shadow'],
-                 'edges': ['normal', 'build'], 'packages': ['crabc-mimalloc v0.3.0'],
-                 'native_allocator_selected': True}
-        symbols = {'malloc', 'calloc', 'realloc', 'free', 'aligned_alloc', 'posix_memalign', 'malloc_usable_size'}
-        provenance = {'dependency_graph': graph, 'allocator_lifecycle_test_audit': False}
-        if kind == 'static':
-            provenance['allocator_backend'] = {'implementation': 'native Rust; production-shaped selection',
-                                               'upstream_sha256': digest, 'upstream': None, 'compiler': None,
-                                               'source_and_header_sha256': None}
-            (tree / 'usr/lib/libc.a').write_bytes(symbol_archive(symbols))
-        else:
-            provenance.update(allocator_backend='native',
-                              native_allocator={'path': 'crabc-mimalloc/UPSTREAM.md', 'sha256': digest},
-                              accepted_allocator=None, excluded_c_allocator=None)
-            (tree / 'usr/lib/libc.so').write_bytes(fixture_elf(
-                symbols | {'__crabc_x86_native_mimalloc_process_finalizer'}))
-            (tree / 'lib/ld-crabc-x86_64.so.1').write_bytes(fixture_elf({'loader_anchor'}))
-        (tree / 'share/crabc/manifest.json').write_text(json.dumps({'allocator_backend': 'native'}))
-        name = 'libc-static.provenance.json' if kind == 'static' else 'libc-shared.provenance.json'
-        (tree / 'share/crabc' / name).write_text(json.dumps(provenance))
-        return tree, provenance
-
-    def test_native_physical_products_require_owned_graphs_provenance_and_symbols(self):
+    def test_bitmap_physical_products_require_owned_graphs_provenance_and_symbols(self):
         for kind in ('static', 'dynamic'):
             with self.subTest(kind=kind):
-                tree, provenance = self.native_product(kind)
-                closure.validate_native_product(tree, kind, provenance, ar=shutil.which('ar'), nm=shutil.which('nm'))
+                tree = self.root / '.work/static-tree' if kind == 'static' else self.root / '.work/dynamic/installed'
+                provenance = self.static_provenance if kind == 'static' else json.loads(self.provenance_paths[0].read_text())
+                closure.validate_bitmap_product(tree, kind, provenance, ar=shutil.which('ar'), nm=shutil.which('nm'))
                 foreign = copy.deepcopy(provenance)
                 foreign['dependency_graph']['packages'].append('libmimalloc-sys v0.1.49')
-                with self.assertRaisesRegex(closure.PromotionClosureError, 'native dependency ownership'):
-                    closure.validate_native_product(tree, kind, foreign, ar=shutil.which('ar'), nm=shutil.which('nm'))
+                with self.assertRaisesRegex(closure.PromotionClosureError, 'bitmap dependency ownership'):
+                    closure.validate_bitmap_product(tree, kind, foreign, ar=shutil.which('ar'), nm=shutil.which('nm'))
                 if kind == 'static':
-                    (tree / 'usr/lib/libc.a').write_bytes(symbol_archive(
-                        {'malloc', 'free'}, undefined={'mi_foreign'}))
+                    (tree / 'usr/lib/libc.a').write_bytes(symbol_archive(BITMAP_SYMBOLS, undefined={'mi_foreign'}))
+                    expected = 'native allocator ownership'
                 else:
-                    (tree / 'lib/ld-crabc-x86_64.so.1').write_bytes(fixture_elf({'malloc'}))
-                with self.assertRaisesRegex(dynamic_builder.common.BuildError, 'native allocator ownership'):
-                    closure.validate_native_product(tree, kind, provenance, ar=shutil.which('ar'), nm=shutil.which('nm'))
+                    (tree / 'lib/ld-crabc-x86_64.so.1').write_bytes(b'different loader')
+                    expected = 'dynamic interpreter differs'
+                with self.assertRaisesRegex((dynamic_builder.common.BuildError, closure.PromotionClosureError), expected):
+                    closure.validate_bitmap_product(tree, kind, provenance, ar=shutil.which('ar'), nm=shutil.which('nm'))
 
-    def test_current_complete_profile_and_accepted_c_physical_ownership_pass_before_public_policy(self):
+    def test_current_complete_profile_and_bitmap_ownership_remain_pending(self):
         result = closure.validate_promotion_closure(self.complete())
-        self.assertTrue(result['functional_readiness'])
+        self.assertFalse(result['functional_readiness'])
+        self.assertTrue(result['bitmap_allocator_qualification_pending'])
         self.assertFalse(result['public_support'])
         self.ledger_validation.assert_called_once_with(self.data, require_receipts=True)
         self.assertEqual(self.static_reader.call_count, 2)
@@ -232,8 +196,9 @@ class PromotionClosureTests(unittest.TestCase):
             closure.validate_promotion_closure(path)
         self.dynamic_receipt['source_sha256'] = self.source['content_sha256']
         product = self.provenance_paths[-1].parents[2]
-        (product / 'usr/lib/libc.so').write_bytes(fixture_elf(self.accepted_symbols | {'_mi_foreign'}))
-        with self.assertRaisesRegex(closure.PromotionClosureError, 'accepted-C allocator symbol ownership'):
+        symbol_shared(product / 'usr/lib/libc.so', BITMAP_SYMBOLS | {'_mi_foreign'})
+        shutil.copyfile(product / 'usr/lib/libc.so', product / 'lib/ld-crabc-x86_64.so.1')
+        with self.assertRaisesRegex(dynamic_builder.common.BuildError, 'bitmap shared libc contains'):
             closure.validate_promotion_closure(path)
 
     def test_unowned_static_c_allocator_import_is_rejected(self):
@@ -241,7 +206,7 @@ class PromotionClosureTests(unittest.TestCase):
         tree = self.root / '.work/static-tree'
         symbol = 'mi_foreign'
         archive = tree / 'usr/lib/libc.a'
-        archive.write_bytes(symbol_archive(self.accepted_symbols | {'dormant_c_member'}, undefined={symbol}))
+        archive.write_bytes(symbol_archive(BITMAP_SYMBOLS | {'dormant_c_member'}, undefined={symbol}))
         imports = subprocess.check_output(['nm', '--undefined-only', str(archive)]).decode()
         self.assertIn(symbol, imports)
         manifest_path = tree / 'share/crabc/manifest.json'
@@ -250,7 +215,7 @@ class PromotionClosureTests(unittest.TestCase):
         manifest_path.write_text(json.dumps(document))
         self.archive.unlink()
         package.create_archive(tree, self.archive)
-        with self.assertRaisesRegex(closure.PromotionClosureError, 'static accepted-C allocator symbol ownership'):
+        with self.assertRaisesRegex(dynamic_builder.common.BuildError, 'native allocator ownership'):
             closure.validate_promotion_closure(path)
 
     def test_functional_family_failure_is_not_hidden_by_complete_receipt(self):
@@ -277,4 +242,4 @@ class PromotionClosureTests(unittest.TestCase):
         partial = runner.run_chain(manifest.load_contract(), 'capability.accounting', profile='full')[0]
         with self.assertRaisesRegex(closure.PromotionClosureError, 'complete selected profile'):
             closure.validate_promotion_closure(partial)
-        self.assertTrue(closure.validate_promotion_closure(self.complete('full'))['functional_readiness'])
+        self.assertFalse(closure.validate_promotion_closure(self.complete('full'))['functional_readiness'])

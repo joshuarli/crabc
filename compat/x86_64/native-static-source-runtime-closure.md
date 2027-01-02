@@ -10,9 +10,8 @@ profile, the `static` or `pic` relocation model, and libc-only rustc
 arguments; the graph-wide panic, unwind-table, relocation, code-model, and TLS
 flags are not overridable. Named profiles pin the exact extern graph of their
 established consumers: the default selected-static profile (`issetugid`,
-pthread task name), legacy.misc, the native-mimalloc shadow pthread teardown
-fixtures, and the allocator-basic C-backend core. Every other feature set uses
-the derived profile below. These archives are not installed sysroots, public
+pthread task name) and `x86-owned-static-runtime`. Every other feature set,
+including allocator-basic fixtures, uses the derived profile below. These archives are not installed sysroots, public
 allocator selections, dynamic-product proofs, or terminal/fork-quiescence
 claims.
 
@@ -89,55 +88,21 @@ builds and libc-only rustc arguments. Retained math replay accepts only the
 development profile, the requested feature list, and no libc-only rustc
 arguments.
 
-The selected-native shadow target graph is:
+The owned static target selects `x86-owned-static-runtime`, including the
+native `crabc-allocator` and its C ABI wrapper. The allocator-basic fixture
+uses the same product feature and source-built `core`, `alloc` and
+`compiler_builtins` runtime closure.
 
-```text
-crabc-libc + crabc-mimalloc
-  ├── source-built core
-  ├── source-built alloc
-  └── source-built compiler_builtins
-```
-
-It is built with:
-
-```text
-cargo -Zbuild-std=core,alloc,compiler_builtins rustc --locked --offline \
-  -p crabc-libc --lib --target x86_64-unknown-linux-musl \
-  --features x86-owned-static-native-shadow,native-mimalloc-shadow-test-audit
-```
-
-The producer supplies and records the target-wide encoded Rust flags
+The producer records and audits the target-wide encoded Rust flags
 `-Ztls-model=initial-exec`, `-Zunstable-options`,
 `-Cpanic=immediate-abort`, `-Cforce-unwind-tables=no`,
-`-Crelocation-model=static`, and `-Ccode-model=small`.  It rejects a Cargo
-stream that does not show those flags for the source-built runtime crates and
-the selected libc graph.  The required immediate-abort mode is the supported
-`-Zunstable-options -Cpanic=immediate-abort` build-std profile; the obsolete
-`panic_immediate_abort` build-std feature is not an alternative.
-
-The allocator-basic fixture uses `x86-owned-static-runtime-core` instead. This
-profile keeps the C backend and the other owned-static leaves. Its `crabc-libc` graph uses the same pinned
-source-built three-crate runtime set and does not emit `crabc-mimalloc`.
-
-When the libc rustc command selects `x86-allocator-runtime`, the closure
-compiles pinned upstream mimalloc v3.5.0 through the product builder's
-`compile_c_allocator` and appends that one `mimalloc-v3.5.0-static.o` member
-to the staticlib before auditing it. Fixture builds pass no target flags, as
-the earlier Cargo-built backend received none; the debug product builders pass
-their product flags. The receipt's `c_allocator` record names the object,
-its compile command and its source/header hashes. Although the source-built
-`alloc` artifact is authenticated, the C backend must leave all of its object
-members out of `libc.a`.
-
-The derived profile takes its closure from the Cargo stream instead of a
-pinned extern list. The `crabc-libc` rustc command must carry `core`, `alloc`,
-and `compiler_builtins` with Cargo's build-std `noprelude,nounused` modifiers,
-and every other extern must be a plain dependency emitted in the private
-target. Whenever Cargo emits `crabc-mimalloc`, its rustc command is audited as
-in the native shadow profile. The staticlib must contain every source-built
-`core` and `compiler_builtins` member; `alloc` members are wholly present,
-when some crate in the graph uses `alloc`, or wholly absent. Feature lists use
-Cargo's comma or space separators and are recorded comma-joined.
+`-Crelocation-model=static`, and `-Ccode-model=small`. The derived profile
+takes its closure from the Cargo stream: `core`, `alloc`, and
+`compiler_builtins` carry Cargo's build-std modifiers, and every other extern
+is a plain dependency emitted in the private target. The staticlib must
+contain every source-built `core` and `compiler_builtins` member; `alloc`
+members are wholly present or wholly absent. Feature lists use Cargo's comma
+or space separators and are recorded comma-joined.
 
 The selected-static C profile uses no feature.
 Its Cargo graph has no optional production dependency, and the emitted
@@ -157,19 +122,16 @@ The producer records Cargo JSON artifacts, verbose diagnostics, resolved
 paths, and digests.  For `core`, `alloc`, and `compiler_builtins`, each
 compiler artifact must have the pinned rust-src root as its source, and every
 artifact path must be under the private target root.  The primary `crabc-libc`
-rustc record and, for native shadow, the selected `crabc-mimalloc` record bind
-their exact `--extern core=`, `--extern alloc=`, and
-`--extern compiler_builtins=` inputs to those recorded Cargo artifacts. The C
-allocator profile binds its selected C backend and profile-specific externs.
+rustc record binds its exact `--extern core=` and
+`--extern compiler_builtins=` inputs to those recorded Cargo artifacts. The
+allocator profile binds the selected Rust bitmap backend and its externs.
 Any extra target-runtime extern or a stock-target artifact is a failure.
 
 The emitted staticlib is then unpacked and compared against the selected
 source-built runtime artifacts.  Every included Rust member is classified and
 hashed; no member may come from the toolchain target library directory or a
-stock `core`, `alloc`, or `compiler_builtins` archive. Native shadow requires
-members from all three source runtime crates; the C allocator profile requires
-source `core` and `compiler_builtins` members and rejects source `alloc`
-members. The raw undefined symbol inventory is retained for diagnosis but does
+stock `core`, `alloc`, or `compiler_builtins` archive. The allocator profile requires source `core` and `compiler_builtins` members
+and rejects source `alloc` members. The raw undefined symbol inventory is retained for diagnosis but does
 not by itself decide link reachability.
 
 `replay_retained_graph()` reads the saved Cargo JSON and verbose compiler log

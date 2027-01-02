@@ -45,18 +45,12 @@ else:
 ROOT = Path(__file__).resolve().parents[2]
 ARCH = native_arch()
 PRODUCT_TREES = (
-    ".cargo", "builtins", "crabc-allocator", "crabc-core", "crabc-mimalloc", "crabc-rs", "crt", "docker", "include", "ldso",
+    ".cargo", "builtins", "crabc-allocator", "crabc-core", "crabc-rs", "crt", "docker", "include", "ldso",
     "libc", "unwinder",
 )
 PRODUCT_FILES = (
     "Cargo.lock",
     "Cargo.toml",
-    "compat/allocator/native-mi-adapter/Cargo.toml",
-    "compat/allocator/native-mi-adapter/src/lib.rs",
-    "compat/allocator/runtime-ticket-zero-adapter/Cargo.toml",
-    "compat/allocator/runtime-ticket-zero-adapter/src/lib.rs",
-    "compat/allocator/test-adapter/Cargo.toml",
-    "compat/allocator/test-adapter/src/lib.rs",
     "compat/upstreams.toml",
     "compat/x86_64/dynamic-product-state.json",
     "compat/x86_64/dynamic-product.toml",
@@ -75,7 +69,6 @@ PRODUCT_BUILDERS = (
     "scripts/build_x86_64_owned_sysroot.py",
 )
 PRODUCT_LAZY_MODULES = (
-    "compat/allocator/perf_x86_64.py",
     "compat/x86_64/compiler_helper_evidence.py",
     "compat/x86_64/header_callable_inventory.py",
     "compat/x86_64/validate_loader_libc_tls_runtime_v1.py",

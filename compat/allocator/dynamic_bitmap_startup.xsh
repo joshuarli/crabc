@@ -1,6 +1,5 @@
 enum AllocatorBackend: Str {
-  AcceptedC = "accepted-c", NativeShadow = "native-shadow", PinnedC = "pinned-c-evidence",
-  Native = "native", Bitmap = "bitmap",
+  Bitmap = "bitmap",
 }
 enum BuildMode { Pie, NonPie }
 enum LoaderEntry { Kernel, Direct }

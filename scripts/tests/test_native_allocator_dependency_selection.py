@@ -1,4 +1,5 @@
 """The x86 feature closures select an allocator without a Cargo-built C backend."""
+import os
 import tomllib
 import unittest
 import sys
@@ -8,6 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import build_x86_64_owned_sysroot as builder
+
+# The graph test runs Cargo offline on the crates fetched for the pinned image.
+TEST_ENVIRONMENT = 'image'
 
 MANIFEST = tomllib.loads((ROOT / 'libc/Cargo.toml').read_text())
 FEATURES = MANIFEST['features']
@@ -66,14 +70,15 @@ def selected_features(selection):
 
 
 class NativeAllocatorDependencySelectionTests(unittest.TestCase):
-    def test_native_dynamic_production_graph_excludes_c_allocator(self):
-        for feature in ('x86-owned-static-native-shadow', 'x86-owned-dynamic-native-shadow'):
+    def test_owned_production_graph_selects_bitmap_without_obsolete_allocator(self):
+        for feature in ('x86-owned-static-runtime', 'x86-owned-dynamic-runtime'):
             with self.subTest(feature=feature):
                 dependencies = feature_dependencies([feature])
-                self.assertIn('crabc-mimalloc', dependencies)
+                self.assertIn('crabc-allocator', dependencies)
+                self.assertNotIn('crabc-mimalloc', dependencies)
                 self.assertNotIn('libmimalloc-sys', dependencies)
 
-    def test_c_entrypoints_select_the_c_wrapper_without_a_cargo_allocator(self):
+    def test_allocator_clients_select_the_bitmap_wrapper(self):
         for feature in ('x86-owned-static-runtime', 'x86-owned-dynamic-runtime',
                         'x86-allocator-runtime', 'x86-allocator-string-duplication',
                         'x86-allocator-observability', 'x86-environment-runtime',
@@ -82,49 +87,48 @@ class NativeAllocatorDependencySelectionTests(unittest.TestCase):
             with self.subTest(feature=feature):
                 self.assertIn('x86-allocator-runtime', feature_closure([feature]))
                 dependencies = feature_dependencies([feature])
+                self.assertIn('crabc-allocator', dependencies)
                 self.assertNotIn('libmimalloc-sys', dependencies)
                 self.assertNotIn('crabc-mimalloc', dependencies)
 
-    def test_native_and_c_aggregates_keep_identical_nonallocator_leaves(self):
-        allocator_clients = {
-            'x86-allocator-runtime',
-            'x86-allocator-observability',
-            'x86-allocator-string-duplication',
-        }
-        c_leaves = selected_features(['x86-owned-static-runtime']) - allocator_clients
-        native_leaves = selected_features(['x86-owned-static-native-shadow']) - {
-            'native-mimalloc-shadow',
-        }
-        self.assertEqual(native_leaves, c_leaves)
+    def test_dynamic_and_static_aggregates_keep_identical_leaves(self):
+        self.assertEqual(selected_features(['x86-owned-static-runtime']),
+                         selected_features(['x86-owned-dynamic-runtime']))
 
-    def test_actual_normal_build_graph_rejects_a_cargo_c_allocator(self):
-        native = b'crabc-libc v0.1.0\ncrabc-mimalloc v0.1.0\n'
-        accepted = b'crabc-libc v0.1.0\n'
+    def test_actual_normal_build_graph_requires_bitmap_and_rejects_obsolete_allocators(self):
+        native = b'crabc-libc v0.1.0\ncrabc-allocator v0.1.0\n'
         with patch.object(builder, 'run', return_value=native) as run:
-            result = builder.allocator_dependency_graph(['cargo'], 'x86-owned-static-native-shadow', 'native-shadow', {})
-            self.assertTrue(result['native_allocator_selected'])
-            self.assertIn('normal,build', run.call_args.args[0])
-        with patch.object(builder, 'run', return_value=accepted):
-            result = builder.allocator_dependency_graph(['cargo'], 'x86-owned-static-runtime', 'accepted-c', {})
+            result = builder.allocator_dependency_graph(['cargo'], 'x86-owned-static-runtime', 'bitmap', {})
+            self.assertTrue(result['bitmap_allocator_selected'])
             self.assertFalse(result['native_allocator_selected'])
-        for backend, packages in (('native-shadow', native + b'libmimalloc-sys v0.1.49\n'),
-                                  ('native-shadow', accepted),
-                                  ('accepted-c', accepted + b'libmimalloc-sys v0.1.49\n'),
-                                  ('accepted-c', native)):
-            with self.subTest(backend=backend, packages=packages):
-                with patch.object(builder, 'run', return_value=packages):
-                    with self.assertRaises(builder.BuildError):
-                        builder.allocator_dependency_graph(['cargo'], 'x86-owned-static-runtime', backend, {})
+            self.assertIn('normal,build', run.call_args.args[0])
+        for packages in (b'crabc-libc v0.1.0\n',
+                         native + b'libmimalloc-sys v0.1.49\n',
+                         native + b'crabc-mimalloc v0.1.0\n'):
+            with self.subTest(packages=packages), patch.object(builder, 'run', return_value=packages):
+                with self.assertRaises(builder.BuildError):
+                    builder.allocator_dependency_graph(['cargo'], 'x86-owned-static-runtime', 'bitmap', {})
 
-    def test_native_static_manifest_names_only_the_selected_rust_allocator(self):
-        manifest = builder.installed_manifest({}, {}, allocator_backend='native-shadow')
-        self.assertEqual(manifest['allocator_backend'], 'native-shadow')
-        self.assertFalse(any('libmimalloc-sys' in item for item in manifest['purity']['target_runtime_inputs']))
-        self.assertTrue(any('Rust mimalloc' in item for item in manifest['purity']['target_runtime_inputs']))
+    def test_actual_cargo_normal_build_graph_for_both_owned_products(self):
+        for feature in ('x86-owned-static-runtime', 'x86-owned-dynamic-runtime'):
+            with self.subTest(feature=feature):
+                graph = builder.allocator_dependency_graph(['cargo'], feature, 'bitmap', dict(os.environ))
+                self.assertTrue(graph['bitmap_allocator_selected'])
+                self.assertEqual(graph['edges'], ['normal', 'build'])
+                self.assertTrue(any(package.startswith('crabc-allocator ') for package in graph['packages']))
+                self.assertFalse(any(package.startswith(('libmimalloc-sys ', 'crabc-mimalloc '))
+                                     for package in graph['packages']))
 
-    def test_static_builder_keeps_c_default_and_requires_explicit_native_selection(self):
-        self.assertEqual(builder.parse_args([]).allocator_backend, 'accepted-c')
-        self.assertEqual(builder.parse_args(['--allocator-backend', 'native-shadow']).allocator_backend, 'native-shadow')
+    def test_static_manifest_names_only_the_bitmap_allocator(self):
+        manifest = builder.installed_manifest({}, {}, allocator_backend='bitmap')
+        self.assertEqual(manifest['allocator_backend'], 'bitmap')
+        inputs = manifest['purity']['target_runtime_inputs']
+        self.assertFalse(any('mimalloc' in item for item in inputs))
+        self.assertTrue(any('Rust bitmap' in item for item in inputs))
+
+    def test_static_builder_defaults_to_bitmap(self):
+        self.assertEqual(builder.parse_args([]).allocator_backend, 'bitmap')
+        self.assertEqual(builder.parse_args(['--allocator-backend', 'bitmap']).allocator_backend, 'bitmap')
 
     def test_linux_targets_have_no_cargo_c_allocator_dependency(self):
         target = MANIFEST['target']['cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64"), target_endian = "little"))']

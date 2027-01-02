@@ -8,7 +8,7 @@
 # allocations; its strong owner and selected-private capability remain the
 # separate allocator-observability slice.
 #
-# The candidate's accepted mimalloc backend and every runtime-support owner
+# The candidate's native bitmap allocator and every runtime-support owner
 # link from crabc alone.  Pinned musl executes only the separate reference
 # process: no musl archive member may enter the final candidate link.  This
 # does not claim full allocator lifecycle, allocator-family completion, a
@@ -147,12 +147,6 @@ done
 [ "$(grep -Ec '^[[:space:]]*size_t[[:space:]]+malloc_usable_size\(void \*\);' \
     "$ROOT_DIR/include/malloc.h")" = 1 ] \
     || fail "malloc.h must declare exactly one malloc_usable_size entry"
-grep -Fq 'include!("../../allocator_mimalloc.rs");' \
-    "$ROOT_DIR/libc/src/c_abi/x86_64/static_c_abi.rs" \
-    || fail "x86 runtime no longer includes the shared basic allocator wrapper"
-grep -Fq 'include!("../../allocator_observability_mimalloc.rs");' \
-    "$ROOT_DIR/libc/src/c_abi/x86_64/static_c_abi.rs" \
-    || fail "x86 runtime no longer includes the shared observability leaf"
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -pthread -fno-builtin \
     -fno-stack-protector -I"$ROOT_DIR/include" \
@@ -176,8 +170,8 @@ for object in crt1 crti crtn; do
 done
 
 # Build the candidate with source-owned core/alloc/compiler_builtins and the
-# exact C allocator profile. `alloc` is authenticated as an available
-# source artifact, but this C backend must not place its members in libc.a.
+# bitmap allocator profile. The closure receipt authenticates selected
+# Rust source-runtime inputs.
 source_runtime_helper="$ROOT_DIR/compat/x86_64/native_static_source_runtime_closure.py"
 source_runtime_work="${work_dir#"$ROOT_DIR/.work/x86_64/"}"
 [ "$source_runtime_work" != "$work_dir" ] \
@@ -185,7 +179,7 @@ source_runtime_work="${work_dir#"$ROOT_DIR/.work/x86_64/"}"
 source_runtime_work="$source_runtime_work/source-runtime"
 if ! archive="$(python3 "$source_runtime_helper" build \
     --work "$source_runtime_work" \
-    --features x86-owned-static-runtime-core --print-archive)"; then
+    --features x86-owned-static-runtime --print-archive)"; then
     fail "source-built allocator-basic runtime archive construction failed"
 fi
 source_runtime_receipt="$ROOT_DIR/.work/x86_64/$source_runtime_work/receipt.json"
@@ -204,21 +198,20 @@ mapfile -t observability_members < <(
 mapfile -t allocator_members < <(
     archive_member_for_symbol "$archive" free
 )
-mapfile -t backend_members < <(ar t "$archive" | grep -- '-static\.o$')
+mapfile -t backend_members < <(ar t "$archive" | grep 'crabc_allocator-.*\.o$')
 [ "${#observability_members[@]}" -eq 1 ] \
     || fail "malloc_usable_size must have exactly one crate object owner"
 [ "${#allocator_members[@]}" -eq 1 ] \
     || fail "allocator wrapper must have exactly one crate object owner"
 [ "${observability_members[0]}" != "${allocator_members[0]}" ] \
     || fail "strong observability and weak allocation entries share one object"
-[ "${#backend_members[@]}" -eq 1 ] \
-    || fail "allocator backend must have exactly one bundled static object"
+[ "${#backend_members[@]}" -gt 0 ] \
+    || fail "allocator backend must have bundled bitmap Rust objects"
 
 mkdir "$work_dir/owners"
 (
     cd "$work_dir/owners"
-    ar x "$archive" "${allocator_members[0]}" "${observability_members[0]}" \
-        "${backend_members[0]}"
+    ar x "$archive" "${allocator_members[0]}" "${observability_members[0]}"
 )
 expected_wrapper_symbols=(
     aligned_alloc
@@ -250,17 +243,14 @@ readelf --symbols --wide "$work_dir/owners/${observability_members[0]}" \
     >"$observer_elf_symbols"
 assert_elf_function_binding "$observer_elf_symbols" \
     malloc_usable_size GLOBAL "allocator observer"
-for symbol in mi_malloc_aligned mi_zalloc mi_realloc_aligned mi_free mi_usable_size; do
-    nm -g --defined-only "$work_dir/owners/${backend_members[0]}" |
-        grep -E "[[:space:]]T[[:space:]]${symbol}$" >/dev/null \
-        || fail "bundled AArch64-equivalent backend lacks ${symbol}"
-done
-for symbol in "${expected_wrapper_symbols[@]}" malloc_usable_size; do
-    if nm -g --defined-only "$work_dir/owners/${backend_members[0]}" |
-        grep -E "[[:space:]][TW][[:space:]]${symbol}$" >/dev/null; then
-        fail "bundled backend unexpectedly exports public allocator symbol ${symbol}"
-    fi
-done
+# The source closure contains bitmap code and no retired allocator definitions.
+if ! nm -g --defined-only "$archive" 2>/dev/null | grep -E '[[:space:]]_R[^[:space:]]*crabc_allocator' >/dev/null; then
+    fail "archive lacks native bitmap allocator symbols"
+fi
+if nm -g --defined-only "$archive" 2>/dev/null |
+    grep -E '[[:space:]](mi_|_mi_|_R[^[:space:]]*crabc_mimalloc)' >/dev/null; then
+    fail "archive defines obsolete mimalloc allocator symbols"
+fi
 
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE \
     \
@@ -271,7 +261,10 @@ done
 # This is the closure judge: the candidate sees its CRT, probe, and one
 # feature-composed crabc archive and its bounded owned compiler helpers. The
 # pinned musl archive is used only by the separate reference process above.
+# The retired C backend used to pull these support owners in incidentally;
+# retain their ownership ratchet explicitly with the bitmap backend.
 if ! "$LINKER" -static --no-dynamic-linker --no-undefined \
+    -u clock_gettime -u fputs -u sleep -u __stack_chk_fail \
     -z relro -z now -e _start -Map="$link_map" \
     --trace-symbol=rust_eh_personality \
     "$crt_dir/crt1.o" "$crt_dir/crti.o" "$probe_object" \
@@ -304,8 +297,7 @@ fi
 for symbol in _start \
     __crabc_x86_static_tls_bootstrap \
     __libc_start_main malloc calloc realloc reallocarray free aligned_alloc \
-    posix_memalign memalign valloc malloc_usable_size mi_malloc_aligned \
-    mi_zalloc mi_realloc_aligned mi_free mi_usable_size pthread_create \
+    posix_memalign memalign valloc malloc_usable_size pthread_create \
     pthread_join pthread_atfork fork atexit exit __funcs_on_exit waitpid _exit \
     mmap munmap clock_gettime syscall prctl realpath abort strdup strndup \
     strchrnul; do

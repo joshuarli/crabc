@@ -54,6 +54,9 @@ fi
 if [ -n "$provided_static_sysroot" ]; then
     for mode in static static-pie; do
         "$provided_static_sysroot/bin/crabc-cc" "-$mode" -std=c11 "$probe" -o "$work/$mode"
+        "$provided_static_sysroot/bin/crabc-cc" "-$mode" -std=c11 \
+            "$ROOT/compat/x86_64/owned_atfork_internal_alloc_probe.c" -o "$work/$mode-internal-alloc"
+        timeout 20 "$work/$mode-internal-alloc"
         for scenario in ordinary exit-hooks allocating-threads locale-threads; do
             timeout 20 "$work/$mode" "$scenario" >"$work/$mode-$scenario.stdout"
             cmp "$work/oracle-$scenario.stdout" "$work/$mode-$scenario.stdout"
@@ -78,6 +81,10 @@ for mode in pie non-pie; do
     timeout 20 chroot "$work/execution-root" "/lib/ld-crabc-$arch.so.1" \
         "/private-symbols-$mode" >"$work/private-symbols-direct-$mode.stdout"
     cmp "$work/oracle-private-symbols.stdout" "$work/private-symbols-direct-$mode.stdout"
+    "$provided_dynamic_sysroot/bin/crabc-cc-dynamic" "--dynamic-$mode" -std=c11 \
+        "$ROOT/compat/x86_64/owned_atfork_internal_alloc_probe.c" -o "$work/execution-root/internal-alloc-$mode"
+    timeout 20 chroot "$work/execution-root" "/internal-alloc-$mode"
+    timeout 20 chroot "$work/execution-root" "/lib/ld-crabc-$arch.so.1" "/internal-alloc-$mode"
     "$provided_dynamic_sysroot/bin/crabc-cc-dynamic" "--dynamic-$mode" -std=c11 "$probe" -o "$work/dynamic-$mode"
     cp "$work/dynamic-$mode" "$work/execution-root/consumer-$mode"
     for scenario in ordinary exit-hooks allocating-threads locale-threads; do
@@ -94,12 +101,12 @@ if [ "$#" -eq 0 ]; then
     readonly bitmap="$work/bitmap"
     mkdir "$bitmap"
     readonly builder="$ROOT/scripts/build_x86_64_owned_combined_sysroot.py"
-    python3 -B "$builder" build "$bitmap/installed" --allocator-backend bitmap
+    python3 -B "$builder" build "$bitmap/installed"
     readonly products="$bitmap/installed.build"
     TMPDIR="$bitmap" bash "$ROOT/compat/x86_64/run_owned_atfork_registry.sh" \
         --static-sysroot "$products/static" "$products/dynamic"
     TMPDIR="$bitmap" bash "$ROOT/compat/x86_64/run_owned_native_allocator_fork.sh" \
-        --allocator-backend bitmap --static-sysroot "$products/static" "$products/dynamic"
+        --static-sysroot "$products/static" "$products/dynamic"
     python3 -B "$builder" package "$bitmap/installed" "$bitmap/runtime.tar"
     python3 -B "$builder" extract "$bitmap/runtime.tar" "$bitmap/extracted"
     python3 -B "$builder" compare "$bitmap/installed" "$bitmap/extracted"

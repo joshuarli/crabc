@@ -19,14 +19,14 @@
  * Every block carries its size and a tag and is filled with a pattern that
  * is verified before free; any mismatch aborts. Every CHECKPOINT_INTERVAL
  * rounds the initial thread drains the table, so every block is freed, and
- * prints one checkpoint line (current RSS from /proc when mounted, -1
- * otherwise, and the getrusage high-water). With CRABC_NATIVE_ALLOCATOR_AUDIT the line adds
- * the allocator's process-wide PageMap/arena/metadata/TLD/Theap/abandoned
- * counts. The runner checks the counts plateau across equivalent churn.
+ * prints a checkpoint with kernel resident/private-dirty memory, mapping and
+ * thread counts. The runner checks growth across equivalent churn. A /proc
+ * directory opened before chroot is supplied as descriptor 9.
  * Output is line-oriented `key=value` text; nothing depends on addresses.
  */
 #define _GNU_SOURCE
 #include <errno.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdatomic.h>
@@ -40,54 +40,6 @@
 #define CHECK(condition) do { if (!(condition)) { \
     fprintf(stderr, "soak: check failed at line %d: %s\n", __LINE__, #condition); abort(); } } while (0)
 
-#ifdef CRABC_NATIVE_ALLOCATOR_AUDIT
-struct process_audit {
-    size_t page_map_registered_entries, page_map_published_submaps, arena_registry_count,
-        live_thread_count, metadata_live_capabilities, metadata_high_water_capabilities,
-        shared_later_theaps, main_heap_abandoned_pages;
-};
-struct owner_audit {
-    size_t owner_installed, page_engine_active, attached_worker_owners, reclaimed_worker_descriptors;
-};
-struct page_class_audit {
-    size_t registered_slices;
-    size_t small_empty_slices, small_used_slices;
-    size_t medium_empty_slices, medium_used_slices;
-    size_t large_empty_slices, large_used_slices;
-    size_t singleton_empty_slices, singleton_used_slices;
-    size_t unknown_kind_slices;
-    size_t abandoned_slices, detached_slices, attached_slices;
-    size_t nonprimary_slices;
-    size_t medium_abandoned_slices, medium_detached_slices, medium_attached_slices;
-    size_t medium_remote_pending_slices, medium_reusable_slices, medium_retired_slices;
-};
-int __crabc_x86_owned_allocator_process_test_audit(struct process_audit *);
-int __crabc_x86_owned_allocator_worker_owner_test_audit(struct owner_audit *);
-int __crabc_x86_owned_allocator_page_class_test_audit(struct page_class_audit *);
-static int class_snapshot_enabled;
-static unsigned class_snapshot_half_round;
-static unsigned first_class_round, second_class_round;
-static struct page_class_audit first_class_snapshot, second_class_snapshot;
-
-static void print_class_snapshot(const char *half, unsigned round, const struct page_class_audit *audit) {
-    printf("class_snapshot half=%s round=%u entries=%zu small_empty=%zu small_used=%zu"
-           " medium_empty=%zu medium_used=%zu large_empty=%zu large_used=%zu"
-           " singleton_empty=%zu singleton_used=%zu unknown_kind=%zu"
-           " abandoned=%zu detached=%zu attached=%zu nonprimary=%zu"
-           " medium_abandoned=%zu medium_detached=%zu medium_attached=%zu"
-           " medium_remote_pending=%zu medium_reusable=%zu medium_retired=%zu\n",
-           half, round, audit->registered_slices,
-           audit->small_empty_slices, audit->small_used_slices,
-           audit->medium_empty_slices, audit->medium_used_slices,
-           audit->large_empty_slices, audit->large_used_slices,
-           audit->singleton_empty_slices, audit->singleton_used_slices,
-           audit->unknown_kind_slices, audit->abandoned_slices,
-           audit->detached_slices, audit->attached_slices, audit->nonprimary_slices,
-           audit->medium_abandoned_slices, audit->medium_detached_slices,
-           audit->medium_attached_slices, audit->medium_remote_pending_slices,
-           audit->medium_reusable_slices, audit->medium_retired_slices);
-}
-#endif
 
 enum { SLOTS = 2048, LOCAL = 128, BATCH = 1024, BATCH_SIZE = 48, CLASSES = 5, MAX_WORKERS = 64 };
 enum exit_mode { EXIT_RETURN, EXIT_PTHREAD_EXIT, EXIT_CANCEL, EXIT_MODES };
@@ -321,63 +273,42 @@ static void drain(void) {
     }
 }
 
-static long resident_kib(void) {
-    FILE *status = fopen("/proc/self/status", "r");
-    char line[256];
-    long value = -1;
-    if (status == NULL) return -1;
-    while (fgets(line, sizeof line, status) != NULL) {
-        if (strncmp(line, "VmRSS:", 6) == 0) { value = strtol(line + 6, NULL, 10); break; }
+static FILE *proc_file(const char *name) {
+    int fd = openat(9, name, O_RDONLY | O_CLOEXEC);
+    CHECK(fd >= 0);
+    FILE *stream = fdopen(fd, "r");
+    CHECK(stream != NULL);
+    return stream;
+}
+
+static long named_value(FILE *stream, const char *name) {
+    char line[512];
+    size_t length = strlen(name);
+    while (fgets(line, sizeof line, stream)) {
+        if (!strncmp(line, name, length)) return strtol(line + length, NULL, 10);
     }
-    fclose(status);
-    return value;
+    return -1;
 }
 
 static void checkpoint(unsigned round) {
     struct rusage usage;
     CHECK(getrusage(RUSAGE_SELF, &usage) == 0);
-    printf("checkpoint round=%u allocations=%zu frees=%zu rss_kib=%ld max_rss_kib=%ld", round,
-           atomic_load(&allocations), atomic_load(&frees), resident_kib(), usage.ru_maxrss);
-#ifdef CRABC_NATIVE_ALLOCATOR_AUDIT
-    struct process_audit process;
-    struct owner_audit owner;
-    CHECK(__crabc_x86_owned_allocator_process_test_audit(&process) == 0);
-    CHECK(__crabc_x86_owned_allocator_worker_owner_test_audit(&owner) == 0);
-    if (class_snapshot_enabled) {
-        struct page_class_audit classes;
-        CHECK(__crabc_x86_owned_allocator_page_class_test_audit(&classes) == 0);
-        size_t kinds = classes.small_empty_slices + classes.small_used_slices
-            + classes.medium_empty_slices + classes.medium_used_slices
-            + classes.large_empty_slices + classes.large_used_slices
-            + classes.singleton_empty_slices + classes.singleton_used_slices
-            + classes.unknown_kind_slices;
-        CHECK(classes.registered_slices == process.page_map_registered_entries);
-        CHECK(kinds == classes.registered_slices);
-        CHECK(classes.abandoned_slices + classes.detached_slices + classes.attached_slices
-              == classes.registered_slices);
-        CHECK(classes.medium_abandoned_slices + classes.medium_detached_slices
-              + classes.medium_attached_slices
-              == classes.medium_empty_slices + classes.medium_used_slices);
-        if (round <= class_snapshot_half_round) {
-            if (first_class_round == 0 || classes.registered_slices > first_class_snapshot.registered_slices) {
-                first_class_round = round;
-                first_class_snapshot = classes;
-            }
-        } else if (second_class_round == 0 || classes.registered_slices > second_class_snapshot.registered_slices) {
-            second_class_round = round;
-            second_class_snapshot = classes;
-        }
-    }
-    printf(" page_map_entries=%zu page_map_submaps=%zu arenas=%zu live_threads=%zu"
-           " metadata_live=%zu metadata_high_water=%zu later_theaps=%zu abandoned_pages=%zu"
-           " attached_workers=%zu reclaimed_descriptors=%zu",
-           process.page_map_registered_entries, process.page_map_published_submaps,
-           process.arena_registry_count, process.live_thread_count,
-           process.metadata_live_capabilities, process.metadata_high_water_capabilities,
-           process.shared_later_theaps, process.main_heap_abandoned_pages,
-           owner.attached_worker_owners, owner.reclaimed_worker_descriptors);
-#endif
-    printf("\n");
+    FILE *rollup = proc_file("smaps_rollup");
+    long rss = named_value(rollup, "Rss:");
+    long dirty = named_value(rollup, "Private_Dirty:");
+    CHECK(fclose(rollup) == 0);
+    FILE *status = proc_file("status");
+    long threads = named_value(status, "Threads:");
+    CHECK(fclose(status) == 0);
+    FILE *maps = proc_file("maps");
+    long mappings = 0;
+    char line[1024];
+    while (fgets(line, sizeof line, maps)) if (strchr(line, '\n')) mappings++;
+    CHECK(fclose(maps) == 0);
+    CHECK(rss > 0 && dirty >= 0 && threads == 1 && mappings > 0);
+    printf("checkpoint round=%u allocations=%zu frees=%zu rss_kib=%ld private_dirty_kib=%ld"
+           " mappings=%ld threads=%ld max_rss_kib=%ld\n", round, atomic_load(&allocations),
+           atomic_load(&frees), rss, dirty, mappings, threads, usage.ru_maxrss);
     fflush(stdout);
 }
 
@@ -389,21 +320,21 @@ int main(int argc, char **argv) {
     unsigned interval = (unsigned)strtoul(argv[4], NULL, 10);
     unsigned watchdog = (unsigned)strtoul(argv[5], NULL, 10);
     CHECK(rounds > 0 && workers > 0 && workers <= MAX_WORKERS && interval > 0 && watchdog > 0);
-#ifdef CRABC_NATIVE_ALLOCATOR_AUDIT
-    const char *class_snapshot_option = getenv("CRABC_NATIVE_ALLOCATOR_CLASS_SNAPSHOT");
-    class_snapshot_enabled = class_snapshot_option != NULL && strcmp(class_snapshot_option, "1") == 0;
-    class_snapshot_half_round = rounds / 2;
-    if (class_snapshot_enabled) CHECK(class_snapshot_half_round >= interval);
-#endif
     alarm(watchdog);
     CHECK(pthread_key_create(&tsd_key, tsd_destructor) == 0);
     printf("soak seed=0x%016llx rounds=%u workers=%u checkpoint_interval=%u\n",
            (unsigned long long)soak_seed, rounds, workers, interval);
 
+    int leak_control = getenv("CRABC_ALLOCATOR_SOAK_LEAK") != NULL;
     uint64_t main_state = soak_seed;
     atomic_store(&slots[0], constructor_block);
     struct worker pool[MAX_WORKERS];
     for (unsigned round = 1; round <= rounds; round++) {
+        if (leak_control) {
+            void *leak = malloc(64 * 1024);
+            CHECK(leak != NULL);
+            memset(leak, 0xa5, 64 * 1024);
+        }
         publish_batch(&main_state);
         atomic_store(&workers_running, workers);
         for (unsigned index = 0; index < workers; index++) {
@@ -459,13 +390,6 @@ int main(int argc, char **argv) {
         printf(" class_%s=%zu", class_names[class], atomic_load(&class_counts[class]));
     }
     printf("\n");
-#ifdef CRABC_NATIVE_ALLOCATOR_AUDIT
-    if (class_snapshot_enabled) {
-        CHECK(first_class_round != 0 && second_class_round != 0);
-        print_class_snapshot("first", first_class_round, &first_class_snapshot);
-        print_class_snapshot("second", second_class_round, &second_class_snapshot);
-    }
-#endif
     CHECK(exited == (size_t)rounds * workers);
     CHECK(atomic_load(&cleanup_runs) == exited);
     CHECK(atomic_load(&tsd_runs) >= exited);

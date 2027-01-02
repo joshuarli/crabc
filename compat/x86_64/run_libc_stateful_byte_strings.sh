@@ -130,7 +130,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
 if grep -Eq '[[:space:]]\.plt([[:space:]]|$)' "$candidate_sections"; then fail "candidate retains a PLT"; fi
 if grep -Eq '(/opt/musl-|libc\.a\(|glibc|ld-linux|libc\.so\.6)' "$link_map" "$candidate_headers" "$candidate_dynamic"; then fail "candidate selected an ambient libc runtime"; fi
 for unselected in basename __xpg_basename strtok strsep strcasecmp strncasecmp strlen strspn strcspn malloc calloc realloc free memcpy memmove memset; do if grep -Eq "[[:space:]]$unselected$" "$candidate_symbols"; then fail "candidate accidentally selects $unselected"; fi; done
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$candidate_symbols" "$candidate_disassembly"; then fail "candidate selects an unowned runtime dependency"; fi
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$candidate_symbols" "$candidate_disassembly"; then fail "candidate selects an unowned runtime dependency"; fi
 "$candidate" >"$work_dir/candidate.stdout" 2>"$work_dir/candidate.stderr" || fail "freestanding stateful byte-string fixture failed; evidence: $work_dir"
 cmp -s "$work_dir/reference.stdout" "$work_dir/candidate.stdout" || fail "pinned-musl and crabc stdout differ; evidence: $work_dir"
 cmp -s "$work_dir/reference.stderr" "$work_dir/candidate.stderr" || fail "pinned-musl and crabc stderr differ; evidence: $work_dir"

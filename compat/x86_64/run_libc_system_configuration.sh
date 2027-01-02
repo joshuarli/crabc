@@ -87,7 +87,7 @@ for symbol in __errno_location confstr fpathconf getdtablesize getpagesize pathc
 done
 readelf --relocs --wide "$archive" >"$work_dir/archive-relocations"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$work_dir/archive-relocations" || fail "archive errno lacks TPOFF relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$work_dir/archive-relocations"; then
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$work_dir/archive-relocations"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi
 
@@ -106,7 +106,7 @@ if grep -Eq 'Requesting program interpreter|INTERP' "$work_dir/candidate-program
     fail "candidate selects dynamic runtime"
 fi
 grep -Eq '[[:space:]]TLS[[:space:]]' "$work_dir/candidate-program-headers" || fail "candidate lacks errno TLS segment"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt|getauxval|statfs' "$work_dir/candidate-relocations" "$work_dir/candidate-symbols" "$work_dir/candidate-disassembly"; then
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt|getauxval|statfs' "$work_dir/candidate-relocations" "$work_dir/candidate-symbols" "$work_dir/candidate-disassembly"; then
     fail "candidate retains dynamic TLS, an unowned dependency, or path-statfs state"
 fi
 objdump -d --disassemble=__errno_location "$candidate" >"$work_dir/errno-disassembly"

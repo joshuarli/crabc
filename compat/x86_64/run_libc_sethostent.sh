@@ -100,7 +100,7 @@ assert_static_candidate_closure() {
         "$symbols"; then
         fail "$label candidate exports an unselected netdb enumeration or resolver entry"
     fi
-    if grep -Eq 'crabc_core|mimalloc|sha_crypt|malloc|calloc|realloc|free|memset|strchr|strtol|strtoul|strtoimax' \
+    if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|malloc|calloc|realloc|free|memset|strchr|strtol|strtoul|strtoimax' \
         "$symbols" "$disassembly"; then
         fail "$label candidate selects an unowned runtime dependency"
     fi
@@ -211,7 +211,7 @@ grep -Eq '[[:space:]]W[[:space:]]setnetent$' <(nm -A --defined-only "$sethostent
     fail "sethostent owner lacks its weak alias"
 readelf --relocs --wide "$sethostent_object" >"$owner_relocations"
 objdump -dr --disassemble=sethostent "$sethostent_object" >"$owner_disassembly"
-if grep -Eq '[[:space:]](call|syscall|bl|blr|svc)([[:space:]]|$)|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq '[[:space:]](call|syscall|bl|blr|svc)([[:space:]]|$)|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$owner_relocations" "$owner_disassembly"; then
     fail "sethostent code section selects a call, TLS, syscall, or an unowned runtime"
 fi

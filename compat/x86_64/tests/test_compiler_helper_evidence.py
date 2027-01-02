@@ -13,7 +13,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
-from product_fixture import requires_debug_dynamic_product, write_compatibility_provenance
+from product_fixture import bitmap_provider_elf, debug_bitmap_provenance, requires_debug_dynamic_product, write_compatibility_provenance
 
 TEST_ENVIRONMENT = "linux-x86_64"
 
@@ -172,6 +172,8 @@ class CompilerHelperEvidenceTests(unittest.TestCase):
             path.write_bytes((relative + "\n").encode())
         for relative in ("bin/crabc-cc-dynamic", "lib/ld-crabc-x86_64.so.1", "usr/lib/libc.so"):
             (product / relative).chmod(0o755)
+        (product / "usr/lib/libc.so").write_bytes(bitmap_provider_elf())
+        (product / "lib/ld-crabc-x86_64.so.1").write_bytes(bitmap_provider_elf())
         write_compatibility_provenance(product, dynamic=True)
         loader_receipt = product / "share/crabc/loader.provenance.json"
         loader = json.loads(loader_receipt.read_text())
@@ -181,13 +183,12 @@ class CompilerHelperEvidenceTests(unittest.TestCase):
         (product / "lib/ld-musl-x86_64.so.1").symlink_to("ld-crabc-x86_64.so.1")
         state = {
             "build_profile": "debug",
-            "allocator_backend": "native-shadow",
+            "allocator_backend": "bitmap",
             "allocator_lifecycle_test_audit": False,
             "status": "materialized-unqualified",
         }
         (product / "share/crabc/dynamic-product-state.json").write_text(EVIDENCE.canonical_json(state))
-        provenance = {key: state[key] for key in
-                      ("build_profile", "allocator_backend", "allocator_lifecycle_test_audit")}
+        provenance = debug_bitmap_provenance("dynamic")
         (product / "share/crabc/libc-shared.provenance.json").write_text(EVIDENCE.canonical_json(provenance))
         payload = {
             path.relative_to(product).as_posix(): EVIDENCE.digest(path)

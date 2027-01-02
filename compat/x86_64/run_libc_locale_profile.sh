@@ -70,7 +70,7 @@ assert_candidate_isolated() {
         "$relocations" "$symbols" "$disassembly"; then
         fail "candidate retains a dynamic TLS model"
     fi
-    if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$symbols" "$disassembly"; then
+    if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$symbols" "$disassembly"; then
         fail "candidate selects an unowned runtime dependency"
     fi
     if grep -Eq '(__ctype_get_mb_cur_max|mblen|mbtowc|wctomb|mbstowcs|wcstombs|btowc|wctob|mbsinit|mbrtowc|wcrtomb|mbrlen|mbsrtowcs|wcsrtombs|mbsnrtowcs|wcsnrtombs|newlocale|duplocale|freelocale|uselocale|strcoll|strxfrm|strfmon|iconv|strtod|wcstod|strftime|wcsftime|fwide|fgetwc|fputwc|malloc|calloc|realloc|free|getenv|setenv|putenv|printf|fprintf|fopen|clock_gettime)(@|$)' \

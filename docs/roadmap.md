@@ -2,14 +2,17 @@
 
 ## Status
 
+The owned x86-64 static and dynamic products now select `crabc-allocator`.
+This selection is not completion of [CRAB-82](../work/tickets/CRAB-82.json):
+native AArch64, XSH/XTTY, Asterinas, and installed recovery evidence remain
+open. The dated sections below retain the decisions and evidence as recorded.
+
 ### Native runtime convergence, 2026-12-31
 
 [CRAB-82](../work/tickets/CRAB-82.json) is P0. Ship the existing native
 Crabc allocator and eliminate mimalloc and musl libc from the maintained
-fleet's owned runtime closures. The pinned C provider remains a temporary
-comparison during qualification. Stop investing in its tuning or Rust port.
-Remove both implementations, their build paths and redundant adapters once
-the native provider covers their callers. Preserve independent test cases.
+fleet's owned runtime closures. Preserve the pinned C provider as a labelled
+external comparison during qualification, and preserve independent test cases.
 
 Start with XSH and XTTY. Check each link and loaded dependency on both Linux
 architectures, then qualify actual Asterinas consumers and installed recovery.
@@ -713,7 +716,7 @@ identical outcomes on both kernels. The Asterinas ext2 reader on a read-only
 device still writes inode atime and fails at unmount.
 
 F2 at `61f6b56faaa6843c4baab9c5b8eb4b9915141042` passed 86 steps and seven
-correctness gates on both native Linux architectures. Main ships C mimalloc;
+correctness gates on both native Linux architectures. The F2 candidate used C mimalloc;
 F3 has no accepted correctness/release receipt on main. Preserve those facts,
 raw failures, branches, pins, and receipts. Stop dispatching general F3 parity
 and allocator promotion work; checkpoint any in-flight run rather than discard

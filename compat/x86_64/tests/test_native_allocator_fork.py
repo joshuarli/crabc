@@ -4,6 +4,7 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -33,35 +34,52 @@ class NativeAllocatorForkAdmissionTests(unittest.TestCase):
                     self.assertIn("usage:", result.stderr)
                 self.assertEqual({path.name for path in root.iterdir()}, {"uname"})
 
-    def test_arm_legacy_default_refuses_before_report_or_work(self):
+    def test_default_validates_scratch_before_work_on_both_architectures(self):
         scratch = ROOT / ".work/tmp"
         scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
-            root = Path(temporary)
-            uname = root / "uname"
-            uname.write_text("#!/bin/sh\nprintf '%s\\n' aarch64\n")
-            uname.chmod(0o755)
-            result = subprocess.run(["bash", str(RUNNER)], cwd=ROOT,
-                                    env={**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
-                                         "TMPDIR": str(root)}, capture_output=True, text=True, timeout=10)
-            self.assertEqual(result.returncode, 2)
-            self.assertIn("native-shadow fork qualification requires x86-64", result.stderr)
-            self.assertEqual({path.name for path in root.iterdir()}, {"uname"})
+        for arch in ("x86_64", "aarch64"):
+            with self.subTest(arch=arch), tempfile.TemporaryDirectory(dir=scratch) as temporary:
+                root = Path(temporary)
+                uname = root / "uname"
+                uname.write_text(f"#!/bin/sh\nprintf '%s\\n' {arch}\n")
+                uname.chmod(0o755)
+                result = subprocess.run(["bash", str(RUNNER)], cwd=ROOT,
+                                        env={**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
+                                             "TMPDIR": str(root / "missing")}, capture_output=True, text=True, timeout=10)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("TMPDIR must be a physical checkout .work directory", result.stderr)
+                self.assertEqual({path.name for path in root.iterdir()}, {"uname"})
 
-    def test_x86_legacy_default_retains_its_path_validation(self):
+    def test_default_builds_select_native_architecture(self):
         scratch = ROOT / ".work/tmp"
         scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=scratch) as temporary:
-            root = Path(temporary)
-            uname = root / "uname"
-            uname.write_text("#!/bin/sh\nprintf '%s\\n' x86_64\n")
-            uname.chmod(0o755)
-            result = subprocess.run(["bash", str(RUNNER)], cwd=ROOT,
-                                    env={**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
-                                         "TMPDIR": str(root / "missing")}, capture_output=True, text=True, timeout=10)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("TMPDIR must be a physical checkout .work directory", result.stderr)
-            self.assertEqual({path.name for path in root.iterdir()}, {"uname"})
+        for arch in ("x86_64", "aarch64"):
+            with self.subTest(arch=arch), tempfile.TemporaryDirectory(dir=scratch) as temporary:
+                root = Path(temporary)
+                uname = root / "uname"
+                uname.write_text(f"#!/bin/sh\nprintf '%s\\n' {arch}\n")
+                uname.chmod(0o755)
+                fake_python = root / "python3"
+                fake_python.write_text(
+                    "#!/bin/sh\n"
+                    "case \"$2\" in\n"
+                    "  */scripts/build_x86_64_owned_sysroot.py) printf '%s\\n' \"$@\" >> \"$CAPTURE\"; exit 0 ;;\n"
+                    "  */scripts/build_x86_64_owned_dynamic_sysroot.py) printf '%s\\n' \"$@\" >> \"$CAPTURE\"; exit 9 ;;\n"
+                    f"  *) exec '{sys.executable}' \"$@\" ;;\n"
+                    "esac\n"
+                )
+                fake_python.chmod(0o755)
+                capture = root / "calls"
+                result = subprocess.run(["bash", str(RUNNER)], cwd=ROOT,
+                                        env={**os.environ, "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
+                                             "TMPDIR": str(root), "CAPTURE": str(capture)},
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 9, result.stderr)
+                calls = capture.read_text().splitlines()
+                self.assertEqual(calls.count("--architecture"), 2)
+                self.assertEqual(calls.count(arch), 2)
+                self.assertIn(str(ROOT / "scripts/build_x86_64_owned_sysroot.py"), calls)
+                self.assertIn(str(ROOT / "scripts/build_x86_64_owned_dynamic_sysroot.py"), calls)
 
 
 if __name__ == "__main__":

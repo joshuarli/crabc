@@ -101,7 +101,7 @@ if grep -Eq '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|
     "$headers" "$relocs" "$symbols" "$disassembly"; then
     fail "gethostid candidate unexpectedly retains TLS"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$symbols" "$disassembly"; then
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$symbols" "$disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi
 if grep -Eq '[[:space:]](gethostname|sethostname|getdomainname|setdomainname|issetugid|sysconf)$' "$symbols"; then

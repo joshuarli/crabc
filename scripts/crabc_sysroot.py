@@ -51,7 +51,7 @@ CRT_SOURCE_FILES = {
 }
 CRT_PINNED_TOOLCHAIN = pinned_toolchain()
 FULL_RUNTIME_SOURCE_ROOTS = frozenset(
-    {"libc/src", "ldso/src", "crabc-mimalloc/src", "crt/src", "builtins/src"}
+    {"libc/src", "ldso/src", "crabc-allocator", "crt/src", "builtins/src"}
 )
 RUNTIME_ALIAS_NAMES = (
     "libm.so",
@@ -117,10 +117,9 @@ REQUIRED_COMPILER_BUILTINS_FEATURES = frozenset(
 REQUIRED_COMPILER_BUILTINS_BUILD_SCRIPT_INPUTS = frozenset(
     {"rust-src/library/compiler-builtins/libm/configure.rs"}
 )
-STATIC_RUNTIME_ROLES = frozenset({"crabc_rust_runtime", "native_allocator_exception"})
+STATIC_RUNTIME_ROLES = frozenset({"crabc_rust_runtime"})
 STATIC_RUNTIME_REQUIRED_SYMBOLS = {
     "crabc_rust_runtime": "__libc_start_main",
-    "native_allocator_exception": "mi_malloc",
 }
 STATIC_RUNTIME_COMMAND_KINDS = frozenset(
     {
@@ -797,10 +796,8 @@ def _archive_member_symbols(member: Mapping[str, object]) -> set[str]:
 def audit_static_runtime_lifecycle_tls(member: Mapping[str, object]) -> dict[str, object]:
     """Recompute the private post-LTO lifecycle TLS proof from ``libc.a``.
 
-    The installed static archive deliberately keeps a single Rust runtime
-    object. Fat LTO folds crabc-mimalloc into that member, so this exact ELF
-    check binds the named private pthread lifecycle root to the initial-exec
-    model without creating a public allocator or C ABI symbol.
+    Bind the named private pthread lifecycle root to the initial-exec model
+    at the post-LTO object boundary, without adding a public C ABI symbol.
     """
 
     elf = member.get("elf")
@@ -929,8 +926,7 @@ def read_static_runtime_provenance(
     Cargo's staticlib output is intentionally only an intermediate artifact:
     it bundles rustup's compiler-builtins closure and native compiler-rt
     fallbacks.  The installed archive may retain only the crabc Rust runtime
-    root plus the separately disclosed native allocator object.  Compiler
-    helpers remain in the independently source-built ``libcrabc-builtins.a``.
+    root. Compiler helpers remain in the independently source-built ``libcrabc-builtins.a``.
     """
 
     if path is None and commands_path is None:
@@ -959,7 +955,6 @@ def read_static_runtime_provenance(
     archive_record = value.get("archive")
     build = value.get("build")
     excluded = value.get("excluded_members")
-    allocator_exception = value.get("native_allocator_exception")
     recorded_lifecycle_tls = value.get("runtime_lifecycle_tls")
     operations = commands.get("operations")
     operation_by_kind = {
@@ -1026,6 +1021,8 @@ def read_static_runtime_provenance(
             isinstance(expected, dict)
             and isinstance(role, str)
             and role in STATIC_RUNTIME_ROLES
+            and isinstance(name, str)
+            and re.fullmatch(r"c\.c\.[0-9a-f]+-cgu\.[0-9]+\.rcgu\.o", name) is not None
             and expected.get("sha256") == member.get("sha256")
             and expected.get("required_symbol") == required_symbol
             and required_symbol in symbols
@@ -1090,17 +1087,15 @@ def read_static_runtime_provenance(
         and isinstance(build.get("runtime_cflags"), dict)
         and build["runtime_cflags"].get(STATIC_RUNTIME_CFLAGS_KEY) == STATIC_RUNTIME_CFLAGS_VALUE
     )
-    allocator_valid = (
-        isinstance(allocator_exception, dict)
-        and allocator_exception.get("status") == "blocked_by_native_allocator"
-        and isinstance(allocator_exception.get("member"), str)
-        and allocator_exception.get("member")
-        in {
-            member.get("name")
-            for member in actual_members
-            if isinstance(member, dict)
-        }
-    )
+    # A selected Rust root must not hide a foreign allocator in its symbols.
+    allocator_valid = all(
+        not any(
+            name.startswith(("mi_", "_mi_")) or "crabc_mimalloc" in name
+            for symbol in member.get("elf", {}).get("defined_symbols", [])
+            if isinstance(symbol, dict) and isinstance((name := symbol.get("name")), str)
+        )
+        for member in actual_members
+    ) and "native_allocator_exception" not in value
     valid = (
         isinstance(component, dict)
         and component.get("name") == "crabc-libc-static"
@@ -1130,7 +1125,6 @@ def read_static_runtime_provenance(
             "stock_compiler_builtins": stock_builtins if isinstance(stock_builtins, list) else [],
             "native_compiler_rt": native_compiler_rt if isinstance(native_compiler_rt, list) else [],
         },
-        "native_allocator_exception": allocator_exception if isinstance(allocator_exception, dict) else {},
         "runtime_lifecycle_tls": actual_lifecycle_tls,
         "checks": {
             "commands": "verified" if command_record_valid else "rejected",
@@ -1138,7 +1132,7 @@ def read_static_runtime_provenance(
             "excluded_runtime": "verified" if excluded_valid and no_embedded_stock_runtime else "rejected",
             "build_flags": "verified" if build_valid else "rejected",
             "runtime_lifecycle_tls": "verified" if lifecycle_tls_valid else "rejected",
-            "allocator_exception": "verified" if allocator_valid else "rejected",
+            "allocator_boundary": "verified" if allocator_valid else "rejected",
         },
     }
 
@@ -1180,7 +1174,7 @@ def is_excluded_x86_64_native_source(
 def stable_input_label(path: Path) -> str:
     """Name an audited repository input without embedding its checkout path."""
 
-    if path.parent == path:
+    if path.parent == path or (path.name == "crabc-allocator" and path.is_dir()):
         return path.name
     return f"{path.parent.name}/{path.name}"
 
@@ -1226,89 +1220,6 @@ def audit_runtime_sources(source_roots: Sequence[Path]) -> dict[str, object]:
 
 def _build_script_uses_native_tool(text: str) -> bool:
     return bool(re.search(r"(?i)(?:\bcc\b|clang\+\+|\bclang\b|\bgcc\b|\bcmake\b|autoconf|automake)", text))
-
-
-def _native_allocator_exception_contract(
-    manifest_path: Path,
-    package: Mapping[str, object],
-    build_script: Path,
-    build_script_text: str | None,
-    resolved_features: Sequence[str],
-) -> dict[str, object]:
-    """Describe the one separately scoped native allocator input exactly.
-
-    This is deliberately narrower than a package-name allowlist. The current
-    temporary exception is the pinned `libmimalloc-sys` v3 static source only;
-    a changed feature, build-script selection, package version, or source path
-    becomes an ordinary unapproved purity failure.
-    """
-
-    if package.get("name") != "libmimalloc-sys":
-        return {"status": "not_applicable"}
-    source = manifest_path.parent / "c_src/mimalloc/v3/src/static.c"
-    source_label = f"{stable_input_label(manifest_path)[:-len('Cargo.toml')]}c_src/mimalloc/v3/src/static.c"
-    expected_build_script = (
-        build_script_text is not None
-        and bool(
-            re.search(
-                r'let\s+static_source\s*=\s*include_root\s*\.join\("src"\)\s*\.join\("static\.c"\)',
-                build_script_text,
-            )
-        )
-        and "build.file(&static_source)" in build_script_text
-        and 'build.compile("mimalloc")' in build_script_text
-    )
-    valid = (
-        package.get("version") == "0.1.49"
-        and build_script.is_file()
-        and source.is_file()
-        and "v2" not in resolved_features
-        and expected_build_script
-    )
-    return {
-        "status": "verified" if valid else "rejected",
-        "package": "libmimalloc-sys",
-        "version": package.get("version"),
-        "resolved_features": sorted(resolved_features),
-        "build_script": {
-            "path": stable_input_label(build_script) if build_script.is_file() else None,
-            "sha256": sha256_file(build_script) if build_script.is_file() else None,
-            "selects_v3_static_source": expected_build_script,
-        },
-        "selected_native_source": {
-            "path": source_label,
-            "sha256": sha256_file(source) if source.is_file() else None,
-        },
-        "reason": (
-            "separately tracked native allocator blocker; no other package or transitive native input is exempt"
-            if valid
-            else "pinned native allocator source-selection contract no longer matches"
-        ),
-    }
-
-
-def _native_allocator_build_helper_contract(manifest_path: Path, package: Mapping[str, object]) -> dict[str, object]:
-    """Bind the allocator's one host C-driver helper to its pinned source."""
-
-    if package.get("name") != "cc":
-        return {"status": "not_applicable"}
-    source = manifest_path.parent / "src/detect_compiler_family.c"
-    source_label = f"{stable_input_label(manifest_path)[:-len('Cargo.toml')]}src/detect_compiler_family.c"
-    valid = package.get("version") == "1.4.3" and source.is_file()
-    return {
-        "status": "verified" if valid else "rejected",
-        "package": "cc",
-        "version": package.get("version"),
-        "selected_native_source": {
-            "path": source_label,
-            "sha256": sha256_file(source) if source.is_file() else None,
-        },
-        "reason": (
-            "pinned host compiler-discovery helper used only to build the documented libmimalloc-sys exception"
-            if valid
-            else "pinned allocator build-helper contract no longer matches"
-        ),
-    }
 
 
 def audit_dependencies(
@@ -1475,19 +1386,6 @@ def audit_dependencies(
                 if source.suffix in {".a", ".so", ".o"}:
                     bundled_native_archives.append(label)
         package_id = package_id_by_manifest.get(manifest_path.resolve())
-        allocator_contract = _native_allocator_exception_contract(
-            manifest_path,
-            package,
-            build_script,
-            build_script_text,
-            resolved_features_by_id.get(package_id, []) if isinstance(package_id, str) else [],
-        )
-        allocator_build_helper_contract = _native_allocator_build_helper_contract(manifest_path, package)
-        selected_native_inputs = list(native_source_inputs)
-        if allocator_contract.get("status") != "not_applicable":
-            source_record = allocator_contract.get("selected_native_source")
-            if isinstance(source_record, dict) and isinstance(source_record.get("path"), str):
-                selected_native_inputs.append(source_record["path"])
         package_record = {
             "manifest": stable_input_label(manifest_path),
             "package_id": package_id,
@@ -1502,10 +1400,8 @@ def audit_dependencies(
             "selected_source_root": stable_input_label(selected_source_root) if selected_source_root.is_dir() else None,
             "native_source_inputs": native_source_inputs,
             "excluded_non_target_native_source_inputs": excluded_non_target_native_source_inputs,
-            "selected_native_build_inputs": selected_native_inputs,
+            "selected_native_build_inputs": native_source_inputs,
             "bundled_native_archives": bundled_native_archives,
-            "native_allocator_exception_contract": allocator_contract,
-            "native_allocator_build_helper_contract": allocator_build_helper_contract,
         }
         packages.append(package_record)
         if isinstance(links, str) and links:
@@ -1524,12 +1420,12 @@ def audit_dependencies(
                     "reason": "build script references a native build tool",
                 }
             )
-        if selected_native_inputs:
+        if native_source_inputs:
             rejected.append(
                 {
                     "manifest": stable_input_label(manifest_path),
                     "package_id": str(package_id_by_manifest.get(manifest_path.resolve(), "")),
-                    "reason": "selected target source contains native implementation input: " + ", ".join(selected_native_inputs),
+                    "reason": "selected target source contains native implementation input: " + ", ".join(native_source_inputs),
                 }
             )
         if bundled_native_archives:
@@ -1540,74 +1436,20 @@ def audit_dependencies(
                     "reason": "selected target source contains bundled native archive/object: " + ", ".join(bundled_native_archives),
                 }
             )
-        if allocator_contract.get("status") == "rejected":
-            rejected.append(
-                {
-                    "manifest": stable_input_label(manifest_path),
-                    "package_id": str(package_id_by_manifest.get(manifest_path.resolve(), "")),
-                    "reason": "native allocator exception contract is not verified",
-                }
-            )
-        if allocator_build_helper_contract.get("status") == "rejected":
-            rejected.append(
-                {
-                    "manifest": stable_input_label(manifest_path),
-                    "package_id": str(package_id_by_manifest.get(manifest_path.resolve(), "")),
-                    "reason": "native allocator build-helper contract is not verified",
-                }
-            )
+        if package.get("name") in {"libmimalloc-sys", "crabc-mimalloc"}:
+            rejected.append({
+                "manifest": stable_input_label(manifest_path),
+                "package_id": str(package_id_by_manifest.get(manifest_path.resolve(), "")),
+                "reason": "obsolete allocator package is forbidden",
+            })
     if uncovered_explicit:
         rejected.extend(
             {"manifest": label, "package_id": "", "reason": "not represented by supplied Cargo metadata closure"}
             for label in uncovered_explicit
         )
 
-    allocator_roots = {
-        package_id
-        for package_id, package in packages_by_id.items()
-        if package_id in selected_ids and package.get("name") == "libmimalloc-sys"
-    }
-    allocator_closure: set[str] = set()
-    pending_allocator = list(allocator_roots)
-    while pending_allocator:
-        package_id = pending_allocator.pop()
-        if package_id in allocator_closure:
-            continue
-        allocator_closure.add(package_id)
-        pending_allocator.extend(normal_build_edges.get(package_id, ()))
-    # The exception is only the pinned sys crate itself.  Its normal/build
-    # closure remains visible for review, but a future native dependency below
-    # it is an independent purity failure rather than something this label can
-    # silently absorb.
-    verified_allocator_roots = {
-        str(package.get("package_id"))
-        for package in packages
-        if isinstance(package, dict)
-        and package.get("package_id") in allocator_roots
-        and isinstance(package.get("native_allocator_exception_contract"), dict)
-        and package["native_allocator_exception_contract"].get("status") == "verified"
-    }
-    package_records_by_id = {
-        package.get("package_id"): package
-        for package in packages
-        if isinstance(package, dict) and isinstance(package.get("package_id"), str)
-    }
-    verified_allocator_build_helpers: set[str] = set()
-    for allocator_id in verified_allocator_roots:
-        for dependency_id in normal_build_edges.get(allocator_id, ()):
-            record = package_records_by_id.get(dependency_id)
-            contract = record.get("native_allocator_build_helper_contract") if isinstance(record, dict) else None
-            if isinstance(contract, dict) and contract.get("status") == "verified":
-                verified_allocator_build_helpers.add(dependency_id)
-    approved_allocator_exception_ids = verified_allocator_roots | verified_allocator_build_helpers
-    allocator_rejections = [entry for entry in rejected if entry.get("package_id") in approved_allocator_exception_ids]
-    unapproved_rejections = [entry for entry in rejected if entry.get("package_id") not in approved_allocator_exception_ids]
     closure_status = "complete" if metadata_files and metadata_complete else ("partial" if manifests else "unverified")
-    if unapproved_rejections:
-        status = "rejected"
-    elif allocator_rejections and allocator_roots and closure_status == "complete":
-        status = "blocked_by_native_allocator"
-    elif rejected:
+    if rejected:
         status = "rejected"
     elif manifests and closure_status == "complete":
         status = "passed"
@@ -1628,15 +1470,6 @@ def audit_dependencies(
         },
         "manifests": packages,
         "rejected": rejected,
-        "allocator_exception": {
-            "status": "blocked_by_native_allocator" if allocator_rejections and not unapproved_rejections else "not_applicable",
-            "package_ids": sorted(allocator_roots),
-            "verified_package_ids": sorted(verified_allocator_roots),
-            "verified_build_helper_package_ids": sorted(verified_allocator_build_helpers),
-            "closure_package_ids": sorted(allocator_closure),
-            "rejected": allocator_rejections,
-        },
-        "unapproved_rejected": unapproved_rejections,
         "note": "Only normal/build Cargo edges are target-runtime inputs; dev-only resolution is reported but excluded from purity classification.",
     }
 
@@ -2248,8 +2081,7 @@ def audit_runtime_artifacts(
 
     The report keeps raw archive and ELF records for inspection, while this
     focused decision checks the static archive boundary that Cargo otherwise
-    blurs.  It deliberately permits only the named mimalloc member as the
-    temporary full-runtime-purity exception; the separately source-built
+    blurs. The separately source-built
     helper archive is the sole allowed home for compiler-builtins objects.
     """
 
@@ -2471,11 +2303,6 @@ def assemble_sysroot(
             and link_passed
         )
         full_runtime_pure_rust = crt_sysroot_pure_rust and dependency_passed
-        allocator_is_only_remaining_blocker = (
-            crt_sysroot_pure_rust
-            and dependency_audit.get("status") == "blocked_by_native_allocator"
-            and not dependency_audit.get("unapproved_rejected")
-        )
         purity: dict[str, object] = {
             "schema": SCHEMA_VERSION,
             "crt_owned": crt_provenance,
@@ -2506,16 +2333,17 @@ def assemble_sysroot(
                     "crabc runtime source-language audit",
                 ],
                 "does_not_claim": [
-                    "complete allocator implementation purity while libc retains the documented libmimalloc-sys member",
+                    "complete dependency closure purity (reported separately)",
                 ],
             },
             "full_runtime_pure_rust": full_runtime_pure_rust,
             "full_runtime_purity_status": (
-                "passed"
-                if full_runtime_pure_rust
-                else "blocked_by_native_allocator"
-                if allocator_is_only_remaining_blocker
-                else "rejected"
+                "passed" if full_runtime_pure_rust else
+                "rejected" if "rejected" in {
+                    source_audit["status"], dependency_audit["status"], crt_provenance["status"],
+                    builtins_provenance["status"], static_runtime_provenance["status"],
+                    shared_runtime_tls["status"], artifact_purity["status"], installed_link_audit["status"],
+                } else "unverified"
             ),
             "full_runtime_pure_rust_basis": {
                 "source_audit": source_audit["status"],

@@ -186,7 +186,7 @@ class OwnedPthreadAliasContractReaderTests(unittest.TestCase):
             "source_sha256": source,
             "contracts": {name: "e" * 64 for name in DYNAMIC_STATE_CONTRACTS},
             "payload_files": {"usr/lib/libc.so": "c" * 64},
-            "allocator_backend": "accepted-c",
+            "allocator_backend": "bitmap",
             "allocator_lifecycle_test_audit": False,
             "allocator_promoted": False,
             "runtime_v1_published": False,

@@ -4,10 +4,8 @@
 # The same project-header C fixture first executes against pinned musl 1.2.6,
 # then against the opt-in crabc environment runtime. The candidate owns the
 # musl-shaped environment globals and mutation state, the existing x86 C
-# allocator wrapper, crabc static startup/Initial TLS, and the bundled
-# allocator backend. A tightly ratcheted pinned-musl support member provides
-# only backend internals still outside the staged x86 runtime; it must not
-# supply an environment or allocator entry point.
+# allocator wrapper, crabc static startup/Initial TLS, and the native
+# allocator. Pinned musl supplies nothing to the candidate link.
 # The fixture includes real-CRT `.init_array` initial-environment publication
 # and constructor-to-main mutation visibility, caller-owned vector
 # replacement/removal, direct reassignment after an owned append vector,
@@ -27,19 +25,6 @@ readonly ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$(dirname "${BASH_SOURCE[0]}")/native_build_environment.sh"
 mapfile -d '' -t rustc_command < <(python3 -B "$ROOT_DIR/compat/x86_64/native_rustc.py")
 readonly ORACLE_CC=/usr/local/bin/crabc-x86_64-musl-gcc
-readonly MUSL_LIBC=/opt/musl-1.2.6/lib/libc.a
-readonly -a MUSL_BACKEND_MEMBERS=(
-    __lock.lo
-    abort.lo
-    abort_lock.lo
-    block.lo
-    libc.lo
-    prctl.lo
-    realpath.lo
-    strdup.lo
-    syscall.lo
-    syscall_ret.lo
-)
 readonly -a ALLOCATION_WRAP_FLAGS=(
     -Wl,--wrap=malloc
     -Wl,--wrap=realloc
@@ -140,7 +125,6 @@ for tool in ar awk cargo cmp diff grep nm objcopy objdump readelf \
     require_tool "$tool"
 done
 [ -x "$ORACLE_CC" ] || fail "missing pinned musl oracle compiler"
-[ -f "$MUSL_LIBC" ] || fail "missing pinned musl static libc"
 
 bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
 
@@ -168,12 +152,6 @@ candidate_relocations="$work_dir/candidate-relocations"
 candidate_disassembly="$work_dir/candidate-disassembly"
 candidate_wrapper_disassembly="$work_dir/candidate-allocation-wrappers"
 errno_disassembly="$work_dir/errno-disassembly"
-actual_musl_members="$work_dir/actual-musl-members"
-expected_musl_members="$work_dir/expected-musl-members"
-available_musl_members="$work_dir/available-musl-members"
-backend_musl_libc="$work_dir/pinned-musl-backend-support.a"
-musl_patch_dir="$work_dir/musl-program-name-bridge"
-patched_musl_symbols="$work_dir/patched-musl-libc-symbols"
 
 cd "$ROOT_DIR"
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -I"$ROOT_DIR/include" -E -H \
@@ -213,8 +191,6 @@ build_source_runtime_libc "$cargo_target/x86_64-unknown-linux-musl/release/libc.
     -C debuginfo=0 -C opt-level=2 -C overflow-checks=off -C debug-assertions=off \
     -C link-dead-code=no -C lto=off -C codegen-units=256
 [ -f "$archive" ] || fail "cargo did not emit the environment runtime archive"
-# The bundled C backend can call libgcc-style helpers. Its C compiler decides
-# which, so this link does not require one by name.
 # Source-built compiler_builtins has no compiler-rt C objects; the owned
 # helper archive supplies them, as in the installed static product.
 builtins_archive="$work_dir/libcrabc-builtins.a"
@@ -231,7 +207,7 @@ mapfile -t allocator_members < <(
 mapfile -t errno_members < <(
     archive_member_for_symbol "$archive" __errno_location
 )
-mapfile -t backend_members < <(ar t "$archive" | grep -- '-static\.o$')
+mapfile -t backend_members < <(ar t "$archive" | grep 'crabc_allocator-.*\.o$')
 [ "${#environment_members[@]}" -eq 1 ] ||
     fail "environment runtime provider must have exactly one crate object owner"
 [ "${#allocator_members[@]}" -eq 1 ] ||
@@ -247,8 +223,8 @@ for symbol in "${ENVIRONMENT_ALLOCATOR_SYMBOLS[@]}"; do
 done
 [ "${#errno_members[@]}" -eq 1 ] ||
     fail "errno must have exactly one crate object owner"
-[ "${#backend_members[@]}" -eq 1 ] ||
-    fail "allocator backend must have exactly one bundled static object"
+[ "${#backend_members[@]}" -gt 0 ] ||
+    fail "archive lacks the native allocator objects"
 [ "${environment_members[0]}" != "${allocator_members[0]}" ] ||
     fail "environment runtime and allocator wrapper unexpectedly share one object"
 [ "${environment_members[0]}" != "${errno_members[0]}" ] ||
@@ -316,47 +292,11 @@ readelf --sections --wide "$probe_object" >"$probe_sections"
 grep -Eq '[[:space:]]\.init_array[[:space:]]' "$probe_sections" ||
     fail "fixture lacks .init_array constructor entry"
 
-# Build the candidate-local support archive only from the ratcheted members.
-# `libc.lo` provides retained backend globals, while crabc static startup owns
-# strong program-name globals. Make only those two local musl definitions weak;
-# all environment/allocator code is absent, not merely unselected by the map.
-mkdir "$musl_patch_dir"
-(
-    cd "$musl_patch_dir"
-    ar x "$MUSL_LIBC" "${MUSL_BACKEND_MEMBERS[@]}"
-    objcopy --weaken-symbol=__progname --weaken-symbol=__progname_full libc.lo
-    readelf --symbols --wide libc.lo >"$patched_musl_symbols"
-    for symbol in __progname __progname_full; do
-        awk -v symbol="$symbol" \
-            '$8 == symbol && $4 == "OBJECT" && $5 == "WEAK" { found = 1 }
-             END { exit(found ? 0 : 1) }' "$patched_musl_symbols" ||
-            fail "patched musl libc.lo did not weaken ${symbol}"
-    done
-    for symbol in __libc __hwcap; do
-        awk -v symbol="$symbol" \
-            '$8 == symbol && $4 == "OBJECT" && $5 == "GLOBAL" { found = 1 }
-             END { exit(found ? 0 : 1) }' "$patched_musl_symbols" ||
-            fail "patched musl libc.lo lost ${symbol}"
-    done
-    ar rcs "$backend_musl_libc" "${MUSL_BACKEND_MEMBERS[@]}"
-)
-ar t "$backend_musl_libc" | sort -u >"$available_musl_members"
-printf '%s\n' "${MUSL_BACKEND_MEMBERS[@]}" | sort -u >"$expected_musl_members"
-if ! cmp -s "$expected_musl_members" "$available_musl_members"; then
-    diff -u "$expected_musl_members" "$available_musl_members" >&2 || true
-    fail "pinned-musl backend-support archive boundary drifted"
-fi
-if nm -A --defined-only "$backend_musl_libc" 2>/dev/null |
-    awk '$NF == "malloc" || $NF == "realloc" || $NF == "free" { found = 1 }
-         END { exit(found ? 0 : 1) }'; then
-    fail "pinned musl support archive defines wrapped allocation spelling"
-fi
-
 readonly LINKER="$(python3 -B "$ROOT_DIR/compat/x86_64/native_rustc.py" mold)"
 "$LINKER" -static --no-dynamic-linker --no-undefined \
     --wrap=malloc --wrap=realloc -z relro -z now -e _start -Map="$link_map" \
     "$crt_dir/crt1.o" "$crt_dir/crti.o" "$probe_object" \
-    --start-group "$archive" "$backend_musl_libc" "$builtins_archive" --end-group \
+    --start-group "$archive" "$builtins_archive" --end-group \
     "$crt_dir/crtn.o" -o "$candidate"
 
 linked_symbols "$candidate" "$archive" >"$candidate_symbols"
@@ -370,7 +310,7 @@ grep -Eq '[[:space:]]\.init_array[[:space:]]' "$candidate_sections" ||
 for symbol in _start \
     __crabc_x86_static_tls_bootstrap __libc_start_main __environ environ \
     _environ ___environ getenv setenv putenv unsetenv clearenv malloc realloc \
-    free mi_malloc_aligned mi_realloc mi_free; do
+    free; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" ||
         fail "candidate lacks ${symbol}"
 done
@@ -382,8 +322,7 @@ for symbol in getenv setenv putenv unsetenv clearenv; do
 done
 # LLD promotes the final `malloc` spelling while resolving `--wrap`; the
 # input owner above is the binding boundary. The link map below then proves
-# that the wrapped candidate actually retained that selected owner instead of
-# acquiring a strong malloc from the pinned support archive.
+# that the wrapped candidate actually retained that selected owner.
 for symbol in realloc free; do
     awk -v symbol="$symbol" \
         '$4 == "FUNC" && $5 == "GLOBAL" && $8 == symbol { found = 1 }
@@ -427,22 +366,8 @@ if grep -Eq 'libc\.a\((getenv|setenv|putenv|unsetenv|clearenv|malloc|realloc|fre
 fi
 grep -Fq "$archive(${allocator_members[0]})" "$link_map" ||
     fail "candidate wrapper path did not retain the selected allocator owner"
-grep -Fq "$backend_musl_libc(libc.lo)" "$link_map" ||
-    fail "candidate did not retain the ratcheted backend-support member"
-awk -v archive="${backend_musl_libc}(" '
-    index($0, archive) {
-        member = substr($0, index($0, archive) + length(archive))
-        sub(/\).*/, "", member)
-        print member
-    }
-' "$link_map" | sort -u >"$actual_musl_members"
-if ! cmp -s "$expected_musl_members" "$actual_musl_members"; then
-    diff -u "$expected_musl_members" "$actual_musl_members" >&2 || true
-    fail "pinned-musl backend-support member boundary drifted"
-fi
-if grep -Eq '^(malloc|calloc|realloc|free|aligned_alloc|posix_memalign|malloc_usable_size|pthread_|mmap|munmap|clock_gettime|wait|__libc_start_main|__init_tls|__set_thread_area)' \
-    "$actual_musl_members"; then
-    fail "pinned musl owns an allocator/observer or replaced x86 runtime prerequisite"
+if grep -Fq /opt/musl "$link_map"; then
+    fail "candidate link selected a pinned-musl object"
 fi
 # ___errno_location is at the same address, and objdump finds a function by only
 # one of its names.

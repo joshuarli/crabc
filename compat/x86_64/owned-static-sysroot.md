@@ -93,7 +93,7 @@ share/crabc/{manifest,headers,crt,libc-static,libcrabc-builtins,build}*.json
 
 The CRT objects come from `crt/build_x86_64.py`. Cargo’s intermediate
 `libc.a` is not installed directly: the builder classifies every member,
-extracts crabc `c.*.rcgu.o` objects plus the accepted C allocator object, and excludes stock Rust core,
+extracts crabc `c.*.rcgu.o` objects containing the Rust bitmap allocator, and excludes stock Rust core,
 compiler-builtins, and native compiler-rt members before deterministic
 re-archiving. `builtins/build_x86_64.py` supplies the separate one-member
 Rust-only helper archive. The manifest hash-binds the complete installed
@@ -103,33 +103,11 @@ or hash mismatch before compilation, packaging, or extraction. It records the
 excluded inputs and unselected scope. Final publication is atomic, and two
 clean builds in distinct roots must have identical regular-file bytes.
 
-The `x86-owned-static-runtime` composition selects the C allocator wrapper,
-not the incomplete native Rust port. The builder obtains the pinned
-`[mimalloc]` v3.5.0 archive through the allocator harness's SHA-256-verified
-route, compiles its unedited `src/static.c` with one recorded clang command, and
-adds that object to `libc.a` as `mimalloc-v3.5.0-static.o`. It binds the
-upstream pin and compiler identity and records source/header hashes from the
-compiler's dependency trace. `-nostdinc` permits only project headers and the
-pinned upstream sources. Owned `syscall`, `prctl`, `realpath`,
-and `abort` providers remove the earlier musl support-object tail. This is
-an accepted C dependency, not full target-runtime Rust purity.
-
-Both owned-sysroot builders define `MI_PRIM_HAS_PROCESS_ATTACH=1` for that
-backend and pass the paired `crabc_owned_mimalloc_lifecycle` Rust cfg. The
-define suppresses mimalloc's private C implicit attach/detach entries; the cfg
-keeps one private local-data same-image initializer anchor and one
-`.fini_array` finalizer entry. The first allocating entry, or the initial
-thread's first `pthread_create`, runs the upstream automatic process
-initialization exactly once; the finalizer invokes the matching upstream done
-operation, and both preserve the application's incoming `errno`. A
-single-threaded program that never allocates performs no allocator work at
-startup. The builder
-rejects either half of the pair, a duplicate Rust entry, or a backend object
-that still carries a C lifecycle hook, then records the profile in allocator
-provenance. `compat/x86_64/run_owned_mimalloc_startup_errno.sh` compares musl
-and proves preinit, application-constructor, and main allocations preserve an
-errno sentinel in static `ET_EXEC` and static-PIE, as well as the dynamic
-product's PIE and non-PIE modes through kernel and direct-loader entry.
+The `x86-owned-static-runtime` composition selects the C allocator wrapper
+over `crabc-allocator`'s Rust bitmap backend. The builder rejects obsolete
+allocator objects and symbols, and binds the selected runtime and its inputs
+in the product provenance. `compat/x86_64/run_owned_allocator_startup_errno.sh`
+checks allocation and errno through static and dynamic startup modes.
 
 `bin/crabc-cc` is an installed, sealed static-driver seed. Its deterministic
 `--print-link-plan -static` contract selects `crt1.o` and `ET_EXEC`; its

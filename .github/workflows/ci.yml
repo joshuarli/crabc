@@ -109,10 +109,9 @@ jobs:
           fi
       - name: Load the pinned core image
         run: ./scripts/dev-x86_64.sh ci-image
-      - name: Fetch the locked dependencies and the pinned mimalloc archive
+      - name: Fetch the locked dependencies
         run: |
           scripts/lanes/rust-check.sh cargo fetch --locked
-          PYTHONPATH=compat/allocator python3 -B -c 'import perf_x86_64 as perf; perf.fetch_archive(perf.load_pin(), offline=False)'
       # First, because the image's root user then owns the folder of the runs.
       - name: The test files that need a host
         run: python3 -B scripts/test_python.py --all --host-only --jobs 4
@@ -218,13 +217,6 @@ jobs:
         run: >-
           scripts/lanes/rust-check.sh cargo vendor --locked --offline --versioned-dirs
           /workspace/.work/x86_64/cargo/native-static-source-runtime-vendor > /dev/null
-      # Checks that run side by side would each download it to one file.
-      - name: Fetch the pinned mimalloc archive
-        if: steps.select.outputs.count != '0'
-        run: >-
-          python3 -B -c 'import perf_x86_64 as perf; perf.fetch_archive(perf.load_pin(), offline=False)'
-        env:
-          PYTHONPATH: compat/allocator
       - name: Run the checks
         if: steps.select.outputs.count != '0'
         run: python3 -B compat/x86_64/standalone_checks.py "$SCOPE"

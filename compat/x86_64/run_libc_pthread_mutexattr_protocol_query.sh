@@ -143,7 +143,7 @@ grep -Eq '[[:space:]][TW][[:space:]]pthread_mutexattr_getprotocol$' "$archive_sy
     fail "archive does not define pthread_mutexattr_getprotocol"
 readelf --relocs --wide "$archive" >"$archive_relocations"
 objdump -dr "$archive" >"$archive_disassembly"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations" "$archive_disassembly"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi
@@ -188,7 +188,7 @@ if grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_headers" ||
         "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate must remain TLS-free"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi

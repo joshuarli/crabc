@@ -207,7 +207,7 @@ for unselected in strtok_r strsep strspn strcspn strchr strlen strpbrk strverscm
         fail "candidate accidentally selects ${unselected}"
     fi
 done
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned allocator, runtime, or string utility"
 fi

@@ -159,7 +159,7 @@ fi
 ar p "$archive" "$traversal_member" >"$traversal_object"
 readelf --relocs --wide "$traversal_object" >"$archive_relocations"
 objdump -dr "$traversal_object" >"$archive_disassembly"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|mimalloc|sha_crypt|scandir|malloc|calloc|realloc|free' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_allocator|sha_crypt|scandir|malloc|calloc|realloc|free' \
     "$archive_relocations" "$archive_disassembly"; then
     fail "feature archive selects dynamic TLS, an allocator, or scandir"
 fi
@@ -209,7 +209,7 @@ fi
 grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_program_headers" ||
     fail "candidate lacks selected errno initial TLS"
 assert_fixture_tls_capacity
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|mimalloc|sha_crypt|scandir|malloc|calloc|realloc|free' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_allocator|sha_crypt|scandir|malloc|calloc|realloc|free' \
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains dynamic TLS, allocator, or ambient traversal fallback"
 fi

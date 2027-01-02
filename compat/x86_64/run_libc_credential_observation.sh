@@ -68,6 +68,6 @@ for symbol in getgroups getresuid getresgid; do
     grep -Eq '[[:space:]]syscall[[:space:]]*$' "$symbol_disassembly" \
         || fail "candidate ${symbol} lacks a direct syscall instruction"
 done
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$symbols" "$disassembly"; then fail "candidate selects unowned runtime symbols"; fi
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$symbols" "$disassembly"; then fail "candidate selects unowned runtime symbols"; fi
 "$candidate" || fail "freestanding credential-observation fixture failed"
 printf 'x86 static libc credential observation: PASS\n'

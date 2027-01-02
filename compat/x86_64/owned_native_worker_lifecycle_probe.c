@@ -1,31 +1,17 @@
 /*
  * Installed worker allocator lifecycle against pinned musl 1.2.6.
  *
- * The transcript is identical for every conforming libc. Built against an
- * installed native-shadow product with its scalar lifecycle audit
- * (CRABC_NATIVE_WORKER_AUDIT), the probe also checks the allocator owner:
+ * The installed-product runner compares transcripts with musl. It covers
+ * allocation from worker cleanup handlers and TSD destructors on return,
+ * pthread_exit and cancellation; four destructor passes with allocations
+ * surviving until join; loader diagnostics; failed creation followed by a
+ * successful worker; remote frees; and final-worker exit callbacks. The
+ * `deferred` scenario makes ordinary allocations after the initial task exits.
+ * It does not inject allocation pressure or assert allocation failure.
  *
- *   - a worker's persistent owner is attached before its start routine runs,
- *     before any allocation, and starts no page engine until it allocates;
- *   - cleanup handlers and every TSD destructor iteration run while that
- *     owner is still attached, for return, pthread_exit and cancellation;
- *     after join the owner is gone and libc has released its TLS/control
- *     mappings, one reclaimed descriptor per joined worker;
- *   - all four TSD destructor passes retain their owner; worker-born and
- *     last-pass clients remain live until the joining thread frees them;
- *   - pthread and C11 workers hand loader diagnostics back on normal return
- *     and explicit exit, so the next loader error releases those buffers;
- *   - a refused pthread_create leaves no owner, and creation then succeeds;
- *   - the final worker's ordinary-exit callbacks run on a fresh owner that
- *     has not allocated, never on the finished owner reopened;
- *   - `deferred` (run with the allocator's OS and arena allocation
- *     disallowed) starts a worker whose thread-local-data metadata cannot be
- *     allocated: as in pinned mimalloc's lazy `_mi_thread_init`, the worker
- *     runs without an owner, each of its allocations fails with ENOMEM, and
- *     as the final task its ordinary-exit callbacks run the same way.
- *
- * Allocation refusal with later valid use, and remote frees of live and
- * exited workers' blocks in every size class, run in both builds.
+ * The historical CRABC_NATIVE_WORKER_AUDIT instrumentation below is not
+ * selected by the bitmap runner. Its owner, page, descriptor and deferred
+ * attachment assertions are therefore not part of the installed-product pass.
  */
 #define _GNU_SOURCE
 #include <dlfcn.h>
@@ -186,6 +172,33 @@ static void cleanup(void *value) {
     cleanup_calls++;
     free(value);
     allocation_round();
+}
+
+/* The first public allocation can occur in a destructor, after a rejected
+ * oversized request. The start routine makes no explicit allocation. */
+static int first_tsd_completed;
+static void first_tsd_destructor(void *value) {
+    CHECK(value == (void *)1);
+    errno = 0;
+    CHECK(malloc(SIZE_MAX / 2) == NULL && errno == ENOMEM);
+    release(filled(47, 0x35), 47, 0x35);
+    first_tsd_completed = 1;
+}
+static void *first_tsd_worker(void *argument) {
+    pthread_key_t first_key = *(pthread_key_t *)argument;
+    CHECK(pthread_setspecific(first_key, (void *)1) == 0);
+    return NULL;
+}
+static void first_tsd_allocation(void) {
+    pthread_key_t first_key;
+    pthread_t thread;
+    first_tsd_completed = 0;
+    CHECK(pthread_key_create(&first_key, first_tsd_destructor) == 0);
+    CHECK(pthread_create(&thread, 0, first_tsd_worker, &first_key) == 0);
+    CHECK(pthread_join(thread, NULL) == 0);
+    CHECK(first_tsd_completed == 1);
+    CHECK(pthread_key_delete(first_key) == 0);
+    dprintf(1, "first TSD allocation: refusal then valid use\n");
 }
 static void *exiting_worker(void *argument) {
     int mode = (int)(intptr_t)argument;
@@ -517,14 +530,15 @@ static void wait_for_initial_task_exit(void) {
     CHECK(pthread_join(initial_thread, &result) == 0 && result == 0);
 }
 static void *final_worker(void *argument) {
-    (void)argument;
     wait_for_initial_task_exit();
     allocation_round();
     require_owner(1);
+    if (argument) pthread_exit(0);
     return 0;
 }
 
-/* A worker whose attachment was deferred: every allocation fails. */
+/* The optional retired provider audit injected deferred attachment failure;
+ * the bitmap runner exercises ordinary allocations without injection. */
 static void require_deferred_allocation_failure(void) {
     errno = 0;
     void *block = malloc(64);
@@ -543,6 +557,26 @@ static void *deferred_worker(void *argument) {
     wait_for_initial_task_exit();
     require_deferred_allocation_failure();
     return 0;
+}
+
+/* A main return runs atexit then application fini, not main-thread TSD. */
+static int main_exit_enabled;
+static int main_exit_atexit_seen;
+static pthread_key_t main_exit_key;
+static void main_exit_tsd(void *value) {
+    (void)value;
+    _Exit(91);
+}
+static void main_exit_atexit(void) {
+    release(filled(353, 0x3d), 353, 0x3d);
+    main_exit_atexit_seen = 1;
+    dprintf(1, "main atexit allocation\n");
+}
+__attribute__((destructor)) static void main_exit_fini(void) {
+    if (!main_exit_enabled) return;
+    if (!main_exit_atexit_seen) _Exit(92);
+    release(filled(359, 0xe3), 359, 0xe3);
+    dprintf(1, "main fini allocation\n");
 }
 
 int main(int argc, char **argv) {
@@ -573,17 +607,23 @@ int main(int argc, char **argv) {
     require_joined(2);
     dprintf(1, "attach before user code\n");
     exit_modes();
+    first_tsd_allocation();
     CHECK(pthread_create(&thread, 0, refusal, 0) == 0);
     CHECK(pthread_join(thread, 0) == 0);
     dprintf(1, "allocation refusal then valid use\n");
     remote_ownership();
     creation_refusal();
-    if (!strcmp(argv[1], "final")) {
+    if (!strcmp(argv[1], "final") || !strcmp(argv[1], "final-exit")) {
         CHECK(atexit(final_callback) == 0);
         initial_thread = pthread_self();
-        CHECK(pthread_create(&thread, 0, final_worker, 0) == 0);
+        CHECK(pthread_create(&thread, 0, final_worker,
+                             !strcmp(argv[1], "final-exit") ? (void *)1 : NULL) == 0);
         pthread_exit(0);
     }
     CHECK(!strcmp(argv[1], "main"));
+    CHECK(pthread_key_create(&main_exit_key, main_exit_tsd) == 0);
+    CHECK(pthread_setspecific(main_exit_key, (void *)1) == 0);
+    CHECK(atexit(main_exit_atexit) == 0);
+    main_exit_enabled = 1;
     return 0;
 }

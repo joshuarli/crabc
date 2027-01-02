@@ -334,11 +334,11 @@ kind = "semantic"
 symbols = ["aligned_alloc", "calloc", "free", "malloc", "memalign", "posix_memalign", "realloc", "reallocarray", "valloc"]
 classification = "scope-exception"
 status = "documented"
-scope_exception_id = "allocator-mimalloc-libc-boundary"
-scope_exception_version = 1
-scope_exception_policy = "mimalloc-backed-libc-boundary"
+scope_exception_id = "allocator-bitmap-libc-boundary"
+scope_exception_version = 2
+scope_exception_policy = "bitmap-backed-libc-boundary"
 evidence = ["AGENTS.md", "docs/evidence/crabc-rs-subsumption.md"]
-rationale = "The project deliberately keeps the public malloc family at the libc boundary while crabc-rs uses ordinary Rust allocation facilities; this is a mimalloc policy boundary, not a semantic-equivalence claim."
+rationale = "The project deliberately keeps the public malloc family at the libc boundary while crabc-rs uses ordinary Rust allocation facilities; bitmap ownership is not a semantic-equivalence claim."
 
 [[capability]]
 id = "memory.allocator-observability"
@@ -346,9 +346,9 @@ kind = "semantic"
 symbols = ["malloc_usable_size"]
 classification = "scope-exception"
 status = "documented"
-scope_exception_id = "allocator-mimalloc-libc-boundary"
-scope_exception_version = 1
-scope_exception_policy = "mimalloc-backed-libc-boundary"
+scope_exception_id = "allocator-bitmap-libc-boundary"
+scope_exception_version = 2
+scope_exception_policy = "bitmap-backed-libc-boundary"
 evidence = ["AGENTS.md", "docs/evidence/crabc-rs-subsumption.md"]
 rationale = "The project deliberately keeps malloc_usable_size at the libc boundary with the rest of the public malloc family; crabc-rs exposes no allocator-layout introspection, and this is neither Rust subsumption nor an ABI-only disposal."
 

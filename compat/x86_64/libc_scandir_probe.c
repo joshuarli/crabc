@@ -80,6 +80,7 @@ static unsigned failure_ordinal;
 static unsigned realloc_calls;
 static unsigned copied_entry_malloc_calls;
 static unsigned tracked_release_calls;
+static unsigned inside_realloc;
 static void *tracked_vector;
 static void *tracked_entries[8];
 static unsigned tracked_entry_count;
@@ -123,7 +124,9 @@ void *__wrap_realloc(void *pointer, size_t size)
         errno = ENOMEM;
         return NULL;
     }
+    ++inside_realloc;
     result = __real_realloc(pointer, size);
+    --inside_realloc;
     if (result != NULL) tracked_vector = result;
     return result;
 }
@@ -132,10 +135,10 @@ void *__wrap_malloc(size_t size)
 {
     void *result;
 
-    /* A scandir copy is exactly one bounded public dirent record.  The raw
-     * fixture makes this size classification independent of startup and
-     * musl's larger private DIR allocation. */
-    if (size <= sizeof(struct dirent)) {
+    /* Count only scandir's bounded record allocations, not a public malloc
+     * that the selected realloc implementation may use internally. The raw
+     * fixture separates these from startup and the larger private DIR. */
+    if (!inside_realloc && size <= sizeof(struct dirent)) {
         ++copied_entry_malloc_calls;
         if (failure_target == CRABC_FAIL_COPIED_ENTRY_MALLOC &&
             copied_entry_malloc_calls == failure_ordinal) {
@@ -144,7 +147,7 @@ void *__wrap_malloc(size_t size)
         }
     }
     result = __real_malloc(size);
-    if (result != NULL && size <= sizeof(struct dirent) &&
+    if (result != NULL && !inside_realloc && size <= sizeof(struct dirent) &&
         tracked_entry_count < sizeof(tracked_entries) / sizeof(tracked_entries[0]))
         tracked_entries[tracked_entry_count++] = result;
     return result;

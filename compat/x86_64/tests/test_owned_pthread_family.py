@@ -58,9 +58,9 @@ class PthreadFamilyContractTests(unittest.TestCase):
         scratch.mkdir()
         environment = dict(os.environ, TMPDIR=str(scratch), WORKER_COMPILE_CAPTURE=str(capture))
         for name, source in (
-            ('owner-exit', 'native_mimalloc_owner_exit_test.c'),
-            ('tsd-four', 'native_mimalloc_tsd_rearm_test.c'),
-            ('creation-refusal', 'native_mimalloc_worker_refusal_test.c'),
+            ('owner-exit', 'native_allocator_owner_exit_test.c'),
+            ('tsd-four', 'native_allocator_tsd_rearm_test.c'),
+            ('creation-refusal', 'native_allocator_worker_refusal_test.c'),
         ):
             with self.subTest(fixture=name):
                 capture.unlink(missing_ok=True)

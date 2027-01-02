@@ -59,63 +59,6 @@ PACKAGE_ARCHIVE_ROOT = "crabc-x86_64-owned-static-sysroot"
 LIBC_MEMBER = re.compile(r"^c\..+\.rcgu\.o$")
 THIN_LTO_RUST_RUNTIME_MEMBER = re.compile(r"^c\.(core|alloc)-([0-9a-f]+)\..+\.rcgu\.o$")
 RUST_ALLOC_SHIM_MEMBER = re.compile(r"^c\.[a-z0-9]+\.rcgu\.o$")
-C_ALLOCATOR_MEMBER = "mimalloc-v3.5.0-static.o"
-C_ALLOCATOR_MI_MALLOC_VERSION = 30500
-# Released Linux ELFs may not contain GCC-built objects, and this member reaches
-# every program that links libc.a.
-C_ALLOCATOR_COMPILER = Path("/usr/bin/clang")
-
-
-def _c_allocator_pin() -> dict[str, str]:
-    pin = tomllib.loads((ROOT / "compat/upstreams.toml").read_text(encoding="utf-8"))["mimalloc"]
-    return {"version": pin["version"], "tag": pin["tag"], "revision": pin["revision"],
-            "archive_sha256": pin["sha256"]}
-
-
-C_ALLOCATOR_PIN = _c_allocator_pin()
-
-# The C backend's compiler constructor is disabled only when this matching
-# Rust cfg selects the private same-image replacement entries.  Keeping the
-# two spellings here makes the product builder, rather than an ambient Cargo
-# invocation, the authority for this coupled lifecycle profile.
-MIMALLOC_LIFECYCLE_C_FLAG = "-DMI_PRIM_HAS_PROCESS_ATTACH=1"
-# Musl's allocator maps memory through its internal __mmap family
-# (src/malloc/mallocng/glue.h `#define mmap __mmap` and likewise madvise and
-# mremap; it never calls mprotect), so an application's own definition of
-# those public names never sees libc-internal allocation. Compile the C
-# backend the same way against the hidden bodies that
-# libc/src/c_abi/x86_64/memory_mapping.rs and owned_vm_mechanisms.rs define.
-# Musl's free still unmaps through the public munmap; so does this backend.
-# Its mmap goes through libc/src/c_abi/x86_64/allocator_address_hint.rs, which
-# moves upstream's address hints out of the checkers' shadow ranges.
-MIMALLOC_INTERNAL_VM_C_FLAGS = ("-Dmmap=__crabc_allocator_mmap", "-Dmadvise=__madvise", "-Dmremap=__mremap", "-Dmprotect=__mprotect")
-# Upstream does nothing at fork, so its locks (`mi_lock_t`, its only use of a
-# pthread mutex) go through the wrappers in
-# libc/src/c_abi/x86_64/allocator_fork_gate.rs, which let `fork` copy the
-# process only while no thread is inside one.
-MIMALLOC_FORK_GATE_C_FLAGS = (
-    "-Dpthread_mutex_lock=__crabc_allocator_mutex_lock",
-    "-Dpthread_mutex_trylock=__crabc_allocator_mutex_trylock",
-    "-Dpthread_mutex_unlock=__crabc_allocator_mutex_unlock",
-)
-# Upstream commits each new arena up front on a system that allows overcommit
-# (the default, MI_DEFAULT_ARENA_EAGER_COMMIT=2).  That maps the whole
-# arena writable at the first allocation, and Linux charges a writable private
-# mapping against RLIMIT_DATA when it is mapped, touched or not.  A process
-# that sets RLIMIT_DATA after startup, as XSH's fuzz worker does, would then
-# begin over its limit.  Zero reserves the arena PROT_NONE and makes slices
-# writable as pages are allocated from them.  This is upstream's documented
-# configuration macro; MIMALLOC_ARENA_EAGER_COMMIT still overrides it at run
-# time.  See docs/design/allocator.md.
-ALLOCATOR_ARENA_COMMIT_DEFINE = "-DMI_DEFAULT_ARENA_EAGER_COMMIT=0"
-# The first allocation sets up bitmaps sized by the arena, and upstream's 64-bit
-# default of 1 GiB makes a small program fault 27 more pages than 128 MiB does,
-# upstream's 32-bit default. Upstream doubles the size after every 8 arenas, so
-# large heaps still get large ones. The value is in KiB.
-ALLOCATOR_ARENA_RESERVE_DEFINE = "-DMI_DEFAULT_ARENA_RESERVE=131072L"
-MIMALLOC_LIFECYCLE_RUST_CFG = "crabc_owned_mimalloc_lifecycle"
-MIMALLOC_LIFECYCLE_INIT_SYMBOL = "__crabc_x86_owned_mimalloc_process_initializer"
-MIMALLOC_LIFECYCLE_FINI_SYMBOL = "__crabc_x86_owned_mimalloc_process_finalizer"
 STOCK_COMPILER_BUILTINS_MEMBER = re.compile(r"^compiler_builtins-.+\.rcgu\.o$")
 STOCK_RUST_CORE_MEMBER = re.compile(
     r"^core-[0-9a-f]+\.core\.[0-9a-f]+-cgu\.[0-9]+\.rcgu\.o$"
@@ -176,7 +119,7 @@ TARGET_RUNTIME_INPUTS = (
     "project regular-file headers",
     "Rust-produced x86 CRT objects",
     "crabc-libc c.*.rcgu.o members",
-    "pinned upstream mimalloc v3.5.0 src/static.c compiled against project headers",
+    "Crabc Rust bitmap allocator in the selected libc Rust objects",
     "Rust-produced bounded x86 compiler helpers",
 )
 NOT_SELECTED = (
@@ -445,53 +388,6 @@ def run(
     return completed.stdout
 
 
-def owned_mimalloc_lifecycle_profile(
-    c_flags: Sequence[str], cargo_command: Sequence[str], allocator_object: Path,
-    raw_libc: Path, *, llvm_nm: str, llvm_objdump: str,
-) -> dict[str, object]:
-    """Reject a one-sided C/Rust automatic-mimalloc lifecycle selection.
-
-    Upstream mimalloc owns the normal compiler constructor. These native
-    products suppress it only because the same Cargo invocation selects the
-    private Rust entries below. Inspect the produced C object and raw Rust
-    archive as well as the commands, so changing just a flag or just a cfg
-    cannot silently create a missing or duplicate process callback.
-    """
-
-    if c_flags.count(MIMALLOC_LIFECYCLE_C_FLAG) != 1 or any(
-        flag.startswith("-DMI_PRIM_HAS_PROCESS_ATTACH") and flag != MIMALLOC_LIFECYCLE_C_FLAG
-        for flag in c_flags
-    ):
-        raise BuildError("owned mimalloc lifecycle C profile is missing or ambiguous")
-    if sum(
-        (cargo_command[index], cargo_command[index + 1]) == ("--cfg", MIMALLOC_LIFECYCLE_RUST_CFG)
-        for index in range(len(cargo_command) - 1)
-    ) != 1:
-        raise BuildError("owned mimalloc lifecycle Rust cfg is missing or ambiguous")
-    sections = run([llvm_objdump, "--section-headers", str(allocator_object)]).decode("utf-8", errors="replace")
-    symbols = run([llvm_nm, str(allocator_object)]).decode("utf-8", errors="replace")
-    if re.search(r"\.(?:init|fini)_array\b", sections) or re.search(
-        r"(?m)^.*\bmi_process_(?:attach|detach)$", symbols
-    ):
-        raise BuildError("accepted allocator retains its implicit process attach/detach hooks")
-
-    rust_symbols = run([llvm_nm, "--defined-only", str(raw_libc)]).decode("utf-8", errors="replace")
-    for symbol in (MIMALLOC_LIFECYCLE_INIT_SYMBOL, MIMALLOC_LIFECYCLE_FINI_SYMBOL):
-        entry_types = re.findall(
-            rf"(?m)^[0-9A-Fa-f]+\s+([A-Za-z])\s+{re.escape(symbol)}$", rust_symbols,
-        )
-        if entry_types != ["d"]:
-            raise BuildError(f"raw libc lacks exactly one local-data owned mimalloc lifecycle entry: {symbol}")
-    if any(name.startswith(("mi_", "_mi_")) for name in archive_defined_symbols(llvm_nm, raw_libc)):
-        raise BuildError("Cargo libc defines C mimalloc symbols")
-    return {
-        "c_define": MIMALLOC_LIFECYCLE_C_FLAG,
-        "rust_cfg": MIMALLOC_LIFECYCLE_RUST_CFG,
-        "backend_implicit_attach_detach": "absent",
-        "same_image_entries": [MIMALLOC_LIFECYCLE_INIT_SYMBOL, MIMALLOC_LIFECYCLE_FINI_SYMBOL],
-    }
-
-
 def assert_native_target() -> None:
     if platform.system() != "Linux" or platform.machine() not in {"x86_64", "amd64"}:
         raise BuildError("private owned-sysroot evidence requires native Linux/x86-64")
@@ -617,8 +513,6 @@ def classify_libc_members(
         raise BuildError(
             "Cargo libc archive has an unsafe member path: " + ", ".join(unsafe)
         )
-    if C_ALLOCATOR_MEMBER in members:
-        raise BuildError("Cargo libc archive already contains the C allocator member name")
     selected = tuple(member for member in members if LIBC_MEMBER.fullmatch(member))
     excluded = tuple(member for member in members if member not in selected)
     if not any(LIBC_MEMBER.fullmatch(member) for member in selected):
@@ -682,7 +576,6 @@ def global_definitions(nm: str, object_or_archive: Path) -> dict[str, str]:
 
 def rebuild_libc_archive(
     source: Path, output: Path, *, llvm_ar: str, llvm_nm: str,
-    allocator_object: Path | None = None,
     llvm_objcopy: str | None = None, stock_runtime_libdir: Path | None = None,
     architecture: str = "x86_64",
 ) -> dict[str, object]:
@@ -702,10 +595,6 @@ def rebuild_libc_archive(
         selected_paths = tuple(member_root / member for member in selected)
         if any(not path.is_file() for path in selected_paths):
             raise BuildError("llvm-ar did not extract every selected crabc-libc member")
-        if allocator_object is not None:
-            copy_artifact(allocator_object, member_root / C_ALLOCATOR_MEMBER)
-            selected = (*selected, C_ALLOCATOR_MEMBER)
-            selected_paths = (*selected_paths, member_root / C_ALLOCATOR_MEMBER)
         for path in selected_paths:
             imported = THIN_LTO_RUST_RUNTIME_MEMBER.fullmatch(path.name)
             shim = RUST_ALLOC_SHIM_MEMBER.fullmatch(path.name)
@@ -782,7 +671,7 @@ def rebuild_libc_archive(
         },
         "required_defined_symbols": sorted(REQUIRED_LIBC_SYMBOLS),
         "rust_runtime_duplicate_bindings": rebound_runtime,
-        "policy": "crabc objects and the explicitly attested allocator object only; duplicate ThinLTO core/alloc and Rust allocation-shim definitions are weak, while stock core/compiler_builtins and native compiler-rt members are excluded",
+        "policy": "selected crabc Rust objects only, including the bitmap allocator; duplicate ThinLTO core/alloc and Rust allocation-shim definitions are weak, while stock core/compiler_builtins and native compiler-rt members are excluded",
     }
     return result
 
@@ -818,10 +707,6 @@ def regular_file_hashes(root: Path, *, exclude: frozenset[str] = frozenset()) ->
 
 
 class AllocatorBackend(str, Enum):
-    ACCEPTED_C = "accepted-c"
-    NATIVE_SHADOW = "native-shadow"
-    PINNED_C_EVIDENCE = "pinned-c-evidence"
-    NATIVE = "native"
     BITMAP = "bitmap"
 
     def __str__(self) -> str:
@@ -837,7 +722,7 @@ def parse_allocator_backend(value: str | AllocatorBackend) -> AllocatorBackend:
 
 def installed_manifest(
     payload_hashes: dict[str, str], producer_tools: dict[str, object],
-    *, allocator_backend: str = "accepted-c", source_sha256: str | None = None,
+    *, allocator_backend: str = "bitmap", source_sha256: str | None = None,
     lifecycle_test_audit: bool = False,
     hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY,
 ) -> dict[str, object]:
@@ -853,10 +738,7 @@ def installed_manifest(
     if len(source_sha256) != 64 or any(character not in "0123456789abcdef" for character in source_sha256):
         raise BuildError("invalid owned static source digest")
     target_inputs = list(TARGET_RUNTIME_INPUTS)
-    if allocator_backend in NATIVE_ALLOCATOR_BACKENDS:
-        target_inputs[3] = "fixed-upstream Rust mimalloc in the selected crabc-libc Rust object"
-    elif allocator_backend == AllocatorBackend.BITMAP:
-        target_inputs[3] = "Crabc Rust bitmap allocator in the selected crabc-libc Rust object"
+    target_inputs[3] = "Crabc Rust bitmap allocator in the selected crabc-libc Rust object"
     return {
         "schema": 1,
         "format": FORMAT,
@@ -864,7 +746,7 @@ def installed_manifest(
         "toolchain": PINNED_TOOLCHAIN,
         "source_sha256": source_sha256,
         "producer_tools": producer_tools,
-        "scope": EVIDENCE_SCOPE if allocator_backend == EVIDENCE_ALLOCATOR_BACKEND else SCOPE,
+        "scope": SCOPE,
         "allocator_backend": allocator_backend.value,
         "hardening_profile": hardening_profile.value,
         "allocator_lifecycle_test_audit": lifecycle_test_audit,
@@ -912,52 +794,22 @@ def installed_manifest(
     }
 
 
-ALLOCATOR_BACKENDS = (AllocatorBackend.ACCEPTED_C, AllocatorBackend.NATIVE_SHADOW,
-                      AllocatorBackend.PINNED_C_EVIDENCE, AllocatorBackend.NATIVE)
-STATIC_ALLOCATOR_BACKENDS = (*ALLOCATOR_BACKENDS, AllocatorBackend.BITMAP)
-# The one compile-time default. Select the native allocator here only after
-# its production checks pass; no other setting changes ordinary products.
-DEFAULT_ALLOCATOR_BACKEND = "accepted-c"
-# `native` is the production-shaped Rust allocator product: the same Rust
-# selection as the evidence-only `native-shadow` build (so the identical
-# libc Cargo features), but refused together with any test-audit feature and
-# audited for the complete absence of C mimalloc.
-NATIVE_ALLOCATOR_BACKEND = AllocatorBackend.NATIVE
-NATIVE_ALLOCATOR_BACKENDS = (AllocatorBackend.NATIVE_SHADOW, NATIVE_ALLOCATOR_BACKEND)
+ALLOCATOR_BACKENDS = (AllocatorBackend.BITMAP,)
+STATIC_ALLOCATOR_BACKENDS = (AllocatorBackend.BITMAP,)
+DEFAULT_ALLOCATOR_BACKEND = "bitmap"
 
 
 def backend_selection(allocator_backend: str | AllocatorBackend, lifecycle_test_audit: bool) -> AllocatorBackend:
     """The compile-time build selection a recorded backend uses."""
 
-    allocator_backend = parse_allocator_backend(allocator_backend)
-    if allocator_backend == NATIVE_ALLOCATOR_BACKEND:
-        if lifecycle_test_audit:
-            raise BuildError("the production native backend admits no allocator test-audit feature")
-        return AllocatorBackend.NATIVE_SHADOW
-    if allocator_backend == AllocatorBackend.BITMAP and lifecycle_test_audit:
-        raise BuildError("bitmap allocator admits no mimalloc lifecycle test audit")
-    if allocator_backend == EVIDENCE_ALLOCATOR_BACKEND:
-        return AllocatorBackend.ACCEPTED_C
-    return allocator_backend
-# `pinned-c-evidence` is never a production product: it is the accepted-C
-# build recorded under an evidence-only backend name and scope. It exists only
-# as the C reference of the allocator's integrated-product comparison
-# (compat/allocator/perf_integrated_x86_64.py), so no production
-# qualification, which selects `accepted-c`, can admit it.
-EVIDENCE_ALLOCATOR_BACKEND = AllocatorBackend.PINNED_C_EVIDENCE
-C_ALLOCATOR_BACKENDS = (AllocatorBackend.ACCEPTED_C, EVIDENCE_ALLOCATOR_BACKEND)
-EVIDENCE_SCOPE = "evidence-only-pinned-c-allocator-reference-never-a-production-product"
+    if lifecycle_test_audit:
+        raise BuildError("native bitmap allocator admits no lifecycle test audit")
+    return parse_allocator_backend(allocator_backend)
 
 
 def static_allocator_feature(allocator_backend: str, lifecycle_test_audit: bool) -> str:
-    selected = backend_selection(allocator_backend, lifecycle_test_audit)
-    if selected == AllocatorBackend.BITMAP:
-        return "owned-bitmap-allocator"
-    if selected == AllocatorBackend.ACCEPTED_C:
-        return "x86-owned-static-runtime"
-    if selected == AllocatorBackend.NATIVE_SHADOW:
-        return "x86-owned-static-native-shadow"
-    raise BuildError("unknown owned allocator backend")
+    backend_selection(allocator_backend, lifecycle_test_audit)
+    return "x86-owned-static-runtime"
 
 
 def validate_bitmap_archive(llvm_nm: str, library: Path) -> None:
@@ -973,163 +825,18 @@ def validate_bitmap_archive(llvm_nm: str, library: Path) -> None:
 def allocator_dependency_graph(cargo: list[str], features: str, allocator_backend: str,
                                environment: dict[str, str], *, target: str = TARGET) -> dict[str, object]:
     """Attest Cargo's selected target normal/build edges, excluding test oracles."""
-    allocator_backend = parse_allocator_backend(allocator_backend)
-    if allocator_backend not in STATIC_ALLOCATOR_BACKENDS:
-        raise BuildError("unknown owned allocator backend")
+    backend_selection(allocator_backend, False)
     command = [*cargo, "tree", "--locked", "--offline", "-p", "crabc-libc",
                "--target", target, "--no-default-features", "--features", features,
                "--edges", "normal,build", "--prefix", "none", "--format", "{p}"]
     packages = sorted(set(run(command, environment=environment).decode().splitlines()))
-    if any(line.startswith("libmimalloc-sys ") for line in packages):
-        raise BuildError("x86 dependency graph selects a Cargo-built C allocator")
-    native_selected = any(line.startswith("crabc-mimalloc ") for line in packages)
-    bitmap_selected = any(line.startswith("crabc-allocator ") for line in packages)
-    if native_selected != (backend_selection(allocator_backend, False) == AllocatorBackend.NATIVE_SHADOW):
-        raise BuildError("x86 dependency graph selects an unexpected allocator")
-    if bitmap_selected != (backend_selection(allocator_backend, False) == AllocatorBackend.BITMAP):
-        raise BuildError("dependency graph selects an unexpected bitmap allocator")
+    if any(line.startswith(("libmimalloc-sys ", "crabc-mimalloc ")) for line in packages):
+        raise BuildError("x86 dependency graph selects an obsolete mimalloc allocator")
+    if not any(line.startswith("crabc-allocator ") for line in packages):
+        raise BuildError("dependency graph omits the native bitmap allocator")
     return {"target": target, "edges": ["normal", "build"], "features": features.split(","),
             "packages": [line.replace(str(ROOT), "$SOURCE") for line in packages],
-            "native_allocator_selected": native_selected, "bitmap_allocator_selected": bitmap_selected}
-
-
-def _allocator_perf_helpers():
-    """The allocator harness's authenticated pinned-archive helpers."""
-
-    import importlib.util
-
-    path = ROOT / "compat/allocator/perf_x86_64.py"
-    spec = importlib.util.spec_from_file_location("crabc_owned_sysroot_pinned_mimalloc", path)
-    if spec is None or spec.loader is None:
-        raise BuildError(f"cannot load {path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-C_ALLOCATOR_OPTIMIZATION = {"release": "-O3", "debug": "-O0"}
-
-
-def c_allocator_compile_command(c_flags: Sequence[str], source_root: Path, output: Path,
-                                dependencies: Path, *, profile: str, architecture: str = "x86_64") -> list[str]:
-    """The one clang command that builds the accepted C allocator object.
-
-    The build profile's optimization and section splitting, then the product's
-    target flags, then upstream's include directories and release defines.
-    """
-
-    return [
-        str(C_ALLOCATOR_COMPILER), C_ALLOCATOR_OPTIMIZATION[profile], "-ffunction-sections", "-fdata-sections",
-        "-fPIC", *(["-m64"] if architecture == "x86_64" else ["-mno-outline-atomics"]), *c_flags,
-        f"-ffile-prefix-map={source_root}=/mimalloc",
-        "-I", str(source_root / "include"), "-I", str(source_root / "src"),
-        "-Wno-error=date-time", "-ftls-model=initial-exec",
-        "-DMI_DEBUG=0", "-DMI_BUILD_RELEASE", "-DNDEBUG", "-Denviron=(*__crabc_allocator_environ())",
-        ALLOCATOR_ARENA_COMMIT_DEFINE, ALLOCATOR_ARENA_RESERVE_DEFINE,
-        "-MD", "-MF", str(dependencies),
-        "-o", str(output), "-c", str(source_root / "src" / "static.c"),
-    ]
-
-
-def default_visibility_definitions(object_path: Path) -> list[str]:
-    """Defined GLOBAL/WEAK symbols with DEFAULT visibility, the ones libc.so would export."""
-
-    output = run(["/usr/bin/readelf", "-sW", str(object_path)]).decode("utf-8", errors="replace")
-    names = set()
-    for line in output.splitlines():
-        fields = line.split()
-        if len(fields) >= 8 and fields[4] in {"GLOBAL", "WEAK"} and fields[5] == "DEFAULT" and fields[6] != "UND":
-            names.add(fields[7])
-    return sorted(names)
-
-
-def compile_c_allocator(work: Path, c_flags: Sequence[str], *, profile: str, architecture: str = "x86_64") -> tuple[Path, dict[str, object]]:
-    """Compile unedited pinned upstream mimalloc `src/static.c` into one object.
-
-    The archive comes only through the allocator harness's SHA-256-verified
-    route and must be the `[mimalloc]` pin. The compiler's dependency trace
-    must name only that source tree and project headers.
-    """
-
-    if profile not in C_ALLOCATOR_OPTIMIZATION:
-        raise BuildError("unknown C allocator build profile")
-    helpers = _allocator_perf_helpers()
-    try:
-        pin = helpers.load_pin()
-        archive = helpers.fetch_archive(pin, offline=False)
-    except helpers.HarnessError as error:
-        raise BuildError(f"pinned mimalloc archive is not authenticated: {error}") from error
-    if {"version": pin["version"], "tag": pin["tag"], "revision": pin["revision"],
-            "archive_sha256": pin["sha256"]} != C_ALLOCATOR_PIN:
-        raise BuildError("authenticated mimalloc archive is not the accepted C allocator pin")
-    if work.exists() or work.is_symlink():
-        raise BuildError("C allocator build path is already occupied")
-    work.mkdir(mode=0o700)
-    try:
-        source = helpers.safe_extract(archive, work / "source", pin["archive_root"]).resolve()
-    except helpers.HarnessError as error:
-        raise BuildError(f"pinned mimalloc archive is unsafe: {error}") from error
-    version = re.search(r"(?m)^#define MI_MALLOC_VERSION (\d+)", (source / "include/mimalloc.h").read_text())
-    if version is None or int(version.group(1)) != C_ALLOCATOR_MI_MALLOC_VERSION:
-        raise BuildError(f"the pinned mimalloc archive does not declare MI_MALLOC_VERSION {C_ALLOCATOR_MI_MALLOC_VERSION}")
-    output = work / C_ALLOCATOR_MEMBER
-    dependencies = work / "static.d"
-    command = c_allocator_compile_command(c_flags, source, output, dependencies, profile=profile, architecture=architecture)
-    run(command)
-    if b"GCC: (" in output.read_bytes():
-        raise BuildError("the C allocator object was built by GCC")
-    headers: dict[str, str] = {}
-    for item in shlex.split(dependencies.read_text(encoding="utf-8").replace("\\\n", " ").partition(":")[2]):
-        path = Path(item).resolve(strict=True)
-        if path.is_relative_to(source):
-            name = f"{pin['archive_root']}/{path.relative_to(source).as_posix()}"
-        elif path.is_relative_to((ROOT / "include").resolve()):
-            name = path.relative_to(ROOT.resolve()).as_posix()
-        elif not any(flag == "-nostdinc" for flag in c_flags):
-            continue
-        else:
-            raise BuildError(f"C allocator compile read a header outside the project and pinned source: {item}")
-        headers[name] = sha256_file(path)
-    if f"{pin['archive_root']}/src/static.c" not in headers:
-        raise BuildError("C allocator dependency trace lacks its pinned translation unit")
-    normalize = lambda value: str(value).replace(str(work), "$CRABC_C_ALLOCATOR").replace(str(ROOT), "$CRABC_SOURCE")
-    return output, {
-        "implementation": "accepted C backend; native Rust promotion remains separate",
-        "upstream": dict(C_ALLOCATOR_PIN),
-        "mi_malloc_version": int(version.group(1)),
-        "member": C_ALLOCATOR_MEMBER,
-        "member_sha256": sha256_file(output),
-        "compiler": executable_identity(Path(command[0]), "pinned-image allocator C compiler"),
-        "compile_command": [normalize(item) for item in command],
-        "source_and_header_sha256": dict(sorted(headers.items())),
-    }
-
-
-AARCH64_MIMALLOC_EXTRA_HIDDEN = ("_mi_cpu_movsb_max", "_mi_cpu_stosb_max")
-
-
-def require_reviewed_hidden_list(object_path: Path, *, architecture: str = "x86_64") -> list[str]:
-    """The reviewed shared-libc local list is exactly the object's default-visibility definitions."""
-
-    reviewed = (ROOT / "libc/src/c_abi/x86_64/owned_mimalloc_hidden.list").read_text(encoding="utf-8").split()
-    if architecture == "aarch64":
-        reviewed.extend(AARCH64_MIMALLOC_EXTRA_HIDDEN)
-    elif architecture != "x86_64":
-        raise BuildError("unknown allocator architecture")
-    defined = default_visibility_definitions(object_path)
-    if defined != sorted(reviewed):
-        raise BuildError("the C allocator's default-visibility definitions differ from the reviewed hidden list")
-    return defined
-
-
-def c_allocator_target_flags() -> list[str]:
-    """The product target flags for the accepted C allocator object."""
-
-    return ["-nostdinc", "-isystem", str(ROOT / "include"), "-fPIC", "-ftls-model=initial-exec",
-            "-fstack-protector-strong", MIMALLOC_LIFECYCLE_C_FLAG, *MIMALLOC_INTERNAL_VM_C_FLAGS,
-            *MIMALLOC_FORK_GATE_C_FLAGS,
-            f"-ffile-prefix-map={ROOT}=/crabc"]
+            "native_allocator_selected": False, "bitmap_allocator_selected": True}
 
 
 def build_debug_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCATOR_BACKEND,
@@ -1138,24 +845,17 @@ def build_debug_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_
     from compat.x86_64 import native_static_source_runtime_closure as closure
     recorded_backend = parse_allocator_backend(allocator_backend)
     allocator_backend = backend_selection(allocator_backend, lifecycle_test_audit)
-    accepted_c = allocator_backend == AllocatorBackend.ACCEPTED_C
     linkage = "dynamic" if dynamic else "static"
-    feature = f"x86-owned-{linkage}-runtime" if accepted_c else f"x86-owned-{linkage}-native-shadow"
-    if lifecycle_test_audit:
-        feature += ",x86-owned-allocator-lifecycle-test-audit"
-    tools = resolve_pinned_producer_tools()
-    ar = producer_tool_path(tools, "llvm-ar")
-    nm = producer_tool_path(tools, "llvm-nm")
-    objdump = producer_tool_path(tools, "llvm-objdump")
+    feature = f"x86-owned-{linkage}-runtime"
     graph = stage / "source-runtime"
-    arguments = closure.parser().parse_args(["build", "--work", str(graph.relative_to(ROOT / ".work/x86_64")),
+    arguments = closure.parser().parse_args(["build", "--work", str(graph.relative_to(ROOT / ".work/tmp")),
                                              "--features", feature, "--relocation-model", "pic"])
-    arguments.rustc_arguments = ["--cfg", "crabc_owned_static_sysroot", "--cfg", MIMALLOC_LIFECYCLE_RUST_CFG,
+    arguments.rustc_arguments = ["--cfg", "crabc_owned_static_sysroot",
                                 "-Zmerge-functions=disabled", "--remap-path-prefix", f"{ROOT}=/crabc"]
     previous = os.environ.get("CARGO_PROFILE_DEV_OPT_LEVEL")
     os.environ["CARGO_PROFILE_DEV_OPT_LEVEL"] = "0"
     try:
-        raw = closure.build(arguments, c_allocator_flags=c_allocator_target_flags() if accepted_c else None)
+        raw = closure.build(arguments, work_root=ROOT / ".work/tmp")
     finally:
         if previous is None:
             os.environ.pop("CARGO_PROFILE_DEV_OPT_LEVEL", None)
@@ -1173,15 +873,12 @@ def collect_debug_runtime_inputs(stage: Path, graph: Path, raw: Path, *, allocat
     from compat.x86_64 import native_static_source_runtime_closure as closure
     recorded_backend = parse_allocator_backend(allocator_backend)
     allocator_backend = backend_selection(allocator_backend, lifecycle_test_audit)
-    accepted_c = allocator_backend == AllocatorBackend.ACCEPTED_C
     tools = resolve_pinned_producer_tools()
     ar = producer_tool_path(tools, "llvm-ar")
     nm = producer_tool_path(tools, "llvm-nm")
     objdump = producer_tool_path(tools, "llvm-objdump")
     receipt = json.loads((graph / "receipt.json").read_text())
-    expected_features = f"x86-owned-{'dynamic' if dynamic else 'static'}-{'runtime' if accepted_c else 'native-shadow'}"
-    if lifecycle_test_audit:
-        expected_features += ",x86-owned-allocator-lifecycle-test-audit"
+    expected_features = f"x86-owned-{'dynamic' if dynamic else 'static'}-runtime"
     if (receipt["cargo_profile"] != "dev" or receipt["target"] != TARGET or receipt["toolchain"] != PINNED_TOOLCHAIN
             or receipt["features"] != closure.normalized_features(expected_features)):
         raise BuildError("debug runtime graph has a different profile, target or backend")
@@ -1189,9 +886,8 @@ def collect_debug_runtime_inputs(stage: Path, graph: Path, raw: Path, *, allocat
     if recorded_archive["path"] != str(raw) or recorded_archive["sha256"] != sha256_file(raw):
         raise BuildError("debug runtime archive differs from its source-built graph")
     c_allocator = receipt["c_allocator"]
-    if accepted_c != (c_allocator is not None) or (
-            accepted_c and c_allocator["target_flags"] != c_allocator_target_flags()):
-        raise BuildError("debug runtime graph does not carry the product C allocator")
+    if c_allocator is not None:
+        raise BuildError("debug runtime graph carries a C allocator")
     cargo_root = graph / "cargo-target"
     core = Path(receipt["source_runtime_artifacts"]["core"]["path"])
     compiler = Path(receipt["source_runtime_artifacts"]["compiler_builtins"]["path"])
@@ -1214,10 +910,6 @@ def collect_debug_runtime_inputs(stage: Path, graph: Path, raw: Path, *, allocat
     for artifact in emitted:
         if artifact.suffix == ".rlib":
             permitted.update(run([ar, "t", str(artifact)]).decode().splitlines())
-    if c_allocator is not None:
-        if hashlib.sha256(run([ar, "p", str(raw), C_ALLOCATOR_MEMBER])).hexdigest() != c_allocator["member_sha256"]:
-            raise BuildError("debug libc C allocator member differs from its compiled object")
-        permitted.add(C_ALLOCATOR_MEMBER)
     selected = tuple(name for name in members if name not in compiler_members)
     if any(not LIBC_MEMBER.fullmatch(name) and name not in permitted for name in selected):
         raise BuildError("debug libc contains a member outside its audited source-built Cargo graph")
@@ -1275,9 +967,8 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
                          hardening_profile: NativeRuntimeProfile = NativeRuntimeProfile.COMPATIBILITY) -> dict[str, object]:
     allocator_backend = parse_allocator_backend(allocator_backend)
     if profile == "debug":
-        if allocator_backend == AllocatorBackend.BITMAP:
-            raise BuildError("bitmap allocator supports release builds only")
-        return build_debug_runtime_inputs(stage, allocator_backend=allocator_backend, lifecycle_test_audit=lifecycle_test_audit,
+        return build_debug_runtime_inputs(stage, allocator_backend=allocator_backend,
+                                          lifecycle_test_audit=lifecycle_test_audit,
                                           hardening_profile=hardening_profile)
     if profile != "release":
         raise BuildError("unknown owned runtime build profile")
@@ -1304,15 +995,9 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
     cargo_root = stage / "cargo"
     if allocator_backend not in STATIC_ALLOCATOR_BACKENDS:
         raise BuildError("unknown owned allocator backend")
-    accepted_c = allocator_backend == AllocatorBackend.ACCEPTED_C
-    c_flags = c_allocator_target_flags()
     environment = deterministic_environment()
     environment["CARGO_BUILD_JOBS"] = PRODUCER_CARGO_JOBS
     selected_feature = static_allocator_feature(recorded_backend, lifecycle_test_audit)
-    # The explicit scalar lifecycle audit mirrors the dynamic producer's
-    # development flag. It selects no allocator and exposes no pointer.
-    if lifecycle_test_audit:
-        selected_feature += ",x86-owned-allocator-lifecycle-test-audit"
     dependency_graph = allocator_dependency_graph([rustup, "run", PINNED_TOOLCHAIN, "cargo"],
                                                  selected_feature, allocator_backend, environment)
     cargo_command = [
@@ -1338,7 +1023,6 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
         "--",
         "--cfg",
         "crabc_owned_static_sysroot",
-        *([] if allocator_backend == AllocatorBackend.BITMAP else ["--cfg", MIMALLOC_LIFECYCLE_RUST_CFG]),
         "-C",
         "relocation-model=pic",
         "-C",
@@ -1356,15 +1040,10 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
     raw_libc = cargo_root / TARGET / "release" / "libc.a"
     if not raw_libc.is_file():
         raise BuildError("Cargo did not produce the x86 crabc-libc static archive")
-    allocator_object, allocator_record = (compile_c_allocator(stage / "c-allocator", c_flags, profile="release")
-                                          if accepted_c else (None, None))
-    if allocator_object is not None:
-        require_reviewed_hidden_list(allocator_object)
-    allocator_lifecycle = (owned_mimalloc_lifecycle_profile(
-        c_flags, cargo_command, allocator_object, raw_libc, llvm_nm=llvm_nm, llvm_objdump=llvm_objdump,
-    ) if allocator_object is not None else {"initialization": "owned-static-startup-before-constructors",
-                          "process_done": "same-image-fini-array-before-stdio-flush",
-                          "post_done_backing": "source-default-release-retained"})
+    allocator_lifecycle = {
+        "initialization": "owned-static-startup-before-constructors",
+        "thread_exit": "after-thread-destructors",
+    }
 
     crt_root = stage / "crt"
     run(
@@ -1400,38 +1079,16 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
         libc,
         llvm_ar=llvm_ar,
         llvm_nm=llvm_nm,
-        allocator_object=allocator_object,
         llvm_objcopy=str(objcopy["path"]),
         stock_runtime_libdir=runtime_libdir,
     )
     libc_provenance["rust_runtime_duplicate_binding_tool"] = objcopy
-    if allocator_record is None:
-        symbols = archive_defined_symbols(llvm_nm, libc)
-        if any(name.startswith(("mi_", "_mi_")) for name in symbols):
-            raise BuildError("native static archive defines C mimalloc symbols")
-        if allocator_backend == AllocatorBackend.BITMAP:
-            validate_bitmap_archive(llvm_nm, libc)
-            libc_provenance["allocator_backend"] = {
-                "implementation": "Crabc Rust bitmap allocator",
-                "upstream_sha256": sha256_file(ROOT / "crabc-allocator/PROVENANCE.md"),
-                "target_flags": [],
-            }
-            allocator_lifecycle = {"initialization": "owned-static-startup-before-constructors",
-                                   "thread_exit": "after-thread-destructors"}
-        else:
-            libc_provenance["allocator_backend"] = {
-                "implementation": ("native Rust; production-shaped selection" if recorded_backend == NATIVE_ALLOCATOR_BACKEND
-                                   else "native Rust shadow; promotion remains separate"),
-                "upstream_sha256": sha256_file(ROOT / "crabc-mimalloc/UPSTREAM.md"),
-                "target_flags": [],
-            }
-    else:
-        libc_provenance["allocator_backend"] = {
-            **allocator_record,
-            "target_flags": [flag.replace(str(ROOT), "$CRABC_SOURCE") for flag in c_flags],
-        }
-        if recorded_backend == EVIDENCE_ALLOCATOR_BACKEND:
-            libc_provenance["allocator_backend"]["pinned_c_evidence"] = allocator_record
+    validate_bitmap_archive(llvm_nm, libc)
+    libc_provenance["allocator_backend"] = {
+        "implementation": "Crabc Rust bitmap allocator",
+        "upstream_sha256": sha256_file(ROOT / "crabc-allocator/PROVENANCE.md"),
+        "target_flags": [],
+    }
     libc_provenance["dependency_graph"] = dependency_graph
     libc_provenance["allocator_lifecycle_test_audit"] = lifecycle_test_audit
     libc_provenance["allocator_backend"]["lifecycle_profile"] = allocator_lifecycle
@@ -1459,7 +1116,6 @@ def build_runtime_inputs(stage: Path, *, allocator_backend: str = DEFAULT_ALLOCA
             "--",
             "--cfg",
             "crabc_owned_static_sysroot",
-            *([] if allocator_backend == AllocatorBackend.BITMAP else ["--cfg", MIMALLOC_LIFECYCLE_RUST_CFG]),
             "-C",
             "relocation-model=pic",
             "-C",
@@ -1641,8 +1297,8 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
     allocator_backend = parse_allocator_backend(allocator_backend)
     if platform.system() != "Linux" or platform.machine() not in {"aarch64", "arm64"}:
         raise BuildError("aarch64 static sysroot requires native Linux/aarch64")
-    if allocator_backend not in (DEFAULT_ALLOCATOR_BACKEND, AllocatorBackend.BITMAP) or lifecycle_test_audit or profile != "release":
-        raise BuildError("aarch64 supports accepted C or bitmap release builds without lifecycle audit")
+    if allocator_backend != AllocatorBackend.BITMAP or lifecycle_test_audit or profile != "release":
+        raise BuildError("aarch64 supports native bitmap release builds without lifecycle audit")
     output = validate_output_path(output)
     arch = native_arch("aarch64")
     work = ROOT / ".work" / arch["work_name"]
@@ -1662,42 +1318,30 @@ def build_aarch64(output: Path, *, allocator_backend: str, lifecycle_test_audit:
         cargo_dir = stage / "cargo"
         selected_feature = static_allocator_feature(allocator_backend, lifecycle_test_audit)
         cargo = [rustup, "run", PINNED_TOOLCHAIN, "cargo", "rustc", "--locked", "-p", "crabc-libc", "--lib", "--release", "--no-default-features", "--features", selected_feature, "--target", target, "--target-dir", str(cargo_dir), *STATIC_ARCHIVE_PROFILE,
-                 "--config", f'target.{target}.rustflags=["-Ztls-model=initial-exec", "-Ctarget-feature=-outline-atomics"]', "--", "--cfg", "crabc_owned_static_sysroot", *([] if allocator_backend == AllocatorBackend.BITMAP else ["--cfg", MIMALLOC_LIFECYCLE_RUST_CFG]), "-C", "relocation-model=pic", "-C", "panic=abort", "-Ztls-model=initial-exec", "-Zmerge-functions=disabled"]
+                 "--config", f'target.{target}.rustflags=["-Ztls-model=initial-exec", "-Ctarget-feature=-outline-atomics"]', "--", "--cfg", "crabc_owned_static_sysroot", "-C", "relocation-model=pic", "-C", "panic=abort", "-Ztls-model=initial-exec", "-Zmerge-functions=disabled"]
         run(cargo, environment=environment)
         crt = stage / "crt"
         run([sys.executable, str(ROOT / "crt/build_x86_64.py"), "--architecture", "aarch64", "--hardening-profile", hardening_profile.value, "--out-dir", str(crt)], environment=environment)
         builtins = stage / "builtins/libcrabc-builtins.a"
         builtins.parent.mkdir()
         run([sys.executable, str(ROOT / "builtins/build.py"), "--output", str(builtins), "--llvm-ar", str(tools / "llvm-ar"), "--llvm-nm", str(tools / "llvm-nm"), "--llvm-readelf", "/usr/bin/readelf", "--ld-lld", "/usr/bin/mold", "--verify-reproducible"], environment=environment)
-        allocator, allocator_record = (compile_c_allocator(stage / "c-allocator", c_allocator_target_flags(), profile="release", architecture="aarch64")
-                                       if allocator_backend == AllocatorBackend.ACCEPTED_C else (None, None))
-        if allocator is not None:
-            require_reviewed_hidden_list(allocator, architecture="aarch64")
         validate_crt_profile(crt, hardening_profile)
         raw = cargo_dir / target / "release/libc.a"
         ar = str(tools / "llvm-ar")
-        lifecycle = (owned_mimalloc_lifecycle_profile(c_allocator_target_flags(), cargo, allocator, raw,
-                     llvm_nm=str(tools / "llvm-nm"), llvm_objdump=str(tools / "llvm-objdump"))
-                     if allocator is not None else {"initialization": "owned-static-startup-before-constructors",
-                                                    "thread_exit": "after-thread-destructors"})
         installed = stage / "installed"
         library = installed / "usr/lib"
         library.mkdir(parents=True)
         objcopy = executable_identity(tools / "llvm-objcopy", "pinned Rust target llvm-objcopy", within=rust_sysroot)
         libc_provenance = rebuild_libc_archive(
             raw, library / "libc.a", llvm_ar=ar, llvm_nm=str(tools / "llvm-nm"),
-            allocator_object=allocator, llvm_objcopy=str(objcopy["path"]),
+            llvm_objcopy=str(objcopy["path"]),
             stock_runtime_libdir=rust_sysroot / "lib/rustlib" / target / "lib", architecture="aarch64")
         libc_provenance["rust_runtime_duplicate_binding_tool"] = objcopy
-        if allocator_record is None:
-            validate_bitmap_archive(str(tools / "llvm-nm"), library / "libc.a")
-            libc_provenance["allocator_backend"] = {"implementation": "Crabc Rust bitmap allocator",
-                "upstream_sha256": sha256_file(ROOT / "crabc-allocator/PROVENANCE.md"), "target_flags": [],
-                "lifecycle_profile": lifecycle}
-        else:
-            libc_provenance["allocator_backend"] = {**allocator_record,
-                "target_flags": [flag.replace(str(ROOT), "$CRABC_SOURCE") for flag in c_allocator_target_flags()],
-                "lifecycle_profile": lifecycle}
+        validate_bitmap_archive(str(tools / "llvm-nm"), library / "libc.a")
+        libc_provenance["allocator_backend"] = {"implementation": "Crabc Rust bitmap allocator",
+            "upstream_sha256": sha256_file(ROOT / "crabc-allocator/PROVENANCE.md"), "target_flags": [],
+            "lifecycle_profile": {"initialization": "owned-static-startup-before-constructors",
+                                  "thread_exit": "after-thread-destructors"}}
         libc_provenance["allocator_lifecycle_test_audit"] = lifecycle_test_audit
         libc_provenance["dependency_graph"] = allocator_dependency_graph(
             cargo[:4], selected_feature, allocator_backend, environment, target=target)

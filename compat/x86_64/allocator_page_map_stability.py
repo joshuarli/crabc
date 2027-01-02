@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Judge registered-slice plateaus at drained allocator soak checkpoints."""
-
+"""Judge kernel memory, mapping and thread observations at drained checkpoints."""
 from __future__ import annotations
 
 import json
@@ -8,48 +7,27 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
+RSS_WANDER_KIB = 32 * 1024
+SOAK_SCHEMA = "crabc.owned-native-allocator-soak/kernel-v1"
 
-# Each window spans a quarter of the run. Its median excludes a brief remote
-# free backlog while retaining growth that persists across later churn. In 36
-# normal runs the median moved by at most 10.5 percent; keeping one freed block
-# in 10000 more than doubles it.
+
 def _median_twice(values: Sequence[int]) -> int:
     ordered = sorted(values)
     middle = len(ordered) // 2
     return 2 * ordered[middle] if len(ordered) % 2 else ordered[middle - 1] + ordered[middle]
 
 
-def page_map_stability(entries: Sequence[int]) -> dict[str, int | float | bool]:
-    """Keep peak counts visible and bound sustained late registered-slice growth."""
-
+def mapping_stability(entries: Sequence[int]) -> dict[str, int | float | bool]:
     if len(entries) < 8:
-        raise ValueError("PageMap stability needs at least eight drained checkpoints")
+        raise ValueError("mapping stability needs at least eight drained checkpoints")
     if any(entry <= 0 for entry in entries):
-        raise ValueError("PageMap stability needs positive registered-slice counts")
+        raise ValueError("mapping stability needs positive mapping counts")
     window = len(entries) // 4
-    first_twice = _median_twice(entries[:window])
-    last_twice = _median_twice(entries[-window:])
+    first, last = _median_twice(entries[:window]), _median_twice(entries[-window:])
     half = len(entries) // 2
-    return {
-        "first_half_max": max(entries[:half]),
-        "second_half_max": max(entries[half:]),
-        "window_checkpoints": window,
-        "first_window_median": first_twice / 2,
-        "last_window_median": last_twice / 2,
-        "exceeds_twenty_percent": last_twice * 10 > first_twice * 12,
-    }
-
-
-EXACT = {"live_threads": 1, "metadata_live": 0, "later_theaps": 0, "abandoned_pages": 0,
-         "attached_workers": 0}
-# Current RSS is -1 where the execution root mounts no /proc. Its high-water
-# records a transient peak and is reported by the probe without a growth gate.
-BOUNDED = ("page_map_entries", "page_map_submaps", "arenas", "metadata_high_water", "rss_kib")
-# A drained heap's resident memory wanders by more than ten percent, in the
-# pinned C allocator too. Over 30 seeds each, the second half's peak passed the
-# first half's by at most ten percent and 9 MiB. Leaking one block in 2000 passes
-# it by ten percent and 121 MiB or more.
-RSS_WANDER_KIB = 32 * 1024
+    return {"first_half_max": max(entries[:half]), "second_half_max": max(entries[half:]),
+            "window_checkpoints": window, "first_window_median": first / 2,
+            "last_window_median": last / 2, "exceeds_twenty_percent": last * 10 > first * 12}
 
 
 def fields(line: str) -> dict[str, str]:
@@ -57,64 +35,94 @@ def fields(line: str) -> dict[str, str]:
 
 
 def evaluate_soak_output(output: str, label: str) -> tuple[dict[str, object], list[str]]:
-    """Read one completed soak transcript without dropping its raw observations."""
-
     lines = output.splitlines()
+    if not lines or not lines[0].startswith("soak "):
+        raise ValueError(f"{label}: missing soak header")
+    summaries = [line for line in lines if line.startswith("summary ")]
+    if len(summaries) != 1:
+        raise ValueError(f"{label}: missing or duplicate summary")
     checkpoints = [fields(line) for line in lines if line.startswith("checkpoint ")]
-    record: dict[str, object] = {
-        "header": fields(lines[0]),
-        "summary": fields(next(line for line in lines if line.startswith("summary "))),
-        "checkpoints": checkpoints,
-    }
+    record: dict[str, object] = {"header": fields(lines[0]), "summary": fields(summaries[0]),
+                                 "checkpoints": checkpoints}
     failures: list[str] = []
-    if len(checkpoints) < 4:
-        failures.append(f"{label}: {len(checkpoints)} checkpoints are too few to judge growth")
+    if len(checkpoints) < 8:
+        failures.append(f"{label}: at least eight checkpoints are required")
         return record, failures
-    half = len(checkpoints) // 2
-    growth: dict[str, object] = {}
-    for key in BOUNDED:
-        if key not in checkpoints[0] or int(checkpoints[0][key]) < 0:
-            continue
-        entries = [int(point[key]) for point in checkpoints]
-        if key == "page_map_entries":
-            try:
-                plateau = page_map_stability(entries)
-            except ValueError as error:
-                failures.append(f"{label}: {error}")
-                continue
-            growth[key] = plateau
-            if plateau["exceeds_twenty_percent"]:
-                failures.append(
-                    f"{label}: {key} window median grew from {plateau['first_window_median']} "
-                    f"to {plateau['last_window_median']} across equivalent churn"
-                )
-        else:
-            first = max(entries[:half])
-            later = max(entries[half:])
-            growth[key] = {"first_half_max": first, "second_half_max": later}
-            if later > first + first // 10 + (RSS_WANDER_KIB if key == "rss_kib" else 0):
-                failures.append(f"{label}: {key} grew from {first} to {later} across equivalent churn")
+    required = ("round", "allocations", "frees", "rss_kib", "private_dirty_kib", "mappings", "threads")
+    try:
+        points = [{key: int(point[key]) for key in required} for point in checkpoints]
+    except (KeyError, ValueError) as error:
+        raise ValueError(f"{label}: missing or invalid checkpoint observation") from error
+    if any(point["rss_kib"] <= 0 or point["private_dirty_kib"] < 0 or point["threads"] != 1 for point in points):
+        failures.append(f"{label}: invalid memory or drained thread observation")
+    if any(point["allocations"] <= 0 or point["allocations"] != point["frees"] for point in points):
+        failures.append(f"{label}: checkpoint allocations were not drained")
+    try:
+        rounds = int(record["header"]["rounds"])
+        interval = int(record["header"]["checkpoint_interval"])
+        total_allocations = int(record["summary"]["allocations"])
+        total_frees = int(record["summary"]["frees"])
+        expected_rounds = list(range(interval, rounds + 1, interval)) if interval > 0 else []
+        if rounds > 0 and (not expected_rounds or expected_rounds[-1] != rounds):
+            expected_rounds.append(rounds)
+        if rounds <= 0 or interval <= 0 or [point["round"] for point in points] != expected_rounds:
+            failures.append(f"{label}: checkpoint rounds do not match the workload")
+        if total_allocations <= 0 or total_allocations != total_frees:
+            failures.append(f"{label}: summary allocations were not drained")
+    except (KeyError, ValueError) as error:
+        raise ValueError(f"{label}: malformed workload or summary") from error
+    try:
+        plateau = mapping_stability([point["mappings"] for point in points])
+    except ValueError as error:
+        failures.append(f"{label}: {error}")
+        plateau = {}
+    growth: dict[str, object] = {"mappings": plateau}
+    if plateau.get("exceeds_twenty_percent"):
+        failures.append(f"{label}: mappings window median grew from {plateau['first_window_median']} to {plateau['last_window_median']}")
+    half = len(points) // 2
+    for key in ("rss_kib", "private_dirty_kib"):
+        entries = [point[key] for point in points]
+        first, later = max(entries[:half]), max(entries[half:])
+        growth[key] = {"first_half_max": first, "second_half_max": later}
+        if later > first + first // 10 + RSS_WANDER_KIB:
+            failures.append(f"{label}: {key} grew from {first} to {later} across equivalent churn")
     record["growth"] = growth
-    for point in checkpoints:
-        for key, expected in EXACT.items():
-            if key in point and int(point[key]) != expected:
-                failures.append(f"{label}: round {point['round']} {key}={point[key]}, expected {expected}")
     return record, failures
+
+
+def read_soak_summary(path: Path) -> dict[str, object]:
+    """Read the versioned kernel evidence; reject obsolete or malformed shapes."""
+    data = json.loads(path.read_text())
+    if not isinstance(data, dict) or set(data) != {"schema", "results"} or data["schema"] != SOAK_SCHEMA:
+        raise ValueError("invalid soak evidence schema")
+    results = data["results"]
+    if not isinstance(results, dict) or not results:
+        raise ValueError("missing soak results")
+    for record in results.values():
+        if not isinstance(record, dict) or set(record) != {"header", "summary", "checkpoints", "growth"}:
+            raise ValueError("invalid soak evidence record")
+        if not isinstance(record["growth"], dict) or set(record["growth"]) != {"mappings", "rss_kib", "private_dirty_kib"}:
+            raise ValueError("invalid kernel growth evidence")
+    return results
 
 
 def main() -> None:
     work = Path(sys.argv[1])
     summary: dict[str, object] = {}
     failures: list[str] = []
-    for stdout in sorted(work.glob("soak-*.stdout")):
+    outputs = sorted(work.glob("soak-*.stdout"))
+    if not outputs:
+        raise SystemExit("native-allocator-soak: no soak transcripts")
+    for stdout in outputs:
         label = stdout.stem
         record, case_failures = evaluate_soak_output(stdout.read_text(), label)
         summary[label] = record
         failures.extend(case_failures)
-    (work / "soak-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    summary_path = work / "soak-summary.json"
+    summary_path.write_text(json.dumps({"schema": SOAK_SCHEMA, "results": summary}, indent=2, sort_keys=True) + "\n")
+    read_soak_summary(summary_path)
     for label, record in summary.items():
-        last = record["checkpoints"][-1]
-        print(f"{label}: {record['summary']} final {last}")
+        print(f"{label}: {record['summary']} final {record['checkpoints'][-1]}")
     if failures:
         raise SystemExit("native-allocator-soak: " + "; ".join(failures))
 

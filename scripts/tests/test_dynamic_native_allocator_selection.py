@@ -24,9 +24,8 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
             pass
         scratch = Path(__file__).resolve().parents[2] / '.work/tmp'
         scratch.mkdir(parents=True, exist_ok=True)
-        for backend, feature, uses_mimalloc in (
-            (builder.common.AllocatorBackend.BITMAP, 'x86-owned-dynamic-bitmap', False),
-            (builder.common.AllocatorBackend.ACCEPTED_C, 'x86-owned-dynamic-runtime', True),
+        for backend, feature in (
+            (builder.common.AllocatorBackend.BITMAP, 'x86-owned-dynamic-runtime'),
         ):
             commands = []
             def capture(command, **_):
@@ -50,7 +49,6 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
                         hardening_profile=builder.common.NativeRuntimeProfile.COMPATIBILITY)
             command = commands[0]
             self.assertEqual(command[command.index('--features') + 1], feature)
-            self.assertEqual(builder.common.MIMALLOC_LIFECYCLE_RUST_CFG in command, uses_mimalloc)
             cargo = command[:command.index('--')]
             configs = [tomllib.loads(cargo[index + 1]) for index, argument in enumerate(cargo) if argument == '--config']
             flags = next(config['target']['aarch64-unknown-linux-musl']['rustflags']
@@ -63,7 +61,8 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
     def test_aarch64_rejects_unsupported_backend_profiles_before_build(self):
         with patch('platform.system', return_value='Linux'), patch('platform.machine', return_value='aarch64'), \
              patch.object(builder.common, 'run') as run:
-            for backend, audit, profile in ((builder.common.AllocatorBackend.NATIVE, False, 'release'),
+            for backend, audit, profile in (('native', False, 'release'),
+                                            ('accepted-c', False, 'release'),
                                             (builder.common.AllocatorBackend.BITMAP, True, 'release'),
                                             (builder.common.AllocatorBackend.BITMAP, False, 'debug')):
                 with self.subTest(backend=backend, audit=audit, profile=profile):
@@ -96,7 +95,7 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
             work = Path(temporary)
             (work / 'stage').mkdir()
             with self.assertRaises(CargoCaptured):
-                builder.build_staged_payload(work / 'product', work / 'stage', allocator_backend='native')
+                builder.build_staged_payload(work / 'product', work / 'stage', allocator_backend='bitmap')
 
         # Cargo target configuration reaches dependencies; final-crate rustc
         # arguments after the separator cannot select their TLS model.
@@ -112,9 +111,10 @@ class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
 
     def test_bitmap_selection_and_mixed_providers(self):
         self.assertIn('bitmap', builder.ALLOCATOR_BACKENDS)
-        self.assertEqual(builder.dynamic_allocator_feature('bitmap', False), 'x86-owned-dynamic-bitmap')
-        self.assertEqual(builder.dynamic_allocator_feature('accepted-c', False), 'x86-owned-dynamic-runtime')
-        self.assertEqual(builder.dynamic_allocator_feature('native', False), 'x86-owned-dynamic-native-shadow')
+        self.assertEqual(builder.dynamic_allocator_feature('bitmap', False), 'x86-owned-dynamic-runtime')
+        for retired in ('accepted-c', 'native', 'native-shadow'):
+            with self.subTest(retired=retired), self.assertRaises(builder.common.BuildError):
+                builder.dynamic_allocator_feature(retired, False)
         with self.assertRaises(builder.common.BuildError):
             builder.dynamic_allocator_feature('bitmap', True)
         for definitions in ({'_RNvcrabc_mimalloc'}, {'mi_malloc'}, {'malloc'},

@@ -3,7 +3,9 @@
 ## Purpose and boundary
 
 This page describes both Lua source-build lanes. The AArch64 lane
-(`./scripts/dev.sh lua`) is paused; the native x86-64 lanes are active.
+(`./scripts/dev.sh lua`) is paused: its legacy `scripts/build_owned_sysroot.py`
+predates the bitmap allocator and produces no supported product. The native
+x86-64 lanes are active.
 
 The Lua 5.4.8 gate proves that a nontrivial upstream C application
 graph can compile, link, extend dynamically, and run through the installed
@@ -13,8 +15,8 @@ Linux/AArch64 crabc sysroot. Its canonical command is:
 ./scripts/dev.sh lua
 ```
 
-The command first builds and proves `target/crabc-sysroot/`, then builds Lua
-with `target/crabc-sysroot/bin/crabc-cc`. The installed driver owns the target
+The legacy command was intended to build and prove `target/crabc-sysroot/`,
+then build Lua with `target/crabc-sysroot/bin/crabc-cc`. The installed driver owns the target
 include directories, CRT objects, default C library/helper archive, linker,
 and canonical interpreter path. It does not borrow musl CRT objects, GCC
 `crtbegin`/`crtend`, `libgcc`, compiler-rt, `libatomic`, or `libssp`.
@@ -29,7 +31,7 @@ The target-runtime purity boundary is deliberately split:
 | Claim | Meaning |
 | --- | --- |
 | CRT/sysroot purity | The Rust CRT, builtins archive, installed runtime inputs, driver, and final Lua links are owned and audited. |
-| Complete target-runtime purity | Blocked by the native allocator while `libmimalloc-sys` is the libc allocator backend. The report records this rather than calling the complete runtime pure. |
+| Complete target-runtime purity | Derived from source, dependency, provenance, artifact and link audits; missing proof is not a pass. |
 
 `compat/reports/sysroot/latest.json` and the installed
 `share/crabc/purity.json` are the machine-readable records. See

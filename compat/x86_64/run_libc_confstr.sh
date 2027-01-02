@@ -183,7 +183,7 @@ if grep -Eq '[[:space:]](snprintf|memcpy|memmove|memset|strcpy|strncpy|strlen|ma
     "$candidate_symbols"; then
     fail "candidate retained an unselected text or allocator dependency"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|alloc::|__rust_' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|alloc::|__rust_' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an allocator or unowned runtime dependency"
 fi

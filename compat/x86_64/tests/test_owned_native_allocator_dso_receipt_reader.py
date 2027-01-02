@@ -151,19 +151,15 @@ class OwnedNativeAllocatorDsoReceiptReaderTests(unittest.TestCase):
 
     def test_matching_backend_labels_cannot_replace_allocator_source_proof(self) -> None:
         variants = [
-            ("accepted-c", {"accepted_allocator": None}, "accepted allocator source"),
-            ("accepted-c", {"accepted_allocator": {"name": "unreviewed"}}, "accepted allocator source"),
-            ("native-shadow", {"native_allocator": None}, "native allocator source"),
-            ("native", {"native_allocator": None}, "native allocator source"),
-            ("native-shadow", {"native_allocator": {
-                "path": "crabc-mimalloc/UPSTREAM.md", "sha256": "0" * 64}}, "native allocator source"),
-            ("native", {"native_allocator": {
-                "path": "crabc-mimalloc/UPSTREAM.md", "sha256": "0" * 64}}, "native allocator source"),
+            ("bitmap", {"native_allocator": None}, "native allocator source"),
+            ("bitmap", {"native_allocator": {"path": "crabc-allocator/PROVENANCE.md", "sha256": "0" * 64}}, "native allocator source"),
+            ("bitmap", {"native_allocator": {"path": "wrong/PROVENANCE.md", "sha256": "0" * 64}}, "native allocator source"),
+            ("accepted-c", {"native_allocator": None}, "unsupported installed allocator backend"),
         ]
         for backend, identity, reason in variants:
             with self.subTest(backend=backend, identity=identity), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
-                upstream = root / "crabc-mimalloc/UPSTREAM.md"
+                upstream = root / "crabc-allocator/PROVENANCE.md"
                 upstream.parent.mkdir()
                 upstream.write_bytes(b"reviewed source")
                 latest = shared.receipt_directory(root, reader.RUNNER)

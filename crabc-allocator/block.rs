@@ -19,6 +19,8 @@ pub(crate) const EINVAL: i32 = 22;
 
 /// Every block ends with a `Trailer`, and knows the size that was asked for.
 const IS_CHECKED: bool = cfg!(any(bun_debug, bun_asan));
+/// The size from which a block that grows gets room to grow further.
+const RESERVE_FROM: usize = 1 << 20;
 const TRAILER: usize = if IS_CHECKED { size_of::<Trailer>() } else { 0 };
 const UNINITIALIZED: u8 = 0xd0;
 const SLACK: u8 = 0xde;
@@ -369,15 +371,48 @@ unsafe fn reallocate_slowly(
         } else {
             found.size
         };
-        let stays = address & (align - 1) == 0
-            && ptr::eq(found.page.heap(), heap.unwrap_or(&MAIN))
-            && shard_of_started_thread(found.page.heap())
-                .is_some_and(|shard| resize(shard, address, found, size));
-        if stays {
-            at(address)
-        } else {
-            relocate(block, size, heap, align, old_size)
+        let roomy = growth_reserve(found.size, size);
+        let may_stay =
+            address & (align - 1) == 0 && ptr::eq(found.page.heap(), heap.unwrap_or(&MAIN));
+        if may_stay
+            && let Some(shard) = shard_of_started_thread(found.page.heap())
+            && (roomy.is_some_and(|roomy| resize(shard, address, found, roomy))
+                || resize(shard, address, found, size))
+        {
+            return at(address);
         }
+        if let Some(roomy) = roomy {
+            // Without the reserve there is another try, so this one reports nothing.
+            let new = allocate_slowly(roomy, false, heap, align, |_, _, _, _| ptr::null_mut());
+            if !new.is_null() {
+                replace(block, new, old_size);
+                return new;
+            }
+        }
+        relocate(block, size, heap, align, old_size)
+    }
+}
+
+/// What to ask for when a large block of `old` bytes grows to `size`: a quarter more.
+///
+/// A buffer that grows in small steps would otherwise be copied at every step that finds the
+/// memory after it taken. Nobody touched the reserve, so it holds no pages.
+fn growth_reserve(old: usize, size: usize) -> Option<usize> {
+    // A checked block ends where the caller asked, and could not tell the reserve from the block.
+    (!IS_CHECKED && old >= RESERVE_FROM && size > old)
+        .then(|| size.checked_add(size / 4))
+        .flatten()
+}
+
+/// Copies `size` bytes to `new` and frees `old`.
+///
+/// # Safety
+/// Both blocks must be live, the caller's, and have that many bytes.
+unsafe fn replace(old: *mut c_void, new: *mut c_void, size: usize) {
+    // SAFETY: caller contract.
+    unsafe {
+        ptr::copy_nonoverlapping(at::<u8>(old.addr()), new.cast(), size);
+        free(old);
     }
 }
 
@@ -392,10 +427,7 @@ unsafe fn relocate(
     let new = allocate::<false>(heap, size, align);
     if !new.is_null() {
         // SAFETY: both blocks are live and have that many bytes, and the caller gives up the old one.
-        unsafe {
-            ptr::copy_nonoverlapping(at::<u8>(block.addr()), new.cast(), size.min(old_size));
-            free(block);
-        }
+        unsafe { replace(block, new, size.min(old_size)) };
     }
     new
 }

@@ -418,7 +418,7 @@ fi
 if grep -Eq '[[:space:]]\.plt([.[:space:]]|$)' "$candidate_sections"; then
     fail "archive-free candidate retains a PLT"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|malloc|calloc|realloc|free|memcpy|memset|strcmp|strlen' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|malloc|calloc|realloc|free|memcpy|memset|strcmp|strlen' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "archive-free candidate selects an unowned runtime or byte-string dependency"
 fi

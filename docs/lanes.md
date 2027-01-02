@@ -238,11 +238,8 @@ memory safety, ABI/errno/TLS/cancellation semantics and hardening remain binding
 Keep one owner for process-global state, thin C ABI adaptation and direct native
 syscall/vDSO paths; implement the simplest complete behavior before tuning it.
 
-The pinned C mimalloc v3.5.0 backend remains selected. Its crabc glue is open
-for feature integration and correctness fixes backed by focused behavior tests;
-an R1–R4 failure is no longer required to start that work. Upstream C source
-stays unedited. The Rust allocator port and its harness are open under
-the [allocator section](roadmap.md#allocator-xsh-first-asterinas-aware).
+The owned products select the Rust `crabc-allocator` bitmap backend. Its C
+ABI glue remains subject to the runtime's correctness and safety gates.
 
 During feature implementation, fill useful available slots within the actual
 harness limits. During closeout, assign only demonstrated remaining blockers,

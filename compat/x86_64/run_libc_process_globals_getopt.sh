@@ -172,7 +172,7 @@ for symbol in __optpos __optreset __posix_getopt __progname __progname_full \
 done
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocations" ||
     fail "archive getopt errno path lacks an initial-TLS TPOFF relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi
@@ -220,7 +220,7 @@ if grep -Eq 'R_X86_64_(GLOB_DAT|JUMP_SLOT)|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(6
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains a dynamic relocation or TLS model"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi

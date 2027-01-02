@@ -15,29 +15,22 @@ bench = false
 
 [features]
 default = []
-# Private Linux/x86-64 selection of the C mimalloc wrapper. The product
-# builders compile and link pinned upstream mimalloc v3.5.0 for it; keeping
-# this opt-in leaves the selected-static artifacts free of allocator imports.
-x86-allocator-runtime = []
+# Private Linux/x86-64 selection of the native Crabc allocator and its C ABI
+# wrapper.  The owned runtime closures link the pure-Rust bitmap allocator.
+x86-allocator-runtime = ["dep:crabc-allocator"]
 # A separate opt-in allocation-client leaf keeps strdup/strndup out of the
 # completed allocator-wrapper object's exact public surface. It reuses only
 # that feature's private wrapper/backend boundary and does not select a wider
 # string or allocator runtime.
 x86-allocator-string-duplication = ["x86-allocator-runtime"]
-# The owned-static runtime composition is intentionally a new aggregate, not
-# a widening of either existing allocator feature.  It combines the
-# accepted C backend and its independently audited observation/string clients
-# with the environment-mutation/direct-exec composition, selected directory
-# clients, caller-owned Linux file handles, and legacy temporary-name clients
-# needed by one foreign-free static final link. The support modules themselves
-# remain gated here so default and older private fixture archives keep their
-# exact contracts.
-x86-owned-static-runtime = ["x86-owned-static-runtime-core"]
-# Static qualification only. The installed product keeps its selected backend.
-owned-bitmap-allocator = ["x86-owned-static-runtime-core", "dep:crabc-allocator"]
-x86-owned-dynamic-bitmap = ["owned-bitmap-allocator"]
-# Owned C runtime source closure shared by the private composition gates.
-x86-owned-static-runtime-core = [
+# The owned-static runtime composition combines the native allocator and its
+# independently audited observation/string clients with the
+# environment-mutation/direct-exec composition, selected directory clients,
+# caller-owned Linux file handles, and legacy temporary-name clients needed by
+# one foreign-free static final link. The support modules themselves remain
+# gated here so default and older private fixture archives keep their exact
+# contracts.
+x86-owned-static-runtime = [
     "x86-allocator-runtime",
     "x86-allocator-observability",
     "x86-allocator-string-duplication",
@@ -51,20 +44,6 @@ x86-owned-static-runtime-core = [
 # Share the owned leaf roster; process linkage is selected independently in
 # the target root. This does not select the static startup or TLS owner.
 x86-owned-dynamic-runtime = ["x86-owned-static-runtime"]
-# Explicit native products repeat only the fixed backend-neutral leaf edges.
-# The selection regression keeps these leaves equivalent to the C aggregate;
-# allocator client capabilities are shared through target-local build.rs cfgs.
-x86-owned-static-native-shadow = [
-    "native-mimalloc-shadow",
-    "x86-resolver-runtime",
-    "dep:rand_pcg",
-    "dep:sha-crypt",
-]
-x86-owned-dynamic-native-shadow = ["x86-owned-static-native-shadow"]
-# Scalar initialization/finalization phase for installed C/native differential
-# fixtures and, with the native backend, scalar worker-owner state. No
-# callbacks, allocator pointers, or default product selection.
-x86-owned-allocator-lifecycle-test-audit = ["crabc-mimalloc?/native-runtime-test-audit"]
 # Legacy C temporary-name generation returns an allocator-owned pathname from
 # tempnam while tmpnam retains its source-compatible static-buffer path. Keep
 # both opt-in over the already audited strdup client so the default archive
@@ -109,30 +88,9 @@ x86-signal-reporting = []
 # acquisition/release extension opt-in so the frozen selected-static archive
 # does not silently acquire synchronization entry points.
 x86-pthread-spin-operations = []
-# Selects the bounded Rust ticket-zero allocator as a nondefault shadow
-# backend. The C mimalloc backend remains the default; this feature has no
-# runtime selection or fallback. On x86 this
-# additionally selects the private engine dependency; the target-local source
-# root rejects use without the owned static runtime and rejects the dynamic
-# product unless its explicit dynamic native-owner feature is selected.
-native-mimalloc-shadow = ["dep:crabc-mimalloc"]
-# Test-only x86 native-worker lifecycle observation. The bridge stays absent
-# from ordinary selected-native archives and exposes no public C ABI.
-native-mimalloc-shadow-test-audit = [
-    "native-mimalloc-shadow",
-    "crabc-mimalloc/native-runtime-test-audit",
-]
-# Private normal-main process-finalization order check. This is limited to
-# the selected owned-static fixture and stays absent from ordinary native
-# shadow archives.
-native-mimalloc-shadow-process-done-exit-test-audit = [
-    "native-mimalloc-shadow-test-audit",
-]
-
 [target.'cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64"), target_endian = "little"))'.dependencies]
 crabc-core = { path = "../crabc-core", optional = true }
 crabc-allocator = { path = "../crabc-allocator", optional = true }
-crabc-mimalloc = { path = "../crabc-mimalloc", optional = true }
 rand_pcg = { version = "=0.10.2", default-features = false, optional = true }
 sha-crypt = { version = "=0.6.0", default-features = false, optional = true }
 
@@ -175,126 +133,36 @@ name = "allocator_observability"
 path = "../tests/allocator_observability.rs"
 
 
-[[test]]
-name = "native_mimalloc_shadow_abi"
-path = "../tests/native_mimalloc_shadow_abi.rs"
 
 
-[[test]]
-name = "native_mimalloc_owner_exit"
-path = "../tests/native_mimalloc_owner_exit.rs"
 
-[[test]]
-name = "native_mimalloc_retired_owner_exit"
-path = "../tests/native_mimalloc_retired_owner_exit.rs"
 
-[[test]]
-name = "native_mimalloc_two_owner_exit"
-path = "../tests/native_mimalloc_two_owner_exit.rs"
 
-[[test]]
-name = "native_mimalloc_three_owner_exit"
-path = "../tests/native_mimalloc_three_owner_exit.rs"
 
-[[test]]
-name = "native_mimalloc_post_exit_split_releaser"
-path = "../tests/native_mimalloc_post_exit_split_releaser.rs"
 
-[[test]]
-name = "native_mimalloc_aggregate_reclaim"
-path = "../tests/native_mimalloc_aggregate_reclaim.rs"
 
-[[test]]
-name = "native_mimalloc_owner_exit_realloc"
-path = "../tests/native_mimalloc_owner_exit_realloc.rs"
 
-[[test]]
-name = "native_mimalloc_post_exit_concurrent_realloc"
-path = "../tests/native_mimalloc_post_exit_concurrent_realloc.rs"
 
-[[test]]
-name = "native_mimalloc_live_remote_free"
-path = "../tests/native_mimalloc_live_remote_free.rs"
 
-[[test]]
-name = "native_mimalloc_live_remote_from_parked_worker"
-path = "../tests/native_mimalloc_live_remote_from_parked_worker.rs"
 
-[[test]]
-name = "native_mimalloc_source_published_exit"
-path = "../tests/native_mimalloc_source_published_exit.rs"
 
-[[test]]
-name = "native_mimalloc_source_published_live_owner_exit"
-path = "../tests/native_mimalloc_source_published_live_owner_exit.rs"
 
-[[test]]
-name = "native_mimalloc_post_exit_source_published_successor"
-path = "../tests/native_mimalloc_post_exit_source_published_successor.rs"
 
-[[test]]
-name = "native_mimalloc_post_exit_source_published_all_free_proof"
-path = "../tests/native_mimalloc_post_exit_source_published_all_free_proof.rs"
 
-[[test]]
-name = "native_mimalloc_two_live_remote_owners"
-path = "../tests/native_mimalloc_two_live_remote_owners.rs"
 
-[[test]]
-name = "native_mimalloc_initial_post_exit_free"
-path = "../tests/native_mimalloc_initial_post_exit_free.rs"
 
-[[test]]
-name = "native_mimalloc_initial_remote_free"
-path = "../tests/native_mimalloc_initial_remote_free.rs"
 
-[[test]]
-name = "native_mimalloc_parallel_local_workers"
-path = "../tests/native_mimalloc_parallel_local_workers.rs"
 
-[[test]]
-name = "native_mimalloc_cabi_local_worker_scaling"
-path = "../tests/native_mimalloc_cabi_local_worker_scaling.rs"
 
-[[test]]
-name = "native_mimalloc_concurrent_session_start"
-path = "../tests/native_mimalloc_concurrent_session_start.rs"
 
-[[test]]
-name = "native_mimalloc_many_local_allocations"
-path = "../tests/native_mimalloc_many_local_allocations.rs"
 
-[[test]]
-name = "native_mimalloc_initial_live_local_worker"
-path = "../tests/native_mimalloc_initial_live_local_worker.rs"
 
-[[test]]
-name = "native_mimalloc_initial_live_owner_exit"
-path = "../tests/native_mimalloc_initial_live_owner_exit.rs"
 
-[[test]]
-name = "native_mimalloc_initial_free_while_owner_exit"
-path = "../tests/native_mimalloc_initial_free_while_owner_exit.rs"
 
-[[test]]
-name = "native_mimalloc_initial_live_parallel_workers"
-path = "../tests/native_mimalloc_initial_live_parallel_workers.rs"
 
-[[test]]
-name = "native_mimalloc_many_owner_exit_allocations"
-path = "../tests/native_mimalloc_many_owner_exit_allocations.rs"
 
-[[test]]
-name = "native_mimalloc_concurrent_post_exit_release"
-path = "../tests/native_mimalloc_concurrent_post_exit_release.rs"
 
-[[test]]
-name = "native_mimalloc_concurrent_owner_exit"
-path = "../tests/native_mimalloc_concurrent_owner_exit.rs"
 
-[[test]]
-name = "native_mimalloc_live_remote_owner_exit"
-path = "../tests/native_mimalloc_live_remote_owner_exit.rs"
 
 
 [[test]]

@@ -65,7 +65,7 @@ assert_static_closure() {
         "$headers_path" "$relocs_path" "$symbols_path" "$disassembly_path"; then
         fail "${label} unexpectedly selects TLS"
     fi
-    if grep -Eq 'crabc_core|mimalloc|sha_crypt|__errno_location' \
+    if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|__errno_location' \
         "$symbols_path" "$disassembly_path"; then
         fail "${label} selects an unowned runtime dependency"
     fi

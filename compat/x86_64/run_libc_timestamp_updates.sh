@@ -159,7 +159,7 @@ for symbol in __errno_location __crabc_x86_static_tls_bootstrap __libc_start_mai
 done
 grep -Eq "[[:space:]]W[[:space:]]futimesat$" "$archive_symbols" ||
     fail "futimesat is not a weak archive alias"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi
@@ -195,7 +195,7 @@ if grep -Eq 'R_X86_64_(GLOB_DAT|JUMP_SLOT)' "$candidate_relocations" ||
         "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains a dynamic relocation or TLS model"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$candidate_symbols" "$candidate_disassembly"; then
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi
 

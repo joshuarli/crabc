@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
 # Native Linux/x86-64 opt-in crabc-libc C-string-duplication evidence.
 #
-# This is deliberately a mixed-runtime differential. The candidate owns only
-# strdup/strndup plus the existing allocator wrapper, errno owner, and bundled
-# mimalloc object. Pinned musl supplies startup/process primitives that remain
-# outside the staged x86 runtime, but its duplicate and allocator objects must
-# never enter the candidate link.
+# Pinned musl supplies the reference only; the candidate is the source-sealed owned
+# static product with the bitmap allocator and its own startup.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/source_runtime_libc.sh"
 
@@ -23,22 +20,6 @@ require_tool() {
     command -v "$1" >/dev/null 2>&1 || fail "requires $1"
 }
 
-archive_member_for_symbol() {
-    local archive_path="$1"
-    local symbol="$2"
-
-    nm -A --defined-only "$archive_path" |
-        awk -v symbol="$symbol" '
-            $NF == symbol {
-                member = $1
-                sub(/^.*\.a:/, "", member)
-                sub(/:.*$/, "", member)
-                print member
-            }
-        ' |
-        sort -u
-}
-
 [ "$(uname -s)" = Linux ] || fail "requires native Linux"
 case "$(uname -m)" in
     x86_64|amd64) ;;
@@ -53,9 +34,8 @@ bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
 
 work_dir="$(mktemp -d "${TMPDIR:?}/crabc-x86-64-libc-allocator-string-duplication.XXXXXX")"
 trap 'rm -rf -- "$work_dir"' EXIT
-target_dir="$work_dir/cargo-target"
-full_archive="$target_dir/x86_64-unknown-linux-musl/debug/libc.a"
-selected_archive="$work_dir/libcrabc-allocator-string-duplication.a"
+product="$work_dir/static-product"
+archive="$product/usr/lib/libc.a"
 reference="$work_dir/pinned-musl-string-duplication-reference"
 candidate="$work_dir/crabc-string-duplication-candidate"
 header_trace="$work_dir/header-trace"
@@ -82,77 +62,38 @@ done
 env -i LC_ALL=C TZ=UTC "$reference" \
     || fail "pinned-musl string-duplication reference failed"
 
-build_source_runtime_libc "$target_dir/x86_64-unknown-linux-musl/debug/libc.a" \
-    --features x86-allocator-string-duplication
-[ -f "$full_archive" ] || fail "cargo did not emit the opt-in x86 libc archive"
-
-mapfile -t strdup_members < <(
-    archive_member_for_symbol "$full_archive" \
-        strdup
-)
-mapfile -t strndup_members < <(archive_member_for_symbol "$full_archive" strndup)
-mapfile -t allocator_members < <(
-    archive_member_for_symbol "$full_archive" free
-)
-mapfile -t errno_members < <(archive_member_for_symbol "$full_archive" __errno_location)
-mapfile -t backend_members < <(ar t "$full_archive" | grep -- '-static\.o$')
-[ "${#strdup_members[@]}" -eq 1 ] \
-    || fail "string-duplication provider must have exactly one crate object owner"
-[ "${#strndup_members[@]}" -eq 1 ] \
-    || fail "each duplication entry must have exactly one crate object owner"
-[ "${strdup_members[0]}" = "${strndup_members[0]}" ] \
-    || fail "strdup and strndup must share one object owner"
-[ "${#allocator_members[@]}" -eq 1 ] \
-    || fail "allocator wrapper must have exactly one crate object owner"
-[ "${#errno_members[@]}" -eq 1 ] \
-    || fail "errno must have exactly one crate object owner"
-[ "${#backend_members[@]}" -eq 1 ] \
-    || fail "allocator backend must have exactly one bundled static object"
-[ "${strdup_members[0]}" != "${allocator_members[0]}" ] \
-    || fail "string duplication and allocation wrapper unexpectedly share one object"
-[ "${strdup_members[0]}" != "${errno_members[0]}" ] \
-    || fail "string duplication and errno ownership unexpectedly share one object"
-
-mapfile -t private_members < <(
-    private_member_owners "$full_archive" "${strdup_members[0]}" "${allocator_members[0]}" \
-        "${errno_members[0]}" "${backend_members[0]}"
-)
-mkdir "$work_dir/selected-members"
-(
-    cd "$work_dir/selected-members"
-    ar x "$full_archive" "${strdup_members[0]}" "${allocator_members[0]}" \
-        "${errno_members[0]}" "${backend_members[0]}" "${private_members[@]}"
-    ar crs "$selected_archive" "${strdup_members[0]}" \
-        "${allocator_members[0]}" "${errno_members[0]}" "${backend_members[0]}" "${private_members[@]}"
-)
-
-mapfile -t duplication_symbols < <(
-    nm -g --defined-only --format=posix \
-        "$work_dir/selected-members/${strdup_members[0]}" |
-        awk '$2 ~ /^[TW]$/ && $1 !~ /^_R/ { print $1 }' | sort -u
-)
-expected_duplication_symbols=(
-    strdup
-    strndup
-)
-if [ "${duplication_symbols[*]}" != "${expected_duplication_symbols[*]}" ]; then
-    printf 'expected: %s\nactual:   %s\n' "${expected_duplication_symbols[*]}" \
-        "${duplication_symbols[*]}" >&2
-    fail "string-duplication export surface drifted"
-fi
-for symbol in mi_malloc_aligned mi_free; do
-    nm -g --defined-only "$work_dir/selected-members/${backend_members[0]}" |
-        grep -E "[[:space:]][TW][[:space:]]${symbol}$" >/dev/null \
-        || fail "bundled AArch64-equivalent backend lacks $symbol"
+# Verify that the owned product's Cargo closure really selects this client.
+python3 -B - "$ROOT_DIR/libc/Cargo.toml" <<'PYFEATURE'
+import sys, tomllib
+with open(sys.argv[1], "rb") as stream:
+    features = tomllib.load(stream)["features"]
+assert "x86-allocator-string-duplication" in features["x86-owned-static-runtime"]
+PYFEATURE
+python3 -B "$ROOT_DIR/scripts/build_x86_64_owned_sysroot.py" --output "$product" >"$work_dir/build.log"
+PYTHONPATH="$ROOT_DIR/compat/x86_64" python3 -B -c \
+    'import sys; from pathlib import Path; import owned_posix_product_evidence as p; p._validate_static_product(Path(sys.argv[1]))' "$product"
+nm -A --defined-only "$archive" >"$work_dir/archive-symbols"
+for symbol in strdup strndup malloc free; do
+    grep -Eq "[[:space:]][TW][[:space:]]${symbol}$" "$work_dir/archive-symbols" \
+        || fail "owned archive lacks $symbol"
 done
+readelf --symbols --wide "$archive" >"$work_dir/archive-elf-symbols"
+for symbol in strdup strndup; do
+    awk -v symbol="$symbol" '$4 == "FUNC" && $5 == "GLOBAL" && $8 == symbol { found = 1 }
+        END { exit(found ? 0 : 1) }' "$work_dir/archive-elf-symbols" \
+        || fail "owned archive $symbol is not a strong global function"
+done
+awk '$4 == "FUNC" && $5 == "WEAK" && $8 == "malloc" { found = 1 }
+     END { exit(found ? 0 : 1) }' "$work_dir/archive-elf-symbols" \
+    || fail "owned archive malloc lost its weak binding"
+"$product/bin/crabc-cc" -std=c11 -D_GNU_SOURCE -fno-builtin -fno-stack-protector \
+    -c compat/x86_64/libc_allocator_string_duplication_probe.c -o "$work_dir/probe.o"
+mold -static --no-dynamic-linker --no-undefined --eh-frame-hdr --gc-sections \
+    -z relro -z now -e _start -Map "$link_map" \
+    "$product/usr/lib/crt1.o" "$product/usr/lib/crti.o" "$work_dir/probe.o" \
+    "$archive" "$product/usr/lib/libcrabc-builtins.a" "$product/usr/lib/crtn.o" -o "$candidate"
 
-"$ORACLE_CC" -std=c11 -D_GNU_SOURCE \
-    -I"$ROOT_DIR/include" \
-    -static -fno-pie -no-pie -fno-builtin -fno-stack-protector \
-    -Wl,-Map,"$link_map" compat/x86_64/libc_allocator_string_duplication_probe.c \
-    "$selected_archive" -o "$candidate"
-
-linked_symbols "$candidate" "$selected_archive" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
@@ -162,20 +103,11 @@ for symbol in strdup strndup malloc free; do
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" \
         || fail "candidate lacks crabc string-duplication symbol $symbol"
 done
-for symbol in strdup strndup; do
-    awk -v symbol="$symbol" \
-        '$4 == "FUNC" && $5 == "GLOBAL" && $8 == symbol { found = 1 }
-         END { exit(found ? 0 : 1) }' "$candidate_symbols" \
-        || fail "candidate $symbol is not a strong global function"
-done
-awk '$4 == "FUNC" && $5 == "WEAK" && $8 == "malloc" { found = 1 }
-     END { exit(found ? 0 : 1) }' "$candidate_symbols" \
-    || fail "candidate malloc lost the AArch64 weak binding"
 if grep -Eq 'libc\.a\((strdup|strndup|aligned_alloc|calloc|free|malloc|memalign|posix_memalign|realloc|reallocarray|valloc)\.lo\)' \
     "$link_map"; then
     fail "candidate selected a pinned-musl duplication or allocator implementation"
 fi
-if awk -v allow="$TOOLCHAIN_LOCAL_UNDEFINED" '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && index(" " allow " ", " " $8 " ") > 0) { print }' "$candidate_symbols" | grep . >/dev/null; then
+if awk -v allow="$TOOLCHAIN_LOCAL_UNDEFINED" '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && (index(" " allow " ", " " $8 " ") > 0 || $8 == "_PROCEDURE_LINKAGE_TABLE_" || $8 == "__rela_iplt_start" || $8 == "__rela_iplt_end")) { print }' "$candidate_symbols" | grep . >/dev/null; then
     fail "candidate has unresolved symbols"
 fi
 if grep -Eq 'Requesting program interpreter|INTERP|NEEDED' \

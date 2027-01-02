@@ -204,7 +204,7 @@ for unselected in aio_cancel aio_fsync aio_read aio_return aio_suspend aio_write
         fail "archive-free candidate accidentally selects ${unselected}"
     fi
 done
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "archive-free candidate selects an unowned runtime dependency"
 fi

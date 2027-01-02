@@ -76,7 +76,7 @@ another distribution, install the same packages and run the remaining steps of
 scripts/lanes/rust-check.sh
 python3 compat/x86_64/validate_parity_ledger.py
 ./scripts/dev-x86_64.sh owned-exit-gate
-./scripts/dev-x86_64.sh mimalloc-secure-environment
+./scripts/dev-x86_64.sh owned-allocator-startup-errno
 ```
 
 [AGENTS.md](../AGENTS.md#commands) lists the focused commands, and

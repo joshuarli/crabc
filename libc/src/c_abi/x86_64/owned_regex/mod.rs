@@ -31,7 +31,7 @@ use core::ffi::c_void;
 
 // The TRE compiler and matcher allocate every compiled record and temporary
 // queue through the C ABI. These opaque tails deliberately keep LLVM from
-// resolving an `extern` call to this crate's known mimalloc wrapper before the
+// resolving an `extern` call to this crate's known allocator wrapper before the
 // ELF lookup boundary. They follow the interposition-preserving allocation
 // thunks in `owned_static_stdio.rs` and `directory_streams.rs`: an executable
 // may replace malloc/calloc/realloc/free, and allocation plus release must

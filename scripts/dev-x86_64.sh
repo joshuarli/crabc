@@ -458,8 +458,8 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-error-reporting  qualify owned perror and err(3) reporting against musl
   owned-static-replacement [STATIC_SYSROOT]  link application replacements of libc functions through the installed static archive against musl
   owned-stdio-allocator-interposition [DYNAMIC_SYSROOT]  qualify dynamic FILE allocation ownership against musl
-  mimalloc-secure-environment  test allocator options under secure execution
-  owned-mimalloc-startup-errno [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify allocator lifecycle and successful-call errno preservation against musl
+  owned-allocator-startup-errno [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify allocator lifecycle and successful-call errno preservation against musl
+  owned-allocator-lazy-init --static-sysroot STATIC_SYSROOT DYNAMIC_SYSROOT  exercise first use, exhaustion and recovery against musl
   owned-signal-handler-fork  qualify early worker signal delivery and fork against musl
   owned-c-allocation-interposition [DYNAMIC_SYSROOT]  qualify caller and passwd allocation ownership against musl
   owned-io-cancellation  qualify installed syscall cancellation and FILE cleanup
@@ -543,7 +543,6 @@ Native Linux/x86-64 staged-foundation evidence commands:
   consumer-rust-std-lto-vendor OUTPUT  vendor the frozen Rust std/LTO fixtures' locked crates (network)
   consumer-rust-std-lto run|validate ...  run or reread the consumer.rust-std-lto gate through installed owned products
   libc-pthread-create-join-tls  run the static x86 crabc-libc private create/exit/join TLS slice
-  libc-native-mimalloc-shadow-pthread-teardown  run selected-native x86 worker attach/teardown evidence
   libc-pthread-identity  run the static x86 crabc-libc pthread/C11 identity alias slice
   libc-c11-lifecycle  run the static x86 crabc-libc bounded C11 lifecycle slice
   libc-c11-plain-sync  run the static x86 crabc-libc C11 plain synchronization slice
@@ -594,7 +593,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-mktemp  run the static x86 crabc-libc historical mktemp slice
   libc-temporary-objects  compare x86 temporary-object creation with pinned musl
   libc-temporary-names  run the opt-in static x86 tmpnam/tempnam slice
-  libc-posix-spawn-file-actions  run the opt-in mixed-runtime x86 spawn file-actions lifecycle
+  libc-posix-spawn-file-actions  run the owned x86 spawn file-actions lifecycle
   libc-process-exec  run the opt-in x86 process-image replacement slice
   libc-process-context  run the static x86 crabc-libc selected process-context slice
   libc-environment  run the static x86 crabc-libc environment-mutation slice
@@ -634,7 +633,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   libc-memfd-create  run the static x86 crabc-libc memfd_create slice
   libc-allocator-runtime  run the opt-in mixed-runtime crabc-libc allocator wrapper slice
   libc-allocator-basic-runtime-v1  run the private real-runtime x86 allocator-basic composition
-  libc-allocator-string-duplication  run the opt-in mixed-runtime crabc-libc strdup/strndup slice
+  libc-allocator-string-duplication  run the owned crabc-libc strdup/strndup slice
   libc-scandir  run the opt-in mixed-runtime crabc-libc scandir slice
   libc-allocator-observability  run the complete x86 malloc_usable_size capability slice
   libc-alloca  verify the static x86 musl-compatible alloca builtin boundary
@@ -5252,10 +5251,6 @@ run_libc_pthread_create_join_tls_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_pthread_create_join_tls.sh
 }
 
-run_libc_native_mimalloc_shadow_pthread_teardown_probe() {
-    run_in_container bash /workspace/compat/x86_64/run_libc_native_mimalloc_shadow_pthread_teardown.sh
-}
-
 run_libc_pthread_identity_probe() {
     run_in_container bash /workspace/compat/x86_64/run_libc_pthread_identity.sh
 }
@@ -6308,7 +6303,6 @@ case "$command" in
         ensure_image
         run_in_container python3 /workspace/compat/x86_64/generate_c_abi_evidence_matrix.py --run-family "$1"
         ;;
-    libc-native-mimalloc-shadow-pthread-teardown) ;;
     libc-getloadavg) ;;
     libc-sleep) ;;
     libc-mq-setattr) ;;
@@ -6362,7 +6356,7 @@ case "$command" in
     owned-debug-spawn) ;;
     owned-pthread-spin) ;;
     owned-syslog) ;;
-    mimalloc-secure-environment|owned-error-reporting|owned-static-replacement|owned-stdio-allocator-interposition|owned-mimalloc-startup-errno|owned-signal-handler-fork|owned-c-allocation-interposition) ;;
+    owned-error-reporting|owned-static-replacement|owned-stdio-allocator-interposition|owned-allocator-startup-errno|owned-allocator-lazy-init|owned-signal-handler-fork|owned-c-allocation-interposition) ;;
     owned-io-cancellation) ;;
     owned-resolver-network|owned-classic-netdb|owned-resolver-cancellation|owned-protocol-database|owned-resolver-family) ;;
     owned-c-abi-compat-family) ;;
@@ -7510,11 +7504,6 @@ case "$command" in
         ensure_image
         run_libc_pthread_create_join_tls_probe
         ;;
-    libc-native-mimalloc-shadow-pthread-teardown)
-        [ "$#" -eq 0 ] || fail "libc-native-mimalloc-shadow-pthread-teardown takes no arguments"
-        ensure_image
-        run_libc_native_mimalloc_shadow_pthread_teardown_probe
-        ;;
     libc-pthread-identity)
         [ "$#" -eq 0 ] || fail "libc-pthread-identity takes no arguments"
         ensure_image
@@ -8125,14 +8114,14 @@ PY
         ensure_image
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_stdio_allocator_interposition.sh "$@"
         ;;
-    mimalloc-secure-environment)
-        [ "$#" -eq 0 ] || fail "mimalloc-secure-environment takes no arguments"
+    owned-allocator-startup-errno)
         ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_mimalloc_secure_environment.sh
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_allocator_startup_errno.sh "$@"
         ;;
-    owned-mimalloc-startup-errno)
+    owned-allocator-lazy-init)
+        [ "$#" -eq 3 ] && [ "$1" = --static-sysroot ] || fail "owned-allocator-lazy-init expects --static-sysroot STATIC DYNAMIC"
         ensure_image
-        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_mimalloc_startup_errno.sh "$@"
+        run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_allocator_lazy_init.sh "$@"
         ;;
     owned-signal-handler-fork)
         case "$#" in

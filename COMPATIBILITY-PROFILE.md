@@ -101,19 +101,16 @@ flow protections are separate future enhancements, not implicit core gates.
 | Time zones | `TZ`, POSIX TZ syntax, tzfile and system zoneinfo. No bundled tzdata. |
 | Localization | At most small gettext-compatible ABI entries; no catalog/resource framework. |
 | Regex and frameworks | Selected POSIX regex/glob/fnmatch compatibility, not a competing Rust regex ecosystem. Synchronous OS mechanisms, not an async runtime, process supervisor, security-policy language, plugin registry or portability emulation. |
-| Allocation | Pinned upstream C mimalloc v3.5.0 for the active native x86 runtime, with crabc glue open for feature integration and correctness fixes. The faithful Rust port is retained but frozen; it is a separate completion obligation, not a prerequisite to this runtime's feature milestone. No allocator invention or backend switch. Rust APIs use normal Rust allocation. Converging AArch64 moves to the same pinned C mimalloc glue (CRAB-8 D3); its `libmimalloc-sys` route is deleted with the old composition. |
+| Allocation | The owned x86-64 static and dynamic sysroot builders select the Crabc bitmap allocator. The common builders also select it for AArch64, but the legacy AArch64 build path and native qualification remain open. Rust APIs use normal Rust allocation. |
 | Cryptography | OS entropy and surrounding state machines are allowed. Cryptographic primitives come from reviewed focused dependencies, never local implementations; otherwise the feature is explicitly limited. `crypt` and `crypt_r` provide the SHA-256 (`$5$`) and SHA-512 (`$6$`) schemes on the `sha-crypt` crate, with musl's setting rules, and refuse DES, MD5 and Blowfish. `encrypt` and `setkey` are not provided (N3 scope cut). |
 | Legacy PRNG | `rand`/`srand` on a reviewed focused dependency, and the provenance-preserving musl 1.2.6 `random`/`srandom`/`initstate`/`setstate` semantic port, including recurrence, seeding and state switching. Never security-sensitive randomness, entropy or allocator hardening. |
 
 Allocator evidence alone cannot establish runtime/public-platform support.
-In native x86 allocator products, a `realloc` operation that terminally retains
-ownership terminates the process after runtime cleanup. Ordinary failure still
-returns null with the original client live and unchanged; terminal retention
-cannot grant that client back to the caller.
-Keep exact C-v3.5.0 source as the native-engine oracle, preserve architecture-
-qualified evidence, and do not equate the currently accepted C provider with
-that oracle. Algorithmic changes require explicit source, differential and
-performance justification under the engineering policy.
+Ordinary `realloc` failure returns null with the original client live and
+unchanged. Legacy provider terminal-retention behavior is not evidence for the
+bitmap allocator. Preserve architecture-qualified evidence; algorithmic changes
+require explicit source, differential and performance justification under the
+engineering policy.
 
 ## Process credential mutation
 

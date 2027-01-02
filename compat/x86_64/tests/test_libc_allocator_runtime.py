@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 class X86LibcAllocatorRuntimeTests(unittest.TestCase):
-    def test_feature_is_opt_in_and_reuses_the_aarch64_wrapper(self) -> None:
+    def test_feature_is_opt_in_and_uses_the_native_wrapper(self) -> None:
         manifest = (ROOT / "libc" / "Cargo.toml").read_text(encoding="utf-8")
         crate_root = (ROOT / "libc" / "src" / "lib.rs").read_text(
             encoding="utf-8"
@@ -19,22 +19,23 @@ class X86LibcAllocatorRuntimeTests(unittest.TestCase):
         target_root = (
             ROOT / "libc" / "src" / "c_abi" / "x86_64" / "static_c_abi.rs"
         ).read_text(encoding="utf-8")
-        wrapper = (ROOT / "libc" / "src" / "allocator_mimalloc.rs").read_text(
+        wrapper = (ROOT / "libc" / "src" / "allocator.rs").read_text(
             encoding="utf-8"
         )
 
         self.assertIn("default = []", manifest)
-        self.assertIn('x86-allocator-runtime = []', manifest)
+        self.assertIn('x86-allocator-runtime = ["dep:crabc-allocator"]', manifest)
         self.assertIn('optional = true', manifest)
         self.assertIn('target_arch = "x86_64"', crate_root)
         self.assertIn('mod x86_64_static_c_abi;', crate_root)
         self.assertNotIn('crabc_x86_allocator_runtime', crate_root)
-        self.assertIn('#[cfg(all(\n    crabc_x86_allocator_runtime,\n    not(feature = "native-mimalloc-shadow"),\n))]', target_root)
-        self.assertIn('include!("../../allocator_mimalloc.rs");', target_root)
+        self.assertIn('#[cfg(crabc_x86_allocator_runtime)]', target_root)
+        self.assertIn('include!("../../allocator.rs");', target_root)
+        self.assertIn("crabc_allocator::abi::malloc(size)", wrapper)
         self.assertIn("cabi_set_allocator_errno(EINVAL);", wrapper)
-        self.assertIn("mi_realloc_aligned", wrapper)
+        self.assertIn("crabc_allocator::abi::realloc", wrapper)
         self.assertIn("return malloc(new_size);", wrapper)
-        self.assertIn("MIMALLOC_MALLOC_ALIGNMENT", wrapper)
+        self.assertIn("CRABC_ALLOCATOR_ALIGNMENT", wrapper)
         self.assertIn("MUSL_MALLOCNG_MAX_ALIGNMENT", wrapper)
         self.assertIn("size > usize::MAX - alignment", wrapper)
         self.assertIn("let allocation = aligned_alloc(alignment, size);", wrapper)
@@ -44,7 +45,7 @@ class X86LibcAllocatorRuntimeTests(unittest.TestCase):
         self.assertIn("pub unsafe extern \"C\" fn valloc", wrapper)
         self.assertNotIn("ERRNO = ENOMEM", wrapper)
 
-    def test_probe_and_runner_keep_the_mixed_boundary_closed(self) -> None:
+    def test_probe_and_runner_keep_the_owned_boundary_closed(self) -> None:
         probe = (
             ROOT / "compat" / "x86_64" / "libc_allocator_runtime_probe.c"
         ).read_text(encoding="utf-8")
@@ -84,18 +85,12 @@ class X86LibcAllocatorRuntimeTests(unittest.TestCase):
             self.assertIn(required, probe)
 
         for required in (
-            "mixed-runtime differential",
-            "--features x86-allocator-runtime",
-            "archive_member_for_symbol",
-            "assert_elf_function_binding",
-            "mi_malloc_aligned",
-            "mi_zalloc",
-            "mi_realloc_aligned",
-            "mi_free",
-            "${binding}/DEFAULT/FUNC",
-            "selected allocator artifact contains an unexpected archive member",
+            "source-sealed owned bitmap static product",
+            "x86-allocator-runtime",
+            "build_x86_64_owned_sysroot.py",
+            "_validate_static_product",
+            "owned archive has wrong binding for $symbol",
             "libc\\.a\\((aligned_alloc|calloc|free|libc_calloc|lite_malloc|malloc|malloc_usable_size|memalign|posix_memalign|realloc|reallocarray|replaced|valloc)\\.lo\\)",
-            "malloc_usable_size",
             "TLSGD|TLSLD|TLSDESC",
             "glibc|ld-linux|libc\\.so\\.6",
             "env -i LC_ALL=C TZ=UTC",

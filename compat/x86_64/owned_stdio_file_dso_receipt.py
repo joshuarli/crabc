@@ -212,17 +212,7 @@ def selected_products(root: Path, preparation: Path, static: Path, dynamic: Path
     static_command = read_json(static / "share/crabc/build.commands.json")["commands"]["libc"]
     for product, command, linkage in ((static, static_command, "static"),
                                        (dynamic, dynamic_command, "dynamic")):
-        manifest = read_json(product / "share/crabc/manifest.json")
-        if manifest.get("build_profile") == "debug":
-            selected = read_json(product / ("share/crabc/libc-static.provenance.json" if linkage == "static"
-                                           else "share/crabc/libc-shared.provenance.json"))
-            backend = selected["allocator_backend"]
-            suffix = "runtime" if backend == "accepted-c" else "native-shadow"
-            feature = f"x86-owned-{linkage}-{suffix}"
-            if selected["allocator_lifecycle_test_audit"]:
-                feature += ",x86-owned-allocator-lifecycle-test-audit"
-        else:
-            feature = f"x86-owned-{linkage}-runtime"
+        feature = f"x86-owned-{linkage}-runtime"
         require(type(command) is list and command.count("--features") == 1
                 and command[command.index("--features") + 1] == feature,
                 "selected libc feature differs")

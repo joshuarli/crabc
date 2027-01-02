@@ -198,7 +198,7 @@ readelf --relocs --wide "$special_object" >"$special_relocations"
 objdump -dr "$special_object" >"$special_disassembly"
 grep -Eq 'R_X86_64_.*[[:space:]]memset' "$special_relocations" ||
     fail "explicit_bzero calls no selected memset owner"
-if grep -Eq '[[:space:]]syscall([[:space:]]|$)|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq '[[:space:]]syscall([[:space:]]|$)|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$special_relocations" "$special_disassembly"; then
     fail "memory-special owner selects TLS, syscall, or an unowned runtime"
 fi
@@ -240,7 +240,7 @@ if grep -Eq '(/opt/musl-|libc\.a\(|glibc|ld-linux|libc\.so\.6)' \
     "$candidate_link_map" "$candidate_headers" "$candidate_dynamic"; then
     fail "candidate selected an ambient libc runtime"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|malloc|calloc|realloc|free|errno' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|malloc|calloc|realloc|free|errno' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned allocator or runtime dependency"
 fi

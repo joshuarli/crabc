@@ -63,7 +63,7 @@ assert_static_closure() {
         "$relocs" "$symbols" "$disassembly"; then
         fail "candidate retains a dynamic TLS model"
     fi
-    if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+    if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
         "$symbols" "$disassembly"; then
         fail "candidate selects an unowned runtime dependency"
     fi

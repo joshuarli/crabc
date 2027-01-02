@@ -1325,26 +1325,18 @@ def evaluate_final_extraction(work: Path) -> dict[str, object]:
     }
 
 
-NATIVE_SHADOW_FEATURE = "x86-owned-static-native-shadow"
-
-
 def _builder_feature_selection() -> dict[str, str]:
-    """Map the accepted-C and native-shadow backends through the builder's own selection."""
-
+    """Read the actual production builder selection, without claiming a build."""
     sys.path.insert(0, str(ROOT / "scripts"))
     try:
         import build_x86_64_owned_sysroot as builder
     finally:
         sys.path.remove(str(ROOT / "scripts"))
-    default = builder.backend_selection(builder.DEFAULT_ALLOCATOR_BACKEND, False)
-    require(builder.DEFAULT_ALLOCATOR_BACKEND in builder.ALLOCATOR_BACKENDS
-            and default in ("accepted-c", "native-shadow"),
+    require(builder.DEFAULT_ALLOCATOR_BACKEND == "bitmap",
             "timed feature builder default allocator selection differs")
-    return {
-        backend: FEATURE if builder.backend_selection(backend, False) in builder.C_ALLOCATOR_BACKENDS
-        else NATIVE_SHADOW_FEATURE
-        for backend in ("accepted-c", "native-shadow")
-    }
+    selected = builder.static_allocator_feature(builder.DEFAULT_ALLOCATOR_BACKEND, False)
+    require(selected == FEATURE, "timed feature builder selection differs")
+    return {"bitmap": selected}
 
 
 def evaluate_feature_source(root: Path) -> dict[str, object]:
@@ -1361,8 +1353,7 @@ def evaluate_feature_source(root: Path) -> dict[str, object]:
     cargo = (root / "libc/Cargo.toml").read_text(encoding="utf-8")
     require(re.search(r"^x86-owned-static-runtime\s*=\s*\[", cargo, re.MULTILINE) is not None,
             "timed feature Cargo route differs")
-    # Ask the builder which compile-time selection each recorded allocator
-    # backend takes, and that its one default is one of them. The product
+    # Ask the builder which compile-time selection its allocator takes. The product
     # manifest's dependency graph separately records the feature a build
     # selected; this source-only account claims no build invocation.
     builder_feature_selection = _builder_feature_selection()

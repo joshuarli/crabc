@@ -170,7 +170,7 @@ for unselected in __h_errno_location h_errno herror freeaddrinfo gai_strerror \
         fail "candidate accidentally selects ${unselected}"
     fi
 done
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned runtime dependency"
 fi

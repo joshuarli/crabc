@@ -83,7 +83,7 @@ assert_static_closure() {
         "$relocs_path" "$symbols_path" "$disassembly_path"; then
         fail "${label} retains a dynamic TLS model"
     fi
-    if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$symbols_path" "$disassembly_path"; then
+    if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$symbols_path" "$disassembly_path"; then
         fail "${label} selects an unowned runtime dependency"
     fi
     if grep -Eq 'panic_(bounds_check|nounwind)|rust_begin_unwind|core9panicking' \
@@ -207,7 +207,7 @@ done
 readelf --relocs --wide "$archive" >"$archive_relocations"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocations" ||
     fail "archive errno lacks an initial-TLS TPOFF relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' \
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' \
     "$archive_relocations"; then
     fail "archive selects dynamic TLS or an unowned runtime dependency"
 fi

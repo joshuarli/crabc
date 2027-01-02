@@ -1,9 +1,10 @@
 # Crabc allocator
 
 This standalone Linux `no_std` crate owns the Bun-derived bitmap allocator
-[adapted from XSH](PROVENANCE.md). The shipping libc and XSH builds are
-unchanged. The only package dependency is the local `crabc-core` syscall
-layer. The crate has no build script or native source compilation.
+[adapted from XSH](PROVENANCE.md). The owned x86-64 static and dynamic
+sysroot builders select this allocator. XSH consumer integration and native
+AArch64 qualification remain open. The only package dependency is the local
+`crabc-core` syscall layer. The crate has no build script or native source compilation.
 
 ## Calling contract
 
@@ -12,8 +13,8 @@ Use a static executable with static TLS and a nonallocating
 before any users start. After TLS setup a premature allocation fails with
 ENOMEM. Crabc's static startup rejects a process whose TLS is not ready,
 then calls `initialize` before any preinit function or constructor, so
-application code cannot allocate before TLS. A dynamic loader would need
-separate bootstrap handling.
+application code cannot allocate before TLS. The owned dynamic runtime also
+initializes the allocator after TLS setup and before application startup.
 
 `abi` uses the C calling convention and Rust-mangled names. Keep each
 block with its provider. Zero-size requests return freeable storage on
@@ -26,11 +27,11 @@ the caller's Layout.
 Call `thread_exit` after the last allocating destructor on each thread.
 Calling `thread_idle` synchronously sweeps that thread. No scavenger thread
 runs. Normal release checks for due purges opportunistically.
-The private bitmap libc exposes this call as `void __crabc_malloc_idle(void)`
+The owned bitmap libc exposes this call as `void __crabc_malloc_idle(void)`
 in the archive member that provides `free`. Call it after TLS setup from
 the thread about to wait. Repeat after the sweep interval if it was busy.
 An optional weak reference must be checked for null. A build requiring
-this allocator can link it directly. The shipping libc lacks this entry.
+this allocator can link it directly.
 
 `before_fork` precedes a serialized raw fork. `after_fork_child` follows it
 in the child, and `after_fork_parent` in the parent and after a failure.
@@ -79,8 +80,7 @@ The runner publishes it atomically after every probe succeeds. It rejects
 existing paths and symlinks, including a competing destination created
 during qualification. Choose a new output name for the next build.
 
-The private libc feature `owned-bitmap-allocator` selects the static core
-by itself. The libc wrappers retain application overrides, errno and output
+The libc feature `x86-owned-static-runtime` selects the static product. The libc wrappers retain application overrides, errno and output
 slot behavior. Static startup publishes the page size before constructors.
 Worker teardown releases its record after TSD destructors. Full prepared
 fork surrounds the raw process copy with the lock hooks. Raw `_Fork`
@@ -91,8 +91,9 @@ thread kept.
 The startup probes allocate from `preinit_array`, the first application
 code to run. With a 4 KiB TLS image, a constructor grows the allocation,
 a worker updates it with independent TLS, and the initial thread frees
-it after joining the worker. These tests do not establish dynamic loader
-or guest behavior.
+it after joining the worker. These static tests do not establish dynamic loader
+or guest behavior. See [native AArch64 proof](../docs/evidence/native-allocator-aarch64-proof.md)
+for the outstanding installed-product runs and known gaps.
 
 In the repository's pinned native Linux image with its target linker,
 from this directory run the following for arm64. Use a Linux VM volume,

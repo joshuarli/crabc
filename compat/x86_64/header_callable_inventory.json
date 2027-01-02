@@ -529,39 +529,7 @@
       {
         "aliases": [],
         "evidence_record": null,
-        "id": "x86-owned-dynamic-bitmap",
-        "members": [],
-        "runner": "compat/x86_64/run_materialized_dynamic_sysroot.sh",
-        "state": "planned"
-      },
-      {
-        "aliases": [],
-        "evidence_record": null,
         "id": "x86-owned-dynamic-runtime",
-        "members": [],
-        "runner": "compat/x86_64/run_materialized_dynamic_sysroot.sh",
-        "state": "planned"
-      },
-      {
-        "aliases": [],
-        "evidence_record": null,
-        "id": "x86-owned-static-native-shadow",
-        "members": [],
-        "runner": "compat/x86_64/run_owned_static_sysroot.sh",
-        "state": "planned"
-      },
-      {
-        "aliases": [],
-        "evidence_record": null,
-        "id": "x86-owned-dynamic-native-shadow",
-        "members": [],
-        "runner": "compat/x86_64/run_materialized_dynamic_sysroot.sh",
-        "state": "planned"
-      },
-      {
-        "aliases": [],
-        "evidence_record": null,
-        "id": "x86-owned-allocator-lifecycle-test-audit",
         "members": [],
         "runner": "compat/x86_64/run_materialized_dynamic_sysroot.sh",
         "state": "planned"

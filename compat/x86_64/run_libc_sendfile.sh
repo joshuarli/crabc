@@ -71,7 +71,7 @@ nm -A --defined-only "$archive" >"$archive_symbols"; assert_selected_c_abi_surfa
 grep -Eq '[[:space:]][TW][[:space:]]sendfile$' "$archive_symbols" || fail "archive lacks sendfile"
 readelf --relocs --wide "$archive" >"$archive_relocations"
 grep -Eq 'R_X86_64_TPOFF(32|64)?' "$archive_relocations" || fail "archive lacks initial TLS relocation"
-if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$archive_relocations"; then fail "archive selects dynamic TLS or unowned dependency"; fi
+if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$archive_relocations"; then fail "archive selects dynamic TLS or unowned dependency"; fi
 "$ORACLE_CC" -std=c11 -D_GNU_SOURCE -DCRABC_SENDFILE_FREESTANDING \
     -I"$ROOT_DIR/include" -nostdlib -static -fno-pie -no-pie \
     -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start \
@@ -83,7 +83,7 @@ for unrelated in fcntl open openat close dup dup2 dup3 read write pipe pipe2 spl
 unresolved_symbols="$(awk '$7 == "UND" && NF >= 8 {print}' "$candidate_symbols")"; [ -z "$unresolved_symbols" ] || fail "candidate retains unresolved symbols"
 if grep -Eq 'Requesting program interpreter|INTERP' "$candidate_program_headers" || grep -Eq 'NEEDED' "$candidate_dynamic"; then fail "candidate selected dynamic runtime"; fi
 if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr' "$candidate_relocations" "$candidate_symbols"; then fail "candidate retains dynamic TLS"; fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt' "$candidate_symbols"; then fail "candidate selects unowned dependency"; fi
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt' "$candidate_symbols"; then fail "candidate selects unowned dependency"; fi
 grep -Eq '[[:space:]]TLS[[:space:]]' "$candidate_program_headers" || fail "candidate lacks TLS"; assert_fixture_tls_capacity; assert_sendfile_syscall_path
 "$candidate" >"$candidate_records" || fail "freestanding sendfile fixture failed"
 [ -s "$reference_records" ] || fail "pinned-musl fixture emitted no case records"

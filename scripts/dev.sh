@@ -192,16 +192,6 @@ Commands:
   sysroot-smoke <archive>
                       smoke-test one packaged sysroot archive without rebuilding it
   lua [options]       build Lua 5.4 through the owned crabc sysroot
-  allocator --quick|--full|--churn|--soak|--tls-terminal-prototype
-                      build/check the pinned mimalloc v3.5.0 C-oracle baseline
-  allocator-m1        run the current-commit M1 foundations evidence gate
-  allocator-m2        run the current-commit partial M2 memory-substrate gate
-  allocator-upstream [options]
-                      run exact pinned upstream pthread stress on the native shadow libc
-  allocator-shadow    run the nondefault native-mimalloc libc ABI/pthread shadow gate
-  allocator-tls       prove private initial-exec allocator TLS codegen
-  allocator-perf --smoke|--full
-                      request allocator comparison evidence (unavailable until its milestone)
   perf [options]      measure equivalent musl/crabc C-runtime workloads (release build)
   perf-native [options] measure crabc-rs direct facades against pinned Rustix
   crabc-rs            run the native crabc-rs capability/accounting/evidence gate
@@ -250,7 +240,6 @@ prepare_work_dir() {
         "$WORK_DIR/target" \
         "$WORK_DIR/cargo" \
         "$WORK_DIR/reports" \
-        "$WORK_DIR/allocator-cache" \
         "$WORK_DIR/tmp" \
         "$TARGET_VOLUME" \
         "$CARGO_VOLUME"
@@ -260,30 +249,8 @@ run_in_container() {
     prepare_work_dir
     local rustix_source_host="${CRABC_RUSTIX_SOURCE_HOST:-$ROOT_DIR/../rustix}"
     local rustybench_source_host="${CRABC_RUSTYBENCH_SOURCE_HOST:-$ROOT_DIR/../rustybench}"
-    local git_common_dir=""
-    local git_common_physical=""
     local -a rustix_mount=()
     local -a rustybench_mount=()
-    local -a git_common_mount=()
-    if [ "${1:-}" = "--allocator-git-common-dir" ]; then
-        shift
-        if ! git_common_dir="$(git -C "$ROOT_DIR" rev-parse --path-format=absolute --git-common-dir)"; then
-            configuration_error "allocator evidence requires a Git worktree with a readable common directory"
-            return 1
-        fi
-        if [[ "$git_common_dir" != /* ]] || [ ! -d "$git_common_dir" ]; then
-            configuration_error "allocator evidence Git common directory is not an existing absolute path: $git_common_dir"
-            return 1
-        fi
-        if ! git_common_physical="$(cd -P "$git_common_dir" && pwd)"; then
-            configuration_error "allocator evidence Git common directory cannot be resolved physically: $git_common_dir"
-            return 1
-        fi
-        if [ "$git_common_dir" != "$git_common_physical" ]; then
-            configuration_error "allocator evidence Git common directory must be a physical path: $git_common_dir"
-            return 1
-        fi
-    fi
     if [ -d "$rustix_source_host" ]; then
         # The comparison harness treats Rustix only as a pinned test oracle.
         # Keep a user checkout read-only, outside the worktree, and expose its
@@ -304,13 +271,6 @@ run_in_container() {
             --env CRABC_RUSTYBENCH_SOURCE=/opt/rustybench
             --volume "$rustybench_source_host:/opt/rustybench:ro"
         )
-    fi
-    if [ -n "$git_common_dir" ]; then
-        # A linked worktree's .git file records its common directory as a
-        # host-absolute path. Mount that one Git metadata directory read-only
-        # at the same path only for an attested command, so in-container Git
-        # can read the worktree state without making source metadata mutable.
-        git_common_mount=(--volume "$git_common_dir:$git_common_dir:ro")
     fi
     # The bind-mounted checkout can be owned by the host runner while the
     # container queries it as root. Scope Git's ownership exception to this
@@ -342,18 +302,8 @@ run_in_container() {
     if [ -d "$rustybench_source_host" ]; then
         docker_args+=("${rustybench_mount[@]}")
     fi
-    if [ -n "$git_common_dir" ]; then
-        docker_args+=("${git_common_mount[@]}")
-    fi
     docker_args+=("$IMAGE" "$@")
     "${docker_args[@]}"
-}
-
-run_allocator_evidence() {
-    # The runner attests source provenance in every lane. A linked worktree's
-    # .git file names its common directory with a host-absolute path, so grant
-    # each attested allocator run the same read-only metadata mount.
-    run_in_container --allocator-git-common-dir python3 compat/allocator/run.py "$@"
 }
 
 # Resolver evidence must not inherit Docker's host-derived DNS configuration.
@@ -654,229 +604,6 @@ case "$command" in
         run_in_container python3 scripts/build_owned_sysroot.py
         run_in_container python3 compat/lua/run.py --sysroot target/crabc-sysroot "$@"
         refresh_dashboard run_in_container
-        ;;
-    allocator)
-        ensure_image
-        if [ "$#" -ne 1 ]; then
-            usage >&2
-            exit 2
-        fi
-        case "$1" in
-            --quick)
-                run_allocator_evidence --quick
-                ;;
-            --full)
-                # This runner builds the complete C-oracle/M4 boundary, runs
-                # the recorded 128-cycle M5 lifecycle lane, and reports each
-                # reviewed unmet M5 gate without turning absent Rust work into
-                # a pass.
-                run_allocator_evidence --full
-                ;;
-            --churn)
-                # This bounded lane repeats the mixed-local and live-owner
-                # remote-free pthread witnesses under a watchdog; it is not a
-                # general allocator pass.
-                run_allocator_evidence --churn
-                ;;
-            --soak)
-                # This opt-in larger lane uses the same pointer-private
-                # witnesses and a longer watchdog. It is lifecycle stability
-                # evidence, not a general allocator pass.
-                run_allocator_evidence --soak
-                ;;
-            --tls-terminal-prototype)
-                # This is the standalone C half of the selected same-TLD
-                # terminal trace. It does not by itself write an M1 report
-                # or select a libc allocator backend.
-                run_allocator_evidence --m1-tls-terminal-prototype
-                ;;
-            *)
-                usage >&2
-                exit 2
-                ;;
-        esac
-        ;;
-    allocator-m1)
-        ensure_image
-        if [ "$#" -ne 0 ]; then
-            usage >&2
-            exit 2
-        fi
-        # This is an acceptance-record producer, not a synonym for a green
-        # allocator milestone. It returns the runner's intentional unmet-M1
-        # status while the checked contract has remaining conditions.
-        run_allocator_evidence --m1
-        ;;
-    allocator-m2)
-        ensure_image
-        if [ "$#" -ne 0 ]; then
-            usage >&2
-            exit 2
-        fi
-        # This is an acceptance-record producer, not a synonym for a green
-        # allocator milestone. It returns the runner's intentional unmet-M2
-        # status while the checked substrate contract has remaining conditions.
-        run_allocator_evidence --m2
-        ;;
-    allocator-upstream)
-        ensure_image
-        # Build the owned runtime first, then capture the exact compiler-artifact
-        # emitted by the selected nondefault libc build. The runner binds both
-        # selected libc outputs to that record before starting stress.
-        run_in_container cargo build --workspace --locked
-        run_in_container cargo build --workspace --release --locked
-        run_in_container python3 scripts/build_owned_sysroot.py
-        selected_libc_build_record=".work/target/compat/allocator/upstream-stress/selected-libc-build.json"
-        run_in_container python3 compat/allocator/upstream-stress/run.py \
-            --capture-selected-libc-build "$selected_libc_build_record"
-        run_in_container python3 scripts/run_owned_test_suite.py \
-            --sysroot target/crabc-sysroot \
-            --loader target/debug/libldso.so \
-            -- python3 compat/allocator/upstream-stress/run.py \
-                --libc-build-record "$selected_libc_build_record" "$@"
-        ;;
-    allocator-shadow)
-        ensure_image
-        if [ "$#" -ne 0 ]; then
-            usage >&2
-            exit 2
-        fi
-        # C stays the production allocator. Build the ordinary workspace and
-        # owned sysroot first because the C fixtures need the normal loader
-        # and installed aliases, then build the selected shadow libc *last*.
-        # The generic `test` command deliberately rebuilds the default
-        # workspace runtime, so it cannot serve as evidence for this feature.
-        run_in_container cargo build --workspace
-        run_in_container cargo build --workspace --release
-        run_in_container python3 scripts/build_owned_sysroot.py
-        # Preserve and attest the ordinary C-backed dynamic libc before the
-        # feature build replaces target/debug/libc.so. The paired runner later
-        # compiles the same normalized local C trace against this snapshot and
-        # the selected Rust artifact; it does not create runtime selection.
-        run_in_container python3 compat/allocator/shadow-abi-matrix/run.py capture
-        run_in_container cargo build -p crabc-libc --features native-mimalloc-shadow
-        run_in_container python3 scripts/run_owned_test_suite.py \
-            --sysroot target/crabc-sysroot \
-            --loader target/debug/libldso.so \
-            -- python3 compat/allocator/shadow-abi-matrix/run.py run
-        # The direct runtime regressions keep live-owner PageMap remote
-        # publication observable without selecting the ordinary C allocator
-        # artifact before the C ABI fixture exercises the selected shared object.
-        run_in_container cargo test -p crabc-mimalloc \
-            --test native_live_remote_free \
-            --test native_two_live_remote_owners \
-            --test native_live_remote_owner_registry_reuse \
-            --test native_page_local_live_remote_protocol \
-            --test native_post_exit_claimed_remote_producers \
-            --test native_pointer_first_initial_foreign_free \
-            -- --test-threads=1
-        # These direct tests compile scalar-only lifecycle and admission audits
-        # behind their own default-off feature. They establish that pointer-
-        # first post-exit operations leave B teardown independent of A and
-        # that a live owner-exit source head CAS retries real PageMap-derived
-        # foreign publications.
-        run_in_container cargo test -p crabc-mimalloc \
-            --features native-runtime-test-audit \
-            --test native_multiple_post_exit_completions \
-            --test native_terminal_completion_live_remote_free \
-            --test native_concurrent_post_exit_os_singletons \
-            --test native_concurrent_mixed_post_exit_completions \
-            --test native_persistent_worker_fastpath \
-            --test native_pointer_first_current_owner_reallocate \
-            --test native_pointer_first_usable_size \
-            --test native_owner_exit_collection_race \
-            --test native_ordinary_mapped_regular_reclaim \
-            -- --test-threads=1
-        # The next-`munmap` injection is a separately gated direct witness:
-        # a failed OS terminal release must retain its PageMap source without
-        # making B's independently empty owner terminal.
-        run_in_container cargo test -p crabc-mimalloc \
-            --features native-runtime-test-audit,native-runtime-test-fault \
-            --test native_post_exit_failed_os_release \
-            --test native_post_exit_terminal_owner_retention \
-            --test native_pointer_first_post_exit_os_release \
-            -- --test-threads=1
-        # A joined pointer-first source publication is collected during A's
-        # ordinary persistent-owner teardown before a fresh releaser frees
-        # A's surviving client through process PageMap/page state.
-        run_in_container cargo test -p crabc-mimalloc \
-            --test native_source_published_live_owner_exit \
-            --test native_concurrent_post_exit_page_release \
-            -- --test-threads=1
-        run_in_container env RUSTC_WRAPPER="/workspace/scripts/rustc_test_host_tool_wrapper.sh" \
-            python3 scripts/run_owned_test_suite.py \
-            --sysroot target/crabc-sysroot \
-            --loader target/debug/libldso.so \
-            -- cargo test -q -p crabc-libc --features native-mimalloc-shadow \
-            --test allocator \
-            --test native_mimalloc_shadow_abi \
-            --test native_mimalloc_owner_exit \
-            --test native_mimalloc_retired_owner_exit \
-            --test native_mimalloc_two_owner_exit \
-            --test native_mimalloc_three_owner_exit \
-            --test native_mimalloc_post_exit_split_releaser \
-            --test native_mimalloc_aggregate_reclaim \
-            --test native_mimalloc_owner_exit_realloc \
-            --test native_mimalloc_live_remote_free \
-            --test native_mimalloc_live_remote_from_parked_worker \
-            --test native_mimalloc_source_published_exit \
-            --test native_mimalloc_source_published_live_owner_exit \
-            --test native_mimalloc_post_exit_source_published_successor \
-            --test native_mimalloc_post_exit_source_published_all_free_proof \
-            --test native_mimalloc_two_live_remote_owners \
-            --test native_mimalloc_initial_post_exit_free \
-            --test native_mimalloc_initial_remote_free \
-            --test native_mimalloc_parallel_local_workers \
-            --test native_mimalloc_cabi_local_worker_scaling \
-            --test native_mimalloc_concurrent_session_start \
-            --test native_mimalloc_many_local_allocations \
-            --test native_mimalloc_initial_live_local_worker \
-            --test native_mimalloc_initial_live_owner_exit \
-            --test native_mimalloc_initial_free_while_owner_exit \
-            --test native_mimalloc_initial_live_parallel_workers \
-            --test native_mimalloc_many_owner_exit_allocations \
-            --test native_mimalloc_concurrent_post_exit_release \
-            --test native_mimalloc_post_exit_concurrent_realloc \
-            --test native_mimalloc_concurrent_owner_exit \
-            --test native_mimalloc_live_remote_owner_exit \
-            --test pthread_atfork \
-            --test pthread_create_join_tls_regression \
-            -- --test-threads=1
-        # Keep the source-derived pthread workload outside the one-thread
-        # prefixed adapter. This wrapper stages the exact owned loader and
-        # debug libc aliases before the runner selects the native-shadow
-        # `libc.so` for all standard C allocation calls.
-        run_in_container python3 scripts/run_owned_test_suite.py \
-            --sysroot target/crabc-sysroot \
-            --loader target/debug/libldso.so \
-            -- python3 compat/allocator/run.py --native-shadow-stress
-        ;;
-    allocator-tls)
-        ensure_image
-        if [ "$#" -ne 0 ]; then
-            usage >&2
-            exit 2
-        fi
-        run_in_container python3 compat/allocator/tls-codegen/run.py
-        ;;
-    allocator-perf)
-        ensure_image
-        if [ "$#" -ne 1 ]; then
-            usage >&2
-            exit 2
-        fi
-        case "$1" in
-            --smoke)
-                run_in_container python3 compat/allocator/run.py --perf-smoke
-                ;;
-            --full)
-                run_in_container python3 compat/allocator/run.py --perf-full
-                ;;
-            *)
-                usage >&2
-                exit 2
-                ;;
-        esac
         ;;
     perf)
         ensure_image

@@ -543,11 +543,11 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
         with self.assertRaises(qualification.QualificationError):
             identify(product, {}, state, {"allocator_backend": "accepted-c"}, self.source)
 
-    def test_materialization_accepts_native_shadow_selected_by_sealed_product(self):
+    def test_materialization_accepts_bitmap_selected_by_sealed_product(self):
         product = self.work / "installed"
         provenance = self.put(
             "installed/share/crabc/libc-shared.provenance.json",
-            {"allocator_backend": "native-shadow"},
+            {"allocator_backend": "bitmap"},
         )
         payloads = {
             "payload": qualification.digest(product / "payload"),
@@ -557,7 +557,7 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
             "schema": "crabc.x86_64-owned-dynamic-materialization/v1",
             "status": "materialized-unqualified", "source_sha256": self.source,
             "contracts": {"contracts": "c" * 64}, "payload_files": payloads,
-            "allocator_backend": "native-shadow",
+            "allocator_backend": "bitmap",
             "allocator_lifecycle_test_audit": False, "allocator_promoted": False,
             "runtime_v1_published": False, "campaign_complete": False, "public_support": False,
             "modes": ["dynamic-pie", "dynamic-non-pie", "dynamic-shared-object"],
@@ -1234,7 +1234,7 @@ class OwnedDynamicQualificationTests(unittest.TestCase):
 
     def test_each_product_requires_runtime_regressions(self):
         for product in qualification.PRODUCTS:
-            for case in ("mimalloc-startup-errno", "stdio-allocator-interposition", "c-allocation-interposition", "pthread-cpuclock", "signal-handler-fork", "wide-calendar", "regex", "underscore-fork", "account-files", "locale", "stdio", "aio", "numeric-calendar", "rand"):
+            for case in ("allocator-startup-errno", "stdio-allocator-interposition", "c-allocation-interposition", "pthread-cpuclock", "signal-handler-fork", "wide-calendar", "regex", "underscore-fork", "account-files", "locale", "stdio", "aio", "numeric-calendar", "rand"):
                 with self.subTest(product=product, case=case):
                     path = self.work / "qualification-cases" / product / (case + ".json")
                     self.assertTrue(path.is_file(), "required regression has no product receipt")

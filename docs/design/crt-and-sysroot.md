@@ -1,6 +1,7 @@
 # Owned application CRT and sysroot
 
-This page specifies the existing Linux/AArch64 sysroot. Its replacement is
+This page describes the legacy Linux/AArch64 sysroot contract, not a currently
+supported product. Its replacement is
 covered by [CRAB-8](../rfc/CRAB-8-linux-aarch64-feature-completion.md). Native
 x86-64 builds its static and dynamic sysroots through
 `scripts/dev-x86_64.sh` (the `crt/` and `builtins/` directories carry the x86
@@ -9,10 +10,9 @@ over; the commands, paths and instruction-level details are AArch64's.
 
 ## Contract
 
-`crabc` publishes one installable Linux/AArch64 little-endian application
-sysroot. `./scripts/dev.sh sysroot` builds it twice from clean generated
-inputs, proves both trees reproducible, then runs the native evidence harness.
-The primary installed tree is `target/crabc-sysroot/`:
+The legacy `./scripts/dev.sh sysroot` path targeted an installable Linux/AArch64
+little-endian application sysroot. Its intended primary tree was
+`target/crabc-sysroot/`:
 
 ```text
 bin/crabc-cc
@@ -79,16 +79,11 @@ record covers local Rust compilation, the source build, member extraction,
 deterministic archiving, and archive-surface checks; the installed provenance
 hash-binds that record to `libcrabc-builtins.a`.
 
-`libc.a` has a narrower, separately audited construction. Cargo's raw
-`staticlib` is only an intermediate: `scripts/build_owned_sysroot.py` extracts
-exactly the crabc Rust runtime root (which defines `__libc_start_main`) and the
-current documented mimalloc object (which defines `mi_malloc`), then creates a
-deterministic replacement archive. It rejects every unclassified member and
-records the selected member hashes, exported-symbol checks, excluded stock
-`compiler_builtins` members, excluded compiler-rt C/assembly members, and the
-Rust/C build flags in `libc-static.{provenance,commands}.json`. Compiler
-helpers remain exclusively in `libcrabc-builtins.a`; no compiler-rt target
-archive is installed or linked.
+`scripts/build_owned_sysroot.py` is a legacy AArch64 builder predating the
+bitmap allocator and produces no supported product. Its consumers and their
+coverage require migration or retirement; see [CRAB-83](../../work/tickets/CRAB-83.json).
+The static-runtime reader rejects foreign allocator archive members and keeps
+its provenance and compiler-runtime checks.
 
 ## Startup ownership
 
@@ -144,14 +139,9 @@ normal Rust state.
    symbols, sections, notes, program headers, provenance hashes, commands,
    and absolute build-path scans.
 
-The passed `crt_sysroot_pure_rust` field covers the Rust CRT/builtins/sysroot
-boundary and the reconstructed static-runtime archive. `full_runtime_pure_rust`
-remains explicitly false while libc uses `libmimalloc-sys`; its status is
-`blocked_by_native_allocator`, not a hidden fallback or a relabeled success.
-The only admitted native closure is the pinned `libmimalloc-sys` static source
-and its direct pinned `cc` compiler-discovery helper. Both are hash-bound and
-recorded as the allocator exception; any other native production dependency
-fails the audit.
+The report derives `crt_sysroot_pure_rust` and `full_runtime_pure_rust` from
+the relevant audits. Missing evidence is not a pass. Native allocator packages
+and unexpected archive members are rejected, not exempted.
 
 ## Evidence
 

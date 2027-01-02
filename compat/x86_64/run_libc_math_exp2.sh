@@ -163,7 +163,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
 	"$relocs" "$candidate_symbols" "$disassembly"; then
 	fail "candidate retains dynamic TLS access"
 fi
-if grep -Eq 'crabc_core|mimalloc|float_parse|math_special|math_complex|math_elementary_long_double|libm' \
+if grep -Eq 'crabc_core|crabc_allocator|float_parse|math_special|math_complex|math_elementary_long_double|libm' \
 	"$candidate_symbols" "$disassembly"; then
 	fail "candidate selects an unowned math/runtime dependency"
 fi

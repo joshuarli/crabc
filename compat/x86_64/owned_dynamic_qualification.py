@@ -38,11 +38,9 @@ SCHEMA = "crabc.x86_64-owned-dynamic-qualification/v1"
 PRODUCTS = ("installed", "second", "extracted")
 ARCH = native_arch()
 PUBLICATION = ROOT / ".work" / ARCH["work_name"] / "owned-dynamic-qualification.json"
-MATERIALIZATION_ALLOCATOR_BACKEND = "accepted-c"
-# Materialized products can record only a backend selected by the owned builder.
-MATERIALIZATION_ALLOCATOR_BACKENDS = frozenset({
-    "accepted-c", "native-shadow", "pinned-c-evidence", "native", "bitmap",
-})
+MATERIALIZATION_ALLOCATOR_BACKEND = "bitmap"
+# Materialized products record the one native allocator selected by the owned builders.
+MATERIALIZATION_ALLOCATOR_BACKENDS = frozenset({"bitmap"})
 MATERIALIZATION_ALLOCATOR_LIFECYCLE_TEST_AUDIT = False
 MATERIALIZATION_ALLOCATOR_PROMOTED = False
 MATERIALIZATION_STATE_FIELDS = frozenset({
@@ -102,7 +100,7 @@ CASES = {
     "error-reporting": ("run_owned_error_reporting.sh", None),
     "c-allocation-interposition": ("run_owned_c_allocation_interposition.sh", None),
     "stdio-allocator-interposition": ("run_owned_stdio_allocator_interposition.sh", None),
-    "mimalloc-startup-errno": ("run_owned_mimalloc_startup_errno.sh", None),
+    "allocator-startup-errno": ("run_owned_allocator_startup_errno.sh", None),
     "pty": ("run_owned_pty.sh", None),
     "passwd": ("run_owned_passwd.sh", None),
     "account-files": ("run_owned_account_files.sh", None),

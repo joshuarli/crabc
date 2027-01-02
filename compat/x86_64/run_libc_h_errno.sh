@@ -107,7 +107,7 @@ filter_debug_relocations() {
 assert_no_resolver_runtime() {
     local label="$1"
     shift
-    if grep -Eq 'resolver_runtime|__res_state|__res_mkquery|__res_send|res_mkquery|res_send|res_query(domain)?|res_search|dn_comp|getaddrinfo|getnameinfo|crabc_core|mimalloc|sha_crypt' "$@"; then
+    if grep -Eq 'resolver_runtime|__res_state|__res_mkquery|__res_send|res_mkquery|res_send|res_query(domain)?|res_search|dn_comp|getaddrinfo|getnameinfo|crabc_core|crabc_allocator|sha_crypt' "$@"; then
         fail "$label selects resolver, allocator, crypt, or crabc-core state"
     fi
 }

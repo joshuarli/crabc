@@ -35,7 +35,7 @@ static mut STREAM_RECORD: Passwd = EMPTY;
 // getline is a public C provider: it obtains its private line through the
 // executable's malloc-family boundary. The matching release must cross that
 // exact boundary too. A Rust extern `free` can instead be folded into this
-// crate's known mimalloc implementation, so retain an opaque tail which the
+// crate's known allocator implementation, so retain an opaque tail which the
 // linker resolves through the ordinary public C PLT entry.
 #[cfg(target_arch = "x86_64")]
 core::arch::global_asm!(r#"

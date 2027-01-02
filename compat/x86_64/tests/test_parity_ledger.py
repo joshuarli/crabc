@@ -644,7 +644,7 @@ class X86ParityLedgerTests(unittest.TestCase):
                     ledger.require_listed_failures(ledger_with(state, command), "")
 
 
-    def test_allocator_wrapper_stays_mixed_runtime_and_non_promoting(self) -> None:
+    def test_allocator_wrapper_stays_owned_and_non_promoting(self) -> None:
         data = self.data()
         family = self.family(data, "libc.posix-runtime")
         self.assertEqual(family["status"], "foundation-verified")
@@ -656,17 +656,14 @@ class X86ParityLedgerTests(unittest.TestCase):
         assert isinstance(artifact, dict)
         self.assertNotIn("capabilities", artifact)
         for phrase in (
-            "mixed-runtime",
-            "pinned upstream mimalloc v3.5.0 object",
+            "owned bitmap static product",
             "pinned musl 1.2.6",
-            "reject every pinned-musl",
-            "paused Rust-port evidence",
-            "not an owned runtime",
-            "private `mi_*` globals",
-            "all nine observed allocation calls",
-            "reallocarray",
+            "All nine observed allocation calls",
+            "zero-size and natural alignment",
+            "failure-preserving realloc and reallocarray",
             "zero-alignment memalign",
             "4-KiB valloc",
+            "fork, worker lifecycle and stress/soak",
             "public x86 support",
         ):
             self.assertIn(phrase, artifact["description"])
@@ -706,10 +703,10 @@ class X86ParityLedgerTests(unittest.TestCase):
         assert isinstance(artifact, dict)
         self.assertNotIn("capabilities", artifact)
         for phrase in (
-            "mixed-runtime",
+            "owned bitmap static product",
             "`strdup`/`strndup`",
             "weak `malloc` ABI",
-            "pinned musl",
+            "Pinned musl",
             "allocator lifecycle",
             "`memory.allocator-basic`",
             "public x86 support",
@@ -754,11 +751,9 @@ class X86ParityLedgerTests(unittest.TestCase):
             slice_entry["capabilities"], ["memory.allocator-observability"]
         )
         self.assertIn("strong `malloc_usable_size`", slice_entry["description"])
-        self.assertIn("exact eleven-object pinned-musl support tail", slice_entry["description"])
-        self.assertIn(
-            "crabc ownership of `fputs`, `sleep`, and `__stack_chk_fail`",
-            slice_entry["description"],
-        )
+        self.assertIn("native bitmap backend", slice_entry["description"])
+        self.assertIn("remote-thread and inherited-child", slice_entry["description"])
+        self.assertIn("errno preservation", slice_entry["description"])
         self.assertIn("`memory.allocator-basic`", slice_entry["description"])
         self.assertIn(
             "does not itself select `memory.allocator-basic`",
@@ -767,10 +762,8 @@ class X86ParityLedgerTests(unittest.TestCase):
         self.assertIn("public x86 support", slice_entry["description"])
         self.assertEqual(
             {entry["command"] for entry in slice_entry["native_evidence"]},
-            {
-                "./scripts/dev-x86_64.sh libc-allocator-observability",
-                "./scripts/dev-x86_64.sh owned-native-allocator-policy",
-            },
+            {"./scripts/dev-x86_64.sh libc-allocator-observability",
+             "./scripts/dev-x86_64.sh owned-native-allocator-policy"},
         )
 
         changed = self.data()
@@ -2614,7 +2607,7 @@ class X86ParityLedgerTests(unittest.TestCase):
             "libc/src/c_abi/x86_64/static_startup.rs",
             "libc/src/c_abi/x86_64/environment.rs",
             "libc/src/c_abi/x86_64/environment_runtime.rs",
-            "libc/src/allocator_mimalloc.rs",
+            "libc/src/allocator.rs",
             "crt/src/x86_64_crt1.rs",
             "crt/src/x86_64_startup.rs",
             "crt/src/x86_64_array_boundaries.rs",
@@ -2647,8 +2640,7 @@ class X86ParityLedgerTests(unittest.TestCase):
             "`x86-environment-runtime`",
             "`oldenv`",
             "`__env_rm_add`",
-            "eleven-member",
-            "pinned-musl backend-support tail",
+            "takes no pinned-musl object",
             "async-signal safety",
             "secure_getenv",
             "memory.allocator-basic",

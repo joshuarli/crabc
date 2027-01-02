@@ -113,7 +113,7 @@ if grep -Eq '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|
     "$candidate_program_headers" "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains TLS"
 fi
-if grep -Eq '__errno_location|sched_getcpu|sched_getaffinity|sched_setaffinity|pthread_getaffinity_np|pthread_setaffinity_np|sched_getparam|sched_setparam|sched_getscheduler|sched_setscheduler|sched_rr_get_interval|sched_get_priority_(max|min)|sched_yield|alarm|ualarm|getitimer|setitimer|timer_|clock_|timegm|gmtime|localtime|mktime|strftime|strptime|tzset|crabc_core|mimalloc' \
+if grep -Eq '__errno_location|sched_getcpu|sched_getaffinity|sched_setaffinity|pthread_getaffinity_np|pthread_setaffinity_np|sched_getparam|sched_setparam|sched_getscheduler|sched_setscheduler|sched_rr_get_interval|sched_get_priority_(max|min)|sched_yield|alarm|ualarm|getitimer|setitimer|timer_|clock_|timegm|gmtime|localtime|mktime|strftime|strptime|tzset|crabc_core|crabc_allocator' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned scheduler/time/runtime dependency"
 fi

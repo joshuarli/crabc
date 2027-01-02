@@ -66,33 +66,6 @@ use super::{
     pthread_create_join, pthread_identity, pthread_tsd,
     signal_execution, static_tls,
 };
-#[cfg(feature = "native-mimalloc-shadow")]
-use crabc_mimalloc::__crabc_runtime::{
-    begin_native_allocator_raw_fork_copy, NativeAllocatorForkQuiescence,
-    NativeAllocatorRawForkCopyGuard,
-};
-
-// The C allocator's fork phases (allocator_fork_gate.rs). As with musl's
-// `weak_alias(dummy, __malloc_atfork)`, a statically linked program without the
-// allocator forks with an inert body instead of extracting it.
-#[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-unsafe extern "C" {
-    fn __crabc_allocator_atfork(phase: c_int);
-}
-#[cfg(all(
-    crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow"),
-    crabc_owned_static_sysroot, not(crabc_x86_dynamic_runtime),
-))]
-core::arch::global_asm!(
-    ".text",
-    ".p2align 4",
-    "crabc_x86_allocator_atfork_dummy:",
-    "ret",
-    ".hidden __crabc_allocator_atfork",
-    ".weak __crabc_allocator_atfork",
-    ".set __crabc_allocator_atfork, crabc_x86_allocator_atfork_dummy",
-);
-
 #[cfg(not(crabc_x86_owned_runtime))]
 const ATFORK_CAPACITY: usize = 32;
 const ENOMEM: c_int = 12;
@@ -419,12 +392,6 @@ static_archive_member! { fork_source {
         // SAFETY: this private fork transaction restores the exact one-word mask
         // on every parent, child, and raw-error completion path below.
         unsafe { signal_execution::block_application_signals(&mut saved_signal_mask) };
-        // Allocator setup needs the pthread-key lock taken below, so another
-        // task must not be able to start it once this fork holds that lock.
-        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-        if prepared_image && pthread_create_join::fork_has_other_runtime_tasks() {
-            unsafe { __crabc_allocator_atfork(-2) };
-        }
         #[cfg(crabc_x86_dynamic_runtime)]
         let loader_callback_lock = pthread_create_join::fork_has_other_runtime_tasks();
         #[cfg(crabc_x86_dynamic_runtime)]
@@ -571,67 +538,6 @@ static_archive_member! { aio_source {
     pub unsafe extern "C" fn __aio_atfork(_who: c_int) {}
 }}
 
-/// How the native allocator crosses one raw process copy.
-///
-/// `_Fork` takes an unprepared image: one ordinary epoch entry keeps terminal
-/// transfer from racing the copy, and the child repairs no vanished owner, so
-/// a multithreaded caller's child keeps only POSIX's async-signal-safe
-/// operations. Full `fork` instead drains and preflights every allocator
-/// owner under its held worker-list lock, then repairs every vanished owner
-/// in the child before anything can allocate, so all ordinary allocation
-/// works in the child and in its child hooks. Both are allocation-free.
-#[cfg(feature = "native-mimalloc-shadow")]
-enum NativeAllocatorCopy {
-    Unprepared(NativeAllocatorRawForkCopyGuard),
-    Prepared(NativeAllocatorForkQuiescence<'static>),
-}
-
-#[cfg(feature = "native-mimalloc-shadow")]
-impl NativeAllocatorCopy {
-    /// Refusal (a closing terminal writer, or a prepared owner that is
-    /// retained or inside a foreign diagnostic/deferred-free callback) means
-    /// the caller must complete its paired locks and report `EAGAIN` without
-    /// issuing the syscall.
-    ///
-    /// # Safety
-    /// All signals are blocked and the process lock is held. `prepared`
-    /// requires the full `fork` lock sequence, including the worker-list lock.
-    unsafe fn begin(prepared: bool) -> Option<Self> {
-        if prepared {
-            unsafe { pthread_create_join::begin_prepared_fork_native_allocator_quiescence() }
-                .ok().map(Self::Prepared)
-        } else {
-            unsafe { begin_native_allocator_raw_fork_copy() }.ok().map(Self::Unprepared)
-        }
-    }
-
-    /// Reopen allocation in the parent (including raw syscall failure)
-    /// before any parent lock is released or hook runs.
-    fn complete_parent(self) {
-        match self {
-            Self::Unprepared(copy) => copy.complete_parent(),
-            // Reopening an exact closed generation fails only once the epoch
-            // counter is exhausted; the allocator then stays sealed and later
-            // allocation reports ENOMEM rather than resuming unrepaired.
-            Self::Prepared(interval) => { let _ = unsafe { interval.resume_parent() }; }
-        }
-    }
-
-    /// Completes the copy in the sole child. Call first after the syscall
-    /// returns zero, while the copied caller control and worker registry are
-    /// unchanged. `false` requires immediate fail-stop.
-    unsafe fn complete_child(self) -> bool {
-        match self {
-            // Drop the copied admission while its current descriptor is still
-            // mapped: caller adoption may discard copied TLS/list roots.
-            Self::Unprepared(copy) => unsafe { copy.complete_child() }.is_ok(),
-            Self::Prepared(interval) => unsafe {
-                pthread_create_join::repair_prepared_fork_native_allocator_child(interval)
-            },
-        }
-    }
-}
-
 /// Musl 1.2.6 `src/process/_Fork.c`: all-signal/abort-lock transaction.
 /// The captured control belongs to this executing task, so child adoption
 /// never waits on or traverses a possibly interrupted worker registry. The
@@ -652,30 +558,14 @@ unsafe fn fork_without_handlers(
     unsafe { signal_execution::block_all_signals(&mut saved) };
     let caller = unsafe { pthread_create_join::capture_process_child_caller() };
     unsafe { super::owned_process_lock::pthread_fork_prepare() };
-    // The allocator copy interval is the last step before the syscall.
-    // Refusal is a synthetic raw-fork error: complete the source
-    // abort-lock/signal pair and let a full `fork` take its unchanged outer
-    // parent-handler route. Do not call the syscall after refusal.
-    #[cfg(feature = "native-mimalloc-shadow")]
-    let Some(allocator_copy) = (unsafe { NativeAllocatorCopy::begin(prepared_allocator) }) else {
-        unsafe {
-            super::owned_process_lock::pthread_fork_parent();
-            signal_execution::restore_application_signals(&saved);
-        }
-        return -EAGAIN;
-    };
     // Last before the copy: the owners of every lock above may allocate.
-    #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-    if prepared_allocator {
-        unsafe { __crabc_allocator_atfork(-1) };
-    }
-    #[cfg(feature = "owned-bitmap-allocator")]
+    #[cfg(crabc_x86_allocator_runtime)]
     if prepared_allocator {
         // SAFETY: the full fork path holds the worker list and blocks signals until after the copy.
         unsafe { crabc_allocator::abi::before_fork() };
     }
     let result = unsafe { raw_selected_fork() };
-    #[cfg(feature = "owned-bitmap-allocator")]
+    #[cfg(crabc_x86_allocator_runtime)]
     if prepared_allocator {
         // SAFETY: release on both sides and on error before child repair or callbacks.
         unsafe {
@@ -687,15 +577,6 @@ unsafe fn fork_without_handlers(
         }
     }
     if result == 0 {
-        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-        unsafe { __crabc_allocator_atfork(1) };
-        // Complete the allocator copy first, while the copied caller control
-        // and worker registry are unchanged: `adopt_process_child_caller`
-        // may discard copied TLS/list roots. Failure may not continue.
-        #[cfg(feature = "native-mimalloc-shadow")]
-        if !unsafe { allocator_copy.complete_child() } {
-            unsafe { super::immediate_termination::_Exit(127) }
-        }
         unsafe {
             pthread_create_join::adopt_process_child_caller(caller);
             super::owned_process_lock::pthread_fork_child();
@@ -704,10 +585,6 @@ unsafe fn fork_without_handlers(
             super::owned_aio::atfork(1);
         }
     } else {
-        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-        unsafe { __crabc_allocator_atfork(0) };
-        #[cfg(feature = "native-mimalloc-shadow")]
-        allocator_copy.complete_parent();
         unsafe { super::owned_process_lock::pthread_fork_parent() };
     }
     unsafe { signal_execution::restore_application_signals(&saved) };
@@ -728,31 +605,14 @@ unsafe fn fork_without_handlers_deferred_registry_reset(
     unsafe { signal_execution::block_all_signals(&mut saved) };
     let caller = unsafe { pthread_create_join::capture_process_child_caller() };
     unsafe { super::owned_process_lock::pthread_fork_prepare() };
-    // Full `fork` holds the worker-list lock, so it takes the prepared
-    // allocator copy unless its caller runs in a raw-fork image (see
-    // [`is_raw_fork_image_caller`]). The full dynamic parent/error route
-    // below owns loader and atfork completion after this inner
-    // process-lock/signal pair has been restored.
-    #[cfg(feature = "native-mimalloc-shadow")]
-    let Some(allocator_copy) = (unsafe { NativeAllocatorCopy::begin(prepared_allocator) }) else {
-        unsafe {
-            super::owned_process_lock::pthread_fork_parent();
-            signal_execution::restore_application_signals(&saved);
-        }
-        return (-EAGAIN, None);
-    };
     // Last before the copy: the owners of every lock above may allocate.
-    #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-    if prepared_allocator {
-        unsafe { __crabc_allocator_atfork(-1) };
-    }
-    #[cfg(feature = "owned-bitmap-allocator")]
+    #[cfg(crabc_x86_allocator_runtime)]
     if prepared_allocator {
         // SAFETY: the full fork path holds the worker list and blocks signals through the copy.
         unsafe { crabc_allocator::abi::before_fork() };
     }
     let result = unsafe { raw_selected_fork() };
-    #[cfg(feature = "owned-bitmap-allocator")]
+    #[cfg(crabc_x86_allocator_runtime)]
     if prepared_allocator {
         if result == 0 {
             // SAFETY: this child completes the allocator transaction before caller repair.
@@ -764,12 +624,6 @@ unsafe fn fork_without_handlers_deferred_registry_reset(
     }
     let mut deferred = None;
     if result == 0 {
-        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-        unsafe { __crabc_allocator_atfork(1) };
-        #[cfg(feature = "native-mimalloc-shadow")]
-        if !unsafe { allocator_copy.complete_child() } {
-            unsafe { super::immediate_termination::_Exit(127) }
-        }
         unsafe {
             deferred = Some(pthread_create_join::prepare_process_child_caller(caller));
             super::owned_process_lock::pthread_fork_child();
@@ -778,10 +632,6 @@ unsafe fn fork_without_handlers_deferred_registry_reset(
             super::owned_aio::atfork(1);
         }
     } else {
-        #[cfg(all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")))]
-        unsafe { __crabc_allocator_atfork(0) };
-        #[cfg(feature = "native-mimalloc-shadow")]
-        allocator_copy.complete_parent();
         unsafe { super::owned_process_lock::pthread_fork_parent() };
     }
     unsafe { signal_execution::restore_application_signals(&saved) };
@@ -820,12 +670,11 @@ static_archive_member! { _Fork_source {
 /// thread-group leader: a foreign `CLONE_THREAD` task that copied an owned
 /// TLS base is never its group's leader, so it stays rejected.
 ///
-/// A raw image was never prepared: no libc lock transaction or allocator
-/// quiescence surrounded its copy, and vanished parent threads were never
-/// repaired. Its `fork` therefore still takes the unprepared allocator copy
-/// ([`NativeAllocatorCopy::Unprepared`] under the native allocator) rather
-/// than claiming the prepared-fork child contract; the libc child identity,
-/// TSD, robust-list and registry repair is the same as for a prepared caller.
+/// A raw image was never prepared: no libc lock transaction surrounded its
+/// copy, and vanished parent threads were never repaired. Its `fork` therefore
+/// keeps the same unprepared native allocator path rather than claiming the
+/// prepared-fork child contract; the libc child identity, TSD, robust-list and
+/// registry repair is the same as for a prepared caller.
 #[cfg(crabc_x86_owned_runtime)]
 fn is_raw_fork_image_caller(thread_pointer: *mut u8) -> bool {
     if thread_pointer.is_null() {

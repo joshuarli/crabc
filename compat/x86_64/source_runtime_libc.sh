@@ -107,7 +107,8 @@ linked_symbols() {
 }
 
 # Print the members of ARCHIVE that MEMBER... need for Crabc's own private names,
-# and that those need in turn. A check that links a few members with pinned musl
+# and that those need in turn. LLVM shares a private constant between objects under
+# an `anon.` name. A check that links a few members with pinned musl
 # still has to name each member that it takes a public C function from.
 private_member_owners() {
     local archive="$1"
@@ -115,7 +116,7 @@ private_member_owners() {
     nm -A -P "$archive" | awk -v chosen="$*" '
         {
             member = $1; sub(/^.*\[/, "", member); sub(/\]:$/, "", member)
-            if ($2 !~ /^(_R|__crabc_|crabc_)/) next
+            if ($2 !~ /^(_R|__crabc_|crabc_|anon\.)/) next
             if ($3 == "U") needs[member] = needs[member] " " $2
             else if ($3 ~ /^[A-Z]$/) owner[$2] = member
         }

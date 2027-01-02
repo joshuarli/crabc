@@ -95,22 +95,6 @@ compile_error!("the x86 pthread create/join leaf requires little-endian Linux/x8
 use core::ffi::{c_int, c_long, c_void};
 use core::mem::{align_of, size_of};
 use core::sync::atomic::{AtomicI32, AtomicU32, AtomicU8, AtomicUsize, Ordering};
-#[cfg(feature = "native-mimalloc-shadow")]
-use core::ptr::NonNull;
-#[cfg(feature = "native-mimalloc-shadow")]
-use core::sync::atomic::AtomicPtr;
-
-#[cfg(feature = "native-mimalloc-shadow")]
-use crabc_mimalloc::__crabc_runtime::{
-    current_native_allocator_thread_descriptor,
-    native_allocator_descriptor_retirement,
-    native_allocator_initial_thread_descriptor,
-    register_current_native_allocator_worker_descriptor,
-    begin_native_allocator_source_fork_quiescence,
-    NativeAllocatorChildRetainedThreadRegistry, NativeAllocatorDescriptorRetirement,
-    NativeAllocatorForkQuiescence, NativeAllocatorPinnedThreadRegistry,
-    NativeAllocatorQuiescenceError, NativeAllocatorThreadDescriptor,
-};
 
 use super::{
     pthread_cancel, pthread_cond, pthread_identity, pthread_mutex, pthread_tsd, raw_syscall,
@@ -511,18 +495,6 @@ struct ThreadControl {
     // the record visible with this release flag before clone. The child first
     // acquires it, rather than treating clone as a Rust memory-ordering edge.
     start_ready: AtomicU8,
-    // Native Rust allocator attachment is a child-to-parent creation
-    // handshake. The callback stays closed until the child reports Attached.
-    #[cfg(feature = "native-mimalloc-shadow")]
-    native_mimalloc_attach: AtomicI32,
-    // This is the exact descriptor in the selected allocator image's TLS,
-    // never a reconstructed owner or a libc-local copy. The child publishes
-    // it after this control is linked and before it can enter native source
-    // state. The registry visitor holds the worker-list lock while borrowing
-    // this pointer, so clear-child-tid reclamation cannot unmap either the
-    // control record or the descriptor's TLS image during a visit.
-    #[cfg(feature = "native-mimalloc-shadow")]
-    native_allocator_descriptor: AtomicPtr<NativeAllocatorThreadDescriptor>,
     #[cfg(crabc_x86_owned_runtime)]
     startup_signal_mask: Option<u64>,
     #[cfg(crabc_x86_owned_runtime)]
@@ -630,39 +602,6 @@ struct ThreadControl {
     // creation path zeroes this table in place after the record write so the
     // control initializer never stages a second copy of the whole table.
     tsd: core::mem::MaybeUninit<pthread_tsd::SelectedTsdValues>,
-}
-
-#[cfg(feature = "native-mimalloc-shadow")]
-const NATIVE_MIMALLOC_ATTACH_PENDING: i32 = 0;
-#[cfg(feature = "native-mimalloc-shadow")]
-const NATIVE_MIMALLOC_ATTACH_ATTACHED: i32 = 1;
-#[cfg(feature = "native-mimalloc-shadow")]
-const NATIVE_MIMALLOC_ATTACH_REJECTED: i32 = 2;
-#[cfg(feature = "native-mimalloc-shadow")]
-const NATIVE_MIMALLOC_ATTACH_FATAL: i32 = 3;
-
-// This is an external audit witness because the reclaimed control page is no
-// longer readable after its final munmap. It counts only descriptor-bearing
-// workers whose TLS, stack and control storage all released successfully.
-#[cfg(any(
-    feature = "native-mimalloc-shadow-test-audit",
-    all(feature = "native-mimalloc-shadow", feature = "x86-owned-allocator-lifecycle-test-audit"),
-))]
-static NATIVE_MIMALLOC_RECLAIMED_WORKER_DESCRIPTOR_COUNT: AtomicUsize = AtomicUsize::new(0);
-
-/// Descriptor-bearing workers whose TLS, stack and control storage all
-/// released, for the installed lifecycle audit. A scalar only.
-#[cfg(all(feature = "native-mimalloc-shadow", feature = "x86-owned-allocator-lifecycle-test-audit"))]
-pub(super) fn native_mimalloc_reclaimed_worker_descriptor_count() -> usize {
-    NATIVE_MIMALLOC_RECLAIMED_WORKER_DESCRIPTOR_COUNT.load(Ordering::Acquire)
-}
-
-#[cfg(feature = "native-mimalloc-shadow")]
-#[derive(Clone, Copy, Eq, PartialEq)]
-enum NativeMimallocAttachWait {
-    Attached,
-    Rejected,
-    Fatal,
 }
 
 // The head changes only while the registry lock is held. It is atomic solely
@@ -1243,10 +1182,7 @@ pub(super) fn collect_other_live_runtime_tasks(self_tid: c_int, targets: &mut [c
 /// Read logical task state under the registry lock, then release this snapshot
 /// before acquiring the outer loader transaction. With no other live task,
 /// no sibling can race a new creation after this observation.
-#[cfg(any(
-    crabc_x86_dynamic_runtime,
-    all(crabc_owned_mimalloc_lifecycle, not(feature = "native-mimalloc-shadow")),
-))]
+#[cfg(crabc_x86_dynamic_runtime)]
 pub(super) fn fork_has_other_runtime_tasks() -> bool {
     let current = pthread_identity::current_thread_pointer() as usize;
     lock_selected_worker_registry();
@@ -1878,190 +1814,6 @@ fn release_selected_worker(control: *mut ThreadControl) -> bool {
     released
 }
 
-/// One borrowed view of the existing selected-worker registry for the native
-/// allocator's terminal/fork admission. It owns no list, control record, TLS
-/// mapping, epoch, or allocator state. The allocator can only inspect opaque
-/// descriptors while this view pins their containing control mappings.
-#[cfg(feature = "native-mimalloc-shadow")]
-struct SelectedWorkerNativeAllocatorRegistry;
-
-// SAFETY: [`with_selected_native_allocator_pinned_registry`] holds
-// `SELECTED_WORKER_REGISTRY_LOCK` throughout the synchronous callback. That
-// lock pins every linked `ThreadControl`; list withdrawal is required before
-// its TLS/control mappings can be reclaimed. Each child stores its descriptor
-// before registration/allocator entry, and the process descriptor is
-// separately process-lifetime. An ordinary `visit_descriptors` pass is an
-// internal synchronous atomic scan. After the allocator's separately proved
-// terminal epoch has committed and drained that scan, a second synchronous
-// pass may project and transfer its exact source-owner fields under this same
-// pin. Neither pass may allocate, invoke a user callback, issue a syscall, or
-// acquire an outer/source lock while the worker-list lock is held.
-#[cfg(feature = "native-mimalloc-shadow")]
-unsafe impl NativeAllocatorPinnedThreadRegistry for SelectedWorkerNativeAllocatorRegistry {
-    fn visit_descriptors(
-        &self,
-        visitor: &mut dyn FnMut(NonNull<NativeAllocatorThreadDescriptor>),
-    ) {
-        visit_selected_native_allocator_descriptors(visitor);
-    }
-}
-
-// SAFETY: only the sole child of a prepared `fork` names this view, between
-// the raw syscall and its registry reset. The surviving caller still owns the
-// copied worker-list lock, so the unchanged copied list and every linked
-// control mapping stay in place; the visit never reacquires that lock. It is
-// the same atomic-only traversal as the pinned view and allocates nothing.
-#[cfg(feature = "native-mimalloc-shadow")]
-unsafe impl NativeAllocatorChildRetainedThreadRegistry for SelectedWorkerNativeAllocatorRegistry {
-    fn visit_descriptors(
-        &self,
-        visitor: &mut dyn FnMut(NonNull<NativeAllocatorThreadDescriptor>),
-    ) {
-        visit_selected_native_allocator_descriptors(visitor);
-    }
-}
-
-/// The initial descriptor followed by each linked worker's descriptor. The
-/// caller holds the worker-list lock (or, in the sole fork child, its copy).
-#[cfg(feature = "native-mimalloc-shadow")]
-fn visit_selected_native_allocator_descriptors(
-    visitor: &mut dyn FnMut(NonNull<NativeAllocatorThreadDescriptor>),
-) {
-    // The allocator publishes this only from selected process
-    // initialization. It has no `ThreadControl`, is not reclaimable, and
-    // appears exactly once ahead of every linked worker descriptor.
-    if let Some(initial) = native_allocator_initial_thread_descriptor() {
-        visitor(initial);
-    }
-    let mut control = SELECTED_WORKER_REGISTRY_HEAD.load(Ordering::Acquire)
-        as *mut ThreadControl;
-    while !control.is_null() {
-        // SAFETY: membership under this lock pins `control`; an acquire
-        // observes the child's descriptor store before its registration
-        // release. A null value means this pre-clone/early child has not
-        // registered and cannot have entered source state.
-        let descriptor = unsafe {
-            (*control).native_allocator_descriptor.load(Ordering::Acquire)
-        };
-        if let Some(descriptor) = NonNull::new(descriptor) {
-            visitor(descriptor);
-        }
-        // SAFETY: the lock keeps the intrusive next link and successor
-        // mapping valid for this bounded atomic-only traversal.
-        control = unsafe { (*control).registry_next };
-    }
-}
-
-/// Drain and preflight every native allocator owner for one prepared `fork`.
-///
-/// This is the source-aware counterpart of `_Fork`'s unprepared raw copy. It
-/// borrows the worker-list lock that [`pthread_fork_prepare`] already holds
-/// rather than taking a second pin: that lock stays held across the raw
-/// syscall and into the child, which is the lifetime the returned interval
-/// needs. The hold is shared, which still excludes every list mutation;
-/// concurrent shared holders are signal-target lookups, which only take
-/// per-control leases and never touch allocator descriptors. Refusal reopens
-/// the exact epoch and issues no syscall.
-///
-/// # Safety
-/// The caller is the full `fork` path after public prepare hooks and every
-/// outer libc fork lock, holds the worker-list lock through
-/// [`pthread_fork_prepare`], has all signals blocked, and is outside every
-/// allocator operation. Between success and parent/child completion the only
-/// permitted operation is the raw fork syscall: nothing may allocate.
-#[cfg(feature = "native-mimalloc-shadow")]
-pub(super) unsafe fn begin_prepared_fork_native_allocator_quiescence(
-) -> Result<NativeAllocatorForkQuiescence<'static>, NativeAllocatorQuiescenceError> {
-    static REGISTRY: SelectedWorkerNativeAllocatorRegistry = SelectedWorkerNativeAllocatorRegistry;
-    // SAFETY: the held worker-list lock is the documented registry pin; the
-    // caller supplies the outer lock order and no-allocation interval.
-    unsafe { begin_native_allocator_source_fork_quiescence(&REGISTRY) }
-}
-
-/// Repair every vanished native allocator owner in the sole prepared-fork
-/// child and reopen allocation. `false` means the child must fail-stop:
-/// entry stays permanently closed with the exact residual owner retained.
-///
-/// # Safety
-/// Call first in the child, immediately after the raw syscall returned zero:
-/// before caller adoption, registry reset, lock completion, signal restore,
-/// hooks or any allocation. The copied worker-list lock and every inherited
-/// control/TLS mapping are unchanged. Repair acquires no libc lock and emits
-/// no foreign output, so the copied fork locks this task owns cannot block it.
-#[cfg(feature = "native-mimalloc-shadow")]
-pub(super) unsafe fn repair_prepared_fork_native_allocator_child(
-    interval: NativeAllocatorForkQuiescence<'static>,
-) -> bool {
-    // SAFETY: the caller supplies the sole-child ordering above; the copied
-    // registry view is the same graph the parent pinned before the copy.
-    match unsafe { interval.into_child_repair().into_unlocked_continuation() } {
-        Ok(continuation) => unsafe {
-            continuation.repair_source_owners(&SelectedWorkerNativeAllocatorRegistry)
-        }.is_ok(),
-        Err(_) => false,
-    }
-}
-
-/// Lend the complete selected native descriptor graph to one allocator-owned
-/// operation. This does not create a second registry or pin: the existing
-/// worker-list lock keeps every linked TLS/control mapping live for the whole
-/// callback, including a minimal exact source-owner transfer after a future
-/// admission guard has drained the descriptor visitor.
-///
-/// # Safety
-/// `operation` may call only allocator-internal synchronous code. Its first
-/// [`NativeAllocatorPinnedThreadRegistry::visit_descriptors`] pass is an
-/// atomic admission scan. This bridge does not linearize worker registration
-/// against terminal closure: a future writer must first obtain the
-/// process-owned guarded admission that does so, and this bridge cannot itself
-/// prove terminal or fork quiescence. Only after that guard has committed the
-/// epoch and drained the scan may a second synchronous visitor pass project,
-/// validate, and transfer the exact source-owner fields while the pin remains
-/// live. It must then release this pin before acquiring Heap/meta locks or
-/// releasing OS arena/PageMap state. Neither pass may allocate, invoke user
-/// code, wait on a syscall, acquire an outer/source lock, or let a
-/// visitor/capability escape this callback or unwind: the selected x86
-/// products use `panic=abort`, so an abort cannot leave this lock live in a
-/// continuing process. The caller supplies the established native terminal/fork
-/// lock ordering.
-#[cfg(feature = "native-mimalloc-shadow")]
-pub(super) unsafe fn with_selected_native_allocator_pinned_registry<R>(
-    operation: impl FnOnce(&dyn NativeAllocatorPinnedThreadRegistry) -> R,
-) -> R {
-    lock_selected_worker_registry();
-    let registry = SelectedWorkerNativeAllocatorRegistry;
-    let result = operation(&registry);
-    unlock_selected_worker_registry();
-    result
-}
-
-/// Test-only scalar proof that every selected native worker exposes its exact
-/// allocator-owned descriptor while it is linked, alongside the one initial
-/// process descriptor. It exposes neither descriptor addresses nor ownership
-/// fields and is absent from ordinary selected-native products.
-#[cfg(feature = "native-mimalloc-shadow-test-audit")]
-#[no_mangle]
-pub extern "C" fn __crabc_x86_native_mimalloc_registered_thread_descriptor_count_test_audit() -> usize {
-    let mut count = 0_usize;
-    // SAFETY: this audit invokes only the trait's local synchronous counter;
-    // it allocates nothing and neither calls C nor retains a descriptor.
-    unsafe {
-        with_selected_native_allocator_pinned_registry(|registry| {
-            registry.visit_descriptors(&mut |_| count += 1);
-        });
-    }
-    count
-}
-
-/// Test-only witness that the final control-mapping release completed for a
-/// descriptor-bearing worker. This is deliberately a count rather than an
-/// address: the relevant TLS/control pages have already been unmapped.
-#[cfg(feature = "native-mimalloc-shadow-test-audit")]
-#[no_mangle]
-pub extern "C" fn __crabc_x86_native_mimalloc_reclaimed_worker_descriptor_count_test_audit() -> usize {
-    NATIVE_MIMALLOC_RECLAIMED_WORKER_DESCRIPTOR_COUNT.load(Ordering::Acquire)
-}
-
 /// Claim the one selected worker named by its public x86 `pthread_t` value.
 ///
 /// A lifecycle claim under the list lock gives the caller sole ownership until
@@ -2221,25 +1973,6 @@ unsafe fn reclaim_withdrawn_selected_worker(control: *mut ThreadControl) -> Resu
         core::hint::spin_loop();
     }
 
-    // The current allocator image owns this TLS descriptor. A clone failure
-    // and scheduler-aborted child leave the field null because neither can
-    // reach descriptor publication. Otherwise only `Ready`, observed after
-    // clear-child-tid and list withdrawal, permits libc to release TLS and
-    // then its control mapping. A terminal writer can retain source fields
-    // through the descriptor, so PendingTerminal/Retained deliberately leave
-    // the withdrawn mappings intact for that terminal owner instead of
-    // creating a dangling foreign TLS pointer.
-    #[cfg(feature = "native-mimalloc-shadow")]
-    if let Some(descriptor) = NonNull::new(unsafe {
-        (*control).native_allocator_descriptor.load(Ordering::Acquire)
-    }) {
-        match unsafe { native_allocator_descriptor_retirement(descriptor) } {
-            NativeAllocatorDescriptorRetirement::Ready => {}
-            NativeAllocatorDescriptorRetirement::PendingTerminal
-            | NativeAllocatorDescriptorRetirement::Retained => return Err(EBUSY),
-        }
-    }
-
     // SAFETY: the caller proves the record remains mapped for this first read.
     let tls_block = unsafe { (*control).tls_block };
     if unsafe { (*control).tls_released.load(Ordering::Acquire) } == 0 {
@@ -2266,28 +1999,11 @@ unsafe fn reclaim_withdrawn_selected_worker(control: *mut ThreadControl) -> Resu
         }
         unsafe { (*control).stack_released.store(1, Ordering::Release) };
     }
-    #[cfg(any(
-        feature = "native-mimalloc-shadow-test-audit",
-        all(feature = "native-mimalloc-shadow", feature = "x86-owned-allocator-lifecycle-test-audit"),
-    ))]
-    let reclaimed_native_descriptor = unsafe {
-        !(*control)
-            .native_allocator_descriptor
-            .load(Ordering::Acquire)
-            .is_null()
-    };
     let _ = if control_in_stack {
         unsafe { unmap_worker(stack_mapping, stack_mapping_size) }
     } else {
         unsafe { unmap_worker(control_mapping, CONTROL_REGION_SIZE) }
     };
-    #[cfg(any(
-        feature = "native-mimalloc-shadow-test-audit",
-        all(feature = "native-mimalloc-shadow", feature = "x86-owned-allocator-lifecycle-test-audit"),
-    ))]
-    if reclaimed_native_descriptor {
-        NATIVE_MIMALLOC_RECLAIMED_WORKER_DESCRIPTOR_COUNT.fetch_add(1, Ordering::Release);
-    }
     Ok(())
 }
 
@@ -2760,94 +2476,6 @@ unsafe fn exit_selected_linux_task() -> ! {
     unsafe { raw_syscall::syscall_noreturn1(raw_syscall::SYS_EXIT, 0) }
 }
 
-/// Attach the native allocator before a selected worker can run user code.
-///
-/// This release/wake publishes only the child result. The parent retains the
-/// control and TLS mappings until it observes the result and, on rejection,
-/// the kernel's clear-child-tid lifecycle confirms the child has stopped.
-#[cfg(feature = "native-mimalloc-shadow")]
-unsafe fn attach_selected_worker_native_mimalloc(control: *mut ThreadControl) -> bool {
-    // The control was linked before clone, and `worker_entry` acquired the
-    // creator's complete initialization publication before this child can
-    // store its actual allocator-TLS descriptor. Publishing under the same
-    // lock used by the pinned visitor excludes a terminal scan's null record
-    // from racing this store. Registration stays outside the lock: it is the
-    // final no-source-entry boundary, so a just-closed terminal epoch rejects
-    // this child before allocator attachment or any user callback starts.
-    let descriptor = current_native_allocator_thread_descriptor();
-    lock_selected_worker_registry();
-    unsafe {
-        (*control)
-            .native_allocator_descriptor
-            .store(descriptor.as_ptr(), Ordering::Release);
-    }
-    unlock_selected_worker_registry();
-    let result = if unsafe { register_current_native_allocator_worker_descriptor(descriptor) } {
-        super::native_mimalloc_lifecycle::attach_selected_worker()
-    } else {
-        super::native_mimalloc_lifecycle::SelectedWorkerNativeAttach::Rejected
-    };
-    let state = match result {
-        super::native_mimalloc_lifecycle::SelectedWorkerNativeAttach::Attached => {
-            NATIVE_MIMALLOC_ATTACH_ATTACHED
-        }
-        super::native_mimalloc_lifecycle::SelectedWorkerNativeAttach::Rejected => {
-            NATIVE_MIMALLOC_ATTACH_REJECTED
-        }
-        super::native_mimalloc_lifecycle::SelectedWorkerNativeAttach::Fatal => {
-            NATIVE_MIMALLOC_ATTACH_FATAL
-        }
-    };
-    unsafe {
-        (*control).native_mimalloc_attach.store(state, Ordering::Release);
-        raw_syscall::syscall3(
-            raw_syscall::SYS_FUTEX,
-            core::ptr::addr_of!((*control).native_mimalloc_attach) as i64,
-            129,
-            1,
-        );
-    }
-    match result {
-        super::native_mimalloc_lifecycle::SelectedWorkerNativeAttach::Attached => true,
-        super::native_mimalloc_lifecycle::SelectedWorkerNativeAttach::Rejected => false,
-        super::native_mimalloc_lifecycle::SelectedWorkerNativeAttach::Fatal => {
-            // The native runtime may retain an attachment/admission in this
-            // compiler-TLS image. Do not return toward clone/TLS cleanup.
-            super::immediate_termination::_Exit(134)
-        }
-    }
-}
-
-/// Wait for the child-side native attachment preceding callback admission.
-///
-/// The child is the sole writer of a terminal state. This is a narrow create
-/// handoff, not allocator locking or a second pthread lifecycle registry.
-#[cfg(feature = "native-mimalloc-shadow")]
-unsafe fn selected_worker_native_mimalloc_attached(
-    control: *mut ThreadControl,
-) -> NativeMimallocAttachWait {
-    loop {
-        let observed = unsafe { (*control).native_mimalloc_attach.load(Ordering::Acquire) };
-        match observed {
-            NATIVE_MIMALLOC_ATTACH_ATTACHED => return NativeMimallocAttachWait::Attached,
-            NATIVE_MIMALLOC_ATTACH_REJECTED => return NativeMimallocAttachWait::Rejected,
-            NATIVE_MIMALLOC_ATTACH_FATAL => return NativeMimallocAttachWait::Fatal,
-            NATIVE_MIMALLOC_ATTACH_PENDING => unsafe {
-                raw_syscall::syscall6(
-                    raw_syscall::SYS_FUTEX,
-                    core::ptr::addr_of!((*control).native_mimalloc_attach) as i64,
-                    128,
-                    NATIVE_MIMALLOC_ATTACH_PENDING as i64,
-                    0,
-                    0,
-                    0,
-                );
-            },
-            _ => return NativeMimallocAttachWait::Fatal,
-        }
-    }
-}
-
 /// Commit a worker that ends before its callback to exit, under the
 /// thread-list lock, so a later `__synccall` does not signal a task that is
 /// about to vanish. Only the clone tail's `SYS_exit` follows the release.
@@ -2929,15 +2557,6 @@ unsafe extern "C" fn worker_entry(opaque: *mut c_void) -> c_int {
             core::ptr::addr_of!((*control).cancellation),
         )
     };
-    #[cfg(feature = "native-mimalloc-shadow")]
-    if !unsafe { attach_selected_worker_native_mimalloc(control) } {
-        // The parent observes this terminal rejection before it exposes the
-        // pthread handle. No callback, user cleanup, or TSD destructor can
-        // exist on this path, so the clone tail may end the child directly.
-        #[cfg(crabc_x86_owned_runtime)]
-        commit_unstarted_worker_exit(control);
-        return 0;
-    }
     // Musl pthread_create.c::start clears SIGCANCEL (33, not SIGTIMER
     // 32) in the inherited mask; start_c11 instead retains the blocked
     // application mask. Publish FS+32 first: restoring can deliver signals
@@ -2973,21 +2592,14 @@ unsafe extern "C" fn worker_entry(opaque: *mut c_void) -> c_int {
     // SAFETY: this current worker owns its control/TSD mapping until the
     // assembly tail calls SYS_exit. Destructors must finish before its result
     // becomes join-observable.
-    #[cfg(feature = "native-mimalloc-shadow")]
-    let native_finish;
     unsafe {
         // A normal callback return commits this task to retirement too. Disable
         // its selected cancellation state before any later exit transition;
         // the helper leaves C11 state untouched.
         pthread_cancel::disable_current_selected_pthread_cancellation_for_exit();
         pthread_tsd::run_selected_worker_tsd_destructors(core::ptr::addr_of!((*control).tsd).cast::<pthread_tsd::SelectedTsdValues>());
-        #[cfg(feature = "owned-bitmap-allocator")]
+        #[cfg(crabc_x86_allocator_runtime)]
         crabc_allocator::abi::thread_exit();
-        #[cfg(feature = "native-mimalloc-shadow")]
-        {
-            native_finish =
-                super::native_mimalloc_lifecycle::finish_selected_worker_after_user_destructors();
-        }
         pthread_mutex::mark_current_selected_robust_mutexes_owner_dead();
         publish_selected_worker_result(control, result);
     }
@@ -3004,28 +2616,8 @@ unsafe extern "C" fn worker_entry(opaque: *mut c_void) -> c_int {
             unsafe { super::signal_execution::restore_application_signals(&saved_signal_mask) };
             // SAFETY: the initial selected task already called pthread_exit
             // and this locked task-state transition is uniquely final.
-            #[cfg(feature = "native-mimalloc-shadow")]
-            if native_finish
-                == super::native_mimalloc_lifecycle::SelectedWorkerNativeFinish::Finished
-            {
-                unsafe {
-                    super::native_mimalloc_lifecycle::reinitialize_selected_final_worker_for_ordinary_exit()
-                }
-            };
             unsafe { exit_selected_final_runtime_task() }
         }
-    }
-    #[cfg(feature = "native-mimalloc-shadow")]
-    if native_finish
-        == super::native_mimalloc_lifecycle::SelectedWorkerNativeFinish::ProcessDoneFinalTaskDecisionPending
-    {
-        // SAFETY: libc's locked task decision just proved this worker is not
-        // final. Only now may its Rust wrapper leave before ELF TLS release;
-        // the source TLD/Theap/PageMap image remains retained after process
-        // shutdown disabled the automatic pthread destructor.
-        unsafe {
-            super::native_mimalloc_lifecycle::retain_selected_nonfinal_worker_after_process_done()
-        };
     }
     // Normal callback return retires loader diagnostics just like explicit
     // pthread_exit. This only transfers the buffer to the loader's atomic
@@ -3075,19 +2667,6 @@ pub unsafe extern "C" fn pthread_create(
     // unsupported attribute record.
     if thread.is_null() || start.is_none() {
         return EINVAL;
-    }
-    // The allocator's automatic process initialization must run on the process
-    // main thread. A worker that wins the first allocation would otherwise be
-    // recorded as the main thread and free the static main theap when it
-    // exits. Claim the one-shot here, before the first worker can allocate.
-    #[cfg(all(
-        crabc_owned_mimalloc_lifecycle,
-        not(feature = "native-mimalloc-shadow"),
-    ))]
-    if current_is_selected_initial_thread() {
-        // SAFETY: the initial thread runs before any selected worker exists;
-        // the lifecycle owner serializes the complete upstream sequence.
-        unsafe { super::allocator_mimalloc_lifecycle::initialize() };
     }
     let attributes = if attributes.is_null() {
         super::pthread_attr::selected_worker_default_attributes()
@@ -3258,10 +2837,6 @@ unsafe fn create_selected_worker_with_attributes(
             ThreadControl {
                 child_tid: AtomicI32::new(0),
                 start_ready: AtomicU8::new(0),
-                #[cfg(feature = "native-mimalloc-shadow")]
-                native_mimalloc_attach: AtomicI32::new(NATIVE_MIMALLOC_ATTACH_PENDING),
-                #[cfg(feature = "native-mimalloc-shadow")]
-                native_allocator_descriptor: AtomicPtr::new(core::ptr::null_mut()),
                 #[cfg(crabc_x86_owned_runtime)]
                 startup_signal_mask: None,
                 #[cfg(crabc_x86_owned_runtime)]
@@ -3463,46 +3038,6 @@ unsafe fn create_selected_worker_with_attributes(
         return EAGAIN;
     }
 
-    #[cfg(feature = "native-mimalloc-shadow")]
-    match unsafe { selected_worker_native_mimalloc_attached(control) } {
-        NativeMimallocAttachWait::Attached => {}
-        NativeMimallocAttachWait::Fatal => {
-            // A retained/contradictory child owner must not reach parent-side
-            // TLS reclamation. The child already took the same fail-stop route
-            // after publishing this wake state; this closes the observation
-            // race without interpreting it as recoverable EAGAIN.
-            super::immediate_termination::_Exit(134);
-        }
-        NativeMimallocAttachWait::Rejected => {
-            // The child published a terminal attachment rejection before it
-            // could reach user code. Wait for clear-child-tid before
-            // withdrawing the registry node and unmapping its full
-            // TLS/control/stack ownership; no failed native attach can escape
-            // as a joinable pthread handle.
-            loop {
-                let tid = unsafe { (*control).child_tid.load(Ordering::Acquire) };
-                if tid == 0 {
-                    break;
-                }
-                unsafe {
-                    raw_syscall::syscall6(
-                        raw_syscall::SYS_FUTEX,
-                        child_tid as i64,
-                        0,
-                        tid as i64,
-                        0,
-                        0,
-                        0,
-                    );
-                }
-            }
-            if release_selected_worker(control) {
-                let _ = unsafe { reclaim_withdrawn_selected_worker(control) };
-            }
-            return EAGAIN;
-        }
-    }
-
     // SAFETY: clone succeeded, so the selected child's complete Static Initial
     // TLS v1 TP stays live until the one admitted join reclaims it. On x86
     // musl this TP is the opaque pthread_t returned by pthread_self, and the
@@ -3558,7 +3093,7 @@ unsafe fn exit_selected_worker(result: SelectedWorkerResult) -> ! {
         // table. Destructors run before the musl-shaped list/last-thread
         // decision, so they may still use selected lifecycle operations.
         unsafe { pthread_tsd::run_selected_main_tsd_destructors() };
-        #[cfg(feature = "owned-bitmap-allocator")]
+        #[cfg(crabc_x86_allocator_runtime)]
         crabc_allocator::abi::thread_exit();
         // SAFETY: robust owner death follows user cleanup/TSD destruction
         // while this selected initial task still owns its linked list and all
@@ -3597,8 +3132,6 @@ unsafe fn exit_selected_worker(result: SelectedWorkerResult) -> ! {
         // path invokes SYS_exit. Preserve musl's cleanup-before-TSD-before-
         // result ordering without holding the worker-registry lock across user
         // destructors.
-        #[cfg(feature = "native-mimalloc-shadow")]
-        let native_finish;
         unsafe {
             // Cancellation delivery remains pthread-only. Both typed exits
             // drain cleanup before TSD: C11 call_once also registers rollback
@@ -3609,13 +3142,8 @@ unsafe fn exit_selected_worker(result: SelectedWorkerResult) -> ! {
             }
             pthread_cancel::run_current_selected_thread_cleanup_handlers();
             pthread_tsd::run_selected_worker_tsd_destructors(core::ptr::addr_of!((*control).tsd).cast::<pthread_tsd::SelectedTsdValues>());
-            #[cfg(feature = "owned-bitmap-allocator")]
+            #[cfg(crabc_x86_allocator_runtime)]
             crabc_allocator::abi::thread_exit();
-            #[cfg(feature = "native-mimalloc-shadow")]
-            {
-                native_finish =
-                    super::native_mimalloc_lifecycle::finish_selected_worker_after_user_destructors();
-            }
             pthread_mutex::mark_current_selected_robust_mutexes_owner_dead();
             publish_selected_worker_result(control, result);
         }
@@ -3629,27 +3157,8 @@ unsafe fn exit_selected_worker(result: SelectedWorkerResult) -> ! {
                 // SAFETY: only the unique final task restores this mask before
                 // ordinary process exit and its atexit callbacks.
                 unsafe { super::signal_execution::restore_application_signals(&saved_signal_mask) };
-                #[cfg(feature = "native-mimalloc-shadow")]
-                if native_finish
-                    == super::native_mimalloc_lifecycle::SelectedWorkerNativeFinish::Finished
-                {
-                    unsafe {
-                        super::native_mimalloc_lifecycle::reinitialize_selected_final_worker_for_ordinary_exit()
-                    }
-                };
                 unsafe { exit_selected_final_runtime_task() }
             }
-        }
-        #[cfg(feature = "native-mimalloc-shadow")]
-        if native_finish
-            == super::native_mimalloc_lifecycle::SelectedWorkerNativeFinish::ProcessDoneFinalTaskDecisionPending
-        {
-            // SAFETY: the locked registry proved another selected task
-            // remains, so the source-retained nonfinal boundary may now
-            // discard only Rust TLS bookkeeping before SYS_exit.
-            unsafe {
-                super::native_mimalloc_lifecycle::retain_selected_nonfinal_worker_after_process_done()
-            };
         }
         unsafe { release_dlerror_buffer() };
         unsafe { retire_selected_worker_signal_target(control) };

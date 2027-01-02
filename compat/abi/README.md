@@ -182,7 +182,7 @@ reducing the result to a symbol count. Its normal non-equal state is explicit
 `triage` evidence, not an impossible static-symbol parity gate: archive
 extraction is member-driven and musl internals necessarily differ from Rust
 implementation members. Allocator internals remain unfiltered and the
-candidate allocator remains mimalloc.
+owned products select the Rust bitmap allocator.
 
 Run it after the workspace build in the native development image:
 

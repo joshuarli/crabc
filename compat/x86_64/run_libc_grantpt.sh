@@ -60,7 +60,7 @@ assert_static_closure() {
         "$headers" "$relocs" "$symbols" "$disassembly"; then
         fail "grantpt candidate unexpectedly retains TLS"
     fi
-    if grep -Eq 'crabc_core|mimalloc|sha_crypt|__errno_location' \
+    if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|__errno_location' \
         "$symbols" "$disassembly"; then
         fail "candidate selects an unowned runtime dependency"
     fi

@@ -151,7 +151,7 @@ if grep -Eq '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|
 	"$headers" "$relocs" "$candidate_symbols" "$disassembly"; then
 	fail "candidate retains TLS"
 fi
-if grep -Eq 'crabc_core|mimalloc|float_parse|math_special|math_complex|math_elementary_long_double|libm' \
+if grep -Eq 'crabc_core|crabc_allocator|float_parse|math_special|math_complex|math_elementary_long_double|libm' \
 	"$candidate_symbols" "$disassembly"; then
 	fail "candidate selects an unowned math/runtime dependency"
 fi

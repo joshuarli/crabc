@@ -253,12 +253,23 @@ class CampaignReportTests(unittest.TestCase):
                     with self.subTest(public_support=public):
                         fixture.data['policy']['public_support'] = public
                         value = report.build_report(receipt)
-                        self.assertTrue(value['campaign']['promotion_ready'])
+                        self.assertFalse(value['campaign']['promotion_ready'])
                         self.assertEqual(value['campaign']['public_support'], public)
-                        self.assertTrue(value['gates']['promotion']['closure']['functional_readiness'])
+                        closure = value['gates']['promotion']['closure']
+                        self.assertFalse(closure['functional_readiness'])
+                        self.assertTrue(closure['bitmap_allocator_qualification_pending'])
+                        self.assertIn('native allocator validation', value['gates']['promotion']['closure_error'])
                         self.assertFalse(value['validation']['qualification_manifest_check']['promotion_ready'])
                         self.assertFalse(value['campaign']['performance_qualified'])
                         self.assertNotIn('performance.release', value['gates']['promotion']['required_families'])
+                        # Keep the report's positive readiness propagation covered
+                        # without claiming the pending physical qualification passed.
+                        admitted = {**closure, 'functional_readiness': True,
+                                    'bitmap_allocator_qualification_pending': False}
+                        with mock.patch.object(closure_tests.closure, 'validate_promotion_closure', return_value=admitted):
+                            ready = report.build_report(receipt)
+                        self.assertTrue(ready['campaign']['promotion_ready'])
+                        self.assertTrue(ready['gates']['promotion']['closure']['functional_readiness'])
                 next(row for row in fixture.data['family'] if row['id'] == 'libc.resolver')['status'] = 'planned'
                 blocked = report.build_report(receipt)
                 self.assertFalse(blocked['campaign']['promotion_ready'])

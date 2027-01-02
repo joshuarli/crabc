@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
 # Native Linux/x86-64 opt-in crabc-libc allocator-wrapper evidence.
 #
-# This is deliberately a mixed-runtime differential: the candidate allocator
-# entry points and active AArch64-equivalent libmimalloc-sys backend come from
-# crabc-libc, while pinned musl supplies startup and the process primitives that
-# the incomplete x86 runtime does not yet own. The link map must prove that no
-# musl allocator object is selected. This admits the allocator ABI wrapper as a
-# private artifact, not an owned runtime, allocator-port promotion, or public
-# x86 platform.
+# The separate reference uses pinned musl. The candidate runs the same
+# complete wrapper probe on the source-sealed owned bitmap static product.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/source_runtime_libc.sh"
 
@@ -25,37 +20,6 @@ require_tool() {
     command -v "$1" >/dev/null 2>&1 || fail "requires $1"
 }
 
-archive_member_for_symbol() {
-    local archive_path="$1"
-    local symbol="$2"
-
-    nm -A --defined-only "$archive_path" |
-        awk -v symbol="$symbol" '
-            $NF == symbol {
-                member = $1
-                sub(/^.*\.a:/, "", member)
-                sub(/:.*$/, "", member)
-                print member
-            }
-        ' |
-        sort -u
-}
-
-assert_elf_function_binding() {
-    local symbols_path="$1"
-    local symbol="$2"
-    local binding="$3"
-    local owner="$4"
-
-    awk -v symbol="$symbol" -v binding="$binding" '
-        $4 == "FUNC" && $5 == binding && $6 == "DEFAULT" && $NF == symbol {
-            found = 1
-        }
-        END { exit(found ? 0 : 1) }
-    ' "$symbols_path" \
-        || fail "$owner must export ${symbol} as ${binding}/DEFAULT/FUNC"
-}
-
 [ "$(uname -s)" = Linux ] || fail "requires native Linux"
 case "$(uname -m)" in
     x86_64|amd64) ;;
@@ -70,9 +34,8 @@ bash "$ROOT_DIR/compat/x86_64/run_musl_oracle.sh" >/dev/null
 
 work_dir="$(mktemp -d "${TMPDIR:?}/crabc-x86-64-libc-allocator-runtime.XXXXXX")"
 trap 'rm -rf -- "$work_dir"' EXIT
-target_dir="$work_dir/cargo-target"
-full_archive="$target_dir/x86_64-unknown-linux-musl/debug/libc.a"
-selected_archive="$work_dir/libcrabc-allocator-runtime.a"
+product="$work_dir/static-product"
+archive="$product/usr/lib/libc.a"
 reference="$work_dir/pinned-musl-allocator-reference"
 candidate="$work_dir/crabc-allocator-runtime-candidate"
 header_trace="$work_dir/header-trace"
@@ -102,109 +65,33 @@ else
     fail "pinned-musl allocator reference failed with probe exit $probe_status"
 fi
 
-build_source_runtime_libc "$target_dir/x86_64-unknown-linux-musl/debug/libc.a" \
-    --features x86-allocator-runtime
-[ -f "$full_archive" ] || fail "cargo did not emit the opt-in x86 libc archive"
-
-mapfile -t allocator_members < <(
-    archive_member_for_symbol "$full_archive" free
-)
-mapfile -t errno_members < <(
-    archive_member_for_symbol "$full_archive" __errno_location
-)
-mapfile -t backend_members < <(ar t "$full_archive" | grep -- '-static\.o$')
-[ "${#allocator_members[@]}" -eq 1 ] \
-    || fail "allocator wrapper must have exactly one crate object owner"
-[ "${#errno_members[@]}" -eq 1 ] \
-    || fail "errno must have exactly one crate object owner"
-[ "${#backend_members[@]}" -eq 1 ] \
-    || fail "allocator backend must have exactly one bundled static object"
-[ "${allocator_members[0]}" != "${errno_members[0]}" ] \
-    || fail "allocator and errno ownership unexpectedly collapsed"
-[ "${allocator_members[0]}" != "${backend_members[0]}" ] \
-    || fail "allocator wrapper and backend ownership unexpectedly collapsed"
-[ "${errno_members[0]}" != "${backend_members[0]}" ] \
-    || fail "errno and backend ownership unexpectedly collapsed"
-
-mapfile -t private_members < <(
-    private_member_owners "$full_archive" "${allocator_members[0]}" "${errno_members[0]}" "${backend_members[0]}"
-)
-mkdir "$work_dir/selected-members"
-(
-    cd "$work_dir/selected-members"
-    ar x "$full_archive" "${allocator_members[0]}" "${errno_members[0]}" \
-        "${backend_members[0]}" "${private_members[@]}"
-    ar crs "$selected_archive" "${allocator_members[0]}" \
-        "${errno_members[0]}" "${backend_members[0]}" "${private_members[@]}"
-)
-mapfile -t selected_members < <(ar t "$selected_archive")
-if [ "${selected_members[*]}" != "${allocator_members[0]} ${errno_members[0]} ${backend_members[0]} ${private_members[*]}" ]; then
-    fail "selected allocator artifact contains an unexpected archive member"
-fi
-
-mapfile -t wrapper_exports < <(
-    nm -g --defined-only --format=posix \
-        "$work_dir/selected-members/${allocator_members[0]}" |
-        awk '$2 ~ /^[TW]$/ && $1 !~ /^_R/ && $1 != "__crabc_x86_c_allocator_malloc_body" { print $1 }' | sort -u
-)
-# `__crabc_x86_c_allocator_malloc_body` is the hidden alias of the wrapper's
-# own `malloc` that `calloc` and `aligned_alloc` use to detect a replacement;
-# it is not an exported entry.
-expected_wrapper_symbols=(
-    aligned_alloc
-    calloc
-    free
-    malloc
-    memalign
-    posix_memalign
-    realloc
-    reallocarray
-    valloc
-)
-if [ "${wrapper_exports[*]}" != "${expected_wrapper_symbols[*]}" ]; then
-    printf 'expected: %s\nactual:   %s\n' "${expected_wrapper_symbols[*]}" \
-        "${wrapper_exports[*]}" >&2
-    fail "allocator wrapper export surface drifted"
-fi
-readelf --symbols --wide "$work_dir/selected-members/${allocator_members[0]}" \
-    >"$wrapper_elf_symbols"
-if awk '$5 ~ /^(GLOBAL|WEAK)$/ && $7 != "UND" && $4 != "FUNC" {
-    found = 1
-} END { exit(found ? 0 : 1) }' "$wrapper_elf_symbols"; then
-    fail "allocator wrapper exposes non-function public data"
-fi
-for symbol in "${expected_wrapper_symbols[@]}"; do
-    case "$symbol" in
-        malloc) binding=WEAK ;;
-        *) binding=GLOBAL ;;
-    esac
-    assert_elf_function_binding "$wrapper_elf_symbols" "$symbol" "$binding" \
-        "allocator wrapper"
+# The owned static profile in libc/Cargo.toml includes x86-allocator-runtime.
+# Verify that the owned product's Cargo closure really selects this client.
+python3 -B - "$ROOT_DIR/libc/Cargo.toml" <<'PYFEATURE'
+import sys, tomllib
+with open(sys.argv[1], "rb") as stream:
+    features = tomllib.load(stream)["features"]
+assert "x86-allocator-runtime" in features["x86-owned-static-runtime"]
+PYFEATURE
+python3 -B "$ROOT_DIR/scripts/build_x86_64_owned_sysroot.py" --output "$product" >"$work_dir/build.log"
+PYTHONPATH="$ROOT_DIR/compat/x86_64" python3 -B -c \
+    'import sys; from pathlib import Path; import owned_posix_product_evidence as p; p._validate_static_product(Path(sys.argv[1]))' "$product"
+nm -A --defined-only "$archive" >"$work_dir/archive-symbols"
+readelf --symbols --wide "$archive" >"$work_dir/archive-elf-symbols"
+for symbol in aligned_alloc calloc free malloc memalign posix_memalign realloc reallocarray valloc; do
+    case "$symbol" in malloc) binding=WEAK ;; *) binding=GLOBAL ;; esac
+    awk -v name="$symbol" -v binding="$binding" '$4 == "FUNC" && $5 == binding && $8 == name { found = 1 }
+        END { exit(found ? 0 : 1) }' "$work_dir/archive-elf-symbols" \
+        || fail "owned archive has wrong binding for $symbol"
 done
-for symbol in __errno_location ___errno_location; do
-    nm -g --defined-only "$work_dir/selected-members/${errno_members[0]}" |
-        grep -E "[[:space:]][TW][[:space:]]${symbol}$" >/dev/null \
-        || fail "selected errno owner lacks $symbol"
-done
-for symbol in mi_malloc_aligned mi_zalloc mi_realloc_aligned mi_free; do
-    nm -g --defined-only "$work_dir/selected-members/${backend_members[0]}" |
-        grep -E "[[:space:]][TW][[:space:]]${symbol}$" >/dev/null \
-        || fail "bundled AArch64-equivalent backend lacks $symbol"
-done
-for symbol in "${expected_wrapper_symbols[@]}" malloc_usable_size; do
-    if nm -g --defined-only "$work_dir/selected-members/${backend_members[0]}" |
-        grep -E "[[:space:]][TW][[:space:]]${symbol}$" >/dev/null; then
-        fail "bundled backend unexpectedly exports public allocator symbol $symbol"
-    fi
-done
+"$product/bin/crabc-cc" -std=c11 -D_GNU_SOURCE -fno-builtin -fno-stack-protector \
+    -c compat/x86_64/libc_allocator_runtime_probe.c -o "$work_dir/probe.o"
+mold -static --no-dynamic-linker --no-undefined --eh-frame-hdr --gc-sections \
+    -z relro -z now -e _start -Map "$link_map" \
+    "$product/usr/lib/crt1.o" "$product/usr/lib/crti.o" "$work_dir/probe.o" \
+    "$archive" "$product/usr/lib/libcrabc-builtins.a" "$product/usr/lib/crtn.o" -o "$candidate"
 
-"$ORACLE_CC" -std=c11 -D_GNU_SOURCE \
-    -I"$ROOT_DIR/include" \
-    -static -fno-pie -no-pie -fno-builtin -fno-stack-protector \
-    -Wl,-Map,"$link_map" compat/x86_64/libc_allocator_runtime_probe.c \
-    "$selected_archive" -o "$candidate"
-
-linked_symbols "$candidate" "$selected_archive" >"$candidate_symbols"
+linked_symbols "$candidate" "$archive" >"$candidate_symbols"
 readelf --program-headers --wide "$candidate" >"$candidate_program_headers"
 readelf --dynamic --wide "$candidate" >"$candidate_dynamic" || true
 readelf --relocs --wide "$candidate" >"$candidate_relocations"
@@ -215,24 +102,11 @@ for symbol in aligned_alloc calloc free malloc \
     grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols" \
         || fail "candidate lacks crabc allocator symbol $symbol"
 done
-for symbol in "${expected_wrapper_symbols[@]}"; do
-    case "$symbol" in
-        malloc) binding=WEAK ;;
-        *) binding=GLOBAL ;;
-    esac
-    assert_elf_function_binding "$candidate_symbols" "$symbol" "$binding" \
-        "candidate"
-done
-for symbol in malloc_usable_size; do
-    if grep -Eq "[[:space:]]${symbol}$" "$candidate_symbols"; then
-        fail "candidate leaked separate allocator-observability symbol $symbol"
-    fi
-done
 if grep -Eq 'libc\.a\((aligned_alloc|calloc|free|libc_calloc|lite_malloc|malloc|malloc_usable_size|memalign|posix_memalign|realloc|reallocarray|replaced|valloc)\.lo\)' \
     "$link_map"; then
     fail "candidate selected a pinned-musl allocator implementation"
 fi
-if awk -v allow="$TOOLCHAIN_LOCAL_UNDEFINED" '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && index(" " allow " ", " " $8 " ") > 0) { print }' "$candidate_symbols" | grep . >/dev/null; then
+if awk -v allow="$TOOLCHAIN_LOCAL_UNDEFINED" '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && (index(" " allow " ", " " $8 " ") > 0 || $8 == "_PROCEDURE_LINKAGE_TABLE_" || $8 == "__rela_iplt_start" || $8 == "__rela_iplt_end")) { print }' "$candidate_symbols" | grep . >/dev/null; then
     fail "candidate has unresolved symbols"
 fi
 if grep -Eq 'Requesting program interpreter|INTERP|NEEDED' \

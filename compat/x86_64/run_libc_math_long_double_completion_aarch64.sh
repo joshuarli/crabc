@@ -144,7 +144,7 @@ fi
 if grep -Eq 'libgcc|compiler-rt|libm\.so|/[Sr]?crt[^/[:space:]]*\.o' "$work/freestanding.trace"; then
     fail 'freestanding candidate linked an ambient runtime'
 fi
-if grep -Eq 'crabc_core|mimalloc|float_parse|math_compat|libm\.so|libm-' \
+if grep -Eq 'crabc_core|crabc_allocator|float_parse|math_compat|libm\.so|libm-' \
     "$work/freestanding.symbols" "$work/freestanding.disassembly"; then
     fail 'freestanding candidate retained an ambient math or runtime dependency'
 fi
@@ -199,7 +199,7 @@ done
 if awk '$7 == "UND" && NF >= 8 && !($5 == "LOCAL" && ($8 == "_PROCEDURE_LINKAGE_TABLE_" || $8 == "__rela_iplt_start" || $8 == "__rela_iplt_end")) { print }' "$work/aggregate.symbols" | grep . >/dev/null ||
     grep -Eq 'INTERP|[[:space:]]TLS[[:space:]]|Requesting program interpreter' "$work/aggregate.program" ||
     grep -Eq '\((NEEDED|JMPREL|PLTGOT|TEXTREL)\)' "$work/aggregate.dynamic" ||
-    grep -Eq 'TLSGD|TLSLD|TLSDESC|DTPMOD|DTPREL|__tls_get_addr|crabc_core|mimalloc|float_parse|math_compat|libm\.so|libm-' \
+    grep -Eq 'TLSGD|TLSLD|TLSDESC|DTPMOD|DTPREL|__tls_get_addr|crabc_core|crabc_allocator|float_parse|math_compat|libm\.so|libm-' \
         "$work/aggregate.symbols" "$work/aggregate.relocations" "$work/aggregate.disassembly" ||
     grep -Eq 'libgcc|compiler-rt|libm\.so|/[Sr]?crt[^/[:space:]]*\.o' "$work/aggregate.trace"; then
     fail 'aggregate candidate has unowned linkage, TLS, or unresolved symbols'

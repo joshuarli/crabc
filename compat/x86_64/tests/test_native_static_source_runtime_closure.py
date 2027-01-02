@@ -214,43 +214,15 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
                 with self.assertRaisesRegex(CLOSURE.ClosureError, "not a physical child"):
                     CLOSURE.replay_private_vendor(work, rust_source)
 
-    def test_c_allocator_is_appended_exactly_when_libc_selects_its_wrapper(self) -> None:
-        archive = Path("/fixture/libc.a")
-        work = Path("/fixture/work")
-        unselected = ["rustc", "--crate-name", "c", "--cfg", 'feature="x86-scandir"']
-        selected = ["rustc", "--crate-name", "c", "--cfg", 'feature="x86-allocator-runtime"']
-        self.assertIsNone(CLOSURE.append_c_allocator(Path("llvm-ar"), archive, work, unselected, None, release=False))
-        with self.assertRaisesRegex(CLOSURE.ClosureError, "without the C allocator wrapper"):
-            CLOSURE.append_c_allocator(Path("llvm-ar"), archive, work, unselected, ["-nostdinc"], release=False)
-        from scripts import build_x86_64_owned_sysroot as products
-        compiled: list[list[str]] = []
-
-        def compile_c_allocator(path, flags, *, profile):
-            compiled.append((list(flags), profile))
-            return Path("/fixture/c-allocator") / products.C_ALLOCATOR_MEMBER, {"member": products.C_ALLOCATOR_MEMBER}
-
-        archived: list[list[str]] = []
-
-        def fake_run(command, **kwargs):
-            archived.append(command)
-            stdout = "c.libc.rcgu.o\n" if command[1] == "t" else ""
-            return subprocess.CompletedProcess(command, 0, stdout, "")
-
-        with patch.object(products, "compile_c_allocator", side_effect=compile_c_allocator), \
-                patch.object(CLOSURE, "work_child", side_effect=lambda root, path, _: root / path), \
-                patch.object(CLOSURE.subprocess, "run", side_effect=fake_run):
-            record = CLOSURE.append_c_allocator(Path("llvm-ar"), archive, work, selected, None, release=False)
-        self.assertEqual(compiled, [([], "debug")])
-        self.assertEqual(record, {"member": products.C_ALLOCATOR_MEMBER, "target_flags": []})
-        self.assertEqual(archived[-1], ["llvm-ar", "rsD", str(archive),
-                                        str(Path("/fixture/c-allocator") / products.C_ALLOCATOR_MEMBER)])
+    def test_c_allocator_flags_are_rejected(self) -> None:
+        with self.assertRaisesRegex(CLOSURE.ClosureError, "C allocator flags are not supported"):
+            CLOSURE.build(None, c_allocator_flags=["-nostdinc"])
 
     def test_selected_static_c_profiles_exclude_optional_runtime_dependencies(self) -> None:
         for features in ("",):
             with self.subTest(features=features):
                 profile = CLOSURE.source_runtime_profile(features)
                 self.assertEqual(profile["staticlib_runtime_names"], ("core", "compiler_builtins"))
-                self.assertFalse(profile["builds_crabc_mimalloc"])
                 self.assertEqual(
                     profile["libc_externs"],
                     {
@@ -261,10 +233,9 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
                 )
 
     def test_owned_static_core_profile_has_no_native_shadow_externs(self) -> None:
-        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime-core")
+        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime")
 
-        self.assertEqual(profile["name"], "owned-static-c-allocator-core")
-        self.assertFalse(profile["builds_crabc_mimalloc"])
+        self.assertEqual(profile["name"], "owned-static-allocator-core")
         self.assertEqual(
             profile["libc_externs"],
             {
@@ -272,6 +243,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
                 "compiler_builtins": ("noprelude", "nounused"),
                 "core": ("noprelude", "nounused"),
                 "crabc_core": (),
+                "crabc_allocator": (),
                 "rand_pcg": (),
                 "sha_crypt": (),
             },
@@ -293,10 +265,9 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
         self.assertNotIn("crabc_mimalloc", record["all_externs"])
 
     def test_unnamed_feature_sets_derive_their_closure_from_cargo(self) -> None:
-        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime-core,x86-scandir")
+        profile = CLOSURE.source_runtime_profile("x86-owned-static-runtime,x86-scandir")
 
         self.assertEqual(profile["name"], "derived-static-c-abi")
-        self.assertIsNone(profile["builds_crabc_mimalloc"])
         self.assertIsNone(profile["staticlib_runtime_names"])
         self.assertIsNone(profile["libc_externs"])
         self.assertEqual(CLOSURE.normalized_features(" x86-ualarm  x86-resolver-runtime,x86-scandir "),
@@ -697,7 +668,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
                 patch.object(CLOSURE, "validate_wrapped_commands"),
                 patch.object(CLOSURE, "compiler_tools", return_value={}),
                 patch.object(CLOSURE, "invocation_for", side_effect=rustc_invocation),
-                patch.object(CLOSURE, "command_record", return_value={}),
+                patch.object(CLOSURE, "command_record", return_value={"all_externs": {}}),
                 patch.object(CLOSURE, "required_tool", return_value=Path("/tool")),
                 patch.object(CLOSURE, "staticlib_closure", return_value={}),
             ):
@@ -875,8 +846,8 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
         with self.assertRaisesRegex(CLOSURE.ClosureError, "modifier sequence differs"):
             CLOSURE.command_record(stripped, target, {}, self._emitted(artifacts), "alloc", source)
 
-    def test_mimalloc_record_binds_source_runtime_metadata_artifacts(self) -> None:
-        command, target, runtime, artifacts, source = self._command(immediate_abort=True, record_crate="crabc-mimalloc")
+    def test_allocator_record_binds_source_runtime_metadata_artifacts(self) -> None:
+        command, target, runtime, artifacts, source = self._command(immediate_abort=True, record_crate="crabc-allocator")
         emitted = self._emitted(artifacts)
         metadata: dict[str, Path] = {}
         for name, artifact in runtime.items():
@@ -887,7 +858,7 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
             command[command.index(marker)] = f"noprelude,nounused:{name}={rmeta}"
             metadata[name] = rmeta
 
-        record = CLOSURE.command_record(command, target, runtime, emitted, "crabc-mimalloc", source)
+        record = CLOSURE.command_record(command, target, runtime, emitted, "crabc-allocator", source)
 
         self.assertEqual(
             [record["runtime_externs"][name]["path"] for name in sorted(runtime)],
@@ -898,17 +869,16 @@ class NativeStaticSourceRuntimeClosureTests(unittest.TestCase):
             [["noprelude", "nounused"], ["noprelude", "nounused"], ["noprelude", "nounused"]],
         )
 
-    def test_mimalloc_record_accepts_its_pinned_xoshiro_dependency_without_privileged_modifiers(self) -> None:
-        matrix = dict(CLOSURE.EXTERN_MODIFIER_MATRIX["crabc-mimalloc"], rand_xoshiro=())
+    def test_allocator_record_requires_plain_core_dependency(self) -> None:
         command, target, runtime, artifacts, source = self._command(
-            immediate_abort=True, record_crate="crabc-mimalloc", extern_matrix=matrix,
+            immediate_abort=True, record_crate="crabc-allocator",
         )
-        record = CLOSURE.command_record(command, target, runtime, self._emitted(artifacts), "crabc-mimalloc", source)
-        self.assertEqual(record["all_externs"]["rand_xoshiro"]["modifiers"], [])
-        marker = f"rand_xoshiro={artifacts['rand_xoshiro']}"
+        record = CLOSURE.command_record(command, target, runtime, self._emitted(artifacts), "crabc-allocator", source)
+        self.assertEqual(record["all_externs"]["crabc_core"]["modifiers"], [])
+        marker = f"crabc_core={artifacts['crabc_core']}"
         command[command.index(marker)] = f"priv:{marker}"
         with self.assertRaisesRegex(CLOSURE.ClosureError, "modifier sequence differs"):
-            CLOSURE.command_record(command, target, runtime, self._emitted(artifacts), "crabc-mimalloc", source)
+            CLOSURE.command_record(command, target, runtime, self._emitted(artifacts), "crabc-allocator", source)
 
     def test_primary_record_rejects_abort_profile_without_immediate_abort(self) -> None:
         command, target, runtime, artifacts, source = self._command(immediate_abort=False)

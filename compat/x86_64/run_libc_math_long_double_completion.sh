@@ -269,7 +269,7 @@ if grep -Eq '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|
 	grep -Eq '[[:space:]]__tls_get_addr$' "$candidate_symbols"; then
 	fail "candidate retains TLS"
 fi
-if grep -Eq 'crabc_core|mimalloc|float_parse|math_compat|libm\.so|libm-' \
+if grep -Eq 'crabc_core|crabc_allocator|float_parse|math_compat|libm\.so|libm-' \
 	"$candidate_symbols" "$disassembly"; then
 	fail "candidate selects an ambient math/runtime dependency"
 fi
@@ -349,7 +349,7 @@ if grep -Eq '[[:space:]]TLS[[:space:]]|TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|
 	grep -Eq '[[:space:]]__tls_get_addr$' "$aggregate_symbols"; then
 	fail "aggregate candidate retains TLS"
 fi
-if grep -Eq 'crabc_core|mimalloc|float_parse|math_compat|libm\.so|libm-' \
+if grep -Eq 'crabc_core|crabc_allocator|float_parse|math_compat|libm\.so|libm-' \
 	"$aggregate_symbols" "$aggregate_disassembly"; then
 	fail "aggregate candidate selects an ambient math/runtime dependency"
 fi

@@ -162,7 +162,7 @@ if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_a
     "$candidate_relocations" "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate retains a dynamic TLS model"
 fi
-if grep -Eq 'crabc_core|mimalloc|sha_crypt|clock_nanosleep|usleep|timer_create|timer_settime' \
+if grep -Eq 'crabc_core|crabc_allocator|sha_crypt|clock_nanosleep|usleep|timer_create|timer_settime' \
     "$candidate_symbols" "$candidate_disassembly"; then
     fail "candidate selects an unowned time or runtime dependency"
 fi

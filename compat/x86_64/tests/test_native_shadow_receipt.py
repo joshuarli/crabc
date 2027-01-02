@@ -168,7 +168,7 @@ class NativeShadowReceiptTests(unittest.TestCase):
             receipt.read_receipt(self.root, RUNNER)
         path = self.publish()
         record = json.loads(path.read_text())
-        record["runner"] = "libc-native-mimalloc-shadow-pthread-teardown"
+        record["runner"] = "another-runner"
         path.write_text(json.dumps(record))
         with self.assertRaisesRegex(receipt.ReceiptError, "schema or runner"):
             receipt.read_receipt(self.root, RUNNER)

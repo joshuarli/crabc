@@ -91,7 +91,7 @@ assert_named_syscall() {
 assert_no_dynamic_tls_or_runtime() {
     local label="$1"
     shift
-    if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|mimalloc|sha_crypt' "$@"; then
+    if grep -Eq 'TLSGD|TLSLD|TLSDESC|GOTTPOFF|DTPMOD(64)?|DTPOFF(32|64)?|__tls_get_addr|crabc_core|crabc_allocator|sha_crypt' "$@"; then
         fail "${label} retains dynamic TLS or an unowned runtime dependency"
     fi
 }
