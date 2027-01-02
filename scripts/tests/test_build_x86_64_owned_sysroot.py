@@ -51,7 +51,7 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
             builder.backend_selection("unknown", False)
 
     def test_bitmap_selection_requires_only_the_bitmap_dependency(self) -> None:
-        self.assertEqual(builder.parse_args([]).allocator_backend, "accepted-c")
+        self.assertIs(builder.parse_args([]).allocator_backend, builder.AllocatorBackend.BITMAP)
         self.assertEqual(builder.static_allocator_feature("bitmap", False), "x86-owned-static-runtime")
         for packages, accepted in ((b"crabc-libc v1\ncrabc-allocator v1\n", True),
                                    (b"crabc-libc v1\n", False),
@@ -66,9 +66,10 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
                         builder.allocator_dependency_graph(["cargo"], "x86-owned-static-runtime", "bitmap", {})
         with self.assertRaises(builder.BuildError):
             builder.static_allocator_feature("bitmap", True)
-        with self.assertRaises(builder.BuildError):
+        with mock.patch.object(builder, "build_debug_runtime_inputs", return_value={}) as debug:
             builder.build_runtime_inputs(Path("unused"), allocator_backend="bitmap", profile="debug")
-        self.assertNotIn("bitmap", builder.ALLOCATOR_BACKENDS)
+            debug.assert_called_once()
+        self.assertEqual(builder.ALLOCATOR_BACKENDS, ("bitmap",))
 
     def test_bitmap_archive_refuses_missing_or_mixed_providers(self) -> None:
         provider = "_RNvCs1234_15crabc_allocator8provider"
@@ -273,11 +274,16 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
         })
         installed = root / "bin" / "crabc-cc"
         builder.install_static_driver(installed)
+        builder.write_json(root / "share/crabc/libc-static.provenance.json", {
+            "allocator_backend": {"implementation": "Crabc Rust bitmap allocator"},
+            "allocator_lifecycle_test_audit": False,
+            "dependency_graph": {"bitmap_allocator_selected": True, "native_allocator_selected": False},
+            "archive": {"name": "libc.a", "sha256": builder.sha256_file(root / "usr/lib/libc.a")},
+        })
         payload_hashes = builder.regular_file_hashes(root)
-        builder.write_json(
-            root / "share" / "crabc" / "manifest.json",
-            builder.installed_manifest(payload_hashes, self.example_producer_tools(), source_sha256="a" * 64),
-        )
+        manifest = builder.installed_manifest(payload_hashes, self.example_producer_tools(), source_sha256="a" * 64)
+        manifest["build_profile"] = "release"
+        builder.write_json(root / "share" / "crabc" / "manifest.json", manifest)
         return installed
 
     def test_arm_static_driver_validates_crt_and_required_runtime_before_planning(self):
@@ -391,30 +397,22 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
                 )
             )
 
-    def test_libc_member_classification_reserves_the_c_allocator_member_name(self) -> None:
-        members = (
-            "c.one.rcgu.o",
-            "compiler_builtins-abc.rcgu.o",
-            "45c91108d938afe8-addvdi3.o",
-        )
+    def test_libc_member_classification_rejects_foreign_static_allocator_object(self) -> None:
+        members = ("c.one.rcgu.o", "compiler_builtins-abc.rcgu.o", "45c91108d938afe8-addvdi3.o")
         selected, excluded = builder.classify_libc_members(members)
         self.assertEqual(selected, ("c.one.rcgu.o",))
         self.assertEqual(excluded, members[1:])
-        for roster in (members + (builder.C_ALLOCATOR_MEMBER,), members + ("1234-static.o",)):
-            with self.subTest(roster=roster):
-                with self.assertRaises(builder.BuildError):
-                    builder.classify_libc_members(roster)
+        for name in ("mimalloc-v3.5.0-static.o", "1234-static.o"):
+            with self.subTest(name=name), self.assertRaises(builder.BuildError):
+                builder.classify_libc_members(members + (name,))
 
-    def test_installed_archive_appends_the_compiled_c_allocator_as_its_last_member(self) -> None:
+    def test_installed_archive_preserves_selected_rust_members_only(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "cargo-libc.a"
-            allocator = root / "compiled.o"
-            allocator.write_bytes(b"pinned mimalloc object")
             output = root / "installed/libc.a"
-            archived: list[list[str]] = []
-
-            def fake_run(command: list[str], **kwargs: object) -> bytes:
+            archived = []
+            def fake_run(command, **kwargs):
                 if command[1] == "t" and command[2] == str(source):
                     return b"c.libc-module.rcgu.o\ncompiler_builtins-abc.rcgu.o\n45c91108d938afe8-addvdi3.o\n"
                 if command[1] == "x":
@@ -422,171 +420,17 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
                         (Path(kwargs["cwd"]) / name).write_bytes(b"rust member")
                     return b""
                 if command[1] == "rcsD":
-                    archived.append([Path(item).name for item in command[3:]])
-                    self.assertEqual(Path(command[-1]).read_bytes(), b"pinned mimalloc object")
+                    archived.extend(Path(item).name for item in command[3:])
                     Path(command[2]).write_bytes(b"rebuilt archive")
                     return b""
                 if command[1] == "t":
-                    return f"c.libc-module.rcgu.o\n{builder.C_ALLOCATOR_MEMBER}\n".encode()
+                    return b"c.libc-module.rcgu.o\n"
                 raise AssertionError(command)
-
             with mock.patch.object(builder, "run", side_effect=fake_run), \
-                    mock.patch.object(builder, "archive_defined_symbols",
-                                      return_value=set(builder.REQUIRED_LIBC_SYMBOLS)):
-                result = builder.rebuild_libc_archive(
-                    source, output, llvm_ar="llvm-ar", llvm_nm="llvm-nm", allocator_object=allocator,
-                )
-            self.assertEqual(archived, [["c.libc-module.rcgu.o", builder.C_ALLOCATOR_MEMBER]])
-            self.assertEqual(result["selected_members"][-1],
-                             {"name": builder.C_ALLOCATOR_MEMBER, "sha256": builder.sha256_file(allocator)})
-
-    def c_allocator_fixture(self, root: Path, *, version: int = 30500, pin: dict[str, str] | None = None):
-        source = root / "extracted/mimalloc-3.5.0"
-        (source / "include").mkdir(parents=True)
-        (source / "src").mkdir()
-        (source / "include/mimalloc.h").write_text(f"#define MI_MALLOC_VERSION {version}\n", encoding="utf-8")
-        (source / "src/static.c").write_text("int fixture;\n", encoding="utf-8")
-        pinned = {"version": "3.5.0", "tag": "v3.5.0", "revision": builder.C_ALLOCATOR_PIN["revision"],
-                  "sha256": builder.C_ALLOCATOR_PIN["archive_sha256"], "archive_root": "mimalloc-3.5.0"}
-        pinned.update(pin or {})
-
-        class Helpers:
-            HarnessError = RuntimeError
-
-            @staticmethod
-            def load_pin():
-                return pinned
-
-            @staticmethod
-            def fetch_archive(value, *, offline):
-                return root / "archive.tar.gz"
-
-            @staticmethod
-            def safe_extract(archive, destination, archive_root):
-                return source
-
-        return source, Helpers
-
-    def test_c_allocator_compiles_only_the_authenticated_pinned_source_and_project_headers(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            checkout = Path(temporary)
-            header = checkout / "include/stdint.h"
-            header.parent.mkdir()
-            header.write_text("typedef int fixture;\n", encoding="utf-8")
-            source, helpers = self.c_allocator_fixture(checkout)
-            reads = [source / "src/static.c", header]
-            compiled = b"object"
-
-            def fake_run(command: list[str], **kwargs: object) -> bytes:
-                output = Path(command[command.index("-o") + 1])
-                output.write_bytes(compiled)
-                Path(command[command.index("-MF") + 1]).write_text(
-                    f"{output}: " + " ".join(map(str, reads)) + "\n", encoding="utf-8")
-                return b""
-
-            with mock.patch.object(builder, "ROOT", checkout), \
-                    mock.patch.object(builder, "_allocator_perf_helpers", return_value=helpers), \
-                    mock.patch.object(builder, "run", side_effect=fake_run), \
-                    mock.patch.object(builder, "executable_identity", return_value={"path": str(builder.C_ALLOCATOR_COMPILER)}):
-                flags = ["-nostdinc", "-isystem", str(checkout / "include")]
-                obj, record = builder.compile_c_allocator(checkout / "c-allocator", flags, profile="release")
-                self.assertEqual(obj.name, builder.C_ALLOCATOR_MEMBER)
-                self.assertEqual(record["upstream"], builder.C_ALLOCATOR_PIN)
-                self.assertEqual(record["mi_malloc_version"], 30500)
-                self.assertEqual(set(record["source_and_header_sha256"]),
-                                 {"mimalloc-3.5.0/src/static.c", "include/stdint.h"})
-                self.assertIn("$CRABC_C_ALLOCATOR/mimalloc-v3.5.0-static.o", record["compile_command"])
-                self.assertEqual(record["compile_command"][1], "-O3")
-                _, debug = builder.compile_c_allocator(checkout / "c-allocator-debug", flags, profile="debug")
-                self.assertEqual(debug["compile_command"][1], "-O0")
-                with self.assertRaisesRegex(builder.BuildError, "unknown C allocator build profile"):
-                    builder.compile_c_allocator(checkout / "c-allocator-unknown", flags, profile="fast")
-
-                ambient = checkout / "ambient.h"
-                ambient.write_text("ambient\n", encoding="utf-8")
-                reads.append(ambient)
-                with self.assertRaisesRegex(builder.BuildError, "outside the project and pinned source"):
-                    builder.compile_c_allocator(checkout / "c-allocator-ambient", flags, profile="release")
-                reads[:] = [header]
-                with self.assertRaisesRegex(builder.BuildError, "lacks its pinned translation unit"):
-                    builder.compile_c_allocator(checkout / "c-allocator-no-source", flags, profile="release")
-                compiled = b"object\0GCC: (Alpine 15.2.0) 15.2.0\0"
-                with self.assertRaisesRegex(builder.BuildError, "built by GCC"):
-                    builder.compile_c_allocator(checkout / "c-allocator-gcc", flags, profile="release")
-
-    def test_c_allocator_rejects_another_upstream_or_version(self) -> None:
-        for label, version, pin, message in (
-            ("version macro", 30302, None, "MI_MALLOC_VERSION 30500"),
-            ("archive digest", 30500, {"sha256": "0" * 64}, "not the accepted C allocator pin"),
-            ("revision", 30500, {"revision": "1" * 40}, "not the accepted C allocator pin"),
-        ):
-            with self.subTest(label=label), tempfile.TemporaryDirectory() as temporary:
-                checkout = Path(temporary)
-                _, helpers = self.c_allocator_fixture(checkout, version=version, pin=pin)
-                with mock.patch.object(builder, "_allocator_perf_helpers", return_value=helpers), \
-                        mock.patch.object(builder, "run", side_effect=AssertionError("compiled")):
-                    with self.assertRaisesRegex(builder.BuildError, message):
-                        builder.compile_c_allocator(checkout / "c-allocator", [], profile="release")
-
-    def test_owned_mimalloc_lifecycle_profile_rejects_unpaired_or_duplicate_entries(self) -> None:
-        """The producer may suppress C hooks only with one Rust replacement pair."""
-
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            allocator = root / builder.C_ALLOCATOR_MEMBER
-            raw_libc = root / "libc.a"
-            allocator.write_bytes(b"object")
-            raw_libc.write_bytes(b"raw libc")
-            command = ("cargo", "rustc", "--cfg", builder.MIMALLOC_LIFECYCLE_RUST_CFG)
-            c_flags = (builder.MIMALLOC_LIFECYCLE_C_FLAG,)
-
-            def profile(flags, cargo):
-                return builder.owned_mimalloc_lifecycle_profile(
-                    flags, cargo, allocator, raw_libc, llvm_nm="nm", llvm_objdump="objdump")
-
-            with self.assertRaisesRegex(builder.BuildError, "C profile"):
-                profile((), command)
-            with self.assertRaisesRegex(builder.BuildError, "C profile"):
-                profile(c_flags * 2, command)
-            with self.assertRaisesRegex(builder.BuildError, "Rust cfg"):
-                profile(c_flags, ("cargo", "rustc"))
-            with self.assertRaisesRegex(builder.BuildError, "Rust cfg"):
-                profile(c_flags, (*command, "--cfg", builder.MIMALLOC_LIFECYCLE_RUST_CFG))
-
-            def run_with(symbols: bytes, shim_symbols: bytes, sections: bytes = b"Sections:\n",
-                         rust_definitions: set[str] = frozenset()) -> object:
-                def fake_run(command: list[str], **kwargs: object) -> bytes:
-                    if command[:2] == ["objdump", "--section-headers"]:
-                        return sections
-                    if command == ["nm", str(allocator)]:
-                        return symbols
-                    if command == ["nm", "--defined-only", str(raw_libc)]:
-                        return shim_symbols
-                    raise AssertionError(command)
-
-                with mock.patch.object(builder, "run", side_effect=fake_run), \
-                        mock.patch.object(builder, "archive_defined_symbols", return_value=set(rust_definitions)):
-                    return profile(c_flags, command)
-
-            entries = (
-                f"0000 d {builder.MIMALLOC_LIFECYCLE_INIT_SYMBOL}\n"
-                f"0008 d {builder.MIMALLOC_LIFECYCLE_FINI_SYMBOL}\n"
-            ).encode()
-            self.assertEqual(run_with(b"", entries)["backend_implicit_attach_detach"], "absent")
-            with self.assertRaisesRegex(builder.BuildError, "implicit process attach"):
-                run_with(b"0000 t mi_process_attach\n", entries)
-            with self.assertRaisesRegex(builder.BuildError, "implicit process attach"):
-                run_with(b"", entries, b"  8 .init_array\n")
-            with self.assertRaisesRegex(builder.BuildError, "Cargo libc defines C mimalloc"):
-                run_with(b"", entries, rust_definitions={"mi_malloc"})
-            for symbol in (builder.MIMALLOC_LIFECYCLE_INIT_SYMBOL, builder.MIMALLOC_LIFECYCLE_FINI_SYMBOL):
-                with self.subTest(duplicate=symbol), self.assertRaisesRegex(builder.BuildError, "exactly one"):
-                    run_with(b"", entries + f"0010 d {symbol}\n".encode())
-                globally_bound_entries = entries.replace(
-                    f" d {symbol}\n".encode(), f" D {symbol}\n".encode(),
-                )
-                with self.subTest(globally_bound=symbol), self.assertRaisesRegex(builder.BuildError, "local-data"):
-                    run_with(b"", globally_bound_entries)
+                    mock.patch.object(builder, "archive_defined_symbols", return_value=set(builder.REQUIRED_LIBC_SYMBOLS)):
+                result = builder.rebuild_libc_archive(source, output, llvm_ar="llvm-ar", llvm_nm="llvm-nm")
+            self.assertEqual(archived, ["c.libc-module.rcgu.o"])
+            self.assertEqual([item["name"] for item in result["selected_members"]], archived)
 
     def test_regular_tree_materialization_rejects_symlinks(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -656,7 +500,8 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
         )
         self.assertEqual(
             manifest["purity"]["target_runtime_inputs"],
-            list(builder.TARGET_RUNTIME_INPUTS),
+            [*builder.TARGET_RUNTIME_INPUTS[:3], "Crabc Rust bitmap allocator in the selected crabc-libc Rust object",
+             *builder.TARGET_RUNTIME_INPUTS[4:]],
         )
         for item in (
             "dynamic loader or PT_INTERP",
@@ -699,7 +544,7 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
              mock.patch.object(builder, "deterministic_environment", return_value={}), \
              mock.patch.object(builder, "allocator_dependency_graph", return_value={}), \
              mock.patch.object(builder, "run", side_effect=capture):
-            for backend in ("native-shadow", "bitmap"):
+            for backend in ("bitmap",):
                 with self.assertRaises(CargoCaptured):
                     builder.build_runtime_inputs(Path(temporary), allocator_backend=backend)
         # Cargo options before its rustc separator govern target dependencies;
@@ -713,8 +558,8 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
             self.assertIn("-Ztls-model=initial-exec", flags)
             self.assertIn(["-C", "link-dead-code"],
                           [flags[index:index + 2] for index in range(len(flags) - 1)])
-        self.assertIn("x86-owned-static-runtime", commands[1])
-        self.assertNotIn(builder.MIMALLOC_LIFECYCLE_RUST_CFG, commands[1])
+        self.assertIn("x86-owned-static-runtime", commands[0])
+        self.assertNotIn("crabc_mimalloc_lifecycle", commands[0])
 
     def test_producer_state_stays_in_checkout_without_changing_pinned_tools(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -1083,7 +928,7 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
             ("share/crabc/dynamic-product-state.json", json.dumps({
                 "schema": "crabc.x86_64-owned-dynamic-materialization/v1",
                 "source_sha256": "a" * 64,
-                **({"allocator_backend": "accepted-c", "allocator_lifecycle_test_audit": False} if ARCH == "aarch64" else {}),
+                "allocator_backend": "bitmap", "allocator_lifecycle_test_audit": False,
             }).encode()),
         ):
             path = dynamic / relative
@@ -1096,7 +941,7 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
             "schema": 1,
             "format": combined.PRODUCT_FORMATS["dynamic"], "target": combined.TARGET,
             "hardening_profile": "compatibility",
-            "toolchain": builder.PINNED_TOOLCHAIN,
+            "toolchain": builder.PINNED_TOOLCHAIN, "build_profile": "release",
             "files": {path: digest for path, (digest, _) in combined.tree(dynamic)[0].items()},
             "symlinks": aliases,
         })

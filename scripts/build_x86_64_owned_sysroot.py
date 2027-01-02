@@ -671,7 +671,7 @@ def rebuild_libc_archive(
         },
         "required_defined_symbols": sorted(REQUIRED_LIBC_SYMBOLS),
         "rust_runtime_duplicate_bindings": rebound_runtime,
-        "policy": "crabc objects and the explicitly attested allocator object only; duplicate ThinLTO core/alloc and Rust allocation-shim definitions are weak, while stock core/compiler_builtins and native compiler-rt members are excluded",
+        "policy": "selected crabc Rust objects only, including the bitmap allocator; duplicate ThinLTO core/alloc and Rust allocation-shim definitions are weak, while stock core/compiler_builtins and native compiler-rt members are excluded",
     }
     return result
 
