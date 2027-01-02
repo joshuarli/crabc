@@ -1,8 +1,7 @@
 /*
  * The initial thread owns this allocation, while a later pthread performs
- * its exact free.  The main thread then allocates again so the initial owner
- * must collect the source remote head before its next ordinary operation.
- * This is an owner-domain regression, not a separate page-shape route.
+ * its exact free. The main thread then allocates again to exercise reuse
+ * after the remote release.
  */
 #include <pthread.h>
 #include <stdint.h>
@@ -70,6 +69,6 @@ int main(void)
     free(after);
     free(aligned_after);
 
-    puts("native mimalloc initial remote free ok");
+    puts("native allocator initial remote free ok");
     return 0;
 }

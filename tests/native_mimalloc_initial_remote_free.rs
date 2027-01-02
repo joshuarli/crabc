@@ -5,7 +5,7 @@ use std::process::{Command, Output};
 
 fn compile_fixture(binary: &std::path::Path, candidate: bool) {
     let root = std::path::Path::new(test_support::REPOSITORY_ROOT);
-    let fixture = root.join("tests/fixtures/native_mimalloc_initial_remote_free_test.c");
+    let fixture = root.join("tests/fixtures/native_allocator_initial_remote_free_test.c");
     let mut command = if candidate {
         Command::new(test_support::crabc_cc())
     } else {
@@ -59,7 +59,7 @@ fn native_mimalloc_initial_remote_free_matches_pinned_musl() {
     );
     assert_eq!(
         reference_output.stdout,
-        b"native mimalloc initial remote free ok\n"
+        b"native allocator initial remote free ok\n"
     );
     assert_eq!(
         candidate_output.status,
