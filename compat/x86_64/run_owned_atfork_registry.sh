@@ -54,6 +54,9 @@ fi
 if [ -n "$provided_static_sysroot" ]; then
     for mode in static static-pie; do
         "$provided_static_sysroot/bin/crabc-cc" "-$mode" -std=c11 "$probe" -o "$work/$mode"
+        "$provided_static_sysroot/bin/crabc-cc" "-$mode" -std=c11 \
+            "$ROOT/compat/x86_64/owned_atfork_internal_alloc_probe.c" -o "$work/$mode-internal-alloc"
+        timeout 20 "$work/$mode-internal-alloc"
         for scenario in ordinary exit-hooks allocating-threads locale-threads; do
             timeout 20 "$work/$mode" "$scenario" >"$work/$mode-$scenario.stdout"
             cmp "$work/oracle-$scenario.stdout" "$work/$mode-$scenario.stdout"
@@ -78,6 +81,10 @@ for mode in pie non-pie; do
     timeout 20 chroot "$work/execution-root" "/lib/ld-crabc-$arch.so.1" \
         "/private-symbols-$mode" >"$work/private-symbols-direct-$mode.stdout"
     cmp "$work/oracle-private-symbols.stdout" "$work/private-symbols-direct-$mode.stdout"
+    "$provided_dynamic_sysroot/bin/crabc-cc-dynamic" "--dynamic-$mode" -std=c11 \
+        "$ROOT/compat/x86_64/owned_atfork_internal_alloc_probe.c" -o "$work/execution-root/internal-alloc-$mode"
+    timeout 20 chroot "$work/execution-root" "/internal-alloc-$mode"
+    timeout 20 chroot "$work/execution-root" "/lib/ld-crabc-$arch.so.1" "/internal-alloc-$mode"
     "$provided_dynamic_sysroot/bin/crabc-cc-dynamic" "--dynamic-$mode" -std=c11 "$probe" -o "$work/dynamic-$mode"
     cp "$work/dynamic-$mode" "$work/execution-root/consumer-$mode"
     for scenario in ordinary exit-hooks allocating-threads locale-threads; do

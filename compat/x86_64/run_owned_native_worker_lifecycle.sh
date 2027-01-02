@@ -12,7 +12,7 @@ eval "$(python3 -B "$ROOT/compat/x86_64/native_arch.py")"
 readonly arch oracle
 readonly oracle_cc="$oracle"
 readonly probe="$ROOT/compat/x86_64/owned_native_worker_lifecycle_probe.c"
-readonly scenarios=(main final deferred tsd-four cancel-state)
+readonly scenarios=(main final final-exit deferred tsd-four cancel-state)
 
 usage() {
     printf 'usage: %s [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]\n' "$0" >&2

@@ -26,11 +26,12 @@ test oracle_transcripts { |ctx|
   let work = temp.host_path()?
   defer { temp.close() }
   let probe = compile_probe(root, fp"{work}/probe")?
-  let common = "loader diagnostic retirement\nattach before user code\nreturn: cleanup 1 destructors 2\npthread_exit: cleanup 1 destructors 2\ncancel: cleanup 1 destructors 2\nallocation refusal then valid use\nremote ownership: 12 workers\ncreation refusal: EAGAIN then success\n"
+  let common = "loader diagnostic retirement\nattach before user code\nreturn: cleanup 1 destructors 2\npthread_exit: cleanup 1 destructors 2\ncancel: cleanup 1 destructors 2\nfirst TSD allocation: refusal then valid use\nallocation refusal then valid use\nremote ownership: 12 workers\ncreation refusal: EAGAIN then success\n"
   let cases = [
     {scenario: "tsd-four", expected: "TSD four passes: callback key replacement, return and pthread_exit joined clients\n"},
-    {scenario: "main", expected: common},
+    {scenario: "main", expected: common + "main atexit allocation\nmain fini allocation\n"},
     {scenario: "final", expected: common + "final worker atexit\n"},
+    {scenario: "final-exit", expected: common + "final worker atexit\n"},
     {scenario: "deferred", expected: "deferred final worker atexit\n"},
   ]
   let without_core = "ulimit -c 0; exec \"$@\""
@@ -86,7 +87,7 @@ set -- "$TMPDIR"/owned-native-worker-lifecycle.*
 [ "$#" -eq 1 ]
 work=$1
 for mode in oracle static static-pie kernel-pie direct-pie kernel-non-pie direct-non-pie; do
-  for scenario in main final deferred tsd-four cancel-state; do
+  for scenario in main final final-exit deferred tsd-four cancel-state; do
     [ "$(cat "$work/$mode-$scenario.status")" = 0 ]
     [ -f "$work/$mode-$scenario.stdout" ]
     [ ! -s "$work/$mode-$scenario.stderr" ]
