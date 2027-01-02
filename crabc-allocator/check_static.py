@@ -88,7 +88,7 @@ def main() -> None:
 
         probes = (
             ("tests/fixtures/allocator_test", (), ((),)),
-            ("tests/fixtures/native_mimalloc_shadow_abi_test", (), ((),)),
+            ("tests/fixtures/native_allocator_abi_test", (), ((),)),
             ("tests/fixtures/allocator_observability_test", (), ((),)),
             ("tests/fixtures/native_allocator_tsd_rearm_test", (), ((),)),
             ("compat/x86_64/owned_allocator_startup_errno_probe", (), ((),)),

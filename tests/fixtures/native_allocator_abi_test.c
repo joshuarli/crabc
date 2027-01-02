@@ -1,8 +1,8 @@
 /*
  * Complements allocator_test.c with the musl-facing malloc-family cases that
- * fixture does not observe.  Keep this source independent so the selected
- * native-mimalloc shadow can be compared with the pinned musl runtime without
- * weakening the backend-independent allocator regression.
+ * fixture does not observe. Keep this source independent so the owned
+ * allocator can be compared with the pinned musl runtime without weakening
+ * the backend-independent allocator regression.
  */
 #define _POSIX_C_SOURCE 200112L
 #include <errno.h>
@@ -153,6 +153,6 @@ int main(void)
         return fail("realloc-zero-errno");
     free(replacement);
 
-    puts("native mimalloc shadow abi ok");
+    puts("native allocator abi ok");
     return 0;
 }

@@ -113,8 +113,8 @@ fn readelf_symbols(path: &Path, dynamic: bool) -> String {
 #[test]
 fn native_mimalloc_shadow_completes_missing_local_abi_contracts() {
     assert_musl_differential(
-        "native_mimalloc_shadow_abi_test.c",
-        b"native mimalloc shadow abi ok\n",
+        "native_allocator_abi_test.c",
+        b"native allocator abi ok\n",
     );
 }
 
