@@ -214,7 +214,7 @@ pub static mut stderr: *mut StandardStream = ptr::addr_of_mut!(STDERR_STREAM);
 // cross the public C allocation boundary. The executable may replace that
 // boundary, so every release/reallocation must select the same provider as
 // allocation. A Rust extern spelling is insufficient here: LLVM can fold it
-// into this crate's known mimalloc wrapper before the ELF lookup boundary.
+// into this crate's known allocator wrapper before the ELF lookup boundary.
 // These opaque tails are source-matched to directory_streams.rs's selected C
 // allocator client thunks; the linker emits ordinary PLT relocations for the
 // public symbols, preserving executable interposition in libc.so.
