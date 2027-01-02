@@ -11,13 +11,17 @@ import build_x86_64_owned_dynamic_sysroot as builder
 
 
 class DynamicNativeAllocatorSelectionTests(unittest.TestCase):
-    def test_cli_passes_each_backend_as_a_typed_value(self):
-        for backend in builder.common.AllocatorBackend:
-            with self.subTest(backend=backend), \
-                 patch.object(sys, 'argv', ['dynamic', '--output', 'unused', '--allocator-backend', backend.value]), \
-                 patch.object(builder, 'build') as build:
-                self.assertEqual(builder.main(), 0)
-                self.assertIs(build.call_args.kwargs['allocator_backend'], backend)
+    def test_cli_defaults_to_bitmap_and_rejects_removed_option(self):
+        with patch.object(sys, 'argv', ['dynamic', '--output', 'unused']), patch.object(builder, 'build') as build:
+            self.assertEqual(builder.main(), 0)
+            self.assertIs(build.call_args.kwargs['allocator_backend'], builder.common.AllocatorBackend.BITMAP)
+        for value in ('bitmap', 'native-shadow', 'accepted-c', 'unknown'):
+            with self.subTest(value=value), patch.object(sys, 'argv', ['dynamic', '--output', 'unused', '--allocator-backend', value]), \
+                 patch.object(sys, 'stderr'), patch.object(builder, 'build') as build:
+                with self.assertRaises(SystemExit) as error:
+                    builder.main()
+                self.assertEqual(error.exception.code, 2)
+                build.assert_not_called()
 
     def test_aarch64_build_selects_each_supported_provider_with_initial_exec_tls(self):
         class CargoCaptured(Exception):

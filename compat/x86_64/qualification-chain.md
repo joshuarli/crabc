@@ -187,8 +187,8 @@ This native bridge remains unqualified until actual current native products
 pass both owning readers. Host phase mutation and partial-readiness controls
 exercise the composition protocol. Installed-product tests exercise physical
 source and payload custody. The allocator image reader tests exercise report
-readability after changing UID and GID. These controls do not authorize changing
-the accepted-C default or claiming native promotion readiness.
+readability after changing UID and GID. These controls do not by themselves
+establish promotion readiness.
 
 ## Running the chain
 
@@ -330,7 +330,7 @@ The run is bound to the product source digest, core image and inputs recorded
 in `NAME/candidate.json`, not to the revision. The product source digest
 ([`source_seal.py`](source_seal.py)) hashes the product-input set: every file
 below the product trees (`libc`, `ldso`, `crt`, `builtins`, `crabc-core`,
-`crabc-rs`, `crabc-mimalloc`, `unwinder`, `include`, `.cargo`, `docker`), the
+`crabc-rs`, `crabc-allocator`, `unwinder`, `include`, `.cargo`, `docker`), the
 root Cargo manifests, `rust-toolchain.toml`, `compat/upstreams.toml`, and the
 product builders and packagers with their module-level Python import closure.
 `python3 -B compat/x86_64/source_seal.py files` prints the set. Each product

@@ -128,7 +128,8 @@ class NativeAllocatorDependencySelectionTests(unittest.TestCase):
 
     def test_static_builder_defaults_to_bitmap(self):
         self.assertEqual(builder.parse_args([]).allocator_backend, 'bitmap')
-        self.assertEqual(builder.parse_args(['--allocator-backend', 'bitmap']).allocator_backend, 'bitmap')
+        with self.assertRaises(SystemExit), patch('sys.stderr'):
+            builder.parse_args(['--allocator-backend', 'bitmap'])
 
     def test_linux_targets_have_no_cargo_c_allocator_dependency(self):
         target = MANIFEST['target']['cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64"), target_endian = "little"))']

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the complete native-shadow synthetic-loader workload receipt."""
+"""Replay the legacy-schema synthetic-loader workload receipt."""
 from __future__ import annotations
 
 import argparse

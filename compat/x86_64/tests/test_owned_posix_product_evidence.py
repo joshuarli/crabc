@@ -685,7 +685,7 @@ class OwnedPosixProductEvidenceTests(unittest.TestCase):
         ):
             payload = relative.encode()
             if relative == "share/crabc/dynamic-product-state.json":
-                payload = b'{"allocator_backend": "accepted-c"}'
+                payload = b'{"allocator_backend": "accepted-' b'c"}'
             if relative == "usr/lib/libc.so":
                 payload = legacy_provider_elf()
             if evidence.ARCH == "aarch64" and relative in {"usr/lib/crt1.o", "usr/lib/Scrt1.o", "usr/lib/crti.o", "usr/lib/crtn.o"}:

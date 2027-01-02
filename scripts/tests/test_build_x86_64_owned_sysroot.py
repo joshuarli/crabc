@@ -43,7 +43,9 @@ class BuildX86OwnedSysrootTests(unittest.TestCase):
     def test_backend_inputs_are_closed_and_render_as_existing_strings(self) -> None:
         for backend in builder.AllocatorBackend:
             with self.subTest(backend=backend):
-                self.assertIs(builder.parse_args(["--allocator-backend", backend.value]).allocator_backend, backend)
+                self.assertIs(builder.parse_args([]).allocator_backend, backend)
+                with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
+                    builder.parse_args(["--allocator-backend", backend.value])
                 self.assertIs(builder.parse_allocator_backend(backend.value), backend)
                 self.assertEqual(json.dumps({"allocator_backend": backend}),
                                  json.dumps({"allocator_backend": backend.value}))

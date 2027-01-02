@@ -179,7 +179,7 @@ def read_startup_errno_receipt(root: Path) -> native_shadow_receipt.Receipt:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="reread the native-shadow startup errno receipt")
+    parser = argparse.ArgumentParser(description="reread the legacy-schema startup errno receipt")
     parser.add_argument("--root", type=Path, default=ROOT)
     arguments = parser.parse_args()
     try:

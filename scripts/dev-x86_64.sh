@@ -4,7 +4,6 @@
 # sysroot consumers through the pinned native container. Mutable host state
 # stays under the checkout's .work boundary; each runner owns its child state.
 # A passing command proves its named boundary, not public-platform promotion.
-# Native mimalloc has its separate contained compat/allocator/run-x86_64.sh.
 set -euo pipefail
 
 readonly ROOT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -444,13 +443,12 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-c-abi-compat [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed search/gettext/diagnostic/allocation C ABI compatibility against musl
   owned-process-trio [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed clone/vfork/daemon semantics against musl
   owned-underscore-fork [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed _Fork against musl
-  owned-native-allocator-fork [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed native-shadow fork/atfork allocation against musl
-  owned-native-worker-lifecycle [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed audited native-shadow worker owner lifecycle against musl
-  owned-native-allocator-stress [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  run pinned test-stress.c and the seeded audited soak through installed native-shadow products
-  owned-native-allocator-worker-transfer  compare joined worker transfer on musl, selected C and native-shadow static products
-  owned-allocator-override [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed native-shadow application allocator replacement against musl
-  owned-native-allocator-policy [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed native-shadow libc malloc-family policy against musl
-  owned-native-allocator-dso [DYNAMIC_SYSROOT]  test installed native-shadow allocation across executable, initial DSO and dlopen plugin against musl
+  owned-native-allocator-fork [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed allocator fork/atfork behavior against musl
+  owned-native-worker-lifecycle [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed worker allocation lifecycle against musl
+  owned-native-allocator-stress [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  run allocator stress and seeded soak against musl
+  owned-allocator-override [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed application allocator replacement against musl
+  owned-native-allocator-policy [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test installed libc malloc-family policy against musl
+  owned-native-allocator-dso [DYNAMIC_SYSROOT]  test installed allocation across executable, initial DSO and dlopen plugin against musl
   owned-aio [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed POSIX AIO against pinned musl
   owned-process-control [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  qualify installed residual POSIX process control
   owned-filesystem-mechanisms  test installed owned filesystem C mechanisms against musl
@@ -495,7 +493,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-loader-family validate --receipt FILE  replay the retained loader-family component
   owned-passwd [DYNAMIC_SYSROOT]         test installed local passwd parsing, lookup and FILE cursors
   owned-posix-composition [--static-sysroot STATIC_SYSROOT] [DYNAMIC_SYSROOT]  test shared POSIX process state and cancellation
-  owned-posix-static-products WORK [--allocator-backend accepted-c|native-shadow|bitmap]  prepare two reproducible static trees and an extracted tree
+  owned-posix-static-products WORK  prepare two reproducible static trees and an extracted tree
   owned-posix-family --static-preparation FILE --dynamic-qualification FILE --output NEW_DIR  execute the prepared static and dynamic POSIX family matrix
   owned-posix-native --family-execution FILE --atomic-addressable-profile FILE --output NEW_DIR  execute the five native POSIX components on the matrix's installed product
   owned-pthread-family --family-execution FILE --output NEW_DIR [--jobs 1|2|3]  validate installed pthread/TLS behavior on the matrix products
@@ -512,8 +510,8 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-pthread-lifecycle [--static-sysroot STATIC_SYSROOT] [--retain]  run pinned-musl and installed pthread lifetime consumers
   owned-allocator-data-limit [--static-sysroot STATIC_SYSROOT]  allocate to an RLIMIT_DATA set after startup, against pinned musl and the installed static product
   owned-static-sysroot  build twice and run the declared owned static product suite; write its receipt
-  lua-static-source-build [--allocator-backend native-shadow]  build installed x86 static Lua source/bytecode ET_EXEC/static-PIE qualification
-  lua-dynamic-source-build [--allocator-backend native-shadow]  qualify pinned Lua through installed/extracted x86 dynamic sysroots
+  lua-static-source-build  build installed x86 static Lua source/bytecode ET_EXEC/static-PIE qualification
+  lua-dynamic-source-build  qualify pinned Lua through installed/extracted x86 dynamic sysroots
   lua-source-build-admission [--output NEW_DIR] [--static-report FILE] [--dynamic-report FILE]  validate physical current-source Lua reports; explicit reports must be physical .work files
   owned-loader-short-stack  compare owned dynamic startup with musl at libc-test's 100 KiB stack limit
   general-dynamic-dlopen [--entry-mode dynamic-pie|dynamic-non-pie] DYNAMIC_SYSROOT  run bounded runtime loader dlfcn evidence against one supplied product
@@ -523,7 +521,7 @@ Native Linux/x86-64 staged-foundation evidence commands:
   owned-dynamic-pthread-exit  test installed dynamic main and last pthread exit
   owned-dynamic-fork  test installed loader, TLS and pthread fork transactions
   runtime-private-facades [DYNAMIC_SYSROOT]  run crabc-rs RuntimeV1 dl/thread/cfile facades through an installed dynamic product
-  materialized-dynamic-sysroot [--work NEW_DIR [--prepare] [--allocator-backend accepted-c|native-shadow|bitmap]]  build and test the installed initial-graph shared runtime
+  materialized-dynamic-sysroot [--work NEW_DIR [--prepare]]  build and test the installed initial-graph shared runtime
   materialized-dynamic-sysroot --resume WORK --next|--case PRODUCT CASE|--finish  resume one validated dynamic product case or finish its receipt
   crt-object-bundle  stage and audit the private five-object x86 Rust CRT bundle
   unwinder-build  build and audit the pinned standalone Rust unwind archive (not runtime qualification)
@@ -5405,10 +5403,6 @@ prepare_lua_source_build_arguments() {
     LUA_SOURCE_BUILD_ARGUMENTS=()
     LUA_SOURCE_BUILD_SUPPLIED=false
     [ "$#" -gt 0 ] || return 0
-    if [ "$#" -eq 2 ] && [ "$1" = --allocator-backend ] && [ "$2" = native-shadow ]; then
-        LUA_SOURCE_BUILD_ARGUMENTS=("$@")
-        return 0
-    fi
     local -A seen=()
     while [ "$#" -gt 0 ]; do
         [ "$#" -ge 2 ] || fail "lua-${kind}-source-build takes explicit cohort flags with values"
@@ -5447,7 +5441,7 @@ prepare_lua_source_build_arguments() {
                 fi
                 ;;
             --jobs|--timeout) ;;
-            *) fail "lua-${kind}-source-build takes only explicit cohort flags or --allocator-backend native-shadow" ;;
+            *) fail "lua-${kind}-source-build takes only explicit cohort flags; unknown argument: $flag" ;;
         esac
         LUA_SOURCE_BUILD_ARGUMENTS+=("$flag" "$value")
     done
@@ -7892,17 +7886,7 @@ case "$command" in
         run_in_chroot_cap_container bash /workspace/compat/x86_64/run_owned_posix_composition.sh "$@"
         ;;
     owned-posix-static-products)
-        static_allocator_arguments=()
-        if [ "$#" -eq 3 ] && [ "$2" = --allocator-backend ]; then
-            case "$3" in
-                accepted-c) ;;
-                native-shadow) static_allocator_arguments=(--allocator-backend native-shadow) ;;
-                bitmap) static_allocator_arguments=(--allocator-backend bitmap) ;;
-                *) fail "unsupported static preparation allocator backend: $3" ;;
-            esac
-        elif [ "$#" -ne 1 ]; then
-            fail "owned-posix-static-products requires WORK [--allocator-backend accepted-c|native-shadow|bitmap]"
-        fi
+        [ "$#" -eq 1 ] || fail "owned-posix-static-products requires WORK; unknown argument or invalid arity"
         container_work="$(python3 -B - "$ROOT_DIR" "$1" <<'PY'
 from pathlib import Path
 import sys
@@ -7914,7 +7898,7 @@ print('/workspace/' + path.relative_to(root).as_posix())
 PY
         )"
         ensure_image
-        run_in_container python3 -B /workspace/compat/x86_64/owned_posix_static_products.py prepare "$container_work" "${static_allocator_arguments[@]}"
+        run_in_container python3 -B /workspace/compat/x86_64/owned_posix_static_products.py prepare "$container_work"
         ;;
     owned-posix-family)
         ensure_image
@@ -8354,7 +8338,6 @@ PY
         ;;
     materialized-dynamic-sysroot)
         materialized_dynamic_arguments=()
-        materialized_allocator_arguments=()
         case "$#" in
             0) ;;
             2)
@@ -8373,38 +8356,16 @@ PY
                     fail "materialized-dynamic-sysroot takes --work NEW_DIR --prepare or --resume WORK --next|--finish"
                 fi
                 ;;
-            4)
-                [ "$1" = --work ] && [ "$3" = --allocator-backend ] || \
-                    fail "materialized-dynamic-sysroot takes --work NEW_DIR [--prepare] --allocator-backend BACKEND"
-                materialized_dynamic_work="$(translate_owned_posix_product "$2" fresh-output)" || exit 2
-                case "$4" in
-                    accepted-c) ;;
-                    native-shadow|bitmap) materialized_allocator_arguments=(--allocator-backend "$4") ;;
-                    *) fail "unsupported materialized dynamic allocator backend: $4" ;;
-                esac
-                materialized_dynamic_arguments=(--work "$materialized_dynamic_work" "${materialized_allocator_arguments[@]}")
-                ;;
             5)
-                if [ "$1" = --work ] && [ "$3" = --prepare ] && [ "$4" = --allocator-backend ]; then
-                    materialized_dynamic_work="$(translate_owned_posix_product "$2" fresh-output)" || exit 2
-                    case "$5" in
-                        accepted-c) ;;
-                        native-shadow|bitmap) materialized_allocator_arguments=(--allocator-backend "$5") ;;
-                        *) fail "unsupported materialized dynamic allocator backend: $5" ;;
-                    esac
-                    materialized_dynamic_arguments=(--work "$materialized_dynamic_work" --prepare "${materialized_allocator_arguments[@]}")
-                elif [ "$1" = --resume ] && [ "$3" = --case ]; then
+                if [ "$1" = --resume ] && [ "$3" = --case ]; then
                     materialized_dynamic_work="$(translate_owned_posix_product "$2")" || exit 2
                     materialized_dynamic_arguments=(--resume "$materialized_dynamic_work" --case "$4" "$5")
                 else
-                    fail "materialized-dynamic-sysroot takes --work NEW_DIR --prepare --allocator-backend BACKEND or --resume WORK --case PRODUCT CASE"
+                    fail "materialized-dynamic-sysroot takes --resume WORK --case PRODUCT CASE; unknown argument or invalid arity"
                 fi
                 ;;
-            *) fail "materialized-dynamic-sysroot received invalid arguments" ;;
+            *) fail "materialized-dynamic-sysroot received unknown argument or invalid arity" ;;
         esac
-        if [ "$ARCH" = aarch64 ] && [ "${materialized_allocator_arguments[1]:-}" = bitmap ]; then
-            fail "materialized dynamic bitmap allocator is not supported on aarch64"
-        fi
         ensure_image
         run_in_dynamic_loader_mount_container bash /workspace/compat/x86_64/run_materialized_dynamic_sysroot.sh "${materialized_dynamic_arguments[@]}"
         ;;

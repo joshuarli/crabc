@@ -12,10 +12,9 @@ supplied=0
 explicit_work=0
 resumed=0
 action=full
-allocator_backend=accepted-c
 case_product=
 case_name=
-usage='[--work NEW_DIR [--prepare] [--allocator-backend accepted-c|native-shadow|bitmap] | --resume WORK --next | --resume WORK --case PRODUCT CASE | --resume WORK --finish | --supplied-work WORK]'
+usage='[--work NEW_DIR [--prepare] | --resume WORK --next | --resume WORK --case PRODUCT CASE | --resume WORK --finish | --supplied-work WORK]'
 case "$#" in
     0) ;;
     2) if [ "$1" = --work ] && [ -n "$2" ]; then
@@ -23,7 +22,7 @@ case "$#" in
        elif [ "$1" = --supplied-work ] && [ -n "$2" ]; then
            supplied=1
        else
-           printf 'usage: %s %s\n' "$0" "$usage" >&2; exit 2
+           printf 'unknown argument or invalid arity; usage: %s %s\n' "$0" "$usage" >&2; exit 2
        fi ;;
     3) if [ "$1" = --work ] && [ -n "$2" ] && [ "$3" = --prepare ]; then
            explicit_work=1
@@ -33,40 +32,22 @@ case "$#" in
            case "$3" in
                --next) action=next ;;
                --finish) action=finish ;;
-               *) printf 'usage: %s %s\n' "$0" "$usage" >&2; exit 2 ;;
+               *) printf 'unknown argument or invalid arity; usage: %s %s\n' "$0" "$usage" >&2; exit 2 ;;
            esac
        else
-           printf 'usage: %s %s\n' "$0" "$usage" >&2; exit 2
+           printf 'unknown argument or invalid arity; usage: %s %s\n' "$0" "$usage" >&2; exit 2
        fi ;;
-    4) if [ "$1" = --work ] && [ -n "$2" ] && [ "$3" = --allocator-backend ]; then
-           explicit_work=1
-           allocator_backend="$4"
-       else
-           printf 'usage: %s %s\n' "$0" "$usage" >&2; exit 2
-       fi ;;
-    5) if [ "$1" = --work ] && [ -n "$2" ] && [ "$3" = --prepare ] && [ "$4" = --allocator-backend ]; then
-           explicit_work=1
-           action=prepare
-           allocator_backend="$5"
-       elif [ "$1" = --resume ] && [ -n "$2" ] && [ "$3" = --case ] && [ -n "$4" ] && [ -n "$5" ]; then
+    5) if [ "$1" = --resume ] && [ -n "$2" ] && [ "$3" = --case ] && [ -n "$4" ] && [ -n "$5" ]; then
            resumed=1
            action=case
            case_product="$4"
            case_name="$5"
        else
-           printf 'usage: %s %s\n' "$0" "$usage" >&2; exit 2
+           printf 'unknown argument or invalid arity; usage: %s %s\n' "$0" "$usage" >&2; exit 2
        fi ;;
-    *) printf 'usage: %s %s\n' "$0" "$usage" >&2; exit 2 ;;
+    *) printf 'unknown argument or invalid arity; usage: %s %s\n' "$0" "$usage" >&2; exit 2 ;;
 esac
-case "$allocator_backend" in
-    accepted-c|native-shadow|bitmap) ;;
-    *) printf 'unsupported materialized dynamic allocator backend: %s\n' "$allocator_backend" >&2; exit 2 ;;
-esac
-if [ "$native_arch" = aarch64 ] && [ "$allocator_backend" = bitmap ]; then
-    printf 'materialized dynamic bitmap allocator is not supported on aarch64\n' >&2
-    exit 2
-fi
-readonly supplied explicit_work resumed action allocator_backend case_product case_name
+readonly supplied explicit_work resumed action case_product case_name
 python3 -B - "$ROOT" "${TMPDIR:-}" <<'PY'
 from pathlib import Path
 import sys
@@ -241,16 +222,12 @@ PYTHON
 if [ "$supplied" -eq 0 ]; then
     architecture_arguments=()
     if [ "$native_arch" = aarch64 ]; then architecture_arguments=(--architecture aarch64); fi
-    allocator_arguments=()
-    if [ "$allocator_backend" != accepted-c ]; then
-        allocator_arguments=(--allocator-backend "$allocator_backend")
-    fi
     guard=(python3 -B "$ROOT/compat/x86_64/source_seal.py" guard --)
-    "${guard[@]}" python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/installed" "${architecture_arguments[@]}" "${allocator_arguments[@]}"
+    "${guard[@]}" python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/installed" "${architecture_arguments[@]}"
     # An empty cache makes the second build compile everything itself.
     mkdir "$work/second.kache"
     CRABC_PRIVATE_KACHE_DIR="$work/second.kache" \
-        "${guard[@]}" python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/second" "${architecture_arguments[@]}" "${allocator_arguments[@]}"
+        "${guard[@]}" python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --output "$work/second" "${architecture_arguments[@]}"
     "${guard[@]}" python3 -B "$ROOT/compat/x86_64/owned_dynamic_package.py" package "$work/installed" "$work/runtime.tar"
     "${guard[@]}" python3 -B "$ROOT/compat/x86_64/owned_dynamic_package.py" package "$work/second" "$work/second-runtime.tar"
     "${guard[@]}" python3 -B "$ROOT/compat/x86_64/owned_dynamic_package.py" extract "$work/runtime.tar" "$work/extracted"

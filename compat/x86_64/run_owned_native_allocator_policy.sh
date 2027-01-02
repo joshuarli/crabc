@@ -102,12 +102,12 @@ publish_receipt() {
 trap publish_receipt EXIT
 
 if [ -z "$static_sysroot" ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" --allocator-backend bitmap \
+    python3 -B "$ROOT/scripts/build_x86_64_owned_sysroot.py" \
         --output "$work/static-sysroot" >"$work/static-build.json"
     static_sysroot="$work/static-sysroot"
 fi
 if [ -z "$dynamic_sysroot" ]; then
-    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" --allocator-backend bitmap \
+    python3 -B "$ROOT/scripts/build_x86_64_owned_dynamic_sysroot.py" \
         --output "$work/dynamic-sysroot" >"$work/dynamic-build.json"
     dynamic_sysroot="$work/dynamic-sysroot"
 fi

@@ -19,8 +19,7 @@ The component checks four narrow facts.
   `___errno_location` is musl's archive-only weak hidden same-address alias;
   `owned_errno_private_aliases.list` is the exact shared-link-only LLD input
   that localizes it as `LOCAL DEFAULT` out of `.dynsym`. It remains separate
-  from musl's public `owned_dynamic.list` interposition exceptions and the
-  fixed-C mimalloc localization list.
+  from musl's public `owned_dynamic.list` interposition exceptions.
 - Pinned musl's `src/network/h_errno.c` spells `int h_errno`; the selected
   `h_errno.rs` main fallback is the corresponding four-byte, four-byte-aligned
   `c_int`. Complete retained ELF header/section/symbol streams join the exact

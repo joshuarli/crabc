@@ -252,7 +252,7 @@ def read_identity_receipt(root: Path, *, seal: Mapping[str, str] | None = None) 
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="reread the native-shadow loader libc identity receipt")
+    parser = argparse.ArgumentParser(description="reread the legacy-schema loader libc identity receipt")
     parser.add_argument("--root", type=Path, default=ROOT)
     arguments = parser.parse_args()
     try:

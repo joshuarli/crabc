@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Revision-bound receipts for the installed native-shadow allocator runners.
+"""Revision-bound receipts using the retained legacy native-shadow schema.
 
 The runtime-launcher runners (including `owned-native-allocator-stress`)
 execute under `scripts/dev-x86_64.sh`, against sysroots and candidates they
@@ -326,7 +326,7 @@ def _pairs(values: Iterable[str], subject: str) -> dict[str, str]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="write or check a native-shadow runner receipt")
+    parser = argparse.ArgumentParser(description="write or check a legacy-schema runner receipt")
     commands = parser.add_subparsers(dest="command", required=True)
     write = commands.add_parser("write", help="publish a runner's latest receipt")
     write.add_argument("--runner", required=True)

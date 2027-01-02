@@ -117,11 +117,9 @@ entry file through `musl_object_assembly!`). `EXIT` defines `exit`, which
 position back, and so does the owned scanner (`unread_scanned_byte`), so
 `fscanf` still sees every delimiter. `MAPPING` defines a counting `mmap`
 and requires that no allocation from process start reaches it: musl's
-allocator maps through its internal `__mmap`, and the builders compile the C
-mimalloc backend with the same `mmap`/`madvise`/`mremap`/`mprotect`
-redirection (`MIMALLOC_INTERNAL_VM_C_FLAGS`), its `mmap` by way of the
-wrapper in `allocator_address_hint.rs`. Musl frees individual mappings
-through the public `munmap`, and so does the backend.
+allocator maps through its internal `__mmap`. The bitmap allocator uses raw
+mapping system calls in `crabc-allocator/os/unix.rs`, bypassing public `mmap`;
+its releases likewise use raw `munmap`. The probe does not compare `munmap`.
 
 ## Standard I/O roles
 
@@ -169,16 +167,10 @@ the public symbols: `calloc` (with only the trio replaced) and `reallocarray`;
 `getline`/`getdelim` growth, `fopen`/`fclose`, `open_memstream`, `scandir`,
 `getaddrinfo`/`freeaddrinfo`, and `setenv`/`unsetenv`.
 
-In the installed static archive, each entry of `libc/src/allocator_mimalloc.rs`
-is its own member with musl's binding (weak `malloc`, strong others), as
-musl's nine objects are. The entries had shared one member, so the program's
-definitions collided with it whenever any libc member named the wrapper.
-The strong entries are also never inlined into libc callers: ThinLTO had
-inlined `free` into them as a direct backend release, so `unsetenv` never
-reached a replaced `free`. With `malloc` replaced, `calloc`
-allocates through the public `malloc` and zeroes, and `aligned_alloc`
-refuses (see `compat/allocator/known-differences.md`); the roles therefore
-exercise libc's own aligned entries only when the program replaces them.
+The wrappers in `libc/src/allocator.rs` place each entry in its own x86
+static archive member, with musl's binding (weak `malloc`, strong others).
+With `malloc` replaced, `calloc` allocates through the public `malloc` and
+zeroes, and `aligned_alloc` refuses, avoiding mismatched ownership.
 
 Two clients reached private storage instead: `getaddrinfo` mapped one page
 per result node, and `getcwd` rejected a null buffer. In the owned runtimes

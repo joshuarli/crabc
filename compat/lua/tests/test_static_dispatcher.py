@@ -274,6 +274,12 @@ class SuppliedStaticDispatcherTests(unittest.TestCase):
             "--extracted-sysroot", str(roots[2]), "--archive-seed", str(seed),
             "--work-root", str(self.state / "runs")])
 
+    def test_removed_allocator_selector_is_rejected(self):
+        for backend in ("bitmap", "native-shadow", "accepted-c", "unknown"):
+            with self.subTest(backend=backend), mock.patch("sys.stderr"), self.assertRaises(SystemExit) as status:
+                DISPATCH.parse_args(["--allocator-backend", backend])
+            self.assertEqual(status.exception.code, 2)
+
     def test_partial_supplied_arguments_fail_before_dispatch(self) -> None:
         with self.assertRaises(SystemExit), mock.patch.object(DISPATCH.LUA, "run_x86_static_dispatch") as producer:
             DISPATCH.parse_args(["--installed-sysroot", str(self.products / "primary")])

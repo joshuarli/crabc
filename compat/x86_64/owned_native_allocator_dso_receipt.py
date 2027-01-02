@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the native-shadow executable, initial DSO and dlopen receipt."""
+"""Replay the legacy-schema executable, initial DSO and dlopen receipt."""
 from __future__ import annotations
 
 import argparse
