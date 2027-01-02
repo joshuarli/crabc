@@ -1,4 +1,5 @@
 """The x86 feature closures select an allocator without a Cargo-built C backend."""
+import os
 import tomllib
 import unittest
 import sys
@@ -104,6 +105,16 @@ class NativeAllocatorDependencySelectionTests(unittest.TestCase):
             with self.subTest(packages=packages), patch.object(builder, 'run', return_value=packages):
                 with self.assertRaises(builder.BuildError):
                     builder.allocator_dependency_graph(['cargo'], 'x86-owned-static-runtime', 'bitmap', {})
+
+    def test_actual_cargo_normal_build_graph_for_both_owned_products(self):
+        for feature in ('x86-owned-static-runtime', 'x86-owned-dynamic-runtime'):
+            with self.subTest(feature=feature):
+                graph = builder.allocator_dependency_graph(['cargo'], feature, 'bitmap', dict(os.environ))
+                self.assertTrue(graph['bitmap_allocator_selected'])
+                self.assertEqual(graph['edges'], ['normal', 'build'])
+                self.assertTrue(any(package.startswith('crabc-allocator ') for package in graph['packages']))
+                self.assertFalse(any(package.startswith(('libmimalloc-sys ', 'crabc-mimalloc '))
+                                     for package in graph['packages']))
 
     def test_static_manifest_names_only_the_bitmap_allocator(self):
         manifest = builder.installed_manifest({}, {}, allocator_backend='bitmap')
