@@ -24,8 +24,8 @@ fn compile_fixture(binary: &std::path::Path, candidate: bool, fixture_name: &str
     command.arg(&fixture).args(["-lc", "-o"]).arg(binary);
     let status = command
         .status()
-        .expect("failed to compile the native mimalloc owner-exit fixture");
-    assert!(status.success(), "native mimalloc owner-exit fixture compilation failed");
+        .expect("failed to compile the native allocator owner-exit fixture");
+    assert!(status.success(), "native allocator owner-exit fixture compilation failed");
 }
 
 fn run(binary: &std::path::Path, candidate: bool) -> Output {
@@ -36,15 +36,15 @@ fn run(binary: &std::path::Path, candidate: bool) -> Output {
     }
     command
         .output()
-        .expect("failed to run the native mimalloc owner-exit fixture")
+        .expect("failed to run the native allocator owner-exit fixture")
 }
 
 #[test]
-fn native_mimalloc_owner_exit_matches_pinned_musl() {
-    let reference = test_support::TempArtifact::new("native-mimalloc-owner-exit-reference");
-    let candidate = test_support::TempArtifact::new("native-mimalloc-owner-exit-candidate");
-    compile_fixture(&reference, false, "native_mimalloc_owner_exit_test.c");
-    compile_fixture(&candidate, true, "native_mimalloc_owner_exit_test.c");
+fn native_allocator_owner_exit_matches_pinned_musl() {
+    let reference = test_support::TempArtifact::new("native-allocator-owner-exit-reference");
+    let candidate = test_support::TempArtifact::new("native-allocator-owner-exit-candidate");
+    compile_fixture(&reference, false, "native_allocator_owner_exit_test.c");
+    compile_fixture(&candidate, true, "native_allocator_owner_exit_test.c");
 
     let reference_output = run(&reference, false);
     let candidate_output = run(&candidate, true);
@@ -54,7 +54,7 @@ fn native_mimalloc_owner_exit_matches_pinned_musl() {
         reference_output.status.code(),
         String::from_utf8_lossy(&reference_output.stderr),
     );
-    assert_eq!(reference_output.stdout, b"native mimalloc owner exit ok\n");
+    assert_eq!(reference_output.stdout, b"native allocator owner exit ok\n");
     assert_eq!(
         candidate_output.status,
         reference_output.status,
@@ -66,11 +66,11 @@ fn native_mimalloc_owner_exit_matches_pinned_musl() {
 }
 
 #[test]
-fn native_mimalloc_four_tsd_passes_preserve_joined_clients() {
-    let reference = test_support::TempArtifact::new("native-mimalloc-tsd-rearm-reference");
-    let candidate = test_support::TempArtifact::new("native-mimalloc-tsd-rearm-candidate");
-    compile_fixture(&reference, false, "native_mimalloc_tsd_rearm_test.c");
-    compile_fixture(&candidate, true, "native_mimalloc_tsd_rearm_test.c");
+fn native_allocator_four_tsd_passes_preserve_joined_clients() {
+    let reference = test_support::TempArtifact::new("native-allocator-tsd-rearm-reference");
+    let candidate = test_support::TempArtifact::new("native-allocator-tsd-rearm-candidate");
+    compile_fixture(&reference, false, "native_allocator_tsd_rearm_test.c");
+    compile_fixture(&candidate, true, "native_allocator_tsd_rearm_test.c");
 
     let reference_output = run(&reference, false);
     let candidate_output = run(&candidate, true);
@@ -79,7 +79,7 @@ fn native_mimalloc_four_tsd_passes_preserve_joined_clients() {
         "pinned musl TSD rearm fixture failed: {}",
         String::from_utf8_lossy(&reference_output.stderr),
     );
-    assert_eq!(reference_output.stdout, b"native mimalloc TSD rearm ok\n");
+    assert_eq!(reference_output.stdout, b"native allocator TSD rearm ok\n");
     assert_eq!(
         candidate_output.status,
         reference_output.status,
@@ -91,11 +91,11 @@ fn native_mimalloc_four_tsd_passes_preserve_joined_clients() {
 }
 
 #[test]
-fn native_mimalloc_create_refusal_preserves_live_clients_through_cancelled_tsd() {
-    let reference = test_support::TempArtifact::new("native-mimalloc-worker-refusal-reference");
-    let candidate = test_support::TempArtifact::new("native-mimalloc-worker-refusal-candidate");
-    compile_fixture(&reference, false, "native_mimalloc_worker_refusal_test.c");
-    compile_fixture(&candidate, true, "native_mimalloc_worker_refusal_test.c");
+fn native_allocator_create_refusal_preserves_live_clients_through_cancelled_tsd() {
+    let reference = test_support::TempArtifact::new("native-allocator-worker-refusal-reference");
+    let candidate = test_support::TempArtifact::new("native-allocator-worker-refusal-candidate");
+    compile_fixture(&reference, false, "native_allocator_worker_refusal_test.c");
+    compile_fixture(&candidate, true, "native_allocator_worker_refusal_test.c");
 
     let reference_output = run(&reference, false);
     let candidate_output = run(&candidate, true);
@@ -104,7 +104,7 @@ fn native_mimalloc_create_refusal_preserves_live_clients_through_cancelled_tsd()
         "pinned musl worker refusal fixture failed: {}",
         String::from_utf8_lossy(&reference_output.stderr),
     );
-    assert_eq!(reference_output.stdout, b"native mimalloc worker refusal ok\n");
+    assert_eq!(reference_output.stdout, b"native allocator worker refusal ok\n");
     assert_eq!(
         candidate_output.status,
         reference_output.status,

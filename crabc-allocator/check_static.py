@@ -90,7 +90,7 @@ def main() -> None:
             ("tests/fixtures/allocator_test", (), ((),)),
             ("tests/fixtures/native_mimalloc_shadow_abi_test", (), ((),)),
             ("tests/fixtures/allocator_observability_test", (), ((),)),
-            ("tests/fixtures/native_mimalloc_tsd_rearm_test", (), ((),)),
+            ("tests/fixtures/native_allocator_tsd_rearm_test", (), ((),)),
             ("compat/x86_64/owned_mimalloc_startup_errno_probe", (), ((),)),
             ("compat/x86_64/owned_allocator_startup_probe", (), ((),)),
             ("compat/x86_64/owned_static_allocator_remote_probe", (), ((),)),

@@ -167,6 +167,6 @@ int main(void) {
     CHECK(pthread_key_delete(key) == 0);
     CHECK(pthread_cond_destroy(&round.condition) == 0);
     CHECK(pthread_mutex_destroy(&round.mutex) == 0);
-    puts("native mimalloc worker refusal ok");
+    puts("native allocator worker refusal ok");
     return 0;
 }

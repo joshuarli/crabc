@@ -122,6 +122,6 @@ int main(void)
     }
     if (pthread_key_delete(key) != 0)
         return 5;
-    puts("native mimalloc TSD rearm ok");
+    puts("native allocator TSD rearm ok");
     return 0;
 }

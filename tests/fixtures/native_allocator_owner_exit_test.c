@@ -350,6 +350,6 @@ int main(void)
         return 15;
     free(after);
 
-    puts("native mimalloc owner exit ok");
+    puts("native allocator owner exit ok");
     return 0;
 }
