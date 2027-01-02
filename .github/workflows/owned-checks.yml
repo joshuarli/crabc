@@ -51,14 +51,6 @@ jobs:
       # The checks run offline. This fetches the crates and the pinned sources.
       - name: Prepare the inputs
         run: sh scripts/lanes/prepare-worktree.sh
-      # The product builders and the allocator checks each look in their own place.
-      - name: Fetch the pinned mimalloc archive
-        run: |
-          python3 -B -c 'import perf_x86_64 as perf; perf.fetch_archive(perf.load_pin(), offline=False)'
-          mkdir -p .work/allocator-cache
-          cp compat/allocator/.cache/mimalloc-*.tar.gz .work/allocator-cache/
-        env:
-          PYTHONPATH: compat/allocator
       - name: Run every owned check
         id: checks
         run: python3 -B compat/x86_64/owned_checks.py

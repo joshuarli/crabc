@@ -27,18 +27,6 @@ if [ ! -d "$root/$vendor" ]; then
     "$here/rust-check.sh" cargo vendor --locked --offline --versioned-dirs \
         "/workspace/$vendor" >/dev/null
 fi
-# The host runner caches under .work/allocator-cache (with its tag record);
-# the container launcher caches under .work/allocator-<arch>; the product
-# builders' C allocator archive comes from compat/allocator/.cache.
-for cache in .work/allocator-cache ".work/allocator-$work_name/allocator-cache" compat/allocator/.cache; do
-    if [ ! -f "$root/$cache/mimalloc-3.5.0.tar.gz" ] && [ "$primary" != "$root" ] &&
-        [ -f "$primary/$cache/mimalloc-3.5.0.tar.gz" ]; then
-        mkdir -p "$root/$cache"
-        for file in "$primary/$cache"/mimalloc-3.5.0.*; do
-            cp "$file" "$root/$cache/"
-        done
-    fi
-done
 # Qualification inputs are prepared before the native container runs without
 # network access. Reuse exact local caches when present; their consumers still
 # authenticate the pinned bytes and source revisions.
@@ -235,7 +223,6 @@ def seed_archive(pin, name, label):
 
 if work_name == "x86_64":
     seed_archive(pins["musl_native"], f"musl-native-{pins['musl_native']['fallback_revision']}.tar.gz", "mallocng")
-seed_archive(pins["mimalloc"], f"mimalloc-{pins['mimalloc']['version']}.tar.gz", "mimalloc")
 
 
 if lua_archive.exists() or lua_archive.is_symlink():
