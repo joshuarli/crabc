@@ -285,7 +285,7 @@ class CoverageLedgerTests(unittest.TestCase):
     def test_scope_exception_rejects_allocator_metadata_drift(self) -> None:
         mutations = (
             ("scope_exception_id", "different-exception", "exception id changed"),
-            ("scope_exception_version", 2, "exception version changed"),
+            ("scope_exception_version", 3, "exception version changed"),
             ("scope_exception_policy", "rust-subsumed", "exception policy changed"),
             ("evidence", ["AGENTS.md"], "exception evidence changed"),
             ("status", "verified", "scope-exception must be documented"),

@@ -67,9 +67,9 @@ COVERAGE_PHASE = "core-runtime-slices"
 # Rust subsumption or ABI-only, and this exact symbol ownership is part of the
 # exception's reviewable boundary.
 SCOPE_EXCEPTION_CLASSIFICATION = "scope-exception"
-ALLOCATOR_SCOPE_EXCEPTION_ID = "allocator-mimalloc-libc-boundary"
-ALLOCATOR_SCOPE_EXCEPTION_VERSION = 1
-ALLOCATOR_SCOPE_EXCEPTION_POLICY = "mimalloc-backed-libc-boundary"
+ALLOCATOR_SCOPE_EXCEPTION_ID = "allocator-bitmap-libc-boundary"
+ALLOCATOR_SCOPE_EXCEPTION_VERSION = 2
+ALLOCATOR_SCOPE_EXCEPTION_POLICY = "bitmap-backed-libc-boundary"
 ALLOCATOR_SCOPE_EXCEPTION_EVIDENCE = (
     "AGENTS.md",
     "docs/evidence/crabc-rs-subsumption.md",
