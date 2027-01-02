@@ -30,4 +30,3 @@ def fixture_elf(symbols, *, executable=True, undefined=()):
     size = section_offset + 64 * len(sections)
     segment = struct.pack("<IIQQQQQQ", 1, 5, 0, 0x400000, 0x400000, size, size, 4096) if executable else b""
     return header + segment + body + bytes(section_offset - text_offset - len(body)) + b"".join(sections)
-
